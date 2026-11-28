@@ -15,6 +15,10 @@ type Subscription = {
 type Invoice = { id: string; amount: number; paid: number; balance: number; issuedOn: string; due: string; periodStart: string; periodEnd: string };
 type Claim = { id: string; amount: number; reference: string; state: string; version: number; submittedOn: string; reason: string | null };
 type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[] };
+type Demo = { academyId: string; name: string; status: 'active' | 'held' | 'deleted'; lastActiveAt: string; heldAt: string | null; deletedAt: string | null; invitationId: string | null; deliveryStatus: string | null; deliveryAttempts: number | null; deliveryChannel: string | null; expiresAt: string | null };
+type PlanChange = { id: string; changeType: string; effectiveOn: string; fromVersion: number; toVersion: number; currentPrice: number; newPrice: number; currentProgramLimit: number; newProgramLimit: number; status: string; acceptedAt: string | null; acceptedBy: string | null };
+type PlanChangeContext = { currentPlan: { version: number; price: number; programLimit: number } | null; requests: PlanChange[] };
+type BenefitMigration = { id: string; fromVersion: number; toVersion: number; benefit: string; effectiveOn: string; approvedBy: string | null };
 type Original = { operation: string; academy?: string };
 type Props = { locale: string; view: View; academy?: string };
 class Failure extends Error { constructor(public code: string) { super(code); } }
@@ -63,6 +67,9 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
   const key = `academyos:platform-commerce:${subject}:${view}:${ownerAcademy ?? 'platform'}`;
   const [academy, setAcademy] = useState(ownerAcademy ?? '');
   const [context, setContext] = useState<Context | null>(null);
+  const [demos, setDemos] = useState<Demo[]>([]);
+  const [planChanges, setPlanChanges] = useState<PlanChangeContext | null>(null);
+  const [benefitMigrations, setBenefitMigrations] = useState<BenefitMigration[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -76,6 +83,13 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
   const [decision, setDecision] = useState<'accepted' | 'rejected'>('accepted');
   const [reviewReason, setReviewReason] = useState('');
   const [verified, setVerified] = useState(false);
+  const [changePlan, setChangePlan] = useState('');
+  const [changeEffectiveOn, setChangeEffectiveOn] = useState('');
+  const [benefit, setBenefit] = useState('program_limit_increase');
+  const [benefitEffectiveOn, setBenefitEffectiveOn] = useState('');
+  const [demoName, setDemoName] = useState('');
+  const [demoEmail, setDemoEmail] = useState('');
+  const [demoPhone, setDemoPhone] = useState('');
   const version = useRef(0);
   const mutation = useRef(false);
 
@@ -97,13 +111,23 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
     try {
       const result = await api<Context>({ action: 'context', view, ...(academy ? { academy } : {}) });
       if (result.role !== view || !Array.isArray(result.academies) || !Array.isArray(result.plans) || !Array.isArray(result.claims)) throw new Failure('unavailable');
-      if (current === version.current) setContext(result);
+      const [demoResult, planChangeResult, benefitResult] = await Promise.all([
+        platform ? api<{ demos: Demo[] }>({ action: 'demo_context' }) : Promise.resolve(null),
+        academy ? api<PlanChangeContext>({ action: 'plan_change_context', academy }) : Promise.resolve(null),
+        platform && academy ? api<BenefitMigration[]>({ action: 'benefit_migration_list', academy, operation: crypto.randomUUID() }) : Promise.resolve(null),
+      ]);
+      if (current === version.current) {
+        setContext(result);
+        if (demoResult) setDemos(Array.isArray(demoResult.demos) ? demoResult.demos : []);
+        if (planChangeResult) setPlanChanges(planChangeResult);
+        if (benefitResult) setBenefitMigrations(Array.isArray(benefitResult) ? benefitResult : []);
+      }
     } catch (cause) {
       if (current !== version.current) return;
       setContext(null);
       setError(cause instanceof Failure ? cause.code : 'unavailable');
     } finally { if (current === version.current) setBusy(false); }
-  }, [academy, view]);
+  }, [academy, platform, view]);
 
   useEffect(() => {
     let live = true;
@@ -214,6 +238,27 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
               <Button disabled={!allowed} onClick={() => void command('publish_plan', { version: 2 }, '')}>{t('Publish version 2', 'نشر الإصدار 2')}</Button>
             </>}
           </section>
+          <section>
+            <h2>{t('Synthetic demo management', 'إدارة العروض التجريبية الافتراضية')}</h2>
+            <p>{t('Delivery is synthetic. No real email is sent.', 'التسليم افتراضي. لا يتم إرسال بريد حقيقي.')}</p>
+            <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+              <label>{t('Prospect name', 'اسم المهتم')} <Input value={demoName} maxLength={120} disabled={!allowed} onChange={event => setDemoName(event.target.value)} /></label>
+              <label>{t('Prospect email', 'بريد المهتم')} <Input type="email" value={demoEmail} maxLength={200} disabled={!allowed} onChange={event => setDemoEmail(event.target.value)} /></label>
+              <label>{t('Prospect phone', 'هاتف المهتم')} <Input value={demoPhone} maxLength={40} disabled={!allowed} onChange={event => setDemoPhone(event.target.value)} /></label>
+              <Button disabled={!allowed || !demoName.trim()} onClick={() => void command('create_demo', { name: demoName.trim(), email: demoEmail.trim() || undefined, phone: demoPhone.trim() || undefined }, '')}>
+                {t('Create synthetic demo', 'إنشاء عرض تجريبي افتراضي')}
+              </Button>
+            </div>
+            {demos.map(demo => <article key={demo.academyId} style={{ border: '1px solid #ddd', padding: '0.75rem', marginTop: '0.75rem' }}>
+              <p><strong>{demo.name}</strong> · {t('Status', 'الحالة')}: {demo.status}</p>
+              <p>{t('Delivery', 'التسليم')}: {demo.deliveryStatus ?? t('Queued', 'في الانتظار')} · {t('Attempts', 'المحاولات')}: {demo.deliveryAttempts ?? 0}</p>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
+                {demo.status === 'active' && <Button disabled={!allowed} onClick={() => void command('hold_demo', {}, demo.academyId)}>{t('Hold demo', 'إيقاف العرض')}</Button>}
+                {demo.status === 'held' && <Button disabled={!allowed} onClick={() => void command('delete_demo', {}, demo.academyId)}>{t('Delete demo', 'حذف العرض')}</Button>}
+              </div>
+            </article>)}
+          </section>
           <label>{t('Academy', 'الأكاديمية')} <Select value={academy} disabled={!allowed} onChange={event => { setContext(null); setAcademy(event.target.value); setPlan(''); setClaimId(''); }}>
             <option value="">{t('Select an academy', 'اختر أكاديمية')}</option>
             {context.academies.map(item => <option key={item.id} value={item.id}>{item.name}{!item.setup ? t(' · setup incomplete', ' · الإعداد غير مكتمل') : ''}</option>)}
@@ -271,6 +316,34 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
               if (selectedClaim) void command('review', { claim: selectedClaim.id, version: selectedClaim.version, decision, reason: reviewReason.trim() });
             }}>{t('Confirm review', 'تأكيد المراجعة')}</Button>
           </>}
+        </section>}
+        {academy && context.subscription && <section>
+          <h2>{t('Plan changes', 'تغييرات الخطة')}</h2>
+          {planChanges?.requests.map(change => <article key={change.id}>
+            <p>{t('Version', 'الإصدار')} {change.fromVersion} → {change.toVersion} · {change.changeType} · {t('Effective', 'السريان')}: <bdi>{change.effectiveOn}</bdi></p>
+            <p>{t('Status', 'الحالة')}: {labels[change.status] ?? change.status}</p>
+            {!platform && change.status === 'pending' && <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <Button disabled={!allowed} onClick={() => void command('plan_change_accept', { changeId: change.id })}>{t('Accept change', 'قبول التغيير')}</Button>
+              <Button disabled={!allowed} onClick={() => void command('plan_change_decline', { changeId: change.id })}>{t('Decline change', 'رفض التغيير')}</Button>
+            </div>}
+          </article>)}
+          {platform && <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+            <label>{t('New plan', 'الخطة الجديدة')} <Select value={changePlan} disabled={!allowed} onChange={event => setChangePlan(event.target.value)}>
+              <option value="">{t('Select a plan', 'اختر خطة')}</option>
+              {context.plans.map(item => <option key={item.id} value={item.id}>{item.version} · {formatMoney(item.price)}</option>)}
+            </Select></label>
+            <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" value={changeEffectiveOn} disabled={!allowed} onChange={event => setChangeEffectiveOn(event.target.value)} /></label>
+            <Button disabled={!allowed || !changePlan || !changeEffectiveOn} onClick={() => void command('plan_change_propose', { toPlan: changePlan, effectiveOn: changeEffectiveOn })}>{t('Propose plan change', 'اقتراح تغيير الخطة')}</Button>
+          </div>}
+        </section>}
+        {platform && academy && <section>
+          <h2>{t('Approved benefit migrations', 'ترقيات المزايا المعتمدة')}</h2>
+          {benefitMigrations.map(item => <p key={item.id}>{item.benefit} · {item.fromVersion} → {item.toVersion} · <bdi>{item.effectiveOn}</bdi></p>)}
+          <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+            <label>{t('Benefit', 'الميزة')} <Input value={benefit} maxLength={200} disabled={!allowed} onChange={event => setBenefit(event.target.value)} /></label>
+            <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" value={benefitEffectiveOn} disabled={!allowed} onChange={event => setBenefitEffectiveOn(event.target.value)} /></label>
+            <Button disabled={!allowed || !benefit.trim() || !benefitEffectiveOn || !context.subscription} onClick={() => void command('benefit_migration_apply', { fromVersion: context.subscription?.planVersion, toVersion: Math.max(...context.plans.map(item => item.version)), benefit: benefit.trim(), effectiveOn: benefitEffectiveOn, approved: true })}>{t('Record approved benefit', 'تسجيل الميزة المعتمدة')}</Button>
+          </div>
         </section>}
       </>}
     </main>

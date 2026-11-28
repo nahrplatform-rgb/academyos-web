@@ -210,10 +210,37 @@ try {
     if (index === 0) {
       await platform.reload();
       await click(platform, 'publish_plan', button(platform, 'Publish version 2', 'نشر الإصدار 2'));
+      await field(platform, 'Prospect name', 'اسم المهتم').fill(`Synthetic prospect ${locale}`);
+      await field(platform, 'Prospect email', 'بريد المهتم').fill(`prospect-${locale}@example.invalid`);
+      await click(platform, 'create_demo', button(platform, 'Create synthetic demo', 'إنشاء عرض تجريبي افتراضي'));
+      await expect(platform.locator('main.journey-card strong').filter({ hasText: `Synthetic prospect ${locale} (Demo)` })).toBeVisible();
+      await click(platform, 'set_demo_delivery', button(platform, 'Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي'));
+      await click(platform, 'hold_demo', button(platform, 'Hold demo', 'إيقاف العرض'));
+      await click(platform, 'delete_demo', button(platform, 'Delete demo', 'حذف العرض'));
+      await platform.reload();
+      await academies.selectOption(academy);
+      await expect(field(platform, 'Benefit', 'الميزة')).toBeVisible();
+      await platform.locator('section').filter({ hasText: 'Approved benefit' }).getByLabel('Effective date', { exact: true }).fill('2027-01-01');
+      await click(platform, 'benefit_migration_apply', button(platform, 'Record approved benefit', 'تسجيل الميزة المعتمدة'));
       await owner.reload();
       await state(owner, 'Agreed offer version: 1', 'إصدار العرض المتفق عليه: 1');
       await state(owner, 'Balance: 0.00', 'المتبقي: 0.00');
       await state(owner, 'Paid: 1000.00', 'المدفوع: 1000.00');
+    }
+    if (index === 1) {
+      await platform.reload();
+      const planAcademies = platform.getByRole('combobox', {name:t('Academy','الأكاديمية'),exact:true});
+      await expect(planAcademies).toHaveCount(1);
+      await planAcademies.selectOption(academy);
+      await expect(platform.getByRole('heading', { name: t('Plan changes', 'تغييرات الخطة'), exact: true })).toBeVisible();
+      await combo(platform, 'New plan', 'الخطة الجديدة').selectOption({ index: 1 });
+      await platform.locator('section').filter({ hasText: /Plan changes|تغييرات الخطة/ }).getByLabel(/Effective date|تاريخ السريان/).fill('2026-12-30');
+      await click(platform, 'plan_change_propose', button(platform, 'Propose plan change', 'اقتراح تغيير الخطة'));
+      await owner.reload();
+      await state(owner, 'Status: Pending review', 'الحالة: بانتظار المراجعة');
+      await click(owner, 'plan_change_accept', button(owner, 'Accept change', 'قبول التغيير'));
+      await state(owner, 'Status: Accepted', 'الحالة: مقبولة');
+      await state(owner, 'Agreed offer version: 2', 'إصدار العرض المتفق عليه: 2');
     }
     if (!existing) {
       await owner.goto(`${fixture.origin}/${locale}/workspace/${academy}/programs`);

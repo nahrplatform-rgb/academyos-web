@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "958cdaf9f34e7131191a4f1c884dd13da092c7c0",
+  "source_anchor": "9f79f575b87e3419a2d5e7f8695619631b48e770",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -580,8 +580,8 @@
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "f27b3ba6479f3ccaf7fdb6464751f875795486bfc7e4b11bcce27cef663ca69e",
-      "bytes": 22230
+      "sha256": "98f8c33fa8f8a82ae9c033e50dc1419fbf11e309dd923543ca68f0fc9459c345",
+      "bytes": 30299
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-workspace.tsx",
@@ -995,8 +995,8 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-gateway.ts",
-      "sha256": "145aee541e779566d3fc68cca13df3b7d64d97b00077f13c745547c4a9a8e368",
-      "bytes": 5677
+      "sha256": "9b4dd0cb4ab9364d1a30c508d7d524692f3027c93be8014e6096ca44d646c4aa",
+      "bytes": 6076
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
@@ -1070,8 +1070,8 @@
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "sha256": "40d3abea4dfc00727cc910388b2f73c6fab92bc2356c96cd779856009b5e25d0",
-      "bytes": 7727
+      "sha256": "bb063a344d1c274ab6860cf121367d31bf64e8518291dbadc24c2fb67ebe57c8",
+      "bytes": 10789
     },
     {
       "path": "apps/web/src/lib/player-photo.ts",
@@ -1637,6 +1637,11 @@
       "path": "supabase/migrations/20261204121000_ex30_demo_delivery_gateway.sql",
       "sha256": "723dd8d66d61bedda7945883262b4484c99e2cfdf49abf957a63a6730dccf4e7",
       "bytes": 2031
+    },
+    {
+      "path": "supabase/migrations/20261205120000_ex30_plan_changes_demo_workspace.sql",
+      "sha256": "7ea627fb6a857b1a19d954a036313f1b4129214cf0c48b66556b30dadac455e4",
+      "bytes": 18762
     }
   ],
   "page_paths": [
@@ -2102,84 +2107,140 @@
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 55,
+      "line": 74,
       "case_labels": [
         "publish_plan"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 60,
+      "line": 79,
       "case_labels": [
         "assign"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 66,
+      "line": 85,
       "case_labels": [
         "issue"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 70,
+      "line": 89,
       "case_labels": [
         "claim"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 75,
+      "line": 94,
       "case_labels": [
         "review"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 81,
+      "line": 100,
       "case_labels": [
         "create_demo"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 85,
+      "line": 104,
       "case_labels": [
         "use_invitation"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 89,
+      "line": 108,
       "case_labels": [
         "prepare_demo_delivery"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 93,
+      "line": 112,
       "case_labels": [
         "set_demo_delivery"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 102,
+      "line": 121,
+      "case_labels": [
+        "hold_demo"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 122,
+      "case_labels": [
+        "delete_demo"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 126,
+      "case_labels": [
+        "plan_change_propose"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 131,
+      "case_labels": [
+        "plan_change_accept"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 132,
+      "case_labels": [
+        "plan_change_decline"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 133,
+      "case_labels": [
+        "plan_change_reconcile"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 137,
+      "case_labels": [
+        "benefit_migration_apply"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 145,
+      "case_labels": [
+        "benefit_migration_list"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 149,
       "case_labels": [
         "convert_demo"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 112,
+      "line": 159,
       "case_labels": [
         "apply_benefit_migration"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 121,
+      "line": 168,
       "case_labels": [
         "benefit_migrations"
       ]
@@ -2452,10 +2513,10 @@
     }
   ],
   "counts": {
-    "source_files": 327,
+    "source_files": 328,
     "page_paths": 49,
     "api_routes": 35,
-    "migrations": 62
+    "migrations": 63
   },
   "pwa_metadata": {
     "public_manifest_present": false,

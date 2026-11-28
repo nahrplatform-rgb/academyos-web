@@ -31,6 +31,9 @@ ROUTES = {
 BILLING_ROUTES = {'f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
                   'f21_command_v1','f21_operation_v1','f21_statement_v1'}
 COMMERCE_ROUTES = {'x23_context_v1', 'x23_command_v1', 'x23_operation_v1',
+                   'x30_demo_context', 'x30_plan_change_context', 'x30_benefit_migration_context', 'x30_plan_change_v1',
+                   'x30_benefit_migration_v1', 'x30_demo_lifecycle_v1', 'x30_create_demo',
+                   'x30_use_invitation', 'x30_prepare_demo_delivery', 'x30_set_demo_delivery',
                    'm1_context_v1', 'm1_platform_list_v1', 'm1_setup_v1', 'm1_operation_v1',
                    'm1_create_v1', 'm1_save_setup_v1', 'm1_manage_invitation_v1', 'm1_invitation_v1',
                    'p5_preview_v1', 'p5_create_v1', 'p5_operation_v1'}
@@ -229,6 +232,15 @@ if __name__ == '__main__':
             Boundary.sql(migration.read_text())
             ex30, = (ROOT / 'supabase/migrations').glob('*_ex30_versioned_monthly_offer.sql')
             Boundary.sql(ex30.read_text())
+            for filename in ('20261203120000_ex30_benefit_migrations.sql',
+                             '20261128120000_ex30_demo_foundation.sql',
+                             '20261128140000_ex30_demo_gateway_paths.sql',
+                             '20261130120000_ex30_demo_rpcs.sql',
+                             '20261130150000_ex30_demo_invitation_safety.sql',
+                             '20261204120000_ex30_demo_delivery.sql',
+                             '20261204121000_ex30_demo_delivery_gateway.sql',
+                             '20261205120000_ex30_plan_changes_demo_workspace.sql'):
+                Boundary.sql((ROOT / 'supabase/migrations' / filename).read_text())
         if '--support' in sys.argv:
             migration, = (ROOT / 'supabase/migrations').glob('*_ex24_communications_support.sql')
             Boundary.sql(migration.read_text())

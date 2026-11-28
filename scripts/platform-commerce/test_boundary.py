@@ -263,6 +263,8 @@ try:
     Boundary.sql((ROOT / 'supabase/migrations/20261130150000_ex30_demo_invitation_safety.sql').read_text())
     Boundary.sql((ROOT / 'supabase/migrations/20261204120000_ex30_demo_delivery.sql').read_text())
     Boundary.sql((ROOT / 'supabase/migrations/20261204121000_ex30_demo_delivery_gateway.sql').read_text())
+    Boundary.sql((ROOT / 'supabase/migrations/20261203120000_ex30_benefit_migrations.sql').read_text())
+    Boundary.sql((ROOT / 'supabase/migrations/20261205120000_ex30_plan_changes_demo_workspace.sql').read_text())
     demo = json.loads(test.sql(
         "select public.x30_create_demo('Prospect Demo','prospect@example.invalid','+201000000000')",
         'user_platform'))
@@ -270,6 +272,8 @@ try:
     token_hash = demo['tokenHash']
     assert test.sql(f"select account_type from academy.academies where id='{demo_academy}'") == 'demo'
     assert test.sql(f"select count(*) from academy.platform_demo_lifecycle where academy_id='{demo_academy}'") == '1'
+    test.sql("select public.x30_demo_context()", 'user_owner', ok=False)
+    assert len(json.loads(test.sql("select public.x30_demo_context()", 'user_platform'))['demos']) >= 1
     delivery = json.loads(test.sql(f"select row_to_json(x) from (select id, status, channel, attempts from academy.platform_demo_deliveries where invitation_id='{demo['invitationId']}') x"))
     assert delivery['status'] == 'queued' and delivery['channel'] == 'synthetic_email' and delivery['attempts'] == 0
     test.sql(f"select public.x30_prepare_demo_delivery('{demo['invitationId']}')", 'user_other_owner', ok=False)
@@ -340,7 +344,62 @@ try:
         'user_platform')) == recovered
     assert json.loads(test.sql(
         f"select public.x30_use_invitation('{lost_demo['tokenHash']}')", 'user_owner'))['academyId'] == lost_demo['academyId']
+    hold_op = uid()
+    test.sql(f"select public.x30_demo_lifecycle_v1('{failed_demo['academyId']}','{hold_op}','hold')", 'user_other_owner', ok=False)
+    held = json.loads(test.sql(f"select public.x30_demo_lifecycle_v1('{failed_demo['academyId']}','{hold_op}','hold')", 'user_platform'))
+    assert held['status'] == 'held'
+    assert json.loads(test.sql(f"select public.x30_demo_lifecycle_v1('{failed_demo['academyId']}','{hold_op}','hold')", 'user_platform')) == held
+    delete_op = uid()
+    deleted = json.loads(test.sql(f"select public.x30_demo_lifecycle_v1('{failed_demo['academyId']}','{delete_op}','delete')", 'user_platform'))
+    assert deleted['status'] == 'deleted'
+    assert json.loads(test.sql(f"select public.x30_demo_lifecycle_v1('{failed_demo['academyId']}','{delete_op}','delete')", 'user_platform')) == deleted
     print('PASS EX-30 demo foundation creation, single-use invitation, lifecycle controls and Platform Owner scope')
+
+    # Provider-free plan changes require explicit acceptance for reductions and preserve
+    # the existing agreement when a downgrade remains unresolved at renewal.
+    Boundary.sql((ROOT / 'supabase/migrations/20261205120000_ex30_plan_changes_demo_workspace.sql').read_text())
+    downgrade_op = uid()
+    downgrade = json.loads(test.sql(
+        f"select public.x30_plan_change_v1('{foreign}','{downgrade_op}','propose',"
+        f"jsonb_build_object('toPlan','{plan}','effectiveOn','2026-12-30'))", 'user_platform'))
+    assert downgrade['status'] == 'pending' and downgrade['changeType'] == 'limit_decrease'
+    assert json.loads(test.sql(f"select public.x30_plan_change_context('{foreign}')", 'user_other_owner'))['requests'][0]['status'] == 'pending'
+    test.sql(f"select public.x30_plan_change_v1('{foreign}','{uid()}','accept',jsonb_build_object('changeId','{downgrade['id']}'))", 'user_owner', ok=False)
+    accepted_op = uid()
+    accepted = json.loads(test.sql(
+        f"select public.x30_plan_change_v1('{foreign}','{accepted_op}','accept',jsonb_build_object('changeId','{downgrade['id']}'))", 'user_other_owner'))
+    assert accepted['status'] == 'accepted'
+    assert json.loads(test.sql(f"select public.x30_plan_change_v1('{foreign}','{accepted_op}','accept',jsonb_build_object('changeId','{downgrade['id']}'))", 'user_other_owner')) == accepted
+    assert test.sql(f"select plan_id='{v2}' from academy.platform_subscriptions where academy_id='{foreign}'") == 't'
+
+    unresolved_academy = second_academy
+    unresolved_op = uid()
+    unresolved = json.loads(test.sql(
+        f"select public.x30_plan_change_v1('{unresolved_academy}','{unresolved_op}','propose',"
+        f"jsonb_build_object('toPlan','{plan}','effectiveOn','2026-12-15'))", 'user_platform'))
+    test.sql("create or replace function academy.x23_now() returns timestamptz language sql stable as $$ select '2026-12-31 12:00+02'::timestamptz $$")
+    reconciled = json.loads(test.sql(
+        f"select public.x30_plan_change_v1('{unresolved_academy}','{uid()}','reconcile',jsonb_build_object('changeId','{unresolved['id']}'))", 'user_platform'))
+    assert reconciled['status'] == 'cancelled' and reconciled['subscriptionPlanUnchanged'] is True
+    assert test.sql(f"select plan_id='{v2}' from academy.platform_subscriptions where academy_id='{unresolved_academy}'") == 't'
+    test.sql("create or replace function academy.x23_now() returns timestamptz language sql stable as $$ select '2026-11-29 12:00+02'::timestamptz $$")
+    benefit_op = uid()
+    benefit = json.loads(test.sql(
+        f"select public.x30_benefit_migration_v1('{unresolved_academy}','{benefit_op}','apply',"
+        "jsonb_build_object('fromVersion',1,'toVersion',2,'benefit','program_limit_increase','effectiveOn','2027-01-01','approved',true))",
+        'user_platform'))
+    assert benefit['status'] == 'approved' and benefit['effectiveOn'] == '2027-01-01'
+    assert json.loads(test.sql(
+        f"select public.x30_benefit_migration_v1('{unresolved_academy}','{benefit_op}','apply',"
+        "jsonb_build_object('fromVersion',1,'toVersion',2,'benefit','program_limit_increase','effectiveOn','2027-01-01','approved',true))",
+        'user_platform')) == benefit
+    test.sql(
+        f"select public.x30_benefit_migration_v1('{unresolved_academy}','{uid()}','apply',"
+        "jsonb_build_object('fromVersion',1,'toVersion',2,'benefit','unapproved','effectiveOn','2027-01-01','approved',false))",
+        'user_platform', ok=False)
+    assert test.sql(f"select count(*) from academy.platform_benefit_migrations where academy_id='{unresolved_academy}'") == '1'
+    assert test.sql(f"select count(*) from academy.audit_events where academy_id='{unresolved_academy}' and operation_id='{benefit_op}'") == '1'
+    print('PASS EX-30 provider-free plan-change acceptance, unresolved downgrade reconciliation and approved benefit migration')
 
     before_paymob = ledger()
     migration, = (ROOT / 'supabase/migrations').glob('*_ex30_paymob_test_renewal.sql')

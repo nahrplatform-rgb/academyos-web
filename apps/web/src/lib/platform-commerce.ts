@@ -36,6 +36,21 @@ export function platformCommerceRequest(input: unknown) {
     return { rpc: 'x23_context_v1', args: { a, v: request.view } };
   }
 
+  if (request.action === 'demo_context') {
+    allow(['action']);
+    return { rpc: 'x30_demo_context', args: {} };
+  }
+  if (request.action === 'plan_change_context') {
+    allow(['action', 'academy']);
+    if (!a) throw new CommerceInputError();
+    return { rpc: 'x30_plan_change_context', args: { p_academy_id: a } };
+  }
+  if (request.action === 'benefit_migration_list') {
+    allow(['action', 'academy', 'operation']);
+    if (!a) throw new CommerceInputError();
+    return { rpc: 'x30_benefit_migration_context', args: { p_academy_id: a } };
+  }
+
   const op = uuid(request.operation);
   const act = typeof request.action === 'string' ? request.action : '';
   if (act === 'operation') {
@@ -43,11 +58,15 @@ export function platformCommerceRequest(input: unknown) {
     return { rpc: 'x23_operation_v1', args: { a, op } };
   }
 
-  if ((act === 'publish_plan') !== (a === null)) throw new CommerceInputError();
+  if (act === 'publish_plan' && a !== null) throw new CommerceInputError();
+  if (a === null && !['publish_plan', 'create_demo', 'use_invitation', 'prepare_demo_delivery', 'set_demo_delivery'].includes(act)) throw new CommerceInputError();
   if (act === 'create_demo' && a !== null) throw new CommerceInputError();
-  if (act === 'use_invitation' && a === null) throw new CommerceInputError();
+  if (act === 'use_invitation' && a !== null) throw new CommerceInputError();
   if (act === 'convert_demo' && a === null) throw new CommerceInputError();
   if (['prepare_demo_delivery', 'set_demo_delivery'].includes(act) && a !== null) throw new CommerceInputError();
+  if (['plan_change_propose', 'plan_change_accept', 'plan_change_decline', 'plan_change_reconcile',
+    'benefit_migration_apply', 'benefit_migration_list'].includes(act) && a === null) throw new CommerceInputError();
+  if (['hold_demo', 'delete_demo'].includes(act) && a === null) throw new CommerceInputError();
   if (act === 'apply_benefit_migration' && a === null) throw new CommerceInputError();
   if (act === 'benefit_migrations' && a === null) throw new CommerceInputError();
   let payload: Record<string, unknown>;
@@ -99,6 +118,34 @@ export function platformCommerceRequest(input: unknown) {
         failureCode: request.failureCode === undefined ? null : text(request.failureCode, 120),
       };
       break;
+    case 'hold_demo':
+    case 'delete_demo':
+      allow(command);
+      payload = {};
+      break;
+    case 'plan_change_propose':
+      allow(command, ['toPlan', 'effectiveOn']);
+      payload = { toPlan: uuid(request.toPlan), effectiveOn: request.effectiveOn };
+      if (!isCivilDay(payload.effectiveOn) || payload.effectiveOn < '2020-01-01' || payload.effectiveOn > '9998-01-01') throw new CommerceInputError();
+      break;
+    case 'plan_change_accept':
+    case 'plan_change_decline':
+    case 'plan_change_reconcile':
+      allow(command, ['changeId']);
+      payload = { changeId: uuid(request.changeId) };
+      break;
+    case 'benefit_migration_apply':
+      allow(command, ['fromVersion', 'toVersion', 'benefit', 'effectiveOn', 'approved']);
+      payload = {
+        fromVersion: positiveInteger(request.fromVersion, 100), toVersion: positiveInteger(request.toVersion, 100),
+        benefit: text(request.benefit, 200), effectiveOn: request.effectiveOn, approved: request.approved,
+      };
+      if (!isCivilDay(payload.effectiveOn) || payload.effectiveOn < '2020-01-01' || payload.effectiveOn > '9998-01-01' || request.approved !== true) throw new CommerceInputError();
+      break;
+    case 'benefit_migration_list':
+      allow(command);
+      payload = {};
+      break;
     case 'convert_demo':
       allow(command, ['demoAcademy', 'verifiedEmail', 'academyName', 'language', 'sport']);
       payload = {
@@ -126,39 +173,50 @@ export function platformCommerceRequest(input: unknown) {
       throw new CommerceInputError();
   }
   if (act === 'create_demo') {
-    return { rpc: 'x30_create_demo', args: { name: payload.name, email: payload.email, phone: payload.phone } };
+    return { rpc: 'x30_create_demo', args: { p_name: payload.name, p_email: payload.email, p_phone: payload.phone } };
   }
   if (act === 'use_invitation') {
-    return { rpc: 'x30_use_invitation', args: { token: payload.token } };
+    return { rpc: 'x30_use_invitation', args: { p_token_hash: payload.token } };
   }
   if (act === 'prepare_demo_delivery') {
-    return { rpc: 'x30_prepare_demo_delivery', args: { invitation: payload.invitation } };
+    return { rpc: 'x30_prepare_demo_delivery', args: { p_invitation_id: payload.invitation } };
   }
   if (act === 'set_demo_delivery') {
     return { rpc: 'x30_set_demo_delivery', args: {
-      invitation: payload.invitation, status: payload.status, operation: op,
-      providerMessageId: payload.providerMessageId, failureCode: payload.failureCode,
+      p_invitation_id: payload.invitation, p_status: payload.status, p_operation_id: op,
+      p_provider_message_id: payload.providerMessageId, p_failure_code: payload.failureCode,
     } };
+  }
+  if (act === 'hold_demo' || act === 'delete_demo') {
+    return { rpc: 'x30_demo_lifecycle_v1', args: { p_academy_id: a, p_operation_id: op, p_action: act === 'hold_demo' ? 'hold' : 'delete' } };
+  }
+  if (act.startsWith('plan_change_')) {
+    return { rpc: 'x30_plan_change_v1', args: { p_academy_id: a, p_operation_id: op,
+      p_action: act.slice('plan_change_'.length), p_payload: payload } };
+  }
+  if (act === 'benefit_migration_apply' || act === 'benefit_migration_list') {
+    return { rpc: 'x30_benefit_migration_v1', args: { p_academy_id: a, p_operation_id: op,
+      p_action: act === 'benefit_migration_apply' ? 'apply' : 'list', p_payload: payload } };
   }
   if (act === 'convert_demo') {
     return { rpc: 'x30_convert_demo', args: {
-      demoAcademy: payload.demoAcademy,
-      verifiedEmail: payload.verifiedEmail,
-      academyName: payload.academyName,
-      language: payload.language,
-      sport: payload.sport,
+      p_demo_academy_id: payload.demoAcademy,
+      p_verified_email: payload.verifiedEmail,
+      p_academy_name: payload.academyName,
+      p_language: payload.language,
+      p_sport: payload.sport,
     } };
   }
   if (act === 'apply_benefit_migration') {
     return { rpc: 'x30_apply_benefit_migration', args: {
-      academy: payload.academy,
-      fromVersion: payload.fromVersion,
-      toVersion: payload.toVersion,
-      benefit: payload.benefit,
+      p_academy_id: payload.academy,
+      p_from_version: payload.fromVersion,
+      p_to_version: payload.toVersion,
+      p_benefit: payload.benefit,
     } };
   }
   if (act === 'benefit_migrations') {
-    return { rpc: 'x30_benefit_migrations', args: { academy: payload.academy } };
+    return { rpc: 'x30_benefit_migrations', args: { p_academy_id: payload.academy } };
   }
   return { rpc: 'x23_command_v1', args: { a, op, act, payload } };
 }
