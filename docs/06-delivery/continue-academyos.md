@@ -83,7 +83,7 @@ Product value for this batch:
 
 ### Ready development action
 
-Complete combined regression for profile, cancellation, program exceptions, reconciliation and demo reactivation. Continue the remaining catalog, limits, finance, support and audit requirements against approved policy.
+Continue catalog, authoritative limits, treasury, expenses, audit and support after resolving the grouped launch decisions. Retain the locally and Foundation-verified provider-free workflows.
 
 ### Separate release follow-up
 
@@ -103,8 +103,8 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
 - Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. Real provider paths remain gated.
-- Local checks: Current connected launch follow-up is in combined regression. Preliminary PostgreSQL 17.11 rehearsal reapplied the previously hosted schema to the prior staging snapshot and preserved original rows. Existing staging release uses Foundation 46227295374.
-- Deployment: Owner promoted 1d6454d2f715bacfe83bef09a322ddbc554617b2. Vercel staging alias verified Ready on dpl_CFjKgGvDYyHcbNb1Qo6hdsv596t1. Foundation 46227295374 passed 60 of 60 on the exact source.
+- Local checks: Combined PostgreSQL, bilingual signed fixture, build, lint, TypeScript, 124 unit tests and experience review passed. Foundation 46316739801 attempt 1 passed all 60 checks on 115f1f9e35dbc7b01a2590db8ba3e8123527937a.
+- Deployment: Last verified staging source is 1d6454d2f715bacfe83bef09a322ddbc554617b2 on dpl_CFjKgGvDYyHcbNb1Qo6hdsv596t1. GitHub Vercel check passed for the new candidate 115f1f9e35dbc7b01a2590db8ba3e8123527937a. Exact preview inspection and Owner promotion remain pending.
 - Hosted verification: Provider-free staging cutover verified through 20261208120000. Signed-in Academy Owner and Platform Owner English and Arabic RTL billing reads passed. Hosted synthetic claim and settlement workflow evidence remains pending.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance remains open.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
