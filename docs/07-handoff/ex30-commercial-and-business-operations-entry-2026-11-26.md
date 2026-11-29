@@ -206,4 +206,43 @@ The Owner selected manual settlement for the synthetic launch model. Academy Own
 
 **Remaining workspace gaps.** The finance view covers the latest paid term and the billing workspace shows recent terms and audits. Scheduled unattended invoicing, long-history navigation, real credit application and refund execution remain outside this checkpoint. The signed-in staging workspace cannot exercise prepaid billing until the schema and the checked application source are available there.
 
+### Commercial records and synthetic demo preview · 29 November
+
+| Work | Candidate behavior | Acceptance evidence |
+| --- | --- | --- |
+| Prepaid invoice archive | Academy Owner and Platform Owner open older invoices through stable 12-record pages for one academy. The archive returns focus to the originating row when the Owner returns to the current invoice. | Disposable SQL checks tied dates, multiple pages, original ordering, foreign cursors and wrong roles. Connected English and Arabic checks open an invoice and return with the keyboard focus restored. |
+| Finance and audit | Platform Owner can reopen any paid term's service-month recognition. The prepaid audit shows 20 scoped records per page. | Disposable SQL contrasts an original paid term with a separately settled successor. It verifies audit cursor scope and a projection limited to event, time, operation and target references. |
+| Private PDFs | Both Owners can download a fictional invoice. A confirmed settlement unlocks the receipt. The amounts and service lines come from the selected record. | Signed fixture checks both languages, actual downloads, private headers, unpaid receipt refusal and foreign or wrong-role refusal. Rendered samples include an Arabic receipt with 6,017.00 cash, 6,000.00 applied, 17.00 unapplied and 0.00 due. |
+| Demo preview | The active demo opens an isolated dataset with 20 players, three classes, six sessions, 40 attendance records, three staff profiles, five sample invoices and derived counts. Holding retains the snapshot. Deleting removes the seeded records while retaining lifecycle history. | Disposable SQL checks data backfill, new creation, linked attendance, real-ledger isolation, role and lifecycle fences. Connected desktop English and narrow Arabic checks browse actual fixture records, close the preview and verify held and deleted responses. |
+
+**Authority and request scope.** [J20-A01](../06-delivery/app-implementation-action-matrix.csv) uses the existing signed commercial route. Archive and preview reads are initiated on open. Each PDF request retrieves one scoped invoice and its own lines before rendering a private response. The billing workflow keeps receipt images, transfer references and sender details in its current private proof action. Demo snapshots have no client table grants and appear through the active lifecycle check. The PDF uses existing invoice or settlement IDs in fictional units. Statutory documents and issuer details require the operating decisions in the frozen vision. The PYSA member-billing reference supported preserving the issued version, historical terms and tenant scope. AcademyOS's platform subscription is separate from family billing.
+
+**Local migration evidence.** The dataset and commercial read migrations are `20261206130000` and `20261208120000`. The connected fixture applies the provider-free workspace dependencies and manual prepaid migration over populated fictional data. The broad database suite also exercises the inactive Paymob fixture on its older compatible function shape before the new previews and prepaid reads. Hosted release requires an exact provider-free migration list rehearsed against an authorized restored backup and a separately checked staging deployment. Paymob, dunning, offline entitlements and conversion migrations require their own gates.
+
+The disposable PostgreSQL 17 dump and restore starts from source migration `20261126120047`, recorded as `20261126140813` in the hosted ledger. The rehearsal applies the following source versions in order after restoring a settled fictional agreement.
+
+```text
+20261128120000
+20261128140000
+20261129120000
+20261130120000
+20261130150000
+20261203120000
+20261204120000
+20261204121000
+20261205120000
+20261206120000
+20261206130000
+20261207120000
+20261208120000
+```
+
+Both this order and the connected fixture's explicit dependency order preserved the existing invoice and settlement values, signed plan-version read and original settlement replay. The synthetic readback covers one settled agreement. Hosted backup compatibility remains a required release check.
+
+**Commercial vision status.** This batch closes the prepaid document and long invoice/audit navigation gaps and supplies a Platform Owner demo preview. Full launch verification still requires schema rehearsal, authorized hosted migration, Owner promotion, signed-in EN/AR checks and Owner acceptance. Remaining product work includes full entitlement metering and expiring exceptions, catalog and regional pricing administration, broader platform finance and reconciliation, unattended invoice issuance, credit application and refund handling, verified prospect access, and demo reactivation or scheduled lifecycle. Credit, refund, statutory invoice, pricing and data-export decisions govern their dependent operations. Paymob requires merchant MOTO and 3DS enrollment, one Test Mode renewal, signed callbacks and inquiry reconciliation. Whop, automatic renewal, retries, dunning, real email, offline entitlements, conversion and later growth retain their recorded gates. EX-26 stays queued.
+
+**Coordination.** The lead kept schema, signed route integration, common source, receipts, Git and CI. Bounded Terra helpers audited the vision and migration dependencies, authored the PDF renderer and demo preview, and extended the connected billing checks. The lead reviewed their changes and ran the combined verification.
+
+**Local verification.** PostgreSQL 17 commercial and prepaid boundaries, the connected English and Arabic workspaces, the synthetic billing notification route, Node 24 production build, compiled-source check, TypeScript, ESLint and all 124 unit tests passed. The application review regenerated all 20 workflow captures and 12 entry states. The commercial captures use the final PDF renderer, and the rendered English and Arabic documents were inspected. The owning suites refreshed the affected shared-source receipts. Tracker, master plan, implementation-register and continuation checks passed.
+
 **Deferred work.** Paymob awaits merchant MOTO and 3DS enrollment confirmation, one Test Mode renewal, signed callbacks and inquiry reconciliation. Its future activation also needs a compatibility rehearsal against the manual prepaid schema. Automatic renewal, retries, dunning, Whop, real payments, real email, offline entitlement expansion, verified demo conversion and advanced analytics remain deferred. Phase 1c follows the app-wide UI/UX pass. EX-26 stays queued.

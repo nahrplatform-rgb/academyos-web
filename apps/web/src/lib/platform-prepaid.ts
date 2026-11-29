@@ -57,6 +57,30 @@ export function prepaidRequest(input: Record<string, unknown>) {
     allow('months');
     return { rpc: 'x23_context_v1', args: { a, v: `prepaid_quote_${term(input.months)}` } };
   }
+  if (action === 'prepaid_history') {
+    allow('view', 'section', 'cursor');
+    const scope = view(input.view);
+    const { section, cursor } = input;
+    if (section !== 'invoices' && section !== 'audit') throw new PrepaidInputError();
+    let key = 'start';
+    if (cursor !== undefined) {
+      if (section === 'invoices') key = identifier(cursor);
+      else {
+        if (typeof cursor !== 'string' || !/^[1-9][0-9]{0,18}$/.test(cursor) ||
+            BigInt(cursor) > 9223372036854775807n) throw new PrepaidInputError();
+        key = cursor;
+      }
+    }
+    return { rpc: 'x23_context_v1', args: { a, v: `prepaid_history_${scope}_${section}_${key}` } };
+  }
+  if (action === 'prepaid_document') {
+    allow('view', 'invoice', 'locale', 'kind');
+    const { kind, locale } = input;
+    if ((kind !== 'invoice' && kind !== 'receipt') || (locale !== 'en' && locale !== 'ar')) throw new PrepaidInputError();
+    const invoiceId = identifier(input.invoice);
+    return { rpc: 'x23_context_v1', args: { a, v: `prepaid_document_${view(input.view)}_${kind}_${invoiceId}` },
+      document: { kind, locale, invoiceId } as const };
+  }
 
   const op = identifier(input.operation);
   let payload: Record<string, unknown>;

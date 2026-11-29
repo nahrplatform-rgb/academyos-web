@@ -1,5 +1,7 @@
 # AcademyOS current-experience review
 
+29 November EX-30 adds prepaid invoice history, private fictional invoice and receipt downloads, paid-term finance history and the Platform Owner's isolated demo preview. The connected English and Arabic fixture exercises these actions against the signed route and disposable database. [Commercial checkpoint](../../docs/07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md#commercial-records-and-synthetic-demo-preview--29-november)
+
 22 November EX-22 adds the synthetic Trainer compensation journey. The review includes verified staff coverage, effective terms, explicit approval, payout recovery and the private Trainer statement. The refreshed shared phone navigation leaves the Attendance register controls reachable in English and Arabic. [EX-22 checkpoint](../../docs/07-handoff/ex22-trainer-compensation-readiness-2026-11-22.md)
 
 16 November WD-71 coverage checkpoint refreshes all 16 component families and eight entry variants, including private-proposal create/roster/prepare and publication create recovery. The [coverage audit](../../docs/07-handoff/mp-b01-wd71-coverage-2026-11-16.md) separates controlled assertions from connected/browser acceptance.

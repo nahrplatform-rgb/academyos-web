@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { paymentProofBytes, prepaidMonths, type PrepaidMonths } from '@/lib/platform-prepaid-contract';
 import { Button, Input, Select } from './ui/controls';
+import { PrepaidDocuments, PrepaidHistory } from './platform-prepaid-history';
 
 type View = 'owner' | 'platform';
 type Translator = (english: string, arabic: string) => string;
@@ -26,9 +27,10 @@ type Billing = { current: string | null; detail: string | null; paidThrough: str
   today: string; invoices: Invoice[]; claims: Claim[]; lines: InvoiceLine[]; methods: Method[]; creditBalance: number;
   needsCycleInvoice: boolean; legacyClaimPending: boolean;
   recognition: { month: string; amount: number; recognized: number }[];
-  audit: { event: string; at: string; operation: string; id: string | null }[];
+  financeInvoice?: string;
 };
-type Props = { view: View; t: Translator; allowed: boolean; refresh: number; read: Read; command: Command };
+type Props = { view: View; t: Translator; academy: string; locale: 'en' | 'ar'; allowed: boolean;
+  refresh: number; read: Read; command: Command };
 
 const money = (cents: number) => (cents / 100).toFixed(2);
 const fieldsStyle = { display: 'grid', gap: '0.5rem', maxWidth: '34rem' };
@@ -219,13 +221,16 @@ function ClaimReview({ claim, view, methods, t, allowed, read, command }: {
   </article>;
 }
 
-export default function PlatformPrepaidBilling({ view, allowed, refresh, t, read, command }: Props) {
+export default function PlatformPrepaidBilling({ academy, locale, view, allowed, refresh, t, read, command }: Props) {
   const [loaded, setLoaded] = useState<{ data: Billing; refresh: number; invoiceId: string } | null>(null);
   const [error, setError] = useState(false);
   const [invoiceId, setInvoiceId] = useState('');
   const [term, setTerm] = useState<PrepaidMonths | ''>('');
   const [quoted, setQuoted] = useState<{ months: PrepaidMonths; refresh: number; quote: Quote | null } | null>(null);
   const issuedCycle = useRef('');
+  const invoiceHeading = useRef<HTMLHeadingElement>(null);
+  const archiveTrigger = useRef<HTMLButtonElement | null>(null);
+  const moveFocus = useRef<'invoice' | 'archive' | null>(null);
   const platform = view === 'platform';
   const data = loaded?.data;
   const canAct = allowed && loaded?.refresh === refresh && loaded.invoiceId === invoiceId;
@@ -253,6 +258,24 @@ export default function PlatformPrepaidBilling({ view, allowed, refresh, t, read
     void command('prepaid_cycle', { view });
   }, [canAct, command, data, platform, view]);
 
+  useEffect(() => {
+    if (!canAct || !moveFocus.current) return;
+    const target = moveFocus.current === 'invoice' ? invoiceHeading.current : archiveTrigger.current;
+    (target?.isConnected ? target : invoiceHeading.current)?.focus();
+    moveFocus.current = null;
+  }, [canAct, invoiceId]);
+
+  function selectInvoice(id: string, trigger: HTMLButtonElement) {
+    archiveTrigger.current = trigger;
+    if (id === invoiceId) {
+      invoiceHeading.current?.focus();
+      return;
+    }
+    moveFocus.current = 'invoice';
+    setInvoiceId(id);
+    setTerm('');
+  }
+
   if (!data) return <section><h2>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
     <p role={error ? 'alert' : 'status'}>{error ? t('Prepaid billing could not be loaded.', 'تعذر تحميل الفوترة مسبقة الدفع.')
       : t('Loading prepaid billing…', 'جارٍ تحميل الفوترة مسبقة الدفع…')}</p></section>;
@@ -261,20 +284,13 @@ export default function PlatformPrepaidBilling({ view, allowed, refresh, t, read
   const quote = quoted?.months === term && quoted.refresh === refresh ? quoted.quote : null;
   const pending = data.claims.some(claim => claim.state === 'pending');
   const canChoose = !platform && data.daysRemaining === 0 && !invoiceId && !pending && !data.legacyClaimPending;
-  const latestPaid = data.invoices.find(item => item.state === 'paid' && item.end === data.lastPrepaidThrough);
+  const financeInvoice = data.invoices.find(item => item.state === 'paid' &&
+    (data.financeInvoice ? item.id === data.financeInvoice : item.end === data.lastPrepaidThrough));
   const recognized = data.recognition.reduce((total, month) => total + month.recognized, 0);
   const state: Record<Invoice['state'], string> = {
     pending: t('Payment pending review', 'الدفع قيد المراجعة'), due: t('Due', 'مستحقة'), paid: t('Paid', 'مدفوعة'),
     expired: t('Expired invoice', 'فاتورة منتهية'), superseded: t('Replaced invoice', 'فاتورة مستبدلة'),
   };
-  const auditLabel: Record<string, string> = {
-    issue: t('Invoice issued', 'إصدار الفاتورة'), cycle: t('Next invoice issued', 'إصدار الفاتورة التالية'),
-    claim: t('Claim submitted', 'تقديم طلب الدفع'), accepted: t('Payment approved and settled', 'اعتماد الدفع وتسويته'),
-    rejected: t('Payment rejected', 'رفض الدفع'), proof_viewed: t('Proof viewed', 'عرض الإثبات'),
-    purge_proof: t('Expired proof deleted', 'حذف الإثبات منتهي الصلاحية'), replay: t('Operation replayed', 'إعادة طلب العملية'),
-    recovery: t('Original operation recovered', 'استعادة العملية الأصلية'),
-  };
-
   return <section>
     <h2>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
     <p>{t('Paid through', 'مدفوع حتى')} <bdi>{data.paidThrough ?? '—'}</bdi> · {t('Coverage days remaining', 'أيام التغطية المتبقية')} {data.daysRemaining}</p>
@@ -303,12 +319,21 @@ export default function PlatformPrepaidBilling({ view, allowed, refresh, t, read
       </div>}
     </div>}
     {data.invoices.length > 0 && <label>{t('Prepaid invoice history', 'سجل فواتير الدفع المسبق')} <Select value={invoiceId}
-      disabled={!canAct} onChange={event => { setInvoiceId(event.target.value); setTerm(''); }}>
+      disabled={!canAct} onChange={event => {
+        archiveTrigger.current = null;
+        setInvoiceId(event.target.value);
+        setTerm('');
+      }}>
       <option value="">{t('Current prepaid invoice', 'فاتورة الدفع المسبق الحالية')}</option>
       {data.invoices.map(item => <option key={item.id} value={item.id}>{item.start} – {item.end} · {state[item.state]}</option>)}
     </Select></label>}
+    <PrepaidHistory {...{ t, read, view, refresh }} section="invoices" allowed={canAct} stateLabels={state} onInvoice={selectInvoice} />
     {invoice && <div>
-      <h3>{t('Prepaid invoice', 'فاتورة الدفع المسبق')}</h3>
+      <h3 ref={invoiceHeading} tabIndex={-1}>{t('Prepaid invoice', 'فاتورة الدفع المسبق')}</h3>
+      {invoiceId && <Button disabled={!canAct} onClick={() => {
+        moveFocus.current = 'archive';
+        setInvoiceId('');
+      }}>{t('Back to current invoice', 'العودة إلى الفاتورة الحالية')}</Button>}
       <p><bdi>{invoice.id}</bdi></p>
       <p>{t('Plan version', 'إصدار الخطة')} {invoice.planVersion} · {t('Covered months', 'الأشهر المشمولة')} {invoice.months} ·
         {' '}{t('Monthly plan price', 'سعر الخطة شهرياً')} <bdi>{money(invoice.monthlyPrice)}</bdi></p>
@@ -319,17 +344,20 @@ export default function PlatformPrepaidBilling({ view, allowed, refresh, t, read
       {invoice.unusedFullMonths !== null && <p>{t('Unused full months eligible for refund review', 'قيمة الأشهر الكاملة المتبقية لمراجعة الاسترداد')} <bdi>{money(invoice.unusedFullMonths)}</bdi></p>}
       <details><summary>{t('Invoice lines', 'بنود الفاتورة')}</summary><Lines lines={data.lines} t={t} /></details>
       {invoice.settlementId && <p>{t('Settlement', 'التسوية')} <bdi>{invoice.settlementId}</bdi> · {t('Applied to invoice', 'المبلغ المخصص للفاتورة')} <bdi>{money(invoice.paid)}</bdi></p>}
+      <PrepaidDocuments key={invoice.id} {...{ t, view, academy, locale }} invoice={invoice.id}
+        receipt={invoice.state === 'paid' && Boolean(invoice.settlementId)} allowed={canAct} />
       {data.claims.map(claim => <ClaimReview key={`${claim.id}:${claim.version}:${claim.proofStatus}`}
         {...{ claim, methods: data.methods, view, t, read, command }} allowed={canAct} />)}
       {!platform && invoice.state === 'due' && !invoiceId &&
         <ClaimForm key={invoice.id} {...{ invoice, methods: data.methods, today: data.today, command, t }} allowed={canAct} />}
     </div>}
     {(platform || data.creditBalance > 0) && <p>{t('Unapplied payment credit', 'رصيد الدفع الدائن غير المستخدم')} <bdi>{money(data.creditBalance)}</bdi></p>}
-    {platform && latestPaid && <section>
+    {platform && financeInvoice && <section>
       <h3>{t('Prepaid finance', 'مالية الدفع المسبق')}</h3>
-      <p>{t('Cash collected upfront', 'النقد المحصّل مقدماً')} <bdi>{money(latestPaid.cash)}</bdi> · <bdi>{latestPaid.transferredOn}</bdi></p>
+      <p>{t('Covered dates', 'تواريخ التغطية')} <bdi>{financeInvoice.start} – {financeInvoice.end}</bdi></p>
+      <p>{t('Cash collected upfront', 'النقد المحصّل مقدماً')} <bdi>{money(financeInvoice.cash)}</bdi> · <bdi>{financeInvoice.transferredOn}</bdi></p>
       <p>{t('Revenue recognized to date', 'الإيراد المعترف به حتى اليوم')} <bdi>{money(recognized)}</bdi> ·
-        {' '}{t('Remaining prepaid revenue', 'الإيراد المدفوع مقدماً المتبقي')} <bdi>{money(latestPaid.paid - recognized)}</bdi></p>
+        {' '}{t('Remaining prepaid revenue', 'الإيراد المدفوع مقدماً المتبقي')} <bdi>{money(financeInvoice.paid - recognized)}</bdi></p>
       <table><caption>{t('Revenue by service month', 'الإيراد حسب شهر الخدمة')}</caption>
         <thead><tr><th scope="col">{t('Service month start', 'بداية شهر الخدمة')}</th><th scope="col">{t('Allocated', 'المخصص')}</th>
           <th scope="col">{t('Recognized', 'المعترف به')}</th></tr></thead>
@@ -337,9 +365,6 @@ export default function PlatformPrepaidBilling({ view, allowed, refresh, t, read
           <td><bdi>{money(month.amount)}</bdi></td><td><bdi>{money(month.recognized)}</bdi></td></tr>)}</tbody>
       </table>
     </section>}
-    {platform && data.audit.length > 0 && <details><summary>{t('Recent commercial audit history', 'سجل التدقيق التجاري الأخير')}</summary>
-      <ul>{data.audit.map((item, index) => <li key={`${item.operation}:${index}`}>
-        {auditLabel[item.event.replace('platform_prepaid.', '')] ?? item.event} · <bdi>{item.at.slice(0, 10)}</bdi> · <bdi>{item.operation}</bdi></li>)}</ul>
-    </details>}
+    {platform && <PrepaidHistory {...{ t, read, view, refresh }} section="audit" allowed={canAct} stateLabels={state} onInvoice={selectInvoice} />}
   </section>;
 }

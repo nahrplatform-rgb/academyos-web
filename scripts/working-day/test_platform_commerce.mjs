@@ -54,7 +54,42 @@ try {
       response.request().postDataJSON()?.action === action);
     async function click(page, action, control) {
       const [response] = await Promise.all([waitAction(page, action), control.click()]);
-      assert.equal(response.status(), 200, JSON.stringify(await response.json()));
+      const result = await response.json();
+      assert.equal(response.status(), 200, JSON.stringify({ action, error: result.error }));
+      return result.data;
+    }
+    async function verifyDemoPreview() {
+      await platform.reload();
+      await field(platform, 'Prospect name', 'اسم المهتم').fill(`Synthetic prospect ${locale}`);
+      await field(platform, 'Prospect email', 'بريد المهتم').fill(`prospect-${locale}@example.invalid`);
+      const demo = await click(platform, 'create_demo', button(platform, 'Create synthetic demo', 'إنشاء عرض تجريبي افتراضي'));
+      const card = platform.locator('article').filter({ hasText: `Synthetic prospect ${locale} (Demo)` });
+      await expect(card).toContainText(t('Seeded data', 'البيانات المزروعة'));
+      const open = card.getByRole('button', { name: t('Preview fictional demo', 'معاينة العرض التجريبي الافتراضي') });
+      const viewport = platform.viewportSize();
+      if (locale === 'ar') await platform.setViewportSize({width:390,height:844});
+      const sample = await click(platform, 'demo_preview', open);
+      assert.deepEqual([sample.players.length,sample.classes.length,sample.sessions.length,sample.attendance.length,
+        sample.staff.length,sample.invoices.length], [20,3,6,40,3,5]);
+      const preview = card.getByRole('region', { name: t('Fictional demo preview', 'معاينة العرض الافتراضي') });
+      await preview.getByText(t('Players (20)', 'اللاعبون (20)'), { exact: true }).click();
+      await expect(preview).toContainText(locale === 'ar' ? sample.players[0].ar : sample.players[0].en);
+      await preview.getByText(t('Invoices (5)', 'الفواتير (5)'), { exact: true }).click();
+      await expect(preview).toContainText((sample.invoices[0].amount / 100).toFixed(2));
+      const readAs = (page, target) => page.request.post(fixture.origin+endpoint, {
+        data:{action:'demo_preview',academy:target}, headers:{origin:fixture.origin},
+      });
+      assert.equal((await readAs(owner, demo.academyId)).status(),403);
+      assert.equal((await readAs(platform, academy)).status(),403);
+      await preview.getByRole('button',{name:t('Close preview','إغلاق المعاينة')}).click();
+      await expect(open).toBeFocused();
+      if (viewport) await platform.setViewportSize(viewport);
+      await click(platform, 'set_demo_delivery', card.getByRole('button',{name:t('Mark synthetic delivery sent','تسجيل التسليم الافتراضي')}));
+      await click(platform, 'hold_demo', card.getByRole('button',{name:t('Hold demo','إيقاف العرض')}));
+      await expect(open).toHaveCount(0);
+      assert.equal((await readAs(platform, demo.academyId)).status(),403);
+      await click(platform, 'delete_demo', card.getByRole('button',{name:t('Delete demo','حذف العرض')}));
+      assert.equal((await readAs(platform, demo.academyId)).status(),403);
     }
     const state = (page, en, ar) => expect(page.locator('main.journey-card')).toContainText(t(en, ar));
     await setDay('2026-11-01');
@@ -227,14 +262,6 @@ try {
       await expect(platform.locator('main.journey-card')).toContainText(t('1 MB / 5000 MB', '1 MB / 5000 MB'));
       await platform.reload();
       await click(platform, 'publish_plan', button(platform, 'Publish version 2', 'نشر الإصدار 2'));
-      await field(platform, 'Prospect name', 'اسم المهتم').fill(`Synthetic prospect ${locale}`);
-      await field(platform, 'Prospect email', 'بريد المهتم').fill(`prospect-${locale}@example.invalid`);
-      await click(platform, 'create_demo', button(platform, 'Create synthetic demo', 'إنشاء عرض تجريبي افتراضي'));
-      await expect(platform.locator('main.journey-card strong').filter({ hasText: `Synthetic prospect ${locale} (Demo)` })).toBeVisible();
-      await expect(platform.locator('main.journey-card')).toContainText(t('Seeded data', 'البيانات المزروعة'));
-      await click(platform, 'set_demo_delivery', button(platform, 'Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي'));
-      await click(platform, 'hold_demo', button(platform, 'Hold demo', 'إيقاف العرض'));
-      await click(platform, 'delete_demo', button(platform, 'Delete demo', 'حذف العرض'));
       await platform.reload();
       await academies.selectOption(academy);
       await expect(field(platform, 'Benefit', 'الميزة')).toBeVisible();
@@ -261,6 +288,7 @@ try {
       await state(owner, 'Agreed offer version: 2', 'إصدار العرض المتفق عليه: 2');
     }
     if (!existing) {
+      await verifyDemoPreview();
       await owner.goto(`${fixture.origin}/${locale}/workspace/${academy}/programs`);
       await button(owner, 'New program', 'برنامج جديد').click();
       await owner.locator('#program-name').fill('Fictional program over quota');

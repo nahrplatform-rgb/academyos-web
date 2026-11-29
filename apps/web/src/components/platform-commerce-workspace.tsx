@@ -3,6 +3,7 @@
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import PlatformDemoPreview from './platform-demo-preview';
 import PlatformPrepaidBilling from './platform-prepaid-billing';
 import { Button, Input, Select } from './ui/controls';
 
@@ -290,6 +291,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
               <p><strong>{demo.name}</strong> · {t('Status', 'الحالة')}: {demo.status}</p>
               <p>{t('Delivery', 'التسليم')}: {demo.deliveryStatus ?? t('Queued', 'في الانتظار')} · {t('Attempts', 'المحاولات')}: {demo.deliveryAttempts ?? 0}</p>
               {demo.seedItems && demo.seedItems.length > 0 && <p>{t('Seeded data', 'البيانات المزروعة')}: {demo.seedItems.map(item => `${ar ? item.labelAr : item.labelEn} ${item.quantity}`).join(' · ')}</p>}
+              {demo.status === 'active' && <PlatformDemoPreview academy={demo.academyId} t={t} read={api} />}
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
                 {demo.status === 'active' && <Button disabled={!allowed} onClick={() => void command('hold_demo', {}, demo.academyId)}>{t('Hold demo', 'إيقاف العرض')}</Button>}
@@ -323,7 +325,8 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
           {context.subscription.status === 'restricted' && <p>{t('New registrations, programs and publications are paused. Existing attendance, billing and recovery remain available.', 'توقفت التسجيلات والبرامج والمنشورات الجديدة مؤقتاً. يظل الحضور الحالي والفوترة والاستعادة متاحين.')}</p>}
           {platform && !context.prepaidAvailable && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
         </section>}
-        {context.prepaidAvailable && <PlatformPrepaidBilling key={academy} {...{ view, t, allowed, refresh, command }} read={readPrepaid} />}
+        {context.prepaidAvailable && <PlatformPrepaidBilling key={academy} {...{ academy, view, t, allowed, refresh, command }}
+          locale={ar ? 'ar' : 'en'} read={readPrepaid} />}
         {completion?.subscription && <section>
           <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
           <p>{t('Storage usage', 'استخدام التخزين')}: {Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn ?? t('Plan default', 'إعداد الخطة')}</bdi></p>

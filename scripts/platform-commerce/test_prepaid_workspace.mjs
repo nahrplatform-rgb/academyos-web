@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import {expect} from '@playwright/test';
 import sharp from 'sharp';
 
@@ -36,6 +38,45 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
       assert.equal(response.status(), status, fields.action);
       assert.match(response.headers()['cache-control'], /no-store/);
       return (await response.json()).data;
+    }
+    async function documentRequest(page, view, invoice, kind, status, targetAcademy = academy) {
+      const response = await page.request.post(fixture.origin+endpoint, {
+        data:{action:'prepaid_document',view,invoice,locale,kind,academy:targetAcademy},
+        headers:{origin:fixture.origin},
+      });
+      assert.equal(response.status(),status,`prepaid_document ${view} ${kind}`);
+      assert.match(response.headers()['cache-control'],/no-store/i);
+      if (status !== 200) return;
+      assert.match(response.headers()['cache-control'],/private/i);
+      assert.match(response.headers()['content-type'],/^application\/pdf(?:;|$)/i);
+      assert.match(response.headers()['content-disposition'],new RegExp(`attachment;.*prepaid-${kind}-${invoice}\\.pdf`, 'i'));
+      const bytes = await response.body();
+      assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+      if (process.env.UI_EVIDENCE_DIR && view === 'platform') {
+        await mkdir(process.env.UI_EVIDENCE_DIR,{recursive:true});
+        await writeFile(join(process.env.UI_EVIDENCE_DIR,`prepaid-${locale}-${kind}.pdf`),bytes);
+      }
+      return bytes;
+    }
+    async function download(page, kind, invoice) {
+      const label = kind === 'invoice' ? t('Download invoice','تنزيل الفاتورة')
+        : t('Download settlement receipt','تنزيل إيصال التسوية');
+      const [file] = await Promise.all([page.waitForEvent('download'),
+        page.getByRole('button',{name:label,exact:true}).click()]);
+      assert.equal(file.suggestedFilename(),`prepaid-${kind}-${invoice}.pdf`);
+      assert.equal((await readFile(await file.path())).subarray(0,5).toString(),'%PDF-');
+    }
+    async function archive(page, view, invoice) {
+      await page.getByText(t('Browse all prepaid invoices','تصفح جميع فواتير الدفع المسبق'),{exact:true}).click();
+      const row = page.getByRole('button',{name:t(`Open invoice ${invoice}`,`فتح الفاتورة ${invoice}`),exact:true});
+      await row.press('Enter');
+      await expect(page.getByRole('heading',{name:t('Prepaid invoice','فاتورة الدفع المسبق'),exact:true})).toBeFocused();
+      await download(page,'invoice',invoice);
+      await page.getByRole('button',{name:t('Back to current invoice','العودة إلى الفاتورة الحالية'),exact:true}).click();
+      await expect(row).toBeFocused();
+      if (view === 'platform') {
+        await page.getByText(t('Prepaid billing audit','تدقيق الفوترة مسبقة الدفع'),{exact:true}).click();
+      }
     }
     async function fillClaim(reference, amount, receipt = sample) {
       await combo(owner,'Payment method','طريقة الدفع').selectOption(ar ? 'wallet' : 'instapay');
@@ -100,6 +141,12 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     await expect(billing(owner)).toContainText(t('Balance due','الرصيد المستحق'));
     await post(outsider,{action:'prepaid_context', view:'owner', invoice},403);
     await post(owner,{action:'prepaid_context',view:'platform'},403);
+    await post(owner,{action:'prepaid_history',view:'owner',section:'audit'},403);
+    await post(outsider,{action:'prepaid_history',view:'owner',section:'invoices'},403);
+    await documentRequest(owner,'owner',invoice,'invoice',200);
+    await documentRequest(owner,'owner',invoice,'receipt',409);
+    await documentRequest(outsider,'owner',invoice,'invoice',403);
+    await documentRequest(owner,'platform',invoice,'invoice',403);
     await post(owner,{action:'prepaid_claim',operation:randomUUID(),invoice,method:'instapay',amount:issued.amount,
       transferredOn:'2026-12-15',reference:'Synthetic invalid transfer',sender:'Synthetic sender',proofType:'image/png',
       proof:Buffer.from('Image contents are invalid').toString('base64')},422);
@@ -166,6 +213,24 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     const paidContext = await post(owner,{action:'prepaid_context',view:'owner',invoice},200);
     assert.equal(paidContext.invoices.find(item=>item.id===invoice).paid,issued.amount);
     assert.equal(paidContext.automaticRenewal,false);
+    const ownerHistory = await post(owner,{action:'prepaid_history',view:'owner',section:'invoices'},200);
+    const archived = ownerHistory.items.find(item=>item.id===invoice);
+    assert.ok(archived, 'issued invoice must appear in the archive');
+    assert.equal(archived.start,quoted.quote.start);
+    assert.equal(archived.end,quoted.quote.end);
+    assert.equal(archived.amount,issued.amount);
+    await documentRequest(owner,'owner',invoice,'receipt',200);
+    await archive(owner,'owner',invoice);
+    await download(owner,'receipt',invoice);
+    const platformHistory = await post(platform,{action:'prepaid_history',view:'platform',section:'invoices'},200);
+    assert.deepEqual(platformHistory.items.find(item=>item.id===invoice),archived);
+    const audit = await post(platform,{action:'prepaid_history',view:'platform',section:'audit'},200);
+    assert.ok(audit.items.length > 0, 'billing audit must contain recorded activity');
+    assert.equal(paidContext.invoices.find(item=>item.id===invoice).settlementId,settled.settlement);
+    await documentRequest(platform,'platform',invoice,'invoice',200);
+    await documentRequest(platform,'platform',invoice,'receipt',200);
+    await archive(platform,'platform',invoice);
+    await download(platform,'receipt',invoice);
     if (!ar) {
       await fixture.db({action:'commerce_clock',academy,day:'2027-03-15'});
       const auto = await act(owner,'prepaid_cycle',()=>owner.reload());
@@ -186,6 +251,6 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
       assert.equal((await post(platform,{action:'prepaid_context',view:'platform',invoice},200)).invoices
         .find(item=>item.id===invoice).settlementId, settled.settlement);
     }
-    console.log(`PASS ${locale} signed-in fixture prepaid selection, quote, claim, private proof, original recovery and settlement`);
+    console.log(`PASS ${locale} signed-in fixture prepaid selection, private proof, recovery, settlement, invoice archive and private PDF downloads`);
   }
 }

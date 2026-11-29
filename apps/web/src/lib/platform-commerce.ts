@@ -40,6 +40,11 @@ export function platformCommerceRequest(input: unknown) {
     allow(['action']);
     return { rpc: 'x30_demo_context', args: {} };
   }
+  if (request.action === 'demo_preview') {
+    allow(common);
+    if (!a) throw new CommerceInputError();
+    return { rpc: 'x23_context_v1', args: { a, v: 'demo_preview' } };
+  }
   if (request.action === 'plan_change_context') {
     allow(['action', 'academy']);
     if (!a) throw new CommerceInputError();

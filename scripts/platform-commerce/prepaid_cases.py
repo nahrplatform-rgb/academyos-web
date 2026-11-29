@@ -24,6 +24,7 @@ def run(test):
                                                'platform_subscriptions', 'platform_plan_versions')}
     test.sql((MIGRATIONS / '20261129120000_ex30_multi_academy.sql').read_text())
     test.sql((MIGRATIONS / '20261207120000_ex30_manual_prepaid_launch.sql').read_text())
+    test.sql((MIGRATIONS / '20261208120000_ex30_prepaid_history_documents.sql').read_text())
     for table, rows in history.items():
         assert data(table, "-'superseded_at'" if table == 'platform_invoices' else '') == rows, table
 
@@ -263,3 +264,71 @@ def run(test):
         current = {row['id']: row for row in data(table)}
         assert all(current[row['id']] == row for row in history[table]), table
     print('PASS expiry and proof deletion, duplicate transfer across academies, prior-cycle cash and recognition, accepted and unresolved changes, automatic collection inactive and legacy history unchanged')
+
+    def read_history(a, selector, subject='user_owner', ok=True):
+        raw = test.sql(f"select public.x23_context_v1('{a}',{literal(selector)})", subject, ok=ok)
+        return json.loads(raw) if ok else None
+
+    # Reopen the original paid term after a successor has been settled.
+    latest = scope(academy_a, 'platform', 'user_platform')
+    original_term = scope(academy_a, 'platform', 'user_platform', selected=invoice)
+    assert original_term['financeInvoice'] == invoice
+    assert sum(row['amount'] for row in latest['recognition']) == next_cycle['amount']
+    assert sum(row['recognized'] for row in original_term['recognition']) == amount
+    assert scope(academy_a, selected=invoice)['recognition'] == []
+
+    receipt = read_history(academy_a, f'prepaid_document_owner_receipt_{invoice}')
+    assert receipt['invoice']['cash'] == amount+2300 and receipt['invoice']['credit'] == 2300
+    assert receipt['invoice']['settlementId'] == first['settlement']
+    assert receipt['invoice']['issuedOn'] == '2026-11-15'
+    assert receipt['invoice']['planVersion'] == 1
+    assert receipt['lines'] == original_term['lines']
+    assert set(receipt) == {'academyName', 'invoice', 'lines'}
+    assert not {'reference', 'sender', 'image', 'proof'} & set(receipt['invoice'])
+    assert read_history(academy_c, f'prepaid_document_owner_invoice_{expiry_invoice}',
+                        'user_other_owner')['invoice']['state'] == 'superseded'
+    read_history(academy_c, f'prepaid_document_owner_receipt_{expiry_invoice}', 'user_other_owner', ok=False)
+    read_history(academy_b, f'prepaid_document_owner_receipt_{invoice}', 'user_other_owner', ok=False)
+    read_history(academy_a, f'prepaid_document_platform_receipt_{invoice}', ok=False)
+    read_history(academy_a, f'prepaid_document_owner_receipt_{invoice}', 'user_other_owner', ok=False)
+
+    # Identical period and creation times deliberately exercise the cursor tie-breaker.
+    test.sql(f"""
+      with older as (
+        insert into academy.platform_invoices(academy_id,subscription_id,amount,issued_on,due_on,period_start,
+          period_end,created_by,superseded_at)
+        select i.academy_id,i.subscription_id,i.amount,'2026-10-01','2026-10-01','2026-10-01','2026-10-31',
+          'fixture',now() from academy.platform_invoices i cross join generate_series(1,15) where i.id='{invoice}'
+        returning id
+      )
+      insert into academy.platform_prepaid_terms(invoice_id,plan_id,months,monthly_price,program_limit,
+        storage_limit_bytes,quote_basis,expires_on,cancellation_policy)
+      select o.id,t.plan_id,1,t.monthly_price,t.program_limit,t.storage_limit_bytes,'fixture','2026-10-15',
+        'no_unused_refund' from older o cross join academy.platform_prepaid_terms t where t.invoice_id='{invoice}';
+      insert into academy.audit_events(actor,academy_id,action,operation_id,details)
+      select 'fixture','{academy_a}','platform_prepaid.claim',gen_random_uuid(),
+        jsonb_build_object('id','{paid_claim}','sender','Synthetic sensitive field') from generate_series(1,22);
+      insert into academy.audit_events(actor,academy_id,action,operation_id)
+      values('fixture','{academy_a}','platformXprepaid.claim',gen_random_uuid());
+    """)
+    first_page = read_history(academy_a, 'prepaid_history_owner_invoices_start')
+    assert len(first_page['items']) == 12 and first_page['nextCursor'] == first_page['items'][-1]['id']
+    assert [item['id'] for item in first_page['items'][:2]] == [next_cycle['id'], invoice]
+    second_page = read_history(academy_a, 'prepaid_history_owner_invoices_' + first_page['nextCursor'])
+    assert len(second_page['items']) == 5 and second_page['nextCursor'] is None
+    ordered = [item['id'] for item in first_page['items'] + second_page['items']]
+    expected = json.loads(test.sql(f"select jsonb_agg(i.id order by i.period_start desc,i.created_at desc,i.id desc) "
+                                   "from academy.platform_invoices i join academy.platform_prepaid_terms t on t.invoice_id=i.id "
+                                   f"where i.academy_id='{academy_a}'"))
+    assert ordered == expected and len(set(ordered)) == 17
+    read_history(academy_b, 'prepaid_history_owner_invoices_' + first_page['nextCursor'], 'user_other_owner', ok=False)
+    read_history(academy_a, 'prepaid_history_owner_invoices_start', 'user_other_owner', ok=False)
+    read_history(academy_a, 'prepaid_history_owner_audit_start', ok=False)
+    events = read_history(academy_a, 'prepaid_history_platform_audit_start', 'user_platform')
+    assert len(events['items']) == 20 and events['nextCursor'] == events['items'][-1]['id']
+    assert set(events['items'][0]) == {'id', 'event', 'at', 'operation', 'target'}
+    earlier = read_history(academy_a, 'prepaid_history_platform_audit_' + events['nextCursor'], 'user_platform')
+    assert int(events['items'][-1]['id']) > int(earlier['items'][0]['id'])
+    assert all(item['event'].startswith('platform_prepaid.') for item in events['items'] + earlier['items'])
+    read_history(academy_b, 'prepaid_history_platform_audit_' + events['nextCursor'], 'user_platform', ok=False)
+    print('PASS stable scoped invoice and audit pages, historical recognition, and synthetic document projections')

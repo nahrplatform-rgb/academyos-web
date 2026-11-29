@@ -6,6 +6,7 @@ import { CommerceInputError, platformCommerceRequest } from '@/lib/platform-comm
 import { ClassMediaVariantError, readClassMediaBytes } from '@/lib/class-media-variant';
 import { normalizePaymentProof } from '@/lib/payment-proof';
 import { isPrepaidRequest, paymentProofWireLimit, PrepaidInputError, prepaidRequest } from '@/lib/platform-prepaid';
+import type { PrepaidDocumentInput } from '@/lib/platform-prepaid-document';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 15;
@@ -33,6 +34,16 @@ export async function POST(request: NextRequest) {
       return respond({ error: 'invalid' }, 413);
     if (prepaid) {
       const command = prepaidRequest(input);
+      if (command.document) {
+        const { kind, locale, invoiceId } = command.document;
+        const data = await rpc(client, command.rpc, command.args) as PrepaidDocumentInput;
+        const { renderPrepaidDocument } = await import('@/lib/platform-prepaid-document');
+        return new Response(Uint8Array.from(await renderPrepaidDocument(data, locale, kind)), { headers: {
+          'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="prepaid-${kind}-${invoiceId}.pdf"`,
+          'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer',
+          'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin',
+        } });
+      }
       if ('payload' in command.args && command.args.payload && command.image)
         command.args.payload.proof = await normalizePaymentProof(command.image);
       const responseBudget = input.action === 'prepaid_proof' ? paymentProofWireLimit : undefined;

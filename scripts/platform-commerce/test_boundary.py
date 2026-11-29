@@ -539,6 +539,41 @@ try:
     assert context('owner', 'user_owner')['invoice'] == original_view['invoice']
     assert cmd('review', review, op=review_op) == approvals[0]
     print('PASS EX-30 Paymob test migration, renewal scope, unresolved events and concurrent one-settlement replay')
+    Boundary.sql((ROOT / 'supabase/migrations/20261206130000_ex30_synthetic_demo_preview.sql').read_text())
+    new_preview_demo = json.loads(test.sql(
+        "select public.x30_create_demo('Fictional preview','preview@example.invalid',null)", 'user_platform'))
+
+    def preview(academy_id, subject='user_platform', ok=True):
+        result = test.sql(f"select public.x23_context_v1('{academy_id}','demo_preview')", subject, ok=ok)
+        return json.loads(result) if ok else None
+
+    for demo in (seeded_demo, new_preview_demo):
+        demo_id = demo['academyId']
+        snapshot = preview(demo_id)
+        assert preview(demo_id) == snapshot
+        assert len(snapshot['players']) == 20 and len(snapshot['attendance']) == 40
+        assert len(snapshot['classes']) == 3 and len(snapshot['sessions']) == 6
+        assert len(snapshot['staff']) == 3 and len(snapshot['invoices']) == 5
+        assert set(snapshot['branch']) == {'en','ar'}
+        players = {player['id']: player for player in snapshot['players']}
+        sessions = {session['id']: session for session in snapshot['sessions']}
+        assert len({(row['player'],row['session']) for row in snapshot['attendance']}) == 40
+        assert all(players[row['player']]['group'] == sessions[row['session']]['group'] for row in snapshot['attendance'])
+        for attendance_status in ('present','absent','late'):
+            assert snapshot['reports'][attendance_status] == sum(
+                row['status'] == attendance_status for row in snapshot['attendance'])
+        assert {row['state'] for row in snapshot['invoices']} == {'paid','due'}
+        for table in ('players','memberships','publication_events','platform_invoices'):
+            assert test.sql(f"select count(*) from academy.{table} where academy_id='{demo_id}'") == '0'
+        preview(demo_id, 'user_owner', ok=False)
+    preview(foreign, ok=False)
+    test.sql("set role authenticated; select * from academy.platform_demo_preview_snapshots", ok=False)
+    demo_id = new_preview_demo['academyId']
+    for action in ('hold','delete'):
+        test.sql(f"select public.x30_demo_lifecycle_v1('{demo_id}','{uid()}','{action}')", 'user_platform')
+        preview(demo_id, ok=False)
+        assert test.sql(f"select count(*) from academy.platform_demo_preview_snapshots where academy_id='{demo_id}'") == ('1' if action == 'hold' else '0')
+    print('PASS fictional demo snapshot creation and backfill, linked records, account/lifecycle fences and operational ledger isolation')
     runpy.run_path(str(ROOT / 'scripts/platform-commerce/prepaid_cases.py'))['run'](test)
 finally:
     Boundary.tearDownClass()

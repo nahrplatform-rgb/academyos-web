@@ -241,7 +241,8 @@ if __name__ == '__main__':
                              '20261204120000_ex30_demo_delivery.sql',
                              '20261204121000_ex30_demo_delivery_gateway.sql',
                              '20261205120000_ex30_plan_changes_demo_workspace.sql',
-                             '20261206120000_ex30_functional_commercial_completion.sql'):
+                             '20261206120000_ex30_functional_commercial_completion.sql',
+                             '20261206130000_ex30_synthetic_demo_preview.sql'):
                 Boundary.sql((ROOT / 'supabase/migrations' / filename).read_text())
         if '--support' in sys.argv:
             migration, = (ROOT / 'supabase/migrations').glob('*_ex24_communications_support.sql')
@@ -340,7 +341,8 @@ if __name__ == '__main__':
                              'playersAfter': int(test.sql(f"select count(*) from academy.players where academy_id={literal(academy)}"))}
                 elif command['action'] == 'commerce_enable_prepaid' and '--commerce' in sys.argv:
                     for filename in ('20261129120000_ex30_multi_academy.sql',
-                                     '20261207120000_ex30_manual_prepaid_launch.sql'):
+                                     '20261207120000_ex30_manual_prepaid_launch.sql',
+                                     '20261208120000_ex30_prepaid_history_documents.sql'):
                         test.sql((ROOT / 'supabase/migrations' / filename).read_text())
                     value = True
                 elif command['action'] == 'commerce_clock' and '--commerce' in sys.argv:

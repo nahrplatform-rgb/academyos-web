@@ -83,13 +83,13 @@ Product value for this batch:
 
 ### Ready development action
 
-The manual prepaid commercial workflow passed local and Foundation verification. Preserve the next authorized commercial checkpoint in the handoff and keep EX-26 queued.
+Continue the next authorized provider-free commercial workspace outcome. Complete applicable catalog and expiring entitlement exception contracts before expanding authorized writes. Preserve the pending provider, identity, legal and offline gates.
 
 ### Separate release follow-up
 
-The exact implementation candidate passed Foundation and has a Ready preview. Staging remains read-only. The hosted prepaid schema, backup rehearsal and Owner promotion remain separate gates. Paymob verification, real operating details and formal working acceptance remain outstanding.
+Use the exact Foundation candidate in the handoff. Staging release requires a rehearsed provider-free migration list, authorized migration, Owner promotion, signed-in English and Arabic checks and separate Owner acceptance.
 
-Scoped dependency gate: Phase 1c follows app-wide UI/UX. Whop deferred by Owner. Later staging migrations need exact approval and backup rehearsal. Keep EX-26 queued.
+Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Staging migrations require exact approval and backup rehearsal. Keep EX-26 queued.
 
 Read current evidence: `docs/07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md`.
 
@@ -102,10 +102,10 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 ## Actual delivery status for the current family
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
-- Implementation: Provider-free commercial foundation plus a prepaid quote, cycle invoice and manual approval path. 1, 3, 6 or 12 months, private InstaPay or wallet receipts, current-role review, once-only settlement, paid-through entitlements, short transfers, unapplied excess credit, service-month recognition and audit. Plan, demo and preserved history checks remain in scope. Automatic collection, Paymob and Whop stay deferred.
-- Local checks: Disposable PostgreSQL 17 commercial and prepaid boundary suites passed. Both Owner workflows passed in English and Arabic with proof access, expiry, deletion, replay, settlement and rejection checks. TypeScript, ESLint, build, 124 unit tests, experience review and documentation validators passed. Foundation 46221961348 attempt 1 passed 60 of 60 on edd8d80f01a64e8740962f8a2837301c3fe90eb7.
-- Deployment: Read-only Vercel staging alias resolved to Ready deployment dpl_4RHgmyNe7CPMCjCEdFBc47mmdoKW and source ea6a22fa434e6c63dd135250e62f2642cd38b0a9. Supabase migration 20261126140813 is the latest hosted record.
-- Hosted verification: The new prepaid migration and signed-in launch workflow await separate hosted authorization. Earlier signed-in EX-30 settlement and language evidence retains its original scope.
+- Implementation: Manual prepaid and provider-free commercial foundation. Both Owner roles can browse scoped invoice history and download fictional documents. The Platform Owner can view historical term finance, page prepaid audit and inspect active fictional demo records. Paymob and Whop remain gated.
+- Local checks: Disposable PostgreSQL and connected English and Arabic checks cover manual prepaid settlement, historical finance, invoice and audit scope, private PDFs and demo preview. Exact batch verification is recorded in the handoff. Prior Foundation run 46221961348 passed all 60 checks on edd8d80f01a64e8740962f8a2837301c3fe90eb7.
+- Deployment: Read-only staging lookup found Ready deployment dpl_4RHgmyNe7CPMCjCEdFBc47mmdoKW on ea6a22fa434e6c63dd135250e62f2642cd38b0a9. Supabase recorded 20261126140813 as the latest hosted migration.
+- Hosted verification: Manual prepaid, historical records and the demo preview await exact hosted migration and signed-in proof. Earlier EX-23 and EX-30 staging checks retain their original scope.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance remains open.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
 
