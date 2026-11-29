@@ -15,10 +15,23 @@ type Subscription = {
 type Invoice = { id: string; amount: number; paid: number; balance: number; issuedOn: string; due: string; periodStart: string; periodEnd: string };
 type Claim = { id: string; amount: number; reference: string; state: string; version: number; submittedOn: string; reason: string | null };
 type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[] };
-type Demo = { academyId: string; name: string; status: 'active' | 'held' | 'deleted'; lastActiveAt: string; heldAt: string | null; deletedAt: string | null; invitationId: string | null; deliveryStatus: string | null; deliveryAttempts: number | null; deliveryChannel: string | null; expiresAt: string | null };
+type Demo = { academyId: string; name: string; status: 'active' | 'held' | 'deleted'; lastActiveAt: string; heldAt: string | null; deletedAt: string | null; invitationId: string | null; deliveryStatus: string | null; deliveryAttempts: number | null; deliveryChannel: string | null; expiresAt: string | null; seedItems?: { type: string; quantity: number; labelEn: string; labelAr: string }[] };
 type PlanChange = { id: string; changeType: string; effectiveOn: string; fromVersion: number; toVersion: number; currentPrice: number; newPrice: number; currentProgramLimit: number; newProgramLimit: number; status: string; acceptedAt: string | null; acceptedBy: string | null };
 type PlanChangeContext = { currentPlan: { version: number; price: number; programLimit: number } | null; requests: PlanChange[] };
 type BenefitMigration = { id: string; fromVersion: number; toVersion: number; benefit: string; effectiveOn: string; approvedBy: string | null };
+type Addon = { id?: string; code: string; name: string; quantity?: number; unitPrice: number; unit: string; effectiveOn?: string; removedOn?: string | null };
+type PaymentMethod = { id: string; type: string; label: string; last4: string | null; provider: string; status: string };
+type Completion = {
+  academyId: string;
+  subscription: { id: string; planVersion: number; price: number; periodStart: string; periodEnd: string; storageLimitBytes: number } | null;
+  invoice: { id: string; amount: number; paid: number; balance: number; billingCycle: string; periodStart: string; periodEnd: string } | null;
+  renewal: { nextPeriodStart: string; ready: boolean; acceptedChange: { id: string; toVersion: number; changeType: string; effectiveOn: string; appliedAt: string | null } | null };
+  addons: Addon[];
+  availableAddons: Addon[];
+  paymentMethods: PaymentMethod[];
+  storage: { bytes: number; limitBytes: number; measuredOn: string | null; source: string };
+  demoSeed: { type: string; quantity: number; labelEn: string; labelAr: string }[];
+};
 type Original = { operation: string; academy?: string };
 type Props = { locale: string; view: View; academy?: string };
 class Failure extends Error { constructor(public code: string) { super(code); } }
@@ -70,6 +83,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
   const [demos, setDemos] = useState<Demo[]>([]);
   const [planChanges, setPlanChanges] = useState<PlanChangeContext | null>(null);
   const [benefitMigrations, setBenefitMigrations] = useState<BenefitMigration[]>([]);
+  const [completion, setCompletion] = useState<Completion | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -90,6 +104,14 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
   const [demoName, setDemoName] = useState('');
   const [demoEmail, setDemoEmail] = useState('');
   const [demoPhone, setDemoPhone] = useState('');
+  const [addonCode, setAddonCode] = useState('');
+  const [addonQuantity, setAddonQuantity] = useState(1);
+  const [addonEffectiveOn, setAddonEffectiveOn] = useState('');
+  const [methodType, setMethodType] = useState('bank_transfer');
+  const [methodLabel, setMethodLabel] = useState('');
+  const [methodLast4, setMethodLast4] = useState('');
+  const [storageBytes, setStorageBytes] = useState(0);
+  const [storageMeasuredOn, setStorageMeasuredOn] = useState('');
   const version = useRef(0);
   const mutation = useRef(false);
 
@@ -116,15 +138,20 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
         academy ? api<PlanChangeContext>({ action: 'plan_change_context', academy }) : Promise.resolve(null),
         platform && academy ? api<BenefitMigration[]>({ action: 'benefit_migration_list', academy, operation: crypto.randomUUID() }) : Promise.resolve(null),
       ]);
+      const completionResult = academy
+        ? await api<Completion>({ action: 'commercial_completion_context', academy })
+        : null;
       if (current === version.current) {
         setContext(result);
         if (demoResult) setDemos(Array.isArray(demoResult.demos) ? demoResult.demos : []);
         if (planChangeResult) setPlanChanges(planChangeResult);
         if (benefitResult) setBenefitMigrations(Array.isArray(benefitResult) ? benefitResult : []);
+        setCompletion(completionResult);
       }
     } catch (cause) {
       if (current !== version.current) return;
       setContext(null);
+      setCompletion(null);
       setError(cause instanceof Failure ? cause.code : 'unavailable');
     } finally { if (current === version.current) setBusy(false); }
   }, [academy, platform, view]);
@@ -165,6 +192,8 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
       setNotice(t('Operation confirmed.', 'تم تأكيد العملية.'));
       if (action === 'claim') setReference('');
       if (action === 'review') { setReviewReason(''); setClaimId(''); setVerified(false); }
+      if (action === 'addon_add') { setAddonCode(''); setAddonQuantity(1); }
+      if (action === 'payment_method_add') { setMethodLabel(''); setMethodLast4(''); }
       setBusy(false); mutation.current = false;
       await load();
     } catch (cause) {
@@ -252,6 +281,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
             {demos.map(demo => <article key={demo.academyId} style={{ border: '1px solid #ddd', padding: '0.75rem', marginTop: '0.75rem' }}>
               <p><strong>{demo.name}</strong> · {t('Status', 'الحالة')}: {demo.status}</p>
               <p>{t('Delivery', 'التسليم')}: {demo.deliveryStatus ?? t('Queued', 'في الانتظار')} · {t('Attempts', 'المحاولات')}: {demo.deliveryAttempts ?? 0}</p>
+              {demo.seedItems && demo.seedItems.length > 0 && <p>{t('Seeded data', 'البيانات المزروعة')}: {demo.seedItems.map(item => `${ar ? item.labelAr : item.labelEn} ${item.quantity}`).join(' · ')}</p>}
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
                 {demo.status === 'active' && <Button disabled={!allowed} onClick={() => void command('hold_demo', {}, demo.academyId)}>{t('Hold demo', 'إيقاف العرض')}</Button>}
@@ -284,6 +314,37 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
           <p>{t('Training programs', 'برامج التدريب')}: {context.subscription.programCount} / {context.subscription.programLimit}</p>
           {context.subscription.status === 'restricted' && <p>{t('New registrations, programs and publications are paused. Existing attendance, billing and recovery remain available.', 'توقفت التسجيلات والبرامج والمنشورات الجديدة مؤقتاً. يظل الحضور الحالي والفوترة والاستعادة متاحين.')}</p>}
           {platform && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
+        </section>}
+        {completion?.subscription && <section>
+          <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
+          <p>{t('Storage usage', 'استخدام التخزين')}: {Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn ?? t('Plan default', 'إعداد الخطة')}</bdi></p>
+          {platform && <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+            <label>{t('Measured storage bytes', 'بايتات التخزين المقاسة')} <Input type="number" min="0" value={storageBytes} disabled={!allowed} onChange={event => setStorageBytes(Number(event.target.value))} /></label>
+            <label>{t('Measured on', 'تاريخ القياس')} <Input type="date" value={storageMeasuredOn} disabled={!allowed} onChange={event => setStorageMeasuredOn(event.target.value)} /></label>
+            <Button disabled={!allowed || !storageMeasuredOn || storageBytes < 0} onClick={() => void command('storage_usage_record', { storageBytes, measuredOn: storageMeasuredOn, source: 'synthetic_measurement' })}>{t('Record usage snapshot', 'تسجيل لقطة الاستخدام')}</Button>
+          </div>}
+          <p>{t('Renewal', 'التجديد')}: <bdi>{completion.renewal.nextPeriodStart}</bdi> · {completion.renewal.ready ? t('Ready for renewal', 'جاهز للتجديد') : t('Not due yet', 'لم يحل موعده')}</p>
+          {completion.renewal.acceptedChange && <p>{t('Accepted change', 'التغيير المقبول')}: {completion.renewal.acceptedChange.changeType} → {t('version', 'الإصدار')} {completion.renewal.acceptedChange.toVersion}</p>}
+          {platform && <Button disabled={!allowed || !completion.renewal.ready || Boolean(completion.invoice && completion.invoice.balance > 0)} onClick={() => void command('renew', {})}>{t('Apply renewal', 'تطبيق التجديد')}</Button>}
+          <h3>{t('Add-ons', 'الإضافات')}</h3>
+          {completion.addons.filter(item => !item.removedOn).map(item => <p key={item.id ?? item.code}>{item.name} · {item.quantity} · {formatMoney(item.unitPrice)} · <bdi>{item.effectiveOn}</bdi>{item.removedOn && <> · {t('removed', 'أزيلت')}</>}</p>)}
+          <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+            <label>{t('Add-on', 'الإضافة')} <Select value={addonCode} disabled={!allowed} onChange={event => setAddonCode(event.target.value)}>
+              <option value="">{t('Select an add-on', 'اختر إضافة')}</option>
+              {completion.availableAddons.map(item => <option key={item.code} value={item.code}>{item.name} · {formatMoney(item.unitPrice)}</option>)}
+            </Select></label>
+            <label>{t('Quantity', 'الكمية')} <Input type="number" min="1" max="1000" value={addonQuantity} disabled={!allowed} onChange={event => setAddonQuantity(Number(event.target.value))} /></label>
+            <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" value={addonEffectiveOn} disabled={!allowed} onChange={event => setAddonEffectiveOn(event.target.value)} /></label>
+            <Button disabled={!allowed || !addonCode || addonQuantity < 1 || !addonEffectiveOn} onClick={() => void command('addon_add', { code: addonCode, quantity: addonQuantity, effectiveOn: addonEffectiveOn })}>{t('Add capacity', 'إضافة سعة')}</Button>
+          </div>
+          <h3>{t('Manual payment methods', 'طرق الدفع اليدوية')}</h3>
+          {completion.paymentMethods.filter(item => item.status === 'active').map(item => <p key={item.id}>{item.label}{item.last4 ? ` · •••• ${item.last4}` : ''} · {item.type} <Button disabled={!allowed} onClick={() => void command('payment_method_remove', { methodId: item.id })}>{t('Remove', 'إزالة')}</Button></p>)}
+          <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+            <label>{t('Type', 'النوع')} <Select value={methodType} disabled={!allowed} onChange={event => setMethodType(event.target.value)}><option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option><option value="manual_card">{t('Manual card', 'بطاقة يدوية')}</option><option value="cash">{t('Cash', 'نقدي')}</option></Select></label>
+            <label>{t('Label', 'الوصف')} <Input value={methodLabel} maxLength={120} disabled={!allowed} onChange={event => setMethodLabel(event.target.value)} /></label>
+            {methodType === 'manual_card' && <label>{t('Last four digits', 'آخر أربعة أرقام')} <Input value={methodLast4} maxLength={4} disabled={!allowed} onChange={event => setMethodLast4(event.target.value)} /></label>}
+            <Button disabled={!allowed || !methodLabel.trim() || (methodType === 'manual_card' && !/^\d{4}$/.test(methodLast4))} onClick={() => void command('payment_method_add', { type: methodType, label: methodLabel.trim(), last4: methodType === 'manual_card' ? methodLast4 : undefined })}>{t('Save manual method', 'حفظ طريقة يدوية')}</Button>
+          </div>
         </section>}
         {context.invoice && <section><h2>{t('Invoice', 'الفاتورة')}</h2>
           <p>{t('Billing period', 'فترة الفوترة')}: <bdi>{context.invoice.periodStart} – {context.invoice.periodEnd}</bdi></p>

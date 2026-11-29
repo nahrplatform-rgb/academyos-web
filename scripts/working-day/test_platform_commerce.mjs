@@ -208,12 +208,28 @@ try {
     await expect(owner.getByText(t('Your payment claim is awaiting review.', 'طلب الدفع قيد المراجعة.'), { exact: false })).toHaveCount(0);
     assert.deepEqual(await fixture.db({ action: 'commerce_audit', academy }), { settlements: 1, approvals: 2 });
     if (index === 0) {
+      await owner.reload();
+      await expect(owner.getByRole('heading', { name: t('Commercial operations', 'العمليات التجارية'), exact: true })).toBeVisible();
+      await combo(owner, 'Type', 'النوع').selectOption('bank_transfer');
+      await field(owner, 'Label', 'الوصف').fill('Synthetic bank account');
+      await click(owner, 'payment_method_add', button(owner, 'Save manual method', 'حفظ طريقة يدوية'));
+      await combo(owner, 'Add-on', 'الإضافة').selectOption({ index: 2 });
+      await field(owner, 'Quantity', 'الكمية').fill('2');
+      await field(owner, 'Effective date', 'تاريخ السريان').fill('2026-12-15');
+      await click(owner, 'addon_add', button(owner, 'Add capacity', 'إضافة سعة'));
+      await platform.reload();
+      await platform.getByRole('combobox', { name: t('Academy', 'الأكاديمية'), exact: true }).selectOption(academy);
+      await field(platform, 'Measured storage bytes', 'بايتات التخزين المقاسة').fill('1250000');
+      await field(platform, 'Measured on', 'تاريخ القياس').fill('2026-11-29');
+      await click(platform, 'storage_usage_record', button(platform, 'Record usage snapshot', 'تسجيل لقطة الاستخدام'));
+      await expect(platform.locator('main.journey-card')).toContainText(t('1 MB / 5000 MB', '1 MB / 5000 MB'));
       await platform.reload();
       await click(platform, 'publish_plan', button(platform, 'Publish version 2', 'نشر الإصدار 2'));
       await field(platform, 'Prospect name', 'اسم المهتم').fill(`Synthetic prospect ${locale}`);
       await field(platform, 'Prospect email', 'بريد المهتم').fill(`prospect-${locale}@example.invalid`);
       await click(platform, 'create_demo', button(platform, 'Create synthetic demo', 'إنشاء عرض تجريبي افتراضي'));
       await expect(platform.locator('main.journey-card strong').filter({ hasText: `Synthetic prospect ${locale} (Demo)` })).toBeVisible();
+      await expect(platform.locator('main.journey-card')).toContainText(t('Seeded data', 'البيانات المزروعة'));
       await click(platform, 'set_demo_delivery', button(platform, 'Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي'));
       await click(platform, 'hold_demo', button(platform, 'Hold demo', 'إيقاف العرض'));
       await click(platform, 'delete_demo', button(platform, 'Delete demo', 'حذف العرض'));

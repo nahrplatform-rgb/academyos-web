@@ -401,6 +401,52 @@ try:
     assert test.sql(f"select count(*) from academy.audit_events where academy_id='{unresolved_academy}' and operation_id='{benefit_op}'") == '1'
     print('PASS EX-30 provider-free plan-change acceptance, unresolved downgrade reconciliation and approved benefit migration')
 
+    # The completion migration applies accepted changes at renewal and keeps the
+    # add-on, usage and manual payment-method records under the same authority.
+    Boundary.sql((ROOT / 'supabase/migrations/20261206120000_ex30_functional_commercial_completion.sql').read_text())
+    test.sql("create or replace function academy.x23_now() returns timestamptz language sql stable as $$ select '2026-12-31 12:00+02'::timestamptz $$")
+    renewal_completion_op = uid()
+    renewed = json.loads(test.sql(
+        f"select public.x30_commercial_completion_v1('{foreign}','{renewal_completion_op}','renew','{{}}'::jsonb)",
+        'user_platform'))
+    assert renewed['status'] == 'issued' and renewed['planVersion'] == 1 and renewed['appliedChange'] is True
+    assert renewed['amount'] == 100000
+    assert json.loads(test.sql(
+        f"select public.x30_commercial_completion_v1('{foreign}','{renewal_completion_op}','renew','{{}}'::jsonb)",
+        'user_platform')) == renewed
+    assert test.sql(f"select version from academy.platform_plan_versions p join academy.platform_subscriptions s on s.plan_id=p.id where s.academy_id='{foreign}'") == '1'
+    assert test.sql(f"select count(*) from academy.platform_invoices where academy_id='{foreign}'") == '1'
+    addon_op = uid()
+    addon = json.loads(test.sql(
+        f"select public.x30_commercial_completion_v1('{foreign}','{addon_op}','addon_add',jsonb_build_object('code','extra_programs','quantity',2,'effectiveOn','2027-01-01'))",
+        'user_other_owner'))
+    assert addon['code'] == 'extra_programs' and addon['quantity'] == 2
+    assert json.loads(test.sql(
+        f"select public.x30_commercial_completion_v1('{foreign}','{addon_op}','addon_add',jsonb_build_object('code','extra_programs','quantity',2,'effectiveOn','2027-01-01'))",
+        'user_other_owner')) == addon
+    method_op = uid()
+    method = json.loads(test.sql(
+        f"select public.x30_commercial_completion_v1('{foreign}','{method_op}','payment_method_add',jsonb_build_object('type','bank_transfer','label','Synthetic bank account'))",
+        'user_other_owner'))
+    assert method['status'] == 'active'
+    usage_op = uid()
+    usage = json.loads(test.sql(
+        f"select public.x30_commercial_completion_v1('{foreign}','{usage_op}','storage_usage_record',jsonb_build_object('storageBytes',1250000,'measuredOn','2026-12-31','source','synthetic_measurement'))",
+        'user_platform'))
+    assert usage['bytes'] == 1250000 and usage['source'] == 'synthetic_measurement'
+    completion = json.loads(test.sql(f"select public.x30_commercial_completion_context('{foreign}')", 'user_other_owner'))
+    assert completion['subscription']['planVersion'] == 1
+    assert completion['storage']['bytes'] == 1250000
+    assert completion['addons'][0]['code'] == 'extra_programs'
+    assert completion['paymentMethods'][0]['label'] == 'Synthetic bank account'
+    seeded_demo = json.loads(test.sql("select public.x30_create_demo('Seeded Demo','seeded@example.invalid',null)", 'user_platform'))
+    assert test.sql(f"select count(*) from academy.platform_demo_seed_items where academy_id='{seeded_demo['academyId']}'") == '8'
+    seeded_context = json.loads(test.sql("select public.x30_demo_context()", 'user_platform'))
+    seeded_row = next(item for item in seeded_context['demos'] if item['academyId'] == seeded_demo['academyId'])
+    assert len(seeded_row['seedItems']) == 8
+    print('PASS EX-30 renewal application, add-ons, storage usage, manual payment methods and demo seed records')
+    test.sql("create or replace function academy.x23_now() returns timestamptz language sql stable as $$ select '2026-11-29 12:00+02'::timestamptz $$")
+
     before_paymob = ledger()
     migration, = (ROOT / 'supabase/migrations').glob('*_ex30_paymob_test_renewal.sql')
     Boundary.sql(migration.read_text())

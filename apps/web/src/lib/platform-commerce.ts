@@ -50,6 +50,11 @@ export function platformCommerceRequest(input: unknown) {
     if (!a) throw new CommerceInputError();
     return { rpc: 'x30_benefit_migration_context', args: { p_academy_id: a } };
   }
+  if (request.action === 'commercial_completion_context') {
+    allow(['action', 'academy']);
+    if (!a) throw new CommerceInputError();
+    return { rpc: 'x30_commercial_completion_context', args: { p_academy_id: a } };
+  }
 
   const op = uuid(request.operation);
   const act = typeof request.action === 'string' ? request.action : '';
@@ -66,6 +71,7 @@ export function platformCommerceRequest(input: unknown) {
   if (['prepare_demo_delivery', 'set_demo_delivery'].includes(act) && a !== null) throw new CommerceInputError();
   if (['plan_change_propose', 'plan_change_accept', 'plan_change_decline', 'plan_change_reconcile',
     'benefit_migration_apply', 'benefit_migration_list'].includes(act) && a === null) throw new CommerceInputError();
+  if (['renew', 'addon_add', 'addon_remove', 'payment_method_add', 'payment_method_remove', 'storage_usage_record'].includes(act) && a === null) throw new CommerceInputError();
   if (['hold_demo', 'delete_demo'].includes(act) && a === null) throw new CommerceInputError();
   if (act === 'apply_benefit_migration' && a === null) throw new CommerceInputError();
   if (act === 'benefit_migrations' && a === null) throw new CommerceInputError();
@@ -156,6 +162,36 @@ export function platformCommerceRequest(input: unknown) {
         sport: text(request.sport ?? 'football', 40),
       };
       break;
+    case 'renew':
+      allow(command);
+      payload = {};
+      break;
+    case 'addon_add':
+      allow(command, ['code', 'quantity', 'effectiveOn']);
+      payload = { code: text(request.code, 80), quantity: positiveInteger(request.quantity, 1000), effectiveOn: request.effectiveOn };
+      if (!isCivilDay(payload.effectiveOn) || payload.effectiveOn < '2020-01-01' || payload.effectiveOn > '9998-01-01') throw new CommerceInputError();
+      break;
+    case 'addon_remove':
+      allow(command, ['code', 'effectiveOn']);
+      payload = { code: text(request.code, 80), effectiveOn: request.effectiveOn };
+      if (!isCivilDay(payload.effectiveOn) || payload.effectiveOn < '2020-01-01' || payload.effectiveOn > '9998-01-01') throw new CommerceInputError();
+      break;
+    case 'payment_method_add':
+      allow(command, ['type', 'label', 'last4']);
+      if (!['bank_transfer', 'manual_card', 'cash'].includes(request.type as string)) throw new CommerceInputError();
+      if (request.last4 !== undefined && (typeof request.last4 !== 'string' || !/^\d{4}$/.test(request.last4))) throw new CommerceInputError();
+      payload = { type: request.type, label: text(request.label, 120), last4: request.last4 ?? null };
+      break;
+    case 'payment_method_remove':
+      allow(command, ['methodId']);
+      payload = { methodId: uuid(request.methodId) };
+      break;
+    case 'storage_usage_record':
+      allow(command, ['storageBytes', 'measuredOn', 'source']);
+      if (typeof request.storageBytes !== 'number' || !Number.isSafeInteger(request.storageBytes) || request.storageBytes < 0 || request.storageBytes > 1_000_000_000_000) throw new CommerceInputError();
+      payload = { storageBytes: request.storageBytes, measuredOn: request.measuredOn, source: request.source };
+      if (!isCivilDay(payload.measuredOn) || !['synthetic_measurement', 'media_variants', 'manual_reconciliation'].includes(request.source as string)) throw new CommerceInputError();
+      break;
     case 'apply_benefit_migration':
       allow(command, ['academy', 'fromVersion', 'toVersion', 'benefit']);
       payload = {
@@ -205,6 +241,11 @@ export function platformCommerceRequest(input: unknown) {
       p_academy_name: payload.academyName,
       p_language: payload.language,
       p_sport: payload.sport,
+    } };
+  }
+  if (['renew', 'addon_add', 'addon_remove', 'payment_method_add', 'payment_method_remove', 'storage_usage_record'].includes(act)) {
+    return { rpc: 'x30_commercial_completion_v1', args: {
+      p_academy_id: a, p_operation_id: op, p_action: act, p_payload: payload,
     } };
   }
   if (act === 'apply_benefit_migration') {

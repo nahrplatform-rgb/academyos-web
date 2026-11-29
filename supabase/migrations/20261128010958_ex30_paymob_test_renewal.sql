@@ -1,7 +1,12 @@
 -- The existing agreement and its original invoice keep their initial period.
-alter table academy.platform_invoices
-  drop constraint platform_invoices_subscription_id_key,
-  add constraint platform_invoices_subscription_period_key unique (subscription_id, period_start);
+do $$ begin
+  if exists(select 1 from pg_constraint where conrelid='academy.platform_invoices'::regclass and conname='platform_invoices_subscription_id_key') then
+    alter table academy.platform_invoices drop constraint platform_invoices_subscription_id_key;
+  end if;
+  if not exists(select 1 from pg_constraint where conrelid='academy.platform_invoices'::regclass and conname='platform_invoices_subscription_period_key') then
+    alter table academy.platform_invoices add constraint platform_invoices_subscription_period_key unique (subscription_id, period_start);
+  end if;
+end $$;
 
 do $migration$
 declare
@@ -13,17 +18,28 @@ declare
   old_claim_select text := 'select * into inv from academy.platform_invoices ' || claim_invoice;
   original_period text := 'where i.subscription_id=s.id and academy.x23_local_day(a) <= s.period_end';
 begin
-  if strpos(context_definition, first_invoice) = 0 or strpos(command_definition, old_claim_select) = 0
-     or strpos(state_definition, original_period) = 0 then
+  if strpos(context_definition, first_invoice) = 0 and strpos(context_definition, 'period_start=sub.period_start') = 0 then
     raise exception 'Unexpected platform billing baseline';
   end if;
-  execute replace(context_definition, first_invoice, 'where subscription_id=sub.id and period_start=sub.period_start;');
-  execute replace(command_definition, old_claim_select,
-    'select i.* into inv from academy.platform_invoices i
-      join academy.platform_subscriptions s on s.id=i.subscription_id
-      where i.id=target and i.academy_id=a and i.period_start=s.period_start;');
-  execute replace(state_definition, original_period,
-    'where i.subscription_id=s.id and i.period_start=s.period_start and academy.x23_local_day(a) <= s.period_end');
+  if strpos(command_definition, old_claim_select) = 0 and strpos(command_definition, 'i.period_start=s.period_start') = 0 then
+    raise exception 'Unexpected platform billing baseline';
+  end if;
+  if strpos(state_definition, original_period) = 0 and strpos(state_definition, 'i.period_start=s.period_start') = 0 then
+    raise exception 'Unexpected platform billing baseline';
+  end if;
+  if strpos(context_definition, 'period_start=sub.period_start') = 0 then
+    execute replace(context_definition, first_invoice, 'where subscription_id=sub.id and period_start=sub.period_start;');
+  end if;
+  if strpos(command_definition, 'i.period_start=s.period_start') = 0 then
+    execute replace(command_definition, old_claim_select,
+      'select i.* into inv from academy.platform_invoices i
+        join academy.platform_subscriptions s on s.id=i.subscription_id
+        where i.id=target and i.academy_id=a and i.period_start=s.period_start;');
+  end if;
+  if strpos(state_definition, 'i.period_start=s.period_start') = 0 then
+    execute replace(state_definition, original_period,
+      'where i.subscription_id=s.id and i.period_start=s.period_start and academy.x23_local_day(a) <= s.period_end');
+  end if;
 end
 $migration$;
 
