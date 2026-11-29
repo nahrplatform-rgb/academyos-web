@@ -83,11 +83,11 @@ Product value for this batch:
 
 ### Ready development action
 
-Finish the combined manual prepaid launch verification. Preserve the EX-30 provider, verified conversion and offline entitlement dependencies.
+The manual prepaid commercial workflow passed local and Foundation verification. Preserve the next authorized commercial checkpoint in the handoff and keep EX-26 queued.
 
 ### Separate release follow-up
 
-Staging remains a read-only reference. The checked manual prepaid candidate needs exact migration approval, backup rehearsal and Owner promotion before hosted tests. Real payment channels, retention policy and legal finance gates need their own approval.
+The exact implementation candidate passed Foundation and has a Ready preview. Staging remains read-only. The hosted prepaid schema, backup rehearsal and Owner promotion remain separate gates. Paymob verification, real operating details and formal working acceptance remain outstanding.
 
 Scoped dependency gate: Phase 1c follows app-wide UI/UX. Whop deferred by Owner. Later staging migrations need exact approval and backup rehearsal. Keep EX-26 queued.
 
@@ -103,7 +103,7 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
 - Implementation: Provider-free commercial foundation plus a prepaid quote, cycle invoice and manual approval path. 1, 3, 6 or 12 months, private InstaPay or wallet receipts, current-role review, once-only settlement, paid-through entitlements, short transfers, unapplied excess credit, service-month recognition and audit. Plan, demo and preserved history checks remain in scope. Automatic collection, Paymob and Whop stay deferred.
-- Local checks: Disposable commercial and connected English and Arabic verification cover the launch workflow. The consolidated local gates and exact Foundation receipt are tracked in the handoff.
+- Local checks: Disposable PostgreSQL 17 commercial and prepaid boundary suites passed. Both Owner workflows passed in English and Arabic with proof access, expiry, deletion, replay, settlement and rejection checks. TypeScript, ESLint, build, 124 unit tests, experience review and documentation validators passed. Foundation 46221961348 attempt 1 passed 60 of 60 on edd8d80f01a64e8740962f8a2837301c3fe90eb7.
 - Deployment: Read-only Vercel staging alias resolved to Ready deployment dpl_4RHgmyNe7CPMCjCEdFBc47mmdoKW and source ea6a22fa434e6c63dd135250e62f2642cd38b0a9. Supabase migration 20261126140813 is the latest hosted record.
 - Hosted verification: The new prepaid migration and signed-in launch workflow await separate hosted authorization. Earlier signed-in EX-30 settlement and language evidence retains its original scope.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance remains open.
