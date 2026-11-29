@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "completed": "2026-11-28T20:45:54.157Z",
+  "completed": "2026-11-29T01:53:01.845Z",
   "checks": [
     "Preparing another event preserves the first pending original and creates an independent second original",
     "Both exact normal URLs reopen from the worker offline with the same protected originals and roster",
@@ -25,7 +25,7 @@
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "scripts/working-day/test_additive_attendance.mjs": "ff02c4bf05af013a4f4ee1bc4db6a2b0749ef736df898c9e2cc00bf255132a79",
     "scripts/working-day/owner_fixture.mjs": "c2fd5ea9b6fc2f4d871748c57c3c2bd8c3fb29de9cf57d2e9ff5a53423ed2dc5",
-    "scripts/working-day/owner_db.py": "6baa4cb179d796573fba59d364ad302fd581b5b214084c428cd0c9fb8613e157",
+    "scripts/working-day/owner_db.py": "1135968a416bc09cf9d678a597c318629f692f5c741e57ba3c25305dd1cb079f",
     "scripts/register-key/bound_fixture.py": "d8c4ff2f06ec58faf7d392cdb7fc3c72c13816e9c445c6bab33f19e92d59160b",
     "scripts/offline-register/dispatch_bridge.py": "4a281f1842a98a4e2e3fb210e7968c042bbdb0c8f15645670213f776f5d9f12b",
     "scripts/register-download/test_boundary.py": "f3d0634de4ccde49c05ef208c1e4cd2c377c6a605e56497eb90db3b92585aed2",
@@ -125,7 +125,7 @@
     "supabase/migrations/20261125151806_ex25_staff_gallery.sql": "0f13c51e6042aefb130c1001dd7c5efb3e106612da3094d70404377d7a6f4056",
     "supabase/migrations/20261126120047_ex30_versioned_monthly_offer.sql": "56bd2bfd98fd505a8853f99990aa7192271ffe990469818f067f0051c7d8c24f",
     "supabase/migrations/20261127120000_ex30_dunning_management.sql": "4449cf070ee8f1535d4c4ec1882053c32d556a543ac4a5c3229642c32a18350e",
-    "supabase/migrations/20261128010958_ex30_paymob_test_renewal.sql": "d6b21456c345a5ee52f42206aa4e46fe72fff600014a1f671a1f6f0b9d2d0dd9",
+    "supabase/migrations/20261128010958_ex30_paymob_test_renewal.sql": "801a2fb03069e128699fe71d6bb2bf371153d408dc310f3661a4d30e404d1896",
     "supabase/migrations/20261128120000_ex30_demo_foundation.sql": "f123ba8c32ba323196db5a1a58dd43e12b0b5a34ad2f72191fcd3d496fa44b07",
     "supabase/migrations/20261128140000_ex30_demo_gateway_paths.sql": "66450147396458e5ad8459680dee83adc521953f541b32e84bd131e89c808d96",
     "supabase/migrations/20261129120000_ex30_multi_academy.sql": "57c5e317ef96f1cd64e26eb119b5d8e23b29b987548cda78e2e43197685a3a40",
@@ -137,6 +137,7 @@
     "supabase/migrations/20261204120000_ex30_demo_delivery.sql": "b568cbf5311d8b4996352da7ebe9920c28f0d1f6ac3fd467363642b72bdea774",
     "supabase/migrations/20261204121000_ex30_demo_delivery_gateway.sql": "723dd8d66d61bedda7945883262b4484c99e2cfdf49abf957a63a6730dccf4e7",
     "supabase/migrations/20261205120000_ex30_plan_changes_demo_workspace.sql": "7ea627fb6a857b1a19d954a036313f1b4129214cf0c48b66556b30dadac455e4",
+    "supabase/migrations/20261206120000_ex30_functional_commercial_completion.sql": "a721cc47b39b8a8d01238ac984e61a330d329d7ffb9d3cc3491b665a262316f5",
     "supabase/tests/harness.sql": "90993cadc7cb58e1c339715a40002ffa7c7a8dd5099ed94afa243e466570d8f0",
     "supabase/tests/membership_boundary.sql": "88cd0b80e74373821cabdac6c0955ae23a3afb3f029ba3cb09aaa2617af0c4b4",
     "supabase/tests/onboarding_boundary.sql": "bf50f455f29622fc05643412c91b50d7fdfb9564221fbf70e942b1f8bb769a0a"

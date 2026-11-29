@@ -32,7 +32,7 @@
   "metrics": {
     "ownerDayReturn": {
       "browser": "156.0.8078.4",
-      "node": "v24.14.0",
+      "node": "v26.9.0",
       "os": "darwin",
       "cases": [
         {
@@ -244,7 +244,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=39643a66-bd1b-4e8d-9b00-5ac97245189d"
+          "task": "#attendance-return=8adc2bd3-a9c6-46c1-b64b-1e1c7296df33"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -326,7 +326,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=4ece540b-3f0d-4721-810b-9d6ddfff8fd6"
+          "task": "#attendance-return=8712780d-546c-44a4-8718-39f2731f652d"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -453,7 +453,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#correction-return=9716189f-4d31-4de1-8cdb-ea5065db7a1b"
+          "task": "#correction-return=312ff222-59c7-40e1-aaae-38235b4bebe9"
         },
         "dirtyCancelPreserved": true
       },
@@ -535,7 +535,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=0f3581bf-4703-4d95-9618-5387dc9d4e00"
+          "task": "#development-return=c5487943-8f68-4681-a500-5a85f46f4b8d"
         },
         "dirtyCancelPreserved": true
       },
@@ -617,7 +617,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=d959bdb3-e9b0-4703-be2b-acca7d7416f7"
+          "task": "#development-return=f4a2dba2-254a-4251-9bf5-4024b74040a3"
         },
         "dirtyCancelPreserved": true
       },
@@ -754,7 +754,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=486d5718-acf6-4fba-a20c-25c52e744165"
+          "task": "#publication-return=ae540df4-c274-4166-ba24-c1fb4c56d53a"
         }
       },
       {
@@ -787,7 +787,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=296c9926-5fd7-493f-b76d-5ae791bc5020"
+          "task": "#publication-return=731a0308-ada0-4112-9bbb-82f01b852b77"
         }
       },
       {
@@ -1035,7 +1035,7 @@
     "scripts/working-day/owner_publication_return.mjs": "ce8b032171f9c70e37ab6f1d9a3edeb618769b166fe8c0f2a0f17cef85254308",
     "scripts/working-day/register_geometry.mjs": "3b0c6155c078722e461c052f2f5a78fde876fc4fc9c9c4f2aeafffbd2e4a46d9",
     "scripts/working-day/owner_fixture.mjs": "c2fd5ea9b6fc2f4d871748c57c3c2bd8c3fb29de9cf57d2e9ff5a53423ed2dc5",
-    "scripts/working-day/owner_db.py": "6baa4cb179d796573fba59d364ad302fd581b5b214084c428cd0c9fb8613e157",
+    "scripts/working-day/owner_db.py": "1135968a416bc09cf9d678a597c318629f692f5c741e57ba3c25305dd1cb079f",
     "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "996d8350b59b0d2b1ed7f070274ab02afef0eb543c558b0bc10a6fbf15c11364",
     "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx": "7c8c07f629daae46c2e5de5db69f9e53b15530afee10869d8b5ae9b46d120150",
     "apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx": "de87ec0609ab2ce72daa98c55ca56ba1c0958dfbb8f8b3e35c5c36a471ba6983",
