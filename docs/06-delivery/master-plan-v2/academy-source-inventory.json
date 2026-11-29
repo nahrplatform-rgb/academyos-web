@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "38c6a1c996716e02b6629dba22345d2f37240369",
+  "source_anchor": "ea6a22fa434e6c63dd135250e62f2642cd38b0a9",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -350,8 +350,8 @@
     },
     {
       "path": "apps/web/src/app/api/platform-commerce/route.ts",
-      "sha256": "b44c99a09c34b8a6644ea00dd89909ea0a277c3cb69b92a12cde1c052d3c4ea2",
-      "bytes": 2054
+      "sha256": "aeab5f23c082936c0ce0b76a88b0564f9033112c9387d03aab21695f1a81c159",
+      "bytes": 2923
     },
     {
       "path": "apps/web/src/app/api/platform-commerce-webhook/route.ts",
@@ -580,13 +580,18 @@
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "d1622d2a9fb6b9b51a801d8aed0cfc83416affbc7750d579e48d3c06363d7b29",
-      "bytes": 37735
+      "sha256": "60725ea471e4d8bab147ab3e86097c9fbb4e39ed43f6dc2a9a2d0f548c9d957d",
+      "bytes": 38557
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-workspace.tsx",
       "sha256": "f228059e3e46a372134b58054d940095ebcee67815de433de6ec0b8d39d12332",
       "bytes": 13362
+    },
+    {
+      "path": "apps/web/src/components/platform-prepaid-billing.tsx",
+      "sha256": "0e939124335de2f85f294455baf01d932575af205740d711f21b27d746ec290a",
+      "bytes": 24667
     },
     {
       "path": "apps/web/src/components/player-lifecycle.tsx",
@@ -1000,8 +1005,8 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
-      "sha256": "9167f3d3a55344f03f6d2f3f30084230c85c73e64529f1b1ce91fa19cf886cc3",
-      "bytes": 3578
+      "sha256": "bd62980ecf6a237e6856b560902e693da9a85836ead1ec01f5944c12c9e4ce8a",
+      "bytes": 3609
     },
     {
       "path": "apps/web/src/lib/onboarding.test.ts",
@@ -1027,6 +1032,11 @@
       "path": "apps/web/src/lib/payment-adapter.ts",
       "sha256": "05cf0cb24a68cf99b5a0e129504c48cc65fe27471a7a4f3b87912f5fdc984bfa",
       "bytes": 4486
+    },
+    {
+      "path": "apps/web/src/lib/payment-proof.ts",
+      "sha256": "b072d10ae223c102dc97fee16fe266c829112ba4b67b9dedbe5c785a293f9456",
+      "bytes": 1203
     },
     {
       "path": "apps/web/src/lib/paymob-renewal.ts",
@@ -1072,6 +1082,16 @@
       "path": "apps/web/src/lib/platform-commerce.ts",
       "sha256": "9bed166461aabcf340c5527c3203cd2c14e9e70430bbe92d8f9885e886d8202f",
       "bytes": 13453
+    },
+    {
+      "path": "apps/web/src/lib/platform-prepaid-contract.ts",
+      "sha256": "087dfac2ad977c5e42ed448311423d99edbcf1a9c20aba55ab592c48c9e2b493",
+      "bytes": 157
+    },
+    {
+      "path": "apps/web/src/lib/platform-prepaid.ts",
+      "sha256": "6d7292d246f25f004ea836b88b7fc9b223d7a3d1003a6eb900f8337a1beef0d6",
+      "bytes": 4611
     },
     {
       "path": "apps/web/src/lib/player-photo.ts",
@@ -1647,6 +1667,11 @@
       "path": "supabase/migrations/20261206120000_ex30_functional_commercial_completion.sql",
       "sha256": "a721cc47b39b8a8d01238ac984e61a330d329d7ffb9d3cc3491b665a262316f5",
       "bytes": 24917
+    },
+    {
+      "path": "supabase/migrations/20261207120000_ex30_manual_prepaid_launch.sql",
+      "sha256": "238fd45a27d7e23307c0a0462a42bd40d79db15f4d6357bd12d1e05ce606fb28",
+      "bytes": 38190
     }
   ],
   "page_paths": [
@@ -2293,6 +2318,48 @@
       ]
     },
     {
+      "path": "apps/web/src/lib/platform-prepaid.ts",
+      "line": 65,
+      "case_labels": [
+        "prepaid_issue"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-prepaid.ts",
+      "line": 70,
+      "case_labels": [
+        "prepaid_cycle"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-prepaid.ts",
+      "line": 74,
+      "case_labels": [
+        "prepaid_claim"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-prepaid.ts",
+      "line": 87,
+      "case_labels": [
+        "prepaid_review"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-prepaid.ts",
+      "line": 94,
+      "case_labels": [
+        "prepaid_proof"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-prepaid.ts",
+      "line": 98,
+      "case_labels": [
+        "prepaid_purge_proof"
+      ]
+    },
+    {
       "path": "apps/web/src/lib/programs.ts",
       "line": 36,
       "case_labels": [
@@ -2560,10 +2627,10 @@
     }
   ],
   "counts": {
-    "source_files": 329,
+    "source_files": 334,
     "page_paths": 49,
     "api_routes": 35,
-    "migrations": 64
+    "migrations": 65
   },
   "pwa_metadata": {
     "public_manifest_present": false,

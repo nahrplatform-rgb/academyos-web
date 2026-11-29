@@ -539,5 +539,6 @@ try:
     assert context('owner', 'user_owner')['invoice'] == original_view['invoice']
     assert cmd('review', review, op=review_op) == approvals[0]
     print('PASS EX-30 Paymob test migration, renewal scope, unresolved events and concurrent one-settlement replay')
+    runpy.run_path(str(ROOT / 'scripts/platform-commerce/prepaid_cases.py'))['run'](test)
 finally:
     Boundary.tearDownClass()

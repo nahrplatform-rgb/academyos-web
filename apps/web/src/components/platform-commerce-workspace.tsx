@@ -3,6 +3,7 @@
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import PlatformPrepaidBilling from './platform-prepaid-billing';
 import { Button, Input, Select } from './ui/controls';
 
 type View = 'platform' | 'owner';
@@ -14,7 +15,7 @@ type Subscription = {
 };
 type Invoice = { id: string; amount: number; paid: number; balance: number; issuedOn: string; due: string; periodStart: string; periodEnd: string };
 type Claim = { id: string; amount: number; reference: string; state: string; version: number; submittedOn: string; reason: string | null };
-type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[] };
+type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[]; prepaidAvailable?: boolean; prepaidCurrent?: boolean };
 type Demo = { academyId: string; name: string; status: 'active' | 'held' | 'deleted'; lastActiveAt: string; heldAt: string | null; deletedAt: string | null; invitationId: string | null; deliveryStatus: string | null; deliveryAttempts: number | null; deliveryChannel: string | null; expiresAt: string | null; seedItems?: { type: string; quantity: number; labelEn: string; labelAr: string }[] };
 type PlanChange = { id: string; changeType: string; effectiveOn: string; fromVersion: number; toVersion: number; currentPrice: number; newPrice: number; currentProgramLimit: number; newProgramLimit: number; status: string; acceptedAt: string | null; acceptedBy: string | null };
 type PlanChangeContext = { currentPlan: { version: number; price: number; programLimit: number } | null; requests: PlanChange[] };
@@ -84,6 +85,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
   const [planChanges, setPlanChanges] = useState<PlanChangeContext | null>(null);
   const [benefitMigrations, setBenefitMigrations] = useState<BenefitMigration[]>([]);
   const [completion, setCompletion] = useState<Completion | null>(null);
+  const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -118,6 +120,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
   const errorMessage = (code: string) => ({
     denied: t('Access is unavailable. Check your account and current permission.', 'الصلاحية غير متاحة. تحقق من الحساب والصلاحية الحالية.'),
     invalid: t('Check the entered values.', 'تحقق من البيانات المدخلة.'),
+    invalid_proof: t('The payment proof could not be read as a valid image.', 'تعذر قراءة إثبات الدفع كصورة صالحة.'),
     conflict: t('The saved information changed. Review the current details.', 'تغيرت البيانات المحفوظة. راجع التفاصيل الحالية.'),
     review_required: t('The reviewed information changed. Refresh and review it again.', 'تغيرت البيانات التي راجعتها. حدّث الصفحة وراجعها مجدداً.'),
     limited: t('Too many requests. Wait briefly and retry.', 'طلبات كثيرة. انتظر قليلاً وحاول مجدداً.'),
@@ -147,6 +150,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
         if (planChangeResult) setPlanChanges(planChangeResult);
         if (benefitResult) setBenefitMigrations(Array.isArray(benefitResult) ? benefitResult : []);
         setCompletion(completionResult);
+        setRefresh(value => value + 1);
       }
     } catch (cause) {
       if (current !== version.current) return;
@@ -155,6 +159,8 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
       setError(cause instanceof Failure ? cause.code : 'unavailable');
     } finally { if (current === version.current) setBusy(false); }
   }, [academy, platform, view]);
+
+  const readPrepaid = useCallback(<T,>(fields: Record<string, unknown>) => api<T>({ ...fields, academy }), [academy]);
 
   useEffect(() => {
     let live = true;
@@ -178,13 +184,13 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
   }, [load]);
 
   async function command(action: string, fields: Record<string, unknown>, scope = academy) {
-    if (busy || pending || !recoveryReady || recoveryBlocked || mutation.current) return;
+    if (busy || pending || !recoveryReady || recoveryBlocked || mutation.current) return false;
     const original: Original = { operation: crypto.randomUUID(), ...(scope ? { academy: scope } : {}) };
     try {
       const value = JSON.stringify(original);
       sessionStorage.setItem(key, value);
       if (sessionStorage.getItem(key) !== value) throw Error();
-    } catch { setError('storage'); return; }
+    } catch { setError('storage'); return false; }
     mutation.current = true; setPending(original); setBusy(true); setError(''); setNotice('');
     try {
       await api({ action, ...original, ...fields });
@@ -196,14 +202,16 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
       if (action === 'payment_method_add') { setMethodLabel(''); setMethodLast4(''); }
       setBusy(false); mutation.current = false;
       await load();
+      return true;
     } catch (cause) {
       const code = cause instanceof Failure ? cause.code : 'unavailable';
-      if (['denied', 'invalid', 'conflict', 'review_required', 'limited', 'setup_required'].includes(code)) {
+      if (['denied', 'invalid', 'invalid_proof', 'conflict', 'review_required', 'limited', 'setup_required'].includes(code)) {
         sessionStorage.removeItem(key); setPending(null);
         if (code === 'denied') setContext(null);
         setError(code);
       } else setError('unknown');
       setBusy(false); mutation.current = false;
+      return false;
     }
   }
 
@@ -313,8 +321,9 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
           <p>{t('Due date', 'تاريخ الاستحقاق')}: <bdi>{context.subscription.due}</bdi> · {t('Grace ends', 'نهاية السماح')}: <bdi>{context.subscription.graceEnd}</bdi></p>
           <p>{t('Training programs', 'برامج التدريب')}: {context.subscription.programCount} / {context.subscription.programLimit}</p>
           {context.subscription.status === 'restricted' && <p>{t('New registrations, programs and publications are paused. Existing attendance, billing and recovery remain available.', 'توقفت التسجيلات والبرامج والمنشورات الجديدة مؤقتاً. يظل الحضور الحالي والفوترة والاستعادة متاحين.')}</p>}
-          {platform && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
+          {platform && !context.prepaidAvailable && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
         </section>}
+        {context.prepaidAvailable && <PlatformPrepaidBilling key={academy} {...{ view, t, allowed, refresh, command }} read={readPrepaid} />}
         {completion?.subscription && <section>
           <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
           <p>{t('Storage usage', 'استخدام التخزين')}: {Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn ?? t('Plan default', 'إعداد الخطة')}</bdi></p>
@@ -325,7 +334,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
           </div>}
           <p>{t('Renewal', 'التجديد')}: <bdi>{completion.renewal.nextPeriodStart}</bdi> · {completion.renewal.ready ? t('Ready for renewal', 'جاهز للتجديد') : t('Not due yet', 'لم يحل موعده')}</p>
           {completion.renewal.acceptedChange && <p>{t('Accepted change', 'التغيير المقبول')}: {completion.renewal.acceptedChange.changeType} → {t('version', 'الإصدار')} {completion.renewal.acceptedChange.toVersion}</p>}
-          {platform && <Button disabled={!allowed || !completion.renewal.ready || Boolean(completion.invoice && completion.invoice.balance > 0)} onClick={() => void command('renew', {})}>{t('Apply renewal', 'تطبيق التجديد')}</Button>}
+          {platform && !context.prepaidAvailable && <Button disabled={!allowed || !completion.renewal.ready || Boolean(completion.invoice && completion.invoice.balance > 0)} onClick={() => void command('renew', {})}>{t('Apply renewal', 'تطبيق التجديد')}</Button>}
           <h3>{t('Add-ons', 'الإضافات')}</h3>
           {completion.addons.filter(item => !item.removedOn).map(item => <p key={item.id ?? item.code}>{item.name} · {item.quantity} · {formatMoney(item.unitPrice)} · <bdi>{item.effectiveOn}</bdi>{item.removedOn && <> · {t('removed', 'أزيلت')}</>}</p>)}
           <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
@@ -346,19 +355,19 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
             <Button disabled={!allowed || !methodLabel.trim() || (methodType === 'manual_card' && !/^\d{4}$/.test(methodLast4))} onClick={() => void command('payment_method_add', { type: methodType, label: methodLabel.trim(), last4: methodType === 'manual_card' ? methodLast4 : undefined })}>{t('Save manual method', 'حفظ طريقة يدوية')}</Button>
           </div>
         </section>}
-        {context.invoice && <section><h2>{t('Invoice', 'الفاتورة')}</h2>
+        {context.invoice && !context.prepaidCurrent && <section><h2>{t('Invoice', 'الفاتورة')}</h2>
           <p>{t('Billing period', 'فترة الفوترة')}: <bdi>{context.invoice.periodStart} – {context.invoice.periodEnd}</bdi></p>
           <p>{t('Issued', 'تاريخ الإصدار')}: <bdi>{context.invoice.issuedOn}</bdi> · {t('Due date', 'تاريخ الاستحقاق')}: <bdi>{context.invoice.due}</bdi></p>
           <p>{t('Amount', 'المبلغ')}: {formatMoney(context.invoice.amount)} · {t('Paid', 'المدفوع')}: {formatMoney(context.invoice.paid)} · {t('Balance', 'المتبقي')}: {formatMoney(context.invoice.balance)}</p>
           {!platform && context.invoice.balance > 0 && (claimPending
             ? <p role="status">{t('Your payment claim is awaiting review. The balance updates after the Platform Owner verifies the payment.', 'طلب الدفع قيد المراجعة. يتحدّث الرصيد بعد أن يتحقق مالك المنصة من الدفع.')}</p>
-            : <section><h3>{t('Submit a bank payment claim', 'تقديم طلب دفع بنكي')}</h3>
+            : !context.prepaidAvailable && <section><h3>{t('Submit a bank payment claim', 'تقديم طلب دفع بنكي')}</h3>
             <p>{t('Claim amount', 'مبلغ الطلب')}: {formatMoney(context.invoice.balance)}</p>
             <label>{t('Bank reference', 'المرجع البنكي')} <Input value={reference} maxLength={120} disabled={!allowed} onChange={event => setReference(event.target.value)} /></label>
             <Button disabled={!allowed || !reference.trim()} onClick={() => void command('claim', { invoice: context.invoice?.id, amount: context.invoice?.balance, reference: reference.trim() })}>{t('Submit claim', 'تقديم الطلب')}</Button>
           </section>)}
         </section>}
-        {academy && context.claims.length > 0 && <section><h2>{t('Payment claims', 'طلبات الدفع')}</h2>
+        {academy && !context.prepaidCurrent && context.claims.length > 0 && <section><h2>{t('Payment claims', 'طلبات الدفع')}</h2>
           {context.claims.map(claim => <article key={claim.id}>
             <p>{t('Amount', 'المبلغ')}: {formatMoney(claim.amount)} · {t('Bank reference', 'المرجع البنكي')}: <bdi>{claim.reference}</bdi></p>
             <p>{t('Submitted', 'تاريخ التقديم')}: <bdi>{claim.submittedOn}</bdi> · {labels[claim.state] ?? claim.state}{claim.reason && <> · {t('Review reason', 'سبب المراجعة')}: {claim.reason}</>}</p>

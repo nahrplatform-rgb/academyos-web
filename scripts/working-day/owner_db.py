@@ -338,6 +338,11 @@ if __name__ == '__main__':
                              'existingAttendanceReadable': attendance_readable,
                              'playersBefore': players_before,
                              'playersAfter': int(test.sql(f"select count(*) from academy.players where academy_id={literal(academy)}"))}
+                elif command['action'] == 'commerce_enable_prepaid' and '--commerce' in sys.argv:
+                    for filename in ('20261129120000_ex30_multi_academy.sql',
+                                     '20261207120000_ex30_manual_prepaid_launch.sql'):
+                        test.sql((ROOT / 'supabase/migrations' / filename).read_text())
+                    value = True
                 elif command['action'] == 'commerce_clock' and '--commerce' in sys.argv:
                     day = datetime.date.fromisoformat(command['day'])
                     academy = literal(uuid.UUID(command['academy']))

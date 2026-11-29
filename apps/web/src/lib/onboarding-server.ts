@@ -32,7 +32,7 @@ export async function onboardingSession() {
   if (!token) throw new JourneyError("denied", 401);
   return { subject: session.userId, client: onboardingDatabase(token, session.userId) };
 }
-export async function rpc(client: ReturnType<typeof onboardingDatabase>, name: string, args: Record<string, unknown> = {}) {
+export async function rpc(client: ReturnType<typeof onboardingDatabase>, name: string, args: Record<string, unknown> = {}, responseLimit = 32768) {
   let data: unknown, error: { code?: string } | undefined;
   try { ({ data } = await client.rpc(name, args).throwOnError()); }
   catch (cause) {
@@ -45,7 +45,7 @@ export async function rpc(client: ReturnType<typeof onboardingDatabase>, name: s
     if (code === "unavailable") console.error("onboarding.rpc_unavailable", { code: /^[A-Z0-9]{5,10}$/.test(error.code ?? "") ? error.code : "unknown" });
     throw new JourneyError(code, code === "denied" ? 403 : ["conflict", "review_required", "program_limit"].includes(code) ? 409 : code === "plan_restricted" ? 423 : code === "setup_required" ? 428 : code === "invalid" ? 422 : 503);
   }
-  if (data === null || Buffer.byteLength(JSON.stringify(data), "utf8") > 32768) throw new JourneyError("unavailable");
+  if (data === null || Buffer.byteLength(JSON.stringify(data), "utf8") > responseLimit) throw new JourneyError("unavailable");
   return data;
 }
 export async function recipientProof(subject: string, id: string, token: string) {

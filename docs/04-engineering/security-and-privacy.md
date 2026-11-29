@@ -47,6 +47,12 @@ Before real data, complete one row per data class: purpose, subject, controller/
 
 Keep health/safety notes minimal and operationally necessary. Avoid analytics or replay on sensitive child/finance screens by default. Do not send names, emails, free-text messages, tokens or proof images to telemetry. Consent records name purpose and policy version and retain a revocation history where permitted.
 
+### Synthetic platform payment proof
+
+The Academy Owner submits a fictional JPEG or PNG of at most 1 MiB with the invoice claim. The authenticated same-origin route validates the image contents and normalizes the proof to a metadata-free JPEG before the database stores it in a restricted table. The claim retains the minimum transfer facts for reconciliation. Proof bytes stay out of operation receipts, audit details, feature telemetry and offline storage.
+
+Only the current Academy Owner in the record's academy scope or the current Platform Owner in commercial scope can read the proof. Each read is audited and uses a fresh signed request with a no-store response. Pending claims retain their proof during review. The synthetic retention window is 90 days after a terminal decision. Read access ends at expiry. The Platform Owner can then purge the stored bytes through a separate audited operation. Invoice, settlement, reference and review history stay available under the financial-record policy. Real proof storage, legal holds, backup expiry and lawful deletion require the D-015 decision before real operating use. [Launch workflow](../02-workflows/platform-billing.md#manual-prepaid-launch-policy--29-november-2026)
+
 ## Security review and release evidence
 
 Review dependencies, secret exposure, application authorization, database policies/grants, private storage, provider signatures, offline leakage and recovery. Automated dependency scanning is one layer; a zero-finding scan is not a full security review. Run a focused independent review before commercial launch if staffing/budget permits, and track findings with owner, severity, reproduction, fix and retest evidence.

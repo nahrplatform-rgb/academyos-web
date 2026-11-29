@@ -18,6 +18,12 @@ Keep canonical **AO-047–084**, their AT cases and the three domain contracts: 
 
 Each has one canonical financial record and its own scope, state machine, currency and correction semantics. They may share amount/date/receipt UI primitives; they must not share a universal balance, a client-derived Paid flag or a generic timestamp-wins writer. A platform payment is not family revenue. An earning approval is not cash disbursement. A device save is not a settled payment.
 
+## Manual prepaid platform billing
+
+The Platform Owner reconciles the actual credited amount, separate invoice allocation and any excess held as unapplied credit. When payment is pending, rejected or short, the invoice amount stays due. A confirmed claim, its single settlement and the invoice service lines retain their source links. A replay adds no financial movement.
+
+The synthetic Platform Owner view reports the latest prepaid term's cash received and its service-month allocation. Each line accrues over its covered civil dates through the last completed day in the academy's time zone. Minor units round down during service and the final day clears the remainder. Remaining unrecognized revenue is the amount applied to the term less the earned amount. Available prepaid days and unapplied overpayment credit are separate from revenue. Statutory accounting and real refund or credit execution have their own operating gates. [Manual prepaid launch policy](../../02-workflows/platform-billing.md#manual-prepaid-launch-policy--29-november-2026)
+
 ## Design the job before choosing mechanisms
 
 The first meaningful screen explains amount, period, status, why it exists and the next permitted action. It offers drilldown to source and retained history without forcing a full ledger investigation for routine work. Show authoritative totals and a separate Unavailable/partially prepared state. A profile should link its permitted financial context rather than hold a second editable balance.

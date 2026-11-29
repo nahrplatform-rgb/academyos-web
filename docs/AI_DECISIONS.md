@@ -33,6 +33,12 @@ Significant technical/product-delivery decisions and rationale for future sessio
 - **Attendance redesign (design-scoped):** all-or-nothing register save behavior for selected marks under stated checks (implementation/acceptance tracked separately).
 - **Owner register/offline slice:** approved private policy/scope and connected design elements recorded with separate activation/security/evidence gates.
 
+## Manual settlement and prepaid billing launch policy
+
+**29 November 2026.** The Owner selected manual settlement for the synthetic EX-30 launch model. Academy Owners choose 1, 3, 6 or 12 prepaid months on their existing subscription. They review a versioned quote and submit one private InstaPay or approved-wallet claim against the issued invoice. A separate Platform Owner verifies the receiving-account credit and approves or records a rejection reason. Approval advances coverage and posts the invoice allocation once. Provider collection, automatic renewal, retries and dunning remain deferred.
+
+This decision amends the launch specification. The frozen master baseline governs the wider program. The scoped synthetic contract defines unapplied overpayment credit, proof expiry, annual refund review and service-month recognition. Real operating details require the existing approval and compliance gates. [Platform billing launch specification](02-workflows/platform-billing.md#manual-prepaid-launch-policy--29-november-2026)
+
 ## Open / dependent decisions (do not assume resolved)
 - Launch geography/entity/currency/tax, acquisition model beyond pilot, detailed authority/delegation, minors/guardian/player access policies, billing/pricing/refunds/credits/compensation, payment providers/eligibility, broader offline per-command rules and device/key readiness, attendance/evaluation/communications/retention specifics, recovery targets, inventory scope, native priorities, support preview, budgets/team access — tracked in `docs/00-governance/decisions-and-open-questions.md` and related packets.
 

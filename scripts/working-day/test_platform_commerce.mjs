@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { ownerFixture } from './owner_fixture.mjs';
+import {verifyPrepaidWorkspace} from '../platform-commerce/test_prepaid_workspace.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const temp = await mkdtemp(join(tmpdir(), 'academyos-ex23-'));
@@ -21,6 +22,7 @@ try {
   const platform = await actor('user_platform');
   const ownerPrimary = await actor('user_owner');
   const ownerSecondary = await actor('user_other_owner');
+  const prepaidJourneys = [];
   async function onboardingAction(page, action, trigger, expected = 200) {
     const [response] = await Promise.all([
       page.waitForResponse(response => new URL(response.url()).pathname === '/api/onboarding' &&
@@ -286,8 +288,10 @@ try {
     await setDay('2026-12-15');
     await owner.reload();
     await state(owner, 'Status: Restricted', 'الحالة: مقيدة');
+    if (!existing) prepaidJourneys.push({academy,locale,owner,outsider});
     console.log(`PASS ${locale} ${existing ? 'existing academy and Attendance' : 'admission and setup'} through billing and settlement`);
   }
+  await verifyPrepaidWorkspace(fixture, platform, prepaidJourneys);
 } finally {
   await browser?.close();
   await fixture?.close();
