@@ -87,7 +87,7 @@ Continue the next authorized provider-free commercial workspace outcome. Complet
 
 ### Separate release follow-up
 
-Use the exact Foundation candidate in the handoff. Staging release requires a rehearsed provider-free migration list, authorized migration, Owner promotion, signed-in English and Arabic checks and separate Owner acceptance.
+Foundation and exact preview passed for the combined provider-free candidate. Hosted release requires an authorized backup rehearsal, exact provider-free migration, Owner promotion, signed-in English and Arabic checks and separate Owner acceptance.
 
 Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Staging migrations require exact approval and backup rehearsal. Keep EX-26 queued.
 
@@ -103,8 +103,8 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
 - Implementation: Manual prepaid and provider-free commercial foundation. Both Owner roles can browse scoped invoice history and download fictional documents. The Platform Owner can view historical term finance, page prepaid audit and inspect active fictional demo records. Paymob and Whop remain gated.
-- Local checks: Disposable PostgreSQL and connected English and Arabic checks cover manual prepaid settlement, historical finance, invoice and audit scope, private PDFs and demo preview. Exact batch verification is recorded in the handoff. Prior Foundation run 46221961348 passed all 60 checks on edd8d80f01a64e8740962f8a2837301c3fe90eb7.
-- Deployment: Read-only staging lookup found Ready deployment dpl_4RHgmyNe7CPMCjCEdFBc47mmdoKW on ea6a22fa434e6c63dd135250e62f2642cd38b0a9. Supabase recorded 20261126140813 as the latest hosted migration.
+- Local checks: Disposable PostgreSQL 17, synthetic restore, both Owner roles in English and Arabic, private PDFs, demo lifecycle, build, TypeScript, ESLint, 124 unit tests and experience and documentation checks passed. Foundation 46227295374 attempt 1 passed all 60 steps on 1d6454d2f715bacfe83bef09a322ddbc554617b2.
+- Deployment: Vercel preview dpl_8iWVRLgsGq3zNDRrhiBThkZaLWAV is Ready on 1d6454d2f715bacfe83bef09a322ddbc554617b2. Read-only staging lookup returned Ready deployment dpl_4RHgmyNe7CPMCjCEdFBc47mmdoKW on ea6a22fa434e6c63dd135250e62f2642cd38b0a9. Latest hosted migration 20261126140813.
 - Hosted verification: Manual prepaid, historical records and the demo preview await exact hosted migration and signed-in proof. Earlier EX-23 and EX-30 staging checks retain their original scope.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance remains open.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
