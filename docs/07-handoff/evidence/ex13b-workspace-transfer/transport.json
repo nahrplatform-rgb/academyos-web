@@ -20,7 +20,7 @@
     "apps/web/src/lib/workspace-device.ts": "224c9828a70f788369a3b923f689d34c2aff3bd0d862804b82fd12753b83443f",
     "apps/web/src/lib/workspace-client-transport.ts": "3599bf5fad8bfa9fa7a3316423f05e1a1463d96cb552adc6a57b836114c41e6a",
     "apps/web/src/lib/onboarding-server.ts": "9167f3d3a55344f03f6d2f3f30084230c85c73e64529f1b1ce91fa19cf886cc3",
-    "apps/web/src/lib/onboarding-gateway.ts": "9b4dd0cb4ab9364d1a30c508d7d524692f3027c93be8014e6096ca44d646c4aa",
+    "apps/web/src/lib/onboarding-gateway.ts": "e7eb8840125302ad6ea08390800c984555055dd0e52dd721fe12526dba6fa8ba",
     "apps/web/src/lib/onboarding.ts": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
     "apps/web/src/lib/config.ts": "549cb8148482222f7ffd637ea5c8c39f9370142929f7081361c368a9988a5153",
     "apps/web/src/lib/local-register-codec.ts": "75bd2ba32ebf8da06ce43bdcfe7e6075d7042f7a50957a3592557d5832f66462",
@@ -152,7 +152,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 14.693750000000364,
+      "elapsedMs": 13.840415999999095,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -262,8 +262,8 @@
       },
       "compiledBuild": {
         "node": "v24.14.0",
-        "sourceHash": "9c6f3db8d7b9ba81a2d845779592dddeee0075cd22c01e5615b37e4cb69c9690",
-        "artifactHash": "b1a37aa19a3a60274e8113bc5c06523fbec89b7c11fc5bbba5444f97a6987b95"
+        "sourceHash": "1254007beeba107c3ca82f877ea60290f3b2f977d432074d7f38f83a2331a241",
+        "artifactHash": "af01987048707f771ee89b7c9f61969e625cace89571c978e4e83742f6a4cf28"
       }
     },
     "emptyOnlineRegistration": {
@@ -297,7 +297,7 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "b9fb4512-77ce-429c-8d54-c9ef8b77efd1"
+          "player_id": "38f35b00-e5d6-4054-8b93-deed1a59b61d"
         }
       }
     },
@@ -370,7 +370,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "5b67d357-2c44-4ce6-b836-263a47a6cb28"
+              "player_id": "700d72be-f59d-4915-8f8a-53bdbeb0fb14"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +412,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "1761d886-2ead-42e3-a0c7-92402cf1c6a6"
+              "player_id": "6167e5e1-e9b1-4f32-9d17-bb5d4ee79cd6"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +449,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "6543ba07-de3a-47ef-8fb1-f2b490c4f9b3"
+              "player_id": "39b219af-78ed-4ac5-b6ec-02ebdb18aa49"
             },
             "players": 1,
             "operations": 1
@@ -489,7 +489,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "e63fefeb-b17d-4cc6-a168-eba6f146f351"
+              "player_id": "2afd0644-f07c-406b-9337-4cb2482ca7a1"
             },
             "players": 1,
             "operations": 1
@@ -525,7 +525,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "b5c51617-371d-4e12-9c8f-5a28146c9f4a"
+              "player_id": "17e1f05f-a009-4508-a944-b208734fb182"
             },
             "players": 1,
             "operations": 1
@@ -567,7 +567,7 @@
     }
   },
   "environment": {
-    "node": "v24.14.0",
+    "node": "v26.9.0",
     "platform": "darwin",
     "architecture": "arm64",
     "browser": "156.0.8078.4",
