@@ -43,6 +43,7 @@ const testDependencies={
     'supabase/migrations/20261206130000_ex30_synthetic_demo_preview.sql',
     'supabase/migrations/20261207120000_ex30_manual_prepaid_launch.sql',
     'supabase/migrations/20261208120000_ex30_prepaid_history_documents.sql',
+    'supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql',
     'scripts/working-day/owner_fixture.mjs',
     'scripts/working-day/owner_db.py',
     'supabase/migrations/20261122075500_ex23_platform_commerce.sql',

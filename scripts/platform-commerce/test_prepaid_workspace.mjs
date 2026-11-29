@@ -33,7 +33,7 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     }
     async function post(page, fields, status) {
       const response = await page.request.post(fixture.origin+endpoint, {
-        data:{...fields, academy}, headers:{origin:fixture.origin},
+        data:{academy, ...fields}, headers:{origin:fixture.origin},
       });
       assert.equal(response.status(), status, fields.action);
       assert.match(response.headers()['cache-control'], /no-store/);
@@ -138,6 +138,8 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     const issued = await act(owner,'prepaid_issue',()=>button(owner,'Confirm and issue invoice','تأكيد وإصدار الفاتورة').click());
     assert.equal(issued.amount, quoted.quote.amount);
     const invoice = issued.id;
+    const issuedContext = await post(owner,{action:'prepaid_context',view:'owner'},200);
+    assert.equal(issuedContext.current,invoice);
     await expect(billing(owner)).toContainText(t('Balance due','الرصيد المستحق'));
     await post(outsider,{action:'prepaid_context', view:'owner', invoice},403);
     await post(owner,{action:'prepaid_context',view:'platform'},403);
@@ -231,7 +233,58 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     await documentRequest(platform,'platform',invoice,'receipt',200);
     await archive(platform,'platform',invoice);
     await download(platform,'receipt',invoice);
-    if (!ar) {
+    const settings = owner.getByRole('region',{name:t('Billing profile and renewal','ملف الفوترة والتجديد')});
+    const billingName = settings.getByLabel(t('Billing name','اسم الفوترة'));
+    const billingEmail = settings.getByLabel(t('Billing email','البريد الإلكتروني للفوترة'));
+    await billingName.fill('Fictional billing profile');
+    await billingEmail.fill('billing@example.invalid');
+    await settings.getByRole('checkbox').uncheck();
+    await lostReply(owner,'owner_settings_save',button(owner,'Save billing settings','حفظ إعدادات الفوترة'));
+    await expect(billingName).toHaveValue('Fictional billing profile');
+    await expect(settings.getByRole('checkbox')).not.toBeChecked();
+    assert.equal((await post(owner,{action:'owner_settings_context'},200)).revision,1);
+    await post(outsider,{action:'owner_settings_context'},403);
+    await post(owner,{action:'platform_receivables'},403);
+    const totals = await post(platform,{action:'platform_receivables'},200);
+    assert.equal(totals.confirmedCash - totals.applied, ar ? 1700 : 0);
+    assert.equal(totals.unappliedCredit, ar ? 1700 : 0);
+    await platform.getByText(t('Commercial reconciliation','تسوية الحسابات التجارية'),{exact:true}).click();
+    await expect(platform.getByText(t('Confirmed cash','النقد المؤكد'),{exact:true})).toBeVisible();
+    const exception = platform.locator('details').filter({
+      has:platform.getByText(t('Temporary program capacity','سعة البرامج المؤقتة'),{exact:true}),
+    });
+    await exception.locator('summary').click();
+    const programContext = await post(owner,{action:'context',view:'owner'},200);
+    const limit = programContext.subscription.programLimit + 2;
+    await exception.getByLabel(t('New total program limit','الحد الإجمالي الجديد للبرامج')).fill(String(limit));
+    await exception.getByLabel(t('Last day the limit applies','آخر يوم يسري فيه الحد')).fill('2026-12-15');
+    await exception.getByLabel(t('Reason for the exception','سبب الاستثناء')).fill('Fictional seasonal capacity');
+    await lostReply(platform,'platform_grant_program_exception',button(platform,'Grant temporary limit','منح حد مؤقت'));
+    assert.equal((await post(owner,{action:'context',view:'owner'},200)).subscription.programLimit,limit);
+    await fixture.db({action:'commerce_clock',academy,day:'2026-12-16'});
+    assert.equal((await post(owner,{action:'context',view:'owner'},200)).subscription.programLimit,programContext.subscription.programLimit);
+    const demo = await post(platform,{action:'create_demo',academy:undefined,name:'Fictional reactivation ' + locale,operation:randomUUID()},200);
+    await platform.reload();
+    await combo(platform,'Academy','الأكاديمية').selectOption(academy);
+    const demoCard = platform.locator('article').filter({hasText:'Fictional reactivation ' + locale});
+    const originalPreview = await post(platform,{action:'demo_preview',academy:demo.academyId},200);
+    await act(platform,'hold_demo',()=>demoCard.getByRole('button',{name:t('Hold demo','إيقاف العرض')}).click());
+    await post(platform,{action:'demo_preview',academy:demo.academyId},403);
+    await lostReply(platform,'reactivate_demo',demoCard.getByRole('button',{name:t('Reactivate demo','إعادة تفعيل العرض')}));
+    assert.deepEqual(await post(platform,{action:'demo_preview',academy:demo.academyId},200),originalPreview);
+    await act(platform,'hold_demo',()=>demoCard.getByRole('button',{name:t('Hold demo','إيقاف العرض')}).click());
+    await act(platform,'delete_demo',()=>demoCard.getByRole('button',{name:t('Delete demo','حذف العرض')}).click());
+    await post(platform,{action:'demo_preview',academy:demo.academyId},403);
+    if (ar) {
+      await button(owner,'Cancel renewal','إلغاء التجديد').click();
+      await lostReply(owner,'owner_cancel_renewal',button(owner,'Confirm cancellation','تأكيد الإلغاء'));
+      await expect(settings).toContainText(quoted.quote.end);
+      await expect(settings).toContainText(t('Renewal is cancelled.','تم إلغاء التجديد.'));
+      await fixture.db({action:'commerce_clock',academy,day:'2027-06-15'});
+      const after = await post(owner,{action:'prepaid_context',view:'owner'},200);
+      assert.equal(after.needsCycleInvoice,false);
+      assert.equal(after.paidThrough,quoted.quote.end);
+    } else {
       await fixture.db({action:'commerce_clock',academy,day:'2027-03-15'});
       const auto = await act(owner,'prepaid_cycle',()=>owner.reload());
       assert.notEqual(auto.id,invoice);

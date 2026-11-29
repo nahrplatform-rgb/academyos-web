@@ -1,0 +1,140 @@
+{
+  "staging_project": "snpphkenmvmhpjstbeul",
+  "staging_destination": "staging.academy.nahr.dev",
+  "backup_run": 46303874032,
+  "application_candidate": "1d6454d2f715bacfe83bef09a322ddbc554617b2",
+  "foundation": {
+    "run": 46227295374,
+    "checks_passed": 60
+  },
+  "live_deployment_after_apply": {
+    "id": "dpl_4RHgmyNe7CPMCjCEdFBc47mmdoKW",
+    "source": "ea6a22fa434e6c63dd135250e62f2642cd38b0a9"
+  },
+  "ready_preview": {
+    "id": "dpl_8iWVRLgsGq3zNDRrhiBThkZaLWAV",
+    "source": "1d6454d2f715bacfe83bef09a322ddbc554617b2",
+    "dashboard": "https://vercel.com/academy-os2/academyos-web/8iWVRLgsGq3zNDRrhiBThkZaLWAV"
+  },
+  "atomic_transaction": true,
+  "baseline_hosted_version": "20261126140813",
+  "source_migrations": [
+    {
+      "version": "20261128120000",
+      "name": "ex30_demo_foundation",
+      "sha256": "f123ba8c32ba323196db5a1a58dd43e12b0b5a34ad2f72191fcd3d496fa44b07"
+    },
+    {
+      "version": "20261128140000",
+      "name": "ex30_demo_gateway_paths",
+      "sha256": "66450147396458e5ad8459680dee83adc521953f541b32e84bd131e89c808d96"
+    },
+    {
+      "version": "20261129120000",
+      "name": "ex30_multi_academy",
+      "sha256": "57c5e317ef96f1cd64e26eb119b5d8e23b29b987548cda78e2e43197685a3a40"
+    },
+    {
+      "version": "20261130120000",
+      "name": "ex30_demo_rpcs",
+      "sha256": "46b764b7396c8a2c0f764657d6e3c0b5b64f9b5b2f0591ee6a3dcd1e6d54c27c"
+    },
+    {
+      "version": "20261130150000",
+      "name": "ex30_demo_invitation_safety",
+      "sha256": "da1917bdb53e1c6e052ab1fba6a3715908c3f54db4c4d59f2fa65e8a491eecea"
+    },
+    {
+      "version": "20261203120000",
+      "name": "ex30_benefit_migrations",
+      "sha256": "f46833cf33a04ffc8c890d928ae40469a508767c5faa33094f59bcb66932c0a3"
+    },
+    {
+      "version": "20261204120000",
+      "name": "ex30_demo_delivery",
+      "sha256": "b568cbf5311d8b4996352da7ebe9920c28f0d1f6ac3fd467363642b72bdea774"
+    },
+    {
+      "version": "20261204121000",
+      "name": "ex30_demo_delivery_gateway",
+      "sha256": "723dd8d66d61bedda7945883262b4484c99e2cfdf49abf957a63a6730dccf4e7"
+    },
+    {
+      "version": "20261205120000",
+      "name": "ex30_plan_changes_demo_workspace",
+      "sha256": "7ea627fb6a857b1a19d954a036313f1b4129214cf0c48b66556b30dadac455e4"
+    },
+    {
+      "version": "20261206120000",
+      "name": "ex30_functional_commercial_completion",
+      "sha256": "a721cc47b39b8a8d01238ac984e61a330d329d7ffb9d3cc3491b665a262316f5"
+    },
+    {
+      "version": "20261206130000",
+      "name": "ex30_synthetic_demo_preview",
+      "sha256": "eea465f28fd385c260d57e3853bfa386ac7d61689a0f1a973a7f7fc96ad8a351"
+    },
+    {
+      "version": "20261206131000",
+      "name": "ex30_private_commercial_rls",
+      "sha256": "9c3aed5b7f52eb214a161269a806b6a3d81729e9fee7ad8278098fb89f7baa3f"
+    }
+  ],
+  "hosted_readback": {
+    "latest": "20261206131000",
+    "exact_versions": {
+      "20261128120000": true,
+      "20261128140000": true,
+      "20261129120000": true,
+      "20261130120000": true,
+      "20261130150000": true,
+      "20261203120000": true,
+      "20261204120000": true,
+      "20261204121000": true,
+      "20261205120000": true,
+      "20261206120000": true,
+      "20261206130000": true,
+      "20261206131000": true
+    },
+    "private_tables": {
+      "platform_demo_lifecycle": true,
+      "platform_demo_prospects": true,
+      "platform_demo_deliveries": true,
+      "platform_demo_invitations": true,
+      "platform_benefit_migrations": true,
+      "platform_plan_change_requests": true
+    },
+    "migration_count": 57,
+    "legacy_rpc_available": true,
+    "candidate_rpc_present": true,
+    "prepaid_tables_absent": true,
+    "prepaid_migrations_absent": true
+  },
+  "transaction_precommit_preservation": [
+    "academies",
+    "platform_plan_versions",
+    "platform_subscriptions",
+    "platform_invoices",
+    "platform_settlements",
+    "audit_events"
+  ],
+  "restored_backup_transition": {
+    "live_legacy_issue": "accepted",
+    "original_receipts": 10,
+    "current_scope_denied": 0,
+    "exact_review_replays": 2,
+    "foreign_context_denied": true,
+    "candidate_prepaid_quote": "22023",
+    "legacy_owner_read_passed": true,
+    "public_demo_preview_exists": true,
+    "commercial_completion_exists": true,
+    "replay_added_no_operation_audit_invoice_review_or_settlement_rows": true
+  },
+  "restored_backup_candidate_calls_passed": true,
+  "pending_activation_versions": [
+    "20261207120000",
+    "20261208120000"
+  ],
+  "signed_in_staging_verification": "pending",
+  "owner_acceptance": "pending"
+}

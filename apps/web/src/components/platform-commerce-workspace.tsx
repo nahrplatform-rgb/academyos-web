@@ -4,6 +4,9 @@ import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
 import PlatformDemoPreview from './platform-demo-preview';
+import PlatformDemoLifecycleActions from './platform-demo-lifecycle-actions';
+import PlatformAcademyBillingSettings from './platform-academy-billing-settings';
+import PlatformReceivables, { ProgramException } from './platform-receivables';
 import PlatformPrepaidBilling from './platform-prepaid-billing';
 import { Button, Input, Select } from './ui/controls';
 
@@ -16,7 +19,7 @@ type Subscription = {
 };
 type Invoice = { id: string; amount: number; paid: number; balance: number; issuedOn: string; due: string; periodStart: string; periodEnd: string };
 type Claim = { id: string; amount: number; reference: string; state: string; version: number; submittedOn: string; reason: string | null };
-type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[]; prepaidAvailable?: boolean; prepaidCurrent?: boolean };
+type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[]; prepaidAvailable?: boolean; prepaidCurrent?: boolean; launchSettingsAvailable?: boolean };
 type Demo = { academyId: string; name: string; status: 'active' | 'held' | 'deleted'; lastActiveAt: string; heldAt: string | null; deletedAt: string | null; invitationId: string | null; deliveryStatus: string | null; deliveryAttempts: number | null; deliveryChannel: string | null; expiresAt: string | null; seedItems?: { type: string; quantity: number; labelEn: string; labelAr: string }[] };
 type PlanChange = { id: string; changeType: string; effectiveOn: string; fromVersion: number; toVersion: number; currentPrice: number; newPrice: number; currentProgramLimit: number; newProgramLimit: number; status: string; acceptedAt: string | null; acceptedBy: string | null };
 type PlanChangeContext = { currentPlan: { version: number; price: number; programLimit: number } | null; requests: PlanChange[] };
@@ -184,9 +187,9 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
     return () => { live = false; readVersion.current++; };
   }, [load]);
 
-  async function command(action: string, fields: Record<string, unknown>, scope = academy) {
+  async function command(action: string, fields: Record<string, unknown>, scope = academy, operation = crypto.randomUUID()) {
     if (busy || pending || !recoveryReady || recoveryBlocked || mutation.current) return false;
-    const original: Original = { operation: crypto.randomUUID(), ...(scope ? { academy: scope } : {}) };
+    const original: Original = { operation, ...(scope ? { academy: scope } : {}) };
     try {
       const value = JSON.stringify(original);
       sessionStorage.setItem(key, value);
@@ -294,8 +297,8 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
               {demo.status === 'active' && <PlatformDemoPreview academy={demo.academyId} t={t} read={api} />}
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
-                {demo.status === 'active' && <Button disabled={!allowed} onClick={() => void command('hold_demo', {}, demo.academyId)}>{t('Hold demo', 'إيقاف العرض')}</Button>}
-                {demo.status === 'held' && <Button disabled={!allowed} onClick={() => void command('delete_demo', {}, demo.academyId)}>{t('Delete demo', 'حذف العرض')}</Button>}
+                <PlatformDemoLifecycleActions demo={demo} allowed={allowed} t={t} canReactivate={Boolean(context.launchSettingsAvailable)}
+                  run={(action, operation, scope) => command(action, {}, scope, operation)} />
               </div>
             </article>)}
           </section>
@@ -325,8 +328,13 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
           {context.subscription.status === 'restricted' && <p>{t('New registrations, programs and publications are paused. Existing attendance, billing and recovery remain available.', 'توقفت التسجيلات والبرامج والمنشورات الجديدة مؤقتاً. يظل الحضور الحالي والفوترة والاستعادة متاحين.')}</p>}
           {platform && !context.prepaidAvailable && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
         </section>}
-        {context.prepaidAvailable && <PlatformPrepaidBilling key={academy} {...{ academy, view, t, allowed, refresh, command }}
+        {context.prepaidAvailable && <PlatformPrepaidBilling key={`prepaid:${academy}`} {...{ academy, view, t, allowed, refresh, command }}
           locale={ar ? 'ar' : 'en'} read={readPrepaid} />}
+        {!platform && academy && context.launchSettingsAvailable && <PlatformAcademyBillingSettings key={`settings:${academy}`}
+          {...{ academy, t, allowed, refresh, command }} read={readPrepaid} />}
+        {platform && academy && context.launchSettingsAvailable && <PlatformReceivables key={`receivables:${academy}`} t={t} refresh={refresh} read={readPrepaid} />}
+        {platform && academy && context.launchSettingsAvailable && context.subscription &&
+          <ProgramException key={`exception:${academy}`} t={t} limit={context.subscription.programLimit} allowed={allowed} command={command} />}
         {completion?.subscription && <section>
           <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
           <p>{t('Storage usage', 'استخدام التخزين')}: {Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn ?? t('Plan default', 'إعداد الخطة')}</bdi></p>

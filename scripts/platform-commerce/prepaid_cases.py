@@ -332,3 +332,103 @@ def run(test):
     assert all(item['event'].startswith('platform_prepaid.') for item in events['items'] + earlier['items'])
     read_history(academy_b, 'prepaid_history_platform_audit_' + events['nextCursor'], 'user_platform', ok=False)
     print('PASS stable scoped invoice and audit pages, historical recognition, and synthetic document projections')
+
+    for version in ('20261206131000_ex30_private_commercial_rls.sql',
+                    '20261209120000_ex30_owner_settings_and_demo_reactivation.sql'):
+        test.sql((MIGRATIONS / version).read_text())
+    day('2027-03-01')
+
+    def settings(subject='user_owner', ok=True):
+        raw = test.sql(f"select public.x23_context_v1('{academy_a}','owner_settings')",subject,ok=ok)
+        return json.loads(raw) if ok else None
+
+    def recovery(a, operation, subject):
+        return json.loads(test.sql(f"select public.x23_operation_v1('{a}','{operation}')",subject))
+
+    settings('user_other_owner',ok=False)
+    settings('user_platform',ok=False)
+    original = settings()
+    assert original['revision'] == 0 and original['cancellation']['canCancel']
+    assert original['usage']['storageBytes'] is None
+    profile = {'revision':0,'profile':{'billingName':'Fictional billing','billingEmail':'billing@example.invalid'},
+               'preferences':{'billingReminders':False}}
+    profile_op = uid()
+    saved = cmd(academy_a,'owner_settings_save',profile,operation=profile_op)
+    assert saved == recovery(academy_a,profile_op,'user_owner')
+    assert cmd(academy_a,'owner_settings_save',profile,operation=profile_op) == saved
+    cmd(academy_a,'owner_settings_save',profile,ok=False)
+    cmd(academy_a,'owner_settings_save',dict(profile,preferences={'billingReminders':True}),operation=profile_op,ok=False)
+    assert settings()['profile'] == profile['profile'] and settings()['preferences'] == profile['preferences']
+    assert test.sql(f"select details ? 'billingEmail' from academy.audit_events where operation_id='{profile_op}'") == 'f'
+    def program_limit():
+        return read_history(academy_a,'owner')['subscription']['programLimit']
+
+    base_limit = program_limit()
+    exception_op = uid()
+    fields = {'programLimit':base_limit+3,'expiresOn':'2027-03-01','reason':'Synthetic seasonal capacity'}
+    cmd(academy_a,'platform_grant_program_exception',fields,ok=False)
+    grant = cmd(academy_a,'platform_grant_program_exception',fields,'user_platform',operation=exception_op)
+    assert grant == recovery(academy_a,exception_op,'user_platform')
+    assert program_limit() == base_limit+3
+    test.sql(f"""
+      begin;
+      insert into academy.training_programs(id,academy_id,branch_id,sport_id,context_version,timezone,
+        definition,starts_on,ends_on,expected_count,window_count,review_root,prepared_root,created_by)
+      select gen_random_uuid(),z.academy_id,z.branch_id,z.sport_id,1,'Africa/Cairo',
+        '{{}}','2027-03-01','2027-03-01',1,1,repeat('a',64),repeat('a',64),'fixture'
+      from academy.initial_setup z cross join generate_series(1,{base_limit+1})
+      where z.academy_id='{academy_a}';
+      create or replace function academy.x23_now() returns timestamptz language sql stable
+        as $$ select '2027-03-02 12:00+02'::timestamptz $$;
+      do $$
+      begin
+        perform academy.x23_check_write('{academy_a}','program');
+        raise exception 'Expired capacity could still create programs';
+      exception when sqlstate 'PT426' then null;
+      end $$;
+      rollback;
+    """)
+    assert read_history(academy_a,'platform_receivables','user_platform')['confirmedCash'] > 0
+    read_history(academy_a,'platform_receivables',ok=False)
+    day('2027-03-02')
+    assert program_limit() == base_limit
+    billing_before = scope(academy_a)
+    cancel_op = uid()
+    cancelled = cmd(academy_a,'owner_cancel_renewal',{'revision':1},operation=cancel_op)
+    assert cancelled == recovery(academy_a,cancel_op,'user_owner')
+    assert cancelled == cmd(academy_a,'owner_cancel_renewal',{'revision':1},operation=cancel_op)
+    assert scope(academy_a)['paidThrough'] == billing_before['paidThrough']
+    assert scope(academy_a)['invoices'] == billing_before['invoices']
+    assert settings()['cancellation']['canCancel'] is False
+    day(cancelled['effectiveOn'])
+    assert not scope(academy_a)['needsCycleInvoice'] and quote(academy_a,1) is None
+    cmd(academy_a,'prepaid_cycle',{'view':'platform'},'user_platform',ok=False)
+    cmd(academy_a,'prepaid_issue',{'months':1,'revision':'stale'},ok=False)
+    for table in ('platform_billing_settings','platform_renewal_cancellations','platform_program_exceptions'):
+        assert test.sql(f"select relrowsecurity from pg_class where oid='academy.{table}'::regclass") == 't'
+        test.sql(f'set role authenticated;select * from academy.{table}',ok=False)
+
+    demo = json.loads(test.sql("select public.x30_create_demo('Reactivation fixture',null,null)",'user_platform'))['academyId']
+
+    def lifecycle(action, operation=None, subject='user_platform', ok=True):
+        raw = test.sql(f"select public.x30_demo_lifecycle_v1('{demo}','{operation or uid()}','{action}')",subject,ok=ok)
+        return json.loads(raw) if ok else None
+
+    def preview(ok=True):
+        return read_history(demo,'demo_preview','user_platform',ok=ok)
+
+    demo_before = preview()
+    lifecycle('reactivate',ok=False)
+    lifecycle('hold')
+    preview(ok=False)
+    lifecycle('reactivate',subject='user_owner',ok=False)
+    reactivate_op = uid()
+    reactivated = lifecycle('reactivate',reactivate_op)
+    assert reactivated == lifecycle('reactivate',reactivate_op) == recovery(demo,reactivate_op,'user_platform')
+    assert preview() == demo_before
+    lifecycle('hold')
+    lifecycle('delete')
+    lifecycle('reactivate',ok=False)
+    preview(ok=False)
+    assert recovery(demo,reactivate_op,'user_platform') == reactivated
+    print('PASS scoped billing settings, original recovery, paid-through cancellation, temporary program quota and exact demo reactivation')

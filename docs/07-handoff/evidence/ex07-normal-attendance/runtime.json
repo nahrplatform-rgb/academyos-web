@@ -244,7 +244,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=e8d9877f-c589-419b-b503-6de92227ea0b"
+          "task": "#attendance-return=14388310-c6ae-4d55-b0d5-ec61b8cc5a12"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -326,7 +326,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=304b3a31-d692-4228-9147-048ac103ecef"
+          "task": "#attendance-return=36f81cb5-7509-4a3d-a29b-4cd090016e7b"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -453,7 +453,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#correction-return=a7185abf-7a46-4bdc-b721-3ef8197590f1"
+          "task": "#correction-return=2a10947f-b761-4ef1-a273-a2fb22ffadd2"
         },
         "dirtyCancelPreserved": true
       },
@@ -535,7 +535,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=fbba919f-1728-4135-b4c4-130e31e98ca4"
+          "task": "#development-return=f8807849-db06-40a8-bd3c-44544fd59b22"
         },
         "dirtyCancelPreserved": true
       },
@@ -617,7 +617,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=8dd66481-4e27-4699-b09b-896972faef87"
+          "task": "#development-return=f8b0a378-a384-4508-9015-dc108532a1d7"
         },
         "dirtyCancelPreserved": true
       },
@@ -754,7 +754,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=8259e581-f22e-4ad0-b68f-cd36a3149696"
+          "task": "#publication-return=32faa253-f358-4d9f-a951-f38d11be3f79"
         }
       },
       {
@@ -787,7 +787,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=07524b9c-8e28-4d77-81d6-3b926441d005"
+          "task": "#publication-return=35482fa5-d4d8-4b66-9d8d-79b2c6c9bc0e"
         }
       },
       {
@@ -1035,7 +1035,7 @@
     "scripts/working-day/owner_publication_return.mjs": "ce8b032171f9c70e37ab6f1d9a3edeb618769b166fe8c0f2a0f17cef85254308",
     "scripts/working-day/register_geometry.mjs": "3b0c6155c078722e461c052f2f5a78fde876fc4fc9c9c4f2aeafffbd2e4a46d9",
     "scripts/working-day/owner_fixture.mjs": "c2fd5ea9b6fc2f4d871748c57c3c2bd8c3fb29de9cf57d2e9ff5a53423ed2dc5",
-    "scripts/working-day/owner_db.py": "e4cde3bb0dc30309605bc2e2c5cb803dfc5ee045f5c3ae7f633dc643c58cdf8c",
+    "scripts/working-day/owner_db.py": "890916cc4ba40e6b1437f53be44cedba62ba541b38f40f2c7b6b35d5bae201d3",
     "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "996d8350b59b0d2b1ed7f070274ab02afef0eb543c558b0bc10a6fbf15c11364",
     "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx": "7c8c07f629daae46c2e5de5db69f9e53b15530afee10869d8b5ae9b46d120150",
     "apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx": "de87ec0609ab2ce72daa98c55ca56ba1c0958dfbb8f8b3e35c5c36a471ba6983",

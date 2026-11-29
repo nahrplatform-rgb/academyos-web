@@ -60,6 +60,11 @@ export function platformCommerceRequest(input: unknown) {
     if (!a) throw new CommerceInputError();
     return { rpc: 'x30_commercial_completion_context', args: { p_academy_id: a } };
   }
+  if (request.action === 'owner_settings_context' || request.action === 'platform_receivables') {
+    allow(common);
+    if (!a) throw new CommerceInputError();
+    return { rpc: 'x23_context_v1', args: { a, v: request.action === 'owner_settings_context' ? 'owner_settings' : request.action } };
+  }
 
   const op = uuid(request.operation);
   const act = typeof request.action === 'string' ? request.action : '';
@@ -82,6 +87,30 @@ export function platformCommerceRequest(input: unknown) {
   if (act === 'benefit_migrations' && a === null) throw new CommerceInputError();
   let payload: Record<string, unknown>;
   switch (act) {
+    case 'platform_grant_program_exception':
+      allow(command, ['programLimit', 'expiresOn', 'reason']);
+      if (!isCivilDay(request.expiresOn) || request.expiresOn > '9998-12-31') throw new CommerceInputError();
+      payload = { programLimit: positiveInteger(request.programLimit, 999999999),
+        expiresOn: request.expiresOn, reason: text(request.reason, 300) };
+      break;
+    case 'owner_settings_save':
+    case 'owner_cancel_renewal': {
+      allow(command, act === 'owner_settings_save' ? ['revision', 'profile', 'preferences'] : ['revision']);
+      if (typeof request.revision !== 'number' || !Number.isSafeInteger(request.revision) ||
+          request.revision < 0 || request.revision > 999999999) throw new CommerceInputError();
+      payload = { revision: request.revision };
+      if (act === 'owner_settings_save') {
+        const profile = request.profile as Record<string, unknown> | null;
+        const preferences = request.preferences as Record<string, unknown> | null;
+        if (!profile || !preferences || Object.keys(profile).length !== 2 || Object.keys(preferences).length !== 1 ||
+          typeof preferences.billingReminders !== 'boolean') throw new CommerceInputError();
+        const billingEmail = text(profile.billingEmail, 200);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail)) throw new CommerceInputError();
+        payload.profile = { billingName: text(profile.billingName, 120), billingEmail };
+        payload.preferences = { billingReminders: preferences.billingReminders };
+      }
+      break;
+    }
     case 'publish_plan':
       allow(command, ['version']);
       if (request.version !== undefined && request.version !== 2) throw new CommerceInputError();
@@ -131,6 +160,7 @@ export function platformCommerceRequest(input: unknown) {
       break;
     case 'hold_demo':
     case 'delete_demo':
+    case 'reactivate_demo':
       allow(command);
       payload = {};
       break;
@@ -228,8 +258,8 @@ export function platformCommerceRequest(input: unknown) {
       p_provider_message_id: payload.providerMessageId, p_failure_code: payload.failureCode,
     } };
   }
-  if (act === 'hold_demo' || act === 'delete_demo') {
-    return { rpc: 'x30_demo_lifecycle_v1', args: { p_academy_id: a, p_operation_id: op, p_action: act === 'hold_demo' ? 'hold' : 'delete' } };
+  if (act === 'hold_demo' || act === 'delete_demo' || act === 'reactivate_demo') {
+    return { rpc: 'x30_demo_lifecycle_v1', args: { p_academy_id: a, p_operation_id: op, p_action: act.slice(0, -5) } };
   }
   if (act.startsWith('plan_change_')) {
     return { rpc: 'x30_plan_change_v1', args: { p_academy_id: a, p_operation_id: op,

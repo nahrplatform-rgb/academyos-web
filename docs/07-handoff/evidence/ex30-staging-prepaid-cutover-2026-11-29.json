@@ -1,0 +1,95 @@
+{
+  "application_source": "1d6454d2f715bacfe83bef09a322ddbc554617b2",
+  "deployment": "dpl_CFjKgGvDYyHcbNb1Qo6hdsv596t1",
+  "staging_destination": "staging.academy.nahr.dev",
+  "foundation": {
+    "run": 46227295374,
+    "checks_passed": 60
+  },
+  "applied_sources": [
+    {
+      "version": "20261207120000",
+      "name": "ex30_manual_prepaid_launch",
+      "sha256": "238fd45a27d7e23307c0a0462a42bd40d79db15f4d6357bd12d1e05ce606fb28"
+    },
+    {
+      "version": "20261208120000",
+      "name": "ex30_prepaid_history_documents",
+      "sha256": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77"
+    }
+  ],
+  "atomic_application": true,
+  "billing_write_pause_verified": true,
+  "hosted_readback": {
+    "latest": "20261208120000",
+    "write_access": {
+      "public.x23_command_v1(uuid,uuid,text,jsonb)": true,
+      "public.x30_plan_change_v1(uuid,uuid,text,jsonb)": true,
+      "public.x30_benefit_migration_v1(uuid,uuid,text,jsonb)": true,
+      "public.x30_commercial_completion_v1(uuid,uuid,text,jsonb)": true
+    },
+    "migration_count": 59,
+    "exact_definitions": {
+      "20261128120000": true,
+      "20261128140000": true,
+      "20261129120000": true,
+      "20261130120000": true,
+      "20261130150000": true,
+      "20261203120000": true,
+      "20261204120000": true,
+      "20261204121000": true,
+      "20261205120000": true,
+      "20261206120000": true,
+      "20261206130000": true,
+      "20261206131000": true,
+      "20261207120000": true,
+      "20261208120000": true
+    },
+    "anonymous_write_access": 0,
+    "private_prepaid_tables": 4,
+    "nonprovider_channels_ready": true,
+    "context_has_prepaid_history": true
+  },
+  "hosted_signed_rpc": {
+    "prepaid_expected": true,
+    "owner_quote_shape": "null",
+    "academy_owner_signed_context": true,
+    "platform_owner_signed_context": true,
+    "academy_owner_history": true,
+    "platform_owner_audit_history": true,
+    "foreign_trainer_quote_refused": true,
+    "foreign_trainer_history_refused": true
+  },
+  "disposable_restore": {
+    "backup_run": 46303874032,
+    "original_rows_preserved": 1323,
+    "original_tables_preserved": 101,
+    "signed_role_checks": true,
+    "replay_and_scope": {
+      "live_legacy_issue": "PT412",
+      "original_receipts": 10,
+      "current_scope_denied": 0,
+      "exact_review_replays": 2,
+      "client_grants_checked": true,
+      "foreign_context_denied": true,
+      "candidate_prepaid_quote": "accepted",
+      "legacy_owner_read_passed": true,
+      "commercial_tables_without_rls": [],
+      "commercial_tables_with_client_grants": [],
+      "replay_added_no_operation_audit_invoice_review_or_settlement_rows": true
+    }
+  },
+  "signed_in_browser": {
+    "platform_owner": {
+      "en": "Selected synthetic academy, existing plan and invoice, paid-through coverage, prepaid invoice and audit history empty states.",
+      "ar": "Selected same synthetic academy; Arabic billing, computed RTL, prepaid invoice and audit history empty states."
+    },
+    "academy_owner": {
+      "en": "Academy plan showed the existing invoice, zero balance, coverage through 2026-12-14, automatic renewal off, and the prepaid invoice history empty state.",
+      "ar": "Academy plan showed the same values and localized empty state in Arabic with computed RTL.",
+      "quote_selection": "No new quote was offered for the paid-through synthetic academy."
+    }
+  },
+  "new_hosted_financial_operations_exercised": false,
+  "owner_working_acceptance": "pending"
+}

@@ -83,13 +83,13 @@ Product value for this batch:
 
 ### Ready development action
 
-Continue the next authorized provider-free commercial workspace outcome. Complete applicable catalog and expiring entitlement exception contracts before expanding authorized writes. Preserve the pending provider, identity, legal and offline gates.
+Complete combined regression for profile, cancellation, program exceptions, reconciliation and demo reactivation. Continue the remaining catalog, limits, finance, support and audit requirements against approved policy.
 
 ### Separate release follow-up
 
-Foundation and exact preview passed for the combined provider-free candidate. Hosted release requires an authorized backup rehearsal, exact provider-free migration, Owner promotion, signed-in English and Arabic checks and separate Owner acceptance.
+Rehearse 20261209120000 against the fresh encrypted staging backup after Owner decryption. Obtain scoped migration approval and Owner promotion. Verify live SHA and ledger, then use an eligible synthetic academy for both Owners, English and Arabic RTL, proof, settlement replay and private PDFs.
 
-Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Staging migrations require exact approval and backup rehearsal. Keep EX-26 queued.
+Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Staging apply requires a reviewed billing cutover, access-boundary verification and a current hosted ledger. Keep EX-26 queued.
 
 Read current evidence: `docs/07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md`.
 
@@ -102,10 +102,10 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 ## Actual delivery status for the current family
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
-- Implementation: Manual prepaid and provider-free commercial foundation. Both Owner roles can browse scoped invoice history and download fictional documents. The Platform Owner can view historical term finance, page prepaid audit and inspect active fictional demo records. Paymob and Whop remain gated.
-- Local checks: Disposable PostgreSQL 17, synthetic restore, both Owner roles in English and Arabic, private PDFs, demo lifecycle, build, TypeScript, ESLint, 124 unit tests and experience and documentation checks passed. Foundation 46227295374 attempt 1 passed all 60 steps on 1d6454d2f715bacfe83bef09a322ddbc554617b2.
-- Deployment: Vercel preview dpl_8iWVRLgsGq3zNDRrhiBThkZaLWAV is Ready on 1d6454d2f715bacfe83bef09a322ddbc554617b2. Read-only staging lookup returned Ready deployment dpl_4RHgmyNe7CPMCjCEdFBc47mmdoKW on ea6a22fa434e6c63dd135250e62f2642cd38b0a9. Latest hosted migration 20261126140813.
-- Hosted verification: Manual prepaid, historical records and the demo preview await exact hosted migration and signed-in proof. Earlier EX-23 and EX-30 staging checks retain their original scope.
+- Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. Real provider paths remain gated.
+- Local checks: Current connected launch follow-up is in combined regression. Preliminary PostgreSQL 17.11 rehearsal reapplied the previously hosted schema to the prior staging snapshot and preserved original rows. Existing staging release uses Foundation 46227295374.
+- Deployment: Owner promoted 1d6454d2f715bacfe83bef09a322ddbc554617b2. Vercel staging alias verified Ready on dpl_CFjKgGvDYyHcbNb1Qo6hdsv596t1. Foundation 46227295374 passed 60 of 60 on the exact source.
+- Hosted verification: Provider-free staging cutover verified through 20261208120000. Signed-in Academy Owner and Platform Owner English and Arabic RTL billing reads passed. Hosted synthetic claim and settlement workflow evidence remains pending.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance remains open.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
 

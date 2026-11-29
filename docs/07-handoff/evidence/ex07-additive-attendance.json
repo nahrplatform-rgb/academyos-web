@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "completed": "2026-11-29T04:53:20.463Z",
+  "completed": "2026-11-29T22:11:37.842Z",
   "checks": [
     "Preparing another event preserves the first pending original and creates an independent second original",
     "Both exact normal URLs reopen from the worker offline with the same protected originals and roster",
@@ -25,7 +25,7 @@
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "scripts/working-day/test_additive_attendance.mjs": "ff02c4bf05af013a4f4ee1bc4db6a2b0749ef736df898c9e2cc00bf255132a79",
     "scripts/working-day/owner_fixture.mjs": "c2fd5ea9b6fc2f4d871748c57c3c2bd8c3fb29de9cf57d2e9ff5a53423ed2dc5",
-    "scripts/working-day/owner_db.py": "e4cde3bb0dc30309605bc2e2c5cb803dfc5ee045f5c3ae7f633dc643c58cdf8c",
+    "scripts/working-day/owner_db.py": "890916cc4ba40e6b1437f53be44cedba62ba541b38f40f2c7b6b35d5bae201d3",
     "scripts/register-key/bound_fixture.py": "d8c4ff2f06ec58faf7d392cdb7fc3c72c13816e9c445c6bab33f19e92d59160b",
     "scripts/offline-register/dispatch_bridge.py": "4a281f1842a98a4e2e3fb210e7968c042bbdb0c8f15645670213f776f5d9f12b",
     "scripts/register-download/test_boundary.py": "f3d0634de4ccde49c05ef208c1e4cd2c377c6a605e56497eb90db3b92585aed2",
@@ -139,8 +139,10 @@
     "supabase/migrations/20261205120000_ex30_plan_changes_demo_workspace.sql": "7ea627fb6a857b1a19d954a036313f1b4129214cf0c48b66556b30dadac455e4",
     "supabase/migrations/20261206120000_ex30_functional_commercial_completion.sql": "a721cc47b39b8a8d01238ac984e61a330d329d7ffb9d3cc3491b665a262316f5",
     "supabase/migrations/20261206130000_ex30_synthetic_demo_preview.sql": "eea465f28fd385c260d57e3853bfa386ac7d61689a0f1a973a7f7fc96ad8a351",
+    "supabase/migrations/20261206131000_ex30_private_commercial_rls.sql": "9c3aed5b7f52eb214a161269a806b6a3d81729e9fee7ad8278098fb89f7baa3f",
     "supabase/migrations/20261207120000_ex30_manual_prepaid_launch.sql": "238fd45a27d7e23307c0a0462a42bd40d79db15f4d6357bd12d1e05ce606fb28",
     "supabase/migrations/20261208120000_ex30_prepaid_history_documents.sql": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77",
+    "supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec",
     "supabase/tests/harness.sql": "90993cadc7cb58e1c339715a40002ffa7c7a8dd5099ed94afa243e466570d8f0",
     "supabase/tests/membership_boundary.sql": "88cd0b80e74373821cabdac6c0955ae23a3afb3f029ba3cb09aaa2617af0c4b4",
     "supabase/tests/onboarding_boundary.sql": "bf50f455f29622fc05643412c91b50d7fdfb9564221fbf70e942b1f8bb769a0a"
