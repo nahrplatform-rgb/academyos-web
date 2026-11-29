@@ -87,7 +87,7 @@ Continue catalog, authoritative limits, treasury, expenses, audit and support af
 
 ### Separate release follow-up
 
-Fresh restore passed for 20261209120000 and the Owner directed scoped apply. Staging SQL access blocks hosted apply. After ledger readback, hand off exact Ready preview for Owner promotion and verify both signed-in Owner roles in EN/AR RTL with the eligible synthetic prepaid fixture.
+Staging migration and ledger verified. Owner promotes Ready preview dpl_82RDePPUwwZNugZStxMG7ThtMHnY to staging.academy.nahr.dev. Then verify deployed SHA, schema, signed-in EN/AR RTL with both roles, synthetic claim and settlement replay, private PDFs and separate Owner acceptance.
 
 Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Staging apply requires a reviewed billing cutover, access-boundary verification and a current hosted ledger. Keep EX-26 queued.
 
@@ -105,7 +105,7 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 - Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. Real provider paths remain gated.
 - Local checks: Foundation 46316739801 passed all 60 checks on 115f1f9e35dbc7b01a2590db8ba3e8123527937a. Fresh staging backup 46314232702 restored successfully. The new migration preserved 117 tables and all 10 original receipts.
 - Deployment: Vercel readback verified Ready preview dpl_82RDePPUwwZNugZStxMG7ThtMHnY on 115f1f9e35dbc7b01a2590db8ba3e8123527937a. Staging still serves 1d6454d2f715bacfe83bef09a322ddbc554617b2.
-- Hosted verification: Provider-free staging cutover verified through 20261208120000. Signed-in Academy Owner and Platform Owner English and Arabic RTL billing reads passed. Hosted synthetic claim and settlement workflow evidence remains pending.
+- Hosted verification: Staging migration 20261209120000 committed after fresh restore rehearsal. Live ledger has 60 entries and exact source definition, three private RLS tables without direct client grants, three signed RPC grant checks, ten original operations and two settlements. New signed-in acceptance awaits promotion.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance remains open.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
 

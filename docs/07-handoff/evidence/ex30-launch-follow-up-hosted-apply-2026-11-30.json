@@ -1,0 +1,39 @@
+{
+  "staging_project": "snpphkenmvmhpjstbeul",
+  "staging_destination": "staging.academy.nahr.dev",
+  "backup_run": 46314232702,
+  "guarded_transaction_rehearsed_on_fresh_restore": true,
+  "application_source": "115f1f9e35dbc7b01a2590db8ba3e8123527937a",
+  "foundation_run": 46316739801,
+  "foundation_steps_passed": 60,
+  "ready_preview": "dpl_82RDePPUwwZNugZStxMG7ThtMHnY",
+  "live_staging_source_at_readback": "1d6454d2f715bacfe83bef09a322ddbc554617b2",
+  "live_staging_deployment_at_readback": "dpl_CFjKgGvDYyHcbNb1Qo6hdsv596t1",
+  "hosted_ledger_before": {
+    "entries": 59,
+    "latest": "20261208120000",
+    "approved_version_present": false,
+    "prior_prepaid_history_and_private_rls_source_hashes_match": true
+  },
+  "hosted_apply": {
+    "version": "20261209120000",
+    "source": "20261209120000_ex30_owner_settings_and_demo_reactivation.sql",
+    "source_sha256": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec",
+    "atomic": true,
+    "counts_and_fingerprints_of_existing_academy_tables_preserved": true,
+    "postgrest_reload_requested": true
+  },
+  "hosted_readback": {
+    "entries": 60,
+    "latest": "20261209120000",
+    "stored_source_sha256_matches": true,
+    "private_rls_tables_without_direct_client_grants": 3,
+    "commercial_rpcs_with_authenticated_and_without_anonymous_execute": 3,
+    "launch_capability_present": true,
+    "original_operation_rows": 10,
+    "settlements": 2
+  },
+  "new_candidate_promoted": false,
+  "new_candidate_signed_in_hosted_verification": "pending",
+  "owner_working_acceptance": "pending"
+}
