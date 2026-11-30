@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "cae02b06f18bf28c2225f3c0d4a3961c4a1c5e63",
+  "source_anchor": "52e80077935290defe6bcfceaa02125b5a9a1a34",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -580,13 +580,13 @@
     },
     {
       "path": "apps/web/src/components/platform-academy-billing-settings.tsx",
-      "sha256": "5b7efbb26c59af492dfb85c43aa2efb79e9e7630701e9d6ef7e3fbce1800882d",
-      "bytes": 8438
+      "sha256": "81b0d7dcf8db2219d9913a4ea02023f99af5afe251402b0b8d091eb09b710a8c",
+      "bytes": 16069
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "0870f73d5e9143fcb8e23d92cbeb997c40ef0e94d8c0371fb451f5f0eb664535",
-      "bytes": 41768
+      "sha256": "643cf6c9fc1c527e9067eccbb5339ab644ff61e5d107beba0f3c1c320f005e05",
+      "bytes": 41929
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",
@@ -595,13 +595,13 @@
     },
     {
       "path": "apps/web/src/components/platform-demo-lifecycle-actions.tsx",
-      "sha256": "c27b91eefe3e48552b1fdc1fc4d859aaeb6d083b1326375dc91d9b9336ae4994",
-      "bytes": 1504
+      "sha256": "cd0dfb2638f4e40cb6550985b5b1dd919608d98f225e71e7186ad34619876fe4",
+      "bytes": 3109
     },
     {
       "path": "apps/web/src/components/platform-demo-preview.tsx",
-      "sha256": "dbff0c12f2d0175f81734a734a551417d4fb72c4b7dc64128013d3bcb62759b2",
-      "bytes": 6808
+      "sha256": "42eb8f44af4465ed4455208211990b414a0df6d92a958b0db9d5755bb5d74726",
+      "bytes": 7404
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-overview.tsx",
