@@ -68,31 +68,34 @@
         "status": "paid",
         "issued": "2026-11-30 06:58:15 UTC",
         "covered_dates": "2026-11-30 – 2026-12-29",
-        "monthly_plan_price": 1000.00,
-        "total_amount": 1000.00,
-        "balance_due": 0.00,
+        "monthly_plan_price": 1000.0,
+        "total_amount": 1000.0,
+        "balance_due": 0.0,
         "due_date": "2026-12-06",
         "grace_ends": "2026-12-13"
       },
       "proof_uploaded_and_viewed": {
-        "claim_id": "EX30-FICTIONAL-20261130-01",
         "proof_content": "Fictional transfer confirmation",
         "proof_viewed_first": "2026-11-30 07:02:32 UTC",
-        "proof_viewed_second": "2026-11-30 07:18:25 UTC"
+        "proof_viewed_second": "2026-11-30 07:18:25 UTC",
+        "transfer_reference": "EX30-FICTIONAL-20261130-01",
+        "claim_id": "3ba08303-4304-4c4f-b6f7-5e9fd9ae376d"
       },
       "claim_submitted": {
-        "claim_id": "EX30-FICTIONAL-20261130-01",
         "submitted": "2026-11-30 07:01:47 UTC",
-        "claim_state_on_approval": "Payment pending review"
+        "claim_state_on_approval": "Payment pending review",
+        "transfer_reference": "EX30-FICTIONAL-20261130-01",
+        "claim_id": "3ba08303-4304-4c4f-b6f7-5e9fd9ae376d"
       },
       "payment_approved_and_settled": {
         "approval_timestamp": "2026-11-30 07:20:26 UTC",
-        "approval_event_id": "a193bf54-9aa8-4ae2-a787-e1074ad357a2",
-        "settlement_id": "5ec31fee-30ce-4c9d-9246-81baee2e1988",
+        "settlement_id": "929ee83c-84e7-47e5-9224-0aadb93f0eca",
         "invoice_state_post_approval": "Paid",
         "paid_through_date": "2026-12-29",
         "coverage_days_remaining": 30,
-        "balance_due_post_approval": 0.00
+        "balance_due_post_approval": 0.0,
+        "claimed_settlement_id_before_readback": "5ec31fee-30ce-4c9d-9246-81baee2e1988",
+        "approval_operation_id": "a193bf54-9aa8-4ae2-a787-e1074ad357a2"
       },
       "audit_trail": [
         "Payment approved and settled · 2026-11-30 07:20:26 UTC",
@@ -102,8 +105,32 @@
         "Invoice issued · 2026-11-30 06:58:15 UTC"
       ],
       "settlement_receipt_downloadable": true,
-      "platform_owner_signature": "Hieu (Platform workspace verified)"
+      "platform_owner_signature": "Hieu (Platform workspace verified)",
+      "independent_database_readback": {
+        "settlement_count": 1,
+        "settlement_amount_matches_invoice": true,
+        "accepted_claim": true,
+        "proof_present": true,
+        "paid_through": "2026-12-29",
+        "approval_operation_matched": true,
+        "audit_events": {
+          "platform_prepaid.issue": 1,
+          "platform_prepaid.claim": 1,
+          "platform_prepaid.proof_viewed": 2,
+          "platform_prepaid.accepted": 1
+        }
+      },
+      "independent_document_readback": {
+        "role": "Platform Owner",
+        "locale": "en",
+        "invoice_and_receipt": {
+          "status": 200,
+          "content_type": "application/pdf",
+          "cache_control": "private, no-store",
+          "pdf_signature": true
+        }
+      }
     },
-    "pending": "Catalog write evidence remains local. Formal Owner acceptance is pending."
+    "pending": "Hosted original approval replay remains open. Catalog writes and prepaid approval replay have local evidence. Formal Owner acceptance is pending."
   }
 }

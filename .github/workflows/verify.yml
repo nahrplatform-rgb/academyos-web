@@ -257,6 +257,8 @@ jobs:
         run: |
           python3 scripts/platform-commerce/test_boundary.py
           node scripts/working-day/test_platform_commerce.mjs
+          node scripts/platform-commerce/test_academy_owner_settings.mjs
+          node scripts/platform-commerce/test_demo_reactivation.mjs
           node scripts/platform-commerce/test_notification_route.mjs
       - name: Verify adaptive layout scrolling sizing and responsive focus
         run: |
