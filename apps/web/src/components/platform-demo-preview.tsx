@@ -17,6 +17,10 @@ type Props = { t: (en: string, ar: string) => string; academy: string; read: <T>
 type View = { academy: string; status: 'loading' | 'error' | 'ready'; data?: Preview };
 
 export default function PlatformDemoPreview({ t, academy, read }: Props) {
+  return <ScopedDemoPreview key={academy} t={t} academy={academy} read={read} />;
+}
+
+function ScopedDemoPreview({ t, academy, read }: Props) {
   const [view, setView] = useState<View | null>(null);
   const request = useRef(0);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -46,11 +50,17 @@ export default function PlatformDemoPreview({ t, academy, read }: Props) {
 
   return <div style={{ marginTop: '1rem', minWidth: 0 }}>
     <Button ref={trigger} type="button" aria-expanded={open} aria-controls={panelId} onClick={() => open ? close() : void load()}>{t('Preview fictional demo', 'معاينة العرض التجريبي الافتراضي')}</Button>
-    {open && <section id={panelId} aria-label={t('Fictional demo preview', 'معاينة العرض الافتراضي')}
+    {open && <section id={panelId} aria-label={t('Fictional demo preview', 'معاينة العرض الافتراضي')} aria-busy={view.status === 'loading'}
       style={{ marginTop: '0.75rem', padding: '1rem', border: '1px solid var(--border, #dce3ea)', borderRadius: '0.75rem', overflowWrap: 'anywhere' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
         <h3 style={{ margin: 0 }}>{t('Fictional demo preview', 'معاينة العرض الافتراضي')}</h3>
-        <Button type="button" onClick={close}>{t('Close preview', 'إغلاق المعاينة')}</Button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <Button type="button" aria-disabled={view.status === 'loading'}
+            style={view.status === 'loading' ? { opacity: 0.6, cursor: 'not-allowed' } : undefined} onClick={() => {
+            if (view.status !== 'loading') void load();
+          }}>{t('Refresh preview', 'تحديث المعاينة')}</Button>
+          <Button type="button" onClick={close}>{t('Close preview', 'إغلاق المعاينة')}</Button>
+        </div>
       </div>
       {view.status === 'loading' && <p role="status">{t('Loading preview…', 'جارٍ تحميل المعاينة…')}</p>}
       {view.status === 'error' && <div role="alert"><p>{t('Preview could not be loaded.', 'تعذر تحميل المعاينة.')}</p><Button type="button" onClick={() => void load()}>{t('Try again', 'إعادة المحاولة')}</Button></div>}

@@ -36,5 +36,74 @@
   "new_table": "platform_catalog_versions",
   "private_tables_with_rls": 121,
   "hosted_storage_restore_tested": false,
-  "hosted_apply_status": "awaiting exact-set approval"
+  "hosted_apply_status": "Applied and independently verified on 30 November 2026",
+  "hosted_readback": {
+    "latest": "20261210121000",
+    "catalog_rls": true,
+    "exact_files": {
+      "20261210120000": true,
+      "20261210121000": true
+    },
+    "catalog_rows": 5,
+    "ledger_total": 62,
+    "catalog_client_grants_blocked": true,
+    "signed_platform_overview_and_catalog": true
+  },
+  "hosted_post_promotion": {
+    "commit": "ccbb1605e94360042503dd9609678509e74e9da7",
+    "deployment": "GXWvTeyidgbB9vJb5owmeBrFdZux",
+    "dashboard": "https://vercel.com/academy-os2/academyos-web/GXWvTeyidgbB9vJb5owmeBrFdZux",
+    "alias": "staging.academy.nahr.dev",
+    "ready_and_alias_verified_in_dashboard": true,
+    "ledger_count": 62,
+    "latest_migration": "20261210121000",
+    "platform_owner_en": "Overview, two active customer subscriptions, no outstanding invoices or pending claims, recent activity, five catalog records, plan draft editor open and close, academy link reached selected billing detail.",
+    "platform_owner_ar": "Arabic RTL overview and catalog, empty queue states, add-on draft editor.",
+    "academy_owner_en_ar": "Existing paid-through coverage to 2026-12-14, zero balance, automatic renewal off and RTL in Arabic.",
+    "hosted_mutations_exercised": true,
+    "hosted_mutations": {
+      "prepaid_invoice_issued": {
+        "invoice_id": "c5c808e2-eb1c-42de-b1fa-b316b30b33cb",
+        "academy": "Synthetic EX30 Prepaid Verification",
+        "status": "paid",
+        "issued": "2026-11-30 06:58:15 UTC",
+        "covered_dates": "2026-11-30 – 2026-12-29",
+        "monthly_plan_price": 1000.00,
+        "total_amount": 1000.00,
+        "balance_due": 0.00,
+        "due_date": "2026-12-06",
+        "grace_ends": "2026-12-13"
+      },
+      "proof_uploaded_and_viewed": {
+        "claim_id": "EX30-FICTIONAL-20261130-01",
+        "proof_content": "Fictional transfer confirmation",
+        "proof_viewed_first": "2026-11-30 07:02:32 UTC",
+        "proof_viewed_second": "2026-11-30 07:18:25 UTC"
+      },
+      "claim_submitted": {
+        "claim_id": "EX30-FICTIONAL-20261130-01",
+        "submitted": "2026-11-30 07:01:47 UTC",
+        "claim_state_on_approval": "Payment pending review"
+      },
+      "payment_approved_and_settled": {
+        "approval_timestamp": "2026-11-30 07:20:26 UTC",
+        "approval_event_id": "a193bf54-9aa8-4ae2-a787-e1074ad357a2",
+        "settlement_id": "5ec31fee-30ce-4c9d-9246-81baee2e1988",
+        "invoice_state_post_approval": "Paid",
+        "paid_through_date": "2026-12-29",
+        "coverage_days_remaining": 30,
+        "balance_due_post_approval": 0.00
+      },
+      "audit_trail": [
+        "Payment approved and settled · 2026-11-30 07:20:26 UTC",
+        "Proof viewed · 2026-11-30 07:18:25 UTC",
+        "Proof viewed · 2026-11-30 07:02:32 UTC",
+        "Claim submitted · 2026-11-30 07:01:47 UTC",
+        "Invoice issued · 2026-11-30 06:58:15 UTC"
+      ],
+      "settlement_receipt_downloadable": true,
+      "platform_owner_signature": "Hieu (Platform workspace verified)"
+    },
+    "pending": "Catalog write evidence remains local. Formal Owner acceptance is pending."
+  }
 }

@@ -360,7 +360,9 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
           <ProgramException key={`exception:${academy}`} t={t} limit={context.subscription.programLimit} allowed={allowed} command={command} />}
         {completion?.subscription && <section>
           <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
-          <p>{t('Storage usage', 'استخدام التخزين')}: {Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn ?? t('Plan default', 'إعداد الخطة')}</bdi></p>
+          <p>{t('Storage usage', 'استخدام التخزين')}: {completion.storage.measuredOn
+            ? <>{Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn}</bdi></>
+            : <>{t('Measurement unavailable', 'بيانات القياس غير متاحة')} / {Math.round(completion.storage.limitBytes / 1000000)} MB</>}</p>
           {platform && <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
             <label>{t('Measured storage bytes', 'بايتات التخزين المقاسة')} <Input type="number" min="0" value={storageBytes} disabled={!allowed} onChange={event => setStorageBytes(Number(event.target.value))} /></label>
             <label>{t('Measured on', 'تاريخ القياس')} <Input type="date" value={storageMeasuredOn} disabled={!allowed} onChange={event => setStorageMeasuredOn(event.target.value)} /></label>

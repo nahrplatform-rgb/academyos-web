@@ -146,6 +146,11 @@ try {
     await owner.goto(commercialEntry);
     assert.equal(owner.url(), ownerRoute);
     await state(owner, 'Status: Trial', 'الحالة: تجريبية');
+    const commercialOperations = owner.locator('section').filter({
+      has: owner.getByRole('heading', { name: t('Commercial operations', 'العمليات التجارية'), exact: true }),
+    });
+    await expect(commercialOperations).toContainText(t('Measurement unavailable', 'بيانات القياس غير متاحة'));
+    await expect(commercialOperations).not.toContainText('0 MB /');
     await state(owner, `Agreed offer version: ${agreedVersion}`, `إصدار العرض المتفق عليه: ${agreedVersion}`);
     await state(owner, '2026-11-01 – 2026-11-14', '2026-11-01 – 2026-11-14');
     await setDay('2026-11-15');
