@@ -1,0 +1,136 @@
+{
+  "backup_run": 46330248166,
+  "backup_run_id": "e5b9f075-ad9d-486b-b5e3-ed2a2addaf5a",
+  "ciphertext_sha256": "0b0f0259f7141ed133bd9d24e35b19d2034d19ac2ed09cdcda6ae7de99c6da95",
+  "ciphertext_matches_trusted_run_and_receipt": true,
+  "payload_checksums_verified": true,
+  "postgresql_major_version": 17,
+  "staging_project": "snpphkenmvmhpjstbeul",
+  "migrations_in_order": [
+    {
+      "version": "20261210120000",
+      "file": "20261210120000_ex30_platform_owner_overview.sql",
+      "sha256": "715cc149e39b979f81d001e036e016134accd9222d1832be4e8b495679f46a98"
+    },
+    {
+      "version": "20261210121000",
+      "file": "20261210121000_ex30_versioned_catalog_administration.sql",
+      "sha256": "2224a29bf55e98ace79e3235ff8685959d2911ed6a5d9888d0422fdc27434999"
+    }
+  ],
+  "existing_tables_compared": 120,
+  "existing_rows_compared": 1283,
+  "before_existing_tables_sha256": "2f1b627a2b900114364844a789c67c7ef1d9d1db99a8be24873f8412796ae977",
+  "after_existing_tables_sha256": "2f1b627a2b900114364844a789c67c7ef1d9d1db99a8be24873f8412796ae977",
+  "membership_boundary_passed": true,
+  "checked_candidate": "ccbb1605e94360042503dd9609678509e74e9da7",
+  "foundation_run": 46334234175,
+  "foundation_attempt": 1,
+  "foundation_checks_passed": 60,
+  "guarded_staging_transaction_sha256": "75fc7cd3dd598fb3bdf12b089765bea13f7b3e5db45594597e775c1f08741ea9",
+  "guarded_transaction_passed_on_restore": true,
+  "migration_ledger_before": 60,
+  "migration_ledger_after": 62,
+  "original_operation_receipts_identical_before_and_after": 10,
+  "catalog_backfill_and_access_checks_passed": true,
+  "new_table": "platform_catalog_versions",
+  "private_tables_with_rls": 121,
+  "hosted_storage_restore_tested": false,
+  "hosted_apply_status": "Applied and independently verified on 30 November 2026",
+  "hosted_readback": {
+    "latest": "20261210121000",
+    "catalog_rls": true,
+    "exact_files": {
+      "20261210120000": true,
+      "20261210121000": true
+    },
+    "catalog_rows": 5,
+    "ledger_total": 62,
+    "catalog_client_grants_blocked": true,
+    "signed_platform_overview_and_catalog": true
+  },
+  "hosted_post_promotion": {
+    "commit": "ccbb1605e94360042503dd9609678509e74e9da7",
+    "deployment": "GXWvTeyidgbB9vJb5owmeBrFdZux",
+    "dashboard": "https://vercel.com/academy-os2/academyos-web/GXWvTeyidgbB9vJb5owmeBrFdZux",
+    "alias": "staging.academy.nahr.dev",
+    "ready_and_alias_verified_in_dashboard": true,
+    "ledger_count": 62,
+    "latest_migration": "20261210121000",
+    "platform_owner_en": "Overview, two active customer subscriptions, no outstanding invoices or pending claims, recent activity, five catalog records, plan draft editor open and close, academy link reached selected billing detail.",
+    "platform_owner_ar": "Arabic RTL overview and catalog, empty queue states, add-on draft editor.",
+    "academy_owner_en_ar": "Existing paid-through coverage to 2026-12-14, zero balance, automatic renewal off and RTL in Arabic.",
+    "hosted_mutations_exercised": true,
+    "hosted_mutations": {
+      "prepaid_invoice_issued": {
+        "invoice_id": "c5c808e2-eb1c-42de-b1fa-b316b30b33cb",
+        "academy": "Synthetic EX30 Prepaid Verification",
+        "status": "paid",
+        "issued": "2026-11-30 06:58:15 UTC",
+        "covered_dates": "2026-11-30 – 2026-12-29",
+        "monthly_plan_price": 1000.0,
+        "total_amount": 1000.0,
+        "balance_due": 0.0,
+        "due_date": "2026-12-06",
+        "grace_ends": "2026-12-13"
+      },
+      "proof_uploaded_and_viewed": {
+        "proof_content": "Fictional transfer confirmation",
+        "proof_viewed_first": "2026-11-30 07:02:32 UTC",
+        "proof_viewed_second": "2026-11-30 07:18:25 UTC",
+        "transfer_reference": "EX30-FICTIONAL-20261130-01",
+        "claim_id": "3ba08303-4304-4c4f-b6f7-5e9fd9ae376d"
+      },
+      "claim_submitted": {
+        "submitted": "2026-11-30 07:01:47 UTC",
+        "claim_state_on_approval": "Payment pending review",
+        "transfer_reference": "EX30-FICTIONAL-20261130-01",
+        "claim_id": "3ba08303-4304-4c4f-b6f7-5e9fd9ae376d"
+      },
+      "payment_approved_and_settled": {
+        "approval_timestamp": "2026-11-30 07:20:26 UTC",
+        "settlement_id": "929ee83c-84e7-47e5-9224-0aadb93f0eca",
+        "invoice_state_post_approval": "Paid",
+        "paid_through_date": "2026-12-29",
+        "coverage_days_remaining": 30,
+        "balance_due_post_approval": 0.0,
+        "claimed_settlement_id_before_readback": "5ec31fee-30ce-4c9d-9246-81baee2e1988",
+        "approval_operation_id": "a193bf54-9aa8-4ae2-a787-e1074ad357a2"
+      },
+      "audit_trail": [
+        "Payment approved and settled · 2026-11-30 07:20:26 UTC",
+        "Proof viewed · 2026-11-30 07:18:25 UTC",
+        "Proof viewed · 2026-11-30 07:02:32 UTC",
+        "Claim submitted · 2026-11-30 07:01:47 UTC",
+        "Invoice issued · 2026-11-30 06:58:15 UTC"
+      ],
+      "settlement_receipt_downloadable": true,
+      "platform_owner_signature": "Hieu (Platform workspace verified)",
+      "independent_database_readback": {
+        "settlement_count": 1,
+        "settlement_amount_matches_invoice": true,
+        "accepted_claim": true,
+        "proof_present": true,
+        "paid_through": "2026-12-29",
+        "approval_operation_matched": true,
+        "audit_events": {
+          "platform_prepaid.issue": 1,
+          "platform_prepaid.claim": 1,
+          "platform_prepaid.proof_viewed": 2,
+          "platform_prepaid.accepted": 1
+        }
+      },
+      "independent_document_readback": {
+        "role": "Platform Owner",
+        "locale": "en",
+        "invoice_and_receipt": {
+          "status": 200,
+          "content_type": "application/pdf",
+          "cache_control": "private, no-store",
+          "pdf_signature": true
+        }
+      }
+    },
+    "pending": "Hosted original approval replay remains open. Catalog writes and prepaid approval replay have local evidence. Formal Owner acceptance is pending."
+  }
+}

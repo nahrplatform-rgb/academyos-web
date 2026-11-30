@@ -1,0 +1,183 @@
+{
+  "candidate": "1d6454d2f715bacfe83bef09a322ddbc554617b2",
+  "foundation_run": 46227295374,
+  "foundation_steps_passed": 60,
+  "previous_verified_staging_source": "ea6a22fa434e6c63dd135250e62f2642cd38b0a9",
+  "backup": {
+    "github_run": 46303874032,
+    "uuid": "1cd55066-200d-487d-a417-49f77b570d74",
+    "completed": "2026-11-29T20:00:23.874770+00:00",
+    "payload_checksums": 5,
+    "encrypted_sha256": "71920c93d8a37aba809a4cfbbb5e579aaa6d1e364756365c634cf7d22a0a6d77",
+    "objects": 2
+  },
+  "before": {
+    "postgres_version": "17.11 (Homebrew)",
+    "hosted_ledger_versions": 45,
+    "approved_versions_present": 0,
+    "last_hosted_ledger_version": "20261126140813",
+    "source_baseline_definition_markers_present": true
+  },
+  "comparison": {
+    "new_tables": {
+      "academy.platform_addon_catalog": 3,
+      "academy.platform_invoice_lines": 0,
+      "academy.platform_prepaid_terms": 0,
+      "academy.platform_demo_lifecycle": 0,
+      "academy.platform_demo_prospects": 0,
+      "academy.platform_demo_deliveries": 0,
+      "academy.platform_demo_seed_items": 0,
+      "academy.platform_manual_channels": 2,
+      "academy.platform_payment_methods": 0,
+      "academy.platform_prepaid_credits": 0,
+      "academy.platform_usage_snapshots": 0,
+      "academy.platform_demo_invitations": 0,
+      "academy.platform_benefit_migrations": 0,
+      "academy.platform_subscription_addons": 0,
+      "academy.platform_plan_change_requests": 0,
+      "academy.platform_prepaid_claim_details": 0,
+      "academy.platform_demo_preview_snapshots": 0
+    },
+    "keyed_tables": 101,
+    "existing_rows": 1323,
+    "commercial_rows": {
+      "academy.platform_claims": 2,
+      "academy.platform_grants": 1,
+      "academy.platform_invoices": 2,
+      "academy.platform_settlements": 2,
+      "academy.platform_claim_reviews": 2,
+      "academy.platform_plan_versions": 2,
+      "academy.platform_subscriptions": 2,
+      "academy.platform_commerce_operations": 10
+    },
+    "existing_tables": 101,
+    "original_columns": 778,
+    "new_columns_verified": [
+      {
+        "relation": "academies",
+        "column_name": "account_type"
+      },
+      {
+        "relation": "academies",
+        "column_name": "organization_id"
+      },
+      {
+        "relation": "platform_invoices",
+        "column_name": "billing_cycle"
+      },
+      {
+        "relation": "platform_invoices",
+        "column_name": "superseded_at"
+      },
+      {
+        "relation": "platform_plan_versions",
+        "column_name": "storage_limit_bytes"
+      }
+    ],
+    "original_values_checked": 9897,
+    "counts_ids_and_original_values_preserved": true
+  },
+  "commerce_before": {
+    "live_legacy_issue": "accepted",
+    "original_receipts": 10,
+    "current_scope_denied": 0,
+    "exact_review_replays": 2,
+    "foreign_context_denied": true,
+    "candidate_prepaid_quote": "22023",
+    "legacy_owner_read_passed": true,
+    "replay_added_no_operation_audit_invoice_review_or_settlement_rows": true
+  },
+  "commerce_after": {
+    "live_legacy_issue": "PT412",
+    "original_receipts": 10,
+    "current_scope_denied": 0,
+    "exact_review_replays": 2,
+    "client_grants_checked": true,
+    "foreign_context_denied": true,
+    "candidate_prepaid_quote": "accepted",
+    "legacy_owner_read_passed": true,
+    "commercial_tables_without_rls": [
+      "platform_benefit_migrations",
+      "platform_demo_deliveries",
+      "platform_demo_invitations",
+      "platform_demo_lifecycle",
+      "platform_demo_prospects",
+      "platform_plan_change_requests"
+    ],
+    "commercial_tables_with_client_grants": [],
+    "replay_added_no_operation_audit_invoice_review_or_settlement_rows": true
+  },
+  "first_eleven_migrations_only": {
+    "live_legacy_issue": "accepted",
+    "original_receipts": 10,
+    "current_scope_denied": 0,
+    "exact_review_replays": 2,
+    "foreign_context_denied": true,
+    "candidate_prepaid_quote": "22023",
+    "legacy_owner_read_passed": true,
+    "public_demo_preview_exists": true,
+    "commercial_completion_exists": true,
+    "replay_added_no_operation_audit_invoice_review_or_settlement_rows": true
+  },
+  "database_restore_passed": true,
+  "membership_boundary_passed": true,
+  "hosted_storage_restore_tested": false,
+  "migrations_rehearsed": [
+    {
+      "file": "20261128120000_ex30_demo_foundation.sql",
+      "sha256": "f123ba8c32ba323196db5a1a58dd43e12b0b5a34ad2f72191fcd3d496fa44b07"
+    },
+    {
+      "file": "20261128140000_ex30_demo_gateway_paths.sql",
+      "sha256": "66450147396458e5ad8459680dee83adc521953f541b32e84bd131e89c808d96"
+    },
+    {
+      "file": "20261129120000_ex30_multi_academy.sql",
+      "sha256": "57c5e317ef96f1cd64e26eb119b5d8e23b29b987548cda78e2e43197685a3a40"
+    },
+    {
+      "file": "20261130120000_ex30_demo_rpcs.sql",
+      "sha256": "46b764b7396c8a2c0f764657d6e3c0b5b64f9b5b2f0591ee6a3dcd1e6d54c27c"
+    },
+    {
+      "file": "20261130150000_ex30_demo_invitation_safety.sql",
+      "sha256": "da1917bdb53e1c6e052ab1fba6a3715908c3f54db4c4d59f2fa65e8a491eecea"
+    },
+    {
+      "file": "20261203120000_ex30_benefit_migrations.sql",
+      "sha256": "f46833cf33a04ffc8c890d928ae40469a508767c5faa33094f59bcb66932c0a3"
+    },
+    {
+      "file": "20261204120000_ex30_demo_delivery.sql",
+      "sha256": "b568cbf5311d8b4996352da7ebe9920c28f0d1f6ac3fd467363642b72bdea774"
+    },
+    {
+      "file": "20261204121000_ex30_demo_delivery_gateway.sql",
+      "sha256": "723dd8d66d61bedda7945883262b4484c99e2cfdf49abf957a63a6730dccf4e7"
+    },
+    {
+      "file": "20261205120000_ex30_plan_changes_demo_workspace.sql",
+      "sha256": "7ea627fb6a857b1a19d954a036313f1b4129214cf0c48b66556b30dadac455e4"
+    },
+    {
+      "file": "20261206120000_ex30_functional_commercial_completion.sql",
+      "sha256": "a721cc47b39b8a8d01238ac984e61a330d329d7ffb9d3cc3491b665a262316f5"
+    },
+    {
+      "file": "20261206130000_ex30_synthetic_demo_preview.sql",
+      "sha256": "eea465f28fd385c260d57e3853bfa386ac7d61689a0f1a973a7f7fc96ad8a351"
+    },
+    {
+      "file": "20261207120000_ex30_manual_prepaid_launch.sql",
+      "sha256": "238fd45a27d7e23307c0a0462a42bd40d79db15f4d6357bd12d1e05ce606fb28"
+    },
+    {
+      "file": "20261208120000_ex30_prepaid_history_documents.sql",
+      "sha256": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77"
+    }
+  ],
+  "hosted_apply_performed": false,
+  "staging_candidate_promotion_ready": false,
+  "signed_in_staging_verified": false,
+  "owner_acceptance": "pending"
+}

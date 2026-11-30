@@ -1,5 +1,11 @@
 # Security and privacy design
 
+**Current staging review policy — 4 November 2026:** [SDR-01](../00-governance/staging-delivery-and-review-policy.md) defers independent human/external security review; it is not a prerequisite for currently authorized synthetic staging work or otherwise-authorized private activation. Keep actual engineering checks, custody/configuration, explicit activation/access authority and unexecuted evidence separate. Earlier reviewer/disposition waits below are historical and superseded; no review is marked passed.
+
+## Persistent local data and synchronization — LF-v2,2November2026
+
+Private local data adds stored child/employee/financial/index metadata, shared-device, XSS/key, device-loss, local expiry and disconnected-revocation boundaries. [local-data and sync plan](../06-delivery/local-data-and-sync-plan.md) requires the applicable accepted LF-P01–LF-P06 policy and concrete engineering/storage/authority verification before private runtime storage. Independent human/external review is deferred and nonblocking for current synthetic staging under SDR-01. Native Keychain/file protection and Shift personal7day lease do not transfer to browser authorization; current server checks remain.
+
 Requirements: AO-149–160. This is a threat-driven engineering plan, not a completed penetration test or legal compliance opinion. Country, age, retention and residency decisions remain open.
 
 ## Trust boundaries and threats
@@ -40,6 +46,12 @@ Validate file content instead of trusting filename/MIME alone. Sanitize rich tex
 Before real data, complete one row per data class: purpose, subject, controller/processor responsibilities to confirm, collection source, fields, recipients, storage regions, retention trigger/period, deletion method, legal hold, backup behavior and access roles. Include birth dates, safety notes, attendance, evaluations, photos, payment proofs, contact details, support attachments, device tokens, IP/security logs and provider event payloads.
 
 Keep health/safety notes minimal and operationally necessary. Avoid analytics or replay on sensitive child/finance screens by default. Do not send names, emails, free-text messages, tokens or proof images to telemetry. Consent records name purpose and policy version and retain a revocation history where permitted.
+
+### Synthetic platform payment proof
+
+The Academy Owner submits a fictional JPEG or PNG of at most 1 MiB with the invoice claim. The authenticated same-origin route validates the image contents and normalizes the proof to a metadata-free JPEG before the database stores it in a restricted table. The claim retains the minimum transfer facts for reconciliation. Proof bytes stay out of operation receipts, audit details, feature telemetry and offline storage.
+
+Only the current Academy Owner in the record's academy scope or the current Platform Owner in commercial scope can read the proof. Each read is audited and uses a fresh signed request with a no-store response. Pending claims retain their proof during review. The synthetic retention window is 90 days after a terminal decision. Read access ends at expiry. The Platform Owner can then purge the stored bytes through a separate audited operation. Invoice, settlement, reference and review history stay available under the financial-record policy. Real proof storage, legal holds, backup expiry and lawful deletion require the D-015 decision before real operating use. [Launch workflow](../02-workflows/platform-billing.md#manual-prepaid-launch-policy--29-november-2026)
 
 ## Security review and release evidence
 

@@ -1,0 +1,37 @@
+{
+  "academy": "7c291281-32b3-436c-9686-7f9b3d66d5b7",
+  "header": {
+    "day": "2099-11-01",
+    "open": true,
+    "count": 60,
+    "event": "f097fc65-849f-415f-a26d-aeb7349ba4e7",
+    "owner": true,
+    "saved": 0,
+    "ends_at": "2026-11-29T01:11:38.750264Z",
+    "program": "584d4e4e-3123-4502-8d30-d31fb5ebe639",
+    "closes_at": "2026-11-30T01:11:38.750264Z",
+    "protected": false,
+    "starts_at": "2026-11-29T00:11:38.750264Z",
+    "projection": {
+      "name": "برنامج \"quoted\"\\n é 🏊  ",
+      "sport": "Synthetic Sport",
+      "branch": "فرع خيالي",
+      "sport_ar": "رياضة",
+      "timezone": "Africa/Cairo"
+    },
+    "server_now": "2026-11-29T00:26:38.860119Z",
+    "scheduled_day": "2099-11-01"
+  },
+  "head": "d3660c157eb5d6a6a93cb509127f750b8b98f6df80358f4698e96ba40baa0242",
+  "seed": "8b25f40c7ec13dbd74382b14d3e5b267a889022fab6b1d46357c116b3d0268ab",
+  "players": [
+    {
+      "id": "80ed7951-f22e-4fc3-96d5-77328452fd48",
+      "name": "سطر\\n \"界\" é 🏊",
+      "status": null,
+      "version": 0
+    }
+  ],
+  "acc": "c2c1d3d5eed16a0e892e174b18a755164c0df0968704bc441bcc19d7fc5a7116",
+  "revision": "cdd43fa55f248ca8e40d6f052d6da187ac3e3c46684160cb069ce284be33da11"
+}

@@ -1,0 +1,25 @@
+{
+  "baseline_ledger": "20261208120000",
+  "baseline_recreated": false,
+  "existing_academy_tables_checked": 117,
+  "existing_academy_rows_checked": 1283,
+  "existing_rows_and_migration_ledger_preserved": true,
+  "new_private_tables_rls_and_grants_checked": [
+    "platform_billing_settings",
+    "platform_program_exceptions",
+    "platform_renewal_cancellations"
+  ],
+  "original_operations_before_and_after": {
+    "original_receipts": 10,
+    "current_scope_denied": 0,
+    "exact_review_replays": 2,
+    "replay_added_no_operation_audit_invoice_review_or_settlement_rows": true
+  },
+  "postgres_version": "17.11 (Homebrew)",
+  "migration": "20261209120000_ex30_owner_settings_and_demo_reactivation.sql",
+  "migration_sha256": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec",
+  "backup_uuid": "5cbc428f-8d36-4691-b2c6-f05ecce29988",
+  "membership_boundary_passed": true,
+  "backup_github_run": 46314232702,
+  "backup_ciphertext_sha256": "314b384b8934622c59b42bd29bce8139a35e76b31c7ad496f93d009e8cb5fbb7"
+}

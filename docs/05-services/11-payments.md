@@ -8,6 +8,10 @@ Model separately: (1) academy pays NAHR for AcademyOS; (2) family pays an academ
 
 Record entity and bank eligibility, supported currencies/payment methods, settlement timing, fees, tax/invoice responsibilities, chargebacks, refunds, recurring-payment support, webhook/reconciliation APIs, sandbox access and data-processing terms. Obtain actual provider approval where needed. Do not assume Stripe is available to the chosen entity because it is available in Vercel Marketplace; check the current country/product list. [Stripe availability](https://stripe.com/global)
 
+## Manual settlement launch policy — 29 November 2026
+
+EX-30 uses synthetic provider-neutral manual InstaPay and approved wallet claims. Collection becomes authoritative when the Platform Owner verifies the receiving-account credit and records approval. Automatic collection and notification delivery remain deferred. [Platform billing launch specification](../02-workflows/platform-billing.md#manual-prepaid-launch-policy--29-november-2026)
+
 ## Common configuration
 
 | Field | Required decision/value |
@@ -35,6 +39,8 @@ Use the official SDK for signature verification with the unmodified request body
 Validate merchant/mode/order/amount/currency and the required settled state. A checkout completion event may require further payment-status interpretation for the selected payment method. Do not grant entitlements solely from a redirect or optimistic client response.
 
 ## Paymob candidate
+
+Activation depends on merchant MOTO confirmation, 3DS enrollment confirmation, one Test Mode renewal, signed callbacks and inquiry reconciliation. The prepared fixture and dormant migration supply local evidence. Paymob, Whop, automatic renewal, retries, dunning and provider readiness remain separate dependencies.
 
 Confirm the correct country product and API generation with Paymob; do not combine legacy Accept examples and newer Intention credentials without a compatibility review. Record merchant/profile, integration IDs per payment method, API/secret/public keys as applicable, HMAC key, checkout configuration and callback/return URLs from the actual account.
 
