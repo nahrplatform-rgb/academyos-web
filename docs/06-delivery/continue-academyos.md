@@ -87,7 +87,7 @@ Continue authoritative limits, treasury, expenses, audit, support and policy-gat
 
 ### Separate release follow-up
 
-Formal Owner acceptance ready. Record the Platform Owner and Academy Owner live staging walk-through separately. Keep EX-26 queued.
+Verify hosted original approval replay. Verify later settings and demo UI against their exact staging candidate after Owner promotion. Record formal Owner acceptance separately and keep EX-26 queued.
 
 Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Manual prepaid settlement workflow and UI improvements committed to branch.
 
@@ -103,10 +103,10 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
 - Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. The Platform Owner now has a real overview with customer, invoice, claim, demo and audit queues plus draft/publish/retire catalog controls. Real provider paths remain gated.
-- Local checks: Foundation 46334234175 attempt 1 passed all 60 checks on ccbb1605e94360042503dd9609678509e74e9da7. Fresh backup 46330248166 restored in PostgreSQL 17. Both migrations preserved 120 existing tables and 1283 rows. All ten original operation receipts matched. 30 November: all 124 unit tests pass locally; connected commerce suite passes all 5 scenarios in EN/AR (admission setup, existing academy, prepaid selection, proof recovery, PDF downloads). Billing settings component uses draft lifecycle and plan change history; demo lifecycle actions are state-scoped with accessibility; demo preview isolates scope refresh.
+- Local checks: Foundation 46334234175 passed 60 checks on live candidate ccbb1605. Later Owner settings and demo lifecycle UI changes pass their focused bilingual Chromium tests. The refreshed experience-review pack is from the checked source. Consult PR #5 for current Foundation status.
 - Deployment: Vercel dashboard verified Ready deployment GXWvTeyidgbB9vJb5owmeBrFdZux on ccbb1605e94360042503dd9609678509e74e9da7 and staged alias staging.academy.nahr.dev. Foundation 46334234175 passed 60 checks.
-- Hosted verification: Staging ledger verified at 62 versions through 20261210121000. Platform Owner overview and catalog and Academy Owner billing reads passed in English and Arabic RTL. 30 November: manual prepaid claim workflow completed on staging; proof verified, settlement approved at 07:20:26 UTC; Academy Owner billing shows active status paid through 2026-12-29 with 30 days coverage and zero balance. Audit trail: five events recorded (invoice issued, proof viewed twice, claim submitted, approval event). All private documents downloadable.
-- Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance ready to record.
+- Hosted verification: Staging migration 20261210121000 verified. Both Owners passed bilingual billing reads on ccbb1605. Hosted database readback confirms one accepted synthetic prepaid claim with private proof, one matching settlement and coverage through 2026-12-29. Both private PDFs returned valid bytes in the signed-in Platform Owner session. Original approval replay still needs hosted verification.
+- Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance pending.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
 
 ## Registered scoped worker work
