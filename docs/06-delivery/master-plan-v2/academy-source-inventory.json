@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "52e80077935290defe6bcfceaa02125b5a9a1a34",
+  "source_anchor": "81356bcaff57241a67a26a72710993bb45041351",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -585,13 +585,13 @@
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "643cf6c9fc1c527e9067eccbb5339ab644ff61e5d107beba0f3c1c320f005e05",
-      "bytes": 41929
+      "sha256": "3a1ed18e1bbd630903f7202e7e5330e0e0400c14fb1b4694ff5cb1a76c3e11ab",
+      "bytes": 47685
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",
-      "sha256": "964a47b739bdae921540b41ad7b5f8552d8794913b1da68e8f1f71bf51338680",
-      "bytes": 8891
+      "sha256": "933bdb3a51944df15d28b73c63f8808b93b36bfe7443ae74206c7a879f4687a8",
+      "bytes": 11181
     },
     {
       "path": "apps/web/src/components/platform-demo-lifecycle-actions.tsx",
@@ -605,8 +605,8 @@
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-overview.tsx",
-      "sha256": "b035e259b33c17b3384f850638d41c198cacdbff27936fcab7ee3b6b8feeade6",
-      "bytes": 8033
+      "sha256": "05838797741c8eedc2b20cea4aba31d6172049fd9ece4ed6477d091696df6999",
+      "bytes": 11083
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-workspace.tsx",
@@ -625,8 +625,8 @@
     },
     {
       "path": "apps/web/src/components/platform-receivables.tsx",
-      "sha256": "266ef9daeb38853e1d7012623d832da1ce5da23f8930bc54591525cd70aef919",
-      "bytes": 4063
+      "sha256": "f9c712b66e69cdc0d39dc4f4f548b2b5e2736f773a1c737afb75a26fc8ee3d8f",
+      "bytes": 5050
     },
     {
       "path": "apps/web/src/components/player-lifecycle.tsx",
@@ -1115,8 +1115,8 @@
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "sha256": "c43e612f359de08606500ec3f8baf7a87ede477b0665636c0562e813b029ce59",
-      "bytes": 17374
+      "sha256": "edf00b10ba7f06ab8686502d63bfa92d6de820115798efec61297f2f2b60a18a",
+      "bytes": 18083
     },
     {
       "path": "apps/web/src/lib/platform-prepaid-contract.ts",
@@ -1742,6 +1742,11 @@
       "path": "supabase/migrations/20261210121000_ex30_versioned_catalog_administration.sql",
       "sha256": "2224a29bf55e98ace79e3235ff8685959d2911ed6a5d9888d0422fdc27434999",
       "bytes": 13578
+    },
+    {
+      "path": "supabase/migrations/20261211120000_ex30_capacity_limits_and_audit.sql",
+      "sha256": "ab87a11c8eb03ab28339fc648b5e565932a4eefd80846d2a3f12704e0c9772e8",
+      "bytes": 25456
     }
   ],
   "page_paths": [
@@ -2207,210 +2212,210 @@
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 117,
+      "line": 131,
+      "case_labels": [
+        "platform_grant_capacity_exception"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 138,
       "case_labels": [
         "platform_grant_program_exception"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 123,
+      "line": 144,
       "case_labels": [
         "owner_settings_save"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 124,
+      "line": 145,
       "case_labels": [
         "owner_cancel_renewal"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 141,
+      "line": 162,
       "case_labels": [
         "publish_plan"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 146,
+      "line": 167,
       "case_labels": [
         "assign"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 152,
+      "line": 173,
       "case_labels": [
         "issue"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 156,
+      "line": 177,
       "case_labels": [
         "claim"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 161,
+      "line": 182,
       "case_labels": [
         "review"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 167,
+      "line": 188,
       "case_labels": [
         "create_demo"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 171,
+      "line": 192,
       "case_labels": [
         "use_invitation"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 175,
+      "line": 196,
       "case_labels": [
         "prepare_demo_delivery"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 179,
+      "line": 200,
       "case_labels": [
         "set_demo_delivery"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 188,
+      "line": 209,
       "case_labels": [
         "hold_demo"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 189,
+      "line": 210,
       "case_labels": [
         "delete_demo"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 190,
+      "line": 211,
       "case_labels": [
         "reactivate_demo"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 194,
+      "line": 215,
       "case_labels": [
         "plan_change_propose"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 199,
+      "line": 220,
       "case_labels": [
         "plan_change_accept"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 200,
+      "line": 221,
       "case_labels": [
         "plan_change_decline"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 201,
+      "line": 222,
       "case_labels": [
         "plan_change_reconcile"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 205,
+      "line": 226,
       "case_labels": [
         "benefit_migration_apply"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 213,
+      "line": 234,
       "case_labels": [
         "benefit_migration_list"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 217,
-      "case_labels": [
-        "convert_demo"
-      ]
-    },
-    {
-      "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 227,
+      "line": 238,
       "case_labels": [
         "renew"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 231,
+      "line": 242,
       "case_labels": [
         "addon_add"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 236,
+      "line": 247,
       "case_labels": [
         "addon_remove"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 241,
+      "line": 252,
       "case_labels": [
         "payment_method_add"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 247,
+      "line": 258,
       "case_labels": [
         "payment_method_remove"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 251,
+      "line": 262,
       "case_labels": [
         "storage_usage_record"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 257,
+      "line": 268,
       "case_labels": [
         "apply_benefit_migration"
       ]
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "line": 266,
+      "line": 277,
       "case_labels": [
         "benefit_migrations"
       ]
@@ -2725,10 +2730,10 @@
     }
   ],
   "counts": {
-    "source_files": 348,
+    "source_files": 349,
     "page_paths": 49,
     "api_routes": 35,
-    "migrations": 71
+    "migrations": 72
   },
   "pwa_metadata": {
     "public_manifest_present": false,

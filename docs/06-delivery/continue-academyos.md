@@ -83,7 +83,7 @@ Product value for this batch:
 
 ### Ready development action
 
-Continue authoritative limits, treasury, expenses, audit, support and policy-gated provider work after the Platform Owner workspace slice. Retain the locally and Foundation-verified provider-free workflows.
+Capacity/limits/status/audit batch committed as 81356bca on codex/ex30-commercial: per-resource enforcement with atomic guard, commercial status and usage in context, paged scoped audit via signed gateway route, catalog limit fields, convert_demo removed. Full DB suite, connected commerce suites, 124 unit tests, lint, build+receipt and experience-review recapture pass. Next: scoped Owner staging migration approval, backup-restore rehearsal, bilingual signed-in checks, hosted original-approval replay, remaining decisions, formal acceptance.
 
 ### Separate release follow-up
 
