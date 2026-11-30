@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "completed": "2026-11-30T01:15:20.025Z",
+  "completed": "2026-11-30T17:16:52.163Z",
   "checks": [
     "Preparing another event preserves the first pending original and creates an independent second original",
     "Both exact normal URLs reopen from the worker offline with the same protected originals and roster",
@@ -25,7 +25,7 @@
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "scripts/working-day/test_additive_attendance.mjs": "ff02c4bf05af013a4f4ee1bc4db6a2b0749ef736df898c9e2cc00bf255132a79",
     "scripts/working-day/owner_fixture.mjs": "b2677f8d3da80ae51238b2e53d63da54393be6de1718edb13bfa37b3d65a81e4",
-    "scripts/working-day/owner_db.py": "07a1e83943fa86335a88e005e43296a0b0cf49eaa254eba40fcddd70834098fd",
+    "scripts/working-day/owner_db.py": "ff000239dff81534483c4730676e0434653870601d839825e1c275ce5f38c833",
     "scripts/register-key/bound_fixture.py": "d8c4ff2f06ec58faf7d392cdb7fc3c72c13816e9c445c6bab33f19e92d59160b",
     "scripts/offline-register/dispatch_bridge.py": "4a281f1842a98a4e2e3fb210e7968c042bbdb0c8f15645670213f776f5d9f12b",
     "scripts/register-download/test_boundary.py": "f3d0634de4ccde49c05ef208c1e4cd2c377c6a605e56497eb90db3b92585aed2",
@@ -145,6 +145,7 @@
     "supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec",
     "supabase/migrations/20261210120000_ex30_platform_owner_overview.sql": "715cc149e39b979f81d001e036e016134accd9222d1832be4e8b495679f46a98",
     "supabase/migrations/20261210121000_ex30_versioned_catalog_administration.sql": "2224a29bf55e98ace79e3235ff8685959d2911ed6a5d9888d0422fdc27434999",
+    "supabase/migrations/20261211120000_ex30_capacity_limits_and_audit.sql": "ab87a11c8eb03ab28339fc648b5e565932a4eefd80846d2a3f12704e0c9772e8",
     "supabase/tests/harness.sql": "90993cadc7cb58e1c339715a40002ffa7c7a8dd5099ed94afa243e466570d8f0",
     "supabase/tests/membership_boundary.sql": "88cd0b80e74373821cabdac6c0955ae23a3afb3f029ba3cb09aaa2617af0c4b4",
     "supabase/tests/onboarding_boundary.sql": "bf50f455f29622fc05643412c91b50d7fdfb9564221fbf70e942b1f8bb769a0a"

@@ -36,9 +36,9 @@
       "registers": 2,
       "roster": 18
     },
-    "homeMs": 268,
-    "calendarMs": 143,
-    "dateMs": 146,
+    "homeMs": 259,
+    "calendarMs": 93,
+    "dateMs": 167,
     "onlineEntry": [
       [
         "experience",
@@ -66,11 +66,11 @@
         200
       ]
     ],
-    "firstPrepareMs": 222,
-    "selectReviewSaveMs": 778,
+    "firstPrepareMs": 204,
+    "selectReviewSaveMs": 781,
     "offlinePostRequests": 0,
-    "offlineRestartMs": 191,
-    "originalReplayMs": 120,
+    "offlineRestartMs": 199,
+    "originalReplayMs": 110,
     "replay": {
       "exactWire": true,
       "marks": 18,
@@ -160,7 +160,7 @@
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 4536
+        "responseBytes": 4537
       },
       {
         "route": "planning",
@@ -314,7 +314,7 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1994
+        "responseBytes": 1995
       },
       {
         "route": "planning",
@@ -349,7 +349,7 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1992
+        "responseBytes": 1993
       },
       {
         "route": "experience",
@@ -433,7 +433,7 @@
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 5106
+        "responseBytes": 5105
       },
       {
         "route": "planning",
@@ -664,14 +664,14 @@
     "logicalRateChecks": 134,
     "cacheEntries": 31,
     "requestBytes": 17203,
-    "responseBytes": 83453
+    "responseBytes": 83455
   },
   "hashes": {
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
     "apps/web/src/lib/owner-session-navigation.ts": "539b53276dd368dfbf12ab0a06ad4b29743b5236cf4e4f8d9a31c0914abdb584",
     "scripts/working-day/owner_fixture.mjs": "b2677f8d3da80ae51238b2e53d63da54393be6de1718edb13bfa37b3d65a81e4",
     "scripts/working-day/owner-register.tsx": "10d45a7cd255c458be46323a8da37cde327153e694e4260b6ff2f665ee8f01ae",
-    "scripts/working-day/owner_db.py": "07a1e83943fa86335a88e005e43296a0b0cf49eaa254eba40fcddd70834098fd",
+    "scripts/working-day/owner_db.py": "ff000239dff81534483c4730676e0434653870601d839825e1c275ce5f38c833",
     "scripts/working-day/test_owner_next.mjs": "55b9d821c7388b6e52302cbe45e0474d2643f44d21880ea3dbb285d790d8eff0",
     "scripts/experience-projections/test_boundary.py": "81d6bd4929b94dd0d72f45788dac8fe13a50efdfe0afa41714226cfd5c4507f6",
     "scripts/offline-register/dispatch_bridge.py": "4a281f1842a98a4e2e3fb210e7968c042bbdb0c8f15645670213f776f5d9f12b",
