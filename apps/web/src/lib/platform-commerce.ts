@@ -35,6 +35,10 @@ export function platformCommerceRequest(input: unknown) {
     if (request.view !== 'platform' && (request.view !== 'owner' || !a)) throw new CommerceInputError();
     return { rpc: 'x23_context_v1', args: { a, v: request.view } };
   }
+  if (request.action === 'platform_overview' || request.action === 'platform_catalog') {
+    allow(['action']);
+    return { rpc: 'x23_context_v1', args: { a: null, v: request.action } };
+  }
 
   if (request.action === 'demo_context') {
     allow(['action']);
@@ -71,6 +75,29 @@ export function platformCommerceRequest(input: unknown) {
   if (act === 'operation') {
     allow(command);
     return { rpc: 'x23_operation_v1', args: { a, op } };
+  }
+  if (act === 'catalog_save' || act === 'catalog_publish' || act === 'catalog_retire') {
+    if (a !== null) throw new CommerceInputError();
+    const fields = ['id', 'revision'];
+    const item = request.id === undefined && request.revision === undefined && act === 'catalog_save' ? {}
+      : { id: uuid(request.id), revision: positiveInteger(request.revision, 2147483647) };
+    if (act !== 'catalog_save') {
+      allow(['action', 'operation', ...fields]);
+      return { rpc: 'x23_command_v1', args: { a: null, op, act, payload: item } };
+    }
+    allow(['action', 'operation', ...fields, 'kind', 'family', 'name', 'price', 'programLimit',
+      'storageBytes', 'unit', 'eligibleFrom', 'effectiveOn']);
+    if (request.kind !== 'plan' && request.kind !== 'addon') throw new CommerceInputError();
+    const family = text(request.family, 40);
+    if (!/^[a-z][a-z0-9_]*$/.test(family) || !isCivilDay(request.effectiveOn)
+        || request.effectiveOn < '2020-01-01' || request.effectiveOn > '9998-12-31') throw new CommerceInputError();
+    if (request.unit !== 'programs' && request.unit !== 'storage_gb' && request.unit !== 'flat')
+      throw new CommerceInputError();
+    return { rpc: 'x23_command_v1', args: { a: null, op, act, payload: {
+      ...item, kind: request.kind, family, name: text(request.name, 120), price: positiveInteger(request.price, 1000000000),
+      programLimit: positiveInteger(request.programLimit, 1000000), storageBytes: positiveInteger(request.storageBytes, 1000000000000),
+      unit: request.unit, eligibleFrom: positiveInteger(request.eligibleFrom, 1000000), effectiveOn: request.effectiveOn,
+    } } };
   }
 
   if (act === 'publish_plan' && a !== null) throw new CommerceInputError();

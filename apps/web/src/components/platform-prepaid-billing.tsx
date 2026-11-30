@@ -30,7 +30,7 @@ type Billing = { current: string | null; detail: string | null; paidThrough: str
   financeInvoice?: string;
 };
 type Props = { view: View; t: Translator; academy: string; locale: 'en' | 'ar'; allowed: boolean;
-  refresh: number; read: Read; command: Command };
+  refresh: number; read: Read; command: Command; initialInvoice?: string };
 
 const money = (cents: number) => (cents / 100).toFixed(2);
 const fieldsStyle = { display: 'grid', gap: '0.5rem', maxWidth: '34rem' };
@@ -221,16 +221,16 @@ function ClaimReview({ claim, view, methods, t, allowed, read, command }: {
   </article>;
 }
 
-export default function PlatformPrepaidBilling({ academy, locale, view, allowed, refresh, t, read, command }: Props) {
+export default function PlatformPrepaidBilling({ academy, locale, view, allowed, refresh, t, read, command, initialInvoice }: Props) {
   const [loaded, setLoaded] = useState<{ data: Billing; refresh: number; invoiceId: string } | null>(null);
   const [error, setError] = useState(false);
-  const [invoiceId, setInvoiceId] = useState('');
+  const [invoiceId, setInvoiceId] = useState(initialInvoice ?? '');
   const [term, setTerm] = useState<PrepaidMonths | ''>('');
   const [quoted, setQuoted] = useState<{ months: PrepaidMonths; refresh: number; quote: Quote | null } | null>(null);
   const issuedCycle = useRef('');
   const invoiceHeading = useRef<HTMLHeadingElement>(null);
   const archiveTrigger = useRef<HTMLButtonElement | null>(null);
-  const moveFocus = useRef<'invoice' | 'archive' | null>(null);
+  const moveFocus = useRef<'invoice' | 'archive' | null>(initialInvoice ? 'invoice' : null);
   const platform = view === 'platform';
   const data = loaded?.data;
   const canAct = allowed && loaded?.refresh === refresh && loaded.invoiceId === invoiceId;

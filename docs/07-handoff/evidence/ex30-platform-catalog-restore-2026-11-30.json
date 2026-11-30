@@ -1,0 +1,30 @@
+{
+  "backup_run": 46330248166,
+  "backup_run_id": "e5b9f075-ad9d-486b-b5e3-ed2a2addaf5a",
+  "ciphertext_sha256": "0b0f0259f7141ed133bd9d24e35b19d2034d19ac2ed09cdcda6ae7de99c6da95",
+  "ciphertext_matches_trusted_run_and_receipt": true,
+  "payload_checksums_verified": true,
+  "postgresql_major_version": 17,
+  "staging_project": "snpphkenmvmhpjstbeul",
+  "migrations_in_order": [
+    {
+      "version": "20261210120000",
+      "file": "20261210120000_ex30_platform_owner_overview.sql",
+      "sha256": "715cc149e39b979f81d001e036e016134accd9222d1832be4e8b495679f46a98"
+    },
+    {
+      "version": "20261210121000",
+      "file": "20261210121000_ex30_versioned_catalog_administration.sql",
+      "sha256": "2224a29bf55e98ace79e3235ff8685959d2911ed6a5d9888d0422fdc27434999"
+    }
+  ],
+  "existing_tables_compared": 120,
+  "existing_rows_compared": 1283,
+  "before_existing_tables_sha256": "2f1b627a2b900114364844a789c67c7ef1d9d1db99a8be24873f8412796ae977",
+  "after_existing_tables_sha256": "2f1b627a2b900114364844a789c67c7ef1d9d1db99a8be24873f8412796ae977",
+  "membership_boundary_passed": true,
+  "new_table": "platform_catalog_versions",
+  "private_tables_with_rls": 121,
+  "hosted_storage_restore_tested": false,
+  "hosted_apply_status": "awaiting exact-set approval"
+}

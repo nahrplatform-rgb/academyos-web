@@ -114,6 +114,28 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     }
 
     await fixture.db({action:'commerce_clock',academy,day:'2026-12-15'});
+    await platform.goto(`${fixture.origin}/${locale}/platform/commerce`);
+    const catalog = platform.getByRole('region',{name:t('Product catalog','كتالوج المنتجات')});
+    await catalog.getByRole('button',{name:t('New plan draft','مسودة إضافة جديدة'),exact:true}).click();
+    const draft = catalog.getByRole('form',{name:t('Catalog draft','مسودة الكتالوج')});
+    const catalogName = `Fictional catalog ${locale}`;
+    await draft.getByLabel(t('Catalog key','مفتاح الكتالوج')).fill(`fictional_${locale}`);
+    await draft.getByLabel(t('Name','الاسم'),{exact:true}).fill(catalogName);
+    await draft.getByLabel(t('Monthly price','السعر الشهري')).fill('1234.50');
+    await draft.getByLabel(t('Effective date','تاريخ السريان')).fill('2026-12-15');
+    if (!ar) {
+      await draft.getByLabel('Program limit').fill('5');
+      await draft.getByLabel('Storage limit (GB)').fill('9');
+    }
+    await act(platform,'catalog_save',()=>draft.getByRole('button',{name:t('Save draft','حفظ المسودة')}).click());
+    const catalogRow = catalog.getByRole('listitem').filter({hasText:catalogName});
+    await catalogRow.getByRole('button',{name:t('Publish version','نشر الإصدار')}).click();
+    await lostReply(platform,'catalog_publish',catalogRow.getByRole('button',{name:t('Confirm','تأكيد'),exact:true}));
+    await expect(catalogRow).toContainText(t('Published','منشور'));
+    await catalogRow.getByRole('button',{name:t('Retire version','إيقاف الإصدار')}).click();
+    await act(platform,'catalog_retire',()=>catalogRow.getByRole('button',{name:t('Confirm','تأكيد'),exact:true}).click());
+    await expect(catalogRow).toContainText(t('Retired','متوقف'));
+
     await owner.setViewportSize(ar ? {width:390,height:844} : {width:1280,height:900});
     await owner.goto(`${fixture.origin}/${locale}/workspace/${academy}/platform-plan`);
     await expect(billing(owner)).toContainText(t('Automatic renewal is off.','التجديد التلقائي متوقف.'));
@@ -188,7 +210,14 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     await platform.setViewportSize(ar ? {width:390,height:844} : {width:1280,height:900});
     await platform.goto(`${fixture.origin}/${locale}/platform/commerce`);
     await expect(platform.locator('.app-scene').first()).toHaveAttribute('dir', ar ? 'rtl' : 'ltr');
-    await combo(platform,'Academy','الأكاديمية').selectOption(academy);
+    const overview = platform.getByRole('region',{name:t('Payment review','مراجعة الدفع')});
+    const review = overview.locator(`a[href*="invoice=${invoice}"]`);
+    await expect(review).toBeVisible();
+    const balance = platform.getByRole('region',{name:t('Outstanding invoices','الفواتير غير المسددة')});
+    await expect(balance.locator(`a[href*="invoice=${invoice}"]`)).toBeVisible();
+    await review.press('Enter');
+    await expect(platform).toHaveURL(new RegExp(`academy=${academy}&invoice=${invoice}`));
+    await expect(platform.getByRole('heading',{name:t('Prepaid invoice','فاتورة الدفع المسبق'),exact:true})).toBeFocused();
     await expect(billing(platform)).toContainText(`Synthetic prepaid ${locale}`);
     await expect(button(platform,'Approve payment','اعتماد الدفع')).toBeDisabled();
     const proof = await act(platform,'prepaid_proof',()=>claimCard(platform,`Synthetic prepaid ${locale}`)
@@ -264,8 +293,8 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     await fixture.db({action:'commerce_clock',academy,day:'2026-12-16'});
     assert.equal((await post(owner,{action:'context',view:'owner'},200)).subscription.programLimit,programContext.subscription.programLimit);
     const demo = await post(platform,{action:'create_demo',academy:undefined,name:'Fictional reactivation ' + locale,operation:randomUUID()},200);
-    await platform.reload();
-    await combo(platform,'Academy','الأكاديمية').selectOption(academy);
+    await platform.getByRole('link',{name:t('Back to commercial overview','العودة إلى النظرة التجارية العامة')}).click();
+    await platform.getByRole('link',{name:t('Demos','العروض التجريبية'),exact:true}).click();
     const demoCard = platform.locator('article').filter({hasText:'Fictional reactivation ' + locale});
     const originalPreview = await post(platform,{action:'demo_preview',academy:demo.academyId},200);
     await act(platform,'hold_demo',()=>demoCard.getByRole('button',{name:t('Hold demo','إيقاف العرض')}).click());

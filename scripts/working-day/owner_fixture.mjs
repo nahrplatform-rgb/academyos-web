@@ -318,6 +318,8 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         const entry = './' + relative(dirname(join(temp, file)), join(temp, 'fixture-client.jsx'));
         await put(file, route
           .replace(/import\s*\{\s*auth\s*\}\s*from ['"]@clerk\/nextjs\/server['"];/, 'const auth={protect:async()=>{}};')
+          .replace("import { uuidPattern } from '@/lib/onboarding';",
+            'const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;')
           .replace(new RegExp(`import\\s*${name}\\s*from ['"]@/components/[^'"]+['"];`), `import {${exportName} as ${name}} from '${entry}';`));
       }
       await put('app/[locale]/invitation/page.jsx', `import {Onboarding} from '../../../fixture-client.jsx';

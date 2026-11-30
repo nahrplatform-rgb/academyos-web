@@ -1,0 +1,105 @@
+type Customer = { id: string; name: string; setup: boolean; planVersion: number | null; status: string | null; periodEnd: string | null };
+type Outstanding = { id: string; academy: string; name: string; due: string; amount: number; prepaid: boolean };
+type Claim = { id: string; invoice: string; academy: string; name: string; submitted: string; amount: number; prepaid: boolean };
+
+export type CommercialOverview = {
+  customerCount: number;
+  activeCount: number;
+  outstandingCount: number;
+  pendingCount: number;
+  customers: Customer[];
+  outstanding: Outstanding[];
+  claims: Claim[];
+  audit: { id: string; event: string; at: string; academy: string | null; operation: string }[];
+  demos: { active: number; held: number; deleted: number };
+};
+
+export default function PlatformOwnerCommercialOverview({ data, base, t, labels }: {
+  data: CommercialOverview;
+  base: string;
+  t: (en: string, ar: string) => string;
+  labels: Record<string, string>;
+}) {
+  const sectionStyle = { minInlineSize: 0 };
+  const rowsStyle = { listStyle: 'none', margin: 0, padding: 0 };
+  const rowStyle = { display: 'flex', flexWrap: 'wrap' as const, alignItems: 'baseline', justifyContent: 'space-between', gap: '0.25rem 1rem', paddingBlock: '0.5rem', borderBlockEnd: '1px solid var(--line)', overflowWrap: 'anywhere' as const };
+  const open = (academy: string, invoice?: string) =>
+    `${base}?academy=${academy}${invoice ? `&invoice=${invoice}` : ''}#academy-billing`;
+  const counts = [
+    [t('Academies', 'الأكاديميات'), data.customerCount, '#commercial-customers'],
+    [t('Active subscriptions', 'الاشتراكات النشطة'), data.activeCount, null],
+    [t('Outstanding invoices', 'الفواتير غير المسددة'), data.outstandingCount, '#commercial-invoices'],
+    [t('Claims to review', 'طلبات الدفع للمراجعة'), data.pendingCount, '#commercial-claims'],
+  ] as const;
+  const amount = (minor: number) => (minor / 100).toFixed(2);
+  const auditLabels: Record<string, string> = {
+    'platform_commerce.catalog_save': t('Catalog draft saved', 'حُفظت مسودة الكتالوج'),
+    'platform_commerce.catalog_publish': t('Catalog version published', 'نُشر إصدار الكتالوج'),
+    'platform_commerce.catalog_retire': t('Catalog version retired', 'أُوقف إصدار الكتالوج'),
+    'platform_prepaid.issue': t('Invoice issued', 'أُصدرت فاتورة'),
+    'platform_prepaid.claim': t('Payment claim submitted', 'قُدّم طلب دفع'),
+    'platform_prepaid.review': t('Payment claim reviewed', 'رُوجع طلب الدفع'),
+    'platform_prepaid.recovery': t('Original operation checked', 'تم التحقق من العملية الأصلية'),
+  };
+  return <div style={{ display: 'grid', gap: '1rem' }}>
+    <nav aria-label={t('Commercial sections', 'أقسام الإدارة التجارية')} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1rem' }}>
+      <a href="#commercial-catalog">{t('Catalog', 'الكتالوج')}</a>
+      <a href="#commercial-demos">{t('Demos', 'العروض التجريبية')}</a>
+      <a href="#commercial-audit">{t('Commercial audit', 'التدقيق التجاري')}</a>
+    </nav>
+    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: '1rem', marginBlock: 0, paddingBlock: '0.75rem', borderBlock: '1px solid var(--line)' }}>{counts.map(([label, count, target]) =>
+      <div key={label}>
+        <dt>{target ? <a href={target}>{label}</a> : label}</dt>
+        <dd style={{ margin: '0.25rem 0 0', fontSize: '1.25rem', fontWeight: 650 }}>{count}</dd>
+      </div>)}
+    </dl>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))', gap: '1rem' }}>
+      <section id="commercial-claims" aria-labelledby="commercial-claims-title" style={sectionStyle}>
+        <h2 id="commercial-claims-title">{t('Payment review', 'مراجعة الدفع')}</h2>
+        {data.claims.length === 0
+          ? <p>{t('No claims awaiting review.', 'لا توجد طلبات تنتظر المراجعة.')}</p>
+          : <ul style={rowsStyle}>{data.claims.map(item => <li key={item.id} style={rowStyle}>
+            <a href={open(item.academy, item.prepaid ? item.invoice : undefined)} aria-label={t(`Review payment for ${item.name}`, `مراجعة دفعة ${item.name}`)}><bdi>{item.name}</bdi></a>
+            <span><bdi>{amount(item.amount)}</bdi> · <bdi>{item.submitted}</bdi></span>
+          </li>)}</ul>}
+        {data.pendingCount > data.claims.length && <p>{t(`Showing ${data.claims.length} of ${data.pendingCount} claims.`, `عرض ${data.claims.length} من ${data.pendingCount} طلباً.`)}</p>}
+      </section>
+      <section id="commercial-invoices" aria-labelledby="commercial-invoices-title" style={sectionStyle}>
+        <h2 id="commercial-invoices-title">{t('Outstanding invoices', 'الفواتير غير المسددة')}</h2>
+        {data.outstanding.length === 0
+          ? <p>{t('No outstanding invoices.', 'لا توجد فواتير غير مسددة.')}</p>
+          : <ul style={rowsStyle}>{data.outstanding.map(item => <li key={item.id} style={rowStyle}>
+            <a href={open(item.academy, item.prepaid ? item.id : undefined)} aria-label={t(`Open invoice for ${item.name}`, `فتح فاتورة ${item.name}`)}><bdi>{item.name}</bdi></a>
+            <span><bdi>{amount(item.amount)}</bdi> · <bdi>{item.due}</bdi></span>
+          </li>)}</ul>}
+        {data.outstandingCount > data.outstanding.length && <p>{t(`Showing ${data.outstanding.length} of ${data.outstandingCount} invoices.`, `عرض ${data.outstanding.length} من ${data.outstandingCount} فاتورة.`)}</p>}
+      </section>
+    </div>
+    <section id="commercial-customers" aria-labelledby="commercial-customers-title" style={sectionStyle}>
+      <h2 id="commercial-customers-title">{t('Customers and subscriptions', 'العملاء والاشتراكات')}</h2>
+      {data.customers.length === 0
+        ? <p>{t('No academies to show.', 'لا توجد أكاديميات للعرض.')}</p>
+        : <ul style={rowsStyle}>{data.customers.map(item => <li key={item.id} style={rowStyle}>
+          <a href={open(item.id)}><bdi>{item.name}</bdi></a>
+          <span>{item.status ? labels[item.status] ?? item.status
+            : item.setup ? t('No plan assigned', 'لم تُعيَّن خطة') : t('Setup incomplete', 'الإعداد غير مكتمل')}
+            {item.planVersion !== null && <> · {t('Version', 'الإصدار')} <bdi>{item.planVersion}</bdi></>}
+            {item.periodEnd && <> · <bdi>{item.periodEnd}</bdi></>}
+          </span>
+        </li>)}</ul>}
+      {data.customerCount > data.customers.length && <p>{t(`Showing ${data.customers.length} of ${data.customerCount} academies. Find another academy below.`,
+        `عرض ${data.customers.length} من ${data.customerCount} أكاديمية. اختر أكاديمية أخرى أدناه.`)}</p>}
+    </section>
+    <p>{t('Demos', 'العروض التجريبية')} · {t('Active', 'نشطة')} <bdi>{data.demos.active}</bdi> · {t('Held', 'موقوفة')} <bdi>{data.demos.held}</bdi> · {t('Deleted', 'محذوفة')} <bdi>{data.demos.deleted}</bdi></p>
+    <details id="commercial-audit">
+      <summary>{t('Recent commercial activity', 'النشاط التجاري الأخير')}</summary>
+      {data.audit.length === 0
+        ? <p>{t('No commercial events yet.', 'لا توجد أحداث تجارية بعد.')}</p>
+        : <ul style={rowsStyle}>{data.audit.map(item => <li key={item.id} style={rowStyle}>
+          <span>{auditLabels[item.event] ?? <bdi>{item.event}</bdi>}</span>
+          <time dateTime={item.at}>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.at))}</time>
+          {item.academy && <a href={open(item.academy)}>{t('Open academy', 'فتح الأكاديمية')}</a>}
+        </li>)}</ul>}
+    </details>
+  </div>;
+}

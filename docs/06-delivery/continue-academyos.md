@@ -83,13 +83,13 @@ Product value for this batch:
 
 ### Ready development action
 
-Continue catalog, authoritative limits, treasury, expenses, audit and support after resolving the grouped launch decisions. Retain the locally and Foundation-verified provider-free workflows.
+Continue authoritative limits, treasury, expenses, audit, support and policy-gated provider work after the Platform Owner workspace slice. Retain the locally and Foundation-verified provider-free workflows.
 
 ### Separate release follow-up
 
-Staging migration and ledger verified. Owner promotes Ready preview dpl_82RDePPUwwZNugZStxMG7ThtMHnY to staging.academy.nahr.dev. Then verify deployed SHA, schema, signed-in EN/AR RTL with both roles, synthetic claim and settlement replay, private PDFs and separate Owner acceptance.
+Apply the approved exact migration set, verify the promoted source and schema, then run the signed-in bilingual manual billing flow and record separate Owner acceptance.
 
-Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Staging apply requires a reviewed billing cutover, access-boundary verification and a current hosted ledger. Keep EX-26 queued.
+Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. New staging apply requires scoped approval, exact migration allowlist, current backup evidence, access-boundary verification and a current hosted ledger. Keep EX-26 queued.
 
 Read current evidence: `docs/07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md`.
 
@@ -102,10 +102,10 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 ## Actual delivery status for the current family
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
-- Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. Real provider paths remain gated.
-- Local checks: Foundation 46316739801 passed all 60 checks on 115f1f9e35dbc7b01a2590db8ba3e8123527937a. Fresh staging backup 46314232702 restored successfully. The new migration preserved 117 tables and all 10 original receipts.
-- Deployment: Vercel readback verified Ready preview dpl_82RDePPUwwZNugZStxMG7ThtMHnY on 115f1f9e35dbc7b01a2590db8ba3e8123527937a. Staging still serves 1d6454d2f715bacfe83bef09a322ddbc554617b2.
-- Hosted verification: Staging migration 20261209120000 committed after fresh restore rehearsal. Live ledger has 60 entries and exact source definition, three private RLS tables without direct client grants, three signed RPC grant checks, ten original operations and two settlements. New signed-in acceptance awaits promotion.
+- Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. The Platform Owner now has a real overview with customer, invoice, claim, demo and audit queues plus draft/publish/retire catalog controls. Real provider paths remain gated.
+- Local checks: Foundation 46316739801 passed all 60 checks on the prior candidate. Fresh backup 46330248166 and PostgreSQL 17 rehearsal preserved 120 existing academy tables and 1,283 rows across the two new migrations. Focused PostgreSQL, browser EN/AR, production build, TypeScript, lint, 124 unit tests, experience review and documentation validators pass.
+- Deployment: Owner-reported promotion of 115f1f9e35dbc7b01a2590db8ba3e8123527937a is recorded. The protected commerce route still needs signed-in readback.
+- Hosted verification: Hosted migration 20261209120000 remains verified. New exact migration set 20261210120000 and 20261210121000 passed the fresh restore but awaits scoped staging approval. Signed-in post-promotion EN/AR workflow and Owner acceptance remain pending.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance remains open.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
 

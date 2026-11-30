@@ -8,6 +8,8 @@ import PlatformDemoLifecycleActions from './platform-demo-lifecycle-actions';
 import PlatformAcademyBillingSettings from './platform-academy-billing-settings';
 import PlatformReceivables, { ProgramException } from './platform-receivables';
 import PlatformPrepaidBilling from './platform-prepaid-billing';
+import PlatformOwnerCommercialOverview, { type CommercialOverview } from './platform-owner-commercial-overview';
+import PlatformCommercialCatalog, { type CatalogSnapshot } from './platform-commercial-catalog';
 import { Button, Input, Select } from './ui/controls';
 
 type View = 'platform' | 'owner';
@@ -19,7 +21,7 @@ type Subscription = {
 };
 type Invoice = { id: string; amount: number; paid: number; balance: number; issuedOn: string; due: string; periodStart: string; periodEnd: string };
 type Claim = { id: string; amount: number; reference: string; state: string; version: number; submittedOn: string; reason: string | null };
-type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[]; prepaidAvailable?: boolean; prepaidCurrent?: boolean; launchSettingsAvailable?: boolean };
+type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[]; prepaidAvailable?: boolean; prepaidCurrent?: boolean; launchSettingsAvailable?: boolean; platformOverviewAvailable?: boolean; platformCatalogAvailable?: boolean };
 type Demo = { academyId: string; name: string; status: 'active' | 'held' | 'deleted'; lastActiveAt: string; heldAt: string | null; deletedAt: string | null; invitationId: string | null; deliveryStatus: string | null; deliveryAttempts: number | null; deliveryChannel: string | null; expiresAt: string | null; seedItems?: { type: string; quantity: number; labelEn: string; labelAr: string }[] };
 type PlanChange = { id: string; changeType: string; effectiveOn: string; fromVersion: number; toVersion: number; currentPrice: number; newPrice: number; currentProgramLimit: number; newProgramLimit: number; status: string; acceptedAt: string | null; acceptedBy: string | null };
 type PlanChangeContext = { currentPlan: { version: number; price: number; programLimit: number } | null; requests: PlanChange[] };
@@ -37,8 +39,8 @@ type Completion = {
   storage: { bytes: number; limitBytes: number; measuredOn: string | null; source: string };
   demoSeed: { type: string; quantity: number; labelEn: string; labelAr: string }[];
 };
-type Original = { operation: string; academy?: string };
-type Props = { locale: string; view: View; academy?: string };
+type Original = { operation: string; academy?: string; demo?: true };
+type Props = { locale: string; view: View; academy?: string; initialAcademy?: string; initialInvoice?: string };
 class Failure extends Error { constructor(public code: string) { super(code); } }
 
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
@@ -61,10 +63,12 @@ function originalFromStorage(key: string): Original | null {
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error();
     const item = value as Record<string, unknown>;
-    if (Object.keys(item).some(field => !['operation', 'academy'].includes(field)) ||
+    if (Object.keys(item).some(field => !['operation', 'academy', 'demo'].includes(field)) ||
         typeof item.operation !== 'string' || !uuid.test(item.operation) ||
-        (item.academy !== undefined && (typeof item.academy !== 'string' || !uuid.test(item.academy)))) throw Error();
-    return { operation: item.operation, ...(typeof item.academy === 'string' ? { academy: item.academy } : {}) };
+        (item.academy !== undefined && (typeof item.academy !== 'string' || !uuid.test(item.academy))) ||
+        (item.demo !== undefined && (item.demo !== true || !item.academy))) throw Error();
+    return { operation: item.operation, ...(typeof item.academy === 'string' ? { academy: item.academy } : {}),
+      ...(item.demo === true ? { demo: true } : {}) };
   } catch { throw new Failure('recovery'); }
 }
 
@@ -74,17 +78,19 @@ export default function PlatformCommerceWorkspace(props: Props) {
   if (!isLoaded || !user) return <PublicWorkspace locale={props.locale} title={ar ? 'فوترة المنصة' : 'Platform billing'}>
     <p role={isLoaded ? 'alert' : 'status'}>{isLoaded ? (ar ? 'يرجى تسجيل الدخول.' : 'Please sign in.') : (ar ? 'جارٍ التحميل…' : 'Loading…')}</p>
   </PublicWorkspace>;
-  return <Commerce key={`${user.id}:${props.view}:${props.academy ?? 'platform'}`} {...props} subject={user.id} />;
+  return <Commerce key={`${user.id}:${props.view}:${props.academy ?? props.initialAcademy ?? 'platform'}:${props.initialInvoice ?? ''}`} {...props} subject={user.id} />;
 }
 
-function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { subject: string }) {
+function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initialInvoice, subject }: Props & { subject: string }) {
   const ar = locale === 'ar';
   const t = (en: string, arabic: string) => ar ? arabic : en;
   const platform = view === 'platform';
   const title = platform ? t('Platform billing', 'فوترة المنصة') : t('Academy plan', 'خطة الأكاديمية');
   const key = `academyos:platform-commerce:${subject}:${view}:${ownerAcademy ?? 'platform'}`;
-  const [academy, setAcademy] = useState(ownerAcademy ?? '');
+  const [academy, setAcademy] = useState(ownerAcademy ?? initialAcademy ?? '');
   const [context, setContext] = useState<Context | null>(null);
+  const [overview, setOverview] = useState<CommercialOverview | null>(null);
+  const [catalog, setCatalog] = useState<CatalogSnapshot | null>(null);
   const [demos, setDemos] = useState<Demo[]>([]);
   const [planChanges, setPlanChanges] = useState<PlanChangeContext | null>(null);
   const [benefitMigrations, setBenefitMigrations] = useState<BenefitMigration[]>([]);
@@ -140,16 +146,22 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
     try {
       const result = await api<Context>({ action: 'context', view, ...(academy ? { academy } : {}) });
       if (result.role !== view || !Array.isArray(result.academies) || !Array.isArray(result.plans) || !Array.isArray(result.claims)) throw new Failure('unavailable');
-      const [demoResult, planChangeResult, benefitResult] = await Promise.all([
-        platform ? api<{ demos: Demo[] }>({ action: 'demo_context' }) : Promise.resolve(null),
+      const [demoResult, planChangeResult, benefitResult, overviewResult, completionResult, catalogResult] = await Promise.all([
+        platform && !academy ? api<{ demos: Demo[] }>({ action: 'demo_context' }) : Promise.resolve(null),
         academy ? api<PlanChangeContext>({ action: 'plan_change_context', academy }) : Promise.resolve(null),
         platform && academy ? api<BenefitMigration[]>({ action: 'benefit_migration_list', academy, operation: crypto.randomUUID() }) : Promise.resolve(null),
+        platform && !academy && result.platformOverviewAvailable
+          ? api<CommercialOverview>({ action: 'platform_overview' })
+          : Promise.resolve(null),
+        academy ? api<Completion>({ action: 'commercial_completion_context', academy }) : Promise.resolve(null),
+        platform && !academy && result.platformCatalogAvailable
+          ? api<CatalogSnapshot>({ action: 'platform_catalog' })
+          : Promise.resolve(null),
       ]);
-      const completionResult = academy
-        ? await api<Completion>({ action: 'commercial_completion_context', academy })
-        : null;
       if (current === version.current) {
         setContext(result);
+        setOverview(overviewResult);
+        setCatalog(catalogResult);
         if (demoResult) setDemos(Array.isArray(demoResult.demos) ? demoResult.demos : []);
         if (planChangeResult) setPlanChanges(planChangeResult);
         if (benefitResult) setBenefitMigrations(Array.isArray(benefitResult) ? benefitResult : []);
@@ -173,7 +185,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
       try {
         const original = originalFromStorage(key);
         setPending(original);
-        if (original?.academy && platform) setAcademy(original.academy);
+        if (original?.academy && platform) setAcademy(original.demo ? '' : original.academy);
       } catch { setRecoveryBlocked(true); }
       setRecoveryReady(true);
     });
@@ -187,9 +199,10 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
     return () => { live = false; readVersion.current++; };
   }, [load]);
 
-  async function command(action: string, fields: Record<string, unknown>, scope = academy, operation = crypto.randomUUID()) {
+  async function command(action: string, fields: Record<string, unknown>, scope = academy, operation = crypto.randomUUID(), demo = false) {
     if (busy || pending || !recoveryReady || recoveryBlocked || mutation.current) return false;
-    const original: Original = { operation, ...(scope ? { academy: scope } : {}) };
+    const target = { operation, ...(scope ? { academy: scope } : {}) };
+    const original: Original = { ...target, ...(demo ? { demo: true } : {}) };
     try {
       const value = JSON.stringify(original);
       sessionStorage.setItem(key, value);
@@ -197,7 +210,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
     } catch { setError('storage'); return false; }
     mutation.current = true; setPending(original); setBusy(true); setError(''); setNotice('');
     try {
-      await api({ action, ...original, ...fields });
+      await api({ action, ...target, ...fields });
       sessionStorage.removeItem(key); setPending(null);
       setNotice(t('Operation confirmed.', 'تم تأكيد العملية.'));
       if (action === 'claim') setReference('');
@@ -223,7 +236,9 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
     if (!pending || busy || mutation.current) return;
     mutation.current = true; setBusy(true); setError('');
     try {
-      const result = await api<{ id?: string; action?: string; cancelled?: boolean }>({ action: 'operation', ...pending });
+      const result = await api<{ id?: string; action?: string; cancelled?: boolean }>({
+        action: 'operation', operation: pending.operation, ...(pending.academy ? { academy: pending.academy } : {}),
+      });
       if (!result.cancelled && (!result.id || !result.action)) throw new Failure('unavailable');
       sessionStorage.removeItem(key); setPending(null);
       setNotice(result.cancelled
@@ -251,7 +266,9 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
     retention: t('Retention', 'احتفاظ'), archived: t('Archived', 'مؤرشفة'),
   };
   const base = platform ? `/${locale}/platform/commerce` : `/${locale}/workspace/${ownerAcademy}/platform-plan`;
-  const other = platform ? `/${ar ? 'en' : 'ar'}/platform/commerce` : `/${ar ? 'en' : 'ar'}/workspace/${ownerAcademy}/platform-plan`;
+  const selectedInvoice = platform && initialAcademy === academy && !pending ? initialInvoice : undefined;
+  const detail = academy ? `?academy=${academy}${selectedInvoice ? `&invoice=${selectedInvoice}` : ''}#academy-billing` : '';
+  const other = platform ? `/${ar ? 'en' : 'ar'}/platform/commerce${detail}` : `/${ar ? 'en' : 'ar'}/workspace/${ownerAcademy}/platform-plan`;
 
   return <WorkspaceShell role={context ? view : 'workspace'} module="operations" locale={locale}
     context={context ? (platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}
@@ -271,15 +288,25 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
       {error && !pending && <Button disabled={busy} onClick={() => void load()}>{t('Reload billing', 'إعادة تحميل الفوترة')}</Button>}
       {context && <>
         {platform && <>
-          <section><h2>{t('Plan catalog', 'كتالوج الخطط')}</h2>
+          {academy && <p><a href={base}>{t('Back to commercial overview', 'العودة إلى النظرة التجارية العامة')}</a></p>}
+          {!academy && overview && <PlatformOwnerCommercialOverview data={overview} {...{ base, t, labels }} />}
+          {!academy && catalog && <PlatformCommercialCatalog data={catalog} {...{ t, allowed }}
+            run={(action, fields) => command(action, fields, '')} />}
+          {!academy && !catalog && <section id="commercial-catalog"><h2>{t('Plan catalog', 'كتالوج الخطط')}</h2>
             {context.plans.map(item => <p key={item.id}>{t('Plan version', 'إصدار الخطة')} {item.version} · {formatMoney(item.price)} · {item.trialDays} {t('trial days', 'يوماً تجريبياً')} · {item.programLimit} {t('programs', 'برامج')}</p>)}
             {nextVersion === 1 && <Button disabled={!allowed} onClick={() => void command('publish_plan', {}, '')}>{t('Publish fictional plan', 'نشر الخطة الافتراضية')}</Button>}
             {nextVersion === 2 && <>
               <p>{t('Version 2: 1,000.00 monthly · 14 trial days · 3 programs. Existing agreements stay unchanged.', 'الإصدار 2: 1,000.00 شهرياً · 14 يوماً تجريبياً · 3 برامج. تبقى الاتفاقيات الحالية دون تغيير.')}</p>
               <Button disabled={!allowed} onClick={() => void command('publish_plan', { version: 2 }, '')}>{t('Publish version 2', 'نشر الإصدار 2')}</Button>
             </>}
+          </section>}
+          <section id="academy-billing">
+          <label>{t('Academy', 'الأكاديمية')} <Select value={academy} disabled={!allowed} onChange={event => { setContext(null); setAcademy(event.target.value); setPlan(''); setClaimId(''); }}>
+            <option value="">{t('Select an academy', 'اختر أكاديمية')}</option>
+            {context.academies.map(item => <option key={item.id} value={item.id}>{item.name}{!item.setup ? t(' · setup incomplete', ' · الإعداد غير مكتمل') : ''}</option>)}
+          </Select></label>
           </section>
-          <section>
+          {!academy && <section id="commercial-demos">
             <h2>{t('Synthetic demo management', 'إدارة العروض التجريبية الافتراضية')}</h2>
             <p>{t('Delivery is synthetic. No real email is sent.', 'التسليم افتراضي. لا يتم إرسال بريد حقيقي.')}</p>
             <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
@@ -298,14 +325,10 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
                 <PlatformDemoLifecycleActions demo={demo} allowed={allowed} t={t} canReactivate={Boolean(context.launchSettingsAvailable)}
-                  run={(action, operation, scope) => command(action, {}, scope, operation)} />
+                  run={(action, operation, scope) => command(action, {}, scope, operation, true)} />
               </div>
             </article>)}
-          </section>
-          <label>{t('Academy', 'الأكاديمية')} <Select value={academy} disabled={!allowed} onChange={event => { setContext(null); setAcademy(event.target.value); setPlan(''); setClaimId(''); }}>
-            <option value="">{t('Select an academy', 'اختر أكاديمية')}</option>
-            {context.academies.map(item => <option key={item.id} value={item.id}>{item.name}{!item.setup ? t(' · setup incomplete', ' · الإعداد غير مكتمل') : ''}</option>)}
-          </Select></label>
+          </section>}
           {academy && !context.subscription && <section><h2>{t('Assign a plan', 'تعيين خطة')}</h2>
             <label>{t('Plan version', 'إصدار الخطة')} <Select value={plan} disabled={!allowed} onChange={event => setPlan(event.target.value)}>
               <option value="">{t('Select a plan', 'اختر خطة')}</option>
@@ -329,7 +352,7 @@ function Commerce({ locale, view, academy: ownerAcademy, subject }: Props & { su
           {platform && !context.prepaidAvailable && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
         </section>}
         {context.prepaidAvailable && <PlatformPrepaidBilling key={`prepaid:${academy}`} {...{ academy, view, t, allowed, refresh, command }}
-          locale={ar ? 'ar' : 'en'} read={readPrepaid} />}
+          initialInvoice={selectedInvoice} locale={ar ? 'ar' : 'en'} read={readPrepaid} />}
         {!platform && academy && context.launchSettingsAvailable && <PlatformAcademyBillingSettings key={`settings:${academy}`}
           {...{ academy, t, allowed, refresh, command }} read={readPrepaid} />}
         {platform && academy && context.launchSettingsAvailable && <PlatformReceivables key={`receivables:${academy}`} t={t} refresh={refresh} read={readPrepaid} />}

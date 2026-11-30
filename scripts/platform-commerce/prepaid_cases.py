@@ -334,9 +334,85 @@ def run(test):
     print('PASS stable scoped invoice and audit pages, historical recognition, and synthetic document projections')
 
     for version in ('20261206131000_ex30_private_commercial_rls.sql',
-                    '20261209120000_ex30_owner_settings_and_demo_reactivation.sql'):
+                    '20261209120000_ex30_owner_settings_and_demo_reactivation.sql',
+                    '20261210120000_ex30_platform_owner_overview.sql',
+                    '20261210121000_ex30_versioned_catalog_administration.sql'):
         test.sql((MIGRATIONS / version).read_text())
+    overview_sql = "select public.x23_context_v1(null,'platform_overview')"
+    test.sql(overview_sql, 'user_owner', ok=False)
+    test.sql(overview_sql, 'user_other_owner', ok=False)
+    test.sql('set role anon; ' + overview_sql, ok=False)
+    test.sql("set role authenticated; select academy.x30_platform_overview()", ok=False)
+    overview = json.loads(test.sql(overview_sql, 'user_platform'))
+    assert any(item['id'] == academy_a for item in overview['customers'])
+    assert overview['customerCount'] == int(test.sql("select count(*) from academy.academies where account_type<>'demo'"))
+    assert set(overview['demos']) == {'active', 'held', 'deleted'}
+    assert all(set(item) == {'id', 'academy', 'name', 'due', 'amount', 'prepaid'} for item in overview['outstanding'])
+    assert all(set(item) == {'id', 'invoice', 'academy', 'name', 'submitted', 'amount', 'prepaid'} for item in overview['claims'])
+    print('PASS signed platform overview, role refusals and bounded commercial projections')
     day('2027-03-01')
+
+    def catalog():
+        return json.loads(test.sql("select public.x23_context_v1(null,'platform_catalog')", 'user_platform'))['items']
+
+    def catalog_command(action, fields, op=None, subject='user_platform', ok=True):
+        raw = test.sql(f"select public.x23_command_v1(null,'{op or uid()}',{literal(action)},"
+                       f"{literal(json.dumps(fields))}::jsonb)", subject, ok=ok)
+        return json.loads(raw) if ok else None
+
+    terms_before = {table: data(table) for table in ('platform_subscriptions', 'platform_invoices',
+                   'platform_settlements')}
+    test.sql("select public.x23_context_v1(null,'platform_catalog')", 'user_owner', ok=False)
+    test.sql("set role authenticated; select * from academy.platform_catalog_versions", ok=False)
+    fields = dict(kind='plan', family='catalog_test', name='Fictional catalog plan', price=125000,
+                  programLimit=7, storageBytes=8000000000, unit='flat', eligibleFrom=1, effectiveOn='2027-03-03')
+    catalog_command('catalog_save', fields, subject='user_owner', ok=False)
+    save_op = uid()
+    draft = catalog_command('catalog_save', fields, save_op)
+    assert catalog_command('catalog_save', fields, save_op) == draft
+    assert json.loads(test.sql(f"select public.x23_operation_v1(null,'{save_op}')", 'user_platform')) == draft
+    updated = catalog_command('catalog_save', dict(fields, id=draft['id'], revision=1, price=130000))
+    catalog_command('catalog_publish', dict(id=draft['id'], revision=1), ok=False)
+    publish_op = uid()
+    transition = dict(id=updated['id'], revision=updated['revision'])
+    published = catalog_command('catalog_publish', transition, publish_op)
+    assert catalog_command('catalog_publish', transition, publish_op) == published
+    catalog_command('catalog_save', dict(fields, id=published['id'], revision=published['revision']), ok=False)
+    offer = next(row for row in catalog() if row['id'] == published['id'])
+    assert offer['price'] == 130000 and offer['version'] >= 3
+    assigned_plan = test.sql(f"select plan_id from academy.platform_catalog_versions where id='{published['id']}'")
+    new_academy, _ = test.academy('user_owner')
+    assignment_op = uid()
+    assignment = dict(plan=assigned_plan, start='2027-03-04')
+    cmd(new_academy, 'assign', assignment, 'user_platform', operation=assignment_op, ok=False)
+    day('2027-03-04')
+    receipt = cmd(new_academy, 'assign', assignment, 'user_platform', operation=assignment_op)
+    catalog_command('catalog_retire', dict(id=published['id'], revision=published['revision']))
+    assert cmd(new_academy, 'assign', assignment, 'user_platform', operation=assignment_op) == receipt
+    unassigned, _ = test.academy('user_other_owner')
+    cmd(unassigned, 'assign', assignment, 'user_platform', ok=False)
+    assert test.sql(f"select price from academy.platform_plan_versions where id='{assigned_plan}'") == '130000'
+
+    draft_addon = catalog_command('catalog_save', dict(fields, kind='addon', family='catalog_storage',
+      name='Fictional storage', price=4000, unit='storage_gb', effectiveOn='2027-03-04'))
+    live_addon = catalog_command('catalog_publish', dict(id=draft_addon['id'], revision=draft_addon['revision']))
+    sku = test.sql(f"select addon_code from academy.platform_catalog_versions where id='{live_addon['id']}'")
+    addon_op = uid()
+    def add_on(op, ok=True):
+        raw = test.sql(f"select public.x30_commercial_completion_v1('{new_academy}','{op}','addon_add',"
+                       f"jsonb_build_object('code','{sku}','quantity',2,'effectiveOn','2027-03-18'))",
+                       'user_owner', ok=ok)
+        return json.loads(raw) if ok else None
+    attached = add_on(addon_op)
+    catalog_command('catalog_retire', dict(id=live_addon['id'], revision=live_addon['revision']))
+    assert add_on(addon_op) == attached
+    add_on(uid(), ok=False)
+    assert test.sql(f"select unit_price from academy.platform_subscription_addons where addon_code='{sku}'") == '4000'
+    assert len(data('platform_subscriptions')) == len(terms_before['platform_subscriptions']) + 1
+    for table, rows in terms_before.items():
+        assert [item for item in data(table) if item['id'] in {row['id'] for row in rows}] == rows, table
+    day('2027-03-01')
+    print('PASS catalog drafts, stale edits, restricted access, effective dates, retirement and original replay')
 
     def settings(subject='user_owner', ok=True):
         raw = test.sql(f"select public.x23_context_v1('{academy_a}','owner_settings')",subject,ok=ok)
