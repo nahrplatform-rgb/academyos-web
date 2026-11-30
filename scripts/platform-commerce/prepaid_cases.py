@@ -1,11 +1,13 @@
 """Exercise the launch migration and signed operations in the populated EX-30 database."""
 import json
+import runpy
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MIGRATIONS = ROOT / 'supabase/migrations'
+TrainerBoundary = runpy.run_path(str(ROOT / 'scripts/trainers/test_boundary.py'))['TrainerBoundary']
 
 
 def literal(value):
@@ -336,7 +338,8 @@ def run(test):
     for version in ('20261206131000_ex30_private_commercial_rls.sql',
                     '20261209120000_ex30_owner_settings_and_demo_reactivation.sql',
                     '20261210120000_ex30_platform_owner_overview.sql',
-                    '20261210121000_ex30_versioned_catalog_administration.sql'):
+                    '20261210121000_ex30_versioned_catalog_administration.sql',
+                    '20261211120000_ex30_capacity_limits_and_audit.sql'):
         test.sql((MIGRATIONS / version).read_text())
     overview_sql = "select public.x23_context_v1(null,'platform_overview')"
     test.sql(overview_sql, 'user_owner', ok=False)
@@ -446,27 +449,30 @@ def run(test):
     grant = cmd(academy_a,'platform_grant_program_exception',fields,'user_platform',operation=exception_op)
     assert grant == recovery(academy_a,exception_op,'user_platform')
     assert program_limit() == base_limit+3
+    assert test.sql(f"select resource from academy.platform_capacity_exceptions where id='{exception_op}'") == 'program'
+    # Persist headroom consumption while the exception is active. The expiry
+    # check and the day bump then run in their own sessions: production
+    # requests always plan the guard fresh, and one psql transaction would
+    # keep the inlined x23_now snapshot frozen for the whole batch.
     test.sql(f"""
-      begin;
       insert into academy.training_programs(id,academy_id,branch_id,sport_id,context_version,timezone,
         definition,starts_on,ends_on,expected_count,window_count,review_root,prepared_root,created_by)
       select gen_random_uuid(),z.academy_id,z.branch_id,z.sport_id,1,'Africa/Cairo',
         '{{}}','2027-03-01','2027-03-01',1,1,repeat('a',64),repeat('a',64),'fixture'
       from academy.initial_setup z cross join generate_series(1,{base_limit+1})
       where z.academy_id='{academy_a}';
-      create or replace function academy.x23_now() returns timestamptz language sql stable
-        as $$ select '2027-03-02 12:00+02'::timestamptz $$;
+    """)
+    day('2027-03-02')
+    test.sql(f"""
       do $$
       begin
         perform academy.x23_check_write('{academy_a}','program');
         raise exception 'Expired capacity could still create programs';
       exception when sqlstate 'PT426' then null;
       end $$;
-      rollback;
     """)
     assert read_history(academy_a,'platform_receivables','user_platform')['confirmedCash'] > 0
     read_history(academy_a,'platform_receivables',ok=False)
-    day('2027-03-02')
     assert program_limit() == base_limit
     billing_before = scope(academy_a)
     cancel_op = uid()
@@ -480,7 +486,7 @@ def run(test):
     assert not scope(academy_a)['needsCycleInvoice'] and quote(academy_a,1) is None
     cmd(academy_a,'prepaid_cycle',{'view':'platform'},'user_platform',ok=False)
     cmd(academy_a,'prepaid_issue',{'months':1,'revision':'stale'},ok=False)
-    for table in ('platform_billing_settings','platform_renewal_cancellations','platform_program_exceptions'):
+    for table in ('platform_billing_settings','platform_renewal_cancellations','platform_capacity_exceptions'):
         assert test.sql(f"select relrowsecurity from pg_class where oid='academy.{table}'::regclass") == 't'
         test.sql(f'set role authenticated;select * from academy.{table}',ok=False)
 
@@ -508,3 +514,171 @@ def run(test):
     preview(ok=False)
     assert recovery(demo,reactivate_op,'user_platform') == reactivated
     print('PASS scoped billing settings, original recovery, paid-through cancellation, temporary program quota and exact demo reactivation')
+
+    # Approved plan capacities enforce atomically; the context exposes status,
+    # usage and effective limits; the scoped audit reads and pages by cursor.
+    # The seasonal program exception expired end of 2027-03-01, so the base
+    # prepaid limit governs here again.
+    day('2027-03-02')
+    capacity_before = {table: data(table) for table in ('platform_invoices','platform_claims','platform_settlements',
+                                                        'platform_subscriptions','platform_plan_versions')}
+    for table, rows in capacity_before.items():
+        assert data(table) == rows, table
+
+    # The platform view is the production surface for limits and status: the
+    # internal academy functions stay revoked from authenticated roles.
+    platform_view = json.loads(test.sql(f"select public.x23_context_v1('{academy_a}','platform')", 'user_platform'))
+    limits = platform_view['capacity']
+    assert limits['enforced'] is True and limits['freeReference'] is None
+    assert limits['resources']['program']['effective'] == base_limit, (limits['resources']['program'], base_limit)
+    assert limits['resources']['player']['base'] is None and limits['resources']['player']['effective'] is None
+
+    status = platform_view['commercialStatus']
+    # The earlier renewal cancellation is real lifecycle state: paid access
+    # continues through the settled period, with no renewal action available.
+    assert status == {'state':'cancelled_paid','nextAction':'access_until_paid_through',
+                      'accountType':'free','setupComplete':True,'paidThrough':'2027-03-14'}, status
+
+    owner_view = json.loads(test.sql(f"select public.x23_context_v1('{academy_a}','owner')", 'user_owner'))
+    assert owner_view['commercialStatus']['state'] == 'cancelled_paid'
+    assert owner_view['capacity']['resources']['program']['effective'] == base_limit
+    assert owner_view['capacityExceptionsAvailable'] is True
+    assert platform_view['capacity']['resources']['staff']['used'] >= 1
+
+    # Player and branch enforcement below, at and above the limit with a
+    # versioned offer that carries approved numbers.
+    offer_op = uid()
+    offer = json.loads(test.sql(
+        "select public.x23_command_v1(null,'" + offer_op + "','catalog_save',"
+        "jsonb_build_object('kind','plan','family','capacity_check','name','Capacity fixture plan',"
+        "'price',123456,'programLimit',50,'storageBytes',1000000000,'playerLimit',2,'branchLimit',1,'staffLimit',1,"
+        "'unit','flat','eligibleFrom',1,'effectiveOn','2020-01-01'))::text", 'user_platform'))
+    publish_op = uid()
+    published = json.loads(test.sql(
+        f"select public.x23_command_v1(null,'{publish_op}','catalog_publish',"
+        f"jsonb_build_object('id','{offer['id']}','revision',{offer['revision']}))", 'user_platform'))
+    assert published['status'] == 'published'
+    offer_version = int(test.sql(f"select version from academy.platform_plan_versions where id="
+                                 f"(select plan_id from academy.platform_catalog_versions where id='{offer['id']}')"))
+    check_academy, check_branch = test.academy('user_owner')
+    test.sql(f"update academy.academies set setup_complete=true where id='{check_academy}'")
+    assign_op = uid()
+    # Start inside the section's active window: the subscription period
+    # (start+14 .. +1 month) must stay active through 2027-03-16.
+    check_assignment = cmd(check_academy,'assign',{'plan':test.sql(
+        "select id from academy.platform_plan_versions where version=%d" % offer_version),'start':'2027-02-05'},'user_platform')
+    # Settle the capacity-check subscription directly (the prepaid-era launch
+    # replaced the legacy claim path) so the guard judges capacity instead of
+    # subscription state; the period (2027-02-19..2027-03-18) stays active
+    # through every section day.
+    test.sql(f"""
+      insert into academy.platform_invoices(id,academy_id,subscription_id,amount,issued_on,due_on,
+        period_start,period_end,created_by)
+      values(gen_random_uuid(),'{check_academy}','{check_assignment['id']}',123456,'2027-03-02','2027-03-09',
+        '2027-02-19','2099-12-31','fixture');
+      insert into academy.platform_claims(id,academy_id,invoice_id,amount,reference,submitted_on,submitted_by)
+      select i.id,i.academy_id,i.id,i.amount,'Capacity fixture payment','2027-03-02','fixture'
+        from academy.platform_invoices i where i.subscription_id='{check_assignment['id']}';
+      insert into academy.platform_settlements(academy_id,invoice_id,claim_id,amount,confirmed_by)
+      select c.academy_id,c.invoice_id,c.id,c.amount,'fixture' from academy.platform_claims c
+        where c.invoice_id=(select id from academy.platform_invoices where subscription_id='{check_assignment['id']}');
+    """)
+
+    # The canonical owner journey registers players; below, at and above the
+    # approved player limit, plus the branch and staff guards.
+    revision = test.candidates(check_academy,'First Fixture Player')['revision']
+
+    def insert_player(name, ok=True):
+        return test.register(check_academy, check_branch, name=name, revision=revision, different=True,
+                             contact='fixture@example.invalid', ok=ok)
+    insert_player('First Fixture Player')
+    insert_player('Second Fixture Player')
+    insert_player('Third Fixture Player', ok=False)
+    assert int(test.sql(f"select count(*) from academy.players where academy_id='{check_academy}'")) == 2
+    test.sql(f"insert into academy.branches(academy_id,name) values('{check_academy}','Second fixture branch')", 'user_owner', ok=False)
+    assert int(test.sql(f"select count(*) from academy.branches where academy_id='{check_academy}'")) == 1
+    staff_before = test.sql(f"select count(distinct identity_id) from academy.memberships "
+                            f"where academy_id='{check_academy}' and status='active' and role in ('owner','manager','trainer')")
+    test.sql(f"insert into academy.memberships(identity_id,academy_id,role,status) "
+             f"select id,'{check_academy}','trainer','active' from academy.identities where clerk_subject='user_trainer'", 'user_owner', ok=False)
+    staff_after = test.sql(f"select count(distinct identity_id) from academy.memberships "
+                           f"where academy_id='{check_academy}' and status='active' and role in ('owner','manager','trainer')")
+    assert staff_after == staff_before, (staff_before, staff_after)
+    check_limits = json.loads(test.sql(f"select public.x23_context_v1('{check_academy}','platform')", 'user_platform'))['capacity']
+    assert check_limits['resources']['player']['effective'] == 2 and check_limits['resources']['branch']['effective'] == 1
+    assert check_limits['resources']['staff']['effective'] == 1 and check_limits['resources']['player']['used'] == 2
+
+    # Concurrent canonical registration racing for the last free slot commits
+    # exactly one: archive one real player through the lifecycle route (used=1
+    # of quota 2), then two fresh registrations race; the advisory-locked
+    # guard serializes them and refuses the loser.
+    second_player = test.sql(f"select id from academy.players where academy_id='{check_academy}' "
+                             "and normalized_name='second fixture player'")
+    test.sql(f"select public.i2_set_player_archived_v1('{check_academy}','{second_player}','{uid()}',1,true)", 'user_owner')
+    assert int(test.sql(f"select count(*) from academy.players where academy_id='{check_academy}' and archived_at is null")) == 1
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        race_errors = []
+        def race(name):
+            try:
+                return insert_player(name)
+            except AssertionError as error:
+                race_errors.append(str(error).splitlines()[0])
+                return None
+        outcomes = list(pool.map(race, ('Race Fixture Player A','Race Fixture Player B')))
+    assert sum(1 for outcome in outcomes if outcome) == 1, (outcomes, race_errors)
+    assert int(test.sql(f"select count(*) from academy.players where academy_id='{check_academy}' and archived_at is null")) == 2
+
+    # Platform grant lifts the player cap with replay, and expiry restores it.
+    # The owner role may not grant it.
+    player_grant_op = uid()
+    grant_fields = {'resource':'player','limit':3,'expiresOn':'2027-03-15','reason':'Synthetic squad expansion'}
+    cmd(check_academy,'platform_grant_capacity_exception',grant_fields,'user_owner',ok=False)
+    player_grant = cmd(check_academy,'platform_grant_capacity_exception',grant_fields,'user_platform',operation=player_grant_op)
+    assert player_grant == recovery(check_academy,player_grant_op,'user_platform')
+    insert_player('Third Fixture Player')
+    assert int(test.sql(f"select count(*) from academy.players where academy_id='{check_academy}' and archived_at is null")) == 3
+    lowered = json.loads(test.sql(f"select public.x23_context_v1('{check_academy}','owner')", 'user_owner'))
+    assert lowered['capacity']['resources']['player']['exception']['limit'] == 3
+    day('2027-03-16')
+    insert_player('Fourth Fixture Player', ok=False)
+    assert int(test.sql(f"select count(*) from academy.players where academy_id='{check_academy}' and archived_at is null")) == 3
+    day('2027-03-02')
+
+    # Capacity grant keeps the existing access contract: foreign academy and
+    # wrong-role refusals, unchanged other capacities and one audit row.
+    cmd(check_academy,'platform_grant_capacity_exception',{'resource':'branch','limit':5,'expiresOn':'2027-04-01','reason':'x'},'user_owner',ok=False)
+    # Direct academy-schema invocation is refused even with a foreign subject:
+    # only the signed gateway route may reach the grant writer.
+    foreign_grant_op = uid()
+    test.sql(f"select academy.x30_grant_capacity('{check_academy}','{foreign_grant_op}',"
+             f"{literal(json.dumps({'resource':'branch','limit':5,'expiresOn':'2027-04-01','reason':'foreign attempt'}))}::jsonb)",
+             'user_owner', ok=False)
+    assert test.sql(f"select count(*) from academy.platform_capacity_exceptions where id='{foreign_grant_op}'") == '0'
+    branch_op = uid()
+    branch_fields = {'resource':'branch','limit':2,'expiresOn':'2027-04-01','reason':'Synthetic second venue'}
+    probe = json.loads(test.sql(f"select public.x23_context_v1('{check_academy}','platform')", 'user_platform'))
+    assert probe['capacity']['resources']['branch']['effective'] == 1, (probe['capacity']['resources']['branch'],
+        json.loads(test.sql("select coalesce(jsonb_agg(to_jsonb(e) order by issued_at),'[]') from academy.platform_capacity_exceptions e "
+                            f"where e.academy_id='{check_academy}'")))
+    branch_grant = cmd(check_academy,'platform_grant_capacity_exception',branch_fields,'user_platform',operation=branch_op)
+    assert branch_grant == cmd(check_academy,'platform_grant_capacity_exception',branch_fields,'user_platform',operation=branch_op)
+    test.sql(f"insert into academy.branches(academy_id,name) values('{check_academy}','Second fixture branch')")
+    assert int(test.sql(f"select count(*) from academy.branches where academy_id='{check_academy}'")) == 2
+
+    # Scoped audit browsing with cursor paging and no contact payloads. The
+    # projection exposes only the operating keys even though the underlying
+    # ledger deliberately holds sender fields.
+    audit = json.loads(test.sql("select public.x30_commercial_audit(null,null,null)", 'user_platform'))
+    assert audit['total'] >= 3 and len(audit['items']) <= 20
+    assert audit['items'] and all(set(item) == {'id','event','at','academy','academyName','operation'}
+                                  for item in audit['items'])
+    filtered = json.loads(test.sql("select public.x30_commercial_audit(null,null,'platform_commerce.catalog_publish')", 'user_platform'))
+    assert filtered['items'] and all(item['event'] == 'platform_commerce.catalog_publish' for item in filtered['items'])
+    paged = json.loads(test.sql(f"select public.x30_commercial_audit(null,{audit['items'][0]['id']},null)", 'user_platform'))
+    assert paged['items'] and all(item['id'] < audit['items'][0]['id'] for item in paged['items'])
+    scoped = json.loads(test.sql(f"select public.x30_commercial_audit('{check_academy}',null,null)", 'user_platform'))
+    assert scoped['total'] >= 1 and all(item['academy'] == check_academy for item in scoped['items'])
+    test.sql("select public.x30_commercial_audit(null,null,null)", 'user_owner', ok=False)
+    test.sql(f"select public.x30_commercial_audit('{demo}',null,null)", 'user_platform', ok=False)
+    print('PASS approved capacities, atomic player/branch enforcement, concurrency, expiry, scoped grants and paged audit')
+

@@ -1,6 +1,6 @@
 {
-  "source": "c6da3ab43b405592b961cf0cbd270c884f4d9ed7",
-  "generatedAt": "2026-11-30T10:32:55.248Z",
+  "source": "99cb9929640602ee1fcdb8ebce773497bc00de6c",
+  "generatedAt": "2026-11-30T16:46:07.589Z",
   "inputs": {
     "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "7c511243f57c235e15ae8c70550dc098cf3e63bf3753665356ac0f5d4c626479",
     "apps/web/src/app/[locale]/invitation/page.tsx": "5fb4f9047c15cce66a5fd7866182dfe9d58192e50191893ed0199e033969338f",
@@ -81,15 +81,15 @@
     "apps/web/src/components/people-workspace.tsx": "5cd1a7843f90fb17e059b944ffb00168a4102151eb5544e89f0e17f8f4797f4f",
     "apps/web/src/components/plan-change-acceptance.tsx": "62ac3ab9dff3771771c0bea2512f5aca3b0510b86159273e3ec63fd23d9ceb0b",
     "apps/web/src/components/platform-academy-billing-settings.tsx": "81b0d7dcf8db2219d9913a4ea02023f99af5afe251402b0b8d091eb09b710a8c",
-    "apps/web/src/components/platform-commerce-workspace.tsx": "643cf6c9fc1c527e9067eccbb5339ab644ff61e5d107beba0f3c1c320f005e05",
-    "apps/web/src/components/platform-commercial-catalog.tsx": "964a47b739bdae921540b41ad7b5f8552d8794913b1da68e8f1f71bf51338680",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "3a1ed18e1bbd630903f7202e7e5330e0e0400c14fb1b4694ff5cb1a76c3e11ab",
+    "apps/web/src/components/platform-commercial-catalog.tsx": "933bdb3a51944df15d28b73c63f8808b93b36bfe7443ae74206c7a879f4687a8",
     "apps/web/src/components/platform-demo-lifecycle-actions.tsx": "cd0dfb2638f4e40cb6550985b5b1dd919608d98f225e71e7186ad34619876fe4",
     "apps/web/src/components/platform-demo-preview.tsx": "42eb8f44af4465ed4455208211990b414a0df6d92a958b0db9d5755bb5d74726",
-    "apps/web/src/components/platform-owner-commercial-overview.tsx": "b035e259b33c17b3384f850638d41c198cacdbff27936fcab7ee3b6b8feeade6",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "05838797741c8eedc2b20cea4aba31d6172049fd9ece4ed6477d091696df6999",
     "apps/web/src/components/platform-owner-commercial-workspace.tsx": "f228059e3e46a372134b58054d940095ebcee67815de433de6ec0b8d39d12332",
     "apps/web/src/components/platform-prepaid-billing.tsx": "d37ae5b4a677eb3d0641d937d4dfff90935218bcd96c35c066cbfa49039a8281",
     "apps/web/src/components/platform-prepaid-history.tsx": "05629698c498c111eeb5ebed09abda073451c3756dec6c0ae22664cdf13030be",
-    "apps/web/src/components/platform-receivables.tsx": "266ef9daeb38853e1d7012623d832da1ce5da23f8930bc54591525cd70aef919",
+    "apps/web/src/components/platform-receivables.tsx": "f9c712b66e69cdc0d39dc4f4f548b2b5e2736f773a1c737afb75a26fc8ee3d8f",
     "apps/web/src/components/player-lifecycle.tsx": "955f8ad8d44f015e896c0c2e12e9fe34f156f3d073e9999a26038846d0f054f6",
     "apps/web/src/components/player-name-correction.tsx": "cf3cbcc41e63bea28145be647506757ce54522e5c899f497a9005e02f48a1d5a",
     "apps/web/src/components/player-private-details.tsx": "59e11275aa123410a9467af0be503dc9c74ce3f8f13e8793a530c0c45c484980",
@@ -135,7 +135,7 @@
     "apps/web/src/lib/onboarding-server.ts": "bd62980ecf6a237e6856b560902e693da9a85836ead1ec01f5944c12c9e4ce8a",
     "apps/web/src/lib/owner-session-navigation.ts": "539b53276dd368dfbf12ab0a06ad4b29743b5236cf4e4f8d9a31c0914abdb584",
     "apps/web/src/lib/payment-proof.ts": "b072d10ae223c102dc97fee16fe266c829112ba4b67b9dedbe5c785a293f9456",
-    "apps/web/src/lib/platform-commerce.ts": "c43e612f359de08606500ec3f8baf7a87ede477b0665636c0562e813b029ce59",
+    "apps/web/src/lib/platform-commerce.ts": "edf00b10ba7f06ab8686502d63bfa92d6de820115798efec61297f2f2b60a18a",
     "apps/web/src/lib/platform-prepaid-contract.ts": "087dfac2ad977c5e42ed448311423d99edbcf1a9c20aba55ab592c48c9e2b493",
     "apps/web/src/lib/platform-prepaid-document.tsx": "6a44e8594514bf4b3453ddd446c89d590350f552881884b9b73f5d367191dd6e",
     "apps/web/src/lib/platform-prepaid.ts": "90e53ddef7b6d262e314b6076dfa01514a4f05163fdcfdca8d91bb824285c653",
@@ -175,7 +175,7 @@
     "scripts/people/test_ui.mjs": "16ab86b1ad37dd28372625d971c6c6dd94014d8371efac071cca67ecff99895f",
     "scripts/planning/save_followup.mjs": "860e621f38cd7ffee3344d99216401750182caa8dce4ebdb06ba1ada40384869",
     "scripts/planning/test_ui.mjs": "388a2906124390de71c62cb05b53fc44dd5949fea278201a38f07ad7654c3e30",
-    "scripts/platform-commerce/test_prepaid_workspace.mjs": "186ed0a2aa1a63c16cd9861b3732a9d02a84b1592ea2ab599aaa9972b052fbe0",
+    "scripts/platform-commerce/test_prepaid_workspace.mjs": "80b70e22b4b9901295c36e849087dc7dfb6a64b19e88433f8a74a27936485405",
     "scripts/program-planning/save_followup.mjs": "216d564a6237a2ea8da974880500666682e5b44b22780197a31665b42cca9e7a",
     "scripts/program-planning/test_ui.mjs": "f2f0a804cbae2b89c694c2b9b58a4d997be9c075f6a84ef06ca765952268c4b4",
     "scripts/programs/save_followup.mjs": "a45445679d449a96d64448fc487506bfe3f0a471defdaae64f82a2338666ca79",
@@ -190,7 +190,7 @@
     "scripts/session-changes/save_followup.mjs": "a9f9817c470181c9609a0df0ddae9512daeabf239b97cf0d0c96e134f61a4cf9",
     "scripts/session-changes/test_ui.mjs": "594383c942445f72e364988a9b6caea51bfc554300f4efb9c557ea7880a93111",
     "scripts/trainers/test_ui.mjs": "1a927ad2f3b1a69e6af8e459e3e5a95b82436532659e90d3dd5fcccf9d327be6",
-    "scripts/working-day/owner_db.py": "07a1e83943fa86335a88e005e43296a0b0cf49eaa254eba40fcddd70834098fd",
+    "scripts/working-day/owner_db.py": "ff000239dff81534483c4730676e0434653870601d839825e1c275ce5f38c833",
     "scripts/working-day/owner_fixture.mjs": "b2677f8d3da80ae51238b2e53d63da54393be6de1718edb13bfa37b3d65a81e4",
     "scripts/working-day/test_family_billing_day.mjs": "2f224f79b9093229d7a24f339e45a23177a80525ac05f6280866cd6fcfa7b508",
     "scripts/working-day/test_platform_commerce.mjs": "651ea3e1581196324b5d4decae147150c392ce5f5ece63575a85169c43056814",
@@ -212,12 +212,12 @@
     "supabase/migrations/20261208120000_ex30_prepaid_history_documents.sql": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77",
     "supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec"
   },
-  "capturePackSha256": "16bfe7176a735360d3a7869b8d669c88b54f627676fc802744045015d89b7c1d",
-  "htmlSha256": "8c5934f8a8d842cec00440e45bf3e88d0fe6a80f7d31ffbeaa6583faa05a773f",
-  "frames": 2596,
+  "capturePackSha256": "0a76210c7146769312f99229a520d9abddfc392f9934f1f32ac2612f5438a3c1",
+  "htmlSha256": "995269659630172974949c7632147e070eca52f49801f3683038dd6bf74194c6",
+  "frames": 2586,
   "transitions": 3250,
   "sourceFiles": 118,
-  "sourceLiterals": 12610,
+  "sourceLiterals": 12801,
   "journeys": [
     {
       "id": "entry",
@@ -289,15 +289,15 @@
     },
     {
       "id": "billing",
-      "frames": 115
+      "frames": 111
     },
     {
       "id": "trainer-compensation",
-      "frames": 120
+      "frames": 123
     },
     {
       "id": "platform-commerce",
-      "frames": 398
+      "frames": 389
     },
     {
       "id": "class-media",

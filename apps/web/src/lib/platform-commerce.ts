@@ -69,6 +69,17 @@ export function platformCommerceRequest(input: unknown) {
     if (!a) throw new CommerceInputError();
     return { rpc: 'x23_context_v1', args: { a, v: request.action === 'owner_settings_context' ? 'owner_settings' : request.action } };
   }
+  if (request.action === 'commercial_audit') {
+    allow(['action', 'academy', 'before', 'filter']);
+    if (request.before !== undefined && (typeof request.before !== 'number' || !Number.isSafeInteger(request.before) || request.before < 1))
+      throw new CommerceInputError();
+    if (request.filter !== undefined && (typeof request.filter !== 'string' || !/^[a-z0-9_.]{1,80}$/.test(request.filter)))
+      throw new CommerceInputError();
+    return { rpc: 'x30_commercial_audit', args: {
+      p_academy: request.academy === undefined ? null : uuid(request.academy),
+      p_before: request.before ?? null, p_action: request.filter ?? null,
+    } };
+  }
 
   const op = uuid(request.operation);
   const act = typeof request.action === 'string' ? request.action : '';
@@ -86,17 +97,21 @@ export function platformCommerceRequest(input: unknown) {
       return { rpc: 'x23_command_v1', args: { a: null, op, act, payload: item } };
     }
     allow(['action', 'operation', ...fields, 'kind', 'family', 'name', 'price', 'programLimit',
-      'storageBytes', 'unit', 'eligibleFrom', 'effectiveOn']);
+      'storageBytes', 'playerLimit', 'branchLimit', 'staffLimit', 'unit', 'eligibleFrom', 'effectiveOn']);
     if (request.kind !== 'plan' && request.kind !== 'addon') throw new CommerceInputError();
     const family = text(request.family, 40);
     if (!/^[a-z][a-z0-9_]*$/.test(family) || !isCivilDay(request.effectiveOn)
         || request.effectiveOn < '2020-01-01' || request.effectiveOn > '9998-12-31') throw new CommerceInputError();
     if (request.unit !== 'programs' && request.unit !== 'storage_gb' && request.unit !== 'flat')
       throw new CommerceInputError();
+    const limits = (['playerLimit', 'branchLimit', 'staffLimit'] as const).reduce<Record<string, number>>((fields, key) => {
+      if (request[key] !== undefined && request[key] !== null) fields[key] = positiveInteger(request[key], 1000000);
+      return fields;
+    }, {});
     return { rpc: 'x23_command_v1', args: { a: null, op, act, payload: {
       ...item, kind: request.kind, family, name: text(request.name, 120), price: positiveInteger(request.price, 1000000000),
       programLimit: positiveInteger(request.programLimit, 1000000), storageBytes: positiveInteger(request.storageBytes, 1000000000000),
-      unit: request.unit, eligibleFrom: positiveInteger(request.eligibleFrom, 1000000), effectiveOn: request.effectiveOn,
+      unit: request.unit, eligibleFrom: positiveInteger(request.eligibleFrom, 1000000), effectiveOn: request.effectiveOn, ...limits,
     } } };
   }
 
@@ -104,7 +119,6 @@ export function platformCommerceRequest(input: unknown) {
   if (a === null && !['publish_plan', 'create_demo', 'use_invitation', 'prepare_demo_delivery', 'set_demo_delivery'].includes(act)) throw new CommerceInputError();
   if (act === 'create_demo' && a !== null) throw new CommerceInputError();
   if (act === 'use_invitation' && a !== null) throw new CommerceInputError();
-  if (act === 'convert_demo' && a === null) throw new CommerceInputError();
   if (['prepare_demo_delivery', 'set_demo_delivery'].includes(act) && a !== null) throw new CommerceInputError();
   if (['plan_change_propose', 'plan_change_accept', 'plan_change_decline', 'plan_change_reconcile',
     'benefit_migration_apply', 'benefit_migration_list'].includes(act) && a === null) throw new CommerceInputError();
@@ -114,6 +128,13 @@ export function platformCommerceRequest(input: unknown) {
   if (act === 'benefit_migrations' && a === null) throw new CommerceInputError();
   let payload: Record<string, unknown>;
   switch (act) {
+    case 'platform_grant_capacity_exception':
+      allow(command, ['resource', 'limit', 'expiresOn', 'reason']);
+      if (!['program', 'player', 'branch', 'staff'].includes(request.resource as string)) throw new CommerceInputError();
+      payload = { resource: request.resource, limit: positiveInteger(request.limit, 999999999),
+        expiresOn: request.expiresOn, reason: text(request.reason, 300) };
+      if (!isCivilDay(payload.expiresOn) || payload.expiresOn > '9998-12-31') throw new CommerceInputError();
+      break;
     case 'platform_grant_program_exception':
       allow(command, ['programLimit', 'expiresOn', 'reason']);
       if (!isCivilDay(request.expiresOn) || request.expiresOn > '9998-12-31') throw new CommerceInputError();
@@ -214,16 +235,6 @@ export function platformCommerceRequest(input: unknown) {
       allow(command);
       payload = {};
       break;
-    case 'convert_demo':
-      allow(command, ['demoAcademy', 'verifiedEmail', 'academyName', 'language', 'sport']);
-      payload = {
-        demoAcademy: uuid(request.demoAcademy),
-        verifiedEmail: text(request.verifiedEmail, 200),
-        academyName: text(request.academyName ?? 'New Academy', 120),
-        language: text(request.language ?? 'en', 10),
-        sport: text(request.sport ?? 'football', 40),
-      };
-      break;
     case 'renew':
       allow(command);
       payload = {};
@@ -295,15 +306,6 @@ export function platformCommerceRequest(input: unknown) {
   if (act === 'benefit_migration_apply' || act === 'benefit_migration_list') {
     return { rpc: 'x30_benefit_migration_v1', args: { p_academy_id: a, p_operation_id: op,
       p_action: act === 'benefit_migration_apply' ? 'apply' : 'list', p_payload: payload } };
-  }
-  if (act === 'convert_demo') {
-    return { rpc: 'x30_convert_demo', args: {
-      p_demo_academy_id: payload.demoAcademy,
-      p_verified_email: payload.verifiedEmail,
-      p_academy_name: payload.academyName,
-      p_language: payload.language,
-      p_sport: payload.sport,
-    } };
   }
   if (['renew', 'addon_add', 'addon_remove', 'payment_method_add', 'payment_method_remove', 'storage_usage_record'].includes(act)) {
     return { rpc: 'x30_commercial_completion_v1', args: {

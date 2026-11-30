@@ -280,15 +280,15 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     await platform.getByText(t('Commercial reconciliation','تسوية الحسابات التجارية'),{exact:true}).click();
     await expect(platform.getByText(t('Confirmed cash','النقد المؤكد'),{exact:true})).toBeVisible();
     const exception = platform.locator('details').filter({
-      has:platform.getByText(t('Temporary program capacity','سعة البرامج المؤقتة'),{exact:true}),
+      has:platform.getByText(t('Temporary capacity exception','استثناء سعة مؤقت'),{exact:true}),
     });
     await exception.locator('summary').click();
     const programContext = await post(owner,{action:'context',view:'owner'},200);
     const limit = programContext.subscription.programLimit + 2;
-    await exception.getByLabel(t('New total program limit','الحد الإجمالي الجديد للبرامج')).fill(String(limit));
+    await exception.getByLabel(t('New total limit','الحد الإجمالي الجديد')).fill(String(limit));
     await exception.getByLabel(t('Last day the limit applies','آخر يوم يسري فيه الحد')).fill('2026-12-15');
     await exception.getByLabel(t('Reason for the exception','سبب الاستثناء')).fill('Fictional seasonal capacity');
-    await lostReply(platform,'platform_grant_program_exception',button(platform,'Grant temporary limit','منح حد مؤقت'));
+    await lostReply(platform,'platform_grant_capacity_exception',button(platform,'Grant temporary limit','منح حد مؤقت'));
     assert.equal((await post(owner,{action:'context',view:'owner'},200)).subscription.programLimit,limit);
     await fixture.db({action:'commerce_clock',academy,day:'2026-12-16'});
     assert.equal((await post(owner,{action:'context',view:'owner'},200)).subscription.programLimit,programContext.subscription.programLimit);

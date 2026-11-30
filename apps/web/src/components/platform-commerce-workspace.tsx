@@ -6,7 +6,7 @@ import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
 import PlatformDemoPreview from './platform-demo-preview';
 import PlatformDemoLifecycleActions from './platform-demo-lifecycle-actions';
 import PlatformAcademyBillingSettings from './platform-academy-billing-settings';
-import PlatformReceivables, { ProgramException } from './platform-receivables';
+import PlatformReceivables, { CapacityException } from './platform-receivables';
 import PlatformPrepaidBilling from './platform-prepaid-billing';
 import PlatformOwnerCommercialOverview, { type CommercialOverview } from './platform-owner-commercial-overview';
 import PlatformCommercialCatalog, { type CatalogSnapshot } from './platform-commercial-catalog';
@@ -21,8 +21,11 @@ type Subscription = {
 };
 type Invoice = { id: string; amount: number; paid: number; balance: number; issuedOn: string; due: string; periodStart: string; periodEnd: string };
 type Claim = { id: string; amount: number; reference: string; state: string; version: number; submittedOn: string; reason: string | null };
-type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[]; prepaidAvailable?: boolean; prepaidCurrent?: boolean; launchSettingsAvailable?: boolean; platformOverviewAvailable?: boolean; platformCatalogAvailable?: boolean };
+type Context = { role: View; academies: { id: string; name: string; setup: boolean }[]; plans: Plan[]; subscription: Subscription | null; invoice: Invoice | null; claims: Claim[]; prepaidAvailable?: boolean; prepaidCurrent?: boolean; launchSettingsAvailable?: boolean; platformOverviewAvailable?: boolean; platformCatalogAvailable?: boolean; capacityExceptionsAvailable?: boolean; commercialStatus?: CommercialStatus; capacity?: Capacity };
 type Demo = { academyId: string; name: string; status: 'active' | 'held' | 'deleted'; lastActiveAt: string; heldAt: string | null; deletedAt: string | null; invitationId: string | null; deliveryStatus: string | null; deliveryAttempts: number | null; deliveryChannel: string | null; expiresAt: string | null; seedItems?: { type: string; quantity: number; labelEn: string; labelAr: string }[] };
+type CapacityResource = { base: number | null; effective: number | null; used: number | null; exception: { limit: number; expiresOn: string; reason: string } | null };
+type Capacity = { subscribed: boolean; enforced: boolean; resources: Record<'program' | 'player' | 'branch' | 'staff' | 'storage', CapacityResource>; storageMeasuredOn: string | null; freeReference: { player: number; branch: number; staff: number; storage: number } | null };
+type CommercialStatus = { state: string; accountType: string; setupComplete: boolean; paidThrough: string | null; nextAction: string };
 type PlanChange = { id: string; changeType: string; effectiveOn: string; fromVersion: number; toVersion: number; currentPrice: number; newPrice: number; currentProgramLimit: number; newProgramLimit: number; status: string; acceptedAt: string | null; acceptedBy: string | null };
 type PlanChangeContext = { currentPlan: { version: number; price: number; programLimit: number } | null; requests: PlanChange[] };
 type BenefitMigration = { id: string; fromVersion: number; toVersion: number; benefit: string; effectiveOn: string; approvedBy: string | null };
@@ -265,6 +268,27 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     none: t('Current', 'حالية'), read_only: t('Read-only', 'للقراءة فقط'),
     retention: t('Retention', 'احتفاظ'), archived: t('Archived', 'مؤرشفة'),
   };
+  const statusLabels: Record<string, string> = {
+    setup_incomplete: t('Setup incomplete', 'الإعداد غير مكتمل'), free: t('Free tier', 'الخطة المجانية'),
+    cancelled_paid: t('Cancelled, access continues', 'ملغاة، الوصول مستمر'),
+    scheduled: labels.scheduled, trial: labels.trial, due: labels.due, grace: labels.grace,
+    restricted: labels.restricted, active: labels.active,
+  };
+  const nextActionLabels: Record<string, string> = {
+    complete_setup: t('Complete the academy setup.', 'أكمل إعداد الأكاديمية.'),
+    choose_plan: t('Choose a paid plan to unlock full capacity.', 'اختر خطة مدفوعة لفتح السعة الكاملة.'),
+    await_start: t('The agreed term starts later.', 'تبدأ المدة المتفق عليها لاحقاً.'),
+    review_plan: t('Review the plan before the trial ends.', 'راجع الخطة قبل انتهاء الفترة التجريبية.'),
+    submit_payment: t('Submit the payment claim for review.', 'قدّم طلب الدفع للمراجعة.'),
+    renew_plan: t('Settle the outstanding term to restore full access.', 'سوِّ المدة المستحقة لاستعادة الوصول الكامل.'),
+    access_until_paid_through: t('Access continues until the paid-through date.', 'يستمر الوصول حتى تاريخ نهاية الدفع.'),
+    none: t('No action needed.', 'لا توجد خطوة مطلوبة.'),
+  };
+  const capacityLabels: Record<'player' | 'branch' | 'staff' | 'program' | 'storage', string> = {
+    player: t('Active players', 'اللاعبون النشطون'), branch: t('Branches', 'الفروع'),
+    staff: t('Staff accounts', 'حسابات الموظفين'), program: t('Training programs', 'برامج التدريب'),
+    storage: t('Storage', 'التخزين'),
+  };
   const base = platform ? `/${locale}/platform/commerce` : `/${locale}/workspace/${ownerAcademy}/platform-plan`;
   const selectedInvoice = platform && initialAcademy === academy && !pending ? initialInvoice : undefined;
   const detail = academy ? `?academy=${academy}${selectedInvoice ? `&invoice=${selectedInvoice}` : ''}#academy-billing` : '';
@@ -287,9 +311,45 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
       {pending && <section role="status"><p>{t('An original operation needs confirmation. Do not submit it again.', 'تحتاج العملية الأصلية إلى تأكيد. لا ترسلها مرة أخرى.')}</p><Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
       {error && !pending && <Button disabled={busy} onClick={() => void load()}>{t('Reload billing', 'إعادة تحميل الفوترة')}</Button>}
       {context && <>
+        {academy && context.commercialStatus && <section id="commercial-status" aria-labelledby="commercial-status-title">
+          <h2 id="commercial-status-title">{t('Commercial status', 'الحالة التجارية')}</h2>
+          <p><strong>{statusLabels[context.commercialStatus.state] ?? context.commercialStatus.state}</strong>
+            {' · '}{t('Next step', 'الخطوة التالية')}: {nextActionLabels[context.commercialStatus.nextAction] ?? context.commercialStatus.nextAction}</p>
+          {context.commercialStatus.paidThrough && <p>{t('Paid through', 'مدفوع حتى')}: <bdi>{context.commercialStatus.paidThrough}</bdi></p>}
+          {!context.commercialStatus.setupComplete && <p>{t('Complete the academy setup before billing can activate.', 'أكمل إعداد الأكاديمية قبل تفعيل الفوترة.')}</p>}
+        </section>}
+        {academy && context.capacity && <section id="commercial-capacity" aria-labelledby="commercial-capacity-title">
+          <h2 id="commercial-capacity-title">{t('Usage and limits', 'الاستخدام والحدود')}</h2>
+          {context.capacity.freeReference && <p>{t('Free tier reference: 25 players, 1 branch, 2 staff and 100 MB storage. These caps are not enforced yet.',
+            'مرجع الخطة المجانية: 25 لاعباً وفرع واحد وموظفان و100 ميغابايت. لا تُطبَّق هذه الحدود بعد.')}</p>}
+          <table>
+            <caption>{t('Approved plan capacity and current usage', 'سعة الخطة المعتمدة والاستخدام الحالي')}</caption>
+            <thead><tr><th scope="col">{t('Resource', 'المورد')}</th><th scope="col">{t('Used', 'المستخدم')}</th>
+              <th scope="col">{t('Plan limit', 'حد الخطة')}</th><th scope="col">{t('Effective limit', 'الحد الفعلي')}</th></tr></thead>
+            <tbody>{(['player', 'branch', 'staff', 'program', 'storage'] as const).map(key => {
+              const row = context.capacity!.resources[key];
+              const used = key === 'storage'
+                ? (row.used === null ? t('Not measured', 'غير مقاس') : `${Math.round((row.used ?? 0) / 1000000)} MB`)
+                : (row.used ?? 0);
+              const base = key === 'storage'
+                ? (row.base === null ? '—' : `${Math.round(row.base / 1000000)} MB`)
+                : (row.base ?? '—');
+              const effective = key === 'storage'
+                ? (row.effective === null ? '—' : `${Math.round(row.effective / 1000000)} MB`)
+                : (row.effective ?? '—');
+              return <tr key={key}>
+                <th scope="row">{capacityLabels[key]}</th>
+                <td><bdi>{used}</bdi></td>
+                <td><bdi>{base}</bdi></td>
+                <td><bdi>{effective}</bdi>{row.exception && <> · {t('until', 'حتى')} <bdi>{row.exception.expiresOn}</bdi></>}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+          {context.capacity.storageMeasuredOn && <p>{t('Storage measured on', 'قيس التخزين في')} <bdi>{context.capacity.storageMeasuredOn}</bdi></p>}
+        </section>}
         {platform && <>
           {academy && <p><a href={base}>{t('Back to commercial overview', 'العودة إلى النظرة التجارية العامة')}</a></p>}
-          {!academy && overview && <PlatformOwnerCommercialOverview data={overview} {...{ base, t, labels }} />}
+          {!academy && overview && <PlatformOwnerCommercialOverview data={overview} {...{ base, t, labels, read: api }} />}
           {!academy && catalog && <PlatformCommercialCatalog data={catalog} {...{ t, allowed }}
             run={(action, fields) => command(action, fields, '')} />}
           {!academy && !catalog && <section id="commercial-catalog"><h2>{t('Plan catalog', 'كتالوج الخطط')}</h2>
@@ -357,7 +417,8 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
           {...{ academy, t, allowed, refresh, command }} read={readPrepaid} />}
         {platform && academy && context.launchSettingsAvailable && <PlatformReceivables key={`receivables:${academy}`} t={t} refresh={refresh} read={readPrepaid} />}
         {platform && academy && context.launchSettingsAvailable && context.subscription &&
-          <ProgramException key={`exception:${academy}`} t={t} limit={context.subscription.programLimit} allowed={allowed} command={command} />}
+          context.capacity && <CapacityException key={`exception:${academy}`} t={t}
+            resources={context.capacity.resources} allowed={allowed} command={command} />}
         {completion?.subscription && <section>
           <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
           <p>{t('Storage usage', 'استخدام التخزين')}: {completion.storage.measuredOn

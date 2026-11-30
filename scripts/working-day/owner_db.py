@@ -345,7 +345,8 @@ if __name__ == '__main__':
                                      '20261208120000_ex30_prepaid_history_documents.sql',
                                      '20261209120000_ex30_owner_settings_and_demo_reactivation.sql',
                                      '20261210120000_ex30_platform_owner_overview.sql',
-                                     '20261210121000_ex30_versioned_catalog_administration.sql'):
+                                     '20261210121000_ex30_versioned_catalog_administration.sql',
+                                     '20261211120000_ex30_capacity_limits_and_audit.sql'):
                         test.sql((ROOT / 'supabase/migrations' / filename).read_text())
                     value = True
                 elif command['action'] == 'commerce_clock' and '--commerce' in sys.argv:
