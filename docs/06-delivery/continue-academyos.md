@@ -83,11 +83,11 @@ Product value for this batch:
 
 ### Ready development action
 
-Capacity batch Foundation passed 60/60 on 6f7a9810 (PR #9). Next: scoped Owner staging migration approval with backup-restore rehearsal, bilingual signed-in checks of status/limits/audit surfaces, hosted original-approval replay, remaining decisions, formal acceptance.
+Hosted apply and functional readback complete. Next: Owner signs in once (both personas) for bilingual signed-in checks of status/limits/audit surfaces and the hosted original-approval replay; record results and formal Owner acceptance. Keep EX-26 queued.
 
 ### Separate release follow-up
 
-Verify hosted original approval replay. Verify later settings and demo UI against their exact staging candidate after Owner promotion. Record formal Owner acceptance separately and keep EX-26 queued.
+Verify hosted original approval replay after Owner sign-in. Record formal Owner acceptance separately. Keep EX-26 queued.
 
 Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Manual prepaid settlement workflow and UI improvements committed to branch.
 
@@ -103,9 +103,9 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
 - Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. The Platform Owner now has a real overview with customer, invoice, claim, demo and audit queues plus draft/publish/retire catalog controls. Real provider paths remain gated.
-- Local checks: Capacity/limits/status/audit batch verified: full DB suite, connected commerce suites EN+AR, 124 unit tests, lint, build+receipt, experience-review recapture, and re-recorded workspace/attendance receipts. Foundation 46472238701 passed 60/60 on 6f7a9810. PR #9 open. Staging apply of 20261211120000 awaits scoped rehearsal and Owner approval.
+- Local checks: Capacity/limits/status/audit batch verified: full DB suite, connected commerce suites EN+AR, 124 unit tests, lint, build+receipt, experience-review recapture, re-recorded workspace/attendance receipts, and backup-restore rehearsal with column-excluded fingerprint proof. Foundation 46472238701 passed 60/60 on 6f7a9810; repair PRs #14/#15/#16 passed 46602620693/46608098935/46612617179 each 60/60.
 - Deployment: Vercel dashboard verified Ready deployment GXWvTeyidgbB9vJb5owmeBrFdZux on ccbb1605e94360042503dd9609678509e74e9da7 and staged alias staging.academy.nahr.dev. Foundation 46334234175 passed 60 checks.
-- Hosted verification: Staging migration 20261210121000 verified. Both Owners passed bilingual billing reads on ccbb1605. Hosted database readback confirms one accepted synthetic prepaid claim with private proof, one matching settlement and coverage through 2026-12-29. Both private PDFs returned valid bytes in the signed-in Platform Owner session. Original approval replay still needs hosted verification.
+- Hosted verification: Staging migration 20261211120000 APPLIED via guarded staging-backups CI workflow (apply run 46607577198): ledger 62->63, RLS on platform_capacity_exceptions, client grants blocked, new limit columns null on existing rows, fingerprints match the column-excluded rehearsal proof. Functional readback run 46617024447 failed_checks=[] (grant payload validation, m1_platform authority, context capacity keys, command routing, audit demo fence/paging/allowlist, anon-denied execute). Staging alias auto-moved by main-merge deployment dpl_EJi1MjK9oVHHfwk75Do3rA6cFbxc on 742a466; docs/scripts-only diff, app identical to promoted c2f259f. Unauthenticated commerce API 404 is the Clerk protect-rewrite fence (local 307, sibling route 405 confirm).
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance pending.
 - Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
 
