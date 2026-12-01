@@ -46,10 +46,12 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels,
     'platform_prepaid.review': t('Payment claim reviewed', 'رُوجع طلب الدفع'),
     'platform_prepaid.recovery': t('Original operation checked', 'تم التحقق من العملية الأصلية'),
   };
+  const [financeOpen, setFinanceOpen] = useState(false);
   return <div style={{ display: 'grid', gap: '1rem' }}>
     <nav aria-label={t('Commercial sections', 'أقسام الإدارة التجارية')} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1rem' }}>
       <a href="#commercial-catalog">{t('Catalog', 'الكتالوج')}</a>
       <a href="#commercial-demos">{t('Demos', 'العروض التجريبية')}</a>
+      <a href="#commercial-finance">{t('Platform finance', 'مالية المنصة')}</a>
       <a href="#commercial-audit">{t('Commercial audit', 'التدقيق التجاري')}</a>
     </nav>
     <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: '1rem', marginBlock: 0, paddingBlock: '0.75rem', borderBlock: '1px solid var(--line)' }}>{counts.map(([label, count, target]) =>
@@ -96,10 +98,82 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels,
         `عرض ${data.customers.length} من ${data.customerCount} أكاديمية. اختر أكاديمية أخرى أدناه.`)}</p>}
     </section>
     <p>{t('Demos', 'العروض التجريبية')} · {t('Active', 'نشطة')} <bdi>{data.demos.active}</bdi> · {t('Held', 'موقوفة')} <bdi>{data.demos.held}</bdi> · {t('Deleted', 'محذوفة')} <bdi>{data.demos.deleted}</bdi></p>
+    <details id="commercial-finance" onToggle={event => setFinanceOpen(event.currentTarget.open)}>
+      <summary>{t('Platform finance', 'مالية المنصة')}</summary>
+      {financeOpen && <CommercialFinance amount={amount} t={t} read={read} />}
+    </details>
     <details id="commercial-audit">
       <summary>{t('Recent commercial activity', 'النشاط التجاري الأخير')}</summary>
       <CommercialAudit base={base} labels={auditLabels} t={t} read={read} />
     </details>
+  </div>;
+}
+
+type PlatformFinanceSummary = {
+  invoicedTotal: number;
+  confirmedCashTotal: number;
+  appliedToInvoicesTotal: number;
+  unappliedCreditRemaining: number;
+  refundedTotal: number;
+  unpaidOutstandingTotal: number;
+  mrr: {
+    activeSubscriptions: number;
+    activeMrr: number;
+    cancelledPendingMrr: number;
+    netMrr: number;
+  };
+  financialRetentionYears: number;
+};
+
+function CommercialFinance({ amount, t, read }: {
+  amount: (minor: number) => string;
+  t: (en: string, ar: string) => string;
+  read: <T>(input: Record<string, unknown>) => Promise<T>;
+}) {
+  const [summary, setSummary] = useState<PlatformFinanceSummary | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  useEffect(() => {
+    let live = true;
+    void read<PlatformFinanceSummary>({ action: 'platform_finance_summary' }).then(
+      result => {
+        if (!live) return;
+        if (!result || !result.mrr || typeof result.invoicedTotal !== 'number') {
+          setState('failed');
+          return;
+        }
+        setSummary(result);
+        setState('ready');
+      },
+      () => { if (live) setState('failed'); },
+    );
+    return () => { live = false; };
+  }, [read]);
+
+  if (state === 'loading') return <p role="status">{t('Loading platform finance summary…', 'جارٍ تحميل ملخص مالية المنصة…')}</p>;
+  if (state === 'failed' || !summary) return <p role="alert">{t('Platform finance summary is unavailable.', 'ملخص مالية المنصة غير متاح.')}</p>;
+
+  const metrics: [string, string][] = [
+    [
+      t('Net MRR', 'صافي الإيراد الشهري المتكرر'),
+      `${amount(summary.mrr.netMrr)} (${summary.mrr.activeSubscriptions} ${t('active subscriptions', 'اشتراك نشط')})`,
+    ],
+    [t('Invoiced', 'المفوتر'), amount(summary.invoicedTotal)],
+    [t('Confirmed cash', 'النقد المؤكد'), amount(summary.confirmedCashTotal)],
+    [t('Applied to invoices', 'المخصص للفواتير'), amount(summary.appliedToInvoicesTotal)],
+    [t('Unapplied credit', 'الرصيد غير المخصص'), amount(summary.unappliedCreditRemaining)],
+    [t('Refunded', 'المسترد'), amount(summary.refundedTotal)],
+    [t('Unpaid outstanding', 'المتبقي غير المدفوع'), amount(summary.unpaidOutstandingTotal)],
+    [t('Financial retention', 'مدة الاحتفاظ المالي'), `${summary.financialRetentionYears} ${t('years', 'سنوات')}`],
+  ];
+
+  return <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
+    <p>{t('Totals are separated and do not mix invoiced amounts, confirmed cash, unapplied credits, or refunds.', 'المجاميع مفصولة بدقة ولا تخلط بين المفوتر والنقد المؤكد والأرصدة غير المخصصة والاستردادات.')}</p>
+    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: '1rem', marginBlock: 0 }}>
+      {metrics.map(([label, value]) => <div key={label}>
+        <dt>{label}</dt>
+        <dd style={{ margin: '0.25rem 0 0', fontSize: '1.1rem', fontWeight: 600 }}><bdi>{value}</bdi></dd>
+      </div>)}
+    </dl>
   </div>;
 }
 

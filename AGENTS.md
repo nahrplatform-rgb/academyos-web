@@ -5,6 +5,11 @@
 - **Decisions:** [docs/AI_DECISIONS.md](docs/AI_DECISIONS.md) — significant technical/product decisions and rationale with source references.
 - **Authoritative current state:** repository code/config/migrations + `docs/06-delivery/experience-execution.csv` + generated `docs/06-delivery/continue-academyos.md` + handoffs/receipts. Do not invent implementation details.
 
+## Staging auto-deploy and production promotion policy — 1 December 2026
+
+- **Staging (`staging.academy.nahr.dev`):** Merging a checked candidate to `main` may auto-deploy to `staging.academy.nahr.dev`. Every PR merged to `main` must remain backward-compatible with the currently applied staging schema (e.g., capability-discovered features), and any new database migration must pass its fresh encrypted-backup restore rehearsal and run via the guarded CI workflow (`.github/workflows/staging-migration-apply.yml`) before or with merge.
+- **Production:** Production deployments and live alias promotions remain strictly **Owner-only manual promotions**. Agents must never promote to production or reassign production aliases.
+
 ## Recognize the living continuation instruction — 13 November 2026
 
 **“Continue from the living continuation prompt.”** means resume this repository's existing delivery workflow. Read [the portable handoff](docs/07-handoff/opencode-project-handoff-2026-11-12.md), the latest [generated continuation](docs/06-delivery/continue-academyos.md) and the sole `primary/current` row in [experience-execution.csv](docs/06-delivery/experience-execution.csv). Reconcile them with the actual branch, HEAD and staged/unstaged/untracked changes. The tracker owns priority through `execution_lane`, `execution_order`, `execution_state`, `dependency_gate`, `delivery_batch` and `development_next_action`; `release_follow_up` owns separate release work. A dated handoff or chat cannot override a later evidenced tracker state.

@@ -48,7 +48,7 @@ export async function sendStagingSetupEmail(
 export async function sendStagingEmail(
   config: ReturnType<typeof stagingEmailConfig>,
   idempotencyKey: string,
-  message: { subject: string; text: string },
+  message: { subject: string; text: string; html?: string },
   transport: typeof fetch = fetch,
 ) {
   const response = await transport("https://api.resend.com/emails", {
@@ -74,4 +74,33 @@ export async function sendStagingEmail(
   if (typeof id !== "string" || !id)
     throw new Error("Invalid email receipt");
   return { accepted: true, id };
+}
+
+/**
+ * Sends a commercial email via Resend while strictly preserving the staging
+ * recipient allowlist fence (`EMAIL_ALLOWED_RECIPIENTS`). Returns `{ sent: false }`
+ * when Resend is unconfigured or recipient is outside the staging allowlist.
+ */
+export async function sendCommercialEmail(
+  env: Record<string, string | undefined>,
+  input: { to: string; idempotencyKey: string; subject: string; text: string; html?: string },
+  transport: typeof fetch = fetch,
+): Promise<{ sent: boolean; id?: string; reason?: string }> {
+  let config: ReturnType<typeof stagingEmailConfig>;
+  try {
+    config = stagingEmailConfig(env);
+  } catch {
+    return { sent: false, reason: 'email_not_configured' };
+  }
+  const target = input.to.trim().toLowerCase();
+  if (!config.to.includes(target)) {
+    return { sent: false, reason: 'recipient_not_allowlisted' };
+  }
+  const receipt = await sendStagingEmail(
+    config,
+    input.idempotencyKey,
+    { subject: input.subject, text: input.text, ...(input.html ? { html: input.html } : {}) },
+    transport,
+  );
+  return { sent: true, id: receipt.id };
 }

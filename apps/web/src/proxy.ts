@@ -11,9 +11,9 @@ import {
   STAGING_ORIGIN,
 } from "./lib/config";
 const protectedRoute = createRouteMatcher([
-  "/:locale/workspace(.*)",
-  "/:locale/platform(.*)",
-  "/:locale/service-setup(.*)",
+  "/:locale(en|ar)/workspace(.*)",
+  "/:locale(en|ar)/platform(.*)",
+  "/:locale(en|ar)/service-setup(.*)",
 ]);
 const handler = clerkMiddleware(
   async (auth, req) => {

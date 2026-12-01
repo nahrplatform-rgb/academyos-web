@@ -5,7 +5,30 @@ import { Button, Input } from './ui/controls';
 
 type Translator = (english: string, arabic: string) => string;
 type Read = <T>(fields: Record<string, unknown>) => Promise<T>;
-type Command = (action: string, fields: Record<string, unknown>) => Promise<boolean>;
+type Command = (action: string, fields: Record<string, unknown>, scope?: string, operation?: string) => Promise<boolean>;
+const exportScopes = ['players', 'guardians', 'attendance', 'schedules', 'billing', 'staff', 'notes', 'media_manifest'] as const;
+type ExportScope = (typeof exportScopes)[number];
+type RetentionInfo = {
+  state: 'active' | 'read_only' | 'retention_window' | 'archived' | 'deleted' | string;
+  readOnlyStartsOn: string | null;
+  retentionStartsOn: string | null;
+  archiveStartsOn: string | null;
+  deleteEligibleOn: string | null;
+  financialRetainUntil: string | null;
+  updatedAt?: string | null;
+};
+type ExportJob = {
+  id: string;
+  scopes: ExportScope[];
+  status: string;
+  expiresAt: string;
+  createdAt: string;
+};
+type ExportStatus = {
+  allowedScopes: ExportScope[];
+  retention: RetentionInfo;
+  exports: ExportJob[];
+};
 type Context = {
   profile: { billingName: string; billingEmail: string };
   preferences: { billingReminders: boolean };
@@ -44,6 +67,12 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
   const [changes, setChanges] = useState<{ academy: string; refresh: number; items: PlanChange[] } | null>(null);
   const [changesLoading, setChangesLoading] = useState(false);
   const [changesError, setChangesError] = useState(false);
+  const [showExport, setShowExport] = useState(false);
+  const [exportRefresh, setExportRefresh] = useState(0);
+  const exportKey = `${academy}:${refresh}:${exportRefresh}`;
+  const [exportSnapshot, setExportSnapshot] = useState<{ key: string; value?: ExportStatus }>({ key: '' });
+  const [selectedScopes, setSelectedScopes] = useState<ExportScope[]>([...exportScopes]);
+  const [requestingExport, setRequestingExport] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -82,6 +111,23 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
     return () => { active = false; };
   }, [academy, read, refresh, showChanges]);
 
+  useEffect(() => {
+    if (!showExport) return;
+    let active = true;
+    void read<ExportStatus>({ action: 'owner_export_status', academy }).then(
+      value => {
+        if (!active) return;
+        if (!value || !value.retention || !Array.isArray(value.exports)) {
+          setExportSnapshot({ key: exportKey });
+          return;
+        }
+        setExportSnapshot({ key: exportKey, value });
+      },
+      () => { if (active) setExportSnapshot({ key: exportKey }); },
+    );
+    return () => { active = false; };
+  }, [academy, exportKey, read, showExport]);
+
   function updateDraft(update: Partial<Draft>) {
     const next = { ...draftRef.current, ...update };
     draftRef.current = next;
@@ -109,6 +155,22 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
     } finally { setSaving(false); }
   }
 
+  async function requestExport() {
+    if (!allowed || requestingExport || selectedScopes.length === 0) return;
+    setRequestingExport(true);
+    try {
+      if (await command('owner_request_export', { scopes: selectedScopes }, academy, crypto.randomUUID())) {
+        setExportRefresh(value => value + 1);
+      }
+    } finally { setRequestingExport(false); }
+  }
+
+  function toggleScope(scope: ExportScope) {
+    setSelectedScopes(current => current.includes(scope)
+      ? current.filter(item => item !== scope)
+      : [...current, scope]);
+  }
+
   const usage = context?.usage;
   const storage = byteCount(usage?.storageBytes ?? null);
   const controlsDisabled = !allowed || loading || saving;
@@ -117,6 +179,30 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
     pending: t('Awaiting your decision', 'بانتظار قرارك'), accepted: t('Accepted', 'مقبول'),
     declined: t('Declined', 'مرفوض'), cancelled: t('Cancelled', 'ملغى'),
   };
+  const retentionLabels: Record<string, string> = {
+    active: t('Active', 'نشط'),
+    read_only: t('Read-only', 'للقراءة فقط'),
+    retention_window: t('Retention window', 'فترة الاحتفاظ'),
+    archived: t('Archived', 'مؤرشف'),
+    deleted: t('Deleted', 'محذوف'),
+  };
+  const scopeLabels: Record<ExportScope, string> = {
+    players: t('Players', 'اللاعبون'),
+    guardians: t('Guardians', 'أولياء الأمور'),
+    attendance: t('Attendance', 'الحضور'),
+    schedules: t('Schedules', 'الجداول'),
+    billing: t('Billing', 'الفوترة'),
+    staff: t('Staff', 'الموظفون'),
+    notes: t('Notes', 'الملاحظات'),
+    media_manifest: t('Media manifest', 'بيان الوسائط'),
+  };
+  const exportStatusLabels: Record<string, string> = {
+    queued: t('Queued', 'في الانتظار'),
+    ready: t('Ready', 'جاهز'),
+    expired: t('Expired', 'منتهي الصلاحية'),
+    failed: t('Failed', 'تعذر التصدير'),
+  };
+  const exportData = exportSnapshot.key === exportKey ? exportSnapshot.value : undefined;
 
   return <section aria-labelledby="academy-billing-settings-title">
     <h2 id="academy-billing-settings-title">{t('Billing profile and renewal', 'ملف الفوترة والتجديد')}</h2>
@@ -204,5 +290,54 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
         </>}
       </section>
     </>}
+
+    <details id="commercial-export-retention" onToggle={event => setShowExport(event.currentTarget.open)}>
+      <summary>{t('Data export and retention', 'تصدير البيانات والاحتفاظ')}</summary>
+      {showExport && (exportSnapshot.key !== exportKey
+        ? <p role="status">{t('Loading export and retention status…', 'جارٍ تحميل حالة التصدير والاحتفاظ…')}</p>
+        : !exportData
+          ? <p role="alert">{t('Could not load data export and retention status.', 'تعذر تحميل حالة تصدير البيانات والاحتفاظ.')}</p>
+          : <div style={{ display: 'grid', gap: '1rem', paddingBlockStart: '0.5rem' }}>
+            <div>
+              <h3>{t('Retention schedule', 'جدول الاحتفاظ بالبيانات')}</h3>
+              <p>{t('Current state', 'الحالة الحالية')}: <strong>{retentionLabels[exportData.retention.state] ?? exportData.retention.state}</strong></p>
+              <dl>
+                {exportData.retention.readOnlyStartsOn && <div><dt>{t('Read-only starts on', 'بداية القراءة فقط')}</dt><dd><bdi>{exportData.retention.readOnlyStartsOn}</bdi></dd></div>}
+                {exportData.retention.retentionStartsOn && <div><dt>{t('Retention window starts on', 'بداية فترة الاحتفاظ')}</dt><dd><bdi>{exportData.retention.retentionStartsOn}</bdi></dd></div>}
+                {exportData.retention.archiveStartsOn && <div><dt>{t('Archive starts on', 'بداية الأرشفة')}</dt><dd><bdi>{exportData.retention.archiveStartsOn}</bdi></dd></div>}
+                {exportData.retention.deleteEligibleOn && <div><dt>{t('Eligible for deletion on', 'تاريخ إتاحة الحذف')}</dt><dd><bdi>{exportData.retention.deleteEligibleOn}</bdi></dd></div>}
+                {exportData.retention.financialRetainUntil && <div><dt>{t('Financial records retained until', 'الاحتفاظ بالسجلات المالية حتى')}</dt><dd><bdi>{exportData.retention.financialRetainUntil}</bdi></dd></div>}
+              </dl>
+            </div>
+
+            <form onSubmit={event => { event.preventDefault(); void requestExport(); }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+              <fieldset style={{ display: 'grid', gap: '0.35rem', padding: '0.75rem' }}>
+                <legend>{t('Export scopes', 'نطاقات التصدير')}</legend>
+                {exportScopes.map(scope => <label key={scope}>
+                  <input type="checkbox" checked={selectedScopes.includes(scope)}
+                    disabled={!allowed || requestingExport}
+                    onChange={() => toggleScope(scope)} />{' '}
+                  {scopeLabels[scope]}
+                </label>)}
+              </fieldset>
+              <Button type="submit" disabled={!allowed || requestingExport || selectedScopes.length === 0}>
+                {requestingExport ? t('Requesting export…', 'جارٍ طلب التصدير…') : t('Request data export', 'طلب تصدير البيانات')}
+              </Button>
+            </form>
+
+            <div>
+              <h3>{t('Recent export jobs', 'طلبات التصدير الأخيرة')}</h3>
+              {exportData.exports.length === 0
+                ? <p>{t('No export requests yet.', 'لا توجد طلبات تصدير بعد.')}</p>
+                : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                  {exportData.exports.map(job => <li key={job.id} style={{ paddingBlock: '0.4rem', borderBlockEnd: '1px solid var(--line)' }}>
+                    <span><strong>{exportStatusLabels[job.status] ?? job.status}</strong></span>
+                    {' · '}<span>{job.scopes.map(scope => scopeLabels[scope] ?? scope).join(', ')}</span>
+                    {' · '}<span>{t('Expires', 'ينتهي')}: <bdi>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(job.expiresAt))}</bdi></span>
+                  </li>)}
+                </ul>}
+            </div>
+          </div>)}
+    </details>
   </section>;
 }
