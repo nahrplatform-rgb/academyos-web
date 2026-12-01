@@ -9,13 +9,14 @@ type Status = 'draft' | 'published' | 'retired';
 type CatalogItem = {
   id: string; revision: number; kind: Kind; family: string; name: string; price: number;
   programLimit: number; storageBytes: number; unit: Unit; eligibleFrom: number; effectiveOn: string;
-  status: Status; version: number | null;
+  status: Status; version: number | null; playerLimit?: number | null; branchLimit?: number | null; staffLimit?: number | null;
 };
 export type CatalogSnapshot = { items: CatalogItem[]; total: number };
 type Translation = (en: string, ar: string) => string;
 type Draft = {
   id?: string; revision?: number; kind: Kind; family: string; name: string; price: string;
   programLimit: string; storageGb: string; unit: Unit; eligibleFrom: string; effectiveOn: string;
+  playerLimit: string; branchLimit: string; staffLimit: string;
 };
 
 function draftFor(kind: Kind, item?: CatalogItem): Draft {
@@ -24,6 +25,9 @@ function draftFor(kind: Kind, item?: CatalogItem): Draft {
     kind, family: item?.family ?? '', name: item?.name ?? '', price: item ? (item.price / 100).toFixed(2) : '',
     programLimit: kind === 'plan' ? String(item?.programLimit ?? '') : '1',
     storageGb: kind === 'plan' ? String(item ? item.storageBytes / 1000000000 : '') : '1',
+    playerLimit: kind === 'plan' && item?.playerLimit ? String(item.playerLimit) : '',
+    branchLimit: kind === 'plan' && item?.branchLimit ? String(item.branchLimit) : '',
+    staffLimit: kind === 'plan' && item?.staffLimit ? String(item.staffLimit) : '',
     unit: item?.unit ?? 'flat', eligibleFrom: String(item?.eligibleFrom ?? 1),
     effectiveOn: item?.status === 'draft' ? item.effectiveOn : '',
   };
@@ -53,10 +57,15 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
     {draft && <form aria-label={t('Catalog draft', 'مسودة الكتالوج')} onSubmit={async event => {
       event.preventDefault();
       if (!allowed) return;
-      const { storageGb, price, ...values } = draft;
-      if (await run('catalog_save', { ...values, price: Math.round(Number(price) * 100),
+      const { storageGb, price, playerLimit, branchLimit, staffLimit, ...values } = draft;
+      if (await run('catalog_save', {
+        ...values, price: Math.round(Number(price) * 100),
         programLimit: Number(draft.programLimit), storageBytes: Math.round(Number(storageGb) * 1000000000),
-        eligibleFrom: Number(draft.eligibleFrom) })) setDraft(null);
+        eligibleFrom: Number(draft.eligibleFrom),
+        ...(playerLimit ? { playerLimit: Number(playerLimit) } : {}),
+        ...(branchLimit ? { branchLimit: Number(branchLimit) } : {}),
+        ...(staffLimit ? { staffLimit: Number(staffLimit) } : {}),
+      })) setDraft(null);
     }} style={{ marginBlock: '1rem' }}>
       <h3>{draft.kind === 'plan' ? t('Plan draft', 'مسودة الخطة') : t('Add-on draft', 'مسودة الإضافة')}</h3>
       <div style={fields}>
@@ -72,6 +81,16 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
             required value={draft.programLimit} onChange={event => update('programLimit', event.target.value)} /></label>
           <label>{t('Storage limit (GB)', 'حد التخزين (غيغابايت)')} <Input type="number" min="0.000001" max="1000" step="any"
             required value={draft.storageGb} onChange={event => update('storageGb', event.target.value)} /></label>
+          <label>{t('Player limit', 'حد اللاعبين')} <Input type="number" min="1" max="1000000"
+            value={draft.playerLimit} placeholder={t('No player cap yet', 'بلا حد لاعبين بعد')}
+            onChange={event => update('playerLimit', event.target.value)} /></label>
+          <label>{t('Branch limit', 'حد الفروع')} <Input type="number" min="1" max="1000000"
+            value={draft.branchLimit} placeholder={t('No branch cap yet', 'بلا حد فروع بعد')}
+            onChange={event => update('branchLimit', event.target.value)} /></label>
+          <label>{t('Staff limit', 'حد الموظفين')} <Input type="number" min="1" max="1000000"
+            value={draft.staffLimit} placeholder={t('No staff cap yet', 'بلا حد موظفين بعد')}
+            onChange={event => update('staffLimit', event.target.value)} /></label>
+          <p>{t('Leave a limit empty to keep the current behavior with no cap.', 'اترك الحد فارغاً لتبقى السلوكية الحالية بلا حد.')}</p>
         </> : <>
           <label>{t('Pricing unit', 'وحدة التسعير')} <Select value={draft.unit} onChange={event => update('unit', event.target.value as Unit)}>
             <option value="programs">{labels.programs}</option>
@@ -95,7 +114,13 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
         <strong><bdi>{item.name}</bdi></strong> · {labels[item.kind]} · {labels[item.status]}
         {item.version !== null && <> · {t('Version', 'الإصدار')} <bdi>{item.version}</bdi></>}
         <p><bdi>{(item.price / 100).toFixed(2)}</bdi> · <bdi>{item.effectiveOn}</bdi>
-          {item.kind === 'plan' ? <> · <bdi>{item.programLimit}</bdi> {t('programs', 'برامج')} · <bdi>{item.storageBytes / 1000000000}</bdi> {t('GB', 'غيغابايت')}</>
+          {item.kind === 'plan' ? <> · <bdi>{item.programLimit}</bdi> {t('programs', 'برامج')} · <bdi>{item.storageBytes / 1000000000}</bdi> {t('GB', 'غيغابايت')}
+            {item.playerLimit != null && <> · <bdi>{item.playerLimit}</bdi> {t('players', 'لاعبين')}</>}
+            {item.branchLimit != null && <> · <bdi>{item.branchLimit}</bdi> {t('branches', 'فروع')}</>}
+            {item.staffLimit != null && <> · <bdi>{item.staffLimit}</bdi> {t('staff', 'موظفين')}</>}
+            {item.playerLimit == null && item.branchLimit == null && item.staffLimit == null &&
+              <> · {t('No player, branch or staff cap', 'بلا حد لاعبين أو فروع أو موظفين')}</>}
+          </>
             : <> · {labels[item.unit]} · {t('Minimum version', 'أدنى إصدار')} <bdi>{item.eligibleFrom}</bdi></>}
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>

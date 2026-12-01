@@ -83,7 +83,7 @@ Product value for this batch:
 
 ### Ready development action
 
-Continue authoritative limits, treasury, expenses, audit, support and policy-gated provider work after the Platform Owner workspace slice. Retain the locally and Foundation-verified provider-free workflows.
+Capacity batch Foundation passed 60/60 on 6f7a9810 (PR #9). Next: scoped Owner staging migration approval with backup-restore rehearsal, bilingual signed-in checks of status/limits/audit surfaces, hosted original-approval replay, remaining decisions, formal acceptance.
 
 ### Separate release follow-up
 
@@ -103,7 +103,7 @@ Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic auth
 
 - Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
 - Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. The Platform Owner now has a real overview with customer, invoice, claim, demo and audit queues plus draft/publish/retire catalog controls. Real provider paths remain gated.
-- Local checks: Foundation 46334234175 passed 60 checks on live candidate ccbb1605. Later Owner settings and demo lifecycle UI changes pass their focused bilingual Chromium tests. The refreshed experience-review pack is from the checked source. Consult PR #5 for current Foundation status.
+- Local checks: Capacity/limits/status/audit batch verified: full DB suite, connected commerce suites EN+AR, 124 unit tests, lint, build+receipt, experience-review recapture, and re-recorded workspace/attendance receipts. Foundation 46472238701 passed 60/60 on 6f7a9810. PR #9 open. Staging apply of 20261211120000 awaits scoped rehearsal and Owner approval.
 - Deployment: Vercel dashboard verified Ready deployment GXWvTeyidgbB9vJb5owmeBrFdZux on ccbb1605e94360042503dd9609678509e74e9da7 and staged alias staging.academy.nahr.dev. Foundation 46334234175 passed 60 checks.
 - Hosted verification: Staging migration 20261210121000 verified. Both Owners passed bilingual billing reads on ccbb1605. Hosted database readback confirms one accepted synthetic prepaid claim with private proof, one matching settlement and coverage through 2026-12-29. Both private PDFs returned valid bytes in the signed-in Platform Owner session. Original approval replay still needs hosted verification.
 - Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance pending.

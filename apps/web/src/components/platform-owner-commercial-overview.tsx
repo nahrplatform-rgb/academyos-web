@@ -1,3 +1,7 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+
 type Customer = { id: string; name: string; setup: boolean; planVersion: number | null; status: string | null; periodEnd: string | null };
 type Outstanding = { id: string; academy: string; name: string; due: string; amount: number; prepaid: boolean };
 type Claim = { id: string; invoice: string; academy: string; name: string; submitted: string; amount: number; prepaid: boolean };
@@ -14,11 +18,12 @@ export type CommercialOverview = {
   demos: { active: number; held: number; deleted: number };
 };
 
-export default function PlatformOwnerCommercialOverview({ data, base, t, labels }: {
+export default function PlatformOwnerCommercialOverview({ data, base, t, labels, read }: {
   data: CommercialOverview;
   base: string;
   t: (en: string, ar: string) => string;
   labels: Record<string, string>;
+  read: <T>(input: Record<string, unknown>) => Promise<T>;
 }) {
   const sectionStyle = { minInlineSize: 0 };
   const rowsStyle = { listStyle: 'none', margin: 0, padding: 0 };
@@ -93,13 +98,64 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels 
     <p>{t('Demos', 'العروض التجريبية')} · {t('Active', 'نشطة')} <bdi>{data.demos.active}</bdi> · {t('Held', 'موقوفة')} <bdi>{data.demos.held}</bdi> · {t('Deleted', 'محذوفة')} <bdi>{data.demos.deleted}</bdi></p>
     <details id="commercial-audit">
       <summary>{t('Recent commercial activity', 'النشاط التجاري الأخير')}</summary>
-      {data.audit.length === 0
-        ? <p>{t('No commercial events yet.', 'لا توجد أحداث تجارية بعد.')}</p>
-        : <ul style={rowsStyle}>{data.audit.map(item => <li key={item.id} style={rowStyle}>
-          <span>{auditLabels[item.event] ?? <bdi>{item.event}</bdi>}</span>
-          <time dateTime={item.at}>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.at))}</time>
-          {item.academy && <a href={open(item.academy)}>{t('Open academy', 'فتح الأكاديمية')}</a>}
-        </li>)}</ul>}
+      <CommercialAudit base={base} labels={auditLabels} t={t} read={read} />
     </details>
   </div>;
+}
+
+type AuditItem = { id: string; event: string; at: string; academy: string | null; academyName: string | null; operation: string };
+
+function CommercialAudit({ base, labels, t, read }: {
+  base: string;
+  labels: Record<string, string>;
+  t: (en: string, ar: string) => string;
+  read: <T>(input: Record<string, unknown>) => Promise<T>;
+}) {
+  const [page, setPage] = useState<{ before: number | null; items: AuditItem[]; nextBefore: number | null; total: number }>({ before: null, items: [], nextBefore: null, total: 0 });
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const load = useCallback((before: number | null) => {
+    setState('loading');
+    void read<{ items: AuditItem[]; nextBefore: number | null; total: number }>({ action: 'commercial_audit', ...(before === null ? {} : { before }) }).then(
+      result => {
+        if (!Array.isArray(result.items)) { setState('failed'); return; }
+        setPage({ before, items: result.items, nextBefore: result.nextBefore, total: result.total });
+        setState('ready');
+      },
+      () => setState('failed'),
+    );
+  }, [read]);
+  useEffect(() => {
+    let live = true;
+    void read<{ items: AuditItem[]; nextBefore: number | null; total: number }>({ action: 'commercial_audit' }).then(
+      result => {
+        if (!live) return;
+        if (!Array.isArray(result.items)) { setState('failed'); return; }
+        setPage({ before: null, items: result.items, nextBefore: result.nextBefore, total: result.total });
+        setState('ready');
+      },
+      () => { if (live) setState('failed'); },
+    );
+    return () => { live = false; };
+  }, [read]);
+  const rowsStyle = { listStyle: 'none', margin: 0, padding: 0 };
+  const rowStyle = { display: 'flex', flexWrap: 'wrap' as const, alignItems: 'baseline', justifyContent: 'space-between', gap: '0.25rem 1rem', paddingBlock: '0.5rem', borderBlockEnd: '1px solid var(--line)', overflowWrap: 'anywhere' as const };
+  return <>
+    {state === 'loading' && <p role="status">{t('Loading audit history…', 'جارٍ تحميل سجل التدقيق…')}</p>}
+    {state === 'failed' && <p role="alert">{t('Audit history is unavailable.', 'سجل التدقيق غير متاح.')}</p>}
+    {state === 'ready' && <>
+      <p>{t('Commercial events', 'الأحداث التجارية')}: <bdi>{page.total}</bdi></p>
+      {page.items.length === 0
+        ? <p>{t('No commercial events yet.', 'لا توجد أحداث تجارية بعد.')}</p>
+        : <ul style={rowsStyle}>{page.items.map(item => <li key={item.id} style={rowStyle}>
+          <span>{labels[item.event] ?? <bdi>{item.event}</bdi>}</span>
+          <time dateTime={item.at}>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.at))}</time>
+          {item.academy && <a href={`${base}?academy=${item.academy}#academy-billing`}>{item.academyName ?? t('Open academy', 'فتح الأكاديمية')}</a>}
+        </li>)}</ul>}
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+        {page.before !== null && <button type="button" onClick={() => load(null)}>{t('First page', 'الصفحة الأولى')}</button>}
+        {page.nextBefore !== null && page.items.length > 0 &&
+          <button type="button" onClick={() => load(page.nextBefore)}>{t('Older events', 'أحداث أقدم')}</button>}
+      </div>
+    </>}
+  </>;
 }

@@ -49,30 +49,43 @@ export default function PlatformReceivables({ t, refresh, read }: Props) {
   </details>;
 }
 
-export function ProgramException({ t, limit, allowed, command }: {
-  t: Props['t']; limit: number; allowed: boolean;
+type CapacityResource = { base: number | null; effective: number | null; used: number | null; exception: { limit: number; expiresOn: string; reason: string } | null };
+
+export function CapacityException({ t, resources, allowed, command }: {
+  t: Props['t'];
+  resources: Record<'program' | 'player' | 'branch' | 'staff' | 'storage', CapacityResource>;
+  allowed: boolean;
   command: (action: string, fields: Record<string, unknown>) => Promise<boolean>;
 }) {
+  const [resource, setResource] = useState<'program' | 'player' | 'branch' | 'staff'>('program');
   const [capacity, setCapacity] = useState('');
   const [expiresOn, setExpiresOn] = useState('');
   const [reason, setReason] = useState('');
+  const current = resources[resource]?.effective ?? 0;
+  const labels: Record<string, string> = {
+    program: t('Training programs', 'برامج التدريب'), player: t('Active players', 'اللاعبون النشطون'),
+    branch: t('Branches', 'الفروع'), staff: t('Staff accounts', 'حسابات الموظفين'),
+  };
   return <details>
-    <summary>{t('Temporary program capacity', 'سعة البرامج المؤقتة')}</summary>
-    <p>{t('Current program limit', 'الحد الحالي للبرامج')} <bdi>{limit}</bdi></p>
+    <summary>{t('Temporary capacity exception', 'استثناء سعة مؤقت')}</summary>
+    <p>{t('Effective limit', 'الحد الفعلي')} · {labels[resource]} <bdi>{current}</bdi></p>
     <form onSubmit={async event => {
       event.preventDefault();
-      if (!allowed || Number(capacity) <= limit || !expiresOn || !reason.trim()) return;
-      if (await command('platform_grant_program_exception', { programLimit: Number(capacity), expiresOn, reason: reason.trim() })) {
+      if (!allowed || Number(capacity) <= current || !expiresOn || !reason.trim()) return;
+      if (await command('platform_grant_capacity_exception', { resource, limit: Number(capacity), expiresOn, reason: reason.trim() })) {
         setCapacity(''); setExpiresOn(''); setReason('');
       }
     }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
-      <label>{t('New total program limit', 'الحد الإجمالي الجديد للبرامج')} <Input type="number" required
-        min={limit + 1} max={999999999} value={capacity} disabled={!allowed} onChange={event => setCapacity(event.target.value)} /></label>
+      <label>{t('Capacity', 'السعة')} <select value={resource} disabled={!allowed} onChange={event => setResource(event.target.value as typeof resource)}>
+        {(['program', 'player', 'branch', 'staff'] as const).map(key => <option key={key} value={key}>{labels[key]}</option>)}
+      </select></label>
+      <label>{t('New total limit', 'الحد الإجمالي الجديد')} <Input type="number" required
+        min={current + 1} max={999999999} value={capacity} disabled={!allowed} onChange={event => setCapacity(event.target.value)} /></label>
       <label>{t('Last day the limit applies', 'آخر يوم يسري فيه الحد')} <Input type="date" required
         value={expiresOn} disabled={!allowed} onChange={event => setExpiresOn(event.target.value)} /></label>
       <label>{t('Reason for the exception', 'سبب الاستثناء')} <Input required maxLength={300}
         value={reason} disabled={!allowed} onChange={event => setReason(event.target.value)} /></label>
-      <Button type="submit" disabled={!allowed || Number(capacity) <= limit || !expiresOn || !reason.trim()}>
+      <Button type="submit" disabled={!allowed || Number(capacity) <= current || !expiresOn || !reason.trim()}>
         {t('Grant temporary limit', 'منح حد مؤقت')}
       </Button>
     </form>
