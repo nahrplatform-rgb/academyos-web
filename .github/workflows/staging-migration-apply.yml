@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: 'Read-only preflight or exact reviewed-migration transaction'
+        description: 'Read-only preflight, exact reviewed-migration transaction, or signed functional readback'
         required: true
         type: choice
-        options: [plan, apply]
+        options: [plan, apply, readback]
 permissions:
   contents: read
 concurrency:
@@ -35,4 +35,8 @@ jobs:
           BACKUP_DATABASE_PASSWORD: ${{ secrets.BACKUP_DATABASE_PASSWORD }}
         run: |
           export PATH="/usr/lib/postgresql/17/bin:$PATH"
-          python3 scripts/staging/apply_capacity_migration.py "${{ inputs.operation }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${{ inputs.operation }}" = "readback" ]; then
+            python3 scripts/staging/signed_readback.py | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python3 scripts/staging/apply_capacity_migration.py "${{ inputs.operation }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
