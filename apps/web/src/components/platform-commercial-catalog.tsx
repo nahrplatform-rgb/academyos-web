@@ -10,6 +10,7 @@ type CatalogItem = {
   id: string; revision: number; kind: Kind; family: string; name: string; price: number;
   programLimit: number; storageBytes: number; unit: Unit; eligibleFrom: number; effectiveOn: string;
   status: Status; version: number | null; playerLimit?: number | null; branchLimit?: number | null; staffLimit?: number | null;
+  paymobPlanId?: number | null; whopPlanId?: string | null;
 };
 export type CatalogSnapshot = { items: CatalogItem[]; total: number };
 type Translation = (en: string, ar: string) => string;
@@ -131,6 +132,9 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
             {item.status === 'draft' ? t('Publish version', 'نشر الإصدار') : t('Retire version', 'إيقاف الإصدار')}
           </Button>}
         </div>
+        {item.kind === 'plan' && item.status === 'published' && (
+          <CatalogProviderIdsForm item={item} allowed={allowed} t={t} run={run} />
+        )}
         {confirmation?.id === item.id && <div role="group" aria-label={t('Confirm version change', 'تأكيد تغيير الإصدار')}>
           <p>{item.status === 'draft'
             ? t('The version becomes available from its effective date.', 'يتاح الإصدار بدءاً من تاريخ سريانه.')
@@ -144,4 +148,48 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
       </li>)}
     </ul>
   </section>;
+}
+
+function CatalogProviderIdsForm({ item, allowed, t, run }: {
+  item: CatalogItem;
+  allowed: boolean;
+  t: Translation;
+  run: (action: string, fields: Record<string, unknown>) => Promise<boolean>;
+}) {
+  const [paymobPlanId, setPaymobPlanId] = useState(item.paymobPlanId ? String(item.paymobPlanId) : '');
+  const [whopPlanId, setWhopPlanId] = useState(item.whopPlanId ?? '');
+  const [saving, setSaving] = useState(false);
+
+  const trimmedPaymob = paymobPlanId.trim();
+  const parsedPaymob = trimmedPaymob === '' ? null : Number(trimmedPaymob);
+  const paymobValid = parsedPaymob === null || (Number.isSafeInteger(parsedPaymob) && parsedPaymob >= 1 && parsedPaymob <= 2_147_483_647);
+  const trimmedWhop = whopPlanId.trim();
+  const normalizedWhop = trimmedWhop === '' ? null : trimmedWhop;
+  const whopValid = normalizedWhop === null || (normalizedWhop.length >= 3 && normalizedWhop.length <= 120);
+
+  return <details style={{ marginBlockStart: '0.5rem' }}>
+    <summary>{t('Link Paymob / Whop plan IDs', 'ربط معرفات Paymob / Whop')}</summary>
+    <form onSubmit={async event => {
+      event.preventDefault();
+      if (!allowed || saving || !paymobValid || !whopValid) return;
+      setSaving(true);
+      try {
+        await run('catalog_set_provider_ids', {
+          catalogId: item.id,
+          paymobPlanId: parsedPaymob,
+          whopPlanId: normalizedWhop,
+        });
+      } finally { setSaving(false); }
+    }} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'end', marginBlockStart: '0.5rem' }}>
+      <label>{t('Paymob plan ID', 'معرّف خطة Paymob')} <Input type="number" name="paymobPlanId" min="1" max="2147483647" step="1"
+        inputMode="numeric" value={paymobPlanId} disabled={!allowed || saving} placeholder="12345"
+        onChange={event => setPaymobPlanId(event.target.value)} /></label>
+      <label>{t('Whop plan ID', 'معرّف خطة Whop')} <Input type="text" name="whopPlanId" minLength={3} maxLength={120}
+        value={whopPlanId} disabled={!allowed || saving} placeholder="plan_..."
+        onChange={event => setWhopPlanId(event.target.value)} /></label>
+      <Button type="submit" disabled={!allowed || saving || !paymobValid || !whopValid}>
+        {saving ? t('Saving…', 'جارٍ الحفظ…') : t('Save provider IDs', 'حفظ معرفات المزودين')}
+      </Button>
+    </form>
+  </details>;
 }

@@ -38,6 +38,22 @@ type AcademyFinanceSummary = {
   refunds: RefundRecord[];
 };
 
+type RetentionState = 'active' | 'read_only' | 'retention_window' | 'archived' | 'deleted';
+
+type RetentionInfo = {
+  state: RetentionState | string;
+  readOnlyStartsOn: string | null;
+  retentionStartsOn: string | null;
+  archiveStartsOn: string | null;
+  deleteEligibleOn: string | null;
+  financialRetainUntil: string | null;
+  updatedAt?: string | null;
+};
+
+type ExportStatusSummary = {
+  retention: RetentionInfo;
+};
+
 type Props = {
   t: (en: string, ar: string) => string;
   refresh: number;
@@ -62,6 +78,10 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
   const [financeRefresh, setFinanceRefresh] = useState(0);
   const financeKey = `${refresh}:${financeRefresh}`;
   const [financeSnapshot, setFinanceSnapshot] = useState<{ key: string; summary?: AcademyFinanceSummary }>({ key: '' });
+  const [retentionOpen, setRetentionOpen] = useState(true);
+  const [retentionRefresh, setRetentionRefresh] = useState(0);
+  const retentionKey = `${refresh}:${retentionRefresh}`;
+  const [retentionSnapshot, setRetentionSnapshot] = useState<{ key: string; retention?: RetentionInfo }>({ key: '' });
 
   useEffect(() => {
     if (!open) return;
@@ -82,6 +102,16 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
     );
     return () => { active = false; };
   }, [creditsOpen, financeKey, read]);
+
+  useEffect(() => {
+    if (!command || !retentionOpen) return;
+    let active = true;
+    void read<ExportStatusSummary>({ action: 'owner_export_status' }).then(
+      result => { if (active) setRetentionSnapshot({ key: retentionKey, retention: result?.retention }); },
+      () => { if (active) setRetentionSnapshot({ key: retentionKey }); },
+    );
+    return () => { active = false; };
+  }, [command, read, retentionKey, retentionOpen]);
 
   const rows: [keyof Totals, string][] = [
     ['invoiced', t('Invoiced', 'المفوتر')],
@@ -110,7 +140,72 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
             onUpdated={() => setFinanceRefresh(value => value + 1)} />
           : <p role="alert">{t('Credits and refunds are unavailable.', 'الأرصدة والاستردادات غير متاحة.')}</p>)}
     </details>
+    {command && <details id="commercial-retention" open={retentionOpen} onToggle={event => setRetentionOpen(event.currentTarget.open)}>
+      <summary>{t('Retention lifecycle', 'دورة الاحتفاظ بالبيانات')}</summary>
+      {retentionOpen && (retentionSnapshot.key !== retentionKey
+        ? <p role="status">{t('Loading retention lifecycle…', 'جارٍ تحميل دورة الاحتفاظ بالبيانات…')}</p>
+        : retentionSnapshot.retention
+          ? <RetentionLifecycle t={t} retention={retentionSnapshot.retention} allowed={allowed} command={command}
+            onUpdated={() => setRetentionRefresh(value => value + 1)} />
+          : <p role="alert">{t('Retention lifecycle is unavailable.', 'دورة الاحتفاظ بالبيانات غير متاحة.')}</p>)}
+    </details>}
   </>;
+}
+
+function RetentionLifecycle({ t, retention, allowed, command, onUpdated }: {
+  t: Props['t'];
+  retention: RetentionInfo;
+  allowed: boolean;
+  command: NonNullable<Props['command']>;
+  onUpdated: () => void;
+}) {
+  const [nextState, setNextState] = useState<RetentionState>('read_only');
+  const [effectiveOn, setEffectiveOn] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const retentionLabels: Record<string, string> = {
+    active: t('Active', 'نشط'),
+    read_only: t('Read-only', 'للقراءة فقط'),
+    retention_window: t('Retention window', 'فترة الاحتفاظ'),
+    archived: t('Archived', 'مؤرشف'),
+    deleted: t('Deleted', 'محذوف'),
+  };
+  const retentionStates: RetentionState[] = ['active', 'read_only', 'retention_window', 'archived', 'deleted'];
+  const canSubmit = allowed && !submitting && effectiveOn.trim().length > 0;
+
+  return <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
+    <p>{t('Current state', 'الحالة الحالية')}: <strong>{retentionLabels[retention.state] ?? retention.state}</strong> (<bdi>{retention.state}</bdi>)</p>
+    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))', gap: '0.75rem', marginBlock: 0 }}>
+      <div><dt>{t('Read-only starts on', 'بداية القراءة فقط')}</dt><dd><bdi>{retention.readOnlyStartsOn ?? '—'}</bdi></dd></div>
+      <div><dt>{t('Retention window starts on', 'بداية فترة الاحتفاظ')}</dt><dd><bdi>{retention.retentionStartsOn ?? '—'}</bdi></dd></div>
+      <div><dt>{t('Archive starts on', 'بداية الأرشفة')}</dt><dd><bdi>{retention.archiveStartsOn ?? '—'}</bdi></dd></div>
+      <div><dt>{t('Eligible for deletion on', 'تاريخ إتاحة الحذف')}</dt><dd><bdi>{retention.deleteEligibleOn ?? '—'}</bdi></dd></div>
+      <div><dt>{t('Financial records retained until', 'الاحتفاظ بالسجلات المالية حتى')}</dt><dd><bdi>{retention.financialRetainUntil ?? '—'}</bdi></dd></div>
+      {retention.updatedAt && <div><dt>{t('Last updated', 'آخر تحديث')}</dt><dd><bdi>{retention.updatedAt}</bdi></dd></div>}
+    </dl>
+    <form aria-labelledby="advance-retention-title" onSubmit={async event => {
+      event.preventDefault();
+      if (!canSubmit) return;
+      setSubmitting(true);
+      try {
+        if (await command('platform_advance_retention', { nextState, effectiveOn })) {
+          setEffectiveOn('');
+          onUpdated();
+        }
+      } finally { setSubmitting(false); }
+    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+      <h3 id="advance-retention-title">{t('Advance retention state', 'تحديث حالة الاحتفاظ')}</h3>
+      <label>{t('Next state', 'الحالة التالية')} <Select name="nextState" value={nextState} disabled={!allowed || submitting}
+        onChange={event => setNextState(event.target.value as RetentionState)}>
+        {retentionStates.map(state => <option key={state} value={state}>{retentionLabels[state]}</option>)}
+      </Select></label>
+      <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" name="effectiveOn" min="2020-01-01" max="9998-12-31"
+        required value={effectiveOn} disabled={!allowed || submitting} onChange={event => setEffectiveOn(event.target.value)} /></label>
+      <Button type="submit" disabled={!canSubmit}>
+        {submitting ? t('Updating retention…', 'جارٍ تحديث الاحتفاظ…') : t('Update retention state', 'تحديث حالة الاحتفاظ')}
+      </Button>
+    </form>
+  </div>;
 }
 
 function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {

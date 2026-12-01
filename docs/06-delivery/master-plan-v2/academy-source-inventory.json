@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "3aaf66a86edf062a6ecc9f3fcc24dabdf17952c8",
+  "source_anchor": "5fc1748a441ab7f3813472bc83081534f543af61",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -280,8 +280,8 @@
     },
     {
       "path": "apps/web/src/app/api/cron/commercial-lifecycle/route.ts",
-      "sha256": "328e09560dffd2449cead06b63b3b3be34158b43e220d07413a111e7bbfce16b",
-      "bytes": 1860
+      "sha256": "3eef9a549338a21f056f72294f423ec6b462f42fb8f3e3dfe3eb7bf425bd34c5",
+      "bytes": 3121
     },
     {
       "path": "apps/web/src/app/api/development/route.ts",
@@ -360,13 +360,13 @@
     },
     {
       "path": "apps/web/src/app/api/platform-commerce/route.ts",
-      "sha256": "8ce37e0e324c1b5c6bf254deb0546e4c2eea645cd0fdb69e2c281d967d7c0ac5",
-      "bytes": 4861
+      "sha256": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+      "bytes": 9143
     },
     {
       "path": "apps/web/src/app/api/platform-commerce-webhook/route.ts",
-      "sha256": "c60eb467615a4b7927df6a3935a56387b761bef6a9f4d550f51371ea47828f21",
-      "bytes": 2826
+      "sha256": "f21dac8c10a4332f7c4f55e9d7c46794470cf61429564c98bbd34e174c89baac",
+      "bytes": 6577
     },
     {
       "path": "apps/web/src/app/api/program-planning/route.ts",
@@ -590,18 +590,18 @@
     },
     {
       "path": "apps/web/src/components/platform-academy-billing-settings.tsx",
-      "sha256": "5595b7d5067c60ef1d7149e5fc92400c720a3e5d65971c12a4ff9a936d022156",
-      "bytes": 23595
+      "sha256": "0ecdc38f81110283b8da299b311c6a2b574adbac9eb8aa2de63429bf282be187",
+      "bytes": 25654
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "7408a735433c05ab590dce4ba9ccd4687413d010e5b7f08a0a7f437b5bba7c98",
-      "bytes": 47721
+      "sha256": "a3dc38644999922dacac66e3714b8986ddd3e5075f1fd9fb22319e05b1f34aa6",
+      "bytes": 53306
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",
-      "sha256": "933bdb3a51944df15d28b73c63f8808b93b36bfe7443ae74206c7a879f4687a8",
-      "bytes": 11181
+      "sha256": "36adfc32392603dd59939c565132949b644bf7b21a5cf66dfdc3c47dc64bc9c7",
+      "bytes": 13797
     },
     {
       "path": "apps/web/src/components/platform-demo-lifecycle-actions.tsx",
@@ -615,8 +615,8 @@
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-overview.tsx",
-      "sha256": "025c2cf76df3b95f8c15d963a3c4d6ab92a859e4b03d71661d73ebeac9f61724",
-      "bytes": 14731
+      "sha256": "5c1812e0f86ef9d5bf54c62b1880717eb74d10fe93d5676dab76ea3acf1f4094",
+      "bytes": 14919
     },
     {
       "path": "apps/web/src/components/platform-prepaid-billing.tsx",
@@ -630,8 +630,8 @@
     },
     {
       "path": "apps/web/src/components/platform-receivables.tsx",
-      "sha256": "3c8a5245a7886fd49986a78a0b3d1c1bcf141d92e87454ea35e80871cc38a5c4",
-      "bytes": 17616
+      "sha256": "99803da28bb7991da69f3e7f8022c5f5d9d806f44ae245fe6cb980666fb2927e",
+      "bytes": 23250
     },
     {
       "path": "apps/web/src/components/player-lifecycle.tsx",
@@ -1050,8 +1050,8 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-gateway.ts",
-      "sha256": "541f618857f3c6966d54316b9dd1273324b43d82e10ff35ddc502aec96d257d7",
-      "bytes": 6332
+      "sha256": "760fcc5ce20b49023f815dfcfc0374ae7035d36e4c082f33d6d1bef568351216",
+      "bytes": 6422
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
@@ -1145,13 +1145,18 @@
     },
     {
       "path": "apps/web/src/lib/platform-commerce.ts",
-      "sha256": "ac08d22e6620beaa0eb1fb51f8f60984bd1deb78d1b85ef7c7b6120cf0aa223e",
-      "bytes": 21315
+      "sha256": "69f092475fba02492e15a579db510d528d32e87851f9277abcbb8f49400abdee",
+      "bytes": 22477
     },
     {
       "path": "apps/web/src/lib/platform-commercial-phases345.test.ts",
       "sha256": "390e30c9f48192362027d637ed373eb0a7510c56854384fc9de60e4ab56c3c84",
       "bytes": 18994
+    },
+    {
+      "path": "apps/web/src/lib/platform-e2e-wiring.test.ts",
+      "sha256": "5f1c2d185a6b447d321457bf7514c9b8c975066c01ced6dfaf7e4f4897afb0f5",
+      "bytes": 5189
     },
     {
       "path": "apps/web/src/lib/platform-finance-retention.test.ts",
@@ -1802,6 +1807,11 @@
       "path": "supabase/migrations/20261214120000_ex30_payment_adapters_paymob_whop.sql",
       "sha256": "a1626439a497139f02a151cf5085b0f02f0aa9f3156df3f3892e3cfa59553624",
       "bytes": 7861
+    },
+    {
+      "path": "supabase/migrations/20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql",
+      "sha256": "5cd9f0fa6bccf2a4ee70e90e268aefb14351bd08d844de803e7fa743a5bf398e",
+      "bytes": 18492
     }
   ],
   "page_paths": [
@@ -2513,6 +2523,20 @@
       ]
     },
     {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 329,
+      "case_labels": [
+        "owner_download_export"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/platform-commerce.ts",
+      "line": 333,
+      "case_labels": [
+        "catalog_set_provider_ids"
+      ]
+    },
+    {
       "path": "apps/web/src/lib/platform-prepaid.ts",
       "line": 89,
       "case_labels": [
@@ -2836,10 +2860,10 @@
     }
   ],
   "counts": {
-    "source_files": 360,
+    "source_files": 362,
     "page_paths": 49,
     "api_routes": 37,
-    "migrations": 75
+    "migrations": 76
   },
   "pwa_metadata": {
     "public_manifest_present": false,

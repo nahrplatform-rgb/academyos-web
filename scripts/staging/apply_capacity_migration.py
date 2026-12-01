@@ -22,11 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = "snpphkenmvmhpjstbeul"
 HOST_ENV = "BACKUP_DATABASE_HOST"
-EXPECTED_TAIL_BEFORE = "20261211120000"
+EXPECTED_TAIL_BEFORE = "20261214120000"
 APPROVED = [
-    ("20261212120000_ex30_credits_refunds_finance_retention.sql", "2a64623c4a0a6c098345eea1d1b38a9c6f5dabbed2ab91fbc1a7c53abe438a41"),
-    ("20261213120000_ex30_email_verification_and_notifications.sql", "ad488cdc969d2f454a92ddf61db955b3edd2aa2f851079a406ab2f150e913abf"),
-    ("20261214120000_ex30_payment_adapters_paymob_whop.sql", "a1626439a497139f02a151cf5085b0f02f0aa9f3156df3f3892e3cfa59553624"),
+    ("20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql", "5cd9f0fa6bccf2a4ee70e90e268aefb14351bd08d844de803e7fa743a5bf398e"),
 ]
 NEW_TABLES = [
     "platform_credit_allocations",
@@ -149,7 +147,7 @@ def apply():
     if not versions or versions[-1] != EXPECTED_TAIL_BEFORE:
         raise ApplyError(f"Hosted ledger tail is {versions[-1] if versions else None}, expected {EXPECTED_TAIL_BEFORE}")
 
-    existing = psql(env, "select to_regclass('academy.platform_webhook_events') is not null")
+    existing = psql(env, "select to_regprocedure('public.x30_build_export_payload_v1(uuid,uuid)') is not null")
     if existing == "f":
         psql(env, None, single_transaction_files=[p for p, _ in files])
 

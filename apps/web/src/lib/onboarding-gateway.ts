@@ -38,6 +38,8 @@ writes.add("x30_use_invitation");
 writes.add("x30_demo_issue_verification_v1");
 writes.add("x30_demo_confirm_verification_v1");
 writes.add("x30_convert_demo_v2");
+writes.add("x30_build_export_payload_v1");
+writes.add("x30_set_catalog_provider_ids_v1");
 writes.add("x30_prepare_demo_delivery");
 writes.add("x30_set_demo_delivery");
 writes.add("x30_demo_lifecycle_v1");

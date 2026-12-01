@@ -28,7 +28,7 @@
     "apps/web/src/app/api/register-key/route.ts": "c61454155c8fc7dd2d2088e0feb30bcaf6d766f43b636ef0211a674bac49c7fb",
     "apps/web/src/lib/register-key-server.ts": "87fdaf94c9e45b6fe9b7d28085efe3bcc0da4db3f3b41ffe97bfea3222d00873",
     "apps/web/src/lib/onboarding-server.ts": "bd62980ecf6a237e6856b560902e693da9a85836ead1ec01f5944c12c9e4ce8a",
-    "apps/web/src/lib/onboarding-gateway.ts": "541f618857f3c6966d54316b9dd1273324b43d82e10ff35ddc502aec96d257d7",
+    "apps/web/src/lib/onboarding-gateway.ts": "760fcc5ce20b49023f815dfcfc0374ae7035d36e4c082f33d6d1bef568351216",
     "apps/web/src/lib/onboarding.ts": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
     "apps/web/src/lib/local-register-repository.ts": "cbf50fdf3f8175e610a8532ce635ca6c804b3e295ebcc8c120666ec6b2c4349e",
     "supabase/migrations/20261104012057_owner_register_key_custody.sql": "8bb0528c58446a9afec48adc04f3191d98aa1abbdedd787f45918067bfca1af1",

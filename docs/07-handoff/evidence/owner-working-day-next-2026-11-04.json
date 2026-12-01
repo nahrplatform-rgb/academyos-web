@@ -36,9 +36,9 @@
       "registers": 2,
       "roster": 18
     },
-    "homeMs": 276,
-    "calendarMs": 178,
-    "dateMs": 158,
+    "homeMs": 268,
+    "calendarMs": 177,
+    "dateMs": 156,
     "onlineEntry": [
       [
         "experience",
@@ -66,11 +66,11 @@
         200
       ]
     ],
-    "firstPrepareMs": 203,
-    "selectReviewSaveMs": 769,
+    "firstPrepareMs": 204,
+    "selectReviewSaveMs": 773,
     "offlinePostRequests": 0,
-    "offlineRestartMs": 201,
-    "originalReplayMs": 103,
+    "offlineRestartMs": 205,
+    "originalReplayMs": 112,
     "replay": {
       "exactWire": true,
       "marks": 18,
@@ -696,7 +696,7 @@
     "apps/web/src/lib/register-download.ts": "6de168d7c0a23bc31321c2a8f62108330780b78ce4307895899665f0b2a89c77",
     "apps/web/src/lib/register-download-coordinator.ts": "ba8891c32255a9eea714479c8bb57179f44d95bccfe77ee2dfebccde15777bbe",
     "apps/web/src/lib/register-original-dispatch.ts": "c78d9c6f1f4e63387c362c2b0ac2e1749b0a9e23f75522aa8503f159b9eed36f",
-    "apps/web/src/lib/onboarding-gateway.ts": "541f618857f3c6966d54316b9dd1273324b43d82e10ff35ddc502aec96d257d7",
+    "apps/web/src/lib/onboarding-gateway.ts": "760fcc5ce20b49023f815dfcfc0374ae7035d36e4c082f33d6d1bef568351216",
     "apps/web/src/lib/register-scope-transport.ts": "3b3ba4372118568c9ef4dd844c5a9371bb116bb68668166d7122706d585c00d5",
     "apps/web/src/app/globals.css": "b1d05d0c0be187540a79e6bacddf24b32bd564c66da0734207dffada78f9b7db",
     "supabase/migrations/20261103165604_owner_register_download_contract.sql": "cccffc24ea98b037e1f7a9494c56542f3ae3fa443efdd142e6459b7adaf88e3f",

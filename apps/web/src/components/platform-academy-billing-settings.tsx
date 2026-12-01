@@ -73,6 +73,8 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
   const [exportSnapshot, setExportSnapshot] = useState<{ key: string; value?: ExportStatus }>({ key: '' });
   const [selectedScopes, setSelectedScopes] = useState<ExportScope[]>([...exportScopes]);
   const [requestingExport, setRequestingExport] = useState(false);
+  const [downloadingExportId, setDownloadingExportId] = useState<string | null>(null);
+  const [exportDownloadError, setExportDownloadError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -163,6 +165,47 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
         setExportRefresh(value => value + 1);
       }
     } finally { setRequestingExport(false); }
+  }
+
+  async function downloadExport(exportId: string) {
+    if (!allowed || downloadingExportId !== null) return;
+    setDownloadingExportId(exportId);
+    setExportDownloadError('');
+    try {
+      const response = await fetch('/api/platform-commerce', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          action: 'owner_download_export',
+          academy,
+          operation: crypto.randomUUID(),
+          exportId,
+        }),
+      });
+      if (!response.ok) {
+        setExportDownloadError(t('Could not download the export file.', 'تعذر تنزيل ملف التصدير.'));
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      try {
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `academy-export-${exportId}.json`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      setExportRefresh(value => value + 1);
+    } catch {
+      setExportDownloadError(t('Could not download the export file.', 'تعذر تنزيل ملف التصدير.'));
+    } finally {
+      setDownloadingExportId(null);
+    }
   }
 
   function toggleScope(scope: ExportScope) {
@@ -327,6 +370,7 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
 
             <div>
               <h3>{t('Recent export jobs', 'طلبات التصدير الأخيرة')}</h3>
+              {exportDownloadError && <p role="alert">{exportDownloadError}</p>}
               {exportData.exports.length === 0
                 ? <p>{t('No export requests yet.', 'لا توجد طلبات تصدير بعد.')}</p>
                 : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -334,6 +378,12 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
                     <span><strong>{exportStatusLabels[job.status] ?? job.status}</strong></span>
                     {' · '}<span>{job.scopes.map(scope => scopeLabels[scope] ?? scope).join(', ')}</span>
                     {' · '}<span>{t('Expires', 'ينتهي')}: <bdi>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(job.expiresAt))}</bdi></span>
+                    {job.status !== 'expired' && <>
+                      {' '}
+                      <Button type="button" disabled={!allowed || downloadingExportId !== null} onClick={() => void downloadExport(job.id)}>
+                        {downloadingExportId === job.id ? t('Downloading…', 'جارٍ التنزيل…') : t('Download export', 'تنزيل التصدير')}
+                      </Button>
+                    </>}
                   </li>)}
                 </ul>}
             </div>
