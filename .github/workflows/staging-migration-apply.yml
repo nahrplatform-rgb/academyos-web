@@ -1,0 +1,38 @@
+name: Guarded staging migration apply
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Read-only preflight or exact reviewed-migration transaction'
+        required: true
+        type: choice
+        options: [plan, apply]
+permissions:
+  contents: read
+concurrency:
+  group: staging-migration-apply
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main' && github.repository == 'nahrplatform-rgb/academyos-web'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: staging-backups
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail --silent --show-error -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-17
+      - name: Plan or apply the reviewed migration
+        env:
+          BACKUP_DATABASE_HOST: ${{ vars.BACKUP_DATABASE_HOST }}
+          BACKUP_DATABASE_PASSWORD: ${{ secrets.BACKUP_DATABASE_PASSWORD }}
+        run: |
+          export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          python3 scripts/staging/apply_capacity_migration.py "${{ inputs.operation }}" | tee -a "$GITHUB_STEP_SUMMARY"
