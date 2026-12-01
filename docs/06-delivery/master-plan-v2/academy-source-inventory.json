@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "a249ea0c65c24ef756a760f243277531dde60693",
+  "source_anchor": "3aaf66a86edf062a6ecc9f3fcc24dabdf17952c8",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -1790,8 +1790,8 @@
     },
     {
       "path": "supabase/migrations/20261212120000_ex30_credits_refunds_finance_retention.sql",
-      "sha256": "d8a4fccb9d0b1224cf2180491679b782d7bb1fd12b00166a9b7853b1d3cc2b95",
-      "bytes": 29668
+      "sha256": "2a64623c4a0a6c098345eea1d1b38a9c6f5dabbed2ab91fbc1a7c53abe438a41",
+      "bytes": 30365
     },
     {
       "path": "supabase/migrations/20261213120000_ex30_email_verification_and_notifications.sql",
@@ -1800,8 +1800,8 @@
     },
     {
       "path": "supabase/migrations/20261214120000_ex30_payment_adapters_paymob_whop.sql",
-      "sha256": "83a22590fc496d8501d04773ff8948cdd7cfed372d036d6146161d3ba6dc249c",
-      "bytes": 7429
+      "sha256": "a1626439a497139f02a151cf5085b0f02f0aa9f3156df3f3892e3cfa59553624",
+      "bytes": 7861
     }
   ],
   "page_paths": [

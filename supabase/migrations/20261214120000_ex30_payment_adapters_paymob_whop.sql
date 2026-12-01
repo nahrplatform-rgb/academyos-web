@@ -60,9 +60,18 @@ alter table academy.platform_settlements
     references academy.platform_webhook_events(id);
 alter table academy.platform_settlements
   drop constraint if exists platform_settlements_source_check;
-alter table academy.platform_settlements
-  add constraint platform_settlements_source_check
-    check (num_nonnulls(claim_id, paymob_test_transaction_id, credit_allocation_id, provider_webhook_event_id) = 1);
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+     where table_schema = 'academy' and table_name = 'platform_settlements'
+       and column_name = 'paymob_test_transaction_id'
+  ) then
+    execute 'alter table academy.platform_settlements add constraint platform_settlements_source_check check (num_nonnulls(claim_id, paymob_test_transaction_id, credit_allocation_id, provider_webhook_event_id) = 1)';
+  else
+    execute 'alter table academy.platform_settlements add constraint platform_settlements_source_check check (num_nonnulls(claim_id, credit_allocation_id, provider_webhook_event_id) = 1)';
+  end if;
+end $$;
 
 -- 4. Server-only provider webhook ingestion helper (revoked from client roles).
 -- Enforces deduplication, out-of-order timestamp flagging (Appendix A #4),
