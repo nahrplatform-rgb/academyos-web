@@ -2,9 +2,15 @@
 -- cancellation data export jobs, retention lifecycle state machine, and RLS
 -- hardening for platform_dunning_events.
 
--- 1. Security hardening: platform_dunning_events lacked RLS/client revokes in 20261127120000.
-alter table academy.platform_dunning_events enable row level security;
-revoke all on table academy.platform_dunning_events from public, anon, authenticated;
+-- 1. Security hardening: platform_dunning_events lacked RLS/client revokes in 20261127120000
+-- (conditional because dunning migration is deferred on hosted staging under D-010).
+do $$
+begin
+  if to_regclass('academy.platform_dunning_events') is not null then
+    execute 'alter table academy.platform_dunning_events enable row level security';
+    execute 'revoke all on table academy.platform_dunning_events from public, anon, authenticated';
+  end if;
+end $$;
 
 -- 2. Immutable overpayment credit allocation ledger.
 create table academy.platform_credit_allocations (
@@ -28,13 +34,24 @@ revoke all on table academy.platform_credit_allocations from public, anon, authe
 
 -- Allow a fully credit-covered invoice to settle cleanly in platform_settlements.
 alter table academy.platform_settlements
+  alter column claim_id drop not null;
+alter table academy.platform_settlements
   add column if not exists credit_allocation_id uuid unique
     references academy.platform_credit_allocations(id);
 alter table academy.platform_settlements
   drop constraint if exists platform_settlements_source_check;
-alter table academy.platform_settlements
-  add constraint platform_settlements_source_check
-    check (num_nonnulls(claim_id, paymob_test_transaction_id, credit_allocation_id) = 1);
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+     where table_schema = 'academy' and table_name = 'platform_settlements'
+       and column_name = 'paymob_test_transaction_id'
+  ) then
+    execute 'alter table academy.platform_settlements add constraint platform_settlements_source_check check (num_nonnulls(claim_id, paymob_test_transaction_id, credit_allocation_id) = 1)';
+  else
+    execute 'alter table academy.platform_settlements add constraint platform_settlements_source_check check (num_nonnulls(claim_id, credit_allocation_id) = 1)';
+  end if;
+end $$;
 
 -- 3. Immutable refund ledger (overpayment credit, 12-month cancellation review, goodwill).
 create table academy.platform_refunds (
