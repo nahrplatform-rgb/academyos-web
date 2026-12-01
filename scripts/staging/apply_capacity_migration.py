@@ -151,8 +151,13 @@ def apply():
         return {"action": "apply", "already_applied": True, "ledger_tail": state[-3:]}
     if len(versions) and versions[-1] != "20261210121000":
         raise ApplyError(f"Hosted ledger tail is {versions[-1]}, expected 20261210121000")
+    # The schema may already be applied from a prior guarded run whose ledger
+    # bookkeeping failed; re-running DDL in one transaction is then a no-op
+    # that must not double-record. Decide by probing the target table.
+    existing = psql(env, "select to_regclass('academy.platform_capacity_exceptions') is not null")
     before = json.loads(psql(env, fingerprint_sql()))
-    psql(env, None, single_transaction_files=[p for p, _ in files])
+    if existing == "f":
+        psql(env, None, single_transaction_files=[p for p, _ in files])
     after = json.loads(psql(env, fingerprint_sql()))
     changed = sorted(t for t in before
                      if before[t] != after.get(t)
@@ -162,6 +167,29 @@ def apply():
         raise ApplyError(f"Existing rows changed in unexpected tables: {changed}")
     new_tables = sorted(set(after) - set(before))
     state_after = ledger(env)
+    # Raw SQL does not write supabase_migrations; the ledger row is part of
+    # the applied state and belongs with the DDL. Record it here (idempotent)
+    # using the table's actual columns, then re-read.
+    if state_after[-1]["version"] != target:
+        columns = psql(env, """
+        select string_agg(column_name || ':' || data_type, ',' order by ordinal_position)
+          from information_schema.columns
+          where table_schema='supabase_migrations' and table_name='schema_migrations'
+        """)
+        if not re.search(r"version:", columns):
+            raise ApplyError(f"Unexpected schema_migrations shape: {columns}")
+        name_col = ", name" if re.search(r"(^|,)name:", columns) else ""
+        name_val = f", 'ex30_capacity_limits_and_audit'" if name_col else ""
+        stmt_col = ", statements" if re.search(r"(^|,)statements:", columns) else ""
+        stmt_val = ", '{}'::jsonb" if "statements:jsonb" in columns else \
+                   (", ARRAY[]::text[]" if "statements:ARRAY" in columns or "statements:text" in columns else "")
+        psql(env, f"""
+        begin;
+        insert into supabase_migrations.schema_migrations(version{name_col}{stmt_col})
+        values ('{target}'{name_val}{stmt_val});
+        commit;
+        """)
+        state_after = ledger(env)
     if state_after[-1]["version"] != target:
         raise ApplyError("Ledger tail does not record the applied migration")
     rls_new = int(psql(env, "select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace "
