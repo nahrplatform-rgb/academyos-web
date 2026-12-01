@@ -1,0 +1,22 @@
+{
+  "promoted_commit": "c2f259f7b4848100282fb5297f23ee0cde72e78a",
+  "promotion_reported_by": "Owner (chat), independently verified via read-token API",
+  "alias": "staging.academy.nahr.dev",
+  "deployment_id": "dpl_qD1seEwJR5mz19wTJQvqsX3CSodM",
+  "deployment_url": "academyos-if91frfel-academy-os2.vercel.app",
+  "dashboard": "https://vercel.com/academy-os2/academyos-web/GXWvTeyidgbB9vJb5owmeBrFdZux",
+  "ready_state": "READY",
+  "branch": "codex/ex30-commercial",
+  "verified_via": [
+    "Vercel alias API: staging.academy.nahr.dev resolves to dpl_qD1seEwJR5mz19wTJQvqsX3CSodM",
+    "Deployment API: readyState READY, exact sha c2f259f, creator nahrplatform-rgb",
+    "Live HTML fetch of /en contains the promoted source marker c2f259f",
+    "/api/health returns 200",
+    "Unauthenticated /en/platform/commerce correctly redirects to the Clerk sign-in surface on the new build"
+  ],
+  "note": "The alias's pointed deployment (if91frfel) is the c2f259f build; the newer 59fe85a docs-receipt build exists as a branch deployment without the alias. Promoted source equals the Foundation-passed candidate family: c2f259f is docs-only on top of 6f7a9810 (Foundation 60/60 run 46472238701); the full branch head 59fe85a passed 46478364000. No code difference between c2f259f and 59fe85a beyond documentation/evidence.",
+  "code_diff_between_promoted_and_branch_head": "none (docs/evidence only)",
+  "migration_status": "staging DB still at ledger 62 (through 20261210121000); 20261211120000 rehearsed but not applied; hosted apply awaits staging DB credential or Owner-run transaction",
+  "signed_in_checks": "blocked at Clerk password step (owner vault custody)",
+  "recorded": "2026-12-01"
+}
