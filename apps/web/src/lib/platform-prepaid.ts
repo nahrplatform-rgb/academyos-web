@@ -123,6 +123,38 @@ export function prepaidRequest(input: Record<string, unknown>) {
       allow('operation', 'claim');
       payload = { claim: identifier(input.claim) };
       break;
+    case 'prepaid_apply_credit':
+      allow('operation', 'creditSettlementId', 'targetInvoiceId', 'amount');
+      payload = {
+        creditSettlementId: identifier(input.creditSettlementId),
+        targetInvoiceId: identifier(input.targetInvoiceId),
+        amount: integer(input.amount, 1_000_000_000_000),
+      };
+      break;
+    case 'prepaid_record_refund': {
+      allow('operation', 'sourceType', 'creditSettlementId', 'invoiceId', 'amount', 'method', 'reference', 'reason');
+      if (input.sourceType !== 'overpayment_credit' && input.sourceType !== 'annual_cancellation' && input.sourceType !== 'goodwill')
+        throw new PrepaidInputError();
+      if (input.method !== 'instapay' && input.method !== 'wallet' && input.method !== 'bank_transfer')
+        throw new PrepaidInputError();
+      const creditSettlementId = input.creditSettlementId === undefined || input.creditSettlementId === null
+        ? null : identifier(input.creditSettlementId);
+      const invoiceId = input.invoiceId === undefined || input.invoiceId === null
+        ? null : identifier(input.invoiceId);
+      if ((input.sourceType === 'overpayment_credit') !== (creditSettlementId !== null)
+          || (input.sourceType !== 'overpayment_credit') !== (invoiceId !== null))
+        throw new PrepaidInputError();
+      payload = {
+        sourceType: input.sourceType,
+        creditSettlementId,
+        invoiceId,
+        amount: integer(input.amount, 1_000_000_000_000),
+        method: input.method,
+        reference: shortText(input.reference, 120),
+        reason: shortText(input.reason, 300),
+      };
+      break;
+    }
     default:
       throw new PrepaidInputError();
   }

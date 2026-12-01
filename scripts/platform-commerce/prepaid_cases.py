@@ -1,4 +1,5 @@
 """Exercise the launch migration and signed operations in the populated EX-30 database."""
+import hashlib
 import json
 import runpy
 import uuid
@@ -681,4 +682,261 @@ def run(test):
     test.sql("select public.x30_commercial_audit(null,null,null)", 'user_owner', ok=False)
     test.sql(f"select public.x30_commercial_audit('{demo}',null,null)", 'user_platform', ok=False)
     print('PASS approved capacities, atomic player/branch enforcement, concurrency, expiry, scoped grants and paged audit')
+
+    verify_finance_and_retention(test, academy_a, assigned['id'], first['settlement'], uid)
+    verify_phases_345(test, academy_a, uid)
+
+
+def verify_finance_and_retention(test, academy_a, subscription_id, credit_settlement_id, uid):
+    if not test.sql("select to_regclass('academy.platform_dunning_events')"):
+        dunning_sql = (MIGRATIONS / '20261127120000_ex30_dunning_management.sql').read_text()
+        before_patch, _, rest = dunning_sql.partition('do $migration$')
+        _, _, after_patch = rest.partition('$migration$;')
+        test.sql(before_patch + after_patch)
+    test.sql((MIGRATIONS / '20261212120000_ex30_credits_refunds_finance_retention.sql').read_text())
+
+    def cmd(academy, action, payload, subject='user_platform', operation=None, ok=True):
+        scope_arg = 'null' if academy is None else literal(academy)
+        raw = test.sql(
+            f"select public.x23_command_v1({scope_arg},'{operation or uid()}',{literal(action)},"
+            f"{literal(json.dumps(payload))}::jsonb)",
+            subject,
+            ok=ok,
+        )
+        return json.loads(raw) if ok else None
+
+    def ctx(academy, view, subject='user_platform', ok=True):
+        scope_arg = 'null' if academy is None else literal(academy)
+        raw = test.sql(f"select public.x23_context_v1({scope_arg},{literal(view)})", subject, ok=ok)
+        return json.loads(raw) if ok else None
+
+    # 1. RLS enabled + zero privileges for anon/authenticated on Phase 2 and dunning tables.
+    for table in (
+        'platform_dunning_events',
+        'platform_credit_allocations',
+        'platform_refunds',
+        'platform_export_jobs',
+        'platform_retention_schedules',
+    ):
+        assert test.sql(f"select relrowsecurity from pg_class where oid='academy.{table}'::regclass") == 't', table
+        for role in ('anon', 'authenticated'):
+            for priv in ('SELECT', 'INSERT', 'UPDATE', 'DELETE'):
+                assert test.sql(f"select has_table_privilege('{role}','academy.{table}','{priv}')") == 'f', (table, role, priv)
+            test.sql(f"set role {role}; select * from academy.{table}", ok=False)
+
+    # 2. Credit allocations against due invoices (including settlement & idempotent replay).
+    due_inv_1 = uid()
+    due_inv_2 = uid()
+    test.sql(f"""
+      insert into academy.platform_invoices(id,academy_id,subscription_id,amount,issued_on,due_on,
+        period_start,period_end,created_by)
+      values
+        ('{due_inv_1}','{academy_a}','{subscription_id}',1000,'2027-03-02','2027-03-09','2027-03-15','2027-04-14','fixture'),
+        ('{due_inv_2}','{academy_a}','{subscription_id}',2000,'2027-03-02','2027-03-09','2027-04-15','2027-05-14','fixture');
+    """)
+
+    cmd(academy_a, 'prepaid_apply_credit',
+        {'creditSettlementId': credit_settlement_id, 'targetInvoiceId': due_inv_1, 'amount': 1000},
+        subject='user_owner', ok=False)
+    cmd(academy_a, 'prepaid_apply_credit',
+        {'creditSettlementId': credit_settlement_id, 'targetInvoiceId': due_inv_1, 'amount': 2301},
+        ok=False)
+
+    alloc_op = uid()
+    alloc = cmd(academy_a, 'prepaid_apply_credit',
+                {'creditSettlementId': credit_settlement_id, 'targetInvoiceId': due_inv_1, 'amount': 1000},
+                operation=alloc_op)
+    assert alloc['amount'] == 1000 and alloc['remainingCredit'] == 1300
+    assert alloc['invoiceSettled'] is True and alloc['settlementId'] is not None
+    assert cmd(academy_a, 'prepaid_apply_credit',
+               {'creditSettlementId': credit_settlement_id, 'targetInvoiceId': due_inv_1, 'amount': 1000},
+               operation=alloc_op) == alloc
+    assert test.sql(f"select count(*) from academy.platform_credit_allocations where credit_settlement_id='{credit_settlement_id}'") == '1'
+    assert test.sql(f"select count(*) from academy.platform_settlements where invoice_id='{due_inv_1}' and credit_allocation_id='{alloc['id']}'") == '1'
+
+    # Settled invoice and over-allocation beyond remaining credit (1300) are refused.
+    cmd(academy_a, 'prepaid_apply_credit',
+        {'creditSettlementId': credit_settlement_id, 'targetInvoiceId': due_inv_1, 'amount': 100},
+        ok=False)
+    cmd(academy_a, 'prepaid_apply_credit',
+        {'creditSettlementId': credit_settlement_id, 'targetInvoiceId': due_inv_2, 'amount': 1301},
+        ok=False)
+    partial_alloc = cmd(academy_a, 'prepaid_apply_credit',
+                        {'creditSettlementId': credit_settlement_id, 'targetInvoiceId': due_inv_2, 'amount': 500})
+    assert partial_alloc['invoiceSettled'] is False and partial_alloc['settlementId'] is None
+    assert partial_alloc['remainingCredit'] == 800
+
+    # 3. Manual refunds against remaining credit (800) and refusal of excess.
+    cmd(academy_a, 'prepaid_record_refund',
+        {'sourceType': 'overpayment_credit', 'creditSettlementId': credit_settlement_id, 'invoiceId': None,
+         'amount': 500, 'method': 'bank_transfer', 'reference': 'REFUND-EX30-OWNER', 'reason': 'Unauthorized'},
+        subject='user_owner', ok=False)
+    cmd(academy_a, 'prepaid_record_refund',
+        {'sourceType': 'overpayment_credit', 'creditSettlementId': credit_settlement_id, 'invoiceId': None,
+         'amount': 801, 'method': 'bank_transfer', 'reference': 'REFUND-EX30-EXCESS', 'reason': 'Too large'},
+        ok=False)
+    refund_op = uid()
+    refund = cmd(academy_a, 'prepaid_record_refund',
+                 {'sourceType': 'overpayment_credit', 'creditSettlementId': credit_settlement_id, 'invoiceId': None,
+                  'amount': 500, 'method': 'bank_transfer', 'reference': 'REFUND-EX30-1', 'reason': 'Overpayment returned'},
+                 operation=refund_op)
+    assert refund['status'] == 'recorded' and refund['amount'] == 500 and refund['method'] == 'bank_transfer'
+    assert cmd(academy_a, 'prepaid_record_refund',
+               {'sourceType': 'overpayment_credit', 'creditSettlementId': credit_settlement_id, 'invoiceId': None,
+                'amount': 500, 'method': 'bank_transfer', 'reference': 'REFUND-EX30-1', 'reason': 'Overpayment returned'},
+               operation=refund_op) == refund
+    assert test.sql(f"select academy.x30_credit_remaining('{credit_settlement_id}')") == '300'
+    cmd(academy_a, 'prepaid_record_refund',
+        {'sourceType': 'overpayment_credit', 'creditSettlementId': credit_settlement_id, 'invoiceId': None,
+         'amount': 301, 'method': 'instapay', 'reference': 'REFUND-EX30-EXCESS-2', 'reason': 'Exceeds remaining'},
+        ok=False)
+
+    # 4. Platform finance summary returns non-null separated totals and MRR.
+    ctx(None, 'platform_finance_summary', 'user_owner', ok=False)
+    ctx(academy_a, 'platform_finance_summary', 'user_owner', ok=False)
+    for summary in (ctx(None, 'platform_finance_summary'), ctx(academy_a, 'platform_finance_summary')):
+        for key in ('invoicedTotal', 'confirmedCashTotal', 'appliedToInvoicesTotal',
+                    'unappliedCreditRemaining', 'refundedTotal', 'mrr'):
+            assert summary[key] is not None, (key, summary)
+        for mrr_key in ('activeSubscriptions', 'activeMrr', 'cancelledPendingMrr', 'netMrr'):
+            assert summary['mrr'][mrr_key] is not None, (mrr_key, summary['mrr'])
+    summary_a = ctx(academy_a, 'platform_finance_summary')
+    assert summary_a['unappliedCreditRemaining'] == 300
+    assert summary_a['refundedTotal'] == 500
+    assert summary_a['creditAllocatedTotal'] == 1500
+    assert summary_a['invoicedTotal'] > summary_a['appliedToInvoicesTotal']
+    assert summary_a['confirmedCashTotal'] != summary_a['invoicedTotal']
+
+    # 5. Retention lifecycle transition (active -> read_only, illegal active -> deleted) + owner export in read_only.
+    cmd(academy_a, 'platform_advance_retention', {'nextState': 'deleted', 'effectiveOn': '2027-03-02'}, ok=False)
+    cmd(academy_a, 'platform_advance_retention', {'nextState': 'read_only', 'effectiveOn': '2027-03-02'},
+        subject='user_owner', ok=False)
+    ro_op = uid()
+    ro = cmd(academy_a, 'platform_advance_retention', {'nextState': 'read_only', 'effectiveOn': '2027-03-02'},
+             operation=ro_op)
+    assert ro['previousState'] == 'active' and ro['state'] == 'read_only'
+    assert cmd(academy_a, 'platform_advance_retention', {'nextState': 'read_only', 'effectiveOn': '2027-03-02'},
+               operation=ro_op) == ro
+    assert ctx(academy_a, 'owner_export_status', 'user_owner')['retention']['state'] == 'read_only'
+
+    cmd(academy_a, 'owner_request_export', {'scopes': ['players']}, subject='user_other_owner', ok=False)
+    exp_op = uid()
+    exported = cmd(academy_a, 'owner_request_export', {'scopes': ['players', 'billing', 'players']},
+                   subject='user_owner', operation=exp_op)
+    assert exported['status'] == 'queued' and set(exported['scopes']) == {'players', 'billing'}
+    assert cmd(academy_a, 'owner_request_export', {'scopes': ['players', 'billing', 'players']},
+               subject='user_owner', operation=exp_op) == exported
+    export_status = ctx(academy_a, 'owner_export_status', 'user_owner')
+    assert export_status['exports'] and export_status['exports'][0]['id'] == exported['id']
+    print('PASS EX-30 Phase 2 credit allocations, manual refunds, finance summary, export in read-only, retention transitions and dunning RLS')
+
+
+def verify_phases_345(test, academy_a, uid):
+    test.sql((MIGRATIONS / '20261213120000_ex30_email_verification_and_notifications.sql').read_text())
+    test.sql((MIGRATIONS / '20261214120000_ex30_payment_adapters_paymob_whop.sql').read_text())
+
+    # 1. RLS enabled + zero anon/authenticated privileges on Phases 3-5 tables.
+    for table in (
+        'platform_email_verifications',
+        'platform_notification_log',
+        'platform_provider_subscriptions',
+        'platform_webhook_events',
+    ):
+        assert test.sql(f"select relrowsecurity from pg_class where oid='academy.{table}'::regclass") == 't', table
+        for role in ('anon', 'authenticated'):
+            for priv in ('SELECT', 'INSERT', 'UPDATE', 'DELETE'):
+                assert test.sql(f"select has_table_privilege('{role}','academy.{table}','{priv}')") == 'f', (table, role, priv)
+            test.sql(f"set role {role}; select * from academy.{table}", ok=False)
+
+    # 2. Phase 3: Verified email token gating for safe demo conversion.
+    demo = json.loads(test.sql(
+        "select public.x30_create_demo('Phase 3 Demo','phase3@example.invalid',null)",
+        'user_platform',
+    ))
+    demo_academy = demo['academyId']
+    token_hash = hashlib.sha256(b'ex30-phase3-conversion-token').hexdigest()
+
+    # Conversion must fail before a token is issued and verified.
+    test.sql(
+        f"select public.x30_convert_demo_v2('{demo_academy}','{token_hash}','Converted Clean Academy','en','football','{uid()}')",
+        'user_platform',
+        ok=False,
+    )
+
+    issue_op = uid()
+    issued = json.loads(test.sql(
+        f"select public.x30_demo_issue_verification_v1('{demo_academy}','demo_convert','phase3@example.invalid','{token_hash}','{issue_op}')",
+        'user_platform',
+    ))
+    assert issued['purpose'] == 'demo_convert' and issued['verificationId']
+
+    # Unconfirmed token still fails conversion.
+    test.sql(
+        f"select public.x30_convert_demo_v2('{demo_academy}','{token_hash}','Converted Clean Academy','en','football','{uid()}')",
+        'user_platform',
+        ok=False,
+    )
+
+    confirmed = json.loads(test.sql(
+        f"select public.x30_demo_confirm_verification_v1('{demo_academy}','{token_hash}')",
+        'user_platform',
+    ))
+    assert confirmed['verified'] is True and confirmed['verificationId'] == issued['verificationId']
+
+    convert_op = uid()
+    converted = json.loads(test.sql(
+        f"select public.x30_convert_demo_v2('{demo_academy}','{token_hash}','Converted Clean Academy','en','football','{convert_op}')",
+        'user_platform',
+    ))
+    assert converted['accountType'] == 'free' and converted['setupComplete'] is False
+    new_academy_id = converted['newAcademyId']
+    assert test.sql(f"select account_type from academy.academies where id='{new_academy_id}'") == 'free'
+    assert test.sql(f"select setup_complete from academy.academies where id='{new_academy_id}'") == 'f'
+    assert test.sql(f"select consumed_at is not null from academy.platform_email_verifications where id='{issued['verificationId']}'") == 't'
+
+    # Idempotent replay with same operation returns same newAcademyId; new operation with consumed token fails.
+    replayed = json.loads(test.sql(
+        f"select public.x30_convert_demo_v2('{demo_academy}','{token_hash}','Converted Clean Academy','en','football','{convert_op}')",
+        'user_platform',
+    ))
+    assert replayed == converted and replayed['newAcademyId'] == new_academy_id
+    test.sql(
+        f"select public.x30_convert_demo_v2('{demo_academy}','{token_hash}','Converted Clean Academy','en','football','{uid()}')",
+        'user_platform',
+        ok=False,
+    )
+
+    # 3. Phases 4 & 5: Invoice issuer defaults and webhook ingestion guards.
+    assert test.sql("select count(*) from academy.platform_invoices where issued_by <> 'academyos_manual'") == '0'
+    payload_hash = hashlib.sha256(b'{"type":"payment.succeeded"}').hexdigest()
+    sub_ext_id = 'mem_whop_sub_001'
+
+    test.sql(
+        f"set role authenticated; select academy.x30_ingest_provider_webhook('whop','test','evt_role_check','payment.succeeded','{academy_a}','{sub_ext_id}','2027-03-10T12:00:00Z','{payload_hash}')",
+        ok=False,
+    )
+
+    processed = json.loads(test.sql(
+        f"select academy.x30_ingest_provider_webhook('whop','test','evt_whop_1','payment.succeeded','{academy_a}','{sub_ext_id}','2027-03-10T12:00:00Z','{payload_hash}')"
+    ))
+    assert processed['status'] == 'processed' and processed['reviewReason'] is None
+
+    duplicate = json.loads(test.sql(
+        f"select academy.x30_ingest_provider_webhook('whop','test','evt_whop_1','payment.succeeded','{academy_a}','{sub_ext_id}','2027-03-10T12:00:00Z','{payload_hash}')"
+    ))
+    assert duplicate['status'] == 'ignored_duplicate' and duplicate['id'] == processed['id']
+
+    out_of_order = json.loads(test.sql(
+        f"select academy.x30_ingest_provider_webhook('whop','test','evt_whop_older','payment.succeeded','{academy_a}','{sub_ext_id}','2027-03-09T12:00:00Z','{payload_hash}')"
+    ))
+    assert out_of_order['status'] == 'review_required' and out_of_order['reviewReason'] == 'out_of_order_event_timestamp'
+
+    chargeback = json.loads(test.sql(
+        f"select academy.x30_ingest_provider_webhook('paymob','test','evt_paymob_cb_1','chargeback.created','{academy_a}','998877','2027-03-11T12:00:00Z','{payload_hash}')"
+    ))
+    assert chargeback['status'] == 'review_required' and chargeback['reviewReason'] == 'chargeback_requires_assessment'
+
+    print('PASS EX-30 Phases 3-5 verified demo conversion, email/webhook RLS, Paymob/Whop out-of-order and chargeback guards')
+
+
 

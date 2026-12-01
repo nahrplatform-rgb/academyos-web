@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Input } from './ui/controls';
+import { Button, Input, Select } from './ui/controls';
 
 type Totals = {
   invoiced: number;
@@ -12,15 +12,57 @@ type Totals = {
   pendingClaims: number;
 };
 
+type AvailableCredit = {
+  settlementId: string;
+  originalAmount: number;
+  remainingAmount: number;
+  createdAt: string;
+};
+
+type RefundRecord = {
+  id: string;
+  sourceType: 'overpayment_credit' | 'annual_cancellation' | 'goodwill';
+  amount: number;
+  method: 'instapay' | 'wallet' | 'bank_transfer';
+  reference: string;
+  reason: string;
+  status: string;
+  createdAt: string;
+};
+
+type AcademyFinanceSummary = {
+  unappliedCreditRemaining: number;
+  refundedTotal: number;
+  unpaidOutstandingTotal: number;
+  availableCredits: AvailableCredit[];
+  refunds: RefundRecord[];
+};
+
 type Props = {
   t: (en: string, ar: string) => string;
   refresh: number;
   read: <T>(input: Record<string, unknown>) => Promise<T>;
+  command?: (action: string, fields: Record<string, unknown>) => Promise<boolean>;
+  allowed?: boolean;
 };
 
-export default function PlatformReceivables({ t, refresh, read }: Props) {
+const uuidPattern = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
+
+function amountInCents(input: string) {
+  const normalized = input.trim().replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660)).replace('٫', '.');
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(normalized)) return 0;
+  const [whole, fraction = ''] = normalized.split('.');
+  return Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+}
+
+export default function PlatformReceivables({ t, refresh, read, command, allowed = true }: Props) {
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<{ refresh: number; totals?: Totals }>({ refresh: -1 });
+  const [creditsOpen, setCreditsOpen] = useState(false);
+  const [financeRefresh, setFinanceRefresh] = useState(0);
+  const financeKey = `${refresh}:${financeRefresh}`;
+  const [financeSnapshot, setFinanceSnapshot] = useState<{ key: string; summary?: AcademyFinanceSummary }>({ key: '' });
+
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -30,6 +72,17 @@ export default function PlatformReceivables({ t, refresh, read }: Props) {
     );
     return () => { active = false; };
   }, [open, read, refresh]);
+
+  useEffect(() => {
+    if (!creditsOpen) return;
+    let active = true;
+    void read<AcademyFinanceSummary>({ action: 'platform_finance_summary' }).then(
+      summary => { if (active) setFinanceSnapshot({ key: financeKey, summary }); },
+      () => { if (active) setFinanceSnapshot({ key: financeKey }); },
+    );
+    return () => { active = false; };
+  }, [creditsOpen, financeKey, read]);
+
   const rows: [keyof Totals, string][] = [
     ['invoiced', t('Invoiced', 'المفوتر')],
     ['confirmedCash', t('Confirmed cash', 'النقد المؤكد')],
@@ -38,15 +91,195 @@ export default function PlatformReceivables({ t, refresh, read }: Props) {
     ['unpaidOutstanding', t('Unpaid invoices', 'الفواتير غير المسددة')],
     ['pendingClaims', t('Claims awaiting review', 'المطالبات قيد المراجعة')],
   ];
-  return <details onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>{t('Commercial reconciliation', 'تسوية الحسابات التجارية')}</summary>
-    {open && (snapshot.refresh !== refresh
-      ? <p role="status">{t('Loading reconciliation…', 'جارٍ تحميل التسوية…')}</p>
-      : snapshot.totals
-        ? <dl>{rows.map(([key, label]) => <div key={key}><dt>{label}</dt>
-          <dd><bdi>{key === 'pendingClaims' ? snapshot.totals![key] : (snapshot.totals![key] / 100).toFixed(2)}</bdi></dd></div>)}</dl>
-        : <p role="alert">{t('Reconciliation is unavailable.', 'التسوية غير متاحة.')}</p>)}
-  </details>;
+  return <>
+    <details onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary>{t('Commercial reconciliation', 'تسوية الحسابات التجارية')}</summary>
+      {open && (snapshot.refresh !== refresh
+        ? <p role="status">{t('Loading reconciliation…', 'جارٍ تحميل التسوية…')}</p>
+        : snapshot.totals
+          ? <dl>{rows.map(([key, label]) => <div key={key}><dt>{label}</dt>
+            <dd><bdi>{key === 'pendingClaims' ? snapshot.totals![key] : (snapshot.totals![key] / 100).toFixed(2)}</bdi></dd></div>)}</dl>
+          : <p role="alert">{t('Reconciliation is unavailable.', 'التسوية غير متاحة.')}</p>)}
+    </details>
+    <details id="commercial-credits-refunds" onToggle={event => setCreditsOpen(event.currentTarget.open)}>
+      <summary>{t('Credits and manual refunds', 'الأرصدة والاستردادات اليدوية')}</summary>
+      {creditsOpen && (financeSnapshot.key !== financeKey
+        ? <p role="status">{t('Loading credits and refunds…', 'جارٍ تحميل الأرصدة والاستردادات…')}</p>
+        : financeSnapshot.summary
+          ? <CreditsAndRefunds t={t} summary={financeSnapshot.summary} allowed={allowed} command={command}
+            onUpdated={() => setFinanceRefresh(value => value + 1)} />
+          : <p role="alert">{t('Credits and refunds are unavailable.', 'الأرصدة والاستردادات غير متاحة.')}</p>)}
+    </details>
+  </>;
+}
+
+function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
+  t: Props['t'];
+  summary: AcademyFinanceSummary;
+  allowed: boolean;
+  command?: Props['command'];
+  onUpdated: () => void;
+}) {
+  const [applyCreditId, setApplyCreditId] = useState('');
+  const [applyInvoiceId, setApplyInvoiceId] = useState('');
+  const [applyAmount, setApplyAmount] = useState('');
+  const [refundSourceType, setRefundSourceType] = useState<'overpayment_credit' | 'annual_cancellation' | 'goodwill'>('overpayment_credit');
+  const [refundCreditId, setRefundCreditId] = useState('');
+  const [refundInvoiceId, setRefundInvoiceId] = useState('');
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundMethod, setRefundMethod] = useState<'instapay' | 'wallet' | 'bank_transfer'>('instapay');
+  const [refundReference, setRefundReference] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [submitting, setSubmitting] = useState<'apply' | 'refund' | null>(null);
+
+  const applyCents = amountInCents(applyAmount);
+  const refundCents = amountInCents(refundAmount);
+  const canCommand = Boolean(command) && allowed && submitting === null;
+  const canSubmitApply = canCommand
+    && uuidPattern.test(applyCreditId.trim())
+    && uuidPattern.test(applyInvoiceId.trim())
+    && applyCents >= 1;
+  const refundTargetValid = refundSourceType === 'overpayment_credit'
+    ? uuidPattern.test(refundCreditId.trim())
+    : uuidPattern.test(refundInvoiceId.trim());
+  const canSubmitRefund = canCommand
+    && refundTargetValid
+    && refundCents >= 1
+    && refundReference.trim().length > 0
+    && refundReason.trim().length > 0;
+
+  const sourceLabels: Record<RefundRecord['sourceType'], string> = {
+    overpayment_credit: t('Overpayment credit', 'رصيد دفع زائد'),
+    annual_cancellation: t('Annual cancellation', 'إلغاء سنوي'),
+    goodwill: t('Goodwill', 'حسن نية'),
+  };
+  const methodLabels: Record<RefundRecord['method'], string> = {
+    instapay: t('InstaPay', 'إنستاباي'),
+    wallet: t('Mobile wallet', 'محفظة إلكترونية'),
+    bank_transfer: t('Bank transfer', 'تحويل بنكي'),
+  };
+
+  return <div style={{ display: 'grid', gap: '1rem', paddingBlockStart: '0.5rem' }}>
+    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))', gap: '0.75rem', marginBlock: 0 }}>
+      <div><dt>{t('Unapplied credit', 'الرصيد غير المخصص')}</dt><dd><bdi>{(summary.unappliedCreditRemaining / 100).toFixed(2)}</bdi></dd></div>
+      <div><dt>{t('Refunded', 'المسترد')}</dt><dd><bdi>{(summary.refundedTotal / 100).toFixed(2)}</bdi></dd></div>
+      <div><dt>{t('Unpaid outstanding', 'المتبقي غير المدفوع')}</dt><dd><bdi>{(summary.unpaidOutstandingTotal / 100).toFixed(2)}</bdi></dd></div>
+    </dl>
+
+    <section aria-labelledby="available-credits-title">
+      <h3 id="available-credits-title">{t('Available credits', 'الأرصدة المتاحة')}</h3>
+      {summary.availableCredits.length === 0
+        ? <p>{t('No unapplied credits.', 'لا توجد أرصدة غير مخصصة.')}</p>
+        : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {summary.availableCredits.map(credit => <li key={credit.settlementId} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center', paddingBlock: '0.4rem', borderBlockEnd: '1px solid var(--line)' }}>
+            <span>
+              <bdi>{credit.settlementId}</bdi> · {t('Remaining', 'المتبقي')}: <bdi>{(credit.remainingAmount / 100).toFixed(2)}</bdi> / <bdi>{(credit.originalAmount / 100).toFixed(2)}</bdi>
+            </span>
+            <Button type="button" onClick={() => {
+              const formatted = (credit.remainingAmount / 100).toFixed(2);
+              setApplyCreditId(credit.settlementId);
+              setApplyAmount(formatted);
+              if (refundSourceType === 'overpayment_credit') {
+                setRefundCreditId(credit.settlementId);
+                setRefundAmount(formatted);
+              }
+            }}>{t('Use credit', 'استخدام الرصيد')}</Button>
+          </li>)}
+        </ul>}
+    </section>
+
+    <form aria-labelledby="apply-credit-title" onSubmit={async event => {
+      event.preventDefault();
+      if (!command || !canSubmitApply) return;
+      setSubmitting('apply');
+      try {
+        if (await command('prepaid_apply_credit', {
+          creditSettlementId: applyCreditId.trim(),
+          targetInvoiceId: applyInvoiceId.trim(),
+          amount: applyCents,
+        })) {
+          setApplyCreditId('');
+          setApplyInvoiceId('');
+          setApplyAmount('');
+          onUpdated();
+        }
+      } finally { setSubmitting(null); }
+    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+      <h3 id="apply-credit-title">{t('Apply credit to invoice', 'تخصيص رصيد لفاتورة')}</h3>
+      <label>{t('Credit settlement ID', 'معرّف تسوية الرصيد')} <Input required value={applyCreditId}
+        disabled={!canCommand} onChange={event => setApplyCreditId(event.target.value)} /></label>
+      <label>{t('Target invoice ID', 'معرّف الفاتورة المستهدفة')} <Input required value={applyInvoiceId}
+        disabled={!canCommand} onChange={event => setApplyInvoiceId(event.target.value)} /></label>
+      <label>{t('Amount', 'المبلغ')} <Input required inputMode="decimal" placeholder="0.00" value={applyAmount}
+        disabled={!canCommand} onChange={event => setApplyAmount(event.target.value)} /></label>
+      <Button type="submit" disabled={!canSubmitApply}>
+        {submitting === 'apply' ? t('Applying credit…', 'جارٍ تخصيص الرصيد…') : t('Apply credit', 'تخصيص الرصيد')}
+      </Button>
+    </form>
+
+    <form aria-labelledby="record-refund-title" onSubmit={async event => {
+      event.preventDefault();
+      if (!command || !canSubmitRefund) return;
+      setSubmitting('refund');
+      try {
+        if (await command('prepaid_record_refund', {
+          sourceType: refundSourceType,
+          ...(refundSourceType === 'overpayment_credit'
+            ? { creditSettlementId: refundCreditId.trim(), invoiceId: null }
+            : { creditSettlementId: null, invoiceId: refundInvoiceId.trim() }),
+          amount: refundCents,
+          method: refundMethod,
+          reference: refundReference.trim(),
+          reason: refundReason.trim(),
+        })) {
+          setRefundCreditId('');
+          setRefundInvoiceId('');
+          setRefundAmount('');
+          setRefundReference('');
+          setRefundReason('');
+          onUpdated();
+        }
+      } finally { setSubmitting(null); }
+    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+      <h3 id="record-refund-title">{t('Record manual refund', 'تسجيل استرداد يدوي')}</h3>
+      <label>{t('Refund source', 'مصدر الاسترداد')} <Select value={refundSourceType} disabled={!canCommand}
+        onChange={event => setRefundSourceType(event.target.value as typeof refundSourceType)}>
+        <option value="overpayment_credit">{sourceLabels.overpayment_credit}</option>
+        <option value="annual_cancellation">{sourceLabels.annual_cancellation}</option>
+        <option value="goodwill">{sourceLabels.goodwill}</option>
+      </Select></label>
+      {refundSourceType === 'overpayment_credit'
+        ? <label>{t('Credit settlement ID', 'معرّف تسوية الرصيد')} <Input required value={refundCreditId}
+          disabled={!canCommand} onChange={event => setRefundCreditId(event.target.value)} /></label>
+        : <label>{t('Settled invoice ID', 'معرّف الفاتورة المسددة')} <Input required value={refundInvoiceId}
+          disabled={!canCommand} onChange={event => setRefundInvoiceId(event.target.value)} /></label>}
+      <label>{t('Amount', 'المبلغ')} <Input required inputMode="decimal" placeholder="0.00" value={refundAmount}
+        disabled={!canCommand} onChange={event => setRefundAmount(event.target.value)} /></label>
+      <label>{t('Refund method', 'طريقة الاسترداد')} <Select value={refundMethod} disabled={!canCommand}
+        onChange={event => setRefundMethod(event.target.value as typeof refundMethod)}>
+        <option value="instapay">{methodLabels.instapay}</option>
+        <option value="wallet">{methodLabels.wallet}</option>
+        <option value="bank_transfer">{methodLabels.bank_transfer}</option>
+      </Select></label>
+      <label>{t('External reference', 'المرجع الخارجي')} <Input required maxLength={120} value={refundReference}
+        disabled={!canCommand} onChange={event => setRefundReference(event.target.value)} /></label>
+      <label>{t('Reason', 'السبب')} <Input required maxLength={300} value={refundReason}
+        disabled={!canCommand} onChange={event => setRefundReason(event.target.value)} /></label>
+      <Button type="submit" disabled={!canSubmitRefund}>
+        {submitting === 'refund' ? t('Recording refund…', 'جارٍ تسجيل الاسترداد…') : t('Record refund', 'تسجيل الاسترداد')}
+      </Button>
+    </form>
+
+    {summary.refunds.length > 0 && <section aria-labelledby="recorded-refunds-title">
+      <h3 id="recorded-refunds-title">{t('Recorded refunds', 'الاستردادات المسجلة')}</h3>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {summary.refunds.map(refund => <li key={refund.id} style={{ paddingBlock: '0.4rem', borderBlockEnd: '1px solid var(--line)' }}>
+          <span>{sourceLabels[refund.sourceType] ?? refund.sourceType} · <bdi>{(refund.amount / 100).toFixed(2)}</bdi> · {methodLabels[refund.method] ?? refund.method} · <bdi>{refund.reference}</bdi></span>
+          {' · '}<span>{refund.reason}</span>
+        </li>)}
+      </ul>
+    </section>}
+  </div>;
 }
 
 type CapacityResource = { base: number | null; effective: number | null; used: number | null; exception: { limit: number; expiresOn: string; reason: string } | null };

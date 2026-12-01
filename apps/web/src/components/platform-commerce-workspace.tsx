@@ -415,7 +415,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
           initialInvoice={selectedInvoice} locale={ar ? 'ar' : 'en'} read={readPrepaid} />}
         {!platform && academy && context.launchSettingsAvailable && <PlatformAcademyBillingSettings key={`settings:${academy}`}
           {...{ academy, t, allowed, refresh, command }} read={readPrepaid} />}
-        {platform && academy && context.launchSettingsAvailable && <PlatformReceivables key={`receivables:${academy}`} t={t} refresh={refresh} read={readPrepaid} />}
+        {platform && academy && context.launchSettingsAvailable && <PlatformReceivables key={`receivables:${academy}`} t={t} refresh={refresh} read={readPrepaid} command={command} allowed={allowed} />}
         {platform && academy && context.launchSettingsAvailable && context.subscription &&
           context.capacity && <CapacityException key={`exception:${academy}`} t={t}
             resources={context.capacity.resources} allowed={allowed} command={command} />}
