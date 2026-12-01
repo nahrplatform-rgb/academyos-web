@@ -45,6 +45,10 @@ def connect_env(read_only=True):
     env = {k: v for k, v in os.environ.items()
            if not k.startswith("PG") and not k.startswith("BACKUP_DATABASE_")
            and k != "BACKUP_SUPABASE_SECRET_KEY" and k != "R2_"}
+    certificate = ROOT / "scripts/backups/supabase-prod-ca-2021.crt"
+    if hashlib.sha256(certificate.read_bytes()).hexdigest() != \
+            "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7":
+        raise ApplyError("Supabase trust certificate differs from the reviewed copy")
     env.update(
         PGHOST=require_env(),
         PGPORT="5432",
@@ -52,6 +56,7 @@ def connect_env(read_only=True):
         PGPASSWORD=os.environ["BACKUP_DATABASE_PASSWORD"],
         PGDATABASE="postgres",
         PGSSLMODE="verify-full",
+        PGSSLROOTCERT=str(certificate),
         PGCONNECT_TIMEOUT="15",
         PGOPTIONS=f"-c default_transaction_read_only={'on' if read_only else 'off'} -c statement_timeout=600000 -c lock_timeout=30000",
     )
