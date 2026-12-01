@@ -1,0 +1,54 @@
+{
+  "migration": "20261211120000",
+  "migration_file": "supabase/migrations/20261211120000_ex30_capacity_limits_and_audit.sql",
+  "migration_sha256": "ab87a11c8eb03ab28339fc648b5e565932a4eefd80846d2a3f12704e0c9772e8",
+  "apply_mechanism": "GitHub workflow staging-migration-apply.yml, operation=apply, environment staging-backups; credentials stayed in the runner; agent held none",
+  "plan_run": {
+    "run_id": 46600632335,
+    "result": "already_applied=false, latest ledger 20261210121000, 121 tables / 121 RLS, approved checksum match"
+  },
+  "first_apply_run": {
+    "run_id": 46600825986,
+    "outcome": "DDL transaction committed (schema changed) but strict post-check failed because raw psql SQL does not write supabase_migrations.schema_migrations",
+    "diagnosis": "table count stayed 121 because the migration renames platform_program_exceptions to platform_capacity_exceptions (net zero) and adds columns; fingerprint shift confirmed the rename/columns; ledger row was simply never recorded"
+  },
+  "repair_prs": [
+    {"pr": 14, "commit": "2342739", "content": "probe to_regclass before re-running DDL; insert ledger row idempotently using the table's actual column shape; Foundation 46602620693 passed 60/60"},
+    {"pr": 15, "commit": "813d013", "content": "add readback operation; first readback run 46612106859 failed on verified_subject 'Invalid identity' as expected for identity-free runner; Foundation 46608098935 passed 60/60"},
+    {"pr": 16, "commit": "06df3bc", "content": "rework readback to identity-free DB definition/privilege checks plus HTTP probes; Foundation 46612617179 passed 60/60"}
+  ],
+  "successful_apply_run": {
+    "run_id": 46607577198,
+    "merge_commit": "98e8420",
+    "applied_version": "20261211120000",
+    "ledger_tail_after": ["20261210120000", "20261210121000", "20261211120000"],
+    "post_apply_checks": "ledger, RLS on platform_capacity_exceptions, client grants blocked, new limit columns null on existing rows, fingerprints unchanged except expected excluded columns and renamed table"
+  },
+  "readback_run": {
+    "run_id": 46617024447,
+    "merge_commit": "13a50c6 / served by workflow at merge 06df3bc merged tree",
+    "failed_checks": [],
+    "verified": {
+      "limit_columns_present": "player_limit/branch_limit/staff_limit on platform_plan_versions and platform_catalog_versions",
+      "capacity_exceptions_rls": true,
+      "capacity_exception_resource_check_constraint": true,
+      "grant_writer_validates_payload": "resource enum, ^[1-9][0-9]{0,8}$ limit, must-extend-current-capacity, demo fence markers in academy.x30_grant_capacity definition",
+      "grant_writer_uses_platform_authority": "m1_platform() in definition",
+      "context_carries_capacity": "commercialStatus, capacity, capacityExceptionsAvailable in public.x23_context_v1 definition",
+      "command_routes_capacity_grant": "platform_grant_capacity_exception routed to x30_grant_capacity in public.x23_command_v1 definition",
+      "audit_fences_demo_and_authority": "m1_platform() and account_type<>'demo' in academy.x30_commercial_audit definition",
+      "audit_paging": "p_before/p_action present",
+      "audit_route_in_gateway_allowlist": "x30_commercial_audit in academy.verified_subject definition",
+      "execute_privileges": "anon denied and authenticated granted for x23_context_v1, x23_command_v1, x30_commercial_audit",
+      "ledger_tail": ["20261210120000", "20261210121000", "20261211120000"]
+    }
+  },
+  "http_probe_honesty_note": "The runner's unauthenticated POST /api/platform-commerce returned 404 and was recorded without assertion. Follow-up investigation: middleware src/proxy.ts fences /:locale/platform(.*) (which matches /api/platform-commerce with locale='api') via auth.protect(); Clerk's production protect-rewrite returns 404 with x-clerk-auth-status=signed-out for signed-out requests, deliberately hiding the route. Local dev instead redirects (307) to sign-in, and sibling API route /api/trainer-compensation returns 405 on the same hosted build, proving API routes serve. The hosted 404 is the access fence working as designed; functional exercise of the route requires a signed-in session (pending Owner sign-in).",
+  "alias_movement_note": "Each merge to main creates a production-target Vercel deployment that takes the staging.academy.nahr.dev alias. The alias moved from the Owner-promoted dpl_qD1seEwJR5mz19wTJQvqsX3CSodM (c2f259f) to dpl_EJi1MjK9oVHHfwk75Do3rA6cFbxc (742a466, PR #16 merge). c2f259f is an ancestor of 742a466 and the diff touches only docs, evidence, and staging scripts/workflow files - no app or supabase code - so the served application equals the promoted candidate. Recorded honestly instead of claiming the promoted deployment still serves.",
+  "remaining": [
+    "bilingual signed-in checks of status/limits/audit surfaces (blocked at Clerk password step, Owner custody)",
+    "hosted original-approval replay (same sign-in dependency)",
+    "formal Owner acceptance"
+  ],
+  "recorded": "2026-12-01"
+}
