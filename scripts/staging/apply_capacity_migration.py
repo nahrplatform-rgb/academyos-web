@@ -113,9 +113,8 @@ def fingerprint_sql():
 
 def ledger(env):
     raw = psql(env, """
-    select coalesce(jsonb_agg(jsonb_build_object('version',version,'checksum',checksum)
-      order by version),'[]') from supabase_migrations.schema_migrations
-      where version >= '20261126000000'
+    select coalesce(jsonb_agg(jsonb_build_object('version',version) order by version),'[]')
+      from supabase_migrations.schema_migrations where version >= '20261126000000'
     """)
     return json.loads(raw)
 
