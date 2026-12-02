@@ -120,7 +120,7 @@ export function platformCommerceRequest(input: unknown) {
   }
 
   if (act === 'publish_plan' && a !== null) throw new CommerceInputError();
-  if (a === null && !['publish_plan', 'create_demo', 'use_invitation', 'prepare_demo_delivery', 'set_demo_delivery'].includes(act)) throw new CommerceInputError();
+  if (a === null && !['publish_plan', 'create_demo', 'use_invitation', 'prepare_demo_delivery', 'set_demo_delivery', 'catalog_set_provider_ids'].includes(act)) throw new CommerceInputError();
   if (act === 'create_demo' && a !== null) throw new CommerceInputError();
   if (act === 'use_invitation' && a !== null) throw new CommerceInputError();
   if (['prepare_demo_delivery', 'set_demo_delivery'].includes(act) && a !== null) throw new CommerceInputError();
@@ -326,6 +326,19 @@ export function platformCommerceRequest(input: unknown) {
         sport: text(request.sport, 40),
       };
       break;
+    case 'owner_download_export':
+      allow(command, ['exportId']);
+      payload = { exportId: uuid(request.exportId) };
+      break;
+    case 'catalog_set_provider_ids': {
+      allow(['action', 'operation', 'catalogId', 'paymobPlanId', 'whopPlanId']);
+      const paymobPlanId = request.paymobPlanId === undefined || request.paymobPlanId === null || request.paymobPlanId === ''
+        ? null : positiveInteger(request.paymobPlanId, 2_147_483_647);
+      const whopPlanId = request.whopPlanId === undefined || request.whopPlanId === null || request.whopPlanId === ''
+        ? null : text(request.whopPlanId, 120);
+      payload = { catalogId: uuid(request.catalogId), paymobPlanId, whopPlanId };
+      break;
+    }
     default:
       throw new CommerceInputError();
   }
@@ -362,6 +375,15 @@ export function platformCommerceRequest(input: unknown) {
     return { rpc: 'x30_convert_demo_v2', args: {
       p_demo_academy_id: a, p_token_hash: payload.tokenHash, p_academy_name: payload.academyName,
       p_language: payload.language, p_sport: payload.sport, p_operation_id: op,
+    } };
+  }
+  if (act === 'owner_download_export') {
+    return { rpc: 'x30_build_export_payload_v1', args: { p_academy_id: a, p_export_id: payload.exportId } };
+  }
+  if (act === 'catalog_set_provider_ids') {
+    return { rpc: 'x30_set_catalog_provider_ids_v1', args: {
+      p_catalog_id: payload.catalogId, p_paymob_plan_id: payload.paymobPlanId,
+      p_whop_plan_id: payload.whopPlanId, p_operation_id: op,
     } };
   }
   if (act.startsWith('plan_change_')) {

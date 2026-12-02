@@ -685,6 +685,7 @@ def run(test):
 
     verify_finance_and_retention(test, academy_a, assigned['id'], first['settlement'], uid)
     verify_phases_345(test, academy_a, uid)
+    verify_e2e_wiring(test, academy_a, uid)
 
 
 def verify_finance_and_retention(test, academy_a, subscription_id, credit_settlement_id, uid):
@@ -937,6 +938,99 @@ def verify_phases_345(test, academy_a, uid):
     assert chargeback['status'] == 'review_required' and chargeback['reviewReason'] == 'chargeback_requires_assessment'
 
     print('PASS EX-30 Phases 3-5 verified demo conversion, email/webhook RLS, Paymob/Whop out-of-order and chargeback guards')
+
+
+def verify_e2e_wiring(test, academy_a, uid):
+    test.sql((MIGRATIONS / '20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql').read_text())
+
+    # 1. Request an export job via owner_request_export and build real export payload as Academy Owner.
+    export_job = json.loads(test.sql(
+        f"select public.x23_command_v1('{academy_a}','{uid()}','owner_request_export',"
+        "'{\"scopes\":[\"players\",\"billing\"]}'::jsonb)",
+        'user_owner',
+    ))
+    export_id = export_job['id']
+    test.sql(
+        f"select public.x30_build_export_payload_v1('{academy_a}','{export_id}')",
+        'user_other_owner',
+        ok=False,
+    )
+    export_payload = json.loads(test.sql(
+        f"select public.x30_build_export_payload_v1('{academy_a}','{export_id}')",
+        'user_owner',
+    ))
+    assert {'exportId', 'academyId', 'scopes', 'data'} <= set(export_payload), export_payload
+    assert export_payload['exportId'] == export_id
+    assert export_payload['academyId'] == academy_a
+    assert 'billing' in export_payload['scopes']
+    assert 'billing' in export_payload['data']
+    assert {'invoices', 'settlements', 'refunds'} <= set(export_payload['data']['billing'])
+    assert test.sql(f"select status from academy.platform_export_jobs where id='{export_id}'") == 'ready'
+
+    # 2. Platform Owner catalog provider ID mapping + 42501 check for non-platform callers.
+    catalog_id = test.sql("select id from academy.platform_catalog_versions order by id limit 1")
+    assert catalog_id
+    test.sql(
+        f"select public.x30_set_catalog_provider_ids_v1('{catalog_id}',4242,'plan_whop_sandbox_01','{uid()}')",
+        'user_owner',
+        ok=False,
+    )
+    test.sql(
+        f"do $$ begin perform public.x30_set_catalog_provider_ids_v1('{catalog_id}',4242,'plan_whop_sandbox_01','{uid()}'); "
+        "raise exception 'expected 42501'; exception when sqlstate '42501' then null; end $$",
+        'user_owner',
+    )
+    cat_op = uid()
+    mapped = json.loads(test.sql(
+        f"select public.x30_set_catalog_provider_ids_v1('{catalog_id}',4242,'plan_whop_sandbox_01','{cat_op}')",
+        'user_platform',
+    ))
+    assert mapped == {
+        'action': 'catalog_set_provider_ids',
+        'catalogId': catalog_id,
+        'paymobPlanId': 4242,
+        'whopPlanId': 'plan_whop_sandbox_01',
+    }
+    assert json.loads(test.sql(
+        f"select public.x30_set_catalog_provider_ids_v1('{catalog_id}',4242,'plan_whop_sandbox_01','{cat_op}')",
+        'user_platform',
+    )) == mapped
+    assert test.sql(
+        f"select paymob_plan_id::text || '|' || coalesce(whop_plan_id,'') "
+        f"from academy.platform_catalog_versions where id='{catalog_id}'"
+    ) == '4242|plan_whop_sandbox_01'
+
+    # 3. Service-role webhook ingestion & atomic invoice settlement + idempotent duplicate replay.
+    whop_event_id = f'evt_whop_e2e_{uid()}'
+    whop_sub_id = f'mem_whop_e2e_{uid()}'
+    whop_hash = hashlib.sha256(b'{"type":"payment.succeeded","e2e":true}').hexdigest()
+    webhook_query = (
+        "select public.x30_service_ingest_webhook_v1("
+        f"'whop','test','{whop_event_id}','payment.succeeded','{academy_a}',"
+        f"'{whop_sub_id}','cus_whop_e2e_01','plan_whop_sandbox_01',100000,"
+        f"'2027-03-15T12:00:00Z','{whop_hash}')"
+    )
+    test.sql(f"set role authenticated; {webhook_query}", ok=False)
+    webhook_res = json.loads(test.sql(webhook_query))
+    assert webhook_res['status'] == 'processed', webhook_res
+    assert webhook_res['settlementId'] is not None, webhook_res
+    assert test.sql(
+        "select i.issued_by from academy.platform_settlements s "
+        "join academy.platform_invoices i on i.id=s.invoice_id "
+        f"where s.id='{webhook_res['settlementId']}'"
+    ) == 'whop'
+
+    replay_res = json.loads(test.sql(webhook_query))
+    assert replay_res['status'] == 'ignored_duplicate', replay_res
+    assert replay_res['settlementId'] is None, replay_res
+
+    # 4. Service-role commercial lifecycle cron.
+    test.sql("set role authenticated; select public.x30_run_commercial_lifecycle_cron_v1()", ok=False)
+    cron_res = json.loads(test.sql("select public.x30_run_commercial_lifecycle_cron_v1()"))
+    for key in ('expiredExports', 'purgedProofs', 'heldDemos', 'deletedDemos', 'advancedRetention'):
+        assert isinstance(cron_res[key], int) and not isinstance(cron_res[key], bool), (key, cron_res)
+
+    print('PASS EX-30 E2E wiring: export payload download, catalog provider IDs, webhook DB settlement and lifecycle cron')
 
 
 
