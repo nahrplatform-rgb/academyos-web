@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "5fc1748a441ab7f3813472bc83081534f543af61",
+  "source_anchor": "683ae2f1cb9c55d83c69c079cecbbc1b58727639",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -1100,8 +1100,8 @@
     },
     {
       "path": "apps/web/src/lib/payments/whop.ts",
-      "sha256": "0ce327d6d49d971c9bb5b8259255d2ca42c8a65160bf856b5a952d06f6c792f4",
-      "bytes": 5306
+      "sha256": "db2bbde0a9bd86f9f7b7d57e6414c162055809d9a9236afd19e7ee7104577491",
+      "bytes": 5309
     },
     {
       "path": "apps/web/src/lib/paymob-renewal.ts",
@@ -1150,8 +1150,8 @@
     },
     {
       "path": "apps/web/src/lib/platform-commercial-phases345.test.ts",
-      "sha256": "390e30c9f48192362027d637ed373eb0a7510c56854384fc9de60e4ab56c3c84",
-      "bytes": 18994
+      "sha256": "26f7ecc9bfb19637e29f45f70124218db7b53716e2da25098ed32ba2d29e295c",
+      "bytes": 18997
     },
     {
       "path": "apps/web/src/lib/platform-e2e-wiring.test.ts",

@@ -103,8 +103,8 @@ export async function createWhopCheckoutConfiguration(
   const apiKey = env.WHOP_API_KEY?.trim();
   if (!apiKey) throw new Error('whop_not_configured');
   const baseUrl = env.WHOP_SANDBOX === '1' || env.APP_ENV === 'staging'
-    ? 'https://sandbox-api.whop.com/api/v2'
-    : 'https://api.whop.com/api/v2';
+    ? 'https://sandbox-api.whop.com/api/v1'
+    : 'https://api.whop.com/api/v1';
 
   const response = await transport(`${baseUrl}/checkout_configurations`, {
     method: 'POST',
@@ -113,7 +113,7 @@ export async function createWhopCheckoutConfiguration(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      plan_id: input.externalPlanId,
+      variant_id: input.externalPlanId,
       redirect_url: input.returnUrl,
       metadata: {
         academy_id: input.academyId,

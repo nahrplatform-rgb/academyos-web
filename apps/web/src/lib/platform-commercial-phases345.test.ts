@@ -545,10 +545,10 @@ test('Phase 5: createWhopCheckoutConfiguration selects sandbox on staging and bi
     externalSessionId: 'ch_whop_sess_001',
   });
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://sandbox-api.whop.com/api/v2/checkout_configurations');
+  assert.equal(calls[0].url, 'https://sandbox-api.whop.com/api/v1/checkout_configurations');
   assert.equal(calls[0].headers.get('Authorization'), 'Bearer whop_test_key');
   assert.deepEqual(calls[0].body, {
-    plan_id: 'plan_whop_monthly',
+    variant_id: 'plan_whop_monthly',
     redirect_url: 'https://academy.nahr.dev/owner/plan',
     metadata: {
       academy_id: ACADEMY_ID,
@@ -569,7 +569,7 @@ test('Phase 5: createWhopCheckoutConfiguration selects sandbox on staging and bi
     },
     transport,
   );
-  assert.equal(calls[1].url, 'https://api.whop.com/api/v2/checkout_configurations');
+  assert.equal(calls[1].url, 'https://api.whop.com/api/v1/checkout_configurations');
 
   await assert.rejects(
     createWhopCheckoutConfiguration(
