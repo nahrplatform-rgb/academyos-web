@@ -511,6 +511,31 @@ test('Phase 5: verifyWhopWebhook validates Standard Webhooks signature, timestam
       ),
     /missing_signature_headers/,
   );
+
+  // Whop native `ws_` 64-char hex secret (literal UTF-8 bytes, never base64-decoded) + nested v1 objects
+  const wsSecret = `ws_${'9370b1a2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a94374076'}`;
+  const v1NestedBody = JSON.stringify({
+    type: 'payment.succeeded',
+    data: {
+      id: 'pay_nested_1',
+      membership: { id: 'mem_nested_42' },
+      checkout_configuration: {
+        metadata: { academy_id: ACADEMY_ID },
+      },
+    },
+  });
+  const wsSig = createHmac('sha256', Buffer.from(wsSecret, 'utf8'))
+    .update(`msg_ws_hex_1.${timestamp}.${v1NestedBody}`, 'utf8')
+    .digest('base64');
+  const verifiedWs = verifyWhopWebhook(
+    v1NestedBody,
+    { id: 'msg_ws_hex_1', timestamp, signature: `v1,${wsSig}` },
+    wsSecret,
+    'test',
+    nowSeconds,
+  );
+  assert.equal(verifiedWs.academyId, ACADEMY_ID);
+  assert.equal(verifiedWs.externalSubscriptionId, 'mem_nested_42');
 });
 
 test('Phase 5: createWhopCheckoutConfiguration selects sandbox on staging and binds academy_id metadata', async () => {

@@ -9,12 +9,13 @@ export function whopConfigured(env: Record<string, string | undefined>): boolean
 
 function decodeStandardWebhookSecret(secret: string): Buffer {
   const trimmed = secret.trim();
-  const stripped = trimmed.startsWith('whsec_') ? trimmed.slice(6)
-    : trimmed.startsWith('ws_') ? trimmed.slice(3) : trimmed;
-  // Standard Webhooks secrets may be base64-encoded or raw UTF-8 strings.
-  const decoded = Buffer.from(stripped, 'base64');
-  if (decoded.length >= 16 && decoded.toString('base64').replace(/=+$/, '') === stripped.replace(/=+$/, '')) {
-    return decoded;
+  // Whop `ws_` secrets are signed using the literal UTF-8 bytes of the full `ws_...` string
+  // (never strip `ws_` or base64-decode its hex suffix).
+  if (trimmed.startsWith('ws_')) {
+    return Buffer.from(trimmed, 'utf8');
+  }
+  if (trimmed.startsWith('whsec_')) {
+    return Buffer.from(trimmed.slice(6), 'base64');
   }
   return Buffer.from(trimmed, 'utf8');
 }
@@ -70,13 +71,22 @@ export function verifyWhopWebhook(
   if (!eventType) throw new Error('missing_event_type');
 
   const data = event.data && typeof event.data === 'object' ? (event.data as Record<string, unknown>) : {};
-  const metadata = data.metadata && typeof data.metadata === 'object' ? (data.metadata as Record<string, unknown>) : {};
+  const checkoutConfig = data.checkout_configuration && typeof data.checkout_configuration === 'object'
+    ? (data.checkout_configuration as Record<string, unknown>) : {};
+  const metadata = data.metadata && typeof data.metadata === 'object'
+    ? (data.metadata as Record<string, unknown>)
+    : checkoutConfig.metadata && typeof checkoutConfig.metadata === 'object'
+      ? (checkoutConfig.metadata as Record<string, unknown>) : {};
   const academyId = typeof metadata.academy_id === 'string' && /^[0-9a-f-]{36}$/i.test(metadata.academy_id)
     ? metadata.academy_id.toLowerCase() : null;
+  const nestedMembership = data.membership && typeof data.membership === 'object'
+    ? (data.membership as Record<string, unknown>) : null;
   const externalSubscriptionId = typeof data.membership_id === 'string'
     ? data.membership_id
-    : typeof data.id === 'string' && data.id.startsWith('mem_')
-      ? data.id : null;
+    : typeof nestedMembership?.id === 'string'
+      ? nestedMembership.id
+      : typeof data.id === 'string' && data.id.startsWith('mem_')
+        ? data.id : null;
 
   return {
     provider: 'whop',

@@ -71,10 +71,14 @@ function extractAmountAndIds(rawBody: string, provider: 'paymob' | 'whop') {
     const rawAmount = typeof data.final_amount === 'number' ? data.final_amount
       : typeof data.subtotal === 'number' ? data.subtotal : 0;
     const amountMinor = Number.isFinite(rawAmount) ? Math.round(rawAmount * (rawAmount < 1000 ? 100 : 1)) : 0;
+    const nestedUser = data.user && typeof data.user === 'object' ? (data.user as Record<string, unknown>) : null;
+    const nestedPlan = data.plan && typeof data.plan === 'object' ? (data.plan as Record<string, unknown>) : null;
     return {
       amountMinor: Math.max(0, amountMinor),
-      externalCustomerId: typeof data.user_id === 'string' ? data.user_id : null,
-      externalPlanId: typeof data.plan_id === 'string' ? data.plan_id : null,
+      externalCustomerId: typeof data.user_id === 'string' ? data.user_id
+        : typeof nestedUser?.id === 'string' ? nestedUser.id : null,
+      externalPlanId: typeof data.plan_id === 'string' ? data.plan_id
+        : typeof nestedPlan?.id === 'string' ? nestedPlan.id : null,
     };
   } catch {
     return { amountMinor: 0, externalCustomerId: null, externalPlanId: null };
