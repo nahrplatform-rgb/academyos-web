@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "683ae2f1cb9c55d83c69c079cecbbc1b58727639",
+  "source_anchor": "33c668cc60c947e7a3f0fd1ef8a9fa7a46b7182b",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -365,8 +365,8 @@
     },
     {
       "path": "apps/web/src/app/api/platform-commerce-webhook/route.ts",
-      "sha256": "f21dac8c10a4332f7c4f55e9d7c46794470cf61429564c98bbd34e174c89baac",
-      "bytes": 6577
+      "sha256": "b0101bc237c2157079c66d070ef5c550a263383566b6504545ae00202b6154be",
+      "bytes": 6929
     },
     {
       "path": "apps/web/src/app/api/program-planning/route.ts",
@@ -1100,8 +1100,8 @@
     },
     {
       "path": "apps/web/src/lib/payments/whop.ts",
-      "sha256": "db2bbde0a9bd86f9f7b7d57e6414c162055809d9a9236afd19e7ee7104577491",
-      "bytes": 5309
+      "sha256": "8cd0d648a19cbd0c48b8a7edfc401728d3438a6b1799237bc5d91ff925046d51",
+      "bytes": 5779
     },
     {
       "path": "apps/web/src/lib/paymob-renewal.ts",
@@ -1150,8 +1150,8 @@
     },
     {
       "path": "apps/web/src/lib/platform-commercial-phases345.test.ts",
-      "sha256": "26f7ecc9bfb19637e29f45f70124218db7b53716e2da25098ed32ba2d29e295c",
-      "bytes": 18997
+      "sha256": "02d97e9270cb02c69b1b3810de3e6180a347a58c01f39d8fd07b666162f4aa76",
+      "bytes": 19895
     },
     {
       "path": "apps/web/src/lib/platform-e2e-wiring.test.ts",
