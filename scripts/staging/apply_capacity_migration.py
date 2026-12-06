@@ -22,9 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = "snpphkenmvmhpjstbeul"
 HOST_ENV = "BACKUP_DATABASE_HOST"
-EXPECTED_TAIL_BEFORE = "20261215120000"
+EXPECTED_TAIL_BEFORE = "20261216120000"
 APPROVED = [
-    ("20261216120000_ex30_cron_billing_reminders.sql", "8526969ffb8499f7e4848e70e1091f46ef90441c3d29b63b1fc2807274aedcc5"),
+    ("20261217120000_ex30_fix_export_payload_columns.sql", "f1b08094e2ba8a40cc2875acfaa2e7f7142c71dbc713ed1058b748d58832c518"),
 ]
 NEW_TABLES = [
     "platform_credit_allocations",
@@ -147,7 +147,7 @@ def apply():
     if not versions or versions[-1] != EXPECTED_TAIL_BEFORE:
         raise ApplyError(f"Hosted ledger tail is {versions[-1] if versions else None}, expected {EXPECTED_TAIL_BEFORE}")
 
-    existing = psql(env, "select to_regprocedure('public.x30_list_due_reminders_v1()') is not null")
+    existing = psql(env, "select pg_get_functiondef('public.x30_build_export_payload_v1(uuid,uuid)'::regprocedure) like '%training_programs%'")
     if existing == "f":
         psql(env, None, single_transaction_files=[p for p, _ in files])
 
