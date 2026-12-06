@@ -691,7 +691,7 @@ body[data-rail="carbon"] .workspace-connection-basic[data-connection="online"] {
   position: sticky;
   inset-block-start: 0;
   min-height: calc(100svh - 12px);
-  padding-block: 88px 34px;
+  padding-block: 96px 34px;
   padding-inline: clamp(16px, 4vw, 36px);
   display: grid;
   grid-template-rows: 1fr auto auto;
@@ -1956,4 +1956,855 @@ body[data-rail="carbon"] .workspace-connection-basic[data-connection="online"] {
   .apex-film-stage { position: relative; min-height: auto; }
   .apex-film-reveal { transform: none; transition: none; }
   .apex-film-fill, .apex-demo-bar i { transition: none; }
+}
+
+/* === Wave 3 Apex Today, Scheduling Studio & Shared Planning Primitives === */
+
+/* Wave 2 Sticky-Header Scroll Margin Fix */
+.apex-landing section,
+.apex-landing [id],
+.apex-film-controls,
+.apex-motion-btn {
+  scroll-margin-top: 96px;
+}
+
+/* Apex Today Overview — 3-Card Bento Grid */
+.operations-summary.apex-home-bento {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr 1fr;
+  gap: 12px;
+  margin-block: 12px 18px;
+}
+.apex-bento-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 158px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+.apex-home-bento .operations-metric {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+}
+.apex-home-bento .operations-metric:hover {
+  text-decoration: none;
+}
+.apex-home-bento .operations-metric:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.apex-home-bento .operations-metric strong {
+  font-size: 38px;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+.apex-home-bento .operations-metric span {
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+}
+.apex-home-bento .operations-metric small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Card 1: Carbon Hero */
+.apex-bento-hero {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(140deg, #181b26 0%, #282e46 54%, #3d4868 100%);
+  color: #f7f8fc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--shadow);
+}
+.apex-bento-hero .eyebrow,
+.apex-bento-hero .operations-metric small,
+.apex-bento-hero .apex-bento-meta {
+  color: #c6cee0;
+}
+.apex-bento-hero .operations-metric strong {
+  color: #ffffff;
+}
+.apex-bento-hero .operations-metric span {
+  color: var(--highlight);
+}
+.apex-bento-hero .operations-metric:focus-visible {
+  outline-color: var(--highlight);
+}
+.apex-bento-art {
+  position: absolute;
+  inset-inline-end: -14px;
+  inset-block-start: 6px;
+  width: 148px;
+  height: 148px;
+  opacity: 0.72;
+  z-index: -1;
+  pointer-events: none;
+}
+.apex-bento-meta {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 560;
+}
+
+/* Card 2: Glacier/Mint Register Card */
+.apex-bento-mint {
+  border-color: color-mix(in srgb, var(--glacier) 45%, var(--line));
+  background: linear-gradient(125deg, var(--mint), color-mix(in srgb, var(--mint) 80%, var(--lilac)));
+  color: var(--ink);
+}
+.dark .apex-bento-mint {
+  border-color: #4f5f82;
+  background: linear-gradient(135deg, var(--mint), #3f395a);
+  color: #f3f5fc;
+}
+.dark .apex-bento-mint .eyebrow,
+.dark .apex-bento-mint .operations-metric small {
+  color: #d6def2;
+}
+.apex-bento-progress {
+  margin-block-start: 4px;
+}
+
+/* Card 3: Champagne/Lime Occupancy Card */
+.apex-bento-lime {
+  border-color: color-mix(in srgb, var(--champagne) 55%, var(--line));
+  background: linear-gradient(145deg, var(--lime), color-mix(in srgb, var(--champagne) 36%, var(--lime)));
+  color: #252b26;
+}
+body[data-preset="signature"] .apex-bento-lime,
+body[data-preset="hybrid"] .apex-bento-lime {
+  background: linear-gradient(135deg, #e9eac9, #ede2bb);
+}
+body[data-custom-champagne] .apex-bento-lime {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--champagne) 32%, #f7f5eb), color-mix(in srgb, var(--champagne) 38%, #f7f5eb));
+}
+.apex-bento-lime .eyebrow,
+.apex-bento-lime small,
+.apex-bento-lime span {
+  color: #464b32;
+}
+.dark .apex-bento-lime {
+  background: linear-gradient(135deg, #e6e2b8, #dfd19e);
+  color: #252b26;
+}
+.dark .apex-bento-lime .eyebrow,
+.dark .apex-bento-lime small,
+.dark .apex-bento-lime span {
+  color: #464b32;
+}
+.apex-occupancy-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-start: auto;
+}
+.apex-occupancy-ring {
+  flex: none;
+}
+.apex-occupancy-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.apex-occupancy-copy strong {
+  font-size: 28px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+.apex-occupancy-copy span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.apex-occupancy-copy small {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apex Today Sessions & Attention Queue */
+.owner-operations .experience-sessions > header {
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--line);
+}
+.owner-operations .operations-schedule-head {
+  display: grid;
+  grid-template-columns: minmax(136px, .38fr) minmax(0, 1fr) minmax(72px, auto) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  margin-block-start: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-block-end: 1px solid var(--line);
+}
+.app-scene[dir="rtl"] .owner-operations .operations-schedule-head {
+  letter-spacing: 0;
+}
+.app-scene .experience-session.operations-session {
+  grid-template-columns: minmax(136px, .38fr) minmax(0, 1fr) minmax(72px, auto) auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--event-blue);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px rgba(24, 34, 62, 0.04);
+  transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+}
+.app-scene .experience-session.operations-session:hover,
+.app-scene .experience-session:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: 0 6px 18px rgba(24, 34, 62, 0.08);
+}
+.app-scene .experience-session[data-state="draft"] {
+  border-inline-start-color: var(--event-violet);
+}
+.app-scene .experience-session[data-state="moved"] {
+  border-inline-start-color: var(--gold);
+}
+.app-scene .experience-session[data-state="cancelled"] {
+  border-inline-start-color: var(--muted);
+  opacity: 0.86;
+}
+.app-scene .experience-session .session-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 640;
+  font-size: 12px;
+  color: var(--ink);
+}
+.app-scene .experience-session .session-clock bdi {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  font-size: 11px;
+}
+.app-scene .experience-session .operations-roster {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.app-scene .session-state {
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+.app-scene .session-state.state-published {
+  background: var(--green-bg);
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 22%, transparent);
+}
+.app-scene .session-state.state-draft {
+  background: var(--violet);
+  color: #493268;
+  border-color: color-mix(in srgb, var(--event-violet) 26%, transparent);
+}
+.dark .app-scene .session-state.state-draft {
+  color: #e8dcff;
+}
+.app-scene .session-state.state-moved {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 22%, transparent);
+}
+.app-scene .session-state.state-cancelled {
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 22%, transparent);
+}
+
+/* Attention & Role Summary Cards */
+.experience-task-card {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  border-inline-start: 3px solid var(--accent);
+}
+.experience-task-card.module-attendance {
+  border-inline-start-color: var(--signal);
+}
+.experience-task-card.module-development {
+  border-inline-start-color: var(--chart);
+}
+.experience-task-card.module-people,
+.experience-task-card.module-family {
+  border-inline-start-color: var(--teal);
+}
+.experience-task-card.is-empty {
+  border-inline-start-color: var(--line);
+  background: color-mix(in srgb, var(--paper) 70%, var(--surface));
+}
+.operations-task-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.operations-task-title h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.operations-task-title strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.operations-task-destination {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-size: 12px;
+  font-weight: 640;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.operations-task-destination:hover {
+  text-decoration: none;
+  filter: brightness(0.96);
+}
+.experience-task-card li a {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-decoration: none;
+  transition: border-color 0.16s, background 0.16s;
+}
+.experience-task-card li a:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+.experience-task-card li a span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.apex-role-summary-grid {
+  margin-block-start: 18px;
+}
+.apex-role-summary-card h2 {
+  font-size: 14px;
+  font-weight: 680;
+  color: var(--muted);
+}
+.apex-role-summary-card h3 {
+  font-size: 16px;
+  font-weight: 680;
+  color: var(--ink);
+}
+.apex-role-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.apex-role-status-pill {
+  width: fit-content;
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+}
+.apex-role-card-link {
+  margin-block-start: auto;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.apex-role-card-link:hover {
+  text-decoration: none;
+  filter: brightness(0.96);
+}
+.apex-role-empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Apex Scheduling Studio (Calendar Toolbar, Board, Legend & Inspector) */
+.calendar-toolbar.operations-calendar-toolbar.apex-scheduling-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin-block-end: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.operations-period-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.operations-period-actions h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+.operations-calendar-views {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+}
+.operations-calendar-views button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 7px;
+  font-weight: 600;
+}
+.operations-calendar-views button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(20, 30, 56, 0.1);
+  font-weight: 680;
+}
+.operations-calendar-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.operations-calendar-jump label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 560;
+}
+.operations-calendar-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-block: 4px 10px;
+}
+.operations-calendar-search label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.operations-calendar-search input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+.operations-calendar-search > p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.operations-calendar-day {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(22, 32, 58, 0.03);
+}
+.operations-calendar-day.is-today {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+.operations-day-today {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink, #fff);
+  font-size: 10px;
+  font-weight: 700;
+}
+.operations-calendar .app-scene .operations-calendar-event,
+.app-scene .operations-calendar-event {
+  border-radius: 10px;
+  transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+}
+.app-scene .operations-calendar-event .session-clock bdi {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.dark .app-scene .operations-calendar-event .session-clock bdi {
+  background: rgba(17, 22, 34, 0.55);
+  color: #edf0f7;
+}
+.app-scene .operations-calendar-event:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(24, 34, 62, 0.1);
+}
+.app-scene .operations-calendar-event[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Apex Calendar Footer Legend */
+.apex-cal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  margin-block-start: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--muted);
+}
+.apex-cal-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 560;
+}
+.apex-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+.apex-dot.is-published { background: var(--event-blue); }
+.apex-dot.is-draft { background: var(--event-violet); }
+.apex-dot.is-moved { background: var(--gold); }
+.apex-dot.is-cancelled { background: var(--muted); }
+.apex-cal-count {
+  margin-inline-start: auto;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apex Session Details Inspector */
+.operations-inspection.apex-inspector-card {
+  display: grid;
+  gap: 12px;
+}
+.apex-inspector-hero {
+  border-radius: 16px;
+  padding: 16px;
+  background: linear-gradient(140deg, #181b26 0%, #282e46 60%, var(--hero-end) 100%);
+  color: #f7f8fc;
+  display: grid;
+  gap: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.apex-inspector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.apex-inspector-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--glacier);
+}
+.app-scene[dir="rtl"] .apex-inspector-eyebrow {
+  letter-spacing: 0;
+}
+.apex-inspector-hero h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 680;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+.apex-inspector-date {
+  margin: 0;
+  font-size: 12px;
+  color: #c6cee0;
+}
+.apex-inspector-dl {
+  margin: 0;
+  padding: 2px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid;
+}
+.apex-inspector-dl > div {
+  padding-block: 10px;
+  border-block-end: 1px solid var(--line);
+  display: grid;
+  gap: 3px;
+}
+.apex-inspector-dl > div:last-child {
+  border-block-end: 0;
+}
+.apex-inspector-dl dt {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.app-scene[dir="rtl"] .apex-inspector-dl dt {
+  letter-spacing: 0;
+}
+.apex-inspector-dl dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.apex-inspector-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--subtle);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.app-scene .button.apex-inspector-cta {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.inspector-empty {
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  background: color-mix(in srgb, var(--surface) 60%, var(--paper));
+  display: grid;
+  gap: 6px;
+}
+.inspector-empty p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Wave 3 Shared Planning Studio CSS Classes */
+.apex-studio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 16px 20px;
+  margin-block-end: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, #191c26 0%, #282f43 62%, var(--hero-end) 100%);
+  color: #f7f8fc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadow);
+}
+.apex-studio-head h1,
+.apex-studio-head h2 {
+  margin: 0;
+  color: #ffffff;
+}
+.apex-studio-head p,
+.apex-studio-head small {
+  color: #c6cee0;
+}
+.apex-planning-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 12px;
+}
+.apex-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.apex-checklist > li,
+.apex-checklist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+}
+.apex-checklist-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.apex-checklist-row.is-ready .apex-checklist-icon {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.apex-checklist-row.is-warning .apex-checklist-icon {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.apex-checklist-row.is-blocked .apex-checklist-icon {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.apex-checklist-label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 560;
+}
+.apex-checklist-meta {
+  font-size: 11px;
+  font-weight: 640;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.apex-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.apex-compare > * {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+/* Dark / Light Theme Polish for Wave 2 Shared Primitives */
+.dark .apex-focus-card {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.dark .apex-setup-step {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.dark .apex-role-badge {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  color: var(--glacier);
+}
+
+@media (max-width: 1024px) {
+  .operations-summary.apex-home-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apex-bento-hero {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .apex-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .owner-operations .operations-schedule-head {
+    display: none;
+  }
+  .app-scene .experience-session.operations-session {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .operations-calendar-search label {
+    max-width: none;
+  }
+  .operations-period-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 600px) {
+  .operations-summary.apex-home-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apex-bento-card {
+    min-height: 132px;
+    padding: 15px;
+  }
 }

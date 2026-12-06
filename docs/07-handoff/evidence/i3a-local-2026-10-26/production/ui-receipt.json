@@ -3,8 +3,8 @@
   "scope": "Actual product React component; synthetic identity/HTTP state adapters. Not SQL/hosted proof.",
   "reactMode": "production",
   "resumeReads": 1,
-  "creates": 6,
-  "apiCalls": 126,
+  "creates": 8,
+  "apiCalls": 148,
   "cases": [
     "StrictMode one initial read",
     "failed directory is not empty and offers retry",

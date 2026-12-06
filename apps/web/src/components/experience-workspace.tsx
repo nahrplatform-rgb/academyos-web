@@ -369,6 +369,14 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
  }
  const today=home?.panels?.today;
  const registerAttention=home?.panels?.incomplete_attendance;
+ const todayItems=today?.items??[];
+ const todayPlaces=todayItems.reduce((sum,item)=>sum+(typeof item.roster_count==='number'?item.roster_count:0),0);
+ const todayCapacity=todayItems.reduce((sum,item)=>sum+(typeof item.capacity==='number'&&item.capacity>0?item.capacity:0),0);
+ const hasTodayPlaces=today?.state==='ready'&&(todayItems.length===0||todayItems.some(item=>typeof item.roster_count==='number'));
+ const occupancyPct=today?.state==='ready'&&todayCapacity>0?Math.min(100,Math.round((todayPlaces/todayCapacity)*100)):null;
+ const todayCountNum=today?.state==='ready'&&typeof today.count==='number'?today.count:null;
+ const attentionCountNum=registerAttention?.state==='ready'&&typeof registerAttention.count==='number'?registerAttention.count:null;
+ const registerProgressPct=todayCountNum!==null&&attentionCountNum!==null?(todayCountNum===0?(attentionCountNum===0?100:0):Math.max(0,Math.min(100,Math.round(((todayCountNum-Math.min(todayCountNum,attentionCountNum))/todayCountNum)*100)))):0;
  const displayCount=(panel:Panel|undefined)=>panel?.state==='ready'&&typeof panel.count==='number'
   ? formatCount(locale,panel.count)
   : t('Unavailable','غير متاح');
@@ -396,24 +404,48 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
   </>:<span aria-hidden="true">&#160;</span>}</p>;
  const title=calendar?t('Training calendar','تقويم التدريب'):role==='trainer'?t('Your day, ready','يومك جاهز'):role==='guardian'?t('Your player, connected','كل ما يخص لاعبك'):t('Academy operations','عمليات الأكاديمية');
  const selectedTime = selected && sessionTime(locale,selected.timezone,selected.starts_at,selected.ends_at);
- const ownerInspector = selected && selectedTime && <div className="operations-inspection">
-  <h3>{selected.title}</h3>
-  <p>{selectedTime.date}</p>
-  <span className={`session-state state-${selected.state}`}>{sessionStatus(selected)}</span>
-  <dl>
+ const ownerInspector = selected && selectedTime && <div className="operations-inspection apex-inspector-card">
+  <div className="apex-inspector-hero">
+   <div className="apex-inspector-top">
+    <span className="apex-inspector-eyebrow">{t('Session briefing','ملخص الجلسة')}</span>
+    <span className={`session-state state-${selected.state}`}>{sessionStatus(selected)}</span>
+   </div>
+   <h3>{selected.title}</h3>
+   <p className="apex-inspector-date">{selectedTime.date}</p>
+  </div>
+  <dl className="apex-inspector-dl">
    <div><dt>{t('Time','الوقت')}</dt><dd><bdi>{selectedTime.time}</bdi><br/><small>{selected.timezone}</small></dd></div>
    <div><dt>{t('Branch','الفرع')}</dt><dd>{selected.branch}</dd></div>
    <div><dt>{t('Sport','الرياضة')}</dt><dd>{ar?selected.sport_ar:selected.sport}</dd></div>
    <div><dt>{t('Roster','قائمة اللاعبين')}</dt><dd><bdi>{selected.roster_count??'—'} / {selected.capacity??'—'}</bdi></dd></div>
   </dl>
   {selected.state==='cancelled'
-   ? <p>{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
-   : offline?<p>{t('Connect to open planning for this date.','اتصل بالإنترنت لفتح التخطيط لهذا التاريخ.')}</p>:<Link prefetch={false} className="button" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{t('Open this date','فتح هذا التاريخ')}</Link>}
+   ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
+   : offline?<p className="apex-inspector-note">{t('Connect to open planning for this date.','اتصل بالإنترنت لفتح التخطيط لهذا التاريخ.')}</p>:<Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{t('Open this date','فتح هذا التاريخ')}</Link>}
+ </div>;
+ const roleInspector = selected && selectedTime && <div className="operations-inspection apex-inspector-card">
+  <div className="apex-inspector-hero">
+   <div className="apex-inspector-top">
+    <span className="apex-inspector-eyebrow">{role==='trainer'?t('Coaching briefing','ملخص التدريب'):t('Training briefing','ملخص التدريب')}</span>
+    <span className={`session-state state-${selected.state}`}>{sessionStatus(selected)}</span>
+   </div>
+   <h3>{selected.title}</h3>
+   <p className="apex-inspector-date">{selectedTime.date}</p>
+  </div>
+  <dl className="apex-inspector-dl">
+   <div><dt>{t('Time','الوقت')}</dt><dd><bdi>{selectedTime.time}</bdi><br/><small>{selected.timezone}</small></dd></div>
+   <div><dt>{t('Branch','الفرع')}</dt><dd>{selected.branch}</dd></div>
+   <div><dt>{t('Sport','الرياضة')}</dt><dd>{ar?selected.sport_ar:selected.sport}</dd></div>
+   {role!=='guardian'&&<div><dt>{t('Roster','قائمة اللاعبين')}</dt><dd><bdi>{selected.roster_count??'—'} / {selected.capacity??'—'}</bdi></dd></div>}
+  </dl>
+  {selected.state==='cancelled'
+   ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
+   : <Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{role==='trainer'?t('Open register','فتح سجل الحضور'):t('Open player training','فتح تدريبات اللاعب')}</Link>}
  </div>;
  return <div ref={scene} className={ownerCalendar ? "owner-operations operations-calendar" : ownerToday ? "owner-operations" : undefined} onClickCapture={event=>{const anchor=event.target instanceof Element?event.target.closest('a[href]'):null;if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(anchor instanceof HTMLAnchorElement)||anchor.target==='_blank'||anchor.getAttribute('href')?.startsWith('#'))return;const task=anchor.getAttribute('data-owner-today-task');if(ownerToday&&task){queueReturn.current=task;rememberSelection(null);}const center=scene.current?.querySelector<HTMLElement>('.workspace-center');departurePosition.current={center:center?.scrollTop??0,document:window.scrollY};}}><WorkspaceShell prefetch={prepared?false:undefined} scopeLabel={ownerToday?home?.context.branch_name:undefined} toolbarMinHeight={busy?checkingRegions.toolbar:0} locale={locale} role={role} module={role==='guardian'?'family':calendar?'training':'operations'} context={(!protectedViewGone&&home?.context.academy_name)||t('Academy workspace','مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref="#language" onNavigate={e=>{if(e.currentTarget.getAttribute('href')==='#language'){e.preventDefault();setLocale(ar?'en':'ar');}
  else if(publicOffline){e.preventDefault();const path=new URL(e.currentTarget.href);if(path.pathname.endsWith('/players')||path.pathname.endsWith('/calendar'))window.location.assign(path.href);}}}
  account={publicOffline?null:<UserButton/>} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(home&&!home.setup_required)&&!error&&!accessRevoked}/>} navigation={nav} guardianLink={role==='guardian'?link:undefined}>
- <WorkspacePanes arabic={ar} title={t('Session details','تفاصيل التدريب')} selected={Boolean(ownerOperations?selected:selectedKey)&&!error&&!protectedViewGone} blocked={busy} selectionKey={selectedKey?`${selectedKey.program}:${selectedKey.day}`:''} onBack={()=>{const key=selectionRef.current?`${selectionRef.current.program}:${selectionRef.current.day}`:'';rememberSelection(null);setSelected(null);requestAnimationFrame(()=>{const opener=rowOpener.current?.isConnected?rowOpener.current:document.querySelector<HTMLButtonElement>(`[data-occurrence="${CSS.escape(key)}"]`);opener?.focus({preventScroll:true});});}} inspector={selected&&!protectedViewGone?(ownerOperations?ownerInspector:<><h3>{selected.title}</h3><p>{sessionTime(locale,selected.timezone,selected.starts_at,selected.ends_at).date}</p><p>{sessionTime(locale,selected.timezone,selected.starts_at,selected.ends_at).time} · <bdi>{selected.timezone}</bdi></p><p>{selected.branch} · {ar?selected.sport_ar:selected.sport}</p>{role!=='guardian'&&<p>{t('Roster','قائمة اللاعبين')}: {selected.roster_count} / {selected.capacity??'—'}</p>}{selected.state==='cancelled'?<p>{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>:<Link prefetch={false} className="button" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{role==='trainer'?t('Open register','فتح سجل الحضور'):t('Open player training','فتح تدريبات اللاعب')}</Link>}</>):busy&&selectedKey?<p role="status">{t('Checking current access…','جارٍ التحقق من الصلاحية الحالية…')}</p>:<div className="inspector-empty"><h3>{t('A useful next step','خطوتك التالية')}</h3><p>{t('Choose a session to see its context and open the right task.','اختر تدريباً لعرض سياقه وفتح المهمة المناسبة.')}</p></div>}>
+ <WorkspacePanes arabic={ar} title={t('Session details','تفاصيل التدريب')} selected={Boolean(ownerOperations?selected:selectedKey)&&!error&&!protectedViewGone} blocked={busy} selectionKey={selectedKey?`${selectedKey.program}:${selectedKey.day}`:''} onBack={()=>{const key=selectionRef.current?`${selectionRef.current.program}:${selectionRef.current.day}`:'';rememberSelection(null);setSelected(null);requestAnimationFrame(()=>{const opener=rowOpener.current?.isConnected?rowOpener.current:document.querySelector<HTMLButtonElement>(`[data-occurrence="${CSS.escape(key)}"]`);opener?.focus({preventScroll:true});});}} inspector={selected&&!protectedViewGone?(ownerOperations?ownerInspector:roleInspector):busy&&selectedKey?<p role="status">{t('Checking current access…','جارٍ التحقق من الصلاحية الحالية…')}</p>:<div className="inspector-empty"><h3>{t('A useful next step','خطوتك التالية')}</h3><p>{t('Choose a session to see its context and open the right task.','اختر تدريباً لعرض سياقه وفتح المهمة المناسبة.')}</p></div>}>
  <header ref={taskHeader} style={{minHeight:busy&&checkingRegions.header?checkingRegions.header:undefined}} className="task-header"><div ref={headerContent} style={{minWidth:busy&&checkingRegions.headerWidth?`min(100%, ${checkingRegions.headerWidth}px)`:undefined}}>{!ownerOperations&&<p className="eyebrow">{role==='trainer'?t('Trainer','مدرب'):t('Guardian','ولي الأمر')}</p>}<h1>{title}</h1>{(home?.context.today||busy)&&<p ref={headerContext} style={{minHeight:busy&&checkingRegions.context?checkingRegions.context:undefined}}>{home?.context.today?<><bdi>{ownerCalendar?t('Session times follow each branch timezone.','تتبع أوقات التدريبات المنطقة الزمنية لكل فرع.'):ownerToday?new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{dateStyle:'full',timeZone:'UTC'}).format(new Date(home.context.today+'T12:00:00Z')):home.context.today}</bdi>{!ownerOperations&&<> · <bdi>{home.context.timezone}</bdi></>}</>:<span aria-hidden="true">&#160;</span>}</p>}</div><div className={ownerOperations?"operations-header-actions":undefined}>
  {ownerToday&&(home&&!home.setup_required
   ? <Link prefetch={false} className="operations-calendar-link" href={calendarHref}>{t('Open calendar','فتح التقويم')}</Link>
@@ -427,7 +459,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
  {!busy&&!error&&role==='guardian'&&!links.length&&<section className="journey-card"><h2>{t('No active player links','لا ارتباطات نشطة بلاعبين')}</h2><p>{t('Ask the academy to review your invitation or current access.','اطلب من الأكاديمية مراجعة دعوتك أو صلاحيتك الحالية.')}</p></section>}
  {(home||calendar||restored)&&!home?.setup_required&&!error&&!protectedViewGone&&<div ref={resultsRegion} style={{display:'flow-root',minHeight:busy&&checkingHeight?checkingHeight:undefined}}>
  {busy&&checkingHeight>0&&<div style={{height:0,position:'sticky',top:Math.max(80,checkingRegions.toolbar+8),zIndex:1}}><p role="status" style={{margin:0,background:'var(--surface)'}}>{checking?t('Checking for changes…','جارٍ التحقق من التغييرات…'):calendar?t('Loading this calendar…','جارٍ تحميل هذا التقويم…'):t('Loading your current tasks…','جارٍ تحميل مهامك الحالية…')}</p></div>}
- {calendar&&(ownerCalendar?<section className="calendar-toolbar operations-calendar-toolbar" aria-busy={busy} aria-label={t('Calendar controls','أدوات التقويم')}>
+ {calendar&&(ownerCalendar?<section className="calendar-toolbar operations-calendar-toolbar apex-scheduling-bar" aria-busy={busy} aria-label={t('Calendar controls','أدوات التقويم')}>
   <div className="operations-period-actions" role="group" aria-label={t('Change period','تغيير الفترة')}>
    <Button aria-label={t('Previous period','الفترة السابقة')} disabled={!displayedFrom||(busy&&checking)} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,-7):shiftMonth(displayedFrom,-1))}><span aria-hidden="true" className="directional">‹</span></Button>
    <h2 id="owner-calendar-period">{periodLabel||t('Sessions in this period','تدريبات هذه الفترة')}</h2>
@@ -439,18 +471,50 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
    <label>{t('Go to date','انتقل إلى تاريخ')}<input type="date" value={displayedFrom} disabled={busy&&checking} onChange={e=>{if(e.target.value)resetPeriod(e.target.value);}}/></label>
   </div>
  </section>:<section className="calendar-toolbar" aria-busy={busy}><div className="journey-actions"><Button disabled={busy} aria-pressed={view==='week'} onClick={()=>{setView('week');setCursor(null);setPages([]);}}>{t('Week','أسبوع')}</Button><Button disabled={busy} aria-pressed={view==='month'} onClick={()=>{setView('month');setCursor(null);setPages([]);}}>{t('Month','شهر')}</Button><Button disabled={!displayedFrom||busy} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,-7):shiftMonth(displayedFrom,-1))}>{t('Previous period','الفترة السابقة')}</Button><Button disabled={busy||!home} onClick={()=>{if(home)resetPeriod(home.context.today);}}>{t('Today','اليوم')}</Button><Button disabled={!displayedFrom||busy} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,7):shiftMonth(displayedFrom,1))}>{t('Next period','الفترة التالية')}</Button></div><label>{t('Go to date','انتقل إلى تاريخ')}<input type="date" value={displayedFrom} disabled={busy} onChange={e=>{if(e.target.value)resetPeriod(e.target.value);}}/></label></section>)}
- {ownerToday&&home&&<nav ref={operationsSummary} className="operations-summary" aria-label={t('Operations summary','ملخص العمليات')}>
-  <a className="operations-metric" data-tone="training" href="#owner-today-schedule">
-   <strong>{displayCount(today)}</strong><span>{t('Sessions today','جلسات اليوم')}</span>
-   {home.context.branch_name&&<small>{home.context.branch_name}</small>}
-  </a>
-  <a className="operations-metric" data-tone="attendance" href="#owner-today-attention">
-   <strong>{displayCount(registerAttention)}</strong><span>{t('Registers needing marks','سجلات تحتاج حضوراً')}</span>
-   <small>{t('Across the academy','على مستوى الأكاديمية')}</small>
-  </a>
+ {ownerToday&&home&&<nav ref={operationsSummary} className="operations-summary apex-home-bento" aria-label={t('Operations summary','ملخص العمليات')}>
+  <div className="apex-bento-card apex-bento-hero">
+   <svg className="apex-bento-art" viewBox="0 0 150 150" fill="none" aria-hidden="true">
+    <circle cx="88" cy="72" r="62" stroke="var(--glacier)" strokeOpacity="0.48" />
+    <circle cx="88" cy="72" r="47" stroke="var(--hero-ring)" strokeOpacity="0.5" />
+    <circle cx="88" cy="72" r="32" stroke="var(--hero-ring)" strokeOpacity="0.45" />
+    <circle cx="88" cy="72" r="11" fill="var(--highlight)" fillOpacity="0.92" />
+    <circle cx="88" cy="25" r="4" fill="var(--highlight)" />
+    <circle cx="132" cy="112" r="5" fill="var(--glacier)" />
+   </svg>
+   <span className="eyebrow">{t("Today's rhythm",'إيقاع اليوم')}</span>
+   <a className="operations-metric" data-tone="training" href="#owner-today-schedule">
+    <strong>{displayCount(today)}</strong><span>{t('Sessions today','جلسات اليوم')}</span>
+    {home.context.branch_name&&<small>{home.context.branch_name}</small>}
+   </a>
+   <p className="apex-bento-meta"><bdi>{hasTodayPlaces?formatCount(locale,todayPlaces):'—'}</bdi> {t('scheduled places','مقاعد مجدولة')}</p>
+  </div>
+  <div className="apex-bento-card apex-bento-mint">
+   <span className="eyebrow">{t('Register progress','تقدم السجلات')}</span>
+   <a className="operations-metric" data-tone="attendance" href="#owner-today-attention">
+    <strong>{displayCount(registerAttention)}</strong><span>{t('Registers needing marks','سجلات تحتاج حضوراً')}</span>
+    <small>{t('Across the academy','على مستوى الأكاديمية')}</small>
+   </a>
+   <div className="apex-bento-progress" aria-hidden="true">
+    <div className="progress"><b style={{width:`${registerProgressPct}%`}}/></div>
+   </div>
+  </div>
+  <div className="apex-bento-card apex-bento-lime">
+   <span className="eyebrow">{t('Class occupancy','إشغال التدريبات')}</span>
+   <div className="apex-occupancy-row">
+    <svg className="apex-occupancy-ring" viewBox="0 0 70 70" width="64" height="64" aria-hidden="true">
+     <circle cx="35" cy="35" r="28" fill="none" stroke="var(--occupancy-track)" strokeWidth="8"/>
+     <circle cx="35" cy="35" r="28" fill="none" stroke="var(--occupancy-ring)" strokeWidth="8" strokeDasharray={`${((occupancyPct??0)*1.76).toFixed(1)} 176`} strokeLinecap="round" transform="rotate(-90 35 35)"/>
+    </svg>
+    <div className="apex-occupancy-copy">
+     <strong>{occupancyPct!==null?`${formatCount(locale,occupancyPct)}%`:'—'}</strong>
+     <span>{t('Scheduled capacity','السعة المجدولة')}</span>
+     <small><bdi>{hasTodayPlaces?formatCount(locale,todayPlaces):'—'} / {todayCapacity>0?formatCount(locale,todayCapacity):'—'}</bdi></small>
+    </div>
+   </div>
+  </div>
  </nav>}
  {ownerToday&&busy&&!home&&checkingRegions.operationsSummary>0&&
-  <nav ref={operationsSummary} aria-hidden="true" className="operations-summary" style={{minHeight:checkingRegions.operationsSummary}}/>}
+  <nav ref={operationsSummary} aria-hidden="true" className="operations-summary apex-home-bento" style={{minHeight:checkingRegions.operationsSummary}}/>}
  <section className="experience-sessions" aria-labelledby={ownerCalendar?'owner-calendar-period':undefined}>
  {ownerCalendar?<div className="operations-calendar-search">{pageSearch}{periodSummaryContent}</div>:<>
   <header><div><h2 id={ownerToday?'owner-today-schedule':undefined} tabIndex={ownerToday?-1:undefined}>{calendar?t('Sessions in this period','تدريبات هذه الفترة'):t('Today’s sessions','تدريبات اليوم')}</h2>{!calendar&&!ownerToday&&today?.state==='ready'&&typeof today.count==='number'&&<p className="experience-scope-count"><bdi>{new Intl.NumberFormat(locale).format(today.count)}</bdi> {t('in your current scope','ضمن نطاقك الحالي')}</p>}</div>{!calendar&&(ownerToday?<small><bdi>{home?.context.timezone}</bdi></small>:<Link prefetch={false} href={calendarHref}>{t('Open calendar','فتح التقويم')}</Link>)}</header>
@@ -462,20 +526,29 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
  {ownerToday&&!!visible?.length&&<div className="operations-schedule-head" aria-hidden="true">
   <span>{t('Time','الوقت')}</span><span>{t('Session','الجلسة')}</span><span>{t('Roster','القائمة')}</span><span>{t('Schedule','الجدول')}</span>
  </div>}
- {ownerCalendar&&weekDay&&monthDay&&data&&!!visible?.length?<div className="operations-calendar-content">
-  <div className={view==='week'?'operations-week-board':'calendar-grid operations-month-board'} aria-label={view==='week'?t('Weekly calendar','التقويم الأسبوعي'):t('Monthly calendar','التقويم الشهري')}>
-   {Array.from({length:view==='week'?7:42},(_,i)=>addCivilDays(data.from,i)).map(day=>{
-    const items=visible.filter(item=>item.date===day);
-    const dayDate=new Date(day+'T12:00:00Z');
-    const isToday=day===home?.context.today;
-    return <section className={`operations-calendar-day${view==='month'?' calendar-day':''}${month&&!day.startsWith(month)?' adjacent-month':''}${items.length?'':' is-empty'}${isToday?' is-today':''}`} key={day} aria-labelledby={`calendar-day-${day}`}>
-     <header><h3 id={`calendar-day-${day}`}><span>{weekDay.format(dayDate)}</span><bdi aria-current={isToday?'date':undefined}>{monthDay.format(dayDate)}</bdi></h3>{isToday&&<span className="operations-day-today">{t('Today','اليوم')}</span>}</header>
-     <ul>{items.map(row)}</ul>
-     {!items.length&&<p className="operations-day-empty">{filter?t('No matches on this page','لا تطابق في هذه الصفحة'):data.more||!!cursor?t('No sessions on this page','لا تدريبات في هذه الصفحة'):t('No sessions','لا تدريبات')}</p>}
-    </section>;
-   })}
+ {ownerCalendar&&weekDay&&monthDay&&data&&!!visible?.length?<>
+  <div className="operations-calendar-content">
+   <div className={view==='week'?'operations-week-board':'calendar-grid operations-month-board'} aria-label={view==='week'?t('Weekly calendar','التقويم الأسبوعي'):t('Monthly calendar','التقويم الشهري')}>
+    {Array.from({length:view==='week'?7:42},(_,i)=>addCivilDays(data.from,i)).map(day=>{
+     const items=visible.filter(item=>item.date===day);
+     const dayDate=new Date(day+'T12:00:00Z');
+     const isToday=day===home?.context.today;
+     return <section className={`operations-calendar-day${view==='month'?' calendar-day':''}${month&&!day.startsWith(month)?' adjacent-month':''}${items.length?'':' is-empty'}${isToday?' is-today':''}`} key={day} aria-labelledby={`calendar-day-${day}`}>
+      <header><h3 id={`calendar-day-${day}`}><span>{weekDay.format(dayDate)}</span><bdi aria-current={isToday?'date':undefined}>{monthDay.format(dayDate)}</bdi></h3>{isToday&&<span className="operations-day-today">{t('Today','اليوم')}</span>}</header>
+      <ul>{items.map(row)}</ul>
+      {!items.length&&<p className="operations-day-empty">{filter?t('No matches on this page','لا تطابق في هذه الصفحة'):data.more||!!cursor?t('No sessions on this page','لا تدريبات في هذه الصفحة'):t('No sessions','لا تدريبات')}</p>}
+     </section>;
+    })}
+   </div>
   </div>
- </div>:!ownerCalendar&&calendar&&view==='month'&&data?<div className="calendar-grid" aria-label={t('Monthly calendar','التقويم الشهري')}>{Array.from({length:42},(_,i)=>addCivilDays(data.from,i)).map(day=><section className="calendar-day" key={day}><h3><bdi>{new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'))}</bdi></h3><ul>{visible?.filter(s=>s.date===day).map(row)}</ul></section>)}</div>:<ul className="experience-session-list">{visible?.map(row)}</ul>}
+  <footer className="apex-cal-foot" aria-label={t('Calendar legend','دليل ألوان التقويم')}>
+   <span className="apex-cal-legend"><i className="apex-dot is-published" aria-hidden="true"/>{t('Published','منشور')}</span>
+   <span className="apex-cal-legend"><i className="apex-dot is-draft" aria-hidden="true"/>{t('Draft','مسودة')}</span>
+   <span className="apex-cal-legend"><i className="apex-dot is-moved" aria-hidden="true"/>{t('Moved','منقول')}</span>
+   <span className="apex-cal-legend"><i className="apex-dot is-cancelled" aria-hidden="true"/>{t('Cancelled','ملغى')}</span>
+   <span className="apex-cal-count"><bdi>{formatQuantity(locale,data.items.length,'session')}</bdi></span>
+  </footer>
+ </>:!ownerCalendar&&calendar&&view==='month'&&data?<div className="calendar-grid" aria-label={t('Monthly calendar','التقويم الشهري')}>{Array.from({length:42},(_,i)=>addCivilDays(data.from,i)).map(day=><section className="calendar-day" key={day}><h3><bdi>{new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'))}</bdi></h3><ul>{visible?.filter(s=>s.date===day).map(row)}</ul></section>)}</div>:<ul className="experience-session-list">{visible?.map(row)}</ul>}
  {calendar&&data&&<div className="journey-actions"><Button disabled={busy||!pages.length} onClick={()=>{setCursor(pages.at(-1)??null);setPages(x=>x.slice(0,-1));}}>{t('Previous page','الصفحة السابقة')}</Button><Button disabled={busy||!data.more||!data.next} onClick={()=>{setPages(x=>[...x,cursor]);setCursor(data.next);}}>{t('More sessions','تدريبات أخرى')}</Button></div>}
  {!calendar&&today?.more&&<p><Link prefetch={false} href={calendarHref}>{ownerToday?t('Continue in calendar','المتابعة في التقويم'):t('See all today’s sessions','عرض كل تدريبات اليوم')}</Link></p>}
  </section>
@@ -499,7 +572,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
    </section>;
   })}
  </section>}
- {!calendar&&role!=='owner'&&<section className="experience-task-grid">{(role==='guardian'?['next_session','recent_attendance','latest_feedback']:['next_session']).map(key=>{const p=home?.panels?.[key],item=p?.item;return <section key={key} className={`experience-task-card module-${key==='latest_feedback'?'development':'family'}`}><h2>{key==='next_session'?t('Next session','التدريب القادم'):key==='recent_attendance'?t('Latest session attendance','حضور آخر تدريب'):t('Latest published feedback','آخر ملاحظات منشورة')}</h2>{p?.state==='unavailable'?<p>{t('Unavailable for this link','غير متاح لهذا الارتباط')}</p>:item?<><h3>{item.title}</h3>{item.starts_at&&item.ends_at&&item.timezone&&<><p>{sessionTime(locale,item.timezone,item.starts_at,item.ends_at).date} · {sessionTime(locale,item.timezone,item.starts_at,item.ends_at).time}</p><p>{new Date(item.starts_at)>new Date()?t('Scheduled','مجدول'):item.status==='present'?t('Present','حاضر'):item.status==='absent'?t('Absent','غائب'):t('Unmarked','غير مسجل')}</p></>}<Link prefetch={false} href={key==='latest_feedback'?`${base}/guardian/development?link=${link}&assessment=${item.id}`:role==='trainer'?`${base}/attendance/${item.id}`:`${base}/guardian/training?link=${link}&event=${item.id}&from=${item.date??home?.context.today}`}>{t('Open details','فتح التفاصيل')}</Link></>:<p>{key==='next_session'?t('No upcoming published session.','لا تدريب منشور قادم.'):key==='recent_attendance'?t('No completed published session yet.','لا تدريب منشور منتهٍ بعد.'):t('Nothing published yet.','لم يُنشر شيء بعد.')}</p>}</section>;})}</section>}
+ {!calendar&&role!=='owner'&&<section className="experience-task-grid apex-role-summary-grid">{(role==='guardian'?['next_session','recent_attendance','latest_feedback']:['next_session']).map(key=>{const p=home?.panels?.[key],item=p?.item;return <section key={key} className={`experience-task-card apex-role-summary-card module-${key==='latest_feedback'?'development':'family'}`}><h2>{key==='next_session'?t('Next session','التدريب القادم'):key==='recent_attendance'?t('Latest session attendance','حضور آخر تدريب'):t('Latest published feedback','آخر ملاحظات منشورة')}</h2>{p?.state==='unavailable'?<p>{t('Unavailable for this link','غير متاح لهذا الارتباط')}</p>:item?<><h3>{item.title}</h3>{item.starts_at&&item.ends_at&&item.timezone&&<><p className="apex-role-meta"><bdi>{sessionTime(locale,item.timezone,item.starts_at,item.ends_at).date} · {sessionTime(locale,item.timezone,item.starts_at,item.ends_at).time}</bdi></p><p className="apex-role-status-pill">{new Date(item.starts_at)>new Date()?t('Scheduled','مجدول'):item.status==='present'?t('Present','حاضر'):item.status==='absent'?t('Absent','غائب'):t('Unmarked','غير مسجل')}</p></>}<Link prefetch={false} className="apex-role-card-link" href={key==='latest_feedback'?`${base}/guardian/development?link=${link}&assessment=${item.id}`:role==='trainer'?`${base}/attendance/${item.id}`:`${base}/guardian/training?link=${link}&event=${item.id}&from=${item.date??home?.context.today}`}>{t('Open details','فتح التفاصيل')}</Link></>:<p className="apex-role-empty">{key==='next_session'?t('No upcoming published session.','لا تدريب منشور قادم.'):key==='recent_attendance'?t('No completed published session yet.','لا تدريب منشور منتهٍ بعد.'):t('Nothing published yet.','لم يُنشر شيء بعد.')}</p>}</section>;})}</section>}
  {home?.as_of&&<p className="experience-freshness">{t('Checked at','تم التحقق في')} <bdi>{new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{timeStyle:'short',timeZone:home.context.timezone}).format(new Date(home.as_of))}</bdi> · {fromDevice?t('From your prepared device.','من البيانات المحضّرة على جهازك.'):t('Current access is checked on every request.','تُراجع الصلاحية الحالية مع كل طلب.')}</p>}
  </div>}
  </WorkspacePanes></WorkspaceShell></div>;
