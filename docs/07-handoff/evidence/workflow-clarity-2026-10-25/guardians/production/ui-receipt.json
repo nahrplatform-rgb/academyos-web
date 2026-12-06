@@ -3,6 +3,12 @@
   "creates": 1,
   "accepts": 1,
   "ends": 1,
+  "resumeMetrics": {
+    "cleanPairedReads": 1,
+    "laterFocusReads": 1,
+    "unknownReturnRequests": 0,
+    "dirtyReturnRequests": 0
+  },
   "errors": [],
   "cases": [
     "explicit Owner confirmation",

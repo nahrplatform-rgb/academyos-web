@@ -109,7 +109,8 @@ export default function PlayerLifecycle({ player, version, archived, storageKey,
     }
 
     const label = archived ? t('Restore player', 'استعادة اللاعب') : t('Archive player', 'أرشفة اللاعب');
-    return <section aria-label={t('Player status', 'حالة اللاعب')}>
+    return <section className="apex-focus-card" aria-label={t('Player status', 'حالة اللاعب')}>
+        <span className="apex-role-badge">{archived ? t('Archived status', 'حالة المؤرشف') : t('Active status', 'حالة نشطة')}</span>
         {result !== null && <p role="status">{result ? t('Player archived.', 'تمت أرشفة اللاعب.') : t('Player restored.', 'تمت استعادة اللاعب.')}</p>}
         {message && <p role="alert">{message}</p>}
         {pending ? <Button type="button" disabled={busy || pending.player !== player} onClick={() => void run(async () => {
@@ -121,8 +122,10 @@ export default function PlayerLifecycle({ player, version, archived, storageKey,
         </Button> : confirming ? <>
             <p>{archived ? t('Restore this player to active selection?', 'هل تريد إتاحة هذا اللاعب مجددًا للاختيار؟')
                 : t('Archive this player and keep their history?', 'هل تريد أرشفة هذا اللاعب مع الاحتفاظ بسجله؟')}</p>
-            <Button type="button" disabled={busy} onClick={() => void run(save)}>{t('Confirm', 'تأكيد')}</Button>
-            <Button type="button" disabled={busy} onClick={() => setConfirming(false)}>{t('Cancel', 'إلغاء')}</Button>
+            <div className="journey-actions">
+                <Button type="button" className="button" disabled={busy} onClick={() => void run(save)}>{t('Confirm', 'تأكيد')}</Button>
+                <Button type="button" disabled={busy} onClick={() => setConfirming(false)}>{t('Cancel', 'إلغاء')}</Button>
+            </div>
         </> : <Button type="button" disabled={busy} onClick={() => {setResult(null);setConfirming(true);}}>{label}</Button>}
     </section>;
 }

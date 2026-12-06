@@ -70,7 +70,7 @@ export default function PeopleWorkspace(props: {
         return () => clearTimeout(timer);
     }, [session.isLoaded]);
     if (!session.isLoaded && initializationExpired)
-        return <PublicWorkspace locale={props.locale} title={props.locale === 'ar' ? 'تسجيل الدخول والصلاحية' : 'Sign-in and access'}><section className="journey-card"><h1>{props.locale === 'ar' ? 'تعذر تحميل تسجيل الدخول' : 'Could not load sign-in'}</h1><p role="alert">{props.locale === 'ar' ? 'لم تُحمّل بيانات اللاعبين. أعد تحميل الصفحة للمحاولة مجدداً.' : 'No player data was loaded. Reload the page to try again.'}</p><Button onClick={() => window.location.reload()}>{props.locale === 'ar' ? 'إعادة تحميل الصفحة' : 'Retry loading page'}</Button></section></PublicWorkspace>;
+        return <PublicWorkspace locale={props.locale} title={props.locale === 'ar' ? 'تسجيل الدخول والصلاحية' : 'Sign-in and access'}><section className="journey-card apex-focus-card"><span className="apex-role-badge">{props.locale === 'ar' ? 'الوصول والحساب' : 'Access status'}</span><h1>{props.locale === 'ar' ? 'تعذر تحميل تسجيل الدخول' : 'Could not load sign-in'}</h1><p role="alert">{props.locale === 'ar' ? 'لم تُحمّل بيانات اللاعبين. أعد تحميل الصفحة للمحاولة مجدداً.' : 'No player data was loaded. Reload the page to try again.'}</p><Button onClick={() => window.location.reload()}>{props.locale === 'ar' ? 'إعادة تحميل الصفحة' : 'Retry loading page'}</Button></section></PublicWorkspace>;
     if (!session.isLoaded)
         return <PublicWorkspace locale={props.locale} title="AcademyOS"><p role="status">{props.locale === 'ar' ? 'جارٍ التحميل…' : 'Loading…'}</p></PublicWorkspace>;
     if (!session.user)
@@ -654,7 +654,7 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
 
       {(stage === 'profile' || registrationTask) && error && <p className="journey-error" role="alert">{errorText(error)}</p>}
       {(stage === 'profile' || registrationTask) && notice && <p className="notice" role="status">{notice}</p>}
-        {stage === 'form' && <section className="journey-card"><h2>{t('New player draft', 'مسودة لاعب جديد')}</h2>
+        {stage === 'form' && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Step 1 · Draft', 'الخطوة ١ · المسودة')}</span><h2>{t('New player draft', 'مسودة لاعب جديد')}</h2>
           <p>{t('Use fictional details only. Saving a contact sends no invitation and grants no access.', 'استخدم بيانات خيالية فقط. حفظ جهة اتصال لا يرسل دعوة ولا يمنح صلاحية.')}</p>
           <form onSubmit={continueDraft}><fieldset disabled={busy}><legend>{t('Fictional player details', 'بيانات اللاعب الخيالية')}</legend>
             <label htmlFor="player-name">{t('Player display name (required)', 'اسم عرض اللاعب (مطلوب)')}</label>
@@ -673,25 +673,28 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
             } }}>{t('Discard draft', 'تجاهل المسودة')}</Button></div>
           </fieldset></form>
         </section>}
-        {stage === 'duplicates' && <section className="journey-card"><h2>{t('Review possible duplicates', 'مراجعة السجلات المتشابهة')}</h2>
+        {stage === 'duplicates' && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Step 2 · Duplicate review', 'الخطوة ٢ · مراجعة التكرار')}</span><h2>{t('Review possible duplicates', 'مراجعة السجلات المتشابهة')}</h2>
           <p>{t('Matching names do not establish identity. Open an existing record, or explicitly confirm a different person. No automatic merge.', 'تشابه الاسم لا يثبت الهوية. افتح سجلاً موجوداً أو أكد أنه شخص مختلف. لا دمج تلقائياً.')}</p>
-          <div className="people-comparison"><section className="people-proposal"><h3>{t('New registration','التسجيل الجديد')}</h3><strong>{name.trim()}</strong>{alternateName.trim()&&<p>{alternateLabel} · <bdi>{alternateName.trim()}</bdi></p>}<p>{context?.branch_name}</p><p><bdi dir="ltr">{contact || t('No contact supplied','لم تُضف جهة اتصال')}</bdi></p><span className="badge">{t('Not saved','غير محفوظ')}</span></section><section><h3>{t('Possible existing players','لاعبون موجودون محتملون')}</h3><ul className="journey-list">{candidates.map(player => <li key={player.id}><strong>{player.name}</strong> · {player.branch} <Button disabled={busy&&(!localRows||checking)} onClick={() => selectPlayer(player)}>{t('Open existing profile', 'فتح الملف الموجود')}</Button></li>)}</ul></section></div>
+          <div className="people-comparison"><section className="people-proposal apex-focus-card"><h3>{t('New registration','التسجيل الجديد')}</h3><strong>{name.trim()}</strong>{alternateName.trim()&&<p>{alternateLabel} · <bdi>{alternateName.trim()}</bdi></p>}<p>{context?.branch_name}</p><p><bdi dir="ltr">{contact || t('No contact supplied','لم تُضف جهة اتصال')}</bdi></p><span className="apex-role-badge">{t('Not saved','غير محفوظ')}</span></section><section className="apex-focus-card"><h3>{t('Possible existing players','لاعبون موجودون محتملون')}</h3><ul className="journey-list">{candidates.map(player => <li key={player.id}><strong>{player.name}</strong> · {player.branch} <Button disabled={busy&&(!localRows||checking)} onClick={() => selectPlayer(player)}>{t('Open existing profile', 'فتح الملف الموجود')}</Button></li>)}</ul></section></div>
           {candidateMore && <Button disabled={busy} onClick={() => void reviewCandidates(candidates.at(-1)?.id)}>{t('Next matching page (up to 25)', 'الصفحة المطابقة التالية (حتى 25)')}</Button>}<label className="people-check"><input type="checkbox" checked={different} onChange={event => setDifferent(event.target.checked)}/>{t('I reviewed these records. This is a different fictional person.', 'راجعت هذه السجلات. هذا شخص خيالي مختلف.')}</label>
           <div className="journey-actions"><Button disabled={!different || busy || candidateMore} className="button" onClick={() => go('review')}>{t('Review new registration', 'مراجعة التسجيل الجديد')}</Button><Button onClick={() => go('form')}>{t('Edit draft', 'تعديل المسودة')}</Button></div>
         </section>}
-        {stage === 'review' && <section className="journey-card"><h2>{t('Confirm player registration', 'تأكيد تسجيل اللاعب')}</h2>
+        {stage === 'review' && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Step 3 · Final review', 'الخطوة ٣ · التأكيد النهائي')}</span><h2>{t('Confirm player registration', 'تأكيد تسجيل اللاعب')}</h2>
           <dl className="admission-properties"><div><dt>{t('Player', 'اللاعب')}</dt><dd>{name.trim()}</dd></div>{alternateName.trim()&&<div><dt>{alternateLabel}</dt><dd><bdi>{alternateName.trim()}</bdi></dd></div>}<div><dt>{t('Branch', 'الفرع')}</dt><dd>{context?.branch_name}</dd></div><div><dt>{t('Optional unverified contact', 'جهة الاتصال الاختيارية غير الموثقة')}</dt><dd><bdi dir="ltr">{contact || t('Not provided', 'لم تُضف')}</bdi></dd></div></dl>
           <p>{t('Creates one player record and optional unverified contact. No login, guardian link, enrollment or activation.', 'ينشئ سجلًا للاعب وجهة اتصال اختيارية غير موثقة إن أُضيفت. لا تسجيل دخول أو ربط ولي أمر أو اشتراك أو تفعيل.')}</p>
           <div className="journey-actions"><Button className="button" disabled={busy} onClick={() => void save()}>{t('Save registration', 'حفظ التسجيل')}</Button><Button onClick={() => go('form')}>{t('Edit draft', 'تعديل المسودة')}</Button></div>
         </section>}
-        {stage === 'saving' && <section className="journey-card" role="status"><h2>{t('Saving… awaiting confirmation', 'جارٍ الحفظ… بانتظار التأكيد')}</h2><p>{t('Please wait while the registration is saved. Repeated submission is disabled.', 'يرجى الانتظار حتى يتم حفظ التسجيل. إعادة الإرسال معطلة.')}</p><Button disabled>{t('Saving…', 'جارٍ الحفظ…')}</Button></section>}
-        {stage === 'unknown' && <section className="journey-card"><h2>{t('Save outcome is uncertain', 'نتيجة الحفظ غير مؤكدة')}</h2><p>{t('We could not confirm whether the save completed. Check the original save before trying again.', 'تعذّر تأكيد إتمام الحفظ. تحقّق من الحفظ الأصلي قبل المحاولة مجددًا.')}</p><Button className="button" disabled={busy} onClick={() => void reconcile()}>{t('Check original save', 'التحقق من الحفظ الأصلي')}</Button></section>}
+        {stage === 'saving' && <section className="journey-card apex-focus-card" role="status"><span className="apex-role-badge">{t('Submitting', 'جارٍ الإرسال')}</span><h2>{t('Saving… awaiting confirmation', 'جارٍ الحفظ… بانتظار التأكيد')}</h2><p>{t('Please wait while the registration is saved. Repeated submission is disabled.', 'يرجى الانتظار حتى يتم حفظ التسجيل. إعادة الإرسال معطلة.')}</p><Button disabled>{t('Saving…', 'جارٍ الحفظ…')}</Button></section>}
+        {stage === 'unknown' && <section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Recovery required', 'يتطلب التحقق')}</span><h2>{t('Save outcome is uncertain', 'نتيجة الحفظ غير مؤكدة')}</h2><p>{t('We could not confirm whether the save completed. Check the original save before trying again.', 'تعذّر تأكيد إتمام الحفظ. تحقّق من الحفظ الأصلي قبل المحاولة مجددًا.')}</p><Button className="button" disabled={busy} onClick={() => void reconcile()}>{t('Check original save', 'التحقق من الحفظ الأصلي')}</Button></section>}
 
         {stage === 'profile' && saved && !selected && !busy && !profileBusy && !error && <p role="status">{t('Registration confirmed; current view unavailable. Retry loading the profile without saving again.','تأكد التسجيل؛ العرض الحالي غير متاح. أعد تحميل الملف دون الحفظ مجدداً.')}</p>}
         {stage === 'profile' && !selected && !busy && !profileBusy && <Button onClick={() => void openProfile(profileId, saved)}>{t('Retry loading profile', 'إعادة تحميل الملف')}</Button>}
-        {stage === 'profile' && selected && <section className="journey-card">
-          <h2><bdi>{selected.name}</bdi></h2>
-          <p role="status">{saved ? registrationSaved : fullProfile?t('Saved player profile', 'ملف اللاعب المحفوظ'):t('Player summary on this device','ملخص اللاعب على هذا الجهاز')}</p>
+        {stage === 'profile' && selected && <section className="journey-card apex-planning-card">
+          <div className="apex-profile-hero">
+            <span className="apex-role-badge">{selected.archived ? t('Archived record', 'سجل مؤرشف') : t('Active record', 'سجل نشط')}</span>
+            <h2><bdi>{selected.name}</bdi></h2>
+            <p role="status">{saved ? registrationSaved : fullProfile?t('Saved player profile', 'ملف اللاعب المحفوظ'):t('Player summary on this device','ملخص اللاعب على هذا الجهاز')}</p>
+          </div>
           {fullProfile && <div role="tablist" aria-label={t('Player profile sections','أقسام ملف اللاعب')} className="player-profile-tabs"
             onKeyDown={event=>{
                 const tabs=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab]'));
@@ -759,7 +762,7 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
           </div>}
         </section>}
 
-      {stage === 'directory' && <><h3>{t('Working with players','إدارة اللاعبين')}</h3><p>{t('Select a saved player to inspect their profile. New registration keeps duplicate review and confirmation separate.','اختر لاعباً محفوظاً لفحص ملفه. يظل التسجيل الجديد منفصلاً عن مراجعة التكرار والتأكيد.')}</p>{context && <p>{context.branch_name}</p>}</>}
+      {stage === 'directory' && <section className="apex-focus-card"><span className="apex-role-badge">{t('Directory guide', 'دليل القائمة')}</span><h3>{t('Working with players','إدارة اللاعبين')}</h3><p>{t('Select a saved player to inspect their profile. New registration keeps duplicate review and confirmation separate.','اختر لاعباً محفوظاً لفحص ملفه. يظل التسجيل الجديد منفصلاً عن مراجعة التكرار والتأكيد.')}</p>{context && <p>{context.branch_name}</p>}</section>}
     </>;
     const directoryView = stage === 'directory' || stage === 'profile';
     const title = directoryView ? t('Players', 'اللاعبون') : t('Register a player', 'تسجيل لاعب');
@@ -773,11 +776,12 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
     else if (!canLeaveProfile() || ['saving', 'unknown'].includes(stage) || (['form', 'duplicates', 'review'].includes(stage) && !window.confirm(t('Discard this unsaved draft?', 'تجاهل المسودة غير المحفوظة؟'))))
         event.preventDefault(); }} account={publicOffline?null:<UserButton />} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(context)&&!blocked}/>}>
       <WorkspacePanes task={registrationTask} arabic={ar} title={stage === 'profile' ? t('Player profile','ملف اللاعب') : t('Current task','المهمة الحالية')} inspector={inspector} selected={!protectedViewGone&&(stage === 'profile' || registrationTask)} blocked={busy || stage === 'unknown' || stage === 'saving'} onBack={closeProfile} selectionKey={stage + profileId} backLabel={stage === 'profile' ? t('Back to players','العودة للاعبين') : undefined}>
-      <header className={directoryView?'task-header people-directory-header':'task-header'}>
+      <header className={directoryView?'task-header people-directory-header apex-studio-head':'task-header apex-studio-head'}>
       {directoryView?<div>
+        <span className="apex-role-badge">{t('People workspace', 'مساحة الأشخاص')}</span>
         <h1 id="people-directory-title" ref={heading} tabIndex={-1}>{title}</h1>
         {context&&!protectedViewGone&&<p>{context.branch_name}</p>}
-      </div>:<h1 ref={heading} tabIndex={-1}>{title}</h1>}
+      </div>:<div><span className="apex-role-badge">{t('Registration workflow', 'مسار التسجيل')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1></div>}
       {registrationTask && <ol className="people-steps" aria-label={t('Registration progress','مراحل التسجيل')}><li aria-current={stage==='form'?'step':undefined}>{t('Player details','بيانات اللاعب')}</li><li aria-current={stage==='duplicates'?'step':undefined}>{t('Duplicate check','فحص التكرار')}</li><li aria-current={['review','saving','unknown'].includes(stage)?'step':undefined}>{t('Review and save','المراجعة والحفظ')}</li></ol>}
       {!unavailable && stage !== 'profile' && stage !== 'unknown' && stage !== 'saving' && <div className="read-toolbar"><Button disabled={busy} onClick={() => { if (stage === 'directory' || stage === 'form') void loadDirectory(undefined,null,false,stage==='directory'&&!localRows); else { setDifferent(false); setStage('form'); void reviewCandidates(); } }}>{checking?t('Checking…','جارٍ التحقّق…'):t(error ? 'Retry current read' : stage === 'review' || stage === 'duplicates' ? 'Recheck current state' : 'Refresh view', error ? 'إعادة محاولة قراءة الحالة' : stage === 'review' || stage === 'duplicates' ? 'إعادة التحقق من الحالة' : 'تحديث العرض')}</Button></div>}</header>
       {context && !protectedViewGone && !directoryView && <p className="notice">{`${context.academy_name} · ${context.branch_name}`}</p>}
@@ -787,12 +791,17 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
       {checking&&<p role="status" className="visually-hidden">{t('Checking current players…','جارٍ التحقق من بيانات اللاعبين…')}</p>}
       {busy && !checking && !searchPending && stage !== 'saving' && stage !== 'profile' && !(localRows&&device.active&&stage==='directory') && <p role="status">{t('Loading players…','جارٍ تحميل اللاعبين…')}</p>}
       {error === 'setup_required' && <a href={`/${locale}/workspace/${academy}`}>{t('Complete initial setup', 'أكمل الإعداد الأولي')}</a>}
-      {unavailable ? <section className="journey-card" role="alert">
+      {unavailable ? <section className="journey-card apex-focus-card" role="alert">
+        <span className="apex-role-badge">{t('Access status', 'حالة الوصول')}</span>
         <h2>{error==='authentication_required'?t('Sign-in required','تسجيل الدخول مطلوب'):error === 'denied' ? t('Access unavailable', 'الصلاحية غير متاحة') : t('Could not load players', 'تعذر تحميل اللاعبين')}</h2>
         <p>{errorText(error||'denied')}</p>
         <Button disabled={busy||profileBusy} onClick={retryBlockedView}>{error==='authentication_required'&&stage==='unknown'?t('Check original save','التحقق من الحفظ الأصلي'):error==='authentication_required'&&stage==='profile'?t('Retry loading profile','إعادة تحميل الملف'):t('Try again', 'إعادة المحاولة')}</Button>
       </section> : <>
-        {directoryView && <section className="people-directory" aria-labelledby="people-directory-title">
+        {directoryView && <section className="people-directory apex-directory-card" aria-labelledby="people-directory-title">
+          {context && searchMode!=='online' && !shortSearch && (!busy||checking||(localRows&&device.active)) && <div className="apex-kpi-strip" aria-label={t('Directory summary', 'ملخص القائمة')}>
+            <div><span>{t('Loaded rows', 'السجلات المحمّلة')}</span><strong>{players.length}</strong></div>
+            <div><span>{t('Directory view', 'عرض القائمة')}</span><strong>{archivedOnly ? t('Archived list', 'قائمة الأرشيف') : searchOnline ? t('Online search', 'بحث عبر الإنترنت') : localRows ? t('On this device', 'على هذا الجهاز') : t('Active list', 'القائمة النشطة')}</strong></div>
+          </div>}
           <div className="people-directory-controls">
             <div className="people-directory-search">
               <div>

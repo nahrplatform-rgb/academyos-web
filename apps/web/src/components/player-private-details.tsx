@@ -183,7 +183,8 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
     }
     const update = (key: Field, value: string) => setDraft(previous => ({ ...previous, [key]: value }));
 
-    return <section className="journey-card player-private-details">
+    return <section className="journey-card player-private-details apex-planning-card">
+                <span className="apex-role-badge">{t('Protected record', 'سجل خاص')}</span>
                 {busy && <p role="status">{t('Working…', 'جارٍ التنفيذ…')}</p>}
                 {notice === 'saved' && <p role="status">{current ? t('Private details saved.', 'حُفظت البيانات الخاصة.') : t('Private details saved. Reload to view them.', 'حُفظت البيانات الخاصة. أعد التحميل لعرضها.')}</p>}
                 {notice === 'cancelled' && <p role="status">{t('The original save did not commit.', 'لم يكتمل الحفظ الأصلي.')}</p>}
@@ -222,7 +223,8 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
                         })}>{t('Reload current details', 'أعد تحميل البيانات الحالية')}</Button>}
                         <Button className="button" disabled={busy || !dirty || conflict || incompleteEmergency}>{t('Save private details', 'حفظ البيانات الخاصة')}</Button>
                     </form>}
-                {!pending && current && <section aria-label={t('Profile photo','صورة الملف')}>
+                {!pending && current && <section className="apex-focus-card" aria-label={t('Profile photo','صورة الملف')}>
+                    <span className="apex-role-badge">{t('Photo record', 'ملف الصورة')}</span>
                     <h3>{t('Profile photo','صورة الملف')}</h3>
                     {!photo ? <Button type="button" disabled={busy} onClick={() => void run(readPhoto)}>{t('Load profile photo','تحميل صورة الملف')}</Button>
                         : <>
@@ -275,7 +277,7 @@ export function PlayerMemberLookup({ request, openProfile, onFailure, t }: {
             else setStatus('failed');
         } finally { locked.current = false; }
     }
-    return <details>
+    return <details className="apex-planning-card">
         <summary>{t('Find by member ID', 'البحث برقم العضوية')}</summary>
         <form className="journey-form" onSubmit={find}>
             <label htmlFor="member-id-kind">{t('ID type', 'نوع الرقم')}</label>

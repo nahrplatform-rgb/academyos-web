@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "48af5279c184802c870307eb3cb19be92e63ef7f",
+  "source_anchor": "bdb2c41cc5a8e9c8352aa83fb3c4090a788f2407",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -460,8 +460,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "efd48717118d99166edfed3f72bacbd5ef2ea0b6ed5c65b1c68ffab1525a8f90",
-      "bytes": 132001
+      "sha256": "fe725347959e2beb992f4e4c8f06ed598a207b2797f410957b7df3933610c083",
+      "bytes": 136992
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -520,8 +520,8 @@
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",
-      "sha256": "096cf599895990ba3862e2062154cfab4dc1621f01947a26323db8a63bf18e25",
-      "bytes": 34426
+      "sha256": "eca89b09aeebf02e169045ae0d76d2811a413157762dfc34962e5b406046b65b",
+      "bytes": 35081
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",
@@ -545,8 +545,8 @@
     },
     {
       "path": "apps/web/src/components/correction-workspace.tsx",
-      "sha256": "17138fda3221b5de8288884afff4d96ffec44df143a9d49af4d0566da1635314",
-      "bytes": 26250
+      "sha256": "95dd95a15939eac3ddeef8e46e4043df4bd96e2eba1e5eb8f7fc71676b73ab33",
+      "bytes": 27744
     },
     {
       "path": "apps/web/src/components/date-planning-workspace.tsx",
@@ -570,13 +570,13 @@
     },
     {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
-      "sha256": "fd30e15fbe8b025654fa2ae5d4f8e7a21213d004eee2db7a3a028e3c3c02c6f2",
-      "bytes": 19281
+      "sha256": "df5364e2dbb2770aea1fb53931aee77ec0ec39fa48c9e088954e7f3c0bfdd1ec",
+      "bytes": 19940
     },
     {
       "path": "apps/web/src/components/guardian-workspace.tsx",
-      "sha256": "88a2ee20ad01764cfda5e4c2b49751ae513b77554750d84d7a1909db3b80962d",
-      "bytes": 32196
+      "sha256": "0b5a04c842d36a20cd9b6f7cd41dfe48f2b9e98f448b3d7278b1ec1e318ab5bc",
+      "bytes": 33626
     },
     {
       "path": "apps/web/src/components/mrr-dashboard.tsx",
@@ -600,8 +600,8 @@
     },
     {
       "path": "apps/web/src/components/people-workspace.tsx",
-      "sha256": "5cd1a7843f90fb17e059b944ffb00168a4102151eb5544e89f0e17f8f4797f4f",
-      "bytes": 63864
+      "sha256": "bd250fe5ce0577397c525c227ed9ccda60c721bef5a8278a7adfad97b0fe63a1",
+      "bytes": 66104
     },
     {
       "path": "apps/web/src/components/plan-change-acceptance.tsx",
@@ -655,18 +655,18 @@
     },
     {
       "path": "apps/web/src/components/player-lifecycle.tsx",
-      "sha256": "955f8ad8d44f015e896c0c2e12e9fe34f156f3d073e9999a26038846d0f054f6",
-      "bytes": 6530
+      "sha256": "d04299152cf681e0c509ad72bd1d2be11f559444399a152060ecd1924cd47203",
+      "bytes": 6802
     },
     {
       "path": "apps/web/src/components/player-name-correction.tsx",
-      "sha256": "cf3cbcc41e63bea28145be647506757ce54522e5c899f497a9005e02f48a1d5a",
-      "bytes": 10273
+      "sha256": "8d42ea033140fb973980ea72f3cbd2613eda19a777b857e60cdc42805c99b5c4",
+      "bytes": 11154
     },
     {
       "path": "apps/web/src/components/player-private-details.tsx",
-      "sha256": "59e11275aa123410a9467af0be503dc9c74ce3f8f13e8793a530c0c45c484980",
-      "bytes": 17729
+      "sha256": "afac56c1c249e28f2266915c63352e68a7a7340920e505b94d8cbc90a5059b0d",
+      "bytes": 18009
     },
     {
       "path": "apps/web/src/components/prepared-register-panel.tsx",
@@ -705,18 +705,18 @@
     },
     {
       "path": "apps/web/src/components/qr-camera.tsx",
-      "sha256": "c4379109d043a481cc6330f673e9341a2611e6688edc6f18cd206cd8e6646144",
-      "bytes": 7183
+      "sha256": "7a61414de2730bccfdbbab40efbd1dff477a7ea4b59d78fc98fa4a8ea9e9c165",
+      "bytes": 7387
     },
     {
       "path": "apps/web/src/components/qr-print-card.tsx",
-      "sha256": "f9587031fb76421a037b717ec86e8d3e347fd4e4159c7c63dbe8e81acc3b1097",
-      "bytes": 4503
+      "sha256": "5b591dd577dd14c6911ffcb74d6da362e8a6292c65f196d287aa371f628383a2",
+      "bytes": 4617
     },
     {
       "path": "apps/web/src/components/qr-workspace.tsx",
-      "sha256": "dbd2eb3c54e1b6d2965d422ee1a52432662022bc7440ad4aa454421a3aa1a6f6",
-      "bytes": 40206
+      "sha256": "74c04675ce0344deaa9910dc8e9576f0fa209a1707f00278af7a4912e2a349c3",
+      "bytes": 42716
     },
     {
       "path": "apps/web/src/components/register-account-boundary.tsx",
@@ -750,8 +750,8 @@
     },
     {
       "path": "apps/web/src/components/trainer-arrival-panel.tsx",
-      "sha256": "1397f94e0fbcd1787b1f72546f81f176e90dcc9531a1abe193e4c18d7ac4c8bb",
-      "bytes": 13716
+      "sha256": "98ecaa8897529152c27c99395b76a1cbc10ce124129905a3e3c6fd3a9f829dd7",
+      "bytes": 14651
     },
     {
       "path": "apps/web/src/components/trainer-compensation-workspace.tsx",
@@ -760,8 +760,8 @@
     },
     {
       "path": "apps/web/src/components/trainer-workspace.tsx",
-      "sha256": "d81da7c1ce99ebb6a7a6e7e09a13fdf4c9b0126bd81136970a5d87c905b720bf",
-      "bytes": 32510
+      "sha256": "83d9ae5159b3dca02b0ac44baef11c3ee5f91ae98e3c6663d7aa77474f9699c3",
+      "bytes": 33929
     },
     {
       "path": "apps/web/src/components/ui/apex-primitives.tsx",

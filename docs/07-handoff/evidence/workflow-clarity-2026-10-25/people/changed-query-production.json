@@ -1,0 +1,42 @@
+{
+  "baseline": false,
+  "reactMode": "production",
+  "held": {
+    "rows": 3,
+    "originalMounted": "original",
+    "countVisible": 0,
+    "loadingVisible": false,
+    "clearEnabled": true,
+    "focus": true,
+    "requests": [
+      {
+        "query": "Alex",
+        "after": null
+      }
+    ]
+  },
+  "short": {
+    "loadingVisible": false,
+    "countVisible": 0,
+    "requests": 0
+  },
+  "clear": [
+    {
+      "query": "Avery",
+      "after": null
+    },
+    {
+      "query": "",
+      "after": null
+    }
+  ],
+  "checks": [
+    "held checked rows remain mounted, disabled and scoped without count or full loading",
+    "obsolete refusal cannot replace newer query",
+    "equivalent normalized input sends no request",
+    "one-character guidance sends no request or false count",
+    "Arabic 360 clear cancels pending search and requests blank first page",
+    "current 403 masks private rows"
+  ],
+  "scope": "Actual React/Chromium with synthetic HTTP transport; not provider, database or hosted proof"
+}
