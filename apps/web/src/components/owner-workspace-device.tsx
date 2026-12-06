@@ -170,7 +170,9 @@ export function WorkspaceDeviceTools({device,locale,verified}:{device:OwnerWorks
     if(!verified)return null;
     return <details className="layout-menu">
       <summary>{t('Device','الجهاز')}</summary>
-      <div><p>{t('Prepare Players and Calendar on this personal device.','حضّر اللاعبين والتقويم على جهازك الشخصي.')}</p>
+      <div className="apex-device-panel apex-focus-card">
+        <span className="badge apex-role-badge">{t('Personal device','جهاز شخصي')}</span>
+        <p>{t('Prepare Players and Calendar on this personal device.','حضّر اللاعبين والتقويم على جهازك الشخصي.')}</p>
         <Button onClick={()=>void device.approve()}>{t('Use this personal device','استخدم هذا الجهاز الشخصي')}</Button>
         {device.phase==='paused'&&<p role="status">{t('Device storage is unavailable.','تخزين الجهاز غير متاح.')}</p>}
       </div>
@@ -185,9 +187,12 @@ export function WorkspaceDeviceTools({device,locale,verified}:{device:OwnerWorks
     device.storage?.persistence==='unsupported'?t('Persistent storage is not supported','التخزين المستمر غير مدعوم'):null;
   return <details className="layout-menu" data-connection-menu>
     <summary>{label}</summary>
-    <div>{storageLabel&&<p role="status">{storageLabel}{device.storage?.usage!==undefined&&device.storage?.quota!==undefined?` · ${Math.round(device.storage.usage/1024)} KB / ${Math.round(device.storage.quota/1024)} KB`:''}</p>}{device.phase==='preparing'&&device.progress&&<progress aria-label={label} value={device.progress.ready} max={device.progress.total}/>}
+    <div className="apex-device-panel apex-focus-card">
+      <span className="badge apex-role-badge">{t('Personal device','جهاز شخصي')}</span>
+      {storageLabel&&<p role="status">{storageLabel}{device.storage?.usage!==undefined&&device.storage?.quota!==undefined?` · ${Math.round(device.storage.usage/1024)} KB / ${Math.round(device.storage.quota/1024)} KB`:''}</p>}{device.phase==='preparing'&&device.progress&&<progress aria-label={label} value={device.progress.ready} max={device.progress.total}/>}
       {device.shellUnavailable&&<p role="status">{t('Offline reopening is unavailable. Check for changes to retry.','الفتح دون اتصال غير متاح. تحقّق من التغييرات لإعادة المحاولة.')}</p>}
       <Button onClick={device.refresh}>{t('Check for changes','تحقّق من التغييرات')}</Button>
-      <Button onClick={()=>void device.remove()}>{t('Remove downloads','إزالة التنزيلات')}</Button></div>
+      <Button onClick={()=>void device.remove()}>{t('Remove downloads','إزالة التنزيلات')}</Button>
+    </div>
   </details>;
 }

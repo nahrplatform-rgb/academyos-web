@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "bdb2c41cc5a8e9c8352aa83fb3c4090a788f2407",
+  "source_anchor": "a7a1e01a5adf2093d1f49c2ebf61a0cf5fc98f0b",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -460,8 +460,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "fe725347959e2beb992f4e4c8f06ed598a207b2797f410957b7df3933610c083",
-      "bytes": 136992
+      "sha256": "82d695abf9150782d9dd3faca94455987a45712c1d3937017e91fe30261468fe",
+      "bytes": 148563
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -535,13 +535,13 @@
     },
     {
       "path": "apps/web/src/components/class-media-gallery.tsx",
-      "sha256": "83e712fe9d7b7354afd0139096f72e320c74f6dbea2ac0bec9182b0f0dfe9580",
-      "bytes": 4713
+      "sha256": "7a6dc3e17883a27569737348725fb825aa34d745d7a70f98b049bf3212f77d3f",
+      "bytes": 6073
     },
     {
       "path": "apps/web/src/components/class-media-workspace.tsx",
-      "sha256": "017583beee2eda9eed676c0e833004abc47c9d71d149220a080a005e52195d15",
-      "bytes": 30289
+      "sha256": "7f00a4d3f459851a317e218cb6491b6d835f9a44eead5d8dca21bf10b13ce418",
+      "bytes": 32203
     },
     {
       "path": "apps/web/src/components/correction-workspace.tsx",
@@ -560,8 +560,8 @@
     },
     {
       "path": "apps/web/src/components/development-workspace.tsx",
-      "sha256": "95f2c6f6ab3b0a35ae0293b401d08d056a2914e5aba03d7213e0da852f991565",
-      "bytes": 40344
+      "sha256": "dc483b3d1237bd8cd3c6ea771083286029e42885b4c49f460cc3ae5b3608d921",
+      "bytes": 42661
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
@@ -595,8 +595,8 @@
     },
     {
       "path": "apps/web/src/components/owner-workspace-device.tsx",
-      "sha256": "b807056297ced436322d70ac6edab1a3e21296570d4ab0fc4bbbc086f7b10ebf",
-      "bytes": 10915
+      "sha256": "daec761d7c217a59cddec2ecff022eb90963ca17d215a62c11bb8c0554a4fdb6",
+      "bytes": 11222
     },
     {
       "path": "apps/web/src/components/people-workspace.tsx",
@@ -670,8 +670,8 @@
     },
     {
       "path": "apps/web/src/components/prepared-register-panel.tsx",
-      "sha256": "9f4e3c9a5c19dcb7cb7724f3194ff00ce8b14d19d82664d72b458bb3861f4041",
-      "bytes": 32649
+      "sha256": "0492906110f5c60ced35462b2bc547a91cc38bbcd9a00364b67852123d205a94",
+      "bytes": 33638
     },
     {
       "path": "apps/web/src/components/prepared-register-session.tsx",
@@ -680,13 +680,13 @@
     },
     {
       "path": "apps/web/src/components/prepared-register-startup.tsx",
-      "sha256": "f819a2683a8f4090ea29f88a4fcef8454e8f18500e919299f4698e34fd7ae954",
-      "bytes": 3217
+      "sha256": "015bd25301337cb67c80d43249053d8fb72b228d15802b4846bb9775e23b2a19",
+      "bytes": 3547
     },
     {
       "path": "apps/web/src/components/prepared-workspace-startup.tsx",
-      "sha256": "04c416d069081f5a8709eef12fef1270c16733d7811953a23509ccc5c2b5d1a8",
-      "bytes": 6728
+      "sha256": "22f50345ecb7c1af2acd8dffb71381ae7c8e45e87c7635bef07679ac25180a25",
+      "bytes": 7236
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",
@@ -720,8 +720,8 @@
     },
     {
       "path": "apps/web/src/components/register-account-boundary.tsx",
-      "sha256": "f07c1c9bca87dd528afeb95189eeca85d3c746a69cc26466c728f88a48a49a29",
-      "bytes": 5065
+      "sha256": "da8cf6c53df546b61a493e886906c0b5eb9b17718df4b08af3432ddcfca24708",
+      "bytes": 5378
     },
     {
       "path": "apps/web/src/components/register-account-context.tsx",
@@ -735,8 +735,8 @@
     },
     {
       "path": "apps/web/src/components/support-workspace.tsx",
-      "sha256": "4536070167113812e998d7b9618c74cac608425ec10d75e100dbd488848af668",
-      "bytes": 14486
+      "sha256": "aef5ff5e6bcce5e836f220af2dad5e2025412c547309ef4c4d1ff5a3fa0c9fbd",
+      "bytes": 15758
     },
     {
       "path": "apps/web/src/components/theme-toggle.tsx",

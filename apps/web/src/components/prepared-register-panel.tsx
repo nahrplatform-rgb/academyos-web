@@ -293,26 +293,31 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     shell_unavailable:t('The register is prepared here. Reopening after browser restart is unavailable on this device.','السجل محضّر هنا. إعادة فتحه بعد تشغيل المتصفح غير متاحة على هذا الجهاز.'),
   };
   const reviewOpen=reviewing&&hasAccess;
-  const problemAlert=problem&&<p role="alert">{messages[problem]??t('The device register is unavailable. Saved work remains protected.','سجل الجهاز غير متاح. يبقى العمل المحفوظ محمياً.')}</p>;
-  const content=<section ref={region} className="attendance-theme" aria-label={t('Personal-device register','سجل الجهاز الشخصي')}>
-    {!normal&&<h2>{t('Personal-device register','سجل الجهاز الشخصي')}</h2>}
+  const problemAlert=problem&&<p role="alert" className="journey-error">{messages[problem]??t('The device register is unavailable. Saved work remains protected.','سجل الجهاز غير متاح. يبقى العمل المحفوظ محمياً.')}</p>;
+  const showSetupCard=(!reviewOpen&&Boolean(problem))||((!offline||normal)&&(!normal||!page||Boolean(problem)));
+  const content=<section ref={region} className={normal?'attendance-theme':'attendance-theme apex-offline-card'} aria-label={t('Personal-device register','سجل الجهاز الشخصي')}>
+    {!normal&&<header className="apex-offline-hero"><span className="badge apex-role-badge">{t('Offline device register','سجل الجهاز دون اتصال')}</span><h2>{t('Personal-device register','سجل الجهاز الشخصي')}</h2></header>}
     {busy&&(!normal||!page||pending)&&<p role="status">{t('Checking saved work…','جارٍ التحقق من العمل المحفوظ…')}</p>}
-    {!reviewOpen&&problemAlert}
-    {problem==='authentication_required'&&<p><a href={`/${locale}/workspace/${academy}/attendance/${event}`}>
-      {t('Sign in to continue','سجّل الدخول للمتابعة')}</a></p>}
     {notice==='shell_unavailable'&&<p role="status">{messages[notice]}</p>}{normal&&shellReady&&hasAccess&&page&&<p className="register-device-ready" role="status">{t('Ready for offline reopening','جاهز لإعادة الفتح دون اتصال')}</p>}
     {confirmed&&hasAccess&&<p role="status">{notice==='confirmed_read_failed'?t('Save confirmed; latest register unavailable. Retry reading, not saving.','تأكد الحفظ؛ تعذّرت قراءة القائمة الأحدث. أعد القراءة وليس الحفظ.'):t('Synced · Server recorded the register.','تمت المزامنة · سجّل الخادم الحضور.')}</p>}
-    {(!offline||normal)&&(!normal||!page||problem)&&<div className="journey-actions">
-      {known===false&&<label><input type="checkbox" checked={personal} onChange={e=>setPersonal(e.target.checked)}/>
-        {t('This is my personal device','هذا جهازي الشخصي')}</label>}
-      <Button disabled={busy||!online||known===null||(!known&&!personal)||selections.length>0||!!pending} onClick={()=>prepare()}>
-        {page?t('Retry current check','أعد التحقق'):t('Prepare register on this device','حضّر السجل على هذا الجهاز')}</Button>
-      {onlineFallback&&onCancel&&!['scope_lost','scope_changed','withdrawn','register_account_cleanup_required'].includes(problem)&&
-        <Button disabled={busy||!online||selections.length>0||!!pending} onClick={()=>onCancel(locale)}>{t('Use the online register','استخدم السجل عبر الإنترنت')}</Button>}
-      {known&&!page&&<Button disabled={busy||!online} onClick={()=>prepare(true)}>{t('Recover saved work','استعد العمل المحفوظ')}</Button>}
-      {!normal&&shellReady&&hasAccess&&<a href={PREPARED_REGISTER_PATH+(ar?'#ar':'')}>{t('Offline reopening link','رابط إعادة الفتح دون اتصال')}</a>}
+    {showSetupCard&&<div className="journey-card apex-recovery-panel">
+      <span className="badge apex-role-badge">{problem?t('Recovery required','يتطلب استعادة'):page?t('Device check','التحقق من الجهاز'):t('Device setup','إعداد الجهاز')}</span>
+      {!reviewOpen&&problemAlert}
+      {problem==='authentication_required'&&<p><a href={`/${locale}/workspace/${academy}/attendance/${event}`}>
+        {t('Sign in to continue','سجّل الدخول للمتابعة')}</a></p>}
+      {(!offline||normal)&&(!normal||!page||problem)&&<div className="journey-actions">
+        {known===false&&<label className="checkbox-row"><input type="checkbox" checked={personal} onChange={e=>setPersonal(e.target.checked)}/>
+          {t('This is my personal device','هذا جهازي الشخصي')}</label>}
+        <Button disabled={busy||!online||known===null||(!known&&!personal)||selections.length>0||!!pending} onClick={()=>prepare()}>
+          {page?t('Retry current check','أعد التحقق'):t('Prepare register on this device','حضّر السجل على هذا الجهاز')}</Button>
+        {onlineFallback&&onCancel&&!['scope_lost','scope_changed','withdrawn','register_account_cleanup_required'].includes(problem)&&
+          <Button disabled={busy||!online||selections.length>0||!!pending} onClick={()=>onCancel(locale)}>{t('Use the online register','استخدم السجل عبر الإنترنت')}</Button>}
+        {known&&!page&&<Button disabled={busy||!online} onClick={()=>prepare(true)}>{t('Recover saved work','استعد العمل المحفوظ')}</Button>}
+        {!normal&&shellReady&&hasAccess&&<a href={PREPARED_REGISTER_PATH+(ar?'#ar':'')}>{t('Offline reopening link','رابط إعادة الفتح دون اتصال')}</a>}
+      </div>}
     </div>}
-    {pending&&<div role="status">
+    {pending&&<div role="status" className="journey-card apex-recovery-panel">
+      <span className="badge apex-role-badge">{t('Pending local original','عمل أصلي معلّق على الجهاز')}</span>
       <p>{pending.state==='pending'?t('Saved on this device · Awaiting sync','محفوظ على هذا الجهاز · بانتظار المزامنة'):
         pending.state==='unknown'?t('Outcome unknown · Check the original save','النتيجة غير معروفة · تحقّق من الحفظ الأصلي'):
         t('Needs review · Original work retained','تحتاج مراجعة · العمل الأصلي محفوظ')}</p>
@@ -340,7 +345,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
         {player.version>0&&draft[player.id]&&<Button onClick={()=>setDraft(previous=>{const next={...previous};delete next[player.id];return next;})}>{t('Review newer saved mark; remove unsaved choice','مراجعة التسجيل الأحدث وإزالة الاختيار غير المحفوظ')}</Button>}
       </li>)}</ul>
       {page.more&&<Button disabled={busy||checking} onClick={nextPage}>{t('Load more players','حمّل المزيد من اللاعبين')}</Button>}
-      <div className="register-savebar"><p>{t('Selected','المحدد')}: {formatQuantity(locale,selections.length,'change')}. {t('Unmarked never means Absent.','عدم التسجيل لا يعني الغياب.')}</p><Button className="register-primary" ref={opener} disabled={busy||checking||!selections.length||!!pending||page.needsCurrentRead||!page.captureWindow.open||page.players.some(player=>!!draft[player.id]&&player.version>0)}
+      <div className="register-savebar apex-register-bar"><p>{t('Selected','المحدد')}: {formatQuantity(locale,selections.length,'change')}. {t('Unmarked never means Absent.','عدم التسجيل لا يعني الغياب.')}</p><Button className="register-primary" ref={opener} disabled={busy||checking||!selections.length||!!pending||page.needsCurrentRead||!page.captureWindow.open||page.players.some(player=>!!draft[player.id]&&player.version>0)}
         onClick={()=>setReviewing(true)}>{t('Review register','راجع الحضور')}</Button></div>
     </>}
     <dialog ref={dialog} className="register-dialog" aria-labelledby="prepared-review" onCancel={e=>{e.preventDefault();dismiss();}}>
@@ -368,8 +373,8 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     if(busy||checking)e.preventDefault();
     else navigate(e);
   }
-  const details=<section><h2>{picked?.name??t('Keep the roster in view','احتفظ بالقائمة أمامك')}</h2>
-    {picked?<><p>{label(picked.status??pendingChoices.get(picked.id)??draft[picked.id]?.status??null)}</p>
+  const details=<section className="journey-card apex-focus-card"><h2>{picked?.name??t('Keep the roster in view','احتفظ بالقائمة أمامك')}</h2>
+    {picked?<><span className="badge apex-role-badge">{label(picked.status??pendingChoices.get(picked.id)??draft[picked.id]?.status??null)}</span>
       <p>{page?.header.projection.name} · {page?.header.projection.branch}</p>
       {picked.version>0&&onInspect&&<Button disabled={!online||busy||checking||!!pending||selections.length>0}
         onClick={()=>onInspect(picked.id,{query,filter,selected,loaded:page!.players.length,locale,
@@ -389,7 +394,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
         <a href={sessionHref} aria-disabled={busy||checking} onClick={returnToSession}>{t('Open session','فتح التدريب')}</a>
       </div>}
       onBack={()=>{setSelected(null);requestAnimationFrame(()=>playerOpener.current?.focus());}}>
-      <div className="register-heading"><h1>{t('Session attendance','حضور التدريب')}</h1><span className={`attendance-status ${selections.length?'unsaved':pending?'':'register-idle'}`}>{selections.length?t('Unsaved choices','اختيارات غير محفوظة'):pending?pending.state==='needs_review'?t('Saved on this device · Needs review','محفوظ على هذا الجهاز · يحتاج مراجعة'):pending.state==='unknown'?t('Saved on this device · Server result unknown','محفوظ على هذا الجهاز · نتيجة الخادم غير معروفة'):t('Saved on this device','محفوظ على هذا الجهاز'):t('Current register','القائمة الحالية')}</span></div>
+      <div className="register-heading"><h1>{t('Session attendance','حضور التدريب')}</h1><span className={`attendance-status apex-role-badge ${selections.length?'unsaved':pending?'':'register-idle'}`}>{selections.length?t('Unsaved choices','اختيارات غير محفوظة'):pending?pending.state==='needs_review'?t('Saved on this device · Needs review','محفوظ على هذا الجهاز · يحتاج مراجعة'):pending.state==='unknown'?t('Saved on this device · Server result unknown','محفوظ على هذا الجهاز · نتيجة الخادم غير معروفة'):t('Saved on this device','محفوظ على هذا الجهاز'):t('Current register','القائمة الحالية')}</span></div>
       {content}
     </WorkspacePanes>
   </WorkspaceShell></div>;
