@@ -10,14 +10,16 @@ export default async function Page() {
     notFound();
   await auth.protect();
   return (
-    <main className="auth">
-      <h1>Staging service verification</h1>
-      <p>
-        Temporary operator check. This creates only short-lived synthetic Redis
-        keys, a fixed Sentry error and, when configured, a signed QStash test
-        receipt. No academy permissions or records are created.
-      </p>
-      <CheckButton />
+    <main className="app-scene apex-entry-fallback" lang="en" dir="ltr">
+      <section className="auth apex-focus-card">
+        <h1>Staging service verification</h1>
+        <p>
+          Temporary operator check. This creates only short-lived synthetic Redis
+          keys, a fixed Sentry error and, when configured, a signed QStash test
+          receipt. No academy permissions or records are created.
+        </p>
+        <CheckButton />
+      </section>
     </main>
   );
 }

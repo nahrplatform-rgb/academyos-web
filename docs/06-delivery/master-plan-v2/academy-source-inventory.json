@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "d660e1871e111d8f2fed221b2154c35eb327545a",
+  "source_anchor": "c86cc2f709be042547a2cfad9d3f47fb62b0be77",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "path": "apps/web/src/app/[locale]/guardian-invitation/page.tsx",
-      "sha256": "7c511243f57c235e15ae8c70550dc098cf3e63bf3753665356ac0f5d4c626479",
-      "bytes": 809
+      "sha256": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
+      "bytes": 1062
     },
     {
       "path": "apps/web/src/app/[locale]/invitation/page.tsx",
-      "sha256": "5fb4f9047c15cce66a5fd7866182dfe9d58192e50191893ed0199e033969338f",
-      "bytes": 519
+      "sha256": "a186f1721ef83de6ae6af90496bf94341684b2aff204386a75aca9add3395f45",
+      "bytes": 690
     },
     {
       "path": "apps/web/src/app/[locale]/layout.tsx",
@@ -35,8 +35,8 @@
     },
     {
       "path": "apps/web/src/app/[locale]/page.tsx",
-      "sha256": "760afc873f14154d4f27bfd6d770fdf078d79399e8b6e2c97a0315e485860d97",
-      "bytes": 4208
+      "sha256": "c84c725b89ef84c94957eed792cb484506f0e74d8b245cafcf011698c7f23c7d",
+      "bytes": 805
     },
     {
       "path": "apps/web/src/app/[locale]/platform/commerce/page.tsx",
@@ -50,23 +50,23 @@
     },
     {
       "path": "apps/web/src/app/[locale]/service-setup/check-button.tsx",
-      "sha256": "1082a4a1ca544cb43f3c599c2be985518c641a4064370a328aeabbf2d3fe3e18",
-      "bytes": 2636
+      "sha256": "512f100b3679221d0e027cf355bf6e693fcbf22b60dc693483fe25d6a43a1c13",
+      "bytes": 2757
     },
     {
       "path": "apps/web/src/app/[locale]/service-setup/page.tsx",
-      "sha256": "98e1ba1d713452610f512bc1a917ab04cf2105b5fbc0851b92057fff4eedda6f",
-      "bytes": 679
+      "sha256": "e006285c08c42cbc3f80e17d2e6dbbdbe9b7b2216a0ef81a44b96d8fad463662",
+      "bytes": 804
     },
     {
       "path": "apps/web/src/app/[locale]/sign-in/[[...sign-in]]/page.tsx",
-      "sha256": "73bf71aa300db70c2ad09473d36a9d4623be693ff1ce8cd1d8f8462ae611cdb3",
-      "bytes": 1101
+      "sha256": "27e0df73c2cda0f8b6b3ff95df47af55cf1100aad803073244df0fb51415b2d6",
+      "bytes": 2862
     },
     {
       "path": "apps/web/src/app/[locale]/trainer-invitation/page.tsx",
-      "sha256": "df7146a240c6e741ccdd521211391fac3f52d8d990356a2181fb1d6271c80405",
-      "bytes": 736
+      "sha256": "d68a9e0ecf22cd1d1ebf7ba6aca2985639acd385c917fff569d286f663619e25",
+      "bytes": 989
     },
     {
       "path": "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx",
@@ -460,8 +460,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "bd46c82fa953cd072f91bd4d7e24ce96f4b08ca2b26031273ff6ef32f2b32b75",
-      "bytes": 80603
+      "sha256": "43873c20e7c22d8c33752c7d25f1c83c244c6177c08be0b2f81b4e9e741cff40",
+      "bytes": 111931
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -502,6 +502,11 @@
       "path": "apps/web/src/components/apex/apex-appearance-studio.tsx",
       "sha256": "d84cc9b71976e5fcacff7c58fc894a0b66a6efbf954056d6ce9d2955efa7f083",
       "bytes": 27929
+    },
+    {
+      "path": "apps/web/src/components/apex/apex-cinematic-landing.tsx",
+      "sha256": "34be831216e9cdba2d80f5d89c9fdd6e3c6d24d113462df33debb3a12deec319",
+      "bytes": 59609
     },
     {
       "path": "apps/web/src/components/apex/apex-command-search.tsx",
@@ -580,8 +585,8 @@
     },
     {
       "path": "apps/web/src/components/onboarding-workspace.tsx",
-      "sha256": "e3e4eb822ff98552379788435f2f47682c9e1351cc8cb7916a8e5bfbedd12767",
-      "bytes": 40339
+      "sha256": "51b5f7d0c7e69dfad2d51a167543d97c4d2c833e01a803b19e5e99101aee282f",
+      "bytes": 45492
     },
     {
       "path": "apps/web/src/components/owner-navigation.ts",
@@ -2916,7 +2921,7 @@
     }
   ],
   "counts": {
-    "source_files": 373,
+    "source_files": 374,
     "page_paths": 49,
     "api_routes": 38,
     "migrations": 79

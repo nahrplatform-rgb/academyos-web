@@ -138,7 +138,7 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
   const confirmationText = confirmed && (busy || loading) ? t('Operation confirmed. Loading current saved progress…','تأكدت العملية. جارٍ تحميل التقدم المحفوظ الحالي…') : confirmed && error ? t('Operation confirmed; current progress could not be loaded. Retry reading.','تأكدت العملية؛ تعذر تحميل التقدم الحالي. أعد القراءة.') : notice;
   const disabled = busy || loading || uncertain || pending !== null || error === 'denied';
   const authReturn = `/${locale}/${mode === 'invitation' ? 'invitation' : 'workspace'}`;
-  const createPanel = <>            <section className="journey-card admission-create">
+  const createPanel = <>            <section className="journey-card admission-create apex-focus-card">
               <ol className="people-steps" aria-label={t('Academy appointment steps', 'خطوات تعيين مالك الأكاديمية')}><li aria-current={!review ? 'step' : undefined}>{t('Academy and Owner', 'الأكاديمية والمالك')}</li><li aria-current={review?.action === 'create' ? 'step' : undefined}>{t('Review appointment', 'مراجعة التعيين')}</li></ol>
               <h2>{t('Create a synthetic academy', 'إنشاء أكاديمية اختبار')}</h2>
               <p>{t('Appoint one initial owner. They will verify their email and accept before entering setup. No commercial activation is implied.', 'عيّن مالكاً أولاً واحداً. سيتحقق من بريده ويقبل الدعوة قبل الإعداد. لا يعني ذلك التفعيل التجاري.')}</p>
@@ -148,7 +148,9 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
                 <label htmlFor="owner-email">{t('Intended owner email', 'بريد المالك المقصود')}</label>
                 <Input id="owner-email" required maxLength={254} type="email" dir="ltr" value={email} onChange={e => setEmail(e.target.value)} />
                 <small>{t('Delivery is limited to the separately approved staging mailbox.', 'الإرسال مقصور على البريد التجريبي المعتمد بشكل منفصل.')}</small>
-                <Button disabled={disabled} type="submit">{t('Review appointment', 'مراجعة التعيين')}</Button>
+                <div className="journey-actions">
+                  <Button className="button" disabled={disabled} type="submit">{t('Review appointment', 'مراجعة التعيين')}</Button>
+                </div>
               </form> : <div>
                 <h3>{String(review.name)}</h3>
                 <bdi dir="ltr">{String(review.email)}</bdi>
@@ -160,7 +162,8 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
               </div>}
             </section>
 </>;
-  const changePanel = <>            {review && review.action !== 'create' && <section role="region" aria-label={t('Invitation change review', 'مراجعة تغيير الدعوة')}>
+  const changePanel = <>            {review && review.action !== 'create' && <section className="journey-card apex-focus-card" role="region" aria-label={t('Invitation change review', 'مراجعة تغيير الدعوة')}>
+              <p className="eyebrow">{review.action === 'revoke' ? t('Withdraw invitation', 'إلغاء الدعوة') : t('Reissue invitation', 'إعادة إصدار الدعوة')}</p>
               <h2 tabIndex={-1} ref={invitationReviewHeading}>{t('Confirm invitation change', 'تأكيد تغيير الدعوة')}</h2>
               <p>{String(review.name)} · {review.action === 'revoke' ? t('Withdraw this pending invitation. It will no longer grant access.', 'إلغاء هذه الدعوة المعلقة. لن تعود صالحة لمنح الصلاحية.') : t('Invalidate the old invitation and issue a new 72-hour invitation to the same recipient.', 'إبطال الدعوة القديمة وإصدار دعوة جديدة لمدة ٧٢ ساعة للمستلم نفسه.')}</p>
               <div className="journey-actions"><Button className="button" disabled={disabled} onClick={() => void mutate(review)}>{t('Confirm change', 'تأكيد التغيير')}</Button>
@@ -182,23 +185,42 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
     navigation={[{ href: `/${locale}/workspace`, label: t('Your workspaces', 'مساحاتك'), current: mode === 'context' }, ...(mode === 'platform' ? [{ href: `/${locale}/platform`, label: t('Academy admission', 'قبول الأكاديمية'), current: true }, { href: `/${locale}/platform/commerce`, label: t('Platform billing', 'فوترة المنصة') }] : []), ...(mode === 'setup' && setup ? [{href:`/${locale}/workspace/${academy}`,label:t('Initial setup','الإعداد الأولي'),current:true}, ...(setup.complete ? [{href:`/${locale}/workspace/${academy}/players`,label:t('Players','اللاعبون')},{href:`/${locale}/workspace/${academy}/staff`,label:t('Trainer appointments','تعيينات المدربين')},{href:`/${locale}/workspace/${academy}/programs`,label:t('Training','التدريب')},{href:`/${locale}/workspace/${academy}/development`,label:t('Development','التطور')}] : [])] : [])]}
     account={isSignedIn ? <UserButton /> : null}>
         <WorkspacePanes focusTargetId={mode==='platform'?'admission-detail-heading':undefined} arabic={ar} title={t('Workspace context','سياق مساحة العمل')} inspector={contextPanel} contextLabel={mode === 'setup' ? t('Saved setup summary','ملخص الإعداد المحفوظ') : undefined} plain={mode === 'platform'}>
-        {(mode !== 'platform' || loading || !isSignedIn || uncertain || error === 'denied') && <h1 tabIndex={-1} ref={heading}>{mode === 'platform' ? t('Academy admission', 'قبول الأكاديمية') : mode === 'invitation' ? t('Your owner invitation', 'دعوتك بصفة مالك الأكاديمية') : mode === 'setup' ? t('Initial academy setup', 'الإعداد الأولي للأكاديمية') : t('Choose your workspace', 'اختر مساحتك')}</h1>}
-        {mode === 'context' && isSignedIn && !uncertain && <div className="read-toolbar">
-          <Button type="button" aria-disabled={busy || loading} onClick={() => {
-            if (!busy && !loading && !readInFlight.current) void load();
-          }}>{loading ? t('Checking…', 'جارٍ التحقق…') : error ? t('Try again', 'حاول مرة أخرى') : t('Refresh view', 'تحديث العرض')}</Button>
-        </div>}
+        {mode === 'context' ? <header className="apex-entry-hero">
+          <div>
+            <h1 tabIndex={-1} ref={heading}>{t('Choose your workspace', 'اختر مساحتك')}</h1>
+            <p>{t('Select the academy and role for this visit.', 'اختر الأكاديمية والدور لهذه الزيارة.')}</p>
+          </div>
+          {isSignedIn && !uncertain && <div className="read-toolbar">
+            <Button type="button" aria-disabled={busy || loading} onClick={() => {
+              if (!busy && !loading && !readInFlight.current) void load();
+            }}>{loading ? t('Checking…', 'جارٍ التحقق…') : error ? t('Try again', 'حاول مرة أخرى') : t('Refresh view', 'تحديث العرض')}</Button>
+          </div>}
+        </header> : (mode !== 'platform' || loading || !isSignedIn || uncertain || error === 'denied') && <h1 tabIndex={-1} ref={heading}>{mode === 'platform' ? t('Academy admission', 'قبول الأكاديمية') : mode === 'invitation' ? t('Your owner invitation', 'دعوتك بصفة مالك الأكاديمية') : t('Initial academy setup', 'الإعداد الأولي للأكاديمية')}</h1>}
         {error && <div className="journey-error" role="alert">{errorText}</div>}
         {notice && <p className="notice" role="status">{confirmationText}</p>}
         {busy && !confirmed && <p role="status">{t('Saving… waiting for confirmation.', 'جارٍ الحفظ… بانتظار التأكيد.')}</p>}
-        {uncertain && <section className="journey-card">
+        {uncertain && <section className="journey-card apex-focus-card">
           <h2>{t('Check the original operation', 'التحقق من العملية الأصلية')}</h2>
           <p>{t('Do not create a replacement. Your request keeps its original reference.', 'لا تنشئ طلباً بديلاً. يحتفظ الطلب بمرجعه الأصلي.')}</p>
           <Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'التحقق من العملية الأصلية')}</Button>
         </section>}
         {pending && !uncertain && !busy && (pending.action === 'recovered' ? <p className="notice">{t('The previous receipt was not found. Return to the saved workspace to review the result. The previous form was not restored; do not recreate an academy until its status is resolved.', 'لم يُعثر على النتيجة السابقة. ارجع إلى الحالة المحفوظة لمراجعة النتيجة. لم تُستعد الاستمارة السابقة؛ لا تُعد إنشاء الأكاديمية حتى تتضح حالتها.')} <Button onClick={() => { forgetOperation(); setPending(null); setError(''); }}>{t('I reviewed saved state; continue', 'راجعت الحالة المحفوظة؛ متابعة')}</Button>
         </p> : <Button onClick={() => void mutate(pending)}>{t('Retry original request', 'إعادة إرسال الطلب الأصلي')}</Button>)}
-        {isLoaded && !isSignedIn && <section className="journey-card">
+        {isLoaded && !isSignedIn && <section className="journey-card apex-focus-card">
+          {mode === 'invitation' && <div className="apex-setup-stepper" aria-label={t('Owner invitation steps', 'خطوات دعوة المالك')}>
+            <div className="apex-setup-step" data-state="active" aria-current="step">
+              <span>1</span>
+              <strong>{t('Verify email', 'توثيق البريد')}</strong>
+            </div>
+            <div className="apex-setup-step" data-state="pending">
+              <span>2</span>
+              <strong>{t('Review appointment', 'مراجعة التعيين')}</strong>
+            </div>
+            <div className="apex-setup-step" data-state="pending">
+              <span>3</span>
+              <strong>{t('Enter academy setup', 'دخول إعداد الأكاديمية')}</strong>
+            </div>
+          </div>}
           <p>{mode === 'invitation' ? t('New to AcademyOS? Create an account using the email that received this invitation. Already have an account? Sign in with that email.', 'هل تستخدم AcademyOS لأول مرة؟ أنشئ حساباً بالبريد الذي استلم هذه الدعوة. لديك حساب بالفعل؟ سجّل الدخول بهذا البريد.') : t('Sign in to verify your current access. Signing in alone grants no academy authority.', 'سجّل الدخول للتحقق من الصلاحيات الحالية. تسجيل الدخول وحده لا يمنح صلاحية الأكاديمية.')}</p>
           {mode === 'invitation' && <p>{t('After verifying your email, return here to review and accept the owner appointment. Creating an account alone does not grant academy access.', 'بعد التحقق من بريدك، ستعود إلى هنا لمراجعة تعيينك مالكاً وقبوله. إنشاء الحساب وحده لا يمنح صلاحية الأكاديمية.')}</p>}
           <div className="journey-actions">
@@ -206,7 +228,7 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
               <Button disabled={!exchanged}>{t('Create account', 'إنشاء حساب')}</Button>
             </SignUpButton>}
             <SignInButton mode="redirect" forceRedirectUrl={authReturn} signUpForceRedirectUrl={authReturn}>
-              <Button disabled={mode === 'invitation' && !exchanged}>{t('Sign in', 'تسجيل الدخول')}</Button>
+              <Button className="button" disabled={mode === 'invitation' && !exchanged}>{t('Sign in', 'تسجيل الدخول')}</Button>
             </SignInButton>
           </div>
         </section>}
@@ -217,21 +239,31 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
         {isSignedIn && !loading && !uncertain && <>
           {mode !== 'context' && (mode !== 'platform' || error === 'denied') && <div className="read-toolbar"><Button disabled={busy} onClick={() => void load()}>{t(error ? 'Retry current read' : editing || review ? 'Recheck current state' : 'Refresh view', error ? 'إعادة محاولة قراءة الحالة' : editing || review ? 'إعادة التحقق من الحالة' : 'تحديث العرض')}</Button></div>}
           {mode === 'context' && context && <>
-            {context.memberships.length > 0 && <p>{t('Select the academy and role for this visit.', 'اختر الأكاديمية والدور لهذه الزيارة.')}</p>}
             <details className="support-reference"><summary>{t('Account reference for support', 'مرجع الحساب للدعم')}</summary><bdi dir="ltr">{subject}</bdi></details>
-            {context.platform && <Link prefetch={false} className="button" href={`/${locale}/platform`}>{t('Open Platform workspace', 'فتح مساحة المنصة')}</Link>}
+            {context.platform && <section className="journey-card apex-workspace-card apex-workspace-platform">
+              <div>
+                <strong>{t('Platform workspace', 'مساحة المنصة')}</strong>{' '}
+                <span className="apex-role-badge">{t('Platform Owner', 'مالك المنصة')}</span>
+              </div>
+              <p>{t('Admit synthetic academies and manage owner invitations.', 'قبول أكاديميات الاختبار وإدارة دعوات الملاك.')}</p>
+              <Link prefetch={false} className="button" href={`/${locale}/platform`}>{t('Open Platform workspace', 'فتح مساحة المنصة')}</Link>
+            </section>}
             {!context.platform && context.memberships.length === 0 && <p className="notice">{t('No active academy membership. Use a valid invitation from your academy administrator.', 'لا توجد عضوية أكاديمية نشطة. استخدم دعوة صالحة من مسؤول الأكاديمية.')}</p>}
-            {context.memberships.length > 0 && <ul className="journey-list">{context.memberships.map(m =>
-              <li key={m.membership_id}>
-                <strong>{m.academy_name}</strong> · {({ owner: t('Academy Owner', 'مالك الأكاديمية'), manager: t('Manager', 'مدير'), trainer: t('Trainer', 'مدرب'), guardian: t('Guardian', 'ولي أمر'), player: t('Player', 'لاعب') } as Record<string, string>)[m.role] ?? m.role}{' '}
-                {m.role === 'owner' ? <Link prefetch={false} href={`/${locale}/workspace/${m.academy_id}/home`}>{t('Open academy', 'فتح الأكاديمية')}</Link>
-                  : m.role === 'guardian' ? <Link prefetch={false} href={`/${locale}/workspace/${m.academy_id}/guardian/home`}>{t('Open Guardian home', 'فتح الصفحة الرئيسية لولي الأمر')}</Link>
-                  : m.role === 'trainer' ? <Link prefetch={false} href={`/${locale}/workspace/${m.academy_id}/trainer/home`}>{t('Open Trainer home', 'فتح الصفحة الرئيسية للمدرب')}</Link>
+            {context.memberships.length > 0 && <ul className="journey-list apex-workspace-grid">{context.memberships.map(m => {
+              const roleLabel = ({ owner: t('Academy Owner', 'مالك الأكاديمية'), manager: t('Manager', 'مدير'), trainer: t('Trainer', 'مدرب'), guardian: t('Guardian', 'ولي أمر'), player: t('Player', 'لاعب') } as Record<string, string>)[m.role] ?? m.role;
+              return <li key={m.membership_id} className="apex-workspace-card">
+                <div>
+                  <strong>{m.academy_name}</strong><span className="visually-hidden"> · </span>{' '}<span className="apex-role-badge">{roleLabel}</span>
+                </div>
+                {m.role === 'owner' ? <Link prefetch={false} className="button" href={`/${locale}/workspace/${m.academy_id}/home`}>{t('Open academy', 'فتح الأكاديمية')}</Link>
+                  : m.role === 'guardian' ? <Link prefetch={false} className="button" href={`/${locale}/workspace/${m.academy_id}/guardian/home`}>{t('Open Guardian home', 'فتح الصفحة الرئيسية لولي الأمر')}</Link>
+                  : m.role === 'trainer' ? <Link prefetch={false} className="button" href={`/${locale}/workspace/${m.academy_id}/trainer/home`}>{t('Open Trainer home', 'فتح الصفحة الرئيسية للمدرب')}</Link>
                   : m.role === 'manager' && (galleryAcademy === 'local' || galleryAcademy === m.academy_id) ? null
                   : <span>{t('Operational workspace is not available yet.', 'المساحة التشغيلية غير متاحة بعد.')}</span>}
                 {(m.role === 'owner' || m.role === 'manager') && (galleryAcademy === 'local' || galleryAcademy === m.academy_id) &&
                   <> {' '}<Link prefetch={false} href={`/${locale}/workspace/${m.academy_id}/gallery`}>{t('Gallery', 'المعرض')}</Link></>}
-              </li>)}</ul>}
+              </li>;
+            })}</ul>}
             {context.more && <Button onClick={() => void load(true)}>{t('More memberships', 'المزيد من العضويات')}</Button>}
           </>}
           {mode === 'platform' && error !== 'denied' && <>
@@ -239,7 +271,21 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
               onReview={setReview} onRetry={body => void mutate(body)} creation={createPanel} changeReview={changePanel} creating={createOpen} reviewing={Boolean(review && review.action !== 'create')}
               onCancelReview={() => setReview(null)} feedback={<>{error && <p className="journey-error" role="alert">{messages[error] ?? messages.unavailable}</p>}{busy && !confirmed && <p role="status">{t('Saving… waiting for confirmation.', 'جارٍ الحفظ… بانتظار التأكيد.')}</p>}</>} onCreate={() => setCreateOpen(true)} onClose={() => {setCreateOpen(false);setReview(null);}} />
           </>}
-          {mode === 'invitation' && invite && <section className="journey-card">
+          {mode === 'invitation' && invite && <section className="journey-card apex-focus-card">
+            <div className="apex-setup-stepper" aria-label={t('Owner invitation steps', 'خطوات دعوة المالك')}>
+              <div className="apex-setup-step" data-state="done">
+                <span>1</span>
+                <strong>{t('Verify email', 'توثيق البريد')}</strong>
+              </div>
+              <div className="apex-setup-step" data-state={invite.accepted ? 'done' : 'active'} aria-current={!invite.accepted ? 'step' : undefined}>
+                <span>2</span>
+                <strong>{t('Review appointment', 'مراجعة التعيين')}</strong>
+              </div>
+              <div className="apex-setup-step" data-state={invite.accepted ? 'active' : 'pending'} aria-current={invite.accepted ? 'step' : undefined}>
+                <span>3</span>
+                <strong>{t('Enter academy setup', 'دخول إعداد الأكاديمية')}</strong>
+              </div>
+            </div>
             <h2>{invite.name}</h2>
             <p>{t('Academy Owner · all academy branches', 'مالك الأكاديمية · جميع الفروع')}</p>{invite.accepted ? <>
               <p role="status">{t('Your appointment is accepted.', 'تم قبول تعيينك.')}</p>
@@ -251,6 +297,29 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
           {mode === 'setup' && setup && <>
             <p>
               <strong>{setup.name}</strong> · {t('Academy Owner · setup only', 'مالك الأكاديمية · الإعداد فقط')}</p>
+            <div className="apex-setup-stepper" aria-label={t('Initial setup progress', 'تقدم الإعداد الأولي')}>
+              <div className="apex-setup-step" data-state={setup.branch && setup.timezone ? 'done' : editing === 'branch' ? 'active' : 'pending'} aria-current={(!setup.branch || !setup.timezone || editing === 'branch') ? 'step' : undefined}>
+                <span>1</span>
+                <div>
+                  <strong>{t('Branch and timezone', 'الفرع والمنطقة الزمنية')}</strong>
+                  <small>{setup.branch && setup.timezone ? <>{setup.branch.name} · <bdi>{setup.timezone}</bdi></> : t('Not saved', 'لم يُحفظ')}</small>
+                </div>
+              </div>
+              <div className="apex-setup-step" data-state={setup.sport ? 'done' : editing === 'sport' ? 'active' : 'pending'} aria-current={((setup.branch && setup.timezone && !setup.sport) || editing === 'sport') ? 'step' : undefined}>
+                <span>2</span>
+                <div>
+                  <strong>{t('Initial sport', 'الرياضة الأولية')}</strong>
+                  <small>{(ar ? setup.sport?.label_ar : setup.sport?.label_en) ?? t('Not saved', 'لم تُحفظ')}</small>
+                </div>
+              </div>
+              <div className="apex-setup-step" data-state={setup.complete ? 'done' : setup.branch && setup.sport ? 'active' : 'pending'} aria-current={!setup.complete && Boolean(setup.branch && setup.sport) ? 'step' : undefined}>
+                <span>3</span>
+                <div>
+                  <strong>{t('Completion', 'الإكمال')}</strong>
+                  <small>{setup.complete ? t('Initial setup saved', 'حُفظ الإعداد الأولي') : setup.branch && setup.sport ? t('Ready to complete', 'جاهز للإكمال') : t('Pending previous steps', 'بانتظار الخطوات السابقة')}</small>
+                </div>
+              </div>
+            </div>
             <section className="journey-card">
               <h2>{setup.complete ? t('Initial setup saved', 'حُفظ الإعداد الأولي') : t('Resume saved setup', 'استئناف الإعداد المحفوظ')}</h2>
               <ol>
@@ -272,7 +341,7 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
             </section>
             {setup.complete && setup.sports && <section className="journey-card">
               <h2>{t('Enabled sports', 'الرياضات المفعّلة')}</h2>
-              <ul>{setup.sports.map(sport => <li key={sport.id}>{ar ? sport.label_ar : sport.label_en}</li>)}</ul>
+              <ul className="apex-sport-pills">{setup.sports.map(sport => <li key={sport.id} className="apex-sport-pill">{ar ? sport.label_ar : sport.label_en}</li>)}</ul>
               <div className="journey-actions">
                 {catalog.filter(sport => !setup.sports?.some(enabled => enabled.catalog_key === sport.key)).map(sport =>
                   <Button key={sport.key} disabled={disabled || Boolean(editing)} onClick={() => void mutate({
@@ -281,7 +350,7 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
                 )}
               </div>
             </section>}
-            {editing === 'branch' && <section className="journey-card">
+            {editing === 'branch' && <section className="journey-card apex-focus-card">
               <h2>{t('Branch draft — unsaved changes', 'مسودة الفرع — تغييرات غير محفوظة')}</h2>
               <form onSubmit={e => save(e, 'branch')}>
                 <label htmlFor="branch">{t('Branch name', 'اسم الفرع')}</label>
@@ -293,7 +362,7 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
                 </div>
               </form>
             </section>}
-            {editing === 'sport' && <section className="journey-card">
+            {editing === 'sport' && <section className="journey-card apex-focus-card">
               <h2>{t('Sport draft — unsaved changes', 'مسودة الرياضة — تغييرات غير محفوظة')}</h2>
               <form onSubmit={e => save(e, 'sport')}>
                 <label htmlFor="sport-en">{t('Sport label — English', 'اسم الرياضة — الإنجليزية')}</label>
@@ -306,7 +375,7 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
                 </div>
               </form>
             </section>}
-            {setup.branch && setup.sport && !setup.complete && <section className="journey-card">
+            {setup.branch && setup.sport && !setup.complete && <section className="journey-card apex-focus-card">
               <h2>{t('Review and complete', 'المراجعة والإكمال')}</h2>
               <p>{setup.branch.name} · {ar ? setup.sport.label_ar : setup.sport.label_en} · <bdi>{setup.timezone}</bdi>
               </p>
