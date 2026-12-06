@@ -52,7 +52,7 @@
     "apps/web/src/lib/workspace-launch.ts": "cfcdf09033bba47a75a20b78c8834def92b7e7bc23e31c5f32f80e7d88674c73",
     "apps/web/src/components/prepared-register-session.tsx": "0d22aacd0fa1d5e37bc7266814577eca583e0eafb9cfb8bd955452c82d8a400c",
     "apps/web/src/lib/register-session.ts": "b03b3136e633bebf75e746245f84f306812e3ec62591e4a7cd2a7a9717bcef32",
-    "apps/web/src/components/people-workspace.tsx": "5cd1a7843f90fb17e059b944ffb00168a4102151eb5544e89f0e17f8f4797f4f",
+    "apps/web/src/components/people-workspace.tsx": "bd250fe5ce0577397c525c227ed9ccda60c721bef5a8278a7adfad97b0fe63a1",
     "apps/web/src/components/experience-workspace.tsx": "89935c8e705704f1a42d8c6049c5ac61b47a8e73be6751360ddb041a54ff1fe0",
     "apps/web/src/app/prepared-workspace/page.tsx": "07adeda8bf4da5cd0b6c0f6d2edbce9c3d68e4a2c222d75c12fbc8e07d609924",
     "apps/web/src/app/layout.tsx": "042312ef42be98f54ba92318d08782ca7294bd9cee1f1ff35df2e3b243cf8881",
@@ -152,7 +152,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 14.205291999999645,
+      "elapsedMs": 15.255624999999782,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -262,8 +262,8 @@
       },
       "compiledBuild": {
         "node": "v24.14.0",
-        "sourceHash": "328384108d1668a79330aadcfce266828acd4ebe2058d6aa2e5edd9ba27cd749",
-        "artifactHash": "4b7de71f086242218e89df5f6a0756a12698c719010c00a302c7f05c0c5e945b"
+        "sourceHash": "a129a69e27f809c27e9717debb5463e28be78f43f7e0edb30780b1bf0ac9f788",
+        "artifactHash": "ac50b5de95859c025da339d6254887efd5f096d744eca85a999e6259fc09ff0e"
       }
     },
     "emptyOnlineRegistration": {
@@ -297,15 +297,15 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "3ff4fe42-26ba-4c38-9984-a73cf581c554"
+          "player_id": "f2eaabda-580a-4907-b265-5b9fb97fb3aa"
         }
       }
     },
     "duplicateRegistration": [
       {
         "locale": "en",
-        "position": 750,
-        "returnedPosition": 750,
+        "position": 934,
+        "returnedPosition": 934,
         "actions": [
           "candidates",
           "profile",
@@ -331,8 +331,8 @@
       },
       {
         "locale": "ar",
-        "position": 790,
-        "returnedPosition": 790,
+        "position": 986,
+        "returnedPosition": 986,
         "actions": [
           "candidates",
           "profile",
@@ -370,7 +370,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "6e2d582e-5cde-4763-95b9-e627b2776af2"
+              "player_id": "03ddc290-49f0-42b7-b7a5-9d461dec36b7"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +412,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "2657942b-2743-4bc8-842f-aee1ef7e2d88"
+              "player_id": "a440938e-e97b-4e91-8dc8-bf7b71398f35"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +449,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "d32641bf-f5e6-4281-96a4-e6058a8ddc47"
+              "player_id": "2d34c91e-1785-4cc4-aedb-4262eeccf960"
             },
             "players": 1,
             "operations": 1
@@ -489,7 +489,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "4003dd52-83c2-4549-93cb-5e3e221158c2"
+              "player_id": "92b06e54-24cb-40ec-b826-c56a7541d0a4"
             },
             "players": 1,
             "operations": 1
@@ -525,7 +525,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "9234f3ee-bbbc-45be-8585-19a09dc9d0c4"
+              "player_id": "c7a0ba24-0cd2-4dd6-862f-2fdac6867ea6"
             },
             "players": 1,
             "operations": 1

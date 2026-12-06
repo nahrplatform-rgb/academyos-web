@@ -144,7 +144,8 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
         await confirm(original);
     }
 
-    return <section aria-label={t('Correct player names','تعديل أسماء اللاعب')}>
+    return <section className="apex-planning-card apex-correction-card" aria-label={t('Correct player names','تعديل أسماء اللاعب')}>
+        <span className="apex-role-badge">{t('Name review', 'مراجعة الاسم')}</span>
         {confirmed&&<p role="status">{t('Player names saved.', 'حُفظت أسماء اللاعب.')}</p>}
         {notice&&<p role="alert">{notice}</p>}
         {confirmed&&needsCurrent&&busy&&<p role="status">{t('Loading saved names…','جارٍ تحميل الأسماء المحفوظة…')}</p>}
@@ -166,11 +167,21 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
                 {t('Reload saved names','أعد تحميل الأسماء المحفوظة')}
             </Button>}
             {review&&!needsCurrent&&!confirmed&&<>
-                <p><bdi>{base.name}</bdi> → <bdi>{name.trim()}</bdi></p>
-                {base.alternateName!==(alternate.trim()||undefined)&&<p>
-                    {t('Alternate name','الاسم البديل')} · <bdi>{alternate.trim()||t('Remove it','إزالة الاسم البديل')}</bdi>
-                </p>}
-                {review.candidates.length>0&&<ul>{review.candidates.map(row=>
+                <div className="apex-compare">
+                    <div className="apex-focus-card">
+                        <span className="apex-role-badge">{t('Current name','الاسم الحالي')}</span>
+                        <strong><bdi>{base.name}</bdi></strong>
+                        {base.alternateName&&<p><bdi>{base.alternateName}</bdi></p>}
+                    </div>
+                    <div className="apex-focus-card">
+                        <span className="apex-role-badge">{t('Proposed name','الاسم المقترح')}</span>
+                        <strong><bdi>{name.trim()}</bdi></strong>
+                        {base.alternateName!==(alternate.trim()||undefined)&&<p>
+                            {t('Alternate name','الاسم البديل')} · <bdi>{alternate.trim()||t('Remove it','إزالة الاسم البديل')}</bdi>
+                        </p>}
+                    </div>
+                </div>
+                {review.candidates.length>0&&<ul className="journey-list">{review.candidates.map(row=>
                     <li key={row.id}><bdi>{row.display_name}</bdi> · {row.branch_name}</li>
                 )}</ul>}
                 {review.after?<Button type="button" disabled={busy} onClick={()=>void run(()=>reviewNames(review.after))}>
@@ -180,14 +191,16 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
                         <input type="checkbox" checked={different} disabled={busy} onChange={event=>setDifferent(event.target.checked)}/>
                         {t('I reviewed the matches. This is a different player.','راجعت السجلات المطابقة. هذا لاعب مختلف.')}
                     </label>}
-                    <Button type="button" disabled={busy||Boolean(review.candidates.length&&!different)} onClick={()=>void run(save)}>
+                    <Button type="button" className="button" disabled={busy||Boolean(review.candidates.length&&!different)} onClick={()=>void run(save)}>
                         {t('Save name correction','حفظ تعديل الأسماء')}
                     </Button>
                 </>}
             </>}
         </>}
-        <Button type="button" disabled={busy||Boolean(pending)} onClick={()=>{if(canLeave())onClose();}}>
-            {t('Close name correction','إغلاق تعديل الأسماء')}
-        </Button>
+        <div className="journey-actions">
+            <Button type="button" disabled={busy||Boolean(pending)} onClick={()=>{if(canLeave())onClose();}}>
+                {t('Close name correction','إغلاق تعديل الأسماء')}
+            </Button>
+        </div>
     </section>;
 }

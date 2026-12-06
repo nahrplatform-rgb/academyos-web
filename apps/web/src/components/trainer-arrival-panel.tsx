@@ -153,54 +153,69 @@ const TrainerArrivalPanel = forwardRef<TrainerArrivalHandle, {
     storage:t('Operation recovery is unavailable.','استرداد العملية غير متاح.'),
     review_required:t('Review the current session or coverage and try again.','راجع الجلسة أو التغطية الحالية وأعد المحاولة.'),
   };
-  return <section aria-label={t('Trainer attendance','حضور المدربين')}>
-    <h2>{t('Trainer attendance','حضور المدربين')}</h2>
-    {!online && <p role="status">{statusText.offline}</p>}
-    {status && <p role={status==='saved'?'status':'alert'}>{statusText[status] ?? t('Could not load or confirm Trainer attendance.','تعذر تحميل حضور المدرب أو تأكيده.')}</p>}
-    {pending && <Button disabled={busy || !online} onClick={() => void reconcile()}>{t('Check original Trainer operation','تحقق من عملية المدرب الأصلية')}</Button>}
+  return <section className="journey-card apex-planning-card" aria-label={t('Trainer attendance','حضور المدربين')}>
+    <div className="apex-studio-head">
+      <div>
+        <span className="apex-role-badge">{t('Staff check-in','تسجيل وصول الطاقم')}</span>
+        <h2>{t('Trainer attendance','حضور المدربين')}</h2>
+      </div>
+      {context && <Button disabled={disabled} onClick={() => void load().catch(() => setStatus('unavailable'))}>{t('Refresh Trainer attendance','حدّث حضور المدربين')}</Button>}
+    </div>
+    {!online && <p className="notice" role="status">{statusText.offline}</p>}
+    {status && <p className={status==='saved'?'notice':'journey-error'} role={status==='saved'?'status':'alert'}>{statusText[status] ?? t('Could not load or confirm Trainer attendance.','تعذر تحميل حضور المدرب أو تأكيده.')}</p>}
+    {pending && <div className="apex-focus-card"><Button disabled={busy || !online} onClick={() => void reconcile()}>{t('Check original Trainer operation','تحقق من عملية المدرب الأصلية')}</Button></div>}
     {context && <>
-      <label>{t('Trainer QR code','رمز المدرب')} <Input disabled={disabled || choices.length>0} value={code} autoComplete="off" onChange={e => setCode(e.target.value)} /></label>
-      <Button disabled={disabled || choices.length>0 || !staffQrPattern.test(code)} onClick={() => scan(code)}>{t('Scan Trainer card','امسح بطاقة المدرب')}</Button>
-      {choices.length>0 && <fieldset><legend>{t('Choose the starting session','اختر جلسة البداية')}</legend>
-        {choices.map(slot => <Button key={slot.id} disabled={disabled} onClick={() => void mutate('staff_arrival',{code:token.current,event:slot.id})}>{slot.name} · {format(slot.starts_at)}</Button>)}
-        <Button disabled={disabled} onClick={() => {token.current='';setChoices([]);}}>{t('Cancel Trainer scan','ألغِ مسح بطاقة المدرب')}</Button>
-      </fieldset>}
-      <details><summary>{t('Trainer cards and manual arrival','بطاقات المدربين والوصول اليدوي')}</summary>
+      <div className="apex-focus-card">
+        <span className="apex-role-badge">{t('QR check-in','تسجيل ببطاقة QR')}</span>
+        <label>{t('Trainer QR code','رمز المدرب')} <Input disabled={disabled || choices.length>0} value={code} autoComplete="off" onChange={e => setCode(e.target.value)} /></label>
+        <Button className="button" disabled={disabled || choices.length>0 || !staffQrPattern.test(code)} onClick={() => scan(code)}>{t('Scan Trainer card','امسح بطاقة المدرب')}</Button>
+        {choices.length>0 && <fieldset><legend>{t('Choose the starting session','اختر جلسة البداية')}</legend>
+          <div className="journey-actions">
+            {choices.map(slot => <Button key={slot.id} disabled={disabled} onClick={() => void mutate('staff_arrival',{code:token.current,event:slot.id})}>{slot.name} · {format(slot.starts_at)}</Button>)}
+            <Button disabled={disabled} onClick={() => {token.current='';setChoices([]);}}>{t('Cancel Trainer scan','ألغِ مسح بطاقة المدرب')}</Button>
+          </div>
+        </fieldset>}
+      </div>
+      <details className="apex-focus-card"><summary>{t('Trainer cards and manual arrival','بطاقات المدربين والوصول اليدوي')}</summary>
         <label>{t('Trainer','المدرب')} <Select disabled={disabled} value={selected} onChange={e => {setSelected(e.target.value);setIssued(null);}}>
           <option value="">{t('Select a trainer','اختر مدرباً')}</option>{context.staff.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
         </Select></label>
         {trainer && <>
-          <Button disabled={disabled} onClick={() => {
-            const cardCode=newQrCode().replace('aos:qr:','aos:staff:');
-            void mutate('staff_card',{staff:trainer.id,expected:trainer.card,code:cardCode},{name:trainer.name,code:cardCode});
-          }}>{trainer.card ? t('Replace Trainer card','استبدل بطاقة المدرب') : t('Issue Trainer card','أصدر بطاقة المدرب')}</Button>
-          {trainer.card && <Button disabled={disabled} onClick={() => void mutate('staff_card',{staff:trainer.id,expected:trainer.card,code:null})}>{t('Revoke Trainer card','ألغِ بطاقة المدرب')}</Button>}
+          <div className="journey-actions">
+            <Button disabled={disabled} onClick={() => {
+              const cardCode=newQrCode().replace('aos:qr:','aos:staff:');
+              void mutate('staff_card',{staff:trainer.id,expected:trainer.card,code:cardCode},{name:trainer.name,code:cardCode});
+            }}>{trainer.card ? t('Replace Trainer card','استبدل بطاقة المدرب') : t('Issue Trainer card','أصدر بطاقة المدرب')}</Button>
+            {trainer.card && <Button disabled={disabled} onClick={() => void mutate('staff_card',{staff:trainer.id,expected:trainer.card,code:null})}>{t('Revoke Trainer card','ألغِ بطاقة المدرب')}</Button>}
+          </div>
           {issued && <QrPrintCard code={issued.code} name={issued.name} branch={branchName} arabic={arabic}/>}
           <label>{t('Starting session','جلسة البداية')} <Select disabled={disabled} value={manualEvent} onChange={e => setManualEvent(e.target.value)}>
             <option value="">{t('Select a session','اختر جلسة')}</option>
             {events.map(slot => <option key={slot.id} value={slot.id}>{slot.name} · {format(slot.starts_at)}</option>)}
           </Select></label>
           <label>{t('Manual arrival reason','سبب الوصول اليدوي')} <Input disabled={disabled} value={manualReason} maxLength={300} onChange={e => setManualReason(e.target.value)} /></label>
-          <Button disabled={disabled || !manualEvent || !manualReason.trim()} onClick={() => void mutate('staff_arrival',{staff:trainer.id,event:manualEvent,reason:manualReason.trim()})}>{t('Record manual arrival','سجّل الوصول اليدوي')}</Button>
+          <Button className="button" disabled={disabled || !manualEvent || !manualReason.trim()} onClick={() => void mutate('staff_arrival',{staff:trainer.id,event:manualEvent,reason:manualReason.trim()})}>{t('Record manual arrival','سجّل الوصول اليدوي')}</Button>
         </>}
       </details>
-      <label>{t('Saved arrival','وصول محفوظ')} <Select disabled={disabled} value={arrivalId} onChange={e => {setArrivalId(e.target.value);setCoverage({});}}>
-        <option value="">{t('Select an arrival','اختر وصولاً')}</option>
-        {context.arrivals.map(item => <option key={item.id} value={item.id}>{context.staff.find(person => person.id===item.staff)?.name ?? t('Trainer','مدرب')} · {format(item.capturedAt)}</option>)}
-      </Select></label>
-      {arrival && <fieldset><legend>{t('Confirm completed coverage','أكد تغطية الجلسات المكتملة')}</legend>
-        {arrival.candidates.map(slot => <label key={slot.id}>{slot.name} · {format(slot.starts_at)}{slot.actual ? ` · ${context.staff.find(person => person.id===slot.actual)?.name ?? t('Saved','محفوظة')}` : ''}
-          <Select disabled={disabled || !arrival.cardActive || Date.parse(slot.ends_at)>Date.parse(context.now)} value={coverage[slot.id] ?? ''}
-            onChange={e => setCoverage(old => ({...old,[slot.id]:e.target.value}))}>
-            <option value="">{t('Leave unchanged','اتركها دون تعديل')}</option>
-            {context.staff.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
-          </Select></label>)}
-        <label>{t('Substitution or correction reason','سبب الاستبدال أو التصحيح')} <Input disabled={disabled} value={reason} maxLength={300} onChange={e => setReason(e.target.value)} /></label>
-        <Button disabled={disabled || !arrival.cardActive || !selectedSlots.length || (requiresReason && !reason.trim())} onClick={() => void mutate('staff_verify',{
-          arrival:arrival.id,reason:reason.trim(),coverage:selectedSlots.map(slot => ({event:slot.id,staff:coverage[slot.id],version:slot.coverageVersion ?? 0})),
-        })}>{t('Confirm Trainer coverage','أكد تغطية المدرب')}</Button>
-      </fieldset>}
-      <Button disabled={disabled} onClick={() => void load().catch(() => setStatus('unavailable'))}>{t('Refresh Trainer attendance','حدّث حضور المدربين')}</Button>
+      <div className="apex-focus-card">
+        <span className="apex-role-badge">{t('Coverage verification','التحقق من التغطية')}</span>
+        <label>{t('Saved arrival','وصول محفوظ')} <Select disabled={disabled} value={arrivalId} onChange={e => {setArrivalId(e.target.value);setCoverage({});}}>
+          <option value="">{t('Select an arrival','اختر وصولاً')}</option>
+          {context.arrivals.map(item => <option key={item.id} value={item.id}>{context.staff.find(person => person.id===item.staff)?.name ?? t('Trainer','مدرب')} · {format(item.capturedAt)}</option>)}
+        </Select></label>
+        {arrival && <fieldset><legend>{t('Confirm completed coverage','أكد تغطية الجلسات المكتملة')}</legend>
+          {arrival.candidates.map(slot => <label key={slot.id}>{slot.name} · {format(slot.starts_at)}{slot.actual ? ` · ${context.staff.find(person => person.id===slot.actual)?.name ?? t('Saved','محفوظة')}` : ''}
+            <Select disabled={disabled || !arrival.cardActive || Date.parse(slot.ends_at)>Date.parse(context.now)} value={coverage[slot.id] ?? ''}
+              onChange={e => setCoverage(old => ({...old,[slot.id]:e.target.value}))}>
+              <option value="">{t('Leave unchanged','اتركها دون تعديل')}</option>
+              {context.staff.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+            </Select></label>)}
+          <label>{t('Substitution or correction reason','سبب الاستبدال أو التصحيح')} <Input disabled={disabled} value={reason} maxLength={300} onChange={e => setReason(e.target.value)} /></label>
+          <Button className="button" disabled={disabled || !arrival.cardActive || !selectedSlots.length || (requiresReason && !reason.trim())} onClick={() => void mutate('staff_verify',{
+            arrival:arrival.id,reason:reason.trim(),coverage:selectedSlots.map(slot => ({event:slot.id,staff:coverage[slot.id],version:slot.coverageVersion ?? 0})),
+          })}>{t('Confirm Trainer coverage','أكد تغطية المدرب')}</Button>
+        </fieldset>}
+      </div>
     </>}
   </section>;
 });
