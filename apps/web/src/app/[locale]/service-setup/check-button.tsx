@@ -64,18 +64,21 @@ export default function CheckButton() {
   }
   return (
     <>
-      <Button type="button" disabled={busy} onClick={check}>
-        {busy ? "Checking…" : "Run synthetic service checks"}
-      </Button>
-      {receipt && (
-        <Button type="button" disabled={busy} onClick={checkReceipt}>
-          Check callback receipt
+      <div className="journey-actions">
+        <Button type="button" className="button" disabled={busy} onClick={check}>
+          {busy ? "Checking…" : "Run synthetic service checks"}
         </Button>
-      )}
-      <Button type="button" disabled={busy} onClick={emailCheck}>
-        Send one setup email to the configured test mailbox
-      </Button>
+        {receipt && (
+          <Button type="button" disabled={busy} onClick={checkReceipt}>
+            Check callback receipt
+          </Button>
+        )}
+        <Button type="button" disabled={busy} onClick={emailCheck}>
+          Send one setup email to the configured test mailbox
+        </Button>
+      </div>
       <pre
+        className="notice"
         role="status"
         style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
       >
