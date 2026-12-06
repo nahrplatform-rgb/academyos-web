@@ -1,12 +1,55 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { workspaceNavigation } from "./workspace-navigation";
 import ThemeToggle from "./theme-toggle";
 import { WorkspaceLayoutProvider, navigationMin, navigationMax, useWorkspaceLayout } from "./workspace-layout";
 import WorkspaceSeparator from "./workspace-separator";
 import { RegisterAccountControl } from "./register-account-context";
 import WorkspacePanelIcon from "./workspace-panel-icon";
+import { ApexAppearanceStudio } from "./apex/apex-appearance-studio";
+import { ApexCommandSearch } from "./apex/apex-command-search";
+import { ApexTabs, type ApexTabItem } from "./apex/apex-tabs";
+
+const TAB_STORAGE_PREFIX = 'academyos:apex-tabs:v1:';
+const TAB_EVENT = 'academyos-apex-tabs-change';
+const MAX_WORKSPACE_TABS = 8;
+
+function subscribeTabs(listener: () => void) {
+  window.addEventListener(TAB_EVENT, listener);
+  window.addEventListener('storage', listener);
+  return () => {
+    window.removeEventListener(TAB_EVENT, listener);
+    window.removeEventListener('storage', listener);
+  };
+}
+
+function readStoredTabRaw(storageKey: string): string {
+  try {
+    return window.localStorage.getItem(storageKey) ?? '[]';
+  } catch {
+    return '[]';
+  }
+}
+
+function writeStoredTabHrefs(storageKey: string, hrefs: string[]) {
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(hrefs.slice(-MAX_WORKSPACE_TABS)));
+  } catch {
+    // Ignore storage unavailability (private browsing / restricted tests).
+  }
+  window.dispatchEvent(new Event(TAB_EVENT));
+}
+
+function parseStoredTabHrefs(raw: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((x): x is string => typeof x === 'string' && x.length > 0).slice(-MAX_WORKSPACE_TABS);
+  } catch {
+    return [];
+  }
+}
 
 type Module = 'training'|'attendance'|'people'|'development'|'family'|'operations';
 type Role = 'owner'|'trainer'|'guardian'|'platform'|'workspace';
@@ -40,6 +83,7 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
   const shell=useRef<HTMLDivElement>(null);
   const dock=useRef<HTMLDivElement>(null);
   const [drawerOpen,setDrawerOpen]=useState(false);
+  const [studioOpen,setStudioOpen]=useState(false);
   useEffect(()=>{
     const root=shell.current;if(!root)return;
     const openMenus=()=>root.querySelectorAll<HTMLDetailsElement>('details.layout-menu[open]');
@@ -73,7 +117,41 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
   const roleLabel=({owner:ar?'مالك الأكاديمية':'Academy Owner',trainer:ar?'مدرب':'Trainer',guardian:ar?'ولي أمر':'Guardian',platform:ar?'مالك المنصة':'Platform Owner',workspace:ar?'اختيار مساحة العمل':'Choose workspace'})[role];
   const switcher=<Link prefetch={prefetch} className="workspace-switch" href={`/${locale}/workspace`} onClick={e=>{onNavigate?.(e);if(!e.defaultPrevented)drawer.current?.close();}}>{ar?'تبديل مساحة العمل':'Switch workspace'}</Link>;
   const homeLabel=ar?'رئيسية مساحة العمل':'Workspace home';
-  const brand=<Link prefetch={prefetch} onClick={onNavigate} className="brand" href={workspaceHome} aria-label={homeLabel}><span className="mark" aria-hidden="true">A</span><span>AcademyOS</span></Link>;
+  // eslint-disable-next-line @next/next/no-img-element
+  const brand=<Link prefetch={prefetch} onClick={onNavigate} className="brand" href={workspaceHome} aria-label={homeLabel}><span className="mark" aria-hidden="true"><img src="/brand/academy-mark.svg" alt="" width={18} height={18}/></span><span>AcademyOS</span></Link>;
+  const tabScopeKey=`${TAB_STORAGE_PREFIX}${academy??role}`;
+  const storedTabsRaw=useSyncExternalStore(subscribeTabs,()=>readStoredTabRaw(tabScopeKey),()=>'[]');
+  const activeNav=useMemo(()=>menu.find(item=>item.current)??menu[0],[menu]);
+  const activeHref=activeNav?.href??'';
+  useEffect(()=>{
+    if(!activeHref)return;
+    const existing=parseStoredTabHrefs(readStoredTabRaw(tabScopeKey)).filter(href=>menu.some(item=>item.href===href));
+    if(!existing.includes(activeHref)){
+      writeStoredTabHrefs(tabScopeKey,[...existing,activeHref].slice(-MAX_WORKSPACE_TABS));
+    }
+  },[tabScopeKey,activeHref,menu]);
+  const openTabs:ApexTabItem[]=useMemo(()=>{
+    const menuByHref=new Map(menu.map(item=>[item.href,item]));
+    const validHrefs=parseStoredTabHrefs(storedTabsRaw).filter(href=>menuByHref.has(href));
+    if(activeHref&&!validHrefs.includes(activeHref)){
+      validHrefs.push(activeHref);
+    }
+    const trimmed=validHrefs.slice(-MAX_WORKSPACE_TABS);
+    if(trimmed.length===0){
+      return [{id:workspaceHome,href:workspaceHome,label:title,active:true}];
+    }
+    return trimmed.map(href=>{
+      const item=menuByHref.get(href);
+      return {id:href,href,label:item?.label??title,active:href===activeHref};
+    });
+  },[storedTabsRaw,menu,activeHref,workspaceHome,title]);
+  const closeTab=useCallback((id:string)=>{
+    const current=parseStoredTabHrefs(readStoredTabRaw(tabScopeKey)).filter(href=>menu.some(item=>item.href===href));
+    const ensured=activeHref&&!current.includes(activeHref)?[...current,activeHref]:current;
+    const next=ensured.filter(href=>href!==id);
+    if(next.length===0||next.length===ensured.length)return;
+    writeStoredTabHrefs(tabScopeKey,next);
+  },[tabScopeKey,menu,activeHref]);
   const identity=<div className="workspace-identity"><p className="sidebar-context">{context}</p><strong>{roleLabel}</strong>{scopeLabel&&<span className="workspace-scope">{scopeLabel}</span>}{switcher}</div>;
   const environment=ar?'بيئة اختبار · بيانات اصطناعية فقط':'Staging · Synthetic data only';
   const navLabel=preferences.navigationHidden?(ar?'إظهار التنقل':'Show navigation'):(ar?'إخفاء التنقل':'Hide navigation');
@@ -122,13 +200,24 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
           </div>
         </aside>
         <WorkspaceSeparator pane="navigation" label={ar?'تغيير عرض التنقل':'Resize navigation'} controls={navigationId} width={preferences.navigationWidth} minimum={navigationMin} maximum={navigationMax} arabic={ar} hidden={preferences.compact||preferences.navigationHidden} onResize={navigationWidth=>update({navigationWidth})}/>
-        <div className="main"><main id="main" aria-label={title}>{children}</main></div>
+        <div className="main">
+          <div className="apex-topbar">
+            <ApexTabs tabs={openTabs} locale={locale} prefetch={prefetch} onSelect={(_,e)=>onNavigate?.(e)} onCloseTab={closeTab}/>
+            <ApexCommandSearch locale={locale} navigation={menu} prefetch={prefetch} onNavigate={onNavigate} switcherHref={scopedRole?`/${locale}/workspace`:undefined}/>
+            <button type="button" className="btn ghost apex-appearance-btn" aria-label={ar?'السمة والمظهر':'Appearance'} title={ar?'السمة والمظهر':'Appearance'} aria-haspopup="dialog" aria-expanded={studioOpen} onClick={()=>setStudioOpen(true)}>
+              <span className="apex-appearance-swatch" aria-hidden="true"/>
+              <span>{ar?'المظهر':'Appearance'}</span>
+            </button>
+          </div>
+          <main id="main" aria-label={title}>{children}</main>
+        </div>
       </div>
       <dialog ref={drawer} id={drawerId} className="workspace-drawer" aria-labelledby={`${drawerId}-title`} onClose={()=>setDrawerOpen(false)} onCancel={e=>{e.preventDefault();close();}}>
         <header><h2 id={`${drawerId}-title`}>{ar?'مساحة العمل':'Workspace'}</h2><button type="button" onClick={close}>{ar?'إغلاق':'Close'}</button></header>
         <div className="workspace-drawer-body">{identity}{links()}</div>
         <p className="sidebar-note">{environment}</p>
       </dialog>
+      <ApexAppearanceStudio locale={locale} open={studioOpen} onClose={()=>setStudioOpen(false)} syncAccount={Boolean(account)}/>
     </div>
   </div>;
 }

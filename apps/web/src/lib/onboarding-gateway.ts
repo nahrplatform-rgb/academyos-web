@@ -47,6 +47,8 @@ writes.add("x30_plan_change_v1");
 writes.add("x30_benefit_migration_v1");
 writes.add("x30_convert_demo");
 writes.add("x30_commercial_completion_v1");
+reads.add("x_appearance_get_v1");
+writes.add("x_appearance_save_v1");
 reads.add("support_list_tickets_v1");
 reads.add("support_list_messages_v1");
 reads.add("support_operation_v1");

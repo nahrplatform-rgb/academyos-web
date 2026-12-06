@@ -22,9 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = "snpphkenmvmhpjstbeul"
 HOST_ENV = "BACKUP_DATABASE_HOST"
-EXPECTED_TAIL_BEFORE = "20261216120000"
+EXPECTED_TAIL_BEFORE = "20261217120000"
 APPROVED = [
-    ("20261217120000_ex30_fix_export_payload_columns.sql", "f1b08094e2ba8a40cc2875acfaa2e7f7142c71dbc713ed1058b748d58832c518"),
+    ("20261218120000_apex_user_appearance_preferences.sql", "dd64f0ce1cadf952627c58045f57156c57ceee1e310fdcf58ad5cf41a6296e0a"),
 ]
 NEW_TABLES = [
     "platform_credit_allocations",
@@ -36,6 +36,7 @@ NEW_TABLES = [
     "platform_demo_conversions",
     "platform_provider_subscriptions",
     "platform_webhook_events",
+    "user_appearance_preferences",
 ]
 
 
@@ -147,7 +148,7 @@ def apply():
     if not versions or versions[-1] != EXPECTED_TAIL_BEFORE:
         raise ApplyError(f"Hosted ledger tail is {versions[-1] if versions else None}, expected {EXPECTED_TAIL_BEFORE}")
 
-    existing = psql(env, "select pg_get_functiondef('public.x30_build_export_payload_v1(uuid,uuid)'::regprocedure) like '%training_programs%'")
+    existing = psql(env, "select to_regclass('academy.user_appearance_preferences') is not null")
     if existing == "f":
         psql(env, None, single_transaction_files=[p for p, _ in files])
 
@@ -198,7 +199,8 @@ def apply():
     where n.nspname='public' and p.proname in
       ('x23_context_v1','x23_command_v1','x30_commercial_audit',
        'x30_demo_issue_verification_v1','x30_demo_confirm_verification_v1','x30_convert_demo_v2',
-       'x30_list_due_reminders_v1','x30_record_notification_v1')
+       'x30_list_due_reminders_v1','x30_record_notification_v1',
+       'x_appearance_get_v1','x_appearance_save_v1')
     """))
     return {
         "action": "apply",

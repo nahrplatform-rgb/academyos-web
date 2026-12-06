@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "completed": "2026-12-06T02:14:46.032Z",
+  "completed": "2026-12-06T05:13:03.270Z",
   "checks": [
     "Preparing another event preserves the first pending original and creates an independent second original",
     "Both exact normal URLs reopen from the worker offline with the same protected originals and roster",
@@ -46,7 +46,7 @@
     "scripts/people/test_boundary.py": "24ec0697a7566b4f4f7ac8dfb94e82ead886039cc4963ac7c47d973213b2eaa9",
     "scripts/onboarding/test_boundary.py": "c6ffec292d0fa20d784fb7df68133b214d78687fd19bede204ce7c3cd7c98e9f",
     "package-lock.json": "861c5e9cf5e892a710ed20c7997bd7a9a9559b3b048cde760823979145d89cb2",
-    "apps/web/src/app/globals.css": "b1d05d0c0be187540a79e6bacddf24b32bd564c66da0734207dffada78f9b7db",
+    "apps/web/src/app/globals.css": "ef46fb26c154a85463da75575ae5c853e641582e3bd14286d9b8129600c5f2bd",
     "apps/web/src/app/[locale]/workspace/[academy]/layout.tsx": "2cbbd83a070b0bace37f99773339ff00bfea8980c4036fa6e789655e1bc9fd52",
     "apps/web/src/app/prepared-workspace/page.tsx": "07adeda8bf4da5cd0b6c0f6d2edbce9c3d68e4a2c222d75c12fbc8e07d609924",
     "apps/web/src/app/prepared-register/page.tsx": "170250bcd0199f30d82c3d22a84e81991109529a845b152dd4faa0713e1093ac",
@@ -56,8 +56,8 @@
     "apps/web/src/components/prepared-register-session.tsx": "0d22aacd0fa1d5e37bc7266814577eca583e0eafb9cfb8bd955452c82d8a400c",
     "apps/web/src/components/prepared-workspace-startup.tsx": "04c416d069081f5a8709eef12fef1270c16733d7811953a23509ccc5c2b5d1a8",
     "apps/web/src/components/register-account-boundary.tsx": "f07c1c9bca87dd528afeb95189eeca85d3c746a69cc26466c728f88a48a49a29",
-    "apps/web/src/components/workspace-shell.tsx": "0535e7f5131a187a99354fd6c772d69ad49b8aebc477bb1a602250c80df39cfe",
-    "apps/web/src/components/workspace-panes.tsx": "28f637c6b6ed95234886392ccedce94823cdbad6b156de63267f9e8d9bc9eb0e",
+    "apps/web/src/components/workspace-shell.tsx": "8309a2802a8c90997abd577ef3dc6f250443997023aa008d1fe7a2d32c0dbbee",
+    "apps/web/src/components/workspace-panes.tsx": "84ea4cfcbfc93d33449fff1952fd8641610bcd21b2b33b2e320e5133750a3d87",
     "apps/web/src/lib/owner-register-pilot.ts": "5058a94724f29ce18fa27ee68331eb5ed4145b52db767827d26d8952ae6b01ae",
     "apps/web/src/lib/register-device-slots.ts": "2ada83a4af5cf13626c8d2666163dee20230d0fc9868eb8f4814c47bb82be632",
     "apps/web/src/lib/register-device-account.ts": "ea0cbc927aba2eed3f712c1b15889a07d0a5ecd7b0e2a65e9fbe9bad731f32c6",
@@ -152,6 +152,7 @@
     "supabase/migrations/20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql": "5cd9f0fa6bccf2a4ee70e90e268aefb14351bd08d844de803e7fa743a5bf398e",
     "supabase/migrations/20261216120000_ex30_cron_billing_reminders.sql": "8526969ffb8499f7e4848e70e1091f46ef90441c3d29b63b1fc2807274aedcc5",
     "supabase/migrations/20261217120000_ex30_fix_export_payload_columns.sql": "f1b08094e2ba8a40cc2875acfaa2e7f7142c71dbc713ed1058b748d58832c518",
+    "supabase/migrations/20261218120000_apex_user_appearance_preferences.sql": "dd64f0ce1cadf952627c58045f57156c57ceee1e310fdcf58ad5cf41a6296e0a",
     "supabase/tests/harness.sql": "90993cadc7cb58e1c339715a40002ffa7c7a8dd5099ed94afa243e466570d8f0",
     "supabase/tests/membership_boundary.sql": "88cd0b80e74373821cabdac6c0955ae23a3afb3f029ba3cb09aaa2617af0c4b4",
     "supabase/tests/onboarding_boundary.sql": "bf50f455f29622fc05643412c91b50d7fdfb9564221fbf70e942b1f8bb769a0a"

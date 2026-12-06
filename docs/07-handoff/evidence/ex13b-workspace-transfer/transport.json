@@ -20,7 +20,7 @@
     "apps/web/src/lib/workspace-device.ts": "224c9828a70f788369a3b923f689d34c2aff3bd0d862804b82fd12753b83443f",
     "apps/web/src/lib/workspace-client-transport.ts": "3599bf5fad8bfa9fa7a3316423f05e1a1463d96cb552adc6a57b836114c41e6a",
     "apps/web/src/lib/onboarding-server.ts": "bd62980ecf6a237e6856b560902e693da9a85836ead1ec01f5944c12c9e4ce8a",
-    "apps/web/src/lib/onboarding-gateway.ts": "760fcc5ce20b49023f815dfcfc0374ae7035d36e4c082f33d6d1bef568351216",
+    "apps/web/src/lib/onboarding-gateway.ts": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
     "apps/web/src/lib/onboarding.ts": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
     "apps/web/src/lib/config.ts": "549cb8148482222f7ffd637ea5c8c39f9370142929f7081361c368a9988a5153",
     "apps/web/src/lib/local-register-codec.ts": "75bd2ba32ebf8da06ce43bdcfe7e6075d7042f7a50957a3592557d5832f66462",
@@ -55,9 +55,9 @@
     "apps/web/src/components/people-workspace.tsx": "5cd1a7843f90fb17e059b944ffb00168a4102151eb5544e89f0e17f8f4797f4f",
     "apps/web/src/components/experience-workspace.tsx": "a8c1c012df8978d422e3b4055b70e17cb5c8b683ff323d2f5da9ff3e83abb6ef",
     "apps/web/src/app/prepared-workspace/page.tsx": "07adeda8bf4da5cd0b6c0f6d2edbce9c3d68e4a2c222d75c12fbc8e07d609924",
-    "apps/web/src/app/layout.tsx": "4336afbc00cb7fcbd55a3a67210b6b0b570676fe386462428f15fc0e1a3823c1",
+    "apps/web/src/app/layout.tsx": "042312ef42be98f54ba92318d08782ca7294bd9cee1f1ff35df2e3b243cf8881",
     "apps/web/next.config.ts": "86ab6102dbfe0602e47cc2e764fc8df745df9be6ed9786cc60798369aba28d32",
-    "apps/web/src/components/workspace-shell.tsx": "0535e7f5131a187a99354fd6c772d69ad49b8aebc477bb1a602250c80df39cfe",
+    "apps/web/src/components/workspace-shell.tsx": "8309a2802a8c90997abd577ef3dc6f250443997023aa008d1fe7a2d32c0dbbee",
     "apps/web/src/app/[locale]/layout.tsx": "e21e753f79eb6e3003b1af7fc74e76db3a116563dbce788e0025757b1f38705e",
     "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "629109206f2105ff6f0c01f15b923c23cada2e22c924661b225598ba7ef67c76",
     "apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx": "af02196a7dbc200f0ddad4d7ccead5b7667fc0536cbef3417199dff92c2e41ed"
@@ -152,7 +152,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 18.331749999999374,
+      "elapsedMs": 34.58704100000068,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -262,8 +262,8 @@
       },
       "compiledBuild": {
         "node": "v24.14.0",
-        "sourceHash": "ad9340837de44bbe50b52707a411cb05a8b3ba5aa5aba45541f85dfb285fc9d4",
-        "artifactHash": "eeaf22d8740d5db8031db18a397caf96311794e413e5882a4787f8c2eacfa936"
+        "sourceHash": "8d26d3b486c6be34c4bf3fa91573043634001ddbaeedd01cbcf32f326a04722a",
+        "artifactHash": "0adec6c01daaab8e9b025e4819aad421cf8b238a03cfdc31b8333131214facf1"
       }
     },
     "emptyOnlineRegistration": {
@@ -297,15 +297,15 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "fc1a2ce3-ab3b-4467-b139-25ba0c2683e9"
+          "player_id": "3f0d7ee9-35e3-4276-a3df-a64947ecdafd"
         }
       }
     },
     "duplicateRegistration": [
       {
         "locale": "en",
-        "position": 731,
-        "returnedPosition": 731,
+        "position": 750,
+        "returnedPosition": 750,
         "actions": [
           "candidates",
           "profile",
@@ -331,8 +331,8 @@
       },
       {
         "locale": "ar",
-        "position": 738,
-        "returnedPosition": 738,
+        "position": 790,
+        "returnedPosition": 790,
         "actions": [
           "candidates",
           "profile",
@@ -370,7 +370,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "bd8e2ec9-7891-424c-9452-c49ec7dd4667"
+              "player_id": "6837bb45-584f-40ac-8e25-b0dd98893150"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +412,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "ed4479fc-6815-49c6-b144-1eddf7b28cf8"
+              "player_id": "1b73b8b0-3655-40b5-a986-232db57186e6"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +449,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "25b8754e-c1e1-4dae-9734-e57852717bfb"
+              "player_id": "e3003476-aea9-4b85-80f0-f17b4a3b6c86"
             },
             "players": 1,
             "operations": 1
@@ -489,7 +489,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "e83596d9-6017-42d3-ad64-98bfc1353601"
+              "player_id": "5245fa38-5bca-4b71-b666-3443429d3411"
             },
             "players": 1,
             "operations": 1
@@ -525,7 +525,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "51e67574-6556-4353-96cc-932116d049b9"
+              "player_id": "938a018c-8e4d-4409-9187-26c4942cc65c"
             },
             "players": 1,
             "operations": 1
