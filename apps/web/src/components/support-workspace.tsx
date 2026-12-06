@@ -210,13 +210,19 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
       account={<></>}
     >
       <section className="support-workspace" aria-busy={busy || undefined}>
-        <p className="support-scope">
-          {t('Messages stay inside AcademyOS. External email, SMS and push are not enabled.',
-            'تبقى الرسائل داخل AcademyOS. البريد الإلكتروني والرسائل النصية والإشعارات غير مفعّلة.')}
-        </p>
+        <header className="apex-studio-head">
+          <div className="apex-studio-title">
+            <span className="apex-role-badge">{t('Internal support', 'الدعم الداخلي')}</span>
+            <h1>{t('Support', 'الدعم')}</h1>
+            <p className="support-scope">
+              {t('Messages stay inside AcademyOS. External email, SMS and push are not enabled.',
+                'تبقى الرسائل داخل AcademyOS. البريد الإلكتروني والرسائل النصية والإشعارات غير مفعّلة.')}
+            </p>
+          </div>
+        </header>
 
         {error && (
-          <div role="alert" className="support-error">
+          <div role="alert" className="support-error apex-recovery-panel">
             <p>{errorText[error]}</p>
             {pending && (error === 'unknown' || error === 'uncommitted' || error === 'limited') && (
               <div className="support-recovery">
@@ -230,73 +236,85 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
 
         <div className="support-columns">
           <div className="support-column">
-            <h2>{t('New ticket', 'تذكرة جديدة')}</h2>
-            <label className="support-field">
-              <span>{t('Subject', 'الموضوع')}</span>
-              <Input value={subject} maxLength={200} onChange={e => setSubject(e.target.value)} disabled={busy} />
-            </label>
-            <label className="support-field">
-              <span>{t('Message', 'الرسالة')}</span>
-              <textarea value={message} maxLength={4000} onChange={e => setMessage(e.target.value)} rows={3} disabled={busy} style={{ width: '100%' }} />
-            </label>
-            <Button type="button" onClick={createTicket} disabled={busy || !subject.trim() || !message.trim()}>
-              {busy && pending?.kind === 'create' ? t('Creating…', 'جارٍ الإنشاء…') : t('Create ticket', 'إنشاء تذكرة')}
-            </Button>
+            <section className="apex-focus-card apex-support-composer">
+              <h2>{t('New ticket', 'تذكرة جديدة')}</h2>
+              <label className="support-field">
+                <span>{t('Subject', 'الموضوع')}</span>
+                <Input value={subject} maxLength={200} onChange={e => setSubject(e.target.value)} disabled={busy} />
+              </label>
+              <label className="support-field">
+                <span>{t('Message', 'الرسالة')}</span>
+                <textarea value={message} maxLength={4000} onChange={e => setMessage(e.target.value)} rows={3} disabled={busy} style={{ width: '100%' }} />
+              </label>
+              <div className="support-actions">
+                <Button type="button" className="primary" onClick={createTicket} disabled={busy || !subject.trim() || !message.trim()}>
+                  {busy && pending?.kind === 'create' ? t('Creating…', 'جارٍ الإنشاء…') : t('Create ticket', 'إنشاء تذكرة')}
+                </Button>
+              </div>
+            </section>
 
-            <h2>{t('Tickets', 'التذاكر')}</h2>
-            {loading ? (
-              <p role="status">{t('Loading…', 'جارٍ التحميل…')}</p>
-            ) : tickets.length === 0 ? (
-              <p className="support-empty">{t('No support tickets yet.', 'لا توجد تذاكر دعم بعد.')}</p>
-            ) : (
-              <ul className="support-list">
-                {tickets.map(ticket => (
-                  <li key={ticket.id}>
-                    <button
-                      type="button"
-                      className={ticket.id === selected ? 'support-ticket support-ticket-selected' : 'support-ticket'}
-                      aria-current={ticket.id === selected ? 'true' : undefined}
-                      onClick={() => selectTicket(ticket.id)}
-                    >
-                      <span>{ticket.subject}</span>
-                      <small>{statusLabel(ticket.status)}</small>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <section className="apex-planning-card apex-support-list-card">
+              <h2>{t('Tickets', 'التذاكر')}</h2>
+              {loading ? (
+                <p role="status">{t('Loading…', 'جارٍ التحميل…')}</p>
+              ) : tickets.length === 0 ? (
+                <p className="support-empty">{t('No support tickets yet.', 'لا توجد تذاكر دعم بعد.')}</p>
+              ) : (
+                <ul className="support-list apex-support-list">
+                  {tickets.map(ticket => (
+                    <li key={ticket.id}>
+                      <button
+                        type="button"
+                        className={ticket.id === selected ? 'support-ticket apex-support-card support-ticket-selected' : 'support-ticket apex-support-card'}
+                        aria-current={ticket.id === selected ? 'true' : undefined}
+                        onClick={() => selectTicket(ticket.id)}
+                      >
+                        <span className="apex-support-card-subject">{ticket.subject}</span>
+                        <small className={`apex-role-badge apex-support-status is-${ticket.status}`}>{statusLabel(ticket.status)}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
 
           <div className="support-column support-thread">
-            {selectedTicket ? (
-              <>
-                <h2 ref={headingRef} tabIndex={-1}>{selectedTicket.subject} — {statusLabel(selectedTicket.status)}</h2>
-                <div className="support-messages" role="log">
-                  {messages.length === 0
-                    ? <p className="support-empty">{t('Loading messages…', 'جارٍ تحميل الرسائل…')}</p>
-                    : messages.map(item => (
-                      <article key={item.id} className="support-message">
-                        <small>{item.author_id} · {new Date(item.created_at).toLocaleString(ar ? 'ar' : 'en')}</small>
-                        <p>{item.body}</p>
-                      </article>
-                    ))}
-                </div>
-                <label className="support-field">
-                  <span>{t('Reply', 'الرد')}</span>
-                  <textarea ref={replyRef} value={reply} maxLength={4000} onChange={e => setReply(e.target.value)} rows={2} disabled={busy} style={{ width: '100%' }} />
-                </label>
-                <div className="support-actions">
-                  <Button type="button" onClick={sendReply} disabled={busy || !reply.trim()}>
-                    {t('Send reply', 'إرسال الرد')}
-                  </Button>
-                  {selectedTicket.status !== 'resolved'
-                    ? <Button type="button" onClick={() => changeStatus('resolve')} disabled={busy}>{t('Resolve', 'حل')}</Button>
-                    : <Button type="button" onClick={() => changeStatus('reopen')} disabled={busy}>{t('Reopen', 'إعادة فتح')}</Button>}
-                </div>
-              </>
-            ) : (
-              <p className="support-empty">{t('Select a ticket to read and reply.', 'اختر تذكرة للقراءة والرد.')}</p>
-            )}
+            <section className="apex-planning-card apex-support-thread-card">
+              {selectedTicket ? (
+                <>
+                  <header className="apex-support-thread-head">
+                    <h2 ref={headingRef} tabIndex={-1}>{selectedTicket.subject} — {statusLabel(selectedTicket.status)}</h2>
+                  </header>
+                  <div className="support-messages" role="log">
+                    {messages.length === 0
+                      ? <p className="support-empty">{t('Loading messages…', 'جارٍ تحميل الرسائل…')}</p>
+                      : messages.map(item => (
+                        <article key={item.id} className="support-message apex-thread-item">
+                          <small className="apex-thread-meta">{item.author_id} · {new Date(item.created_at).toLocaleString(ar ? 'ar' : 'en')}</small>
+                          <p dir="auto">{item.body}</p>
+                        </article>
+                      ))}
+                  </div>
+                  <div className="apex-support-reply">
+                    <label className="support-field">
+                      <span>{t('Reply', 'الرد')}</span>
+                      <textarea ref={replyRef} value={reply} maxLength={4000} onChange={e => setReply(e.target.value)} rows={2} disabled={busy} style={{ width: '100%' }} />
+                    </label>
+                    <div className="support-actions">
+                      <Button type="button" className="primary" onClick={sendReply} disabled={busy || !reply.trim()}>
+                        {t('Send reply', 'إرسال الرد')}
+                      </Button>
+                      {selectedTicket.status !== 'resolved'
+                        ? <Button type="button" onClick={() => changeStatus('resolve')} disabled={busy}>{t('Resolve', 'حل')}</Button>
+                        : <Button type="button" onClick={() => changeStatus('reopen')} disabled={busy}>{t('Reopen', 'إعادة فتح')}</Button>}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="support-empty">{t('Select a ticket to read and reply.', 'اختر تذكرة للقراءة والرد.')}</p>
+              )}
+            </section>
           </div>
         </div>
       </section>

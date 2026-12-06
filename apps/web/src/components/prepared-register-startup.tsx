@@ -46,16 +46,19 @@ export default function PreparedRegisterStartup() {
   },[online,opened,local]);
   // Keep an open offline task on reconnect. The active generation must still match.
   const selected=opened&&local?.mode==='active'&&local.subject===opened.subject&&local.generation===opened.generation?opened:null;
-  return <div className="public-task" lang={locale} dir={ar?'rtl':'ltr'}>
-    <h1>{ar?'سجل الحضور المحضّر':'Prepared attendance register'}</h1>
-    {online&&selected&&<p role="status">{ar?
+  return <div className="public-task apex-offline-card" lang={locale} dir={ar?'rtl':'ltr'}>
+    <header className="apex-offline-hero">
+      <span className="badge apex-role-badge">{ar?'وصول محضّر دون اتصال':'Prepared offline access'}</span>
+      <h1>{ar?'سجل الحضور المحضّر':'Prepared attendance register'}</h1>
+    </header>
+    {online&&selected&&<div className="apex-recovery-panel"><p role="status">{ar?
       'عاد الاتصال. احفظ اختياراتك على هذا الجهاز، ثم افتح مساحة العمل للتحقّق من الصلاحية والمزامنة.':
-      'Connection restored. Save your choices on this device, then open the workspace to verify access and sync.'}</p>}
+      'Connection restored. Save your choices on this device, then open the workspace to verify access and sync.'}</p></div>}
     {selected?
       <PreparedRegisterPanel key={`${selected.generation}:${selected.event}`} locale={locale}
         scope={selected} offline offlineGeneration={selected.generation}/>:
-      <p role="status">{ar?'افتح مساحة العمل بعد الاتصال للتحقّق من الصلاحية أو تحضير سجل.':
-        'Open your workspace when connected to verify access or prepare a register.'}</p>}
-    <p><a href={`/${locale}/workspace`}>{ar?'العودة إلى مساحة العمل':'Return to workspace'}</a></p>
+      <div className="apex-focus-card"><p role="status">{ar?'افتح مساحة العمل بعد الاتصال للتحقّق من الصلاحية أو تحضير سجل.':
+        'Open your workspace when connected to verify access or prepare a register.'}</p></div>}
+    <p className="journey-actions"><a className="button" href={`/${locale}/workspace`}>{ar?'العودة إلى مساحة العمل':'Return to workspace'}</a></p>
   </div>;
 }

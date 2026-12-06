@@ -68,17 +68,24 @@ export default function RegisterAccountBoundary({enabled,workspaceEnabled=false,
     } finally {guard.current=false;setSigningOut(false);}
   }
   const ar=locale==='ar', departed=Boolean(localSubject && localSubject!==subject && isLoaded);
-  if (signingOut||mode==='ending'||departed||cleanupFailed) return <main className="public-task" lang={locale} dir={ar?'rtl':'ltr'}>
-    <h1>{ar?'مسح التنزيلات':'Clearing downloads'}</h1>
+  if (signingOut||mode==='ending'||departed||cleanupFailed) return <main className="public-task apex-offline-card" lang={locale} dir={ar?'rtl':'ltr'}>
+    <header className="apex-offline-hero">
+      <span className="badge apex-role-badge">{ar?'حماية بيانات الجهاز':'Device account protection'}</span>
+      <h1>{ar?'مسح التنزيلات':'Clearing downloads'}</h1>
+    </header>
     {cleanupFailed||mode==='ending'&&!signingOut?
-      <><p role="alert">{ar?'لم يكتمل مسح التنزيلات. يبقى العمل المعلّق محمياً.':
-        'Downloads could not be cleared. Pending work remains protected.'}</p>
+      <div className="apex-recovery-panel">
+        <p role="alert">{ar?'لم يكتمل مسح التنزيلات. يبقى العمل المعلّق محمياً.':
+          'Downloads could not be cleared. Pending work remains protected.'}</p>
         <Button type="button" onClick={()=>{
           if(departed&&localSubject)void clearRegisterAccount(localSubject).then(()=>setCleanupFailed(false),()=>setCleanupFailed(true));
           else if(anyEnabled&&mode==='active')cleanupDisabled();
           else void leave(locale);
-        }}>{ar?'أعد المحاولة':'Retry cleanup'}</Button></>:
-      <p role="status">{ar?'جارٍ إخفاء البيانات المحضّرة لهذا الحساب.':'Prepared data is hidden while this account is cleared.'}</p>}
+        }}>{ar?'أعد المحاولة':'Retry cleanup'}</Button>
+      </div>:
+      <div className="apex-focus-card">
+        <p role="status">{ar?'جارٍ إخفاء البيانات المحضّرة لهذا الحساب.':'Prepared data is hidden while this account is cleared.'}</p>
+      </div>}
   </main>;
   return <RegisterAccountContext value={{subject, signingOut, cleanupFailed,
     controlled:(anyEnabled&&source!==null)||Boolean(localSubject),

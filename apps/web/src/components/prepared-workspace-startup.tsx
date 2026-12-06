@@ -86,14 +86,22 @@ export default function PreparedWorkspaceStartup() {
     };
   },[]);
   if(scope?.launch)return <WorkspaceLaunch locale={locale} offline/>;
-  if(source==='')return <main className="public-task" lang={locale} dir={ar?'rtl':'ltr'}>
-    <p role="status">{ar?'جارٍ فتح مساحة العمل…':'Opening your workspace…'}</p>
+  if(source==='')return <main className="public-task apex-offline-card" lang={locale} dir={ar?'rtl':'ltr'}>
+    <div className="apex-focus-card">
+      <span className="badge apex-role-badge">{ar?'بدء التشغيل دون اتصال':'Offline startup'}</span>
+      <p role="status">{ar?'جارٍ فتح مساحة العمل…':'Opening your workspace…'}</p>
+    </div>
   </main>;
-  if(!scope?.subject||!scope.academy)return <main className="public-task" lang={locale} dir={ar?'rtl':'ltr'}>
-    <h1>{ar?'مساحة الأكاديمية':'Academy workspace'}</h1>
-    <p role="status">{scope?.original?(ar?'يوجد حفظ أصلي يحتاج التحقق عبر الإنترنت قبل تسجيل حضور آخر.':'An original save needs an online check before another attendance save.'):(ar?'لا توجد بيانات محضّرة لهذه المساحة على الجهاز. افتحها عند الاتصال.':
-      'This workspace has no prepared data on this device. Open it when connected.')}</p>
-    {scope?.original&&<a href={location.pathname+location.search}>{ar?'تحقق من الحفظ الأصلي عبر الإنترنت':'Check original save online'}</a>}
+  if(!scope?.subject||!scope.academy)return <main className="public-task apex-offline-card" lang={locale} dir={ar?'rtl':'ltr'}>
+    <header className="apex-offline-hero">
+      <span className="badge apex-role-badge">{ar?'وصول مقصور على هذا الجهاز':'Device-scoped access'}</span>
+      <h1>{ar?'مساحة الأكاديمية':'Academy workspace'}</h1>
+    </header>
+    <div className={scope?.original?'apex-recovery-panel':'apex-focus-card'}>
+      <p role="status">{scope?.original?(ar?'يوجد حفظ أصلي يحتاج التحقق عبر الإنترنت قبل تسجيل حضور آخر.':'An original save needs an online check before another attendance save.'):(ar?'لا توجد بيانات محضّرة لهذه المساحة على الجهاز. افتحها عند الاتصال.':
+        'This workspace has no prepared data on this device. Open it when connected.')}</p>
+      {scope?.original&&<a className="button" href={location.pathname+location.search}>{ar?'تحقق من الحفظ الأصلي عبر الإنترنت':'Check original save online'}</a>}
+    </div>
   </main>;
   const common={locale,academy:scope.academy,subject:scope.subject,prepared:true,publicOffline:true};
   const key=`${scope.generation}:${scope.academy}:${scope.view}`;

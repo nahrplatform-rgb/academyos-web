@@ -429,59 +429,80 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     title={t('Class photos', 'صور الحصة')} homeHref={`/${locale}/workspace`}
     languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/class-media/${event}${fromGallery ? '?from=gallery' : ''}`}
     navigation={context ? [{ href: galleryHref, label: t('Gallery', 'المعرض') }] : []} account={<UserButton />}>
-    <main className="journey-card" style={{ maxWidth: '76rem', padding: '1.5rem' }}>
-      <h1>{t('Class photos', 'صور الحصة')}</h1>
-      {context && <><p>{context.class.title} · <bdi>{context.class.day}</bdi></p>
-        {fromGallery
-          ? <a href={galleryHref + '#class-' + event}>{t('Back to Gallery', 'العودة إلى المعرض')}</a>
-          : context.role === 'owner'
-          ? <a href={`/${locale}/workspace/${academy}/programs/${context.class.program}/${context.class.day}`}>{t('Back to class', 'العودة إلى الحصة')}</a>
-          : <a href={`/${locale}/workspace`}>{t('Back to workspaces', 'العودة إلى مساحات العمل')}</a>}
-        {!fromGallery && <p><a href={galleryHref}>{t('Open Gallery', 'فتح المعرض')}</a></p>}
-      </>}
-      {recoveryBlocked && <p role="alert">{errorText('recovery')}</p>}
-      {error && <p role="alert">{error === 'batch_limit' ? t('Keep at most 10 prepared photos at a time. Upload or clear a selection first.', 'احتفظ بعشر صور مجهزة كحد أقصى في كل مرة. ارفع الصور أو امسح اختيارًا أولًا.') : errorText(error)}</p>}
-      {notice && <p role="status">{notice}</p>}
+    <div className="class-media-workspace">
+      <header className="apex-studio-head">
+        <div className="apex-studio-title">
+          <span className="apex-role-badge">
+            {context?.role === 'manager' ? t('Manager upload & review', 'رفع ومراجعة المدير') : t('Private class media', 'صور الحصة الخاصة')}
+          </span>
+          <h1>{t('Class photos', 'صور الحصة')}</h1>
+          {context && <p>{context.class.title} · <bdi>{context.class.day}</bdi></p>}
+        </div>
+        {context && <div className="journey-actions">
+          {fromGallery
+            ? <a className="ui-button" href={galleryHref + '#class-' + event}>{t('Back to Gallery', 'العودة إلى المعرض')}</a>
+            : context.role === 'owner'
+            ? <a className="ui-button" href={`/${locale}/workspace/${academy}/programs/${context.class.program}/${context.class.day}`}>{t('Back to class', 'العودة إلى الحصة')}</a>
+            : <a className="ui-button" href={`/${locale}/workspace`}>{t('Back to workspaces', 'العودة إلى مساحات العمل')}</a>}
+          {!fromGallery && <a className="ui-button" href={galleryHref}>{t('Open Gallery', 'فتح المعرض')}</a>}
+        </div>}
+      </header>
+      {recoveryBlocked && <p role="alert" className="apex-recovery-panel">{errorText('recovery')}</p>}
+      {error && <p role="alert" className="apex-recovery-panel">{error === 'batch_limit' ? t('Keep at most 10 prepared photos at a time. Upload or clear a selection first.', 'احتفظ بعشر صور مجهزة كحد أقصى في كل مرة. ارفع الصور أو امسح اختيارًا أولًا.') : errorText(error)}</p>}
+      {notice && <p role="status" className="notice">{notice}</p>}
       {busy && <p role="status">{t('Working…', 'جارٍ التنفيذ…')}</p>}
-      {pending && <section role="status"><p>{t('An original operation needs confirmation.', 'تحتاج العملية الأصلية إلى تأكيد.')}</p>
-        <Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
-      {!context && !busy && <Button onClick={() => void load()}>{t('Reload photos', 'إعادة تحميل الصور')}</Button>}
+      {pending && <section role="status" className="apex-focus-card apex-recovery-panel"><p>{t('An original operation needs confirmation.', 'تحتاج العملية الأصلية إلى تأكيد.')}</p>
+        <Button className="primary" disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
+      {!context && !busy && <div className="apex-planning-card"><Button onClick={() => void load()}>{t('Reload photos', 'إعادة تحميل الصور')}</Button></div>}
       {context && <>
-        <section>
-          <h2>{t('Select photos', 'اختيار الصور')}</h2>
-          <p>{t('Choose up to 10 JPEG, PNG or WebP photos. Originals stay on your device.', 'اختر حتى ١٠ صور JPEG أو PNG أو WebP. تبقى الصور الأصلية على جهازك.')}</p>
-          <label>{t('Choose photos', 'اختر الصور')} <Input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple disabled={!enabled}
-            onChange={e => { void choose(e.currentTarget.files); e.currentTarget.value = ''; }} /></label>
-          <Button disabled={!enabled || !uploads.some(entry => entry.stage === 'ready')}
-            onClick={() => void uploadReady()}>{t('Upload ready photos', 'رفع الصور الجاهزة')}</Button>
-          <Button disabled={!enabled || !uploads.length} onClick={() => {
-            for (const entry of uploads) if (entry.preview) {
-              URL.revokeObjectURL(entry.preview);
-              previews.current.delete(entry.preview);
-            }
-            setUploads(previous => previous.filter(entry => Boolean(entry.item) && entry.stage !== 'saved')
-              .map(entry => ({ ...entry, stage: 'failed', prepared: undefined, preview: undefined, error: 'reselect' })));
-          }}>{t('Start a new selection', 'بدء اختيار جديد')}</Button>
-          <ul>{uploads.map(entry => <li key={entry.id}>
-            {entry.preview && <img src={entry.preview} alt="" width={96} height={96} style={{ objectFit: 'contain' }} />}
-            <span>{entry.name} · {({ preparing: t('Preparing', 'جارٍ التجهيز'), ready: t('Ready', 'جاهزة'), uploading: t('Uploading', 'جارٍ الرفع'),
-              failed: t('Needs attention', 'تحتاج للمراجعة'), unknown: t('Confirmation needed', 'تحتاج للتأكيد'), saved: t('Saved', 'محفوظة') })[entry.stage]}</span>
-            {entry.error && <p role="alert">{entry.error === 'resume_upload' ? t('Resume this upload using the prepared photo.', 'استأنف رفع الصورة المجهزة.') :
+        <section className="apex-focus-card apex-media-upload-card">
+          <div className="apex-media-section-head">
+            <h2>{t('Select photos', 'اختيار الصور')}</h2>
+            <p>{t('Choose up to 10 JPEG, PNG or WebP photos. Originals stay on your device.', 'اختر حتى ١٠ صور JPEG أو PNG أو WebP. تبقى الصور الأصلية على جهازك.')}</p>
+          </div>
+          <div className="apex-media-upload-controls">
+            <label className="apex-media-file-field"><span>{t('Choose photos', 'اختر الصور')}</span><Input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple disabled={!enabled}
+              onChange={e => { void choose(e.currentTarget.files); e.currentTarget.value = ''; }} /></label>
+            <div className="journey-actions">
+              <Button className="primary" disabled={!enabled || !uploads.some(entry => entry.stage === 'ready')}
+                onClick={() => void uploadReady()}>{t('Upload ready photos', 'رفع الصور الجاهزة')}</Button>
+              <Button disabled={!enabled || !uploads.length} onClick={() => {
+                for (const entry of uploads) if (entry.preview) {
+                  URL.revokeObjectURL(entry.preview);
+                  previews.current.delete(entry.preview);
+                }
+                setUploads(previous => previous.filter(entry => Boolean(entry.item) && entry.stage !== 'saved')
+                  .map(entry => ({ ...entry, stage: 'failed', prepared: undefined, preview: undefined, error: 'reselect' })));
+              }}>{t('Start a new selection', 'بدء اختيار جديد')}</Button>
+            </div>
+          </div>
+          {uploads.length > 0 && <ul className="apex-media-upload-list">{uploads.map(entry => <li key={entry.id} className="apex-media-card apex-upload-item">
+            <div className="apex-upload-item-row">
+              {entry.preview && <div className="apex-gallery-frame apex-upload-thumb"><img src={entry.preview} alt="" width={96} height={96} /></div>}
+              <div className="apex-upload-item-meta">
+                <strong>{entry.name}</strong>
+                <span className="apex-role-badge">{({ preparing: t('Preparing', 'جارٍ التجهيز'), ready: t('Ready', 'جاهزة'), uploading: t('Uploading', 'جارٍ الرفع'),
+                  failed: t('Needs attention', 'تحتاج للمراجعة'), unknown: t('Confirmation needed', 'تحتاج للتأكيد'), saved: t('Saved', 'محفوظة') })[entry.stage]}</span>
+              </div>
+            </div>
+            {entry.error && <p role="alert" className="apex-media-item-alert">{entry.error === 'resume_upload' ? t('Resume this upload using the prepared photo.', 'استأنف رفع الصورة المجهزة.') :
               entry.error === 'reselect' ? t('Select the same photo to resume its original upload.', 'اختر الصورة نفسها لاستئناف الرفع الأصلي.') : errorText(entry.error)}</p>}
             {entry.prepared && (entry.stage === 'ready' || entry.stage === 'failed' || (entry.stage === 'unknown' && !pending)) &&
               <Button disabled={!enabled} onClick={() => void upload(entry)}>{entry.stage === 'ready' ? t('Upload photo', 'رفع الصورة') : t('Retry photo', 'إعادة رفع الصورة')}</Button>}
-          </li>)}</ul>
+          </li>)}</ul>}
         </section>
-        <section><h2>{t('Class gallery', 'معرض الحصة')}</h2>
-          {context.role === 'owner' && <Button disabled={!enabled} onClick={() => void cleanupExpired()}>
-            {t('Clean up expired media', 'تنظيف الصور منتهية الصلاحية')}
-          </Button>}
-          {context.items.length === 0 && <p>{t('No photos yet.', 'لا توجد صور بعد.')}</p>}
-          <ul>{context.items.map(item => <li key={item.id}>
-            {['draft', 'published'].includes(item.state) && <img src={variantUrl(academy, event, item.id, 'thumbnail')} alt={t('Class photo thumbnail', 'صورة مصغرة للحصة')} width={160} height={160} style={{ objectFit: 'contain' }} />}
-            <p>{stateName(item.state)}</p>
-            {['draft', 'published'].includes(item.state) && <Button disabled={!enabled} onClick={() => setOpened(item.id)}>{t('Open photo', 'فتح الصورة')}</Button>}
-            {context.role === 'owner' && item.state === 'published' && item.depicted.map(playerId => <div key={playerId}>
+        <section className="apex-planning-card apex-media-gallery-section">
+          <div className="apex-media-section-head">
+            <h2>{t('Class gallery', 'معرض الحصة')}</h2>
+            {context.role === 'owner' && <Button disabled={!enabled} onClick={() => void cleanupExpired()}>
+              {t('Clean up expired media', 'تنظيف الصور منتهية الصلاحية')}
+            </Button>}
+          </div>
+          {context.items.length === 0 && <p className="apex-gallery-empty">{t('No photos yet.', 'لا توجد صور بعد.')}</p>}
+          <ul className="apex-gallery-grid">{context.items.map(item => <li key={item.id} className="apex-media-card">
+            {['draft', 'published'].includes(item.state) && <div className="apex-gallery-frame"><img src={variantUrl(academy, event, item.id, 'thumbnail')} alt={t('Class photo thumbnail', 'صورة مصغرة للحصة')} width={160} height={160} /></div>}
+            <p className="apex-role-badge">{stateName(item.state)}</p>
+            {context.role === 'owner' && item.state === 'published' && item.depicted.map(playerId => <div key={playerId} className="apex-media-consent-row">
               <span>{context.players.find(player => player.id === playerId)?.name ?? t('Player', 'لاعب')}</span>
               <span> · {item.consented.includes(playerId) ? t('Consent recorded', 'الموافقة مسجلة') : t('Consent needed', 'الموافقة مطلوبة')}</span>
               {item.consented.includes(playerId) && <Button disabled={!enabled}
@@ -489,17 +510,22 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
                 {t('Withdraw consent', 'سحب الموافقة')}
               </Button>}
             </div>)}
-            {context.role === 'owner' && ['draft', 'published'].includes(item.state) && <Button disabled={!enabled}
-              onClick={() => void action('withdraw', { item: item.id })}>{t('Withdraw photo', 'سحب الصورة')}</Button>}
-            {context.role === 'owner' && !['deleting', 'deleted'].includes(item.state) && <Button disabled={!enabled}
-              onClick={() => void action('delete', { item: item.id })}>{t('Delete photo', 'حذف الصورة')}</Button>}
+            <div className="journey-actions">
+              {['draft', 'published'].includes(item.state) && <Button disabled={!enabled} onClick={() => setOpened(item.id)}>{t('Open photo', 'فتح الصورة')}</Button>}
+              {context.role === 'owner' && ['draft', 'published'].includes(item.state) && <Button disabled={!enabled}
+                onClick={() => void action('withdraw', { item: item.id })}>{t('Withdraw photo', 'سحب الصورة')}</Button>}
+              {context.role === 'owner' && !['deleting', 'deleted'].includes(item.state) && <Button disabled={!enabled}
+                onClick={() => void action('delete', { item: item.id })}>{t('Delete photo', 'حذف الصورة')}</Button>}
+            </div>
           </li>)}</ul>
         </section>
-        {opened && <section role="dialog" aria-label={t('Class photo', 'صورة الحصة')} aria-modal="true">
-          <Button onClick={() => setOpened(null)}>{t('Close photo', 'إغلاق الصورة')}</Button>
+        {opened && <section role="dialog" className="apex-focus-card apex-media-lightbox" aria-label={t('Class photo', 'صورة الحصة')} aria-modal="true">
+          <div className="apex-media-lightbox-bar">
+            <Button onClick={() => setOpened(null)}>{t('Close photo', 'إغلاق الصورة')}</Button>
+          </div>
           <img src={variantUrl(academy, event, opened, 'main')} alt={t('Class photo', 'صورة الحصة')} style={{ display: 'block', maxWidth: '100%', height: 'auto' }} />
         </section>}
       </>}
-    </main>
+    </div>
   </WorkspaceShell>;
 }
