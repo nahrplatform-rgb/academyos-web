@@ -18,7 +18,7 @@ For interaction with the user's browser, follow the [15 November browse session 
 
 ## Resume after compaction, interruption or a failed request
 
-Resume checkpoint: [docs/07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md](../../docs/07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md). The tracker still owns the single current priority.
+Resume checkpoint: [docs/06-delivery/master-plan-v2/product-and-module-specifications.md](../../docs/06-delivery/master-plan-v2/product-and-module-specifications.md). The tracker still owns the single current priority.
 
 Reread the current Owner request, this checkpoint's required acceptance cases and the actual changed source/Git before acting. A summary cannot waive required acceptance cases. Correct conflicting completion claims before regenerating another handoff. Preserve verified checkpoints and existing edits; a missing harness leaves its required case open while independent permitted work continues.
 
@@ -70,44 +70,44 @@ For CI, run `python3 scripts/verification/wait_for_candidate.py --commit "$candi
 
 Retain historical DeepSeek outputs and coordinator reviews in `docs/06-delivery/ai-work-items.csv`. A worker report or coordinator review is not Owner feature acceptance or closure of its parent finding. Use the current-client delegation policy for new assignments and the EX tracker for current priority. See `docs/00-governance/ai-delegation-and-cost-policy.md`.
 
-## Current priority — EX-30: Commercial & Business Operations
+## Current priority — EX-26: Reconciled reports and privacy requests
 
-Delivery batch: **MP-B15 — Commercial & Business Operations**.
+Delivery batch: **MP-B11 — Reconciled reports and privacy requests**.
 
 Product value for this batch:
 
-- **VAL-05** — Delegate routine work while retaining accountable control (Academy Owner and Platform Owner).
+- **VAL-01** — Understand today and the next required action (Academy Owner).
+- **VAL-06** — Understand and reconcile the right money story (Academy Owner Guardian and Trainer).
 - **VAL-07** — Run the academy subscription and service business clearly (Platform Owner).
 - **VAL-10** — Trust scope history and recoverable results (Every permitted role).
-- **VAL-11** — Operate resources services and stock without hidden manual work (Academy Owner and Platform Owner).
 
 ### Ready development action
 
-Hosted apply and functional readback complete. Next: Owner signs in once (both personas) for bilingual signed-in checks of status/limits/audit surfaces and the hosted original-approval replay; record results and formal Owner acceptance. Keep EX-26 queued.
+Start EX-26 with the approved synthetic reports and privacy-review workflow. Audit existing EX-21, EX-22 and EX-23 ledgers and privacy/export foundations, then define the first connected bilingual report and privacy request candidate.
 
 ### Separate release follow-up
 
-Verify hosted original approval replay after Owner sign-in. Record formal Owner acceptance separately. Keep EX-26 queued.
+After local and CI checks, verify staging only under its existing authorization. Owner controls promotion.
 
-Scoped dependency gate: Phase 1c follows app-wide UI/UX. Paymob depends on merchant capability and authenticated Test Mode evidence. Whop and automatic collection remain deferred. Manual prepaid settlement workflow and UI improvements committed to branch.
+Scoped dependency gate: D-015;D-016;cross-domain prerequisites by actual report;privacy safeguards accompany earlier slices too;named exit: Authoritative totals/full pagination;durable job and artifact outcomes;per-subsystem privacy completion
 
-Read current evidence: `docs/07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md`.
+Read current evidence: `docs/06-delivery/master-plan-v2/product-and-module-specifications.md`.
 
-Batch includes: Versioned offers and settlement; online entitlement enforcement; offline entitlements after app-wide UI/UX; collections; provider verification; demo; academy scope and audit; both Owner workspaces; conversion and later growth.
+Batch includes: Metric definitions;scope/period drilldown;complete snapshot/export;privacy export/hold/deletion workflow
 
-Batch exit evidence: Connected bilingual workflow and authority, scope, transaction, original recovery and history assertions for each active milestone. Capture the exact source, PostgreSQL, Foundation, staging and Owner evidence. Document the dependency for each remaining milestone.
+Batch exit evidence: Authoritative totals/full pagination;durable job and artifact outcomes;per-subsystem privacy completion
 
-Policy boundary: D-009; D-010; D-015; D-021; D-022 as applicable. Synthetic authority. Verify Paymob before integration. Whop deferred. Phase 1c follows app-wide UI/UX. Exact staging migration approval and Owner-only promotion.
+Policy boundary: D-015;D-016;cross-domain prerequisites by actual report;privacy safeguards accompany earlier slices too
 
 ## Actual delivery status for the current family
 
-- Design: Frozen vision adopted 26 November. The 29 November launch specification approves synthetic manual settlement and prepaid terms under the same subscription.
-- Implementation: Manual prepaid, historical PDFs and synthetic demo preview plus Academy Owner settings and paid-through cancellation, current usage counts, Platform Owner reconciliation and an expiring program limit. The Platform Owner now has a real overview with customer, invoice, claim, demo and audit queues plus draft/publish/retire catalog controls. Real provider paths remain gated.
-- Local checks: Capacity/limits/status/audit batch verified: full DB suite, connected commerce suites EN+AR, 124 unit tests, lint, build+receipt, experience-review recapture, re-recorded workspace/attendance receipts, and backup-restore rehearsal with column-excluded fingerprint proof. Foundation 46472238701 passed 60/60 on 6f7a9810; repair PRs #14/#15/#16 passed 46602620693/46608098935/46612617179 each 60/60.
-- Deployment: Vercel dashboard verified Ready deployment GXWvTeyidgbB9vJb5owmeBrFdZux on ccbb1605e94360042503dd9609678509e74e9da7 and staged alias staging.academy.nahr.dev. Foundation 46334234175 passed 60 checks.
-- Hosted verification: Staging migration 20261211120000 APPLIED via guarded staging-backups CI workflow (apply run 46607577198): ledger 62->63, RLS on platform_capacity_exceptions, client grants blocked, new limit columns null on existing rows, fingerprints match the column-excluded rehearsal proof. Functional readback run 46617024447 failed_checks=[] (grant payload validation, m1_platform authority, context capacity keys, command routing, audit demo fence/paging/allowlist, anon-denied execute). Staging alias auto-moved by main-merge deployment dpl_EJi1MjK9oVHHfwk75Do3rA6cFbxc on 742a466; docs/scripts-only diff, app identical to promoted c2f259f. Unauthenticated commerce API 404 is the Clerk protect-rewrite fence (local 307, sibling route 405 confirm).
-- Owner acceptance: Frozen direction and synthetic rollout approved. Formal Owner working acceptance pending.
-- Independent security: No new independent review. Existing synthetic staging and live-launch review rules apply.
+- Design: Owner approved the synthetic reconciliation reports and Guardian privacy-review workflow. Preparation retained for when this batch resumes.
+- Implementation: Planned batch;not implemented by the master-plan documentation;reuse current qualified source and preserve unbuilt scope
+- Local checks: Documentation structure only;new product checks not executed
+- Deployment: Not deployed as this new batch;retain earlier exact-source receipts
+- Hosted verification: Not executed for this batch;prior qualified hosted/device evidence remains separate
+- Owner acceptance: Master planning requested;existing scoped approvals retained;new working acceptance not recorded
+- Independent security: Deferred by Owner for authorized synthetic staging;nonblocking,not performed;production/real-data authority separate
 
 ## Registered scoped worker work
 
@@ -153,8 +153,8 @@ Source: `docs/06-delivery/ai-work-items.csv`; the EX tracker still owns the sole
 16. **EX-22 — Staff attendance to Trainer earnings and payout** (checkpoint_passed; MP-B07).
 17. **EX-24 — Communications and support with delivery recovery** (checkpoint_passed; MP-B09).
 18. **EX-25 — Private media with consent and lifecycle** (checkpoint_passed; MP-B10).
-19. **EX-30 — Commercial & Business Operations** (current; MP-B15).
-20. **EX-26 — Reconciled reports and privacy requests** (queued; MP-B11).
+19. **EX-30 — Commercial & Business Operations** (checkpoint_passed; MP-B15).
+20. **EX-26 — Reconciled reports and privacy requests** (current; MP-B11).
 21. **EX-27 — Inventory quantity and movement day** (queued; MP-B12).
 22. **EX-28 — Whole release readiness and operating proof** (queued; MP-B13).
 23. **EX-29 — Future native and advanced channel expansion** (queued; MP-B14).
