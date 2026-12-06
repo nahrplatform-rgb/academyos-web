@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "c86cc2f709be042547a2cfad9d3f47fb62b0be77",
+  "source_anchor": "48af5279c184802c870307eb3cb19be92e63ef7f",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -460,8 +460,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "43873c20e7c22d8c33752c7d25f1c83c244c6177c08be0b2f81b4e9e741cff40",
-      "bytes": 111931
+      "sha256": "efd48717118d99166edfed3f72bacbd5ef2ea0b6ed5c65b1c68ffab1525a8f90",
+      "bytes": 132001
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -550,8 +550,8 @@
     },
     {
       "path": "apps/web/src/components/date-planning-workspace.tsx",
-      "sha256": "af326c6ee6fb70fcbe5746e2aedc4d5626ef9023d25422a1cb74cb9969e6ab75",
-      "bytes": 29509
+      "sha256": "995e9232eb23495e46bb5aca8a09db8607f358ce9d20c5fefa4d1c2dc90d25e8",
+      "bytes": 30424
     },
     {
       "path": "apps/web/src/components/demo-conversion-flow.tsx",
@@ -565,8 +565,8 @@
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
-      "sha256": "a8c1c012df8978d422e3b4055b70e17cb5c8b683ff323d2f5da9ff3e83abb6ef",
-      "bytes": 55502
+      "sha256": "89935c8e705704f1a42d8c6049c5ac61b47a8e73be6751360ddb041a54ff1fe0",
+      "bytes": 60742
     },
     {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
@@ -690,18 +690,18 @@
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",
-      "sha256": "18cc9a44536a23164eac4b782eed5a04b50146db1cafed6f5e8352823ad7e4ba",
-      "bytes": 34914
+      "sha256": "df9cd1578c8c955f1e25f91b107aea4a8f8f25b3457f185475fc10e81a9c73b4",
+      "bytes": 36364
     },
     {
       "path": "apps/web/src/components/program-workspace.tsx",
-      "sha256": "f030ed1acac1d6bb21002516301fe78d1ea8b8944daf8f3522218f36c73014b5",
-      "bytes": 43360
+      "sha256": "f177ca5dd25da0ee71b968121693bc52439b4e76614d9fbdba842d3733306b79",
+      "bytes": 44985
     },
     {
       "path": "apps/web/src/components/publication-workspace.tsx",
-      "sha256": "2ac9c343dee6b5cabe903e910b896d8e742970293ac8ae843abf281dfcabd87f",
-      "bytes": 41888
+      "sha256": "b11b17a8ee9dec5f09ec73dee5bcfe24006e1ab0f7453c3402201496fdd9f4d1",
+      "bytes": 44587
     },
     {
       "path": "apps/web/src/components/qr-camera.tsx",
@@ -730,8 +730,8 @@
     },
     {
       "path": "apps/web/src/components/session-change-workspace.tsx",
-      "sha256": "1089797c82633e9cd719d8be2bc59366eebe360eddb66238f18a813f04d81f34",
-      "bytes": 18780
+      "sha256": "324a23dae382acca690b5aaa6f46756808763bd0e267d3038c814c080451a673",
+      "bytes": 19724
     },
     {
       "path": "apps/web/src/components/support-workspace.tsx",
