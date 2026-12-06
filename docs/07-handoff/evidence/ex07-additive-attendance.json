@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "completed": "2026-12-06T01:43:45.468Z",
+  "completed": "2026-12-06T02:14:46.032Z",
   "checks": [
     "Preparing another event preserves the first pending original and creates an independent second original",
     "Both exact normal URLs reopen from the worker offline with the same protected originals and roster",
@@ -151,6 +151,7 @@
     "supabase/migrations/20261214120000_ex30_payment_adapters_paymob_whop.sql": "a1626439a497139f02a151cf5085b0f02f0aa9f3156df3f3892e3cfa59553624",
     "supabase/migrations/20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql": "5cd9f0fa6bccf2a4ee70e90e268aefb14351bd08d844de803e7fa743a5bf398e",
     "supabase/migrations/20261216120000_ex30_cron_billing_reminders.sql": "8526969ffb8499f7e4848e70e1091f46ef90441c3d29b63b1fc2807274aedcc5",
+    "supabase/migrations/20261217120000_ex30_fix_export_payload_columns.sql": "f1b08094e2ba8a40cc2875acfaa2e7f7142c71dbc713ed1058b748d58832c518",
     "supabase/tests/harness.sql": "90993cadc7cb58e1c339715a40002ffa7c7a8dd5099ed94afa243e466570d8f0",
     "supabase/tests/membership_boundary.sql": "88cd0b80e74373821cabdac6c0955ae23a3afb3f029ba3cb09aaa2617af0c4b4",
     "supabase/tests/onboarding_boundary.sql": "bf50f455f29622fc05643412c91b50d7fdfb9564221fbf70e942b1f8bb769a0a"

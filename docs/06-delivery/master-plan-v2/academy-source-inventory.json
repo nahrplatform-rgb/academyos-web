@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "975cf9a69a685e24227fdaea9bd3fc4b3183c2c3",
+  "source_anchor": "3a6341bc61ef50d06ace65596e83f5dba510b272",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -1817,6 +1817,11 @@
       "path": "supabase/migrations/20261216120000_ex30_cron_billing_reminders.sql",
       "sha256": "8526969ffb8499f7e4848e70e1091f46ef90441c3d29b63b1fc2807274aedcc5",
       "bytes": 5817
+    },
+    {
+      "path": "supabase/migrations/20261217120000_ex30_fix_export_payload_columns.sql",
+      "sha256": "f1b08094e2ba8a40cc2875acfaa2e7f7142c71dbc713ed1058b748d58832c518",
+      "bytes": 6968
     }
   ],
   "page_paths": [
@@ -2865,10 +2870,10 @@
     }
   ],
   "counts": {
-    "source_files": 363,
+    "source_files": 364,
     "page_paths": 49,
     "api_routes": 37,
-    "migrations": 77
+    "migrations": 78
   },
   "pwa_metadata": {
     "public_manifest_present": false,

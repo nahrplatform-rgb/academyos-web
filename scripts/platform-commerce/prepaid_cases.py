@@ -942,11 +942,14 @@ def verify_phases_345(test, academy_a, uid):
 
 def verify_e2e_wiring(test, academy_a, uid):
     test.sql((MIGRATIONS / '20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql').read_text())
+    test.sql((MIGRATIONS / '20261216120000_ex30_cron_billing_reminders.sql').read_text())
+    test.sql((MIGRATIONS / '20261217120000_ex30_fix_export_payload_columns.sql').read_text())
 
-    # 1. Request an export job via owner_request_export and build real export payload as Academy Owner.
+    # 1. Request an 8-scope export job via owner_request_export and build real export payload as Academy Owner.
+    all_scopes = ['players', 'guardians', 'attendance', 'schedules', 'billing', 'staff', 'notes', 'media_manifest']
     export_job = json.loads(test.sql(
         f"select public.x23_command_v1('{academy_a}','{uid()}','owner_request_export',"
-        "'{\"scopes\":[\"players\",\"billing\"]}'::jsonb)",
+        + "'" + json.dumps({'scopes': all_scopes}) + "'::jsonb)",
         'user_owner',
     ))
     export_id = export_job['id']
@@ -962,8 +965,8 @@ def verify_e2e_wiring(test, academy_a, uid):
     assert {'exportId', 'academyId', 'scopes', 'data'} <= set(export_payload), export_payload
     assert export_payload['exportId'] == export_id
     assert export_payload['academyId'] == academy_a
-    assert 'billing' in export_payload['scopes']
-    assert 'billing' in export_payload['data']
+    assert set(all_scopes) <= set(export_payload['scopes']), export_payload['scopes']
+    assert set(all_scopes) <= set(export_payload['data']), export_payload['data']
     assert {'invoices', 'settlements', 'refunds'} <= set(export_payload['data']['billing'])
     assert test.sql(f"select status from academy.platform_export_jobs where id='{export_id}'") == 'ready'
 
