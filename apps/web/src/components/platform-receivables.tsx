@@ -121,35 +121,35 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
     ['unpaidOutstanding', t('Unpaid invoices', 'الفواتير غير المسددة')],
     ['pendingClaims', t('Claims awaiting review', 'المطالبات قيد المراجعة')],
   ];
-  return <>
-    <details onToggle={event => setOpen(event.currentTarget.open)}>
+  return <div style={{ display: 'grid', gap: '0.75rem' }}>
+    <details className="apex-settlement-card" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>{t('Commercial reconciliation', 'تسوية الحسابات التجارية')}</summary>
       {open && (snapshot.refresh !== refresh
         ? <p role="status">{t('Loading reconciliation…', 'جارٍ تحميل التسوية…')}</p>
         : snapshot.totals
-          ? <dl>{rows.map(([key, label]) => <div key={key}><dt>{label}</dt>
-            <dd><bdi>{key === 'pendingClaims' ? snapshot.totals![key] : (snapshot.totals![key] / 100).toFixed(2)}</bdi></dd></div>)}</dl>
-          : <p role="alert">{t('Reconciliation is unavailable.', 'التسوية غير متاحة.')}</p>)}
+          ? <dl className="apex-kpi-strip" style={{ marginBlockStart: '0.75rem', marginBlockEnd: 0 }}>{rows.map(([key, label]) => <div key={key}><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{label}</dt>
+            <dd style={{ margin: '0.25rem 0 0', fontWeight: 650 }}><bdi>{key === 'pendingClaims' ? snapshot.totals![key] : (snapshot.totals![key] / 100).toFixed(2)}</bdi></dd></div>)}</dl>
+          : <p role="alert" className="apex-recovery-panel">{t('Reconciliation is unavailable.', 'التسوية غير متاحة.')}</p>)}
     </details>
-    <details id="commercial-credits-refunds" onToggle={event => setCreditsOpen(event.currentTarget.open)}>
+    <details id="commercial-credits-refunds" className="apex-settlement-card" onToggle={event => setCreditsOpen(event.currentTarget.open)}>
       <summary>{t('Credits and manual refunds', 'الأرصدة والاستردادات اليدوية')}</summary>
       {creditsOpen && (financeSnapshot.key !== financeKey
         ? <p role="status">{t('Loading credits and refunds…', 'جارٍ تحميل الأرصدة والاستردادات…')}</p>
         : financeSnapshot.summary
           ? <CreditsAndRefunds t={t} summary={financeSnapshot.summary} allowed={allowed} command={command}
             onUpdated={() => setFinanceRefresh(value => value + 1)} />
-          : <p role="alert">{t('Credits and refunds are unavailable.', 'الأرصدة والاستردادات غير متاحة.')}</p>)}
+          : <p role="alert" className="apex-recovery-panel">{t('Credits and refunds are unavailable.', 'الأرصدة والاستردادات غير متاحة.')}</p>)}
     </details>
-    {command && <details id="commercial-retention" open={retentionOpen} onToggle={event => setRetentionOpen(event.currentTarget.open)}>
+    {command && <details id="commercial-retention" className="apex-settlement-card" open={retentionOpen} onToggle={event => setRetentionOpen(event.currentTarget.open)}>
       <summary>{t('Retention lifecycle', 'دورة الاحتفاظ بالبيانات')}</summary>
       {retentionOpen && (retentionSnapshot.key !== retentionKey
         ? <p role="status">{t('Loading retention lifecycle…', 'جارٍ تحميل دورة الاحتفاظ بالبيانات…')}</p>
         : retentionSnapshot.retention
           ? <RetentionLifecycle t={t} retention={retentionSnapshot.retention} allowed={allowed} command={command}
             onUpdated={() => setRetentionRefresh(value => value + 1)} />
-          : <p role="alert">{t('Retention lifecycle is unavailable.', 'دورة الاحتفاظ بالبيانات غير متاحة.')}</p>)}
+          : <p role="alert" className="apex-recovery-panel">{t('Retention lifecycle is unavailable.', 'دورة الاحتفاظ بالبيانات غير متاحة.')}</p>)}
     </details>}
-  </>;
+  </div>;
 }
 
 function RetentionLifecycle({ t, retention, allowed, command, onUpdated }: {
@@ -174,16 +174,16 @@ function RetentionLifecycle({ t, retention, allowed, command, onUpdated }: {
   const canSubmit = allowed && !submitting && effectiveOn.trim().length > 0;
 
   return <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
-    <p>{t('Current state', 'الحالة الحالية')}: <strong>{retentionLabels[retention.state] ?? retention.state}</strong> (<bdi>{retention.state}</bdi>)</p>
-    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))', gap: '0.75rem', marginBlock: 0 }}>
-      <div><dt>{t('Read-only starts on', 'بداية القراءة فقط')}</dt><dd><bdi>{retention.readOnlyStartsOn ?? '—'}</bdi></dd></div>
-      <div><dt>{t('Retention window starts on', 'بداية فترة الاحتفاظ')}</dt><dd><bdi>{retention.retentionStartsOn ?? '—'}</bdi></dd></div>
-      <div><dt>{t('Archive starts on', 'بداية الأرشفة')}</dt><dd><bdi>{retention.archiveStartsOn ?? '—'}</bdi></dd></div>
-      <div><dt>{t('Eligible for deletion on', 'تاريخ إتاحة الحذف')}</dt><dd><bdi>{retention.deleteEligibleOn ?? '—'}</bdi></dd></div>
-      <div><dt>{t('Financial records retained until', 'الاحتفاظ بالسجلات المالية حتى')}</dt><dd><bdi>{retention.financialRetainUntil ?? '—'}</bdi></dd></div>
-      {retention.updatedAt && <div><dt>{t('Last updated', 'آخر تحديث')}</dt><dd><bdi>{retention.updatedAt}</bdi></dd></div>}
+    <p style={{ margin: 0 }}>{t('Current state', 'الحالة الحالية')}: <strong>{retentionLabels[retention.state] ?? retention.state}</strong> (<bdi>{retention.state}</bdi>)</p>
+    <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Read-only starts on', 'بداية القراءة فقط')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{retention.readOnlyStartsOn ?? '—'}</bdi></dd></div>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Retention window starts on', 'بداية فترة الاحتفاظ')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{retention.retentionStartsOn ?? '—'}</bdi></dd></div>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Archive starts on', 'بداية الأرشفة')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{retention.archiveStartsOn ?? '—'}</bdi></dd></div>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Eligible for deletion on', 'تاريخ إتاحة الحذف')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{retention.deleteEligibleOn ?? '—'}</bdi></dd></div>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Financial records retained until', 'الاحتفاظ بالسجلات المالية حتى')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{retention.financialRetainUntil ?? '—'}</bdi></dd></div>
+      {retention.updatedAt && <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Last updated', 'آخر تحديث')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{retention.updatedAt}</bdi></dd></div>}
     </dl>
-    <form aria-labelledby="advance-retention-title" onSubmit={async event => {
+    <form className="apex-focus-card" aria-labelledby="advance-retention-title" onSubmit={async event => {
       event.preventDefault();
       if (!canSubmit) return;
       setSubmitting(true);
@@ -193,7 +193,7 @@ function RetentionLifecycle({ t, retention, allowed, command, onUpdated }: {
           onUpdated();
         }
       } finally { setSubmitting(false); }
-    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem', width: '100%' }}>
       <h3 id="advance-retention-title">{t('Advance retention state', 'تحديث حالة الاحتفاظ')}</h3>
       <label>{t('Next state', 'الحالة التالية')} <Select name="nextState" value={nextState} disabled={!allowed || submitting}
         onChange={event => setNextState(event.target.value as RetentionState)}>
@@ -255,19 +255,19 @@ function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
   };
 
   return <div style={{ display: 'grid', gap: '1rem', paddingBlockStart: '0.5rem' }}>
-    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))', gap: '0.75rem', marginBlock: 0 }}>
-      <div><dt>{t('Unapplied credit', 'الرصيد غير المخصص')}</dt><dd><bdi>{(summary.unappliedCreditRemaining / 100).toFixed(2)}</bdi></dd></div>
-      <div><dt>{t('Refunded', 'المسترد')}</dt><dd><bdi>{(summary.refundedTotal / 100).toFixed(2)}</bdi></dd></div>
-      <div><dt>{t('Unpaid outstanding', 'المتبقي غير المدفوع')}</dt><dd><bdi>{(summary.unpaidOutstandingTotal / 100).toFixed(2)}</bdi></dd></div>
+    <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Unapplied credit', 'الرصيد غير المخصص')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}><bdi>{(summary.unappliedCreditRemaining / 100).toFixed(2)}</bdi></dd></div>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Refunded', 'المسترد')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}><bdi>{(summary.refundedTotal / 100).toFixed(2)}</bdi></dd></div>
+      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Unpaid outstanding', 'المتبقي غير المدفوع')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}><bdi>{(summary.unpaidOutstandingTotal / 100).toFixed(2)}</bdi></dd></div>
     </dl>
 
-    <section aria-labelledby="available-credits-title">
+    <section className="apex-plan-card" aria-labelledby="available-credits-title">
       <h3 id="available-credits-title">{t('Available credits', 'الأرصدة المتاحة')}</h3>
       {summary.availableCredits.length === 0
         ? <p>{t('No unapplied credits.', 'لا توجد أرصدة غير مخصصة.')}</p>
-        : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {summary.availableCredits.map(credit => <li key={credit.settlementId} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center', paddingBlock: '0.4rem', borderBlockEnd: '1px solid var(--line)' }}>
-            <span>
+        : <ul className="apex-checklist">
+          {summary.availableCredits.map(credit => <li key={credit.settlementId} className="apex-checklist-row" style={{ flexWrap: 'wrap' }}>
+            <span className="apex-checklist-label">
               <bdi>{credit.settlementId}</bdi> · {t('Remaining', 'المتبقي')}: <bdi>{(credit.remainingAmount / 100).toFixed(2)}</bdi> / <bdi>{(credit.originalAmount / 100).toFixed(2)}</bdi>
             </span>
             <Button type="button" onClick={() => {
@@ -283,7 +283,8 @@ function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
         </ul>}
     </section>
 
-    <form aria-labelledby="apply-credit-title" onSubmit={async event => {
+    <div className="apex-commercial-grid apex-compare">
+    <form className="apex-focus-card" aria-labelledby="apply-credit-title" onSubmit={async event => {
       event.preventDefault();
       if (!command || !canSubmitApply) return;
       setSubmitting('apply');
@@ -299,7 +300,7 @@ function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
           onUpdated();
         }
       } finally { setSubmitting(null); }
-    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+    }} style={{ display: 'grid', gap: '0.5rem', width: '100%' }}>
       <h3 id="apply-credit-title">{t('Apply credit to invoice', 'تخصيص رصيد لفاتورة')}</h3>
       <label>{t('Credit settlement ID', 'معرّف تسوية الرصيد')} <Input required value={applyCreditId}
         disabled={!canCommand} onChange={event => setApplyCreditId(event.target.value)} /></label>
@@ -312,7 +313,7 @@ function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
       </Button>
     </form>
 
-    <form aria-labelledby="record-refund-title" onSubmit={async event => {
+    <form className="apex-focus-card" aria-labelledby="record-refund-title" onSubmit={async event => {
       event.preventDefault();
       if (!command || !canSubmitRefund) return;
       setSubmitting('refund');
@@ -335,7 +336,7 @@ function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
           onUpdated();
         }
       } finally { setSubmitting(null); }
-    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+    }} style={{ display: 'grid', gap: '0.5rem', width: '100%' }}>
       <h3 id="record-refund-title">{t('Record manual refund', 'تسجيل استرداد يدوي')}</h3>
       <label>{t('Refund source', 'مصدر الاسترداد')} <Select value={refundSourceType} disabled={!canCommand}
         onChange={event => setRefundSourceType(event.target.value as typeof refundSourceType)}>
@@ -364,13 +365,14 @@ function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
         {submitting === 'refund' ? t('Recording refund…', 'جارٍ تسجيل الاسترداد…') : t('Record refund', 'تسجيل الاسترداد')}
       </Button>
     </form>
+    </div>
 
-    {summary.refunds.length > 0 && <section aria-labelledby="recorded-refunds-title">
+    {summary.refunds.length > 0 && <section className="apex-plan-card" aria-labelledby="recorded-refunds-title">
       <h3 id="recorded-refunds-title">{t('Recorded refunds', 'الاستردادات المسجلة')}</h3>
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {summary.refunds.map(refund => <li key={refund.id} style={{ paddingBlock: '0.4rem', borderBlockEnd: '1px solid var(--line)' }}>
-          <span>{sourceLabels[refund.sourceType] ?? refund.sourceType} · <bdi>{(refund.amount / 100).toFixed(2)}</bdi> · {methodLabels[refund.method] ?? refund.method} · <bdi>{refund.reference}</bdi></span>
-          {' · '}<span>{refund.reason}</span>
+      <ul className="apex-checklist">
+        {summary.refunds.map(refund => <li key={refund.id} className="apex-checklist-row" style={{ flexWrap: 'wrap' }}>
+          <span className="apex-checklist-label">{sourceLabels[refund.sourceType] ?? refund.sourceType} · <bdi>{(refund.amount / 100).toFixed(2)}</bdi> · {methodLabels[refund.method] ?? refund.method} · <bdi>{refund.reference}</bdi></span>
+          <span className="apex-checklist-meta">{refund.reason}</span>
         </li>)}
       </ul>
     </section>}
@@ -394,19 +396,19 @@ export function CapacityException({ t, resources, allowed, command }: {
     program: t('Training programs', 'برامج التدريب'), player: t('Active players', 'اللاعبون النشطون'),
     branch: t('Branches', 'الفروع'), staff: t('Staff accounts', 'حسابات الموظفين'),
   };
-  return <details>
+  return <details className="apex-settlement-card">
     <summary>{t('Temporary capacity exception', 'استثناء سعة مؤقت')}</summary>
     <p>{t('Effective limit', 'الحد الفعلي')} · {labels[resource]} <bdi>{current}</bdi></p>
-    <form onSubmit={async event => {
+    <form className="apex-focus-card" onSubmit={async event => {
       event.preventDefault();
       if (!allowed || Number(capacity) <= current || !expiresOn || !reason.trim()) return;
       if (await command('platform_grant_capacity_exception', { resource, limit: Number(capacity), expiresOn, reason: reason.trim() })) {
         setCapacity(''); setExpiresOn(''); setReason('');
       }
-    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
-      <label>{t('Capacity', 'السعة')} <select value={resource} disabled={!allowed} onChange={event => setResource(event.target.value as typeof resource)}>
+    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem', width: '100%' }}>
+      <label>{t('Capacity', 'السعة')} <Select value={resource} disabled={!allowed} onChange={event => setResource(event.target.value as typeof resource)}>
         {(['program', 'player', 'branch', 'staff'] as const).map(key => <option key={key} value={key}>{labels[key]}</option>)}
-      </select></label>
+      </Select></label>
       <label>{t('New total limit', 'الحد الإجمالي الجديد')} <Input type="number" required
         min={current + 1} max={999999999} value={capacity} disabled={!allowed} onChange={event => setCapacity(event.target.value)} /></label>
       <label>{t('Last day the limit applies', 'آخر يوم يسري فيه الحد')} <Input type="date" required

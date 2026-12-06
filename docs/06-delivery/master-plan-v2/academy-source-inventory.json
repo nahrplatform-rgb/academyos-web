@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "a7a1e01a5adf2093d1f49c2ebf61a0cf5fc98f0b",
+  "source_anchor": "9eff898147c3a3cbc53fa8b1f6244aa602ed7787",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -460,8 +460,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "82d695abf9150782d9dd3faca94455987a45712c1d3937017e91fe30261468fe",
-      "bytes": 148563
+      "sha256": "48456f208f3c54c11b72bfbe0f724b22ffc90b4e4cc2323be70395d0360abb08",
+      "bytes": 154999
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -495,8 +495,8 @@
     },
     {
       "path": "apps/web/src/components/admission-directory.tsx",
-      "sha256": "0ee94174a051df6597ccc16d8f20958a4d501cb6327b872654d3430832290a18",
-      "bytes": 14913
+      "sha256": "567aaca0e74bc1e9c72cc2b2c1d1e71e06e11f84a5cd9c47e41a5a9cbe2c0d6a",
+      "bytes": 15214
     },
     {
       "path": "apps/web/src/components/apex/apex-appearance-studio.tsx",
@@ -525,13 +525,13 @@
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",
-      "sha256": "5c4eb9dead66db32204b5cce3d2b5cc0a58801b2278110871942fc83f6bf9496",
-      "bytes": 40928
+      "sha256": "605be6b2e8c2865cea6a16e1bcfee35009cfe6e29cc74872e5f869cff01f2bfc",
+      "bytes": 45489
     },
     {
       "path": "apps/web/src/components/change-preview-screen.tsx",
-      "sha256": "18edddafe3d086fab68287897143df0d009f7bcc72575c333b1dd9e105168ad1",
-      "bytes": 2580
+      "sha256": "f1757764dae0b7875d4a4d8c827dcbd3f7a9c183189a973750166f995cb3e32a",
+      "bytes": 3605
     },
     {
       "path": "apps/web/src/components/class-media-gallery.tsx",
@@ -555,8 +555,8 @@
     },
     {
       "path": "apps/web/src/components/demo-conversion-flow.tsx",
-      "sha256": "cfe7cc4b2df0559f531f9e656d5753eee8b6f142ebcfdbd1e622bc44251c38ef",
-      "bytes": 7040
+      "sha256": "8e4858a290acfbcf2831e06d32023f4d524c7437d4f444180af89a5f937b1193",
+      "bytes": 8140
     },
     {
       "path": "apps/web/src/components/development-workspace.tsx",
@@ -580,8 +580,8 @@
     },
     {
       "path": "apps/web/src/components/mrr-dashboard.tsx",
-      "sha256": "076bd58a9fafbe99c65d2f7cc77c11152b0bf929d4db4423b581a8b111d11026",
-      "bytes": 5242
+      "sha256": "77371eb249bc5623e1477b0f5d29a7b47170b956c6a85b710cf4c0d493beb123",
+      "bytes": 5886
     },
     {
       "path": "apps/web/src/components/onboarding-workspace.tsx",
@@ -605,53 +605,53 @@
     },
     {
       "path": "apps/web/src/components/plan-change-acceptance.tsx",
-      "sha256": "62ac3ab9dff3771771c0bea2512f5aca3b0510b86159273e3ec63fd23d9ceb0b",
-      "bytes": 3414
+      "sha256": "e4486993bab93ab9850229ae1658d6b8e0eeb42a79c3ab0c73272e11bd038255",
+      "bytes": 3946
     },
     {
       "path": "apps/web/src/components/platform-academy-billing-settings.tsx",
-      "sha256": "0ecdc38f81110283b8da299b311c6a2b574adbac9eb8aa2de63429bf282be187",
-      "bytes": 25654
+      "sha256": "37c00eee5def68ac53648b3ddc1625364e6610c341a80fcc9f0e8a1206056d4a",
+      "bytes": 28253
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "cccb82f249c97a320e5242490be0a4f0745bc78dd831c04e0c27a605518d5857",
-      "bytes": 50480
+      "sha256": "8d8cda09a0bee890d4176786e56f36c4bf4958a24bac6a3942158630ab9f1398",
+      "bytes": 53513
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",
-      "sha256": "36adfc32392603dd59939c565132949b644bf7b21a5cf66dfdc3c47dc64bc9c7",
-      "bytes": 13797
+      "sha256": "6aad785f8e8b396bd20d88c39d99950b3495f69c3c62bfb84e2282ec5c6c9acf",
+      "bytes": 14844
     },
     {
       "path": "apps/web/src/components/platform-demo-lifecycle-actions.tsx",
-      "sha256": "cd0dfb2638f4e40cb6550985b5b1dd919608d98f225e71e7186ad34619876fe4",
-      "bytes": 3109
+      "sha256": "2cb543e4b67fe40227b11388e3fba883042cd911af7e54acf9b6c645431af900",
+      "bytes": 3220
     },
     {
       "path": "apps/web/src/components/platform-demo-preview.tsx",
-      "sha256": "42eb8f44af4465ed4455208211990b414a0df6d92a958b0db9d5755bb5d74726",
-      "bytes": 7404
+      "sha256": "dff942a5737b018469d198be0f74a3e7b7d04a5cfb65a5b0eb20c0acdbb446fc",
+      "bytes": 7761
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-overview.tsx",
-      "sha256": "5c1812e0f86ef9d5bf54c62b1880717eb74d10fe93d5676dab76ea3acf1f4094",
-      "bytes": 14919
+      "sha256": "66ef96f19ae3d43b3b9170393c608b685af27a3986088553889eb2be1cd25a6e",
+      "bytes": 15077
     },
     {
       "path": "apps/web/src/components/platform-prepaid-billing.tsx",
-      "sha256": "d37ae5b4a677eb3d0641d937d4dfff90935218bcd96c35c066cbfa49039a8281",
-      "bytes": 25459
+      "sha256": "c05ad367fbcaa099c67b81711fa75c867d843666cb9f0e4224ee5fafbaead52e",
+      "bytes": 26417
     },
     {
       "path": "apps/web/src/components/platform-prepaid-history.tsx",
-      "sha256": "05629698c498c111eeb5ebed09abda073451c3756dec6c0ae22664cdf13030be",
-      "bytes": 7096
+      "sha256": "9e6afc41f54de033ddfbf4bcae115b38d5e3d835a677d9b0ad23633bc7d18c03",
+      "bytes": 7613
     },
     {
       "path": "apps/web/src/components/platform-receivables.tsx",
-      "sha256": "99803da28bb7991da69f3e7f8022c5f5d9d806f44ae245fe6cb980666fb2927e",
-      "bytes": 23250
+      "sha256": "d30f0b3a052db1b3c0e87fc71296368f71611adf408a3f4a71270987f150d2b7",
+      "bytes": 24690
     },
     {
       "path": "apps/web/src/components/player-lifecycle.tsx",
@@ -755,8 +755,8 @@
     },
     {
       "path": "apps/web/src/components/trainer-compensation-workspace.tsx",
-      "sha256": "fb16060c96872dda5b58624465d59068c893f5880c9e61338f6ae874f5a31484",
-      "bytes": 31901
+      "sha256": "f1eb5c832f598df09e82f2dd2fd8b9f384f6c796804a8ace2711c2e2fe76e71f",
+      "bytes": 36456
     },
     {
       "path": "apps/web/src/components/trainer-workspace.tsx",

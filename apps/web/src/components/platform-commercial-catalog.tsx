@@ -49,13 +49,18 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
   function update<Key extends keyof Draft>(key: Key, value: Draft[Key]) {
     setDraft(current => current && { ...current, [key]: value });
   }
-  return <section id="commercial-catalog" aria-labelledby="commercial-catalog-heading">
-    <h2 id="commercial-catalog-heading">{t('Product catalog', 'كتالوج المنتجات')}</h2>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-      <Button disabled={!allowed} onClick={() => { setConfirmation(null); setDraft(draftFor('plan')); }}>{t('New plan draft', 'مسودة خطة جديدة')}</Button>
-      <Button disabled={!allowed} onClick={() => { setConfirmation(null); setDraft(draftFor('addon')); }}>{t('New add-on draft', 'مسودة إضافة جديدة')}</Button>
+  return <section id="commercial-catalog" aria-labelledby="commercial-catalog-heading" className="apex-planning-card">
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+      <div className="apex-studio-title">
+        <span className="apex-role-badge">{t('Commercial catalog', 'الكتالوج التجاري')}</span>
+        <h2 id="commercial-catalog-heading" style={{ margin: 0 }}>{t('Product catalog', 'كتالوج المنتجات')}</h2>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <Button disabled={!allowed} onClick={() => { setConfirmation(null); setDraft(draftFor('plan')); }}>{t('New plan draft', 'مسودة خطة جديدة')}</Button>
+        <Button disabled={!allowed} onClick={() => { setConfirmation(null); setDraft(draftFor('addon')); }}>{t('New add-on draft', 'مسودة إضافة جديدة')}</Button>
+      </div>
     </div>
-    {draft && <form aria-label={t('Catalog draft', 'مسودة الكتالوج')} onSubmit={async event => {
+    {draft && <form className="apex-focus-card" aria-label={t('Catalog draft', 'مسودة الكتالوج')} onSubmit={async event => {
       event.preventDefault();
       if (!allowed) return;
       const { storageGb, price, playerLimit, branchLimit, staffLimit, ...values } = draft;
@@ -67,9 +72,9 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
         ...(branchLimit ? { branchLimit: Number(branchLimit) } : {}),
         ...(staffLimit ? { staffLimit: Number(staffLimit) } : {}),
       })) setDraft(null);
-    }} style={{ marginBlock: '1rem' }}>
-      <h3>{draft.kind === 'plan' ? t('Plan draft', 'مسودة الخطة') : t('Add-on draft', 'مسودة الإضافة')}</h3>
-      <div style={fields}>
+    }} style={{ width: '100%', marginBlock: '0.5rem' }}>
+      <h3 style={{ margin: 0 }}>{draft.kind === 'plan' ? t('Plan draft', 'مسودة الخطة') : t('Add-on draft', 'مسودة الإضافة')}</h3>
+      <div className="apex-commercial-grid" style={{ ...fields, width: '100%' }}>
         <label>{t('Catalog key', 'مفتاح الكتالوج')} <Input value={draft.family} required readOnly={Boolean(draft.id)}
           pattern="[a-z][a-z0-9_]{0,39}" maxLength={40} onChange={event => update('family', event.target.value)} /></label>
         <label>{t('Name', 'الاسم')} <Input value={draft.name} required maxLength={120} onChange={event => update('name', event.target.value)} /></label>
@@ -91,7 +96,7 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
           <label>{t('Staff limit', 'حد الموظفين')} <Input type="number" min="1" max="1000000"
             value={draft.staffLimit} placeholder={t('No staff cap yet', 'بلا حد موظفين بعد')}
             onChange={event => update('staffLimit', event.target.value)} /></label>
-          <p>{t('Leave a limit empty to keep the current behavior with no cap.', 'اترك الحد فارغاً لتبقى السلوكية الحالية بلا حد.')}</p>
+          <p style={{ margin: 0, gridColumn: '1 / -1', color: 'var(--muted)' }}>{t('Leave a limit empty to keep the current behavior with no cap.', 'اترك الحد فارغاً لتبقى السلوكية الحالية بلا حد.')}</p>
         </> : <>
           <label>{t('Pricing unit', 'وحدة التسعير')} <Select value={draft.unit} onChange={event => update('unit', event.target.value as Unit)}>
             <option value="programs">{labels.programs}</option>
@@ -102,7 +107,7 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
             required value={draft.eligibleFrom} onChange={event => update('eligibleFrom', event.target.value)} /></label>
         </>}
       </div>
-      <div style={{ display: 'flex', gap: '0.5rem', marginBlockStart: '0.75rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
         <Button type="submit" disabled={!allowed}>{t('Save draft', 'حفظ المسودة')}</Button>
         <Button onClick={() => setDraft(null)}>{t('Close editor', 'إغلاق المحرر')}</Button>
       </div>
@@ -110,11 +115,13 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
     {data.items.length === 0 && <p>{t('No catalog versions yet.', 'لا توجد إصدارات في الكتالوج بعد.')}</p>}
     {data.total > data.items.length && <p>{t(`Showing ${data.items.length} of ${data.total} catalog versions.`,
       `عرض ${data.items.length} من ${data.total} إصداراً في الكتالوج.`)}</p>}
-    <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-      {data.items.map(item => <li key={item.id} style={{ borderBlockEnd: '1px solid var(--line)', paddingBlock: '0.75rem', overflowWrap: 'anywhere' }}>
-        <strong><bdi>{item.name}</bdi></strong> · {labels[item.kind]} · {labels[item.status]}
-        {item.version !== null && <> · {t('Version', 'الإصدار')} <bdi>{item.version}</bdi></>}
-        <p><bdi>{(item.price / 100).toFixed(2)}</bdi> · <bdi>{item.effectiveOn}</bdi>
+    <ul className="apex-commercial-grid" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.75rem' }}>
+      {data.items.map(item => <li key={item.id} className="apex-plan-card" style={{ padding: '1rem', borderRadius: '14px', border: '1px solid var(--line)', background: 'var(--paper)', display: 'grid', gap: '0.5rem', overflowWrap: 'anywhere' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+          <span><strong><bdi>{item.name}</bdi></strong> · {labels[item.kind]} · {labels[item.status]}
+          {item.version !== null && <> · {t('Version', 'الإصدار')} <bdi>{item.version}</bdi></>}</span>
+        </div>
+        <p style={{ margin: 0 }}><bdi>{(item.price / 100).toFixed(2)}</bdi> · <bdi>{item.effectiveOn}</bdi>
           {item.kind === 'plan' ? <> · <bdi>{item.programLimit}</bdi> {t('programs', 'برامج')} · <bdi>{item.storageBytes / 1000000000}</bdi> {t('GB', 'غيغابايت')}
             {item.playerLimit != null && <> · <bdi>{item.playerLimit}</bdi> {t('players', 'لاعبين')}</>}
             {item.branchLimit != null && <> · <bdi>{item.branchLimit}</bdi> {t('branches', 'فروع')}</>}
@@ -135,15 +142,17 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
         {item.kind === 'plan' && item.status === 'published' && (
           <CatalogProviderIdsForm item={item} allowed={allowed} t={t} run={run} />
         )}
-        {confirmation?.id === item.id && <div role="group" aria-label={t('Confirm version change', 'تأكيد تغيير الإصدار')}>
-          <p>{item.status === 'draft'
+        {confirmation?.id === item.id && <div role="group" className="apex-recovery-panel" aria-label={t('Confirm version change', 'تأكيد تغيير الإصدار')}>
+          <p style={{ margin: 0 }}>{item.status === 'draft'
             ? t('The version becomes available from its effective date.', 'يتاح الإصدار بدءاً من تاريخ سريانه.')
             : t('New purchases stop. Existing agreements retain this version.', 'تتوقف عمليات الشراء الجديدة. تحتفظ الاتفاقيات الحالية بهذا الإصدار.')}</p>
-          <Button disabled={!allowed} onClick={async () => {
-            const action = item.status === 'draft' ? 'catalog_publish' : 'catalog_retire';
-            if (await run(action, { id: item.id, revision: confirmation.revision })) setConfirmation(null);
-          }}>{t('Confirm', 'تأكيد')}</Button>
-          <Button onClick={() => setConfirmation(null)}>{t('Cancel', 'إلغاء')}</Button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <Button disabled={!allowed} onClick={async () => {
+              const action = item.status === 'draft' ? 'catalog_publish' : 'catalog_retire';
+              if (await run(action, { id: item.id, revision: confirmation.revision })) setConfirmation(null);
+            }}>{t('Confirm', 'تأكيد')}</Button>
+            <Button onClick={() => setConfirmation(null)}>{t('Cancel', 'إلغاء')}</Button>
+          </div>
         </div>}
       </li>)}
     </ul>

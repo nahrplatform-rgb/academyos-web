@@ -247,15 +247,18 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
   };
   const exportData = exportSnapshot.key === exportKey ? exportSnapshot.value : undefined;
 
-  return <section aria-labelledby="academy-billing-settings-title">
-    <h2 id="academy-billing-settings-title">{t('Billing profile and renewal', 'ملف الفوترة والتجديد')}</h2>
+  return <section aria-labelledby="academy-billing-settings-title" className="apex-planning-card">
+    <div className="apex-studio-title">
+      <span className="apex-role-badge">{t('Billing settings', 'إعدادات الفوترة')}</span>
+      <h2 id="academy-billing-settings-title" style={{ margin: 0 }}>{t('Billing profile and renewal', 'ملف الفوترة والتجديد')}</h2>
+    </div>
     {loading && <p role="status">{t('Loading billing settings…', 'جارٍ تحميل إعدادات الفوترة…')}</p>}
-    {error && <div role="alert">
-      <p>{t('Could not load current billing settings. Retry before making changes.', 'تعذر تحميل إعدادات الفوترة الحالية. أعد المحاولة قبل إجراء أي تغييرات.')}</p>
+    {error && <div role="alert" className="apex-recovery-panel">
+      <p style={{ margin: 0 }}>{t('Could not load current billing settings. Retry before making changes.', 'تعذر تحميل إعدادات الفوترة الحالية. أعد المحاولة قبل إجراء أي تغييرات.')}</p>
       <Button onClick={() => setRetry(value => value + 1)}>{t('Retry billing settings', 'إعادة تحميل إعدادات الفوترة')}</Button>
     </div>}
     {context && <>
-      <form onSubmit={event => { event.preventDefault(); void save(); }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
+      <form className="apex-focus-card" onSubmit={event => { event.preventDefault(); void save(); }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem', width: '100%' }}>
         <label>{t('Billing name', 'اسم الفوترة')} <Input required maxLength={120} autoComplete="organization"
           value={draft.billingName} disabled={controlsDisabled} onChange={event => updateDraft({ billingName: event.target.value })} /></label>
         <label>{t('Billing email', 'البريد الإلكتروني للفوترة')} <Input required type="email" maxLength={200}
@@ -263,30 +266,33 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
           onChange={event => updateDraft({ billingEmail: event.target.value })} /></label>
         <label><input type="checkbox" checked={draft.billingReminders} disabled={controlsDisabled}
           onChange={event => updateDraft({ billingReminders: event.target.checked })} /> {t('Receive non-critical billing reminders', 'تلقي تذكيرات الفوترة غير الأساسية')}</label>
-        <p>{t('This preference can be saved, but automatic notification delivery is not yet available. It does not control critical notices.', 'يمكن حفظ هذا التفضيل، لكن إرسال الإشعارات تلقائياً غير متاح بعد. لا يتحكم هذا الخيار في الإشعارات الأساسية.')}</p>
-        {needsReview && <div role="alert">
-          <p>{t('Billing settings changed elsewhere. Your edits are retained. Review the saved settings before choosing which details to keep.', 'تغيرت إعدادات الفوترة في مكان آخر. احتُفظ بتعديلاتك. راجع الإعدادات المحفوظة قبل اختيار البيانات التي تريد الاحتفاظ بها.')}</p>
-          <p>{t('Saved billing name', 'اسم الفوترة المحفوظ')}: <bdi>{context.profile.billingName}</bdi></p>
-          <p>{t('Saved billing email', 'بريد الفوترة المحفوظ')}: <bdi>{context.profile.billingEmail}</bdi></p>
-          <p>{t('Saved reminders', 'التذكيرات المحفوظة')}: {context.preferences.billingReminders ? t('On', 'مفعّلة') : t('Off', 'متوقفة')}</p>
-          <Button type="button" disabled={controlsDisabled} onClick={() => setNeedsReview(false)}>{t('Keep my edits', 'الاحتفاظ بتعديلاتي')}</Button>{' '}
-          <Button type="button" disabled={controlsDisabled} onClick={() => { updateDraft(profileDraft(context)); setNeedsReview(false); }}>
-            {t('Use saved settings', 'استخدام الإعدادات المحفوظة')}
-          </Button>
-          <p>{t('Keeping your edits does not save them. Saving will replace the current billing settings with the values above.', 'الاحتفاظ بتعديلاتك لا يحفظها. سيستبدل الحفظ إعدادات الفوترة الحالية بالقيم الموضحة أعلاه.')}</p>
+        <p style={{ margin: 0, color: 'var(--muted)' }}>{t('This preference can be saved, but automatic notification delivery is not yet available. It does not control critical notices.', 'يمكن حفظ هذا التفضيل، لكن إرسال الإشعارات تلقائياً غير متاح بعد. لا يتحكم هذا الخيار في الإشعارات الأساسية.')}</p>
+        {needsReview && <div role="alert" className="apex-recovery-panel">
+          <p style={{ margin: 0 }}>{t('Billing settings changed elsewhere. Your edits are retained. Review the saved settings before choosing which details to keep.', 'تغيرت إعدادات الفوترة في مكان آخر. احتُفظ بتعديلاتك. راجع الإعدادات المحفوظة قبل اختيار البيانات التي تريد الاحتفاظ بها.')}</p>
+          <p style={{ margin: 0 }}>{t('Saved billing name', 'اسم الفوترة المحفوظ')}: <bdi>{context.profile.billingName}</bdi></p>
+          <p style={{ margin: 0 }}>{t('Saved billing email', 'بريد الفوترة المحفوظ')}: <bdi>{context.profile.billingEmail}</bdi></p>
+          <p style={{ margin: 0 }}>{t('Saved reminders', 'التذكيرات المحفوظة')}: {context.preferences.billingReminders ? t('On', 'مفعّلة') : t('Off', 'متوقفة')}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <Button type="button" disabled={controlsDisabled} onClick={() => setNeedsReview(false)}>{t('Keep my edits', 'الاحتفاظ بتعديلاتي')}</Button>
+            <Button type="button" disabled={controlsDisabled} onClick={() => { updateDraft(profileDraft(context)); setNeedsReview(false); }}>
+              {t('Use saved settings', 'استخدام الإعدادات المحفوظة')}
+            </Button>
+          </div>
+          <p style={{ margin: 0 }}>{t('Keeping your edits does not save them. Saving will replace the current billing settings with the values above.', 'الاحتفاظ بتعديلاتك لا يحفظها. سيستبدل الحفظ إعدادات الفوترة الحالية بالقيم الموضحة أعلاه.')}</p>
         </div>}
         <Button type="submit" disabled={controlsDisabled || needsReview || !draft.billingName.trim() || !draft.billingEmail.trim() || !dirty}>
           {saving ? t('Saving…', 'جارٍ الحفظ…') : t('Save billing settings', 'حفظ إعدادات الفوترة')}
         </Button>
       </form>
 
-      <section aria-labelledby="academy-usage-title">
+      <div className="apex-commercial-grid apex-compare">
+      <section className="apex-plan-card" aria-labelledby="academy-usage-title">
         <h3 id="academy-usage-title">{t('Plan usage', 'استخدام الخطة')}</h3>
-        <dl>
-          <div><dt>{t('Players', 'اللاعبون')}</dt><dd>{usage?.players ?? '—'}</dd></div>
-          <div><dt>{t('Branches', 'الفروع')}</dt><dd>{usage?.branches ?? '—'}</dd></div>
-          <div><dt>{t('Staff', 'الموظفون')}</dt><dd>{usage?.staff ?? '—'}</dd></div>
-          <div><dt>{t('Storage', 'التخزين')}</dt><dd>{storage === null
+        <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>
+          <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Players', 'اللاعبون')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}>{usage?.players ?? '—'}</dd></div>
+          <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Branches', 'الفروع')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}>{usage?.branches ?? '—'}</dd></div>
+          <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Staff', 'الموظفون')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}>{usage?.staff ?? '—'}</dd></div>
+          <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Storage', 'التخزين')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}>{storage === null
             ? t('Measurement unavailable', 'بيانات القياس غير متاحة')
             : usage?.storageLimitBytes == null ? displayBytes(storage)
               : `${displayBytes(storage)} / ${displayBytes(usage.storageLimitBytes)}`}</dd></div>
@@ -294,7 +300,7 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
         {usage?.storageMeasuredOn && <p>{t('Storage measured', 'تاريخ قياس التخزين')}: <bdi>{usage.storageMeasuredOn}</bdi></p>}
       </section>
 
-      <section aria-labelledby="academy-renewal-title">
+      <section className="apex-settlement-card" aria-labelledby="academy-renewal-title">
         <h3 id="academy-renewal-title">{t('Renewal', 'التجديد')}</h3>
         {context.cancellation.cancelledAt
           ? <p role="status">{t('Renewal is cancelled. Access continues through', 'تم إلغاء التجديد. يستمر الوصول حتى')} <bdi>{context.cancellation.paidThrough ?? '—'}</bdi>.</p>
@@ -302,59 +308,66 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
         {context.cancellation.cancelledAt && context.cancellation.effectiveOn && <p>{t('Cancellation effective on', 'تاريخ سريان الإلغاء')}: <bdi>{context.cancellation.effectiveOn}</bdi></p>}
         {context.cancellation.canCancel && !context.cancellation.cancelledAt && !confirmCancel &&
           <Button disabled={controlsDisabled} onClick={() => setConfirmCancel(true)}>{t('Cancel renewal', 'إلغاء التجديد')}</Button>}
-        {confirmCancel && context.cancellation.canCancel && <div role="group" aria-label={t('Confirm renewal cancellation', 'تأكيد إلغاء التجديد')}>
-          <p>{t('No further manual renewal invoice will be issued. Your paid access remains through', 'لن تصدر فواتير تجديد يدوية أخرى. يظل وصولك المدفوع سارياً حتى')} <bdi>{context.cancellation.paidThrough ?? '—'}</bdi>.</p>
-          <p>{t('Invoices and payment history remain available. This action does not determine or issue a refund.', 'تبقى الفواتير وسجل المدفوعات متاحين. لا يحدد هذا الإجراء استرداداً ولا يصرفه.')}</p>
-          {dirty && <p>{t('Your unsaved billing settings will not be saved by this action.', 'لن يحفظ هذا الإجراء إعدادات الفوترة غير المحفوظة.')}</p>}
-          <Button disabled={controlsDisabled} onClick={() => void cancel()}>{t('Confirm cancellation', 'تأكيد الإلغاء')}</Button>{' '}
-          <Button disabled={saving} onClick={() => setConfirmCancel(false)}>{t('Keep renewal', 'الإبقاء على التجديد')}</Button>
+        {confirmCancel && context.cancellation.canCancel && <div role="group" className="apex-recovery-panel" aria-label={t('Confirm renewal cancellation', 'تأكيد إلغاء التجديد')}>
+          <p style={{ margin: 0 }}>{t('No further manual renewal invoice will be issued. Your paid access remains through', 'لن تصدر فواتير تجديد يدوية أخرى. يظل وصولك المدفوع سارياً حتى')} <bdi>{context.cancellation.paidThrough ?? '—'}</bdi>.</p>
+          <p style={{ margin: 0 }}>{t('Invoices and payment history remain available. This action does not determine or issue a refund.', 'تبقى الفواتير وسجل المدفوعات متاحين. لا يحدد هذا الإجراء استرداداً ولا يصرفه.')}</p>
+          {dirty && <p style={{ margin: 0 }}>{t('Your unsaved billing settings will not be saved by this action.', 'لن يحفظ هذا الإجراء إعدادات الفوترة غير المحفوظة.')}</p>}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <Button disabled={controlsDisabled} onClick={() => void cancel()}>{t('Confirm cancellation', 'تأكيد الإلغاء')}</Button>
+            <Button disabled={saving} onClick={() => setConfirmCancel(false)}>{t('Keep renewal', 'الإبقاء على التجديد')}</Button>
+          </div>
         </div>}
         {!context.cancellation.canCancel && !context.cancellation.cancelledAt &&
           <p>{t('Cancellation requires active paid coverage and no outstanding invoice or payment claim.', 'يتطلب الإلغاء تغطية مدفوعة سارية وعدم وجود فاتورة أو مطالبة دفع معلقة.')}</p>}
       </section>
+      </div>
 
-      <section aria-labelledby="academy-plan-change-terms-title">
-        <h3 id="academy-plan-change-terms-title">{t('Plan change terms', 'تفاصيل تغييرات الخطة')}</h3>
-        <Button type="button" aria-expanded={showChanges} onClick={() => { setChanges(null); setShowChanges(value => !value); }}>
-          {showChanges ? t('Hide plan change terms', 'إخفاء تفاصيل تغييرات الخطة') : t('Review plan change terms', 'مراجعة تفاصيل تغييرات الخطة')}
-        </Button>
+      <section className="apex-planning-card" aria-labelledby="academy-plan-change-terms-title">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+          <h3 id="academy-plan-change-terms-title" style={{ margin: 0 }}>{t('Plan change terms', 'تفاصيل تغييرات الخطة')}</h3>
+          <Button type="button" aria-expanded={showChanges} onClick={() => { setChanges(null); setShowChanges(value => !value); }}>
+            {showChanges ? t('Hide plan change terms', 'إخفاء تفاصيل تغييرات الخطة') : t('Review plan change terms', 'مراجعة تفاصيل تغييرات الخطة')}
+          </Button>
+        </div>
         {showChanges && <>
-          <p>{t('Review the terms here, then accept or decline a pending change in Plan changes. Acceptance does not confirm that the change has taken effect.', 'راجع التفاصيل هنا، ثم اقبل التغيير المعلق أو ارفضه في قسم تغييرات الخطة. لا يعني القبول تأكيد سريان التغيير.')}</p>
+          <p style={{ margin: 0 }}>{t('Review the terms here, then accept or decline a pending change in Plan changes. Acceptance does not confirm that the change has taken effect.', 'راجع التفاصيل هنا، ثم اقبل التغيير المعلق أو ارفضه في قسم تغييرات الخطة. لا يعني القبول تأكيد سريان التغيير.')}</p>
           {changesLoading && <p role="status">{t('Loading plan change terms…', 'جارٍ تحميل تفاصيل تغييرات الخطة…')}</p>}
-          {changesError && <p role="alert">{t('Could not load plan change terms. Close and reopen this section to retry.', 'تعذر تحميل تفاصيل تغييرات الخطة. أغلق هذا القسم وأعد فتحه للمحاولة مجدداً.')}</p>}
+          {changesError && <p role="alert" className="apex-recovery-panel">{t('Could not load plan change terms. Close and reopen this section to retry.', 'تعذر تحميل تفاصيل تغييرات الخطة. أغلق هذا القسم وأعد فتحه للمحاولة مجدداً.')}</p>}
           {changes?.academy === academy && changes.refresh === refresh && (changes.items.length === 0
             ? <p>{t('No plan changes.', 'لا توجد تغييرات على الخطة.')}</p>
-            : changes.items.map(change => <article key={change.id}>
-              <p>{t('Status', 'الحالة')}: {changeLabels[change.status] ?? change.status}</p>
-              <p>{t('Plan version', 'إصدار الخطة')}: {change.fromVersion} → {change.toVersion} · {t('Effective date', 'تاريخ السريان')}: <bdi>{change.effectiveOn}</bdi></p>
-              <p>{t('Monthly price', 'السعر الشهري')}: {(change.currentPrice / 100).toFixed(2)} → {(change.newPrice / 100).toFixed(2)} · {t('Programs', 'البرامج')}: {change.currentProgramLimit} → {change.newProgramLimit}</p>
-              {change.acceptedAt && <p>{t('Accepted on', 'تاريخ القبول')}: <bdi>{change.acceptedAt}</bdi></p>}
-            </article>))}
+            : <div className="apex-commercial-grid" style={{ display: 'grid', gap: '0.75rem' }}>
+              {changes.items.map(change => <article key={change.id} className="apex-plan-card">
+                <p>{t('Status', 'الحالة')}: {changeLabels[change.status] ?? change.status}</p>
+                <p>{t('Plan version', 'إصدار الخطة')}: {change.fromVersion} → {change.toVersion} · {t('Effective date', 'تاريخ السريان')}: <bdi>{change.effectiveOn}</bdi></p>
+                <p>{t('Monthly price', 'السعر الشهري')}: {(change.currentPrice / 100).toFixed(2)} → {(change.newPrice / 100).toFixed(2)} · {t('Programs', 'البرامج')}: {change.currentProgramLimit} → {change.newProgramLimit}</p>
+                {change.acceptedAt && <p>{t('Accepted on', 'تاريخ القبول')}: <bdi>{change.acceptedAt}</bdi></p>}
+              </article>)}
+            </div>)}
         </>}
       </section>
     </>}
 
-    <details id="commercial-export-retention" onToggle={event => setShowExport(event.currentTarget.open)}>
+    <details id="commercial-export-retention" className="apex-settlement-card" onToggle={event => setShowExport(event.currentTarget.open)}>
       <summary>{t('Data export and retention', 'تصدير البيانات والاحتفاظ')}</summary>
       {showExport && (exportSnapshot.key !== exportKey
         ? <p role="status">{t('Loading export and retention status…', 'جارٍ تحميل حالة التصدير والاحتفاظ…')}</p>
         : !exportData
-          ? <p role="alert">{t('Could not load data export and retention status.', 'تعذر تحميل حالة تصدير البيانات والاحتفاظ.')}</p>
+          ? <p role="alert" className="apex-recovery-panel">{t('Could not load data export and retention status.', 'تعذر تحميل حالة تصدير البيانات والاحتفاظ.')}</p>
           : <div style={{ display: 'grid', gap: '1rem', paddingBlockStart: '0.5rem' }}>
-            <div>
+            <div className="apex-plan-card">
               <h3>{t('Retention schedule', 'جدول الاحتفاظ بالبيانات')}</h3>
               <p>{t('Current state', 'الحالة الحالية')}: <strong>{retentionLabels[exportData.retention.state] ?? exportData.retention.state}</strong></p>
-              <dl>
-                {exportData.retention.readOnlyStartsOn && <div><dt>{t('Read-only starts on', 'بداية القراءة فقط')}</dt><dd><bdi>{exportData.retention.readOnlyStartsOn}</bdi></dd></div>}
-                {exportData.retention.retentionStartsOn && <div><dt>{t('Retention window starts on', 'بداية فترة الاحتفاظ')}</dt><dd><bdi>{exportData.retention.retentionStartsOn}</bdi></dd></div>}
-                {exportData.retention.archiveStartsOn && <div><dt>{t('Archive starts on', 'بداية الأرشفة')}</dt><dd><bdi>{exportData.retention.archiveStartsOn}</bdi></dd></div>}
-                {exportData.retention.deleteEligibleOn && <div><dt>{t('Eligible for deletion on', 'تاريخ إتاحة الحذف')}</dt><dd><bdi>{exportData.retention.deleteEligibleOn}</bdi></dd></div>}
-                {exportData.retention.financialRetainUntil && <div><dt>{t('Financial records retained until', 'الاحتفاظ بالسجلات المالية حتى')}</dt><dd><bdi>{exportData.retention.financialRetainUntil}</bdi></dd></div>}
+              <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>
+                {exportData.retention.readOnlyStartsOn && <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Read-only starts on', 'بداية القراءة فقط')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{exportData.retention.readOnlyStartsOn}</bdi></dd></div>}
+                {exportData.retention.retentionStartsOn && <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Retention window starts on', 'بداية فترة الاحتفاظ')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{exportData.retention.retentionStartsOn}</bdi></dd></div>}
+                {exportData.retention.archiveStartsOn && <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Archive starts on', 'بداية الأرشفة')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{exportData.retention.archiveStartsOn}</bdi></dd></div>}
+                {exportData.retention.deleteEligibleOn && <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Eligible for deletion on', 'تاريخ إتاحة الحذف')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{exportData.retention.deleteEligibleOn}</bdi></dd></div>}
+                {exportData.retention.financialRetainUntil && <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Financial records retained until', 'الاحتفاظ بالسجلات المالية حتى')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{exportData.retention.financialRetainUntil}</bdi></dd></div>}
               </dl>
             </div>
 
-            <form onSubmit={event => { event.preventDefault(); void requestExport(); }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem' }}>
-              <fieldset style={{ display: 'grid', gap: '0.35rem', padding: '0.75rem' }}>
+            <form className="apex-focus-card" onSubmit={event => { event.preventDefault(); void requestExport(); }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem', width: '100%' }}>
+              <fieldset style={{ display: 'grid', gap: '0.35rem', padding: '0.75rem', borderRadius: '10px', border: '1px solid var(--line)', width: '100%' }}>
                 <legend>{t('Export scopes', 'نطاقات التصدير')}</legend>
                 {exportScopes.map(scope => <label key={scope}>
                   <input type="checkbox" checked={selectedScopes.includes(scope)}
@@ -370,20 +383,21 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
 
             <div>
               <h3>{t('Recent export jobs', 'طلبات التصدير الأخيرة')}</h3>
-              {exportDownloadError && <p role="alert">{exportDownloadError}</p>}
+              {exportDownloadError && <p role="alert" className="apex-recovery-panel">{exportDownloadError}</p>}
               {exportData.exports.length === 0
                 ? <p>{t('No export requests yet.', 'لا توجد طلبات تصدير بعد.')}</p>
-                : <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                  {exportData.exports.map(job => <li key={job.id} style={{ paddingBlock: '0.4rem', borderBlockEnd: '1px solid var(--line)' }}>
-                    <span><strong>{exportStatusLabels[job.status] ?? job.status}</strong></span>
-                    {' · '}<span>{job.scopes.map(scope => scopeLabels[scope] ?? scope).join(', ')}</span>
-                    {' · '}<span>{t('Expires', 'ينتهي')}: <bdi>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(job.expiresAt))}</bdi></span>
-                    {job.status !== 'expired' && <>
-                      {' '}
+                : <ul className="apex-checklist">
+                  {exportData.exports.map(job => <li key={job.id} className="apex-checklist-row" style={{ flexWrap: 'wrap' }}>
+                    <span className="apex-checklist-label">
+                      <strong>{exportStatusLabels[job.status] ?? job.status}</strong>
+                      {' · '}<span>{job.scopes.map(scope => scopeLabels[scope] ?? scope).join(', ')}</span>
+                      {' · '}<span>{t('Expires', 'ينتهي')}: <bdi>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(job.expiresAt))}</bdi></span>
+                    </span>
+                    {job.status !== 'expired' && (
                       <Button type="button" disabled={!allowed || downloadingExportId !== null} onClick={() => void downloadExport(job.id)}>
                         {downloadingExportId === job.id ? t('Downloading…', 'جارٍ التنزيل…') : t('Download export', 'تنزيل التصدير')}
                       </Button>
-                    </>}
+                    )}
                   </li>)}
                 </ul>}
             </div>

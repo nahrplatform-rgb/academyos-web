@@ -3619,3 +3619,285 @@ body[data-custom-champagne] .apex-bento-lime {
     padding: 10px 12px;
   }
 }
+
+/* === Wave 6 Shared Finance, Ledger, Commercial & Wave 5 Hook Surfaces === */
+
+/* Wave 5 Hook Classes */
+.apex-dev-empty {
+  margin-block: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--paper) 75%, var(--surface));
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.apex-dev-empty h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.apex-dev-empty p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.apex-media-gallery-section,
+.apex-media-upload-card {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Finance & Compensation Workspaces */
+.apex-billing-workspace,
+.apex-compensation-workspace {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  max-width: 76rem;
+}
+.apex-billing-workspace .apex-focus-card,
+.apex-compensation-workspace .apex-focus-card,
+.apex-commercial-workspace .apex-focus-card {
+  width: 100%;
+  justify-items: stretch;
+  align-content: start;
+}
+.apex-field-label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink);
+  min-width: 0;
+}
+.apex-field-label-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink);
+}
+.apex-field-label-check input[type="checkbox"] {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+}
+
+/* Dark Carbon/Violet Money & Commercial Heroes (Light Ink in Both Themes) */
+.apex-money-hero,
+.apex-commercial-hero {
+  border-radius: 18px;
+  padding: clamp(16px, 2.4vw, 22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: radial-gradient(ellipse at 92% 12%, color-mix(in srgb, var(--chart) 36%, transparent), transparent 58%), linear-gradient(135deg, #191c26 0%, #24253b 58%, #393353 100%);
+  color: #f7f8fc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--shadow);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.dark .apex-money-hero,
+.dark .apex-commercial-hero {
+  background: radial-gradient(ellipse at 92% 12%, color-mix(in srgb, var(--chart) 32%, transparent), transparent 58%), linear-gradient(135deg, #131520 0%, #1d1e32 58%, #2e2947 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f7f8fc;
+}
+.apex-money-hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.apex-money-hero h1,
+.apex-money-hero h2,
+.apex-commercial-hero h1,
+.apex-commercial-hero h2 {
+  margin: 0;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+.apex-money-hero p,
+.apex-money-hero small,
+.apex-money-hero .eyebrow,
+.apex-commercial-hero p,
+.apex-commercial-hero small,
+.apex-commercial-hero .eyebrow {
+  margin: 0;
+  color: #d7caed;
+}
+.apex-money-hero .apex-role-badge,
+.apex-commercial-hero .apex-role-badge {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--glacier);
+}
+.apex-money-hero-metrics,
+.apex-mrr-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.apex-money-hero-metrics > *,
+.apex-mrr-strip > * {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  gap: 4px;
+}
+.apex-money-hero-metrics span,
+.apex-money-hero-metrics small,
+.apex-mrr-strip span,
+.apex-mrr-strip small {
+  font-size: 11px;
+  color: #d7caed;
+}
+.apex-money-hero-metrics strong,
+.apex-mrr-strip strong {
+  font-size: clamp(19px, 2.2vw, 24px);
+  line-height: 1.15;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.apex-money-hero-summary {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f7f8fc;
+  font-size: 13px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Grids & Ledger / Commercial Cards */
+.apex-finance-grid,
+.apex-commercial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+.apex-ledger-card,
+.apex-settlement-card,
+.apex-plan-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 18px);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.apex-settlement-card {
+  border-inline-start: 3px solid var(--chart);
+}
+.apex-plan-card {
+  border-inline-start: 3px solid var(--accent);
+}
+.apex-ledger-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.apex-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.apex-ledger-table th,
+.apex-ledger-table td {
+  text-align: start;
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--line);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.apex-ledger-table thead th {
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.apex-ledger-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+.apex-coverage-card {
+  border-inline-start: 3px solid var(--accent);
+  gap: 10px;
+}
+.apex-allocation-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  min-width: 0;
+}
+.apex-ledger-notes {
+  display: grid;
+  gap: 8px;
+}
+.apex-ledger-notes p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dark .apex-ledger-card,
+.dark .apex-settlement-card,
+.dark .apex-plan-card {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.dark .apex-ledger-scroll,
+.dark .apex-allocation-row,
+.dark .apex-ledger-notes p {
+  background: var(--paper);
+  border-color: var(--line);
+}
+
+@media (max-width: 767px) {
+  .apex-finance-grid,
+  .apex-commercial-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .apex-money-hero,
+  .apex-commercial-hero,
+  .apex-ledger-card,
+  .apex-settlement-card,
+  .apex-plan-card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .apex-money-hero-metrics,
+  .apex-mrr-strip {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+    gap: 8px;
+  }
+}

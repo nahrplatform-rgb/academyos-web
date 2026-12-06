@@ -39,23 +39,29 @@ export function PrepaidHistory({ t, read, view, section, refresh, allowed, state
     recovery: t('Original operation recovered', 'استعادة العملية الأصلية'),
   };
 
-  return <details onToggle={event => setOpen(event.currentTarget.open)}>
+  return <details className="apex-settlement-card" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>{section === 'invoices' ? t('Browse all prepaid invoices', 'تصفح جميع فواتير الدفع المسبق')
       : t('Prepaid billing audit', 'تدقيق الفوترة مسبقة الدفع')}</summary>
-    {open && <>
+    {open && <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
       {!current && <p role="status">{t('Loading history…', 'جارٍ تحميل السجل…')}</p>}
-      {current && !current.data && <>
-        <p role="alert">{t('History could not be loaded.', 'تعذر تحميل السجل.')}</p>
+      {current && !current.data && <div className="apex-recovery-panel" role="alert">
+        <p style={{ margin: 0 }}>{t('History could not be loaded.', 'تعذر تحميل السجل.')}</p>
         <Button onClick={() => setAttempt(value => value + 1)}>{t('Retry history', 'إعادة تحميل السجل')}</Button>
-      </>}
+      </div>}
       {current?.data?.items.length === 0 && <p>{t('No records on this page.', 'لا توجد سجلات في هذه الصفحة.')}</p>}
-      {current?.data && <ul>
-        {current.data.items.map(item => 'event' in item ? <li key={item.id}>
-          {auditLabels[item.event.replace('platform_prepaid.', '')] ?? item.event} ·{' '}
-          <time dateTime={item.at}><bdi>{new Date(item.at).toISOString().replace('T', ' ').slice(0, 19)} UTC</bdi></time> ·{' '}
-          <bdi>{item.operation}</bdi>{item.target && <> · <bdi>{item.target}</bdi></>}
-        </li> : <li key={item.id}>
-          <bdi>{item.start} – {item.end}</bdi> · {stateLabels[item.state] ?? item.state} · <bdi>{(item.amount / 100).toFixed(2)}</bdi>{' '}
+      {current?.data && <ul className="apex-checklist">
+        {current.data.items.map(item => 'event' in item ? <li key={item.id} className="apex-checklist-row" style={{ flexWrap: 'wrap' }}>
+          <span className="apex-checklist-label">
+            {auditLabels[item.event.replace('platform_prepaid.', '')] ?? item.event} ·{' '}
+            <time dateTime={item.at}><bdi>{new Date(item.at).toISOString().replace('T', ' ').slice(0, 19)} UTC</bdi></time>
+          </span>
+          <span className="apex-checklist-meta">
+            <bdi>{item.operation}</bdi>{item.target && <> · <bdi>{item.target}</bdi></>}
+          </span>
+        </li> : <li key={item.id} className="apex-checklist-row" style={{ flexWrap: 'wrap' }}>
+          <span className="apex-checklist-label">
+            <bdi>{item.start} – {item.end}</bdi> · {stateLabels[item.state] ?? item.state} · <bdi>{(item.amount / 100).toFixed(2)}</bdi>
+          </span>
           <Button disabled={!allowed} aria-label={`${t('Open invoice', 'فتح الفاتورة')} ${item.id}`}
             onClick={event => onInvoice(item.id, event.currentTarget)}>{t('Open invoice', 'فتح الفاتورة')}</Button>
         </li>)}
@@ -68,7 +74,7 @@ export function PrepaidHistory({ t, read, view, section, refresh, allowed, state
           if (next) setPages(previous => [...previous, next]);
         }}>{t('Older records', 'سجلات أقدم')}</Button>
       </div>}
-    </>}
+    </div>}
   </details>;
 }
 

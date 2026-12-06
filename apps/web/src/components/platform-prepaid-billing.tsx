@@ -49,7 +49,7 @@ function policyLabel(policy: string, t: Translator) {
 }
 
 function Lines({ lines, t }: { lines: InvoiceLine[]; t: Translator }) {
-  return <div style={{ overflowX: 'auto' }}><table>
+  return <div style={{ overflowX: 'auto' }}><table className="workspace-table">
     <caption>{t('Charges by service period', 'الرسوم حسب فترة الخدمة')}</caption>
     <thead><tr><th scope="col">{t('Item', 'البند')}</th><th scope="col">{t('Service dates', 'تواريخ الخدمة')}</th>
       <th scope="col">{t('Quantity', 'الكمية')}</th><th scope="col">{t('Monthly unit price', 'سعر الوحدة شهرياً')}</th>
@@ -111,7 +111,7 @@ function ClaimForm({ invoice, methods, today, allowed, command, t }: {
     finally { setReading(false); }
   }
 
-  return <form style={fieldsStyle} onSubmit={event => void submit(event)}>
+  return <form className="apex-focus-card" style={{ ...fieldsStyle, width: '100%' }} onSubmit={event => void submit(event)}>
     <h4>{t('Submit payment claim', 'تقديم طلب دفع')}</h4>
     <label>{t('Payment method', 'طريقة الدفع')} <Select required value={method} disabled={blocked}
       onChange={event => setMethod(event.target.value)}>
@@ -186,7 +186,7 @@ function ClaimReview({ claim, view, methods, t, allowed, read, command }: {
       decision, credited: decision === 'accepted' && credited });
   }
 
-  return <article>
+  return <article className="apex-plan-card" style={{ display: 'grid', gap: '0.5rem' }}>
     <h4>{t('Payment claim', 'طلب الدفع')} <bdi>{claim.reference}</bdi></h4>
     <p>{method ? t(method.en, method.ar) : claim.method} · <bdi>{money(claim.amount)}</bdi> · <bdi>{claim.transferredOn}</bdi></p>
     <p>{t('Sender', 'المرسل')} <bdi>{claim.sender}</bdi></p>
@@ -276,7 +276,7 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
     setTerm('');
   }
 
-  if (!data) return <section><h2>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
+  if (!data) return <section className="apex-planning-card"><h2>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
     <p role={error ? 'alert' : 'status'}>{error ? t('Prepaid billing could not be loaded.', 'تعذر تحميل الفوترة مسبقة الدفع.')
       : t('Loading prepaid billing…', 'جارٍ تحميل الفوترة مسبقة الدفع…')}</p></section>;
 
@@ -291,13 +291,18 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
     pending: t('Payment pending review', 'الدفع قيد المراجعة'), due: t('Due', 'مستحقة'), paid: t('Paid', 'مدفوعة'),
     expired: t('Expired invoice', 'فاتورة منتهية'), superseded: t('Replaced invoice', 'فاتورة مستبدلة'),
   };
-  return <section>
-    <h2>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
-    <p>{t('Paid through', 'مدفوع حتى')} <bdi>{data.paidThrough ?? '—'}</bdi> · {t('Coverage days remaining', 'أيام التغطية المتبقية')} {data.daysRemaining}</p>
-    <p>{t('Automatic renewal is off.', 'التجديد التلقائي متوقف.')}</p>
+  return <section className="apex-planning-card" style={{ display: 'grid', gap: '1rem' }}>
+    <div className="apex-studio-title">
+      <span className="apex-role-badge">{t('Prepaid cycle', 'الدفع المسبق')}</span>
+      <h2 style={{ margin: 0 }}>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
+    </div>
+    <div className="apex-kpi-strip">
+      <div><p style={{ margin: 0 }}>{t('Paid through', 'مدفوع حتى')} <bdi>{data.paidThrough ?? '—'}</bdi> · {t('Coverage days remaining', 'أيام التغطية المتبقية')} {data.daysRemaining}</p></div>
+      <div><p style={{ margin: 0 }}>{t('Automatic renewal is off.', 'التجديد التلقائي متوقف.')}</p></div>
+    </div>
     {platform && data.needsCycleInvoice && <Button disabled={!canAct} onClick={() => void command('prepaid_cycle', { view })}>
       {t('Issue next invoice', 'إصدار الفاتورة التالية')}</Button>}
-    {canChoose && <div>
+    {canChoose && <div className="apex-plan-card" style={{ display: 'grid', gap: '0.75rem' }}>
       <label>{t('Prepaid term', 'مدة الدفع المسبق')} <Select value={term} disabled={!canAct}
         onChange={event => setTerm(event.target.value ? Number(event.target.value) as PrepaidMonths : '')}>
         <option value="">{t('Select a term', 'اختر المدة')}</option>
@@ -305,7 +310,7 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
           ({ 1: 'شهر واحد', 3: '٣ أشهر', 6: '٦ أشهر', 12: '١٢ شهراً' })[months])}</option>)}
       </Select></label>
       {term && !quote && <p role="status">{t('Waiting for a current quote.', 'بانتظار عرض سعر محدث.')}</p>}
-      {quote && <div>
+      {quote && <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
         <h3>{t('Review prepaid quote', 'مراجعة عرض الدفع المسبق')}</h3>
         <p>{t('Plan version', 'إصدار الخطة')} {quote.planVersion} · {t('Monthly plan price', 'سعر الخطة شهرياً')} <bdi>{money(quote.monthlyPrice)}</bdi></p>
         <p>{t('Covered dates', 'تواريخ التغطية')} <bdi>{quote.start} – {quote.end}</bdi></p>
@@ -328,8 +333,8 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
       {data.invoices.map(item => <option key={item.id} value={item.id}>{item.start} – {item.end} · {state[item.state]}</option>)}
     </Select></label>}
     <PrepaidHistory {...{ t, read, view, refresh }} section="invoices" allowed={canAct} stateLabels={state} onInvoice={selectInvoice} />
-    {invoice && <div>
-      <h3 ref={invoiceHeading} tabIndex={-1}>{t('Prepaid invoice', 'فاتورة الدفع المسبق')}</h3>
+    {invoice && <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.75rem' }}>
+      <h3 ref={invoiceHeading} tabIndex={-1} style={{ margin: 0 }}>{t('Prepaid invoice', 'فاتورة الدفع المسبق')}</h3>
       {invoiceId && <Button disabled={!canAct} onClick={() => {
         moveFocus.current = 'archive';
         setInvoiceId('');
@@ -351,19 +356,19 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
       {!platform && invoice.state === 'due' && !invoiceId &&
         <ClaimForm key={invoice.id} {...{ invoice, methods: data.methods, today: data.today, command, t }} allowed={canAct} />}
     </div>}
-    {(platform || data.creditBalance > 0) && <p>{t('Unapplied payment credit', 'رصيد الدفع الدائن غير المستخدم')} <bdi>{money(data.creditBalance)}</bdi></p>}
-    {platform && financeInvoice && <section>
+    {(platform || data.creditBalance > 0) && <p className="apex-role-badge">{t('Unapplied payment credit', 'رصيد الدفع الدائن غير المستخدم')} <bdi>{money(data.creditBalance)}</bdi></p>}
+    {platform && financeInvoice && <section className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
       <h3>{t('Prepaid finance', 'مالية الدفع المسبق')}</h3>
       <p>{t('Covered dates', 'تواريخ التغطية')} <bdi>{financeInvoice.start} – {financeInvoice.end}</bdi></p>
       <p>{t('Cash collected upfront', 'النقد المحصّل مقدماً')} <bdi>{money(financeInvoice.cash)}</bdi> · <bdi>{financeInvoice.transferredOn}</bdi></p>
       <p>{t('Revenue recognized to date', 'الإيراد المعترف به حتى اليوم')} <bdi>{money(recognized)}</bdi> ·
         {' '}{t('Remaining prepaid revenue', 'الإيراد المدفوع مقدماً المتبقي')} <bdi>{money(financeInvoice.paid - recognized)}</bdi></p>
-      <table><caption>{t('Revenue by service month', 'الإيراد حسب شهر الخدمة')}</caption>
+      <div style={{ overflowX: 'auto' }}><table className="workspace-table"><caption>{t('Revenue by service month', 'الإيراد حسب شهر الخدمة')}</caption>
         <thead><tr><th scope="col">{t('Service month start', 'بداية شهر الخدمة')}</th><th scope="col">{t('Allocated', 'المخصص')}</th>
           <th scope="col">{t('Recognized', 'المعترف به')}</th></tr></thead>
         <tbody>{data.recognition.map(month => <tr key={month.month}><td><bdi>{month.month}</bdi></td>
           <td><bdi>{money(month.amount)}</bdi></td><td><bdi>{money(month.recognized)}</bdi></td></tr>)}</tbody>
-      </table>
+      </table></div>
     </section>}
     {platform && <PrepaidHistory {...{ t, read, view, refresh }} section="audit" allowed={canAct} stateLabels={state} onInvoice={selectInvoice} />}
   </section>;
