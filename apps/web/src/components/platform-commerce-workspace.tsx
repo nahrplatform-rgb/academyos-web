@@ -129,8 +129,6 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
   const [storageBytes, setStorageBytes] = useState(0);
   const [storageMeasuredOn, setStorageMeasuredOn] = useState('');
   const [convertingDemoId, setConvertingDemoId] = useState<string | null>(null);
-  const [whopBusy, setWhopBusy] = useState(false);
-  const [whopNotice, setWhopNotice] = useState('');
   const version = useRef(0);
   const mutation = useRef(false);
 
@@ -265,57 +263,6 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     : !context.plans.some(item => item.version === 2) ? 2 : null;
   const selectedClaim = context?.claims.find(claim => claim.id === claimId && claim.state === 'pending');
   const claimPending = context?.claims.some(claim => claim.state === 'pending');
-  const activePlan = context
-    ? (context.subscription
-      ? context.plans.find(item => item.version === context.subscription!.planVersion) ?? context.plans[0]
-      : context.plans[0])
-    : undefined;
-
-  async function startWhopCheckout() {
-    if (!academy || !activePlan || whopBusy) return;
-    setWhopBusy(true);
-    setWhopNotice('');
-    try {
-      const externalPlanId = activePlan.whopPlanId?.trim() || `plan_v${activePlan.version}`;
-      const response = await fetch('/api/platform-commerce', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({
-          action: 'whop_checkout_create',
-          academy,
-          operation: crypto.randomUUID(),
-          planVersionId: activePlan.id,
-          externalPlanId,
-          locale: ar ? 'ar' : 'en',
-        }),
-      });
-      const result = await response.json().catch(() => ({})) as { data?: { checkoutUrl?: string }; error?: string };
-      if (response.ok && result.data?.checkoutUrl) {
-        window.location.assign(result.data.checkoutUrl);
-        return;
-      }
-      if (result.error === 'whop_not_configured') {
-        setWhopNotice(t(
-          'Whop International checkout is not configured yet (awaiting Whop API keys). Use Manual Prepaid billing for now.',
-          'الدفع الدولي عبر Whop غير مهيأ بعد (بانتظار مفاتيح Whop). يرجى استخدام الدفع اليدوي المسبق حالياً.',
-        ));
-        return;
-      }
-      setWhopNotice(t(
-        'Could not start Whop checkout right now. Please try again or use Manual Prepaid billing.',
-        'تعذر بدء الدفع عبر Whop حالياً. حاول مجدداً أو استخدم الدفع اليدوي المسبق.',
-      ));
-    } catch {
-      setWhopNotice(t(
-        'Could not start Whop checkout right now. Please try again or use Manual Prepaid billing.',
-        'تعذر بدء الدفع عبر Whop حالياً. حاول مجدداً أو استخدم الدفع اليدوي المسبق.',
-      ));
-    } finally {
-      setWhopBusy(false);
-    }
-  }
   const labels: Record<string, string> = {
     scheduled: t('Scheduled', 'مجدولة'), trial: t('Trial', 'تجريبية'), due: t('Due', 'مستحقة'),
     grace: t('Grace period', 'فترة السماح'), restricted: t('Restricted', 'مقيدة'), active: t('Active', 'نشطة'),
@@ -491,21 +438,18 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
           initialInvoice={selectedInvoice} locale={ar ? 'ar' : 'en'} read={readPrepaid} />}
         {!platform && academy && (
           <section id="commercial-online-providers" aria-labelledby="commercial-online-providers-title" style={{ display: 'grid', gap: '0.5rem', marginBlock: '1rem' }}>
-            <h2 id="commercial-online-providers-title">{t('Online payment providers', 'مزودو الدفع الإلكتروني')}</h2>
+            <h2 id="commercial-online-providers-title">{t('Payment channels', 'قنوات الدفع')}</h2>
             <ul style={{ margin: 0, paddingInlineStart: '1.25rem', display: 'grid', gap: '0.25rem' }}>
               <li>{t('Manual Prepaid — Active (InstaPay, mobile wallet, or bank transfer with payment proof review).', 'الدفع اليدوي المسبق — نشط (إنستاباي، محفظة إلكترونية، أو تحويل بنكي مع مراجعة إثبات الدفع).')}</li>
-              <li>{t('Paymob Egypt — 30-day cycle (awaiting merchant Test Mode keys).', 'بايموب مصر — دورة 30 يوماً (بانتظار مفاتيح وضع الاختبار للتاجر).')}</li>
-              <li>{t('Whop International — Card & global checkout (Merchant of Record).', 'Whop الدولي — الدفع بالبطاقات والدفع العالمي (تاجر مسجل).')}</li>
+              <li>{t('Paymob Egypt — On hold.', 'بايموب مصر — قيد الإيقاف المؤقت.')}</li>
+              <li>{t('Whop International — On hold.', 'Whop الدولي — قيد الإيقاف المؤقت.')}</li>
             </ul>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-              <Button type="button" disabled={!allowed || whopBusy || !activePlan} onClick={() => void startWhopCheckout()}>
-                {whopBusy
-                  ? t('Opening Whop checkout…', 'جارٍ فتح صفحة الدفع في Whop…')
-                  : t('Subscribe via Whop (International)', 'الاشتراك عبر Whop (دولي)')}
-              </Button>
-              {!activePlan && <span>{t('An active catalog plan is required before starting Whop checkout.', 'يلزم وجود خطة نشطة في الكتالوج قبل بدء الدفع عبر Whop.')}</span>}
-            </div>
-            {whopNotice && <p role="status">{whopNotice}</p>}
+            <p role="status">
+              {t(
+                'Online payment providers (Paymob Egypt and Whop International) are currently on hold. Manual Prepaid (InstaPay / Wallet) is active.',
+                'مزودا الدفع الإلكتروني (بايموب مصر وWhop الدولي) قيد الإيقاف المؤقت حالياً. الدفع اليدوي المسبق (إنستاباي / المحفظة) نشط.',
+              )}
+            </p>
           </section>
         )}
         {!platform && academy && context.launchSettingsAvailable && <PlatformAcademyBillingSettings key={`settings:${academy}`}

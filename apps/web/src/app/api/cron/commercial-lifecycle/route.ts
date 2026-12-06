@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 import { recordCommercialTelemetry } from '@/lib/commercial-observability';
+import { processDueBillingReminders, type DueReminderCandidate } from '@/lib/emails/commercial-reminders';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
@@ -14,10 +15,32 @@ function validCronSecret(header: string | null, expected: string | undefined): b
   return actual.length === target.length && timingSafeEqual(actual, target);
 }
 
+async function callServiceRpc<T>(
+  supabaseUrl: string,
+  serviceKey: string,
+  name: string,
+  body: Record<string, unknown>,
+): Promise<T> {
+  const res = await fetch(`${supabaseUrl}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20000),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`${name}_failed`);
+  return (await res.json()) as T;
+}
+
 /**
  * Daily authenticated commercial lifecycle schedule (Vercel Cron).
- * Executes `x30_run_commercial_lifecycle_cron_v1` in PostgreSQL to expire old exports,
- * purge >90d prepaid proofs, hold/delete inactive demos (90d/180d), and advance retention.
+ * Executes `x30_run_commercial_lifecycle_cron_v1`, then lists due bilingual
+ * billing reminders (`x30_list_due_reminders_v1`) and records deliveries
+ * (`x30_record_notification_v1`).
  */
 export async function GET(request: NextRequest) {
   const startedAt = Date.now();
@@ -46,19 +69,41 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/x30_run_commercial_lifecycle_cron_v1`, {
-      method: 'POST',
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: '{}',
-      signal: AbortSignal.timeout(25000),
-      cache: 'no-store',
-    });
-    if (!res.ok) throw new Error('cron_rpc_failed');
-    const summary = await res.json();
+    const lifecycleSummary = await callServiceRpc<Record<string, unknown>>(
+      supabaseUrl,
+      serviceKey,
+      'x30_run_commercial_lifecycle_cron_v1',
+      {},
+    );
+
+    let reminderStats = { remindersChecked: 0, remindersSent: 0, remindersSkipped: 0 };
+    try {
+      const candidates = await callServiceRpc<DueReminderCandidate[]>(
+        supabaseUrl,
+        serviceKey,
+        'x30_list_due_reminders_v1',
+        {},
+      );
+      if (Array.isArray(candidates) && candidates.length > 0) {
+        reminderStats = await processDueBillingReminders(candidates, {
+          env: process.env,
+          recordNotification: async entry => {
+            await callServiceRpc(supabaseUrl, serviceKey, 'x30_record_notification_v1', {
+              p_academy_id: entry.academyId,
+              p_template_key: entry.templateKey,
+              p_recipient_hash: entry.recipientHash,
+              p_provider_message_id: entry.providerMessageId,
+              p_status: entry.status,
+              p_dedupe_key: entry.dedupeKey,
+            });
+          },
+        });
+      }
+    } catch {
+      // Non-blocking: lifecycle transitions already committed cleanly.
+    }
+
+    const summary = { ...lifecycleSummary, ...reminderStats };
     recordCommercialTelemetry({
       route: 'platform-commerce',
       action: 'cron_commercial_lifecycle',

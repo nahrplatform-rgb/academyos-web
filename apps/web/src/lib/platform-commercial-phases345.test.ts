@@ -3,6 +3,7 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { sendCommercialEmail } from './email';
 import { buildBillingNoticeEmail, buildDemoVerificationEmail } from './emails/commercial-templates';
+import { hashRecipientEmail, processDueBillingReminders } from './emails/commercial-reminders';
 import { DATABASE_ORIGIN, GatewayError, gatewayRequest } from './onboarding-gateway';
 import { buildPaymobPlanPayload, PAYMOB_BILLING_CYCLE_DAYS, verifyPaymobSubscriptionWebhook } from './payments/paymob';
 import { createWhopCheckoutConfiguration, verifyWhopWebhook } from './payments/whop';
@@ -68,6 +69,13 @@ test('Phase 3: buildBillingNoticeEmail renders all 4 kinds in EN and AR with HTM
       arSubject: /تذكير بقرب انتهاء التغطية/,
       enText: /Paid coverage for/,
       arText: /تنتهي التغطية المدفوعة/,
+    },
+    {
+      kind: 'invoice_due',
+      enSubject: /Payment reminder/,
+      arSubject: /تذكير بسداد الفاتورة/,
+      enText: /open subscription invoice.*due on/i,
+      arText: /تستحق فاتورة اشتراك/,
     },
     {
       kind: 'plan_change_acceptance',
@@ -176,6 +184,54 @@ test('Phase 3: sendCommercialEmail enforces config and allowlist before calling 
   assert.equal(captured[0].headers.get('Idempotency-Key'), 'demo-verif-123');
   assert.deepEqual(captured[0].body.to, ['allowed@example.test']);
   assert.equal(captured[0].body.html, '<p>Code: 123456</p>');
+});
+
+test('Phase 3: processDueBillingReminders sends allowlisted reminders, hashes recipients, and skips non-allowlisted recipients without logging', async () => {
+  const logged: Array<{ academyId: string; templateKey: string; recipientHash: string; status: string; dedupeKey: string }> = [];
+  const transport: typeof fetch = async () => Response.json({ id: 'resend_reminder_001' });
+
+  const result = await processDueBillingReminders(
+    [
+      {
+        academyId: ACADEMY_ID,
+        academyName: 'Apex Club',
+        templateKey: 'coverage_expiring',
+        recipientEmail: 'ALLOWED@example.test',
+        dedupeKey: `coverage_expiring:${ACADEMY_ID}:2026-12-10:7`,
+        periodEnd: '2026-12-10',
+        amountMinor: 150000,
+      },
+      {
+        academyId: ACADEMY_ID,
+        academyName: 'Apex Club',
+        templateKey: 'invoice_due',
+        recipientEmail: 'outside@example.test',
+        dedupeKey: `invoice_due:inv-1:2026-12-08`,
+        dueOn: '2026-12-08',
+        amountMinor: 150000,
+      },
+    ],
+    {
+      env: VALID_STAGING_EMAIL_ENV,
+      recordNotification: async entry => {
+        logged.push({
+          academyId: entry.academyId,
+          templateKey: entry.templateKey,
+          recipientHash: entry.recipientHash,
+          status: entry.status,
+          dedupeKey: entry.dedupeKey,
+        });
+      },
+      transport,
+    },
+  );
+
+  assert.deepEqual(result, { remindersChecked: 2, remindersSent: 1, remindersSkipped: 1 });
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0].templateKey, 'coverage_expiring');
+  assert.equal(logged[0].status, 'sent');
+  assert.equal(logged[0].recipientHash, hashRecipientEmail('allowed@example.test'));
+  assert.match(logged[0].recipientHash, /^[a-f0-9]{64}$/);
 });
 
 test('Phase 3: platformCommerceRequest validates demo_issue_verification, demo_confirm_verification, and convert_demo', () => {

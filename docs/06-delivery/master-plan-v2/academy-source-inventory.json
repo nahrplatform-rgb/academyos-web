@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "33c668cc60c947e7a3f0fd1ef8a9fa7a46b7182b",
+  "source_anchor": "975cf9a69a685e24227fdaea9bd3fc4b3183c2c3",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -280,8 +280,8 @@
     },
     {
       "path": "apps/web/src/app/api/cron/commercial-lifecycle/route.ts",
-      "sha256": "3eef9a549338a21f056f72294f423ec6b462f42fb8f3e3dfe3eb7bf425bd34c5",
-      "bytes": 3121
+      "sha256": "28b3555ca8aa26827a2ffe94e14f2c6d8256f19ad5a778418b51da249e775f2d",
+      "bytes": 4581
     },
     {
       "path": "apps/web/src/app/api/development/route.ts",
@@ -489,11 +489,6 @@
       "bytes": 376
     },
     {
-      "path": "apps/web/src/components/academy-owner-commercial-workspace.tsx",
-      "sha256": "08a33a73afd661efe19905787dddacd5dedcd5dcd6bd3b46b9c45af258e81eaa",
-      "bytes": 12350
-    },
-    {
       "path": "apps/web/src/components/admission-directory.tsx",
       "sha256": "0ee94174a051df6597ccc16d8f20958a4d501cb6327b872654d3430832290a18",
       "bytes": 14913
@@ -595,8 +590,8 @@
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "a3dc38644999922dacac66e3714b8986ddd3e5075f1fd9fb22319e05b1f34aa6",
-      "bytes": 53306
+      "sha256": "cccb82f249c97a320e5242490be0a4f0745bc78dd831c04e0c27a605518d5857",
+      "bytes": 50480
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",
@@ -924,9 +919,14 @@
       "bytes": 3705
     },
     {
+      "path": "apps/web/src/lib/emails/commercial-reminders.ts",
+      "sha256": "3bd2be000fe4622b3b493a59185727c32d59de00147ddfede49d07fceeb08524",
+      "bytes": 4038
+    },
+    {
       "path": "apps/web/src/lib/emails/commercial-templates.ts",
-      "sha256": "fcda58e1217b9575e5faef968e00909c914ec183c06108d73c10b2f2fbad2a77",
-      "bytes": 4923
+      "sha256": "d1b9feeb939d025cc85c496babcd9893798d5fdb2434cf5c340665bab5f20022",
+      "bytes": 5680
     },
     {
       "path": "apps/web/src/lib/experience-format.test.ts",
@@ -1150,8 +1150,8 @@
     },
     {
       "path": "apps/web/src/lib/platform-commercial-phases345.test.ts",
-      "sha256": "02d97e9270cb02c69b1b3810de3e6180a347a58c01f39d8fd07b666162f4aa76",
-      "bytes": 19895
+      "sha256": "dd9e89dd25558706342df768761303d0230cdedc60555ec234c33d377f7e8daf",
+      "bytes": 21986
     },
     {
       "path": "apps/web/src/lib/platform-e2e-wiring.test.ts",
@@ -1812,6 +1812,11 @@
       "path": "supabase/migrations/20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql",
       "sha256": "5cd9f0fa6bccf2a4ee70e90e268aefb14351bd08d844de803e7fa743a5bf398e",
       "bytes": 18492
+    },
+    {
+      "path": "supabase/migrations/20261216120000_ex30_cron_billing_reminders.sql",
+      "sha256": "8526969ffb8499f7e4848e70e1091f46ef90441c3d29b63b1fc2807274aedcc5",
+      "bytes": 5817
     }
   ],
   "page_paths": [
@@ -2860,10 +2865,10 @@
     }
   ],
   "counts": {
-    "source_files": 362,
+    "source_files": 363,
     "page_paths": 49,
     "api_routes": 37,
-    "migrations": 76
+    "migrations": 77
   },
   "pwa_metadata": {
     "public_manifest_present": false,

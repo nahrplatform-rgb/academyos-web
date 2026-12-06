@@ -47,7 +47,7 @@ export function buildDemoVerificationEmail(input: {
 
 export function buildBillingNoticeEmail(input: {
   locale: CommercialEmailLocale;
-  kind: 'invoice_issued' | 'settlement_confirmed' | 'coverage_expiring' | 'plan_change_acceptance';
+  kind: 'invoice_issued' | 'invoice_due' | 'settlement_confirmed' | 'coverage_expiring' | 'plan_change_acceptance';
   academyName: string;
   amountFormatted?: string;
   dateLabel?: string;
@@ -66,6 +66,13 @@ export function buildBillingNoticeEmail(input: {
     const lines = ar
       ? [`تنتهي التغطية المدفوعة لأكاديمية ${name} في ${input.dateLabel ?? '—'}.`, 'يمكنك اختيار مدة الدفع المسبق التالية من صفحة خطة الأكاديمية.']
       : [`Paid coverage for ${name} ends on ${input.dateLabel ?? '—'}.`, 'You can choose your next prepaid term from the Academy Plan page.'];
+    return { subject, text: lines.join('\n\n'), html: wrapHtml(input.locale, subject, lines) };
+  }
+  if (input.kind === 'invoice_due') {
+    const subject = ar ? `تذكير بسداد الفاتورة — ${name}` : `Payment reminder — ${name}`;
+    const lines = ar
+      ? [`تستحق فاتورة اشتراك أكاديمية ${name} بقيمة ${input.amountFormatted ?? '—'} بتاريخ ${input.dateLabel ?? '—'}.`, 'يمكنك إتمام الدفع اليدوي المسبق من صفحة خطة الأكاديمية.']
+      : [`An open subscription invoice for ${name} (${input.amountFormatted ?? '—'}) is due on ${input.dateLabel ?? '—'}.`, 'You can submit Manual Prepaid payment proof from the Academy Plan page.'];
     return { subject, text: lines.join('\n\n'), html: wrapHtml(input.locale, subject, lines) };
   }
   if (input.kind === 'plan_change_acceptance') {
