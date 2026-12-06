@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "3a6341bc61ef50d06ace65596e83f5dba510b272",
+  "source_anchor": "d660e1871e111d8f2fed221b2154c35eb327545a",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -264,6 +264,11 @@
       "bytes": 534
     },
     {
+      "path": "apps/web/src/app/api/appearance/route.ts",
+      "sha256": "43dde21cbd86c59b3cde79b5a4208c4d7ee751d5ba681c37bf20d62ca09ce1c3",
+      "bytes": 2602
+    },
+    {
       "path": "apps/web/src/app/api/attendance/route.ts",
       "sha256": "f653d31b4c733cf60736229b0c6f37f807f477ff47a2d539c18872472ee25a23",
       "bytes": 2866
@@ -455,13 +460,13 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "b1d05d0c0be187540a79e6bacddf24b32bd564c66da0734207dffada78f9b7db",
-      "bytes": 103286
+      "sha256": "bd46c82fa953cd072f91bd4d7e24ce96f4b08ca2b26031273ff6ef32f2b32b75",
+      "bytes": 80603
     },
     {
       "path": "apps/web/src/app/layout.tsx",
-      "sha256": "4336afbc00cb7fcbd55a3a67210b6b0b570676fe386462428f15fc0e1a3823c1",
-      "bytes": 612
+      "sha256": "042312ef42be98f54ba92318d08782ca7294bd9cee1f1ff35df2e3b243cf8881",
+      "bytes": 3985
     },
     {
       "path": "apps/web/src/app/manifest.ts",
@@ -492,6 +497,21 @@
       "path": "apps/web/src/components/admission-directory.tsx",
       "sha256": "0ee94174a051df6597ccc16d8f20958a4d501cb6327b872654d3430832290a18",
       "bytes": 14913
+    },
+    {
+      "path": "apps/web/src/components/apex/apex-appearance-studio.tsx",
+      "sha256": "d84cc9b71976e5fcacff7c58fc894a0b66a6efbf954056d6ce9d2955efa7f083",
+      "bytes": 27929
+    },
+    {
+      "path": "apps/web/src/components/apex/apex-command-search.tsx",
+      "sha256": "e026a40472eac0e95073559ed11077e1dc3314ae1673c09ab2161ee306157b53",
+      "bytes": 9594
+    },
+    {
+      "path": "apps/web/src/components/apex/apex-tabs.tsx",
+      "sha256": "5d00186a159c5399bca766fdff0f8e585c48ef896a14509e01c083bfa5f1fc0c",
+      "bytes": 2412
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",
@@ -715,8 +735,8 @@
     },
     {
       "path": "apps/web/src/components/theme-toggle.tsx",
-      "sha256": "c3ab460e6af3898260ca52ae33d421cc504608ec08b44ca85a3cf9e6edc6c32e",
-      "bytes": 1387
+      "sha256": "3add4a9c4ef12c5e7b8f113287c651c03c5d0b3beb08d31dafefb741d54b5bc9",
+      "bytes": 1420
     },
     {
       "path": "apps/web/src/components/timezone-select.tsx",
@@ -739,9 +759,14 @@
       "bytes": 32510
     },
     {
+      "path": "apps/web/src/components/ui/apex-primitives.tsx",
+      "sha256": "3781395e1810f0721d5e0fca79082c3b77a63f92e12e90d6bce12e3163e24bea",
+      "bytes": 7273
+    },
+    {
       "path": "apps/web/src/components/ui/controls.tsx",
-      "sha256": "7367530924543eb52cd5b2803c9fddfdf4eef8ca00923cb8a1ded523d611a29e",
-      "bytes": 760
+      "sha256": "62a13a872d8c99ef54cc76e6eafa5707ad121a633670be0c74127c404e9ad901",
+      "bytes": 1496
     },
     {
       "path": "apps/web/src/components/workspace-launch.tsx",
@@ -765,8 +790,8 @@
     },
     {
       "path": "apps/web/src/components/workspace-panes.tsx",
-      "sha256": "28f637c6b6ed95234886392ccedce94823cdbad6b156de63267f9e8d9bc9eb0e",
-      "bytes": 6821
+      "sha256": "84ea4cfcbfc93d33449fff1952fd8641610bcd21b2b33b2e320e5133750a3d87",
+      "bytes": 8946
     },
     {
       "path": "apps/web/src/components/workspace-runtime.tsx",
@@ -780,8 +805,8 @@
     },
     {
       "path": "apps/web/src/components/workspace-shell.tsx",
-      "sha256": "0535e7f5131a187a99354fd6c772d69ad49b8aebc477bb1a602250c80df39cfe",
-      "bytes": 13011
+      "sha256": "8309a2802a8c90997abd577ef3dc6f250443997023aa008d1fe7a2d32c0dbbee",
+      "bytes": 17257
     },
     {
       "path": "apps/web/src/instrumentation-client.ts",
@@ -792,6 +817,21 @@
       "path": "apps/web/src/instrumentation.ts",
       "sha256": "f50a52808eeb75d66ff4990ecedeca4f92e0ed93ceec9bb4fb7e5205d7dbe3bb",
       "bytes": 309
+    },
+    {
+      "path": "apps/web/src/lib/apex-appearance-schema.ts",
+      "sha256": "18b972f5fe22a0328b8cedac7e6b2dcb3dc3c6fc882490bdf73d61ae536d56ca",
+      "bytes": 7767
+    },
+    {
+      "path": "apps/web/src/lib/apex-appearance.test.ts",
+      "sha256": "b04d087e64bee3a0017a71fc48dbb02ef05e7ed01a36eea3ec7b1fefc27736de",
+      "bytes": 11615
+    },
+    {
+      "path": "apps/web/src/lib/apex-appearance.ts",
+      "sha256": "d311ab66d3823b133e309d1e63c8b72ba1c4cbf19dc5d769ff65ab8889ff98ae",
+      "bytes": 15674
     },
     {
       "path": "apps/web/src/lib/attendance.test.ts",
@@ -1050,8 +1090,8 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-gateway.ts",
-      "sha256": "760fcc5ce20b49023f815dfcfc0374ae7035d36e4c082f33d6d1bef568351216",
-      "bytes": 6422
+      "sha256": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
+      "bytes": 6492
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
@@ -1822,6 +1862,11 @@
       "path": "supabase/migrations/20261217120000_ex30_fix_export_payload_columns.sql",
       "sha256": "f1b08094e2ba8a40cc2875acfaa2e7f7142c71dbc713ed1058b748d58832c518",
       "bytes": 6968
+    },
+    {
+      "path": "supabase/migrations/20261218120000_apex_user_appearance_preferences.sql",
+      "sha256": "dd64f0ce1cadf952627c58045f57156c57ceee1e310fdcf58ad5cf41a6296e0a",
+      "bytes": 3652
     }
   ],
   "page_paths": [
@@ -1876,6 +1921,7 @@
     "apps/web/src/app/prepared-workspace/page.tsx"
   ],
   "api_route_paths": [
+    "apps/web/src/app/api/appearance/route.ts",
     "apps/web/src/app/api/attendance/route.ts",
     "apps/web/src/app/api/billing/route.ts",
     "apps/web/src/app/api/class-media/route.ts",
@@ -2870,10 +2916,10 @@
     }
   ],
   "counts": {
-    "source_files": 364,
+    "source_files": 373,
     "page_paths": 49,
-    "api_routes": 37,
-    "migrations": 78
+    "api_routes": 38,
+    "migrations": 79
   },
   "pwa_metadata": {
     "public_manifest_present": false,
