@@ -1,6 +1,19 @@
 {
-  "reactMode": "development",
+  "reactMode": "production",
+  "directoryResumeReads": 1,
+  "profileResumeReads": 1,
+  "reviewResumeReads": 0,
   "cases": [
+    "Extended private fields and paired contact, blocked archive, exact archive recovery after reload, archived lookup and Arabic restore",
+    "EN review and AR same-original name correction recovery after reload, confirmed read failure, and read-only retry",
+    "EN/AR alternate name saved once, profiled and found by both names",
+    "API401 distinct from denial;EN/AR mask and one profile retry",
+    "same-account draft fields survive API401 without a create",
+    "unknown original survives401 and reconciles the same ID without a second create",
+    "held checked directory/profile stay mounted for1read;initial/denial and original guards retained",
+    "single EN/AR confirmed-write/read-failure message with1read retry",
+    "18-player scoped directory and filtered-empty recovery",
+    "central duplicate comparison at3203907681440",
     "duplicate distinction",
     "existing profile no create",
     "stale duplicate review",
@@ -17,7 +30,7 @@
     "short search explains minimum; debounce fetches valid query",
     "auth initialization timeout offers retry with zero private calls"
   ],
-  "creates": 3,
+  "creates": 6,
   "errors": [],
   "scope": "Actual React component; synthetic session and HTTP responses. Database tested separately."
 }

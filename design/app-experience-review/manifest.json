@@ -1,6 +1,6 @@
 {
-  "source": "481e8bcfdced1966ca9322afff42af5a32452e90",
-  "generatedAt": "2026-12-06T05:04:57.322Z",
+  "source": "d660e1871e111d8f2fed221b2154c35eb327545a",
+  "generatedAt": "2026-12-06T16:34:04.591Z",
   "inputs": {
     "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "7c511243f57c235e15ae8c70550dc098cf3e63bf3753665356ac0f5d4c626479",
     "apps/web/src/app/[locale]/invitation/page.tsx": "5fb4f9047c15cce66a5fd7866182dfe9d58192e50191893ed0199e033969338f",
@@ -54,7 +54,7 @@
     "apps/web/src/app/api/class-media/route.ts": "7766165617348e9fe595ffa0f7de8fb7af8cc42f1f308db66d20ca7dc885cab2",
     "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
     "apps/web/src/app/api/trainer-compensation/route.ts": "0d6d2ddd7a697a54ff2141b745d6d602d6c95197c8157e5423b4a7ac083c840b",
-    "apps/web/src/app/globals.css": "ef46fb26c154a85463da75575ae5c853e641582e3bd14286d9b8129600c5f2bd",
+    "apps/web/src/app/globals.css": "bd46c82fa953cd072f91bd4d7e24ce96f4b08ca2b26031273ff6ef32f2b32b75",
     "apps/web/src/app/layout.tsx": "042312ef42be98f54ba92318d08782ca7294bd9cee1f1ff35df2e3b243cf8881",
     "apps/web/src/app/page.tsx": "c9a2c1e855fdb86224c93f3b7cf45ee26248eb3ba5da3bc33d89b8dd9ee5655f",
     "apps/web/src/app/prepared-register/page.tsx": "170250bcd0199f30d82c3d22a84e81991109529a845b152dd4faa0713e1093ac",
@@ -63,7 +63,7 @@
     "apps/web/src/components/admission-directory.tsx": "0ee94174a051df6597ccc16d8f20958a4d501cb6327b872654d3430832290a18",
     "apps/web/src/components/apex/apex-appearance-studio.tsx": "d84cc9b71976e5fcacff7c58fc894a0b66a6efbf954056d6ce9d2955efa7f083",
     "apps/web/src/components/apex/apex-command-search.tsx": "e026a40472eac0e95073559ed11077e1dc3314ae1673c09ab2161ee306157b53",
-    "apps/web/src/components/apex/apex-tabs.tsx": "e7c6c8f50f07d6de57e2dec2d76912ceb45b86123f3a3435194d854de0886709",
+    "apps/web/src/components/apex/apex-tabs.tsx": "5d00186a159c5399bca766fdff0f8e585c48ef896a14509e01c083bfa5f1fc0c",
     "apps/web/src/components/attendance-workspace.tsx": "096cf599895990ba3862e2062154cfab4dc1621f01947a26323db8a63bf18e25",
     "apps/web/src/components/billing-workspace.tsx": "5c4eb9dead66db32204b5cce3d2b5cc0a58801b2278110871942fc83f6bf9496",
     "apps/web/src/components/change-preview-screen.tsx": "18edddafe3d086fab68287897143df0d009f7bcc72575c333b1dd9e105168ad1",
@@ -214,9 +214,9 @@
     "supabase/migrations/20261208120000_ex30_prepaid_history_documents.sql": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77",
     "supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec"
   },
-  "capturePackSha256": "5f781494c6c58d1df2cdb3a77b9a47f91abd438fa09a01011257851d2ab95281",
-  "htmlSha256": "e01f3598f22654f64c8b82a14bab90ddd6303afbf78644f34651e4a3717df643",
-  "frames": 2667,
+  "capturePackSha256": "9bdbf31c8269792b39f6bb7be4a0b168d3812d620fd851db0b4f0d1fe0a78f02",
+  "htmlSha256": "d0fd2c5dd668e2a6a81c17b3e23b9338d0d23d80464c10365ab0f9b6dc204dbe",
+  "frames": 2659,
   "transitions": 3316,
   "sourceFiles": 120,
   "sourceLiterals": 13540,
@@ -291,19 +291,19 @@
     },
     {
       "id": "billing",
-      "frames": 120
+      "frames": 122
     },
     {
       "id": "trainer-compensation",
-      "frames": 136
+      "frames": 132
     },
     {
       "id": "platform-commerce",
-      "frames": 388
+      "frames": 383
     },
     {
       "id": "class-media",
-      "frames": 24
+      "frames": 23
     }
   ],
   "captureGaps": []

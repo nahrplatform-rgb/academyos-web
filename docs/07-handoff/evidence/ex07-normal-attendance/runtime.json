@@ -78,11 +78,11 @@
               "mode": "canonical",
               "locale": "en",
               "width": 390,
-              "firstRowTop": 432,
-              "markBottom": 556,
-              "minimumMarkHeight": 48,
-              "minimumMarkWidth": 109,
-              "reviewTop": 726,
+              "firstRowTop": 504,
+              "markBottom": 645,
+              "minimumMarkHeight": 44,
+              "minimumMarkWidth": 68,
+              "reviewTop": 3253,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -93,11 +93,11 @@
               "mode": "canonical",
               "locale": "en",
               "width": 360,
-              "firstRowTop": 446,
-              "markBottom": 570,
-              "minimumMarkHeight": 48,
-              "minimumMarkWidth": 99,
-              "reviewTop": 726,
+              "firstRowTop": 504,
+              "markBottom": 645,
+              "minimumMarkHeight": 44,
+              "minimumMarkWidth": 68,
+              "reviewTop": 3253,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -108,11 +108,11 @@
               "mode": "canonical",
               "locale": "en",
               "width": 320,
-              "firstRowTop": 446,
-              "markBottom": 570,
-              "minimumMarkHeight": 48,
-              "minimumMarkWidth": 86,
-              "reviewTop": 721,
+              "firstRowTop": 520,
+              "markBottom": 709,
+              "minimumMarkHeight": 44,
+              "minimumMarkWidth": 68,
+              "reviewTop": 4140,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -157,11 +157,11 @@
               "mode": "canonical",
               "locale": "ar",
               "width": 390,
-              "firstRowTop": 438,
-              "markBottom": 562,
-              "minimumMarkHeight": 48,
-              "minimumMarkWidth": 109,
-              "reviewTop": 726,
+              "firstRowTop": 553,
+              "markBottom": 708,
+              "minimumMarkHeight": 44,
+              "minimumMarkWidth": 55,
+              "reviewTop": 3558,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -172,11 +172,11 @@
               "mode": "canonical",
               "locale": "ar",
               "width": 360,
-              "firstRowTop": 434,
-              "markBottom": 558,
-              "minimumMarkHeight": 48,
-              "minimumMarkWidth": 99,
-              "reviewTop": 726,
+              "firstRowTop": 556,
+              "markBottom": 711,
+              "minimumMarkHeight": 44,
+              "minimumMarkWidth": 55,
+              "reviewTop": 3561,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -187,11 +187,11 @@
               "mode": "canonical",
               "locale": "ar",
               "width": 320,
-              "firstRowTop": 434,
-              "markBottom": 558,
-              "minimumMarkHeight": 48,
-              "minimumMarkWidth": 86,
-              "reviewTop": 726,
+              "firstRowTop": 622,
+              "markBottom": 782,
+              "minimumMarkHeight": 44,
+              "minimumMarkWidth": 55,
+              "reviewTop": 3706,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -244,7 +244,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=e2edf682-294e-4f8b-aa21-da02389b3c4b"
+          "task": "#attendance-return=cc5b3d04-a581-48f5-9c3b-50699af66ed0"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -318,15 +318,15 @@
         "documents": 1,
         "beforeScroll": {
           "center": 0,
-          "document": 0
+          "document": 42
         },
         "afterScroll": {
           "center": 0,
-          "document": 0
+          "document": 42
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=0de76cb2-cbbf-4683-a4b8-8ce9b2057dba"
+          "task": "#attendance-return=04f9971d-901f-4bed-90f8-d7bd4f26a276"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -365,11 +365,11 @@
         "documents": 1,
         "beforeScroll": {
           "center": 0,
-          "document": 0
+          "document": 42
         },
         "afterScroll": {
           "center": 0,
-          "document": 0
+          "document": 42
         },
         "focus": {
           "id": "owner-today-attention",
@@ -453,7 +453,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#correction-return=96c3e063-854e-4800-9f41-af0de66a2727"
+          "task": "#correction-return=34124b64-85a8-4036-93ad-ee533bb4884b"
         },
         "dirtyCancelPreserved": true
       },
@@ -492,11 +492,11 @@
         "documents": 1,
         "beforeScroll": {
           "center": 0,
-          "document": 0
+          "document": 17
         },
         "afterScroll": {
           "center": 0,
-          "document": 0
+          "document": 17
         },
         "focus": {
           "id": "owner-today-attention",
@@ -535,7 +535,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=ccb78771-aabe-44d9-9c1b-1185d036ed73"
+          "task": "#development-return=a35ab2f8-1c4b-48e8-893e-5009766d43c9"
         },
         "dirtyCancelPreserved": true
       },
@@ -609,15 +609,15 @@
         "documents": 1,
         "beforeScroll": {
           "center": 0,
-          "document": 0
+          "document": 536
         },
         "afterScroll": {
           "center": 0,
-          "document": 0
+          "document": 536
         },
         "focus": {
           "id": "",
-          "task": "#development-return=a2cd1d23-413b-480a-805d-cfbe205caa6f"
+          "task": "#development-return=6533f04a-b9a0-409d-b641-e95fdf917cf4"
         },
         "dirtyCancelPreserved": true
       },
@@ -656,11 +656,11 @@
         "documents": 1,
         "beforeScroll": {
           "center": 0,
-          "document": 0
+          "document": 536
         },
         "afterScroll": {
           "center": 0,
-          "document": 0
+          "document": 536
         },
         "focus": {
           "id": "owner-today-attention",
@@ -754,7 +754,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=3b3eda62-9092-4989-8f45-8861621b4c03"
+          "task": "#publication-return=6426e0f6-e1e9-483b-9a8e-0e1adf0d073e"
         }
       },
       {
@@ -779,15 +779,15 @@
         "documents": 1,
         "beforeScroll": {
           "center": 0,
-          "document": 0
+          "document": 17
         },
         "afterScroll": {
           "center": 0,
-          "document": 0
+          "document": 17
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=33f07523-7527-4682-837e-bcce73e6b532"
+          "task": "#publication-return=e5cfe559-f6fd-4016-a5c2-e81dc997c641"
         }
       },
       {
@@ -823,11 +823,11 @@
         "documents": 1,
         "beforeScroll": {
           "center": 0,
-          "document": 0
+          "document": 17
         },
         "afterScroll": {
           "center": 0,
-          "document": 0
+          "document": 17
         },
         "focus": {
           "id": "owner-today-attention",
@@ -908,11 +908,11 @@
         "mode": "prepared",
         "locale": "en",
         "width": 390,
-        "firstRowTop": 455,
-        "markBottom": 561,
-        "minimumMarkHeight": 48,
-        "minimumMarkWidth": 109,
-        "reviewTop": 726,
+        "firstRowTop": 476,
+        "markBottom": 585,
+        "minimumMarkHeight": 44,
+        "minimumMarkWidth": 68,
+        "reviewTop": 2649,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -923,11 +923,11 @@
         "mode": "prepared",
         "locale": "en",
         "width": 360,
-        "firstRowTop": 451,
-        "markBottom": 557,
-        "minimumMarkHeight": 48,
-        "minimumMarkWidth": 99,
-        "reviewTop": 726,
+        "firstRowTop": 476,
+        "markBottom": 585,
+        "minimumMarkHeight": 44,
+        "minimumMarkWidth": 68,
+        "reviewTop": 2649,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -938,11 +938,11 @@
         "mode": "prepared",
         "locale": "en",
         "width": 320,
-        "firstRowTop": 451,
-        "markBottom": 557,
-        "minimumMarkHeight": 48,
-        "minimumMarkWidth": 86,
-        "reviewTop": 721,
+        "firstRowTop": 508,
+        "markBottom": 681,
+        "minimumMarkHeight": 44,
+        "minimumMarkWidth": 68,
+        "reviewTop": 3840,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -953,11 +953,11 @@
         "mode": "prepared",
         "locale": "ar",
         "width": 390,
-        "firstRowTop": 462,
-        "markBottom": 568,
-        "minimumMarkHeight": 48,
-        "minimumMarkWidth": 109,
-        "reviewTop": 726,
+        "firstRowTop": 555,
+        "markBottom": 664,
+        "minimumMarkHeight": 44,
+        "minimumMarkWidth": 55,
+        "reviewTop": 2729,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -968,11 +968,11 @@
         "mode": "prepared",
         "locale": "ar",
         "width": 360,
-        "firstRowTop": 458,
-        "markBottom": 564,
-        "minimumMarkHeight": 48,
-        "minimumMarkWidth": 99,
-        "reviewTop": 726,
+        "firstRowTop": 535,
+        "markBottom": 644,
+        "minimumMarkHeight": 44,
+        "minimumMarkWidth": 55,
+        "reviewTop": 2917,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -983,11 +983,11 @@
         "mode": "prepared",
         "locale": "ar",
         "width": 320,
-        "firstRowTop": 458,
-        "markBottom": 564,
-        "minimumMarkHeight": 48,
-        "minimumMarkWidth": 86,
-        "reviewTop": 726,
+        "firstRowTop": 601,
+        "markBottom": 738,
+        "minimumMarkHeight": 44,
+        "minimumMarkWidth": 55,
+        "reviewTop": 3270,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -1058,10 +1058,10 @@
     "apps/web/src/components/prepared-register-panel.tsx": "9f4e3c9a5c19dcb7cb7724f3194ff00ce8b14d19d82664d72b458bb3861f4041",
     "apps/web/src/components/prepared-register-session.tsx": "0d22aacd0fa1d5e37bc7266814577eca583e0eafb9cfb8bd955452c82d8a400c",
     "apps/web/src/components/prepared-workspace-startup.tsx": "04c416d069081f5a8709eef12fef1270c16733d7811953a23509ccc5c2b5d1a8",
-    "apps/web/src/components/workspace-shell.tsx": "0535e7f5131a187a99354fd6c772d69ad49b8aebc477bb1a602250c80df39cfe",
-    "apps/web/src/components/workspace-panes.tsx": "28f637c6b6ed95234886392ccedce94823cdbad6b156de63267f9e8d9bc9eb0e",
+    "apps/web/src/components/workspace-shell.tsx": "8309a2802a8c90997abd577ef3dc6f250443997023aa008d1fe7a2d32c0dbbee",
+    "apps/web/src/components/workspace-panes.tsx": "84ea4cfcbfc93d33449fff1952fd8641610bcd21b2b33b2e320e5133750a3d87",
     "apps/web/src/components/workspace-panel-icon.tsx": "25e6d38f430db0de251d1a81cfae9811600eb4421d121ca4630fbcab908cac4f",
-    "apps/web/src/components/theme-toggle.tsx": "c3ab460e6af3898260ca52ae33d421cc504608ec08b44ca85a3cf9e6edc6c32e",
+    "apps/web/src/components/theme-toggle.tsx": "3add4a9c4ef12c5e7b8f113287c651c03c5d0b3beb08d31dafefb741d54b5bc9",
     "apps/web/src/components/register-account-context.tsx": "644c347e5089db45905f2e45f051ec64ff7cb04149904acabccaffb858e43395",
     "apps/web/src/components/register-account-boundary.tsx": "f07c1c9bca87dd528afeb95189eeca85d3c746a69cc26466c728f88a48a49a29",
     "apps/web/src/lib/owner-register-pilot.ts": "5058a94724f29ce18fa27ee68331eb5ed4145b52db767827d26d8952ae6b01ae",
@@ -1074,7 +1074,7 @@
     "apps/web/src/lib/register-download-coordinator.ts": "ba8891c32255a9eea714479c8bb57179f44d95bccfe77ee2dfebccde15777bbe",
     "apps/web/public/prepared-workspace-worker.js": "46b3719173d6dd8ea04bc63f4210d1e14352f39ffaaa5ed6f149441018258df3",
     "apps/web/public/prepared-register-worker.js": "d94703075e35f5356f34c0441d72799b92ebea0373412a02edcdbe6cca61af4f",
-    "apps/web/src/app/globals.css": "b1d05d0c0be187540a79e6bacddf24b32bd564c66da0734207dffada78f9b7db",
+    "apps/web/src/app/globals.css": "bd46c82fa953cd072f91bd4d7e24ce96f4b08ca2b26031273ff6ef32f2b32b75",
     "apps/web/src/app/api/register-key/route.ts": "c61454155c8fc7dd2d2088e0feb30bcaf6d766f43b636ef0211a674bac49c7fb",
     "supabase/migrations/20261106174606_owner_register_binding_conflict.sql": "f355f997945a7783770f4480995622d196eb8c39a78351cffcb4df70ff9d769a",
     "package-lock.json": "861c5e9cf5e892a710ed20c7997bd7a9a9559b3b048cde760823979145d89cb2"

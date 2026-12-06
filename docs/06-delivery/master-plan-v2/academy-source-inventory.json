@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "481e8bcfdced1966ca9322afff42af5a32452e90",
+  "source_anchor": "d660e1871e111d8f2fed221b2154c35eb327545a",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -460,8 +460,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "ef46fb26c154a85463da75575ae5c853e641582e3bd14286d9b8129600c5f2bd",
-      "bytes": 75496
+      "sha256": "bd46c82fa953cd072f91bd4d7e24ce96f4b08ca2b26031273ff6ef32f2b32b75",
+      "bytes": 80603
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -510,8 +510,8 @@
     },
     {
       "path": "apps/web/src/components/apex/apex-tabs.tsx",
-      "sha256": "e7c6c8f50f07d6de57e2dec2d76912ceb45b86123f3a3435194d854de0886709",
-      "bytes": 2335
+      "sha256": "5d00186a159c5399bca766fdff0f8e585c48ef896a14509e01c083bfa5f1fc0c",
+      "bytes": 2412
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",

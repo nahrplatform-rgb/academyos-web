@@ -152,7 +152,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 34.58704100000068,
+      "elapsedMs": 15.50116700000035,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -262,8 +262,8 @@
       },
       "compiledBuild": {
         "node": "v24.14.0",
-        "sourceHash": "8d26d3b486c6be34c4bf3fa91573043634001ddbaeedd01cbcf32f326a04722a",
-        "artifactHash": "0adec6c01daaab8e9b025e4819aad421cf8b238a03cfdc31b8333131214facf1"
+        "sourceHash": "a9ec019a8de8f8a97420ec428ffa8e187612ac8c970349daf27310a0c954a0e5",
+        "artifactHash": "25929a08820944854d13dd9284bc76537e9afcb63150193d512a4f0242fbe912"
       }
     },
     "emptyOnlineRegistration": {
@@ -297,7 +297,7 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "3f0d7ee9-35e3-4276-a3df-a64947ecdafd"
+          "player_id": "eca234e7-5540-43bc-8ef1-cbdb4d613694"
         }
       }
     },
@@ -370,7 +370,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "6837bb45-584f-40ac-8e25-b0dd98893150"
+              "player_id": "0630a65e-ced1-4163-8a98-b4c8fd800279"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +412,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "1b73b8b0-3655-40b5-a986-232db57186e6"
+              "player_id": "3cc3672b-c9d7-4691-b0fc-ec223899b5df"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +449,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "e3003476-aea9-4b85-80f0-f17b4a3b6c86"
+              "player_id": "85cfa087-8bc6-45bf-92c4-d8d47e6f4bb7"
             },
             "players": 1,
             "operations": 1
@@ -489,7 +489,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "5245fa38-5bca-4b71-b666-3443429d3411"
+              "player_id": "2cc54be8-c531-40ac-98dd-3d45147a52ea"
             },
             "players": 1,
             "operations": 1
@@ -525,7 +525,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "938a018c-8e4d-4409-9187-26c4942cc65c"
+              "player_id": "fbbb6922-6359-42f1-82f6-7d28afc596ac"
             },
             "players": 1,
             "operations": 1

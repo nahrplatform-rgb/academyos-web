@@ -56,6 +56,7 @@ export function ApexTabs({
           <Link
             href={tab.href}
             prefetch={prefetch}
+            aria-label={ar ? `تبويب ${tab.label}` : `${tab.label} tab`}
             aria-current={tab.active ? 'page' : undefined}
             onClick={(e) => onSelect?.(tab.href, e)}
           >
