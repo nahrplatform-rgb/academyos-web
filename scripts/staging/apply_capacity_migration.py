@@ -22,9 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROJECT = "snpphkenmvmhpjstbeul"
 HOST_ENV = "BACKUP_DATABASE_HOST"
-EXPECTED_TAIL_BEFORE = "20261214120000"
+EXPECTED_TAIL_BEFORE = "20261215120000"
 APPROVED = [
-    ("20261215120000_ex30_e2e_wiring_exports_webhooks_cron.sql", "5cd9f0fa6bccf2a4ee70e90e268aefb14351bd08d844de803e7fa743a5bf398e"),
+    ("20261216120000_ex30_cron_billing_reminders.sql", "8526969ffb8499f7e4848e70e1091f46ef90441c3d29b63b1fc2807274aedcc5"),
 ]
 NEW_TABLES = [
     "platform_credit_allocations",
@@ -147,7 +147,7 @@ def apply():
     if not versions or versions[-1] != EXPECTED_TAIL_BEFORE:
         raise ApplyError(f"Hosted ledger tail is {versions[-1] if versions else None}, expected {EXPECTED_TAIL_BEFORE}")
 
-    existing = psql(env, "select to_regprocedure('public.x30_build_export_payload_v1(uuid,uuid)') is not null")
+    existing = psql(env, "select to_regprocedure('public.x30_list_due_reminders_v1()') is not null")
     if existing == "f":
         psql(env, None, single_transaction_files=[p for p, _ in files])
 
@@ -197,7 +197,8 @@ def apply():
     from pg_proc p join pg_namespace n on n.oid=p.pronamespace
     where n.nspname='public' and p.proname in
       ('x23_context_v1','x23_command_v1','x30_commercial_audit',
-       'x30_demo_issue_verification_v1','x30_demo_confirm_verification_v1','x30_convert_demo_v2')
+       'x30_demo_issue_verification_v1','x30_demo_confirm_verification_v1','x30_convert_demo_v2',
+       'x30_list_due_reminders_v1','x30_record_notification_v1')
     """))
     return {
         "action": "apply",
