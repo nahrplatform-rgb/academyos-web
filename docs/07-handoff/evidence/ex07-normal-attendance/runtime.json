@@ -157,11 +157,11 @@
               "mode": "canonical",
               "locale": "ar",
               "width": 390,
-              "firstRowTop": 579,
-              "markBottom": 734,
+              "firstRowTop": 556,
+              "markBottom": 711,
               "minimumMarkHeight": 44,
               "minimumMarkWidth": 55,
-              "reviewTop": 3585,
+              "reviewTop": 3561,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -244,7 +244,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=e91f40f6-4801-42cf-b9b9-e13efec53dc7"
+          "task": "#attendance-return=74472928-8383-45a4-a7dd-83e688eea1f8"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -326,7 +326,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=b6d48b61-6703-4ce3-af8f-068825736e54"
+          "task": "#attendance-return=60b7f421-b462-4aa8-8039-02c8de13ab28"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -453,7 +453,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#correction-return=dcc45f1d-d254-4731-a5e7-41361490d046"
+          "task": "#correction-return=3f9d3411-0136-43c4-bcc2-eba0fbdd7638"
         },
         "dirtyCancelPreserved": true
       },
@@ -535,7 +535,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=f7ff0514-26e1-4119-8d60-f23826fd715b"
+          "task": "#development-return=d1598daf-fc12-402f-9d7d-e07a080c81da"
         },
         "dirtyCancelPreserved": true
       },
@@ -617,7 +617,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=7bc45c4a-3b4c-413c-ade9-6f9799fc9cd0"
+          "task": "#development-return=6003db24-fabc-4d73-9763-0a2c21730d6d"
         },
         "dirtyCancelPreserved": true
       },
@@ -754,7 +754,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=83d559a8-114d-4c12-942d-2b8f792b7e3e"
+          "task": "#publication-return=c3c79f11-8d0e-4350-bc35-2678151f1b22"
         }
       },
       {
@@ -787,7 +787,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=a2b48f07-1fae-4131-852f-5d6b7211e2bd"
+          "task": "#publication-return=0e8a1d0b-d56f-401d-b661-34e00004caef"
         }
       },
       {
@@ -1074,7 +1074,7 @@
     "apps/web/src/lib/register-download-coordinator.ts": "ba8891c32255a9eea714479c8bb57179f44d95bccfe77ee2dfebccde15777bbe",
     "apps/web/public/prepared-workspace-worker.js": "46b3719173d6dd8ea04bc63f4210d1e14352f39ffaaa5ed6f149441018258df3",
     "apps/web/public/prepared-register-worker.js": "d94703075e35f5356f34c0441d72799b92ebea0373412a02edcdbe6cca61af4f",
-    "apps/web/src/app/globals.css": "82d695abf9150782d9dd3faca94455987a45712c1d3937017e91fe30261468fe",
+    "apps/web/src/app/globals.css": "48456f208f3c54c11b72bfbe0f724b22ffc90b4e4cc2323be70395d0360abb08",
     "apps/web/src/app/api/register-key/route.ts": "c61454155c8fc7dd2d2088e0feb30bcaf6d766f43b636ef0211a674bac49c7fb",
     "supabase/migrations/20261106174606_owner_register_binding_conflict.sql": "f355f997945a7783770f4480995622d196eb8c39a78351cffcb4df70ff9d769a",
     "package-lock.json": "861c5e9cf5e892a710ed20c7997bd7a9a9559b3b048cde760823979145d89cb2"

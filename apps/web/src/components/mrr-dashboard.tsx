@@ -50,63 +50,85 @@ export default function MrrDashboard({ locale }: Props) {
   if (!data) return <p role="status">{t('Loading…', 'جارٍ التحميل…')}</p>;
 
   return (
-    <div style={{ display: 'grid', gap: '1.5rem' }}>
-      <section>
-        <h2>{t('Revenue overview', 'نظرة عامة على الإيرادات')}</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))', gap: '1rem' }}>
-          <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1rem' }}>
-            <p style={{ fontSize: '0.875rem', color: '#666' }}>{t('MRR', 'الإيرادات الشهرية المتكررة')}</p>
-            <p style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{formatMoney(data.mrr)}</p>
+    <div style={{ display: 'grid', gap: '1rem', minWidth: 0 }}>
+      <header className="apex-commercial-hero apex-studio-head">
+        <div className="apex-studio-title">
+          <span className="apex-role-badge">{t('Platform finance', 'مالية المنصة')}</span>
+          <h2>{t('Revenue overview', 'نظرة عامة على الإيرادات')}</h2>
+        </div>
+        <Button onClick={() => void load()} disabled={busy}>
+          {t('Refresh', 'تحديث')}
+        </Button>
+      </header>
+
+      <section className="apex-planning-card" aria-label={t('Revenue overview', 'نظرة عامة على الإيرادات')}>
+        <div className="apex-mrr-strip apex-kpi-strip">
+          <div className="apex-focus-card" style={{ width: '100%' }}>
+            <span>{t('MRR', 'الإيرادات الشهرية المتكررة')}</span>
+            <strong style={{ fontSize: '1.5rem' }}><bdi>{formatMoney(data.mrr)}</bdi></strong>
           </div>
-          <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1rem' }}>
-            <p style={{ fontSize: '0.875rem', color: '#666' }}>{t('ARR', 'الإيرادات السنوية المتكررة')}</p>
-            <p style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{formatMoney(data.arr)}</p>
+          <div className="apex-focus-card" style={{ width: '100%' }}>
+            <span>{t('ARR', 'الإيرادات السنوية المتكررة')}</span>
+            <strong style={{ fontSize: '1.5rem' }}><bdi>{formatMoney(data.arr)}</bdi></strong>
           </div>
-          <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1rem' }}>
-            <p style={{ fontSize: '0.875rem', color: '#666' }}>{t('Net MRR change', 'صافي تغيير الإيرادات')}</p>
-            <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: data.netMrrChange >= 0 ? 'green' : 'red' }}>
-              {data.netMrrChange >= 0 ? '+' : ''}{formatMoney(data.netMrrChange)}
-            </p>
+          <div className="apex-focus-card" style={{ width: '100%' }}>
+            <span>{t('Net MRR change', 'صافي تغيير الإيرادات')}</span>
+            <strong style={{ fontSize: '1.5rem', color: data.netMrrChange >= 0 ? 'var(--green)' : 'var(--red)' }}>
+              <bdi>{data.netMrrChange >= 0 ? '+' : ''}{formatMoney(data.netMrrChange)}</bdi>
+            </strong>
           </div>
         </div>
       </section>
 
-      <section>
-        <h2>{t('MRR movement', 'حركة الإيرادات')}</h2>
-        <div style={{ display: 'grid', gap: '0.5rem' }}>
-          <p>{t('New MRR', 'إيرادات جديدة')}: +{formatMoney(data.newMrr)}</p>
-          <p>{t('Expansion MRR', 'إيرادات التوسع')}: +{formatMoney(data.expansionMrr)}</p>
-          <p>{t('Reactivation MRR', 'إيرادات إعادة التفعيل')}: +{formatMoney(data.reactivationMrr)}</p>
-          <p>{t('Contraction MRR', 'إيرادات الانكماش')}: -{formatMoney(data.contractionMrr)}</p>
-          <p>{t('Churned MRR', 'إيرادات الإلغاء')}: -{formatMoney(data.churnedMrr)}</p>
-        </div>
-      </section>
+      <div className="apex-commercial-grid apex-compare">
+        <section className="apex-planning-card">
+          <h2>{t('MRR movement', 'حركة الإيرادات')}</h2>
+          <ul className="apex-checklist">
+            <li className="apex-checklist-row is-ready">
+              <span className="apex-checklist-label">{t('New MRR', 'إيرادات جديدة')}</span>
+              <span className="apex-checklist-meta"><bdi>+{formatMoney(data.newMrr)}</bdi></span>
+            </li>
+            <li className="apex-checklist-row is-ready">
+              <span className="apex-checklist-label">{t('Expansion MRR', 'إيرادات التوسع')}</span>
+              <span className="apex-checklist-meta"><bdi>+{formatMoney(data.expansionMrr)}</bdi></span>
+            </li>
+            <li className="apex-checklist-row is-ready">
+              <span className="apex-checklist-label">{t('Reactivation MRR', 'إيرادات إعادة التفعيل')}</span>
+              <span className="apex-checklist-meta"><bdi>+{formatMoney(data.reactivationMrr)}</bdi></span>
+            </li>
+            <li className="apex-checklist-row is-warning">
+              <span className="apex-checklist-label">{t('Contraction MRR', 'إيرادات الانكماش')}</span>
+              <span className="apex-checklist-meta"><bdi>-{formatMoney(data.contractionMrr)}</bdi></span>
+            </li>
+            <li className="apex-checklist-row is-blocked">
+              <span className="apex-checklist-label">{t('Churned MRR', 'إيرادات الإلغاء')}</span>
+              <span className="apex-checklist-meta"><bdi>-{formatMoney(data.churnedMrr)}</bdi></span>
+            </li>
+          </ul>
+        </section>
 
-      <section>
-        <h2>{t('Academy counts', 'عدد الأكاديميات')}</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(10rem, 1fr))', gap: '1rem' }}>
-          <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1rem' }}>
-            <p style={{ fontSize: '0.875rem', color: '#666' }}>{t('Paying', 'مدفوعة')}</p>
-            <p style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{data.payingAcademies}</p>
+        <section className="apex-planning-card">
+          <h2>{t('Academy counts', 'عدد الأكاديميات')}</h2>
+          <div className="apex-kpi-strip">
+            <div>
+              <span>{t('Paying', 'مدفوعة')}</span>
+              <strong style={{ fontSize: '1.5rem' }}>{data.payingAcademies}</strong>
+            </div>
+            <div>
+              <span>{t('Free', 'مجانية')}</span>
+              <strong style={{ fontSize: '1.5rem' }}>{data.freeAcademies}</strong>
+            </div>
+            <div>
+              <span>{t('Demo', 'تجريبية')}</span>
+              <strong style={{ fontSize: '1.5rem' }}>{data.demoAcademies}</strong>
+            </div>
+            <div>
+              <span>{t('Total', 'الإجمالي')}</span>
+              <strong style={{ fontSize: '1.5rem' }}>{data.totalAcademies}</strong>
+            </div>
           </div>
-          <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1rem' }}>
-            <p style={{ fontSize: '0.875rem', color: '#666' }}>{t('Free', 'مجانية')}</p>
-            <p style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{data.freeAcademies}</p>
-          </div>
-          <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1rem' }}>
-            <p style={{ fontSize: '0.875rem', color: '#666' }}>{t('Demo', 'تجريبية')}</p>
-            <p style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{data.demoAcademies}</p>
-          </div>
-          <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1rem' }}>
-            <p style={{ fontSize: '0.875rem', color: '#666' }}>{t('Total', 'الإجمالي')}</p>
-            <p style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>{data.totalAcademies}</p>
-          </div>
-        </div>
-      </section>
-
-      <Button onClick={() => void load()} disabled={busy}>
-        {t('Refresh', 'تحديث')}
-      </Button>
+        </section>
+      </div>
     </div>
   );
 }

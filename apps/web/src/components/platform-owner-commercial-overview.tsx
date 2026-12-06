@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Button } from './ui/controls';
 
 type Customer = { id: string; name: string; setup: boolean; planVersion: number | null; status: string | null; periodEnd: string | null };
 type Outstanding = { id: string; academy: string; name: string; due: string; amount: number; prepaid: boolean };
@@ -48,7 +49,7 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels,
   };
   const [financeOpen, setFinanceOpen] = useState(true);
   return <div style={{ display: 'grid', gap: '1rem' }}>
-    <nav aria-label={t('Commercial sections', 'أقسام الإدارة التجارية')} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1rem' }}>
+    <nav aria-label={t('Commercial sections', 'أقسام الإدارة التجارية')} className="apex-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1rem' }}>
       <a href="#commercial-finance">{t('Platform finance', 'مالية المنصة')}</a>
       <a href="#commercial-claims">{t('Payment review', 'مراجعة الدفع')}</a>
       <a href="#commercial-customers">{t('Customers', 'العملاء')}</a>
@@ -56,14 +57,14 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels,
       <a href="#commercial-demos">{t('Demos', 'العروض التجريبية')}</a>
       <a href="#commercial-audit">{t('Commercial audit', 'التدقيق التجاري')}</a>
     </nav>
-    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: '1rem', marginBlock: 0, paddingBlock: '0.75rem', borderBlock: '1px solid var(--line)' }}>{counts.map(([label, count, target]) =>
+    <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>{counts.map(([label, count, target]) =>
       <div key={label}>
-        <dt>{target ? <a href={target}>{label}</a> : label}</dt>
-        <dd style={{ margin: '0.25rem 0 0', fontSize: '1.25rem', fontWeight: 650 }}>{count}</dd>
+        <dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{target ? <a href={target}>{label}</a> : label}</dt>
+        <dd style={{ margin: '0.25rem 0 0', fontSize: '1.25rem', fontWeight: 680 }}>{count}</dd>
       </div>)}
     </dl>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))', gap: '1rem' }}>
-      <section id="commercial-claims" aria-labelledby="commercial-claims-title" style={sectionStyle}>
+    <div className="apex-commercial-grid apex-compare">
+      <section id="commercial-claims" aria-labelledby="commercial-claims-title" className="apex-settlement-card" style={sectionStyle}>
         <h2 id="commercial-claims-title">{t('Payment review', 'مراجعة الدفع')}</h2>
         {data.claims.length === 0
           ? <p>{t('No claims awaiting review.', 'لا توجد طلبات تنتظر المراجعة.')}</p>
@@ -73,7 +74,7 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels,
           </li>)}</ul>}
         {data.pendingCount > data.claims.length && <p>{t(`Showing ${data.claims.length} of ${data.pendingCount} claims.`, `عرض ${data.claims.length} من ${data.pendingCount} طلباً.`)}</p>}
       </section>
-      <section id="commercial-invoices" aria-labelledby="commercial-invoices-title" style={sectionStyle}>
+      <section id="commercial-invoices" aria-labelledby="commercial-invoices-title" className="apex-settlement-card" style={sectionStyle}>
         <h2 id="commercial-invoices-title">{t('Outstanding invoices', 'الفواتير غير المسددة')}</h2>
         {data.outstanding.length === 0
           ? <p>{t('No outstanding invoices.', 'لا توجد فواتير غير مسددة.')}</p>
@@ -84,7 +85,7 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels,
         {data.outstandingCount > data.outstanding.length && <p>{t(`Showing ${data.outstanding.length} of ${data.outstandingCount} invoices.`, `عرض ${data.outstanding.length} من ${data.outstandingCount} فاتورة.`)}</p>}
       </section>
     </div>
-    <section id="commercial-customers" aria-labelledby="commercial-customers-title" style={sectionStyle}>
+    <section id="commercial-customers" aria-labelledby="commercial-customers-title" className="apex-planning-card" style={sectionStyle}>
       <h2 id="commercial-customers-title">{t('Customers and subscriptions', 'العملاء والاشتراكات')}</h2>
       {data.customers.length === 0
         ? <p>{t('No academies to show.', 'لا توجد أكاديميات للعرض.')}</p>
@@ -99,12 +100,14 @@ export default function PlatformOwnerCommercialOverview({ data, base, t, labels,
       {data.customerCount > data.customers.length && <p>{t(`Showing ${data.customers.length} of ${data.customerCount} academies. Find another academy below.`,
         `عرض ${data.customers.length} من ${data.customerCount} أكاديمية. اختر أكاديمية أخرى أدناه.`)}</p>}
     </section>
-    <p>{t('Demos', 'العروض التجريبية')} · {t('Active', 'نشطة')} <bdi>{data.demos.active}</bdi> · {t('Held', 'موقوفة')} <bdi>{data.demos.held}</bdi> · {t('Deleted', 'محذوفة')} <bdi>{data.demos.deleted}</bdi></p>
-    <details id="commercial-finance" open={financeOpen} onToggle={event => setFinanceOpen(event.currentTarget.open)}>
+    <div className="apex-plan-card">
+      <p style={{ margin: 0 }}>{t('Demos', 'العروض التجريبية')} · {t('Active', 'نشطة')} <bdi>{data.demos.active}</bdi> · {t('Held', 'موقوفة')} <bdi>{data.demos.held}</bdi> · {t('Deleted', 'محذوفة')} <bdi>{data.demos.deleted}</bdi></p>
+    </div>
+    <details id="commercial-finance" className="apex-settlement-card" open={financeOpen} onToggle={event => setFinanceOpen(event.currentTarget.open)}>
       <summary>{t('Platform finance', 'مالية المنصة')}</summary>
       {financeOpen && <CommercialFinance amount={amount} t={t} read={read} />}
     </details>
-    <details id="commercial-audit" open>
+    <details id="commercial-audit" className="apex-settlement-card" open>
       <summary>{t('Recent commercial activity', 'النشاط التجاري الأخير')}</summary>
       <CommercialAudit base={base} labels={auditLabels} t={t} read={read} />
     </details>
@@ -169,11 +172,11 @@ function CommercialFinance({ amount, t, read }: {
   ];
 
   return <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
-    <p>{t('Totals are separated and do not mix invoiced amounts, confirmed cash, unapplied credits, or refunds.', 'المجاميع مفصولة بدقة ولا تخلط بين المفوتر والنقد المؤكد والأرصدة غير المخصصة والاستردادات.')}</p>
-    <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))', gap: '1rem', marginBlock: 0 }}>
+    <p style={{ margin: 0 }}>{t('Totals are separated and do not mix invoiced amounts, confirmed cash, unapplied credits, or refunds.', 'المجاميع مفصولة بدقة ولا تخلط بين المفوتر والنقد المؤكد والأرصدة غير المخصصة والاستردادات.')}</p>
+    <dl className="apex-mrr-strip apex-kpi-strip" style={{ marginBlock: 0 }}>
       {metrics.map(([label, value]) => <div key={label}>
-        <dt>{label}</dt>
-        <dd style={{ margin: '0.25rem 0 0', fontSize: '1.1rem', fontWeight: 600 }}><bdi>{value}</bdi></dd>
+        <dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{label}</dt>
+        <dd style={{ margin: '0.25rem 0 0', fontSize: '1.1rem', fontWeight: 650 }}><bdi>{value}</bdi></dd>
       </div>)}
     </dl>
   </div>;
@@ -228,9 +231,9 @@ function CommercialAudit({ base, labels, t, read }: {
           {item.academy && <a href={`${base}?academy=${item.academy}#academy-billing`}>{item.academyName ?? t('Open academy', 'فتح الأكاديمية')}</a>}
         </li>)}</ul>}
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        {page.before !== null && <button type="button" onClick={() => load(null)}>{t('First page', 'الصفحة الأولى')}</button>}
+        {page.before !== null && <Button type="button" onClick={() => load(null)}>{t('First page', 'الصفحة الأولى')}</Button>}
         {page.nextBefore !== null && page.items.length > 0 &&
-          <button type="button" onClick={() => load(page.nextBefore)}>{t('Older events', 'أحداث أقدم')}</button>}
+          <Button type="button" onClick={() => load(page.nextBefore)}>{t('Older events', 'أحداث أقدم')}</Button>}
       </div>
     </>}
   </>;

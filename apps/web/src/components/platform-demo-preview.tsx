@@ -46,14 +46,17 @@ function ScopedDemoPreview({ t, academy, read }: Props) {
   }
   const data = open && view?.status === 'ready' ? view.data : undefined;
   const statusLabel = (status: 'present' | 'absent' | 'late') => ({ present: t('Present', 'حاضر'), absent: t('Absent', 'غائب'), late: t('Late', 'متأخر') })[status];
-  const sectionStyle = { borderTop: '1px solid var(--border, #dce3ea)', padding: '0.75rem 0' };
+  const sectionStyle = { borderTop: '1px solid var(--line)', padding: '0.75rem 0' };
 
-  return <div style={{ marginTop: '1rem', minWidth: 0 }}>
+  return <div style={{ marginBlockStart: '1rem', minWidth: 0 }}>
     <Button ref={trigger} type="button" aria-expanded={open} aria-controls={panelId} onClick={() => open ? close() : void load()}>{t('Preview fictional demo', 'معاينة العرض التجريبي الافتراضي')}</Button>
-    {open && <section id={panelId} aria-label={t('Fictional demo preview', 'معاينة العرض الافتراضي')} aria-busy={view.status === 'loading'}
-      style={{ marginTop: '0.75rem', padding: '1rem', border: '1px solid var(--border, #dce3ea)', borderRadius: '0.75rem', overflowWrap: 'anywhere' }}>
+    {open && <section id={panelId} className="apex-planning-card" aria-label={t('Fictional demo preview', 'معاينة العرض الافتراضي')} aria-busy={view.status === 'loading'}
+      style={{ marginBlockStart: '0.75rem', overflowWrap: 'anywhere' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-        <h3 style={{ margin: 0 }}>{t('Fictional demo preview', 'معاينة العرض الافتراضي')}</h3>
+        <div className="apex-studio-title">
+          <span className="apex-role-badge">{t('Synthetic sandbox', 'بيئة افتراضية')}</span>
+          <h3 style={{ margin: 0 }}>{t('Fictional demo preview', 'معاينة العرض الافتراضي')}</h3>
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
           <Button type="button" aria-disabled={view.status === 'loading'}
             style={view.status === 'loading' ? { opacity: 0.6, cursor: 'not-allowed' } : undefined} onClick={() => {
@@ -63,29 +66,29 @@ function ScopedDemoPreview({ t, academy, read }: Props) {
         </div>
       </div>
       {view.status === 'loading' && <p role="status">{t('Loading preview…', 'جارٍ تحميل المعاينة…')}</p>}
-      {view.status === 'error' && <div role="alert"><p>{t('Preview could not be loaded.', 'تعذر تحميل المعاينة.')}</p><Button type="button" onClick={() => void load()}>{t('Try again', 'إعادة المحاولة')}</Button></div>}
+      {view.status === 'error' && <div role="alert" className="apex-recovery-panel"><p style={{ margin: 0 }}>{t('Preview could not be loaded.', 'تعذر تحميل المعاينة.')}</p><Button type="button" onClick={() => void load()}>{t('Try again', 'إعادة المحاولة')}</Button></div>}
       {data && <>
-        <h4>{data.academyName} · {t(data.branch.en, data.branch.ar)}</h4>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.25rem' }} aria-label={t('Overview', 'نظرة عامة')}>
-          <span>{t('Players', 'اللاعبون')}: <strong>{data.reports.roster}</strong></span>
-          <span>{t('Present', 'حاضر')}: <strong>{data.reports.present}</strong></span>
-          <span>{t('Absent', 'غائب')}: <strong>{data.reports.absent}</strong></span>
-          <span>{t('Late', 'متأخر')}: <strong>{data.reports.late}</strong></span>
+        <h4 style={{ margin: 0 }}>{data.academyName} · {t(data.branch.en, data.branch.ar)}</h4>
+        <div className="apex-kpi-strip" aria-label={t('Overview', 'نظرة عامة')}>
+          <div><span>{t('Players', 'اللاعبون')}:</span> <strong>{data.reports.roster}</strong></div>
+          <div><span>{t('Present', 'حاضر')}:</span> <strong>{data.reports.present}</strong></div>
+          <div><span>{t('Absent', 'غائب')}:</span> <strong>{data.reports.absent}</strong></div>
+          <div><span>{t('Late', 'متأخر')}:</span> <strong>{data.reports.late}</strong></div>
         </div>
-        <details style={sectionStyle}>
+        <details className="apex-settlement-card" style={sectionStyle}>
           <summary>{t('Players', 'اللاعبون')} ({data.players.length})</summary>
           <ul>{data.players.map(p => <li key={p.id}>{t(p.en, p.ar)} · {t('Age', 'العمر')} {p.age} ·{' '}
             {t('Group', 'المجموعة')} {p.group} · {p.gender === 'male' ? t('Male', 'ذكر') : t('Female', 'أنثى')} ·{' '}
             {p.status === 'active' ? t('Active', 'نشط') : t('Inactive', 'غير نشط')}</li>)}</ul>
         </details>
-        <details style={sectionStyle}>
+        <details className="apex-settlement-card" style={sectionStyle}>
           <summary>{t('Classes and sessions', 'الفصول والجلسات')} ({data.classes.length} / {data.sessions.length})</summary>
           <h4>{t('Classes', 'الفصول')}</h4>
           <ul>{data.classes.map(c => <li key={c.id}>{t(c.en, c.ar)} · <bdi>{c.startTime}</bdi></li>)}</ul>
           <h4>{t('Sessions', 'الجلسات')}</h4>
           <ul>{data.sessions.map(s => <li key={s.id}>{t('Group', 'المجموعة')} {s.group} · <bdi>{s.date} {s.startTime}</bdi></li>)}</ul>
         </details>
-        <details style={sectionStyle}>
+        <details className="apex-settlement-card" style={sectionStyle}>
           <summary>{t('Attendance', 'الحضور')} ({data.attendance.length})</summary>
           <ul>{data.attendance.map(a => {
             const player = data.players.find(item => item.id === a.player);
@@ -96,12 +99,12 @@ function ScopedDemoPreview({ t, academy, read }: Props) {
             </li>;
           })}</ul>
         </details>
-        <details style={sectionStyle}>
+        <details className="apex-settlement-card" style={sectionStyle}>
           <summary>{t('Staff', 'الفريق')} ({data.staff.length})</summary>
           <ul>{data.staff.map(s => <li key={s.id}>{t(s.en, s.ar)} ·{' '}
             {s.role === 'owner' ? t('Owner', 'المالك') : s.role === 'manager' ? t('Manager', 'المدير') : t('Coach', 'المدرب')}</li>)}</ul>
         </details>
-        <details style={sectionStyle}>
+        <details className="apex-settlement-card" style={sectionStyle}>
           <summary>{t('Invoices', 'الفواتير')} ({data.invoices.length})</summary>
           <p>{t('Amounts are fictional units.', 'المبالغ بوحدات افتراضية.')}</p>
           <ul>{data.invoices.map(i => <li key={i.id}><bdi>{i.date}</bdi> · <bdi>{(i.amount / 100).toFixed(2)}</bdi> ·{' '}

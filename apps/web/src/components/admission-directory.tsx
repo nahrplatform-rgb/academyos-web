@@ -70,9 +70,11 @@ export default function AdmissionDirectory({ items, arabic, disabled, hasError, 
     setSelectedId(null); onClose();
     requestAnimationFrame(() => {const prior = creating ? creationOpener.current : opener.current; (prior?.isConnected ? prior : document.getElementById(returnId))?.focus();});
   }
-  const inspector = <><div className="read-toolbar inspector-read admission-mobile-refresh">{toolbar}</div>{creating ? creation : <>    {selected && <aside id="admission-details" className="admission-detail" aria-labelledby="admission-detail-heading">
-      <p className="eyebrow">{t('Invitation and initial setup', 'الدعوة والإعداد الأولي')}</p>
-      <h2 id="admission-detail-heading" tabIndex={-1}>{selected.name}</h2>
+  const inspector = <><div className="read-toolbar inspector-read admission-mobile-refresh">{toolbar}</div>{creating ? creation : <>    {selected && <aside id="admission-details" className="admission-detail apex-directory-card" aria-labelledby="admission-detail-heading">
+      <div className="apex-profile-hero">
+        <span className="apex-role-badge">{t('Invitation and initial setup', 'الدعوة والإعداد الأولي')}</span>
+        <h2 id="admission-detail-heading" tabIndex={-1}>{selected.name}</h2>
+      </div>
       <dl className="admission-properties">
         <div><dt>{t('Owner invitation', 'دعوة المالك')}</dt><dd>{ownerStatus(selected)}</dd></div>
         <div><dt>{t('Email delivery', 'حالة البريد')}</dt><dd><span className="admission-status" data-tone={deliveryTone(selected)}>{deliveryLabel(selected)}</span><p className="admission-status-detail">{deliveryStatus(selected)}</p></dd></div>
@@ -80,14 +82,14 @@ export default function AdmissionDirectory({ items, arabic, disabled, hasError, 
         <div><dt>{t('Setup', 'الإعداد')}</dt><dd>{setupStatus(selected)}</dd></div>
       </dl>
       <p className="admission-scope-note">{t('The Academy Owner completes setup in their workspace. Platform access does not open private academy records.', 'يُكمل مالك الأكاديمية الإعداد في مساحته. صلاحية المنصة لا تتيح فتح سجلات الأكاديمية الخاصة.')}</p>
-      {!selected.redeemed_at && <section className="admission-invitation-actions" aria-label={t('Invitation actions', 'إجراءات الدعوة')}><h3>{t('Invitation actions', 'إجراءات الدعوة')}</h3><div className="journey-actions">
+      {!selected.redeemed_at && <section className="admission-invitation-actions apex-settlement-card" aria-label={t('Invitation actions', 'إجراءات الدعوة')}><h3>{t('Invitation actions', 'إجراءات الدعوة')}</h3><div className="journey-actions">
         {!selected.revoked && <Button disabled={disabled} onClick={() => reviewChange({ action: 'revoke', invitation: selected.invitation_id, generation: selected.generation, name: selected.name })}>{t('Review withdrawal', 'مراجعة إلغاء الدعوة')}</Button>}
         <Button disabled={disabled} onClick={() => reviewChange({ action: 'reissue', invitation: selected.invitation_id, generation: selected.generation, name: selected.name })}>{t('Review new invitation', 'مراجعة دعوة جديدة')}</Button>
         {!selected.revoked && ['queued', 'failed', 'blocked', 'sending'].includes(selected.delivery) && <Button disabled={disabled} onClick={() => onRetry({ action: 'retry', invitation: selected.invitation_id, generation: selected.generation })}>{t('Retry pending delivery', 'إعادة محاولة الإرسال المعلق')}</Button>}
       </div></section>}
-    </aside>}{!selected && <div className="inspector-empty"><h3>{t('Select an academy','اختر أكاديمية')}</h3><p>{t('Open a row to view the owner invitation, delivery and setup. To admit another academy, choose Create a synthetic academy.','افتح صفاً لعرض دعوة المالك وحالة البريد والإعداد. لإضافة أكاديمية، اختر إنشاء أكاديمية اختبار.')}</p></div>}</>}</>;
+    </aside>}{!selected && <div className="inspector-empty apex-focus-card" style={{ width: '100%' }}><h3>{t('Select an academy','اختر أكاديمية')}</h3><p>{t('Open a row to view the owner invitation, delivery and setup. To admit another academy, choose Create a synthetic academy.','افتح صفاً لعرض دعوة المالك وحالة البريد والإعداد. لإضافة أكاديمية، اختر إنشاء أكاديمية اختبار.')}</p></div>}</>}</>;
   return <><WorkspacePanes task={creating} focusTargetId={selected && !creating ? "admission-detail-heading" : undefined} arabic={arabic} title={creating ? t("New academy", "أكاديمية جديدة") : t("Academy details", "تفاصيل الأكاديمية")} inspector={creating ? creation : inspector} selected={Boolean(selected || creating)} selectionKey={selectedId ?? (creating ? 'create' : '')} backLabel={t('Back to academy list','العودة إلى قائمة الأكاديميات')} onBack={closeDetails} blocked={disabled}><header className="task-header">{heading}<div className="read-toolbar">{toolbar}</div></header>{!creating && <section aria-label={t('Admitted academies', 'الأكاديميات المقبولة')} className="admission-layout">
-    <div className="admission-directory">
+    <div className="admission-directory apex-directory-card">
       <div className="section-heading"><h2>{t('Admitted academies', 'الأكاديميات المقبولة')}</h2><Button id="admission-create-action" ref={creationOpener} className="button" disabled={disabled} onClick={() => {setSelectedId(null);onCreate();}}>{t('Create a synthetic academy','إنشاء أكاديمية اختبار')}</Button></div>
       <p className="admission-hint">{t('Follow the owner invitation, delivery and initial setup. Select an academy for its available actions.', 'تابع دعوة المالك والإرسال والإعداد الأولي. اختر أكاديمية لعرض الإجراءات المتاحة.')}</p>
       <div className="admission-filters" role="group" aria-label={t('Filter loaded academies', 'تصفية الأكاديميات المحملة')}>{filters.map(option => <Button key={option.id} disabled={disabled} aria-pressed={filter === option.id} onClick={() => changeFilter(option.id)}><span>{option.label}</span>{!hasError && <strong>{option.count.toLocaleString(arabic ? 'ar' : 'en')}</strong>}</Button>)}</div>
@@ -95,8 +97,8 @@ export default function AdmissionDirectory({ items, arabic, disabled, hasError, 
       <p id="admission-search-scope" className="admission-coverage">{t(hasMore ? 'More academies are available. Search and counts cover loaded records only.' : 'Search and counts cover the records returned by this read.', hasMore ? 'توجد أكاديميات أخرى. يشمل البحث والأعداد السجلات المحملة فقط.' : 'يشمل البحث والأعداد السجلات التي أعادتها هذه القراءة.')}</p>
       <p className="admission-result-count" role="status">{hasError ? t('Admission records are unavailable. Retry the current read.', 'سجلات القبول غير متاحة. أعد محاولة القراءة الحالية.') : t(`${matching.length} of ${items.length} loaded academies shown`, `عرض ${matching.length.toLocaleString('ar')} من ${items.length.toLocaleString('ar')} أكاديمية محملة`)}</p>
       {items.length === 0 && !hasError && <p>{t('No academies on this page.', 'لا توجد أكاديميات في هذه الصفحة.')}</p>}
-      {items.length > 0 && matching.length === 0 && <div className="admission-filtered-empty"><h3>{t('No loaded academies match', 'لا توجد أكاديميات محملة مطابقة')}</h3><p>{t('Change the search or status filter. No academy has been removed.', 'غيّر البحث أو مرشح الحالة. لم تُحذف أي أكاديمية.')}</p><Button disabled={disabled} onClick={() => onViewChange({search:'',filter:'all',selectedId:null})}>{t('Clear filters', 'مسح المرشحات')}</Button></div>}
-      {matching.length > 0 && <table className="admission-table">
+      {items.length > 0 && matching.length === 0 && <div className="admission-filtered-empty apex-focus-card" style={{ width: '100%' }}><h3>{t('No loaded academies match', 'لا توجد أكاديميات محملة مطابقة')}</h3><p>{t('Change the search or status filter. No academy has been removed.', 'غيّر البحث أو مرشح الحالة. لم تُحذف أي أكاديمية.')}</p><Button disabled={disabled} onClick={() => onViewChange({search:'',filter:'all',selectedId:null})}>{t('Clear filters', 'مسح المرشحات')}</Button></div>}
+      {matching.length > 0 && <div style={{ overflowX: 'auto' }}><table className="admission-table">
         <caption className="visually-hidden">{t('Loaded academy admission records', 'سجلات قبول الأكاديميات المحملة')}</caption>
         <thead><tr><th scope="col">{t('Academy', 'الأكاديمية')}</th><th scope="col">{t('Owner invitation', 'دعوة المالك')}</th><th scope="col" className="admission-desktop">{t('Email delivery', 'حالة البريد')}</th><th scope="col" className="admission-wide">{t('Setup', 'الإعداد')}</th></tr></thead>
         <tbody>{matching.map(item => <tr key={item.id} className={selectedId === item.id ? 'inspected' : undefined}>
@@ -106,12 +108,12 @@ export default function AdmissionDirectory({ items, arabic, disabled, hasError, 
           </Button><span className="admission-phone-delivery">{t('Email delivery', 'حالة البريد')}: <span className="admission-status" data-tone={deliveryTone(item)}>{deliveryLabel(item)}</span></span></th>
           <td><span className="admission-status" data-tone={item.redeemed_at ? 'success' : item.revoked ? 'neutral' : 'warning'}>{ownerStatus(item)}</span></td><td className="admission-desktop"><span className="admission-status" data-tone={deliveryTone(item)}>{deliveryLabel(item)}</span></td><td className="admission-wide">{t(item.setup_complete ? 'Initial setup saved' : 'Incomplete', item.setup_complete ? 'حُفظ الإعداد الأولي' : 'غير مكتمل')}</td>
         </tr>)}</tbody>
-      </table>}
+      </table></div>}
     </div>
 
   </section>}{!creating && footer}</WorkspacePanes>
     <dialog ref={confirmation} className="register-dialog admission-confirmation" aria-label={t('Invitation change review', 'مراجعة تغيير الدعوة')} onCancel={event => { event.preventDefault(); if (!disabled) onCancelReview(); }}>
-      {changeReview}{feedback}
+      <div className="apex-planning-card">{changeReview}{feedback}</div>
     </dialog>
   </>;
 }

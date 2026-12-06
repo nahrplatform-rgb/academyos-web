@@ -80,7 +80,10 @@ export default function PlatformCommerceWorkspace(props: Props) {
   const { isLoaded, user } = useUser();
   const ar = props.locale === 'ar';
   if (!isLoaded || !user) return <PublicWorkspace locale={props.locale} title={ar ? 'فوترة المنصة' : 'Platform billing'}>
-    <p role={isLoaded ? 'alert' : 'status'}>{isLoaded ? (ar ? 'يرجى تسجيل الدخول.' : 'Please sign in.') : (ar ? 'جارٍ التحميل…' : 'Loading…')}</p>
+    <div className="apex-focus-card">
+      <span className="apex-role-badge">{ar ? 'فوترة المنصة' : 'Platform billing'}</span>
+      <p role={isLoaded ? 'alert' : 'status'}>{isLoaded ? (ar ? 'يرجى تسجيل الدخول.' : 'Please sign in.') : (ar ? 'جارٍ التحميل…' : 'Loading…')}</p>
+    </div>
   </PublicWorkspace>;
   return <Commerce key={`${user.id}:${props.view}:${props.academy ?? props.initialAcademy ?? 'platform'}:${props.initialInvoice ?? ''}`} {...props} subject={user.id} />;
 }
@@ -303,28 +306,33 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
       { href: `/${locale}/platform`, label: t('Academy admission', 'قبول الأكاديمية') },
       { href: base, label: title, current: true },
     ] : [{ href: base, label: title, current: true }]} account={<UserButton />}>
-    <main className="journey-card" style={{ maxWidth: '76rem', padding: '1.5rem' }}>
-      <h1>{title}</h1>
-      <p>{t('Synthetic trial amounts use fictional units.', 'المبالغ التجريبية بوحدات افتراضية.')}</p>
-      {recoveryBlocked && <p role="alert">{errorMessage('recovery')}</p>}
-      {error && <p role="alert">{errorMessage(error)}</p>}
-      {notice && <p role="status">{notice}</p>}
+    <main className="journey-card" style={{ maxWidth: '76rem', padding: '1.5rem', display: 'grid', gap: '1rem' }}>
+      <header className="apex-commercial-hero apex-studio-head">
+        <div className="apex-studio-title">
+          <span className="apex-role-badge">{context ? (platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}</span>
+          <h1>{title}</h1>
+          <p>{t('Synthetic trial amounts use fictional units.', 'المبالغ التجريبية بوحدات افتراضية.')}</p>
+        </div>
+      </header>
+      {recoveryBlocked && <p role="alert" className="apex-recovery-panel">{errorMessage('recovery')}</p>}
+      {error && <p role="alert" className="apex-recovery-panel">{errorMessage(error)}</p>}
+      {notice && <p role="status" className="apex-role-badge">{notice}</p>}
       {busy && <p role="status">{t('Loading or saving…', 'جارٍ التحميل أو الحفظ…')}</p>}
-      {pending && <section role="status"><p>{t('An original operation needs confirmation. Do not submit it again.', 'تحتاج العملية الأصلية إلى تأكيد. لا ترسلها مرة أخرى.')}</p><Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
+      {pending && <section role="status" className="apex-recovery-panel"><p style={{ margin: 0 }}>{t('An original operation needs confirmation. Do not submit it again.', 'تحتاج العملية الأصلية إلى تأكيد. لا ترسلها مرة أخرى.')}</p><Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
       {error && !pending && <Button disabled={busy} onClick={() => void load()}>{t('Reload billing', 'إعادة تحميل الفوترة')}</Button>}
       {context && <>
-        {academy && context.commercialStatus && <section id="commercial-status" aria-labelledby="commercial-status-title">
+        {academy && context.commercialStatus && <section id="commercial-status" aria-labelledby="commercial-status-title" className="apex-plan-card">
           <h2 id="commercial-status-title">{t('Commercial status', 'الحالة التجارية')}</h2>
           <p><strong>{statusLabels[context.commercialStatus.state] ?? context.commercialStatus.state}</strong>
             {' · '}{t('Next step', 'الخطوة التالية')}: {nextActionLabels[context.commercialStatus.nextAction] ?? context.commercialStatus.nextAction}</p>
           {context.commercialStatus.paidThrough && <p>{t('Paid through', 'مدفوع حتى')}: <bdi>{context.commercialStatus.paidThrough}</bdi></p>}
           {!context.commercialStatus.setupComplete && <p>{t('Complete the academy setup before billing can activate.', 'أكمل إعداد الأكاديمية قبل تفعيل الفوترة.')}</p>}
         </section>}
-        {academy && context.capacity && <section id="commercial-capacity" aria-labelledby="commercial-capacity-title">
+        {academy && context.capacity && <section id="commercial-capacity" aria-labelledby="commercial-capacity-title" className="apex-planning-card">
           <h2 id="commercial-capacity-title">{t('Usage and limits', 'الاستخدام والحدود')}</h2>
           {context.capacity.freeReference && <p>{t('Free tier reference: 25 players, 1 branch, 2 staff and 100 MB storage. These caps are not enforced yet.',
             'مرجع الخطة المجانية: 25 لاعباً وفرع واحد وموظفان و100 ميغابايت. لا تُطبَّق هذه الحدود بعد.')}</p>}
-          <table>
+          <div style={{ overflowX: 'auto' }}><table className="workspace-table">
             <caption>{t('Approved plan capacity and current usage', 'سعة الخطة المعتمدة والاستخدام الحالي')}</caption>
             <thead><tr><th scope="col">{t('Resource', 'المورد')}</th><th scope="col">{t('Used', 'المستخدم')}</th>
               <th scope="col">{t('Plan limit', 'حد الخطة')}</th><th scope="col">{t('Effective limit', 'الحد الفعلي')}</th></tr></thead>
@@ -346,7 +354,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
                 <td><bdi>{effective}</bdi>{row.exception && <> · {t('until', 'حتى')} <bdi>{row.exception.expiresOn}</bdi></>}</td>
               </tr>;
             })}</tbody>
-          </table>
+          </table></div>
           {context.capacity.storageMeasuredOn && <p>{t('Storage measured on', 'قيس التخزين في')} <bdi>{context.capacity.storageMeasuredOn}</bdi></p>}
         </section>}
         {platform && <>
@@ -354,7 +362,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
           {!academy && overview && <PlatformOwnerCommercialOverview data={overview} {...{ base, t, labels, read: api }} />}
           {!academy && catalog && <PlatformCommercialCatalog data={catalog} {...{ t, allowed }}
             run={(action, fields) => command(action, fields, '')} />}
-          {!academy && !catalog && <section id="commercial-catalog"><h2>{t('Plan catalog', 'كتالوج الخطط')}</h2>
+          {!academy && !catalog && <section id="commercial-catalog" className="apex-planning-card"><h2>{t('Plan catalog', 'كتالوج الخطط')}</h2>
             {context.plans.map(item => <p key={item.id}>{t('Plan version', 'إصدار الخطة')} {item.version} · {formatMoney(item.price)} · {item.trialDays} {t('trial days', 'يوماً تجريبياً')} · {item.programLimit} {t('programs', 'برامج')}</p>)}
             {nextVersion === 1 && <Button disabled={!allowed} onClick={() => void command('publish_plan', {}, '')}>{t('Publish fictional plan', 'نشر الخطة الافتراضية')}</Button>}
             {nextVersion === 2 && <>
@@ -362,16 +370,16 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
               <Button disabled={!allowed} onClick={() => void command('publish_plan', { version: 2 }, '')}>{t('Publish version 2', 'نشر الإصدار 2')}</Button>
             </>}
           </section>}
-          <section id="academy-billing">
+          <section id="academy-billing" className="apex-planning-card">
           <label>{t('Academy', 'الأكاديمية')} <Select value={academy} disabled={!allowed} onChange={event => { setContext(null); setAcademy(event.target.value); setPlan(''); setClaimId(''); }}>
             <option value="">{t('Select an academy', 'اختر أكاديمية')}</option>
             {context.academies.map(item => <option key={item.id} value={item.id}>{item.name}{!item.setup ? t(' · setup incomplete', ' · الإعداد غير مكتمل') : ''}</option>)}
           </Select></label>
           </section>
-          {!academy && <section id="commercial-demos">
+          {!academy && <section id="commercial-demos" className="apex-planning-card">
             <h2>{t('Synthetic demo management', 'إدارة العروض التجريبية الافتراضية')}</h2>
             <p>{t('Delivery is synthetic. No real email is sent.', 'التسليم افتراضي. لا يتم إرسال بريد حقيقي.')}</p>
-            <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+            <div className="apex-focus-card" style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem', width: '100%' }}>
               <label>{t('Prospect name', 'اسم المهتم')} <Input value={demoName} maxLength={120} disabled={!allowed} onChange={event => setDemoName(event.target.value)} /></label>
               <label>{t('Prospect email', 'بريد المهتم')} <Input type="email" value={demoEmail} maxLength={200} disabled={!allowed} onChange={event => setDemoEmail(event.target.value)} /></label>
               <label>{t('Prospect phone', 'هاتف المهتم')} <Input value={demoPhone} maxLength={40} disabled={!allowed} onChange={event => setDemoPhone(event.target.value)} /></label>
@@ -379,10 +387,10 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
                 {t('Create synthetic demo', 'إنشاء عرض تجريبي افتراضي')}
               </Button>
             </div>
-            {demos.map(demo => <article key={demo.academyId} style={{ border: '1px solid #ddd', padding: '0.75rem', marginTop: '0.75rem' }}>
-              <p><strong>{demo.name}</strong> · {t('Status', 'الحالة')}: {demo.status}</p>
-              <p>{t('Delivery', 'التسليم')}: {demo.deliveryStatus ?? t('Queued', 'في الانتظار')} · {t('Attempts', 'المحاولات')}: {demo.deliveryAttempts ?? 0}</p>
-              {demo.seedItems && demo.seedItems.length > 0 && <p>{t('Seeded data', 'البيانات المزروعة')}: {demo.seedItems.map(item => `${ar ? item.labelAr : item.labelEn} ${item.quantity}`).join(' · ')}</p>}
+            {demos.map(demo => <article key={demo.academyId} className="apex-settlement-card" style={{ marginTop: '0.75rem', display: 'grid', gap: '0.5rem' }}>
+              <p style={{ margin: 0 }}><strong>{demo.name}</strong> · {t('Status', 'الحالة')}: {demo.status}</p>
+              <p style={{ margin: 0 }}>{t('Delivery', 'التسليم')}: {demo.deliveryStatus ?? t('Queued', 'في الانتظار')} · {t('Attempts', 'المحاولات')}: {demo.deliveryAttempts ?? 0}</p>
+              {demo.seedItems && demo.seedItems.length > 0 && <p style={{ margin: 0 }}>{t('Seeded data', 'البيانات المزروعة')}: {demo.seedItems.map(item => `${ar ? item.labelAr : item.labelEn} ${item.quantity}`).join(' · ')}</p>}
               {demo.status === 'active' && <PlatformDemoPreview academy={demo.academyId} t={t} read={api} />}
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                 {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
@@ -412,7 +420,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
               )}
             </article>)}
           </section>}
-          {academy && !context.subscription && <section><h2>{t('Assign a plan', 'تعيين خطة')}</h2>
+          {academy && !context.subscription && <section className="apex-plan-card" style={{ display: 'grid', gap: '0.5rem' }}><h2>{t('Assign a plan', 'تعيين خطة')}</h2>
             <label>{t('Plan version', 'إصدار الخطة')} <Select value={plan} disabled={!allowed} onChange={event => setPlan(event.target.value)}>
               <option value="">{t('Select a plan', 'اختر خطة')}</option>
               {context.plans.map(item => <option key={item.id} value={item.id}>{item.version} · {formatMoney(item.price)}</option>)}
@@ -421,30 +429,32 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             <Button disabled={!allowed || !plan || !start} onClick={() => void command('assign', { plan, start })}>{t('Assign plan', 'تعيين الخطة')}</Button>
           </section>}
         </>}
-        {!platform && !context.subscription && <p>{t('No plan has been assigned to this academy yet.', 'لم تُعيَّن خطة لهذه الأكاديمية بعد.')}</p>}
-        {context.subscription && <section><h2>{t('Current plan', 'الخطة الحالية')}</h2>
-          <p>{t('Status', 'الحالة')}: {labels[context.subscription.status] ?? context.subscription.status}</p>
-          {context.subscription.dunningState && context.subscription.dunningState !== 'none' && <p>{t('Dunning state', 'حالة المتابعة')}: {labels[context.subscription.dunningState] ?? context.subscription.dunningState}{context.subscription.dunningStarted && <> · {t('Started', 'بدأت')}: <bdi>{context.subscription.dunningStarted}</bdi></>}{context.subscription.retryCount > 0 && <> · {t('Retries', 'المحاولات')}: {context.subscription.retryCount}</>}</p>}
-          <p>{t('Monthly price', 'السعر الشهري')}: {formatMoney(context.subscription.price)}</p>
-          <p>{t('Agreed offer version', 'إصدار العرض المتفق عليه')}: {context.subscription.planVersion}</p>
-          <p>{t('Trial', 'الفترة التجريبية')}: <bdi>{context.subscription.trialStart} – {context.subscription.trialEnd}</bdi></p>
-          <p>{t('Billing period', 'فترة الفوترة')}: <bdi>{context.subscription.periodStart} – {context.subscription.periodEnd}</bdi></p>
-          <p>{t('Due date', 'تاريخ الاستحقاق')}: <bdi>{context.subscription.due}</bdi> · {t('Grace ends', 'نهاية السماح')}: <bdi>{context.subscription.graceEnd}</bdi></p>
-          <p>{t('Training programs', 'برامج التدريب')}: {context.subscription.programCount} / {context.subscription.programLimit}</p>
-          {context.subscription.status === 'restricted' && <p>{t('New registrations, programs and publications are paused. Existing attendance, billing and recovery remain available.', 'توقفت التسجيلات والبرامج والمنشورات الجديدة مؤقتاً. يظل الحضور الحالي والفوترة والاستعادة متاحين.')}</p>}
+        {!platform && !context.subscription && <p className="apex-plan-card">{t('No plan has been assigned to this academy yet.', 'لم تُعيَّن خطة لهذه الأكاديمية بعد.')}</p>}
+        {context.subscription && <section className="apex-plan-card" style={{ display: 'grid', gap: '0.65rem' }}><h2>{t('Current plan', 'الخطة الحالية')}</h2>
+          <div className="apex-kpi-strip">
+            <div><p style={{ margin: 0 }}>{t('Status', 'الحالة')}: {labels[context.subscription.status] ?? context.subscription.status}</p></div>
+            <div><p style={{ margin: 0 }}>{t('Monthly price', 'السعر الشهري')}: {formatMoney(context.subscription.price)}</p></div>
+            <div><p style={{ margin: 0 }}>{t('Agreed offer version', 'إصدار العرض المتفق عليه')}: {context.subscription.planVersion}</p></div>
+            <div><p style={{ margin: 0 }}>{t('Training programs', 'برامج التدريب')}: {context.subscription.programCount} / {context.subscription.programLimit}</p></div>
+          </div>
+          {context.subscription.dunningState && context.subscription.dunningState !== 'none' && <p style={{ margin: 0 }}>{t('Dunning state', 'حالة المتابعة')}: {labels[context.subscription.dunningState] ?? context.subscription.dunningState}{context.subscription.dunningStarted && <> · {t('Started', 'بدأت')}: <bdi>{context.subscription.dunningStarted}</bdi></>}{context.subscription.retryCount > 0 && <> · {t('Retries', 'المحاولات')}: {context.subscription.retryCount}</>}</p>}
+          <p style={{ margin: 0 }}>{t('Trial', 'الفترة التجريبية')}: <bdi>{context.subscription.trialStart} – {context.subscription.trialEnd}</bdi></p>
+          <p style={{ margin: 0 }}>{t('Billing period', 'فترة الفوترة')}: <bdi>{context.subscription.periodStart} – {context.subscription.periodEnd}</bdi></p>
+          <p style={{ margin: 0 }}>{t('Due date', 'تاريخ الاستحقاق')}: <bdi>{context.subscription.due}</bdi> · {t('Grace ends', 'نهاية السماح')}: <bdi>{context.subscription.graceEnd}</bdi></p>
+          {context.subscription.status === 'restricted' && <p className="apex-recovery-panel" style={{ margin: 0 }}>{t('New registrations, programs and publications are paused. Existing attendance, billing and recovery remain available.', 'توقفت التسجيلات والبرامج والمنشورات الجديدة مؤقتاً. يظل الحضور الحالي والفوترة والاستعادة متاحين.')}</p>}
           {platform && !context.prepaidAvailable && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
         </section>}
         {context.prepaidAvailable && <PlatformPrepaidBilling key={`prepaid:${academy}`} {...{ academy, view, t, allowed, refresh, command }}
           initialInvoice={selectedInvoice} locale={ar ? 'ar' : 'en'} read={readPrepaid} />}
         {!platform && academy && (
-          <section id="commercial-online-providers" aria-labelledby="commercial-online-providers-title" style={{ display: 'grid', gap: '0.5rem', marginBlock: '1rem' }}>
+          <section id="commercial-online-providers" aria-labelledby="commercial-online-providers-title" className="apex-planning-card" style={{ display: 'grid', gap: '0.5rem' }}>
             <h2 id="commercial-online-providers-title">{t('Payment channels', 'قنوات الدفع')}</h2>
-            <ul style={{ margin: 0, paddingInlineStart: '1.25rem', display: 'grid', gap: '0.25rem' }}>
-              <li>{t('Manual Prepaid — Active (InstaPay, mobile wallet, or bank transfer with payment proof review).', 'الدفع اليدوي المسبق — نشط (إنستاباي، محفظة إلكترونية، أو تحويل بنكي مع مراجعة إثبات الدفع).')}</li>
-              <li>{t('Paymob Egypt — On hold.', 'بايموب مصر — قيد الإيقاف المؤقت.')}</li>
-              <li>{t('Whop International — On hold.', 'Whop الدولي — قيد الإيقاف المؤقت.')}</li>
+            <ul className="apex-checklist">
+              <li className="apex-checklist-row is-ready"><span className="apex-checklist-label">{t('Manual Prepaid — Active (InstaPay, mobile wallet, or bank transfer with payment proof review).', 'الدفع اليدوي المسبق — نشط (إنستاباي، محفظة إلكترونية، أو تحويل بنكي مع مراجعة إثبات الدفع).')}</span></li>
+              <li className="apex-checklist-row is-warning"><span className="apex-checklist-label">{t('Paymob Egypt — On hold.', 'بايموب مصر — قيد الإيقاف المؤقت.')}</span></li>
+              <li className="apex-checklist-row is-warning"><span className="apex-checklist-label">{t('Whop International — On hold.', 'Whop الدولي — قيد الإيقاف المؤقت.')}</span></li>
             </ul>
-            <p role="status">
+            <p role="status" style={{ margin: 0 }}>
               {t(
                 'Online payment providers (Paymob Egypt and Whop International) are currently on hold. Manual Prepaid (InstaPay / Wallet) is active.',
                 'مزودا الدفع الإلكتروني (بايموب مصر وWhop الدولي) قيد الإيقاف المؤقت حالياً. الدفع اليدوي المسبق (إنستاباي / المحفظة) نشط.',
@@ -458,21 +468,23 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
         {platform && academy && context.launchSettingsAvailable && context.subscription &&
           context.capacity && <CapacityException key={`exception:${academy}`} t={t}
             resources={context.capacity.resources} allowed={allowed} command={command} />}
-        {completion?.subscription && <section>
+        {completion?.subscription && <section className="apex-planning-card" style={{ display: 'grid', gap: '0.75rem' }}>
           <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
-          <p>{t('Storage usage', 'استخدام التخزين')}: {completion.storage.measuredOn
+          <p style={{ margin: 0 }}>{t('Storage usage', 'استخدام التخزين')}: {completion.storage.measuredOn
             ? <>{Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn}</bdi></>
             : <>{t('Measurement unavailable', 'بيانات القياس غير متاحة')} / {Math.round(completion.storage.limitBytes / 1000000)} MB</>}</p>
-          {platform && <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+          {platform && <div className="apex-focus-card" style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem', width: '100%' }}>
             <label>{t('Measured storage bytes', 'بايتات التخزين المقاسة')} <Input type="number" min="0" value={storageBytes} disabled={!allowed} onChange={event => setStorageBytes(Number(event.target.value))} /></label>
             <label>{t('Measured on', 'تاريخ القياس')} <Input type="date" value={storageMeasuredOn} disabled={!allowed} onChange={event => setStorageMeasuredOn(event.target.value)} /></label>
             <Button disabled={!allowed || !storageMeasuredOn || storageBytes < 0} onClick={() => void command('storage_usage_record', { storageBytes, measuredOn: storageMeasuredOn, source: 'synthetic_measurement' })}>{t('Record usage snapshot', 'تسجيل لقطة الاستخدام')}</Button>
           </div>}
-          <p>{t('Renewal', 'التجديد')}: <bdi>{completion.renewal.nextPeriodStart}</bdi> · {completion.renewal.ready ? t('Ready for renewal', 'جاهز للتجديد') : t('Not due yet', 'لم يحل موعده')}</p>
-          {completion.renewal.acceptedChange && <p>{t('Accepted change', 'التغيير المقبول')}: {completion.renewal.acceptedChange.changeType} → {t('version', 'الإصدار')} {completion.renewal.acceptedChange.toVersion}</p>}
+          <p style={{ margin: 0 }}>{t('Renewal', 'التجديد')}: <bdi>{completion.renewal.nextPeriodStart}</bdi> · {completion.renewal.ready ? t('Ready for renewal', 'جاهز للتجديد') : t('Not due yet', 'لم يحل موعده')}</p>
+          {completion.renewal.acceptedChange && <p style={{ margin: 0 }}>{t('Accepted change', 'التغيير المقبول')}: {completion.renewal.acceptedChange.changeType} → {t('version', 'الإصدار')} {completion.renewal.acceptedChange.toVersion}</p>}
           {platform && !context.prepaidAvailable && <Button disabled={!allowed || !completion.renewal.ready || Boolean(completion.invoice && completion.invoice.balance > 0)} onClick={() => void command('renew', {})}>{t('Apply renewal', 'تطبيق التجديد')}</Button>}
+          <div className="apex-commercial-grid apex-compare">
+          <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
           <h3>{t('Add-ons', 'الإضافات')}</h3>
-          {completion.addons.filter(item => !item.removedOn).map(item => <p key={item.id ?? item.code}>{item.name} · {item.quantity} · {formatMoney(item.unitPrice)} · <bdi>{item.effectiveOn}</bdi>{item.removedOn && <> · {t('removed', 'أزيلت')}</>}</p>)}
+          {completion.addons.filter(item => !item.removedOn).map(item => <p key={item.id ?? item.code} style={{ margin: 0 }}>{item.name} · {item.quantity} · {formatMoney(item.unitPrice)} · <bdi>{item.effectiveOn}</bdi>{item.removedOn && <> · {t('removed', 'أزيلت')}</>}</p>)}
           <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
             <label>{t('Add-on', 'الإضافة')} <Select value={addonCode} disabled={!allowed} onChange={event => setAddonCode(event.target.value)}>
               <option value="">{t('Select an add-on', 'اختر إضافة')}</option>
@@ -482,33 +494,37 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" value={addonEffectiveOn} disabled={!allowed} onChange={event => setAddonEffectiveOn(event.target.value)} /></label>
             <Button disabled={!allowed || !addonCode || addonQuantity < 1 || !addonEffectiveOn} onClick={() => void command('addon_add', { code: addonCode, quantity: addonQuantity, effectiveOn: addonEffectiveOn })}>{t('Add capacity', 'إضافة سعة')}</Button>
           </div>
+          </div>
+          <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
           <h3>{t('Manual payment methods', 'طرق الدفع اليدوية')}</h3>
-          {completion.paymentMethods.filter(item => item.status === 'active').map(item => <p key={item.id}>{item.label}{item.last4 ? ` · •••• ${item.last4}` : ''} · {item.type} <Button disabled={!allowed} onClick={() => void command('payment_method_remove', { methodId: item.id })}>{t('Remove', 'إزالة')}</Button></p>)}
+          {completion.paymentMethods.filter(item => item.status === 'active').map(item => <p key={item.id} style={{ margin: 0 }}>{item.label}{item.last4 ? ` · •••• ${item.last4}` : ''} · {item.type} <Button disabled={!allowed} onClick={() => void command('payment_method_remove', { methodId: item.id })}>{t('Remove', 'إزالة')}</Button></p>)}
           <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
             <label>{t('Type', 'النوع')} <Select value={methodType} disabled={!allowed} onChange={event => setMethodType(event.target.value)}><option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option><option value="manual_card">{t('Manual card', 'بطاقة يدوية')}</option><option value="cash">{t('Cash', 'نقدي')}</option></Select></label>
             <label>{t('Label', 'الوصف')} <Input value={methodLabel} maxLength={120} disabled={!allowed} onChange={event => setMethodLabel(event.target.value)} /></label>
             {methodType === 'manual_card' && <label>{t('Last four digits', 'آخر أربعة أرقام')} <Input value={methodLast4} maxLength={4} disabled={!allowed} onChange={event => setMethodLast4(event.target.value)} /></label>}
             <Button disabled={!allowed || !methodLabel.trim() || (methodType === 'manual_card' && !/^\d{4}$/.test(methodLast4))} onClick={() => void command('payment_method_add', { type: methodType, label: methodLabel.trim(), last4: methodType === 'manual_card' ? methodLast4 : undefined })}>{t('Save manual method', 'حفظ طريقة يدوية')}</Button>
           </div>
+          </div>
+          </div>
         </section>}
-        {context.invoice && !context.prepaidCurrent && <section><h2>{t('Invoice', 'الفاتورة')}</h2>
-          <p>{t('Billing period', 'فترة الفوترة')}: <bdi>{context.invoice.periodStart} – {context.invoice.periodEnd}</bdi></p>
-          <p>{t('Issued', 'تاريخ الإصدار')}: <bdi>{context.invoice.issuedOn}</bdi> · {t('Due date', 'تاريخ الاستحقاق')}: <bdi>{context.invoice.due}</bdi></p>
-          <p>{t('Amount', 'المبلغ')}: {formatMoney(context.invoice.amount)} · {t('Paid', 'المدفوع')}: {formatMoney(context.invoice.paid)} · {t('Balance', 'المتبقي')}: {formatMoney(context.invoice.balance)}</p>
+        {context.invoice && !context.prepaidCurrent && <section className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}><h2>{t('Invoice', 'الفاتورة')}</h2>
+          <p style={{ margin: 0 }}>{t('Billing period', 'فترة الفوترة')}: <bdi>{context.invoice.periodStart} – {context.invoice.periodEnd}</bdi></p>
+          <p style={{ margin: 0 }}>{t('Issued', 'تاريخ الإصدار')}: <bdi>{context.invoice.issuedOn}</bdi> · {t('Due date', 'تاريخ الاستحقاق')}: <bdi>{context.invoice.due}</bdi></p>
+          <p style={{ margin: 0 }}>{t('Amount', 'المبلغ')}: {formatMoney(context.invoice.amount)} · {t('Paid', 'المدفوع')}: {formatMoney(context.invoice.paid)} · {t('Balance', 'المتبقي')}: {formatMoney(context.invoice.balance)}</p>
           {!platform && context.invoice.balance > 0 && (claimPending
             ? <p role="status">{t('Your payment claim is awaiting review. The balance updates after the Platform Owner verifies the payment.', 'طلب الدفع قيد المراجعة. يتحدّث الرصيد بعد أن يتحقق مالك المنصة من الدفع.')}</p>
-            : !context.prepaidAvailable && <section><h3>{t('Submit a bank payment claim', 'تقديم طلب دفع بنكي')}</h3>
+            : !context.prepaidAvailable && <section className="apex-focus-card" style={{ width: '100%' }}><h3>{t('Submit a bank payment claim', 'تقديم طلب دفع بنكي')}</h3>
             <p>{t('Claim amount', 'مبلغ الطلب')}: {formatMoney(context.invoice.balance)}</p>
             <label>{t('Bank reference', 'المرجع البنكي')} <Input value={reference} maxLength={120} disabled={!allowed} onChange={event => setReference(event.target.value)} /></label>
             <Button disabled={!allowed || !reference.trim()} onClick={() => void command('claim', { invoice: context.invoice?.id, amount: context.invoice?.balance, reference: reference.trim() })}>{t('Submit claim', 'تقديم الطلب')}</Button>
           </section>)}
         </section>}
-        {academy && !context.prepaidCurrent && context.claims.length > 0 && <section><h2>{t('Payment claims', 'طلبات الدفع')}</h2>
-          {context.claims.map(claim => <article key={claim.id}>
+        {academy && !context.prepaidCurrent && context.claims.length > 0 && <section className="apex-settlement-card" style={{ display: 'grid', gap: '0.75rem' }}><h2>{t('Payment claims', 'طلبات الدفع')}</h2>
+          {context.claims.map(claim => <article key={claim.id} className="apex-plan-card">
             <p>{t('Amount', 'المبلغ')}: {formatMoney(claim.amount)} · {t('Bank reference', 'المرجع البنكي')}: <bdi>{claim.reference}</bdi></p>
             <p>{t('Submitted', 'تاريخ التقديم')}: <bdi>{claim.submittedOn}</bdi> · {labels[claim.state] ?? claim.state}{claim.reason && <> · {t('Review reason', 'سبب المراجعة')}: {claim.reason}</>}</p>
           </article>)}
-          {platform && claimPending && <>
+          {platform && claimPending && <div className="apex-focus-card" style={{ display: 'grid', gap: '0.5rem', width: '100%' }}>
             <label>{t('Claim to review', 'الطلب المراد مراجعته')} <Select value={claimId} disabled={!allowed} onChange={event => { setClaimId(event.target.value); setVerified(false); }}>
               <option value="">{t('Select a claim', 'اختر طلباً')}</option>
               {context.claims.filter(claim => claim.state === 'pending').map(claim => <option key={claim.id} value={claim.id}>{formatMoney(claim.amount)} · {claim.reference}</option>)}
@@ -521,11 +537,11 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             <Button disabled={!allowed || !selectedClaim || !reviewReason.trim() || !verified} onClick={() => {
               if (selectedClaim) void command('review', { claim: selectedClaim.id, version: selectedClaim.version, decision, reason: reviewReason.trim() });
             }}>{t('Confirm review', 'تأكيد المراجعة')}</Button>
-          </>}
+          </div>}
         </section>}
-        {academy && context.subscription && <section>
+        {academy && context.subscription && <section className="apex-planning-card" style={{ display: 'grid', gap: '0.75rem' }}>
           <h2>{t('Plan changes', 'تغييرات الخطة')}</h2>
-          {planChanges?.requests.map(change => <article key={change.id}>
+          {planChanges?.requests.map(change => <article key={change.id} className="apex-plan-card">
             <p>{t('Version', 'الإصدار')} {change.fromVersion} → {change.toVersion} · {change.changeType} · {t('Effective', 'السريان')}: <bdi>{change.effectiveOn}</bdi></p>
             <p>{t('Status', 'الحالة')}: {labels[change.status] ?? change.status}</p>
             {!platform && change.status === 'pending' && <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -533,7 +549,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
               <Button disabled={!allowed} onClick={() => void command('plan_change_decline', { changeId: change.id })}>{t('Decline change', 'رفض التغيير')}</Button>
             </div>}
           </article>)}
-          {platform && <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+          {platform && <div className="apex-focus-card" style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem', width: '100%' }}>
             <label>{t('New plan', 'الخطة الجديدة')} <Select value={changePlan} disabled={!allowed} onChange={event => setChangePlan(event.target.value)}>
               <option value="">{t('Select a plan', 'اختر خطة')}</option>
               {context.plans.map(item => <option key={item.id} value={item.id}>{item.version} · {formatMoney(item.price)}</option>)}
@@ -542,10 +558,10 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             <Button disabled={!allowed || !changePlan || !changeEffectiveOn} onClick={() => void command('plan_change_propose', { toPlan: changePlan, effectiveOn: changeEffectiveOn })}>{t('Propose plan change', 'اقتراح تغيير الخطة')}</Button>
           </div>}
         </section>}
-        {platform && academy && <section>
+        {platform && academy && <section className="apex-planning-card" style={{ display: 'grid', gap: '0.75rem' }}>
           <h2>{t('Approved benefit migrations', 'ترقيات المزايا المعتمدة')}</h2>
-          {benefitMigrations.map(item => <p key={item.id}>{item.benefit} · {item.fromVersion} → {item.toVersion} · <bdi>{item.effectiveOn}</bdi></p>)}
-          <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+          {benefitMigrations.map(item => <p key={item.id} style={{ margin: 0 }}>{item.benefit} · {item.fromVersion} → {item.toVersion} · <bdi>{item.effectiveOn}</bdi></p>)}
+          <div className="apex-focus-card" style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem', width: '100%' }}>
             <label>{t('Benefit', 'الميزة')} <Input value={benefit} maxLength={200} disabled={!allowed} onChange={event => setBenefit(event.target.value)} /></label>
             <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" value={benefitEffectiveOn} disabled={!allowed} onChange={event => setBenefitEffectiveOn(event.target.value)} /></label>
             <Button disabled={!allowed || !benefit.trim() || !benefitEffectiveOn || !context.subscription} onClick={() => void command('benefit_migration_apply', { fromVersion: context.subscription?.planVersion, toVersion: Math.max(...context.plans.map(item => item.version)), benefit: benefit.trim(), effectiveOn: benefitEffectiveOn, approved: true })}>{t('Record approved benefit', 'تسجيل الميزة المعتمدة')}</Button>

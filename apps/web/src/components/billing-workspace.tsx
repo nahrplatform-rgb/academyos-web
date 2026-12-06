@@ -581,11 +581,22 @@ function Billing({
       if (version === readVersion.current) setBusy(false);
     }
   };
-  const label = (text: string, child: React.ReactNode) => (
-    <label style={{ display: 'block', margin: '0.5rem 0' }}>
-      {text} {child}
+  const label = (text: string, child: React.ReactNode, checkbox = false) => (
+    <label className={checkbox ? 'apex-field-label-check' : 'apex-field-label'}>
+      {checkbox ? (
+        <>
+          {child}
+          <span>{text}</span>
+        </>
+      ) : (
+        <>
+          <span>{text}</span>
+          {child}
+        </>
+      )}
     </label>
   );
+  const selectedPayer = payers.find((p) => p.id === link);
   return (
     <WorkspaceShell
       role={family ? 'guardian' : 'owner'}
@@ -608,19 +619,25 @@ function Billing({
       ]}
       account={<UserButton />}
     >
-      <main
-        className="journey-card"
-        style={{ maxWidth: '76rem', padding: '1.5rem' }}
-      >
-        <h1>{t('Family billing', 'فواتير الأسر')}</h1>
-        <p>
-          {t(
-            'Synthetic trial amounts use fictional units.',
-            'المبالغ التجريبية بوحدات افتراضية.',
-          )}
-        </p>
+      <main className="journey-card apex-billing-workspace">
+        <header className="apex-studio-head">
+          <div className="apex-studio-title">
+            <span className="apex-role-badge">
+              {family
+                ? t('Guardian statement', 'كشف ولي الأمر')
+                : t('Family ledger', 'دفتر أسر الأكاديمية')}
+            </span>
+            <h1>{t('Family billing', 'فواتير الأسر')}</h1>
+            <p>
+              {t(
+                'Synthetic trial amounts use fictional units.',
+                'المبالغ التجريبية بوحدات افتراضية.',
+              )}
+            </p>
+          </div>
+        </header>
         {error && (
-          <p role="alert">
+          <p role="alert" className="apex-recovery-panel">
             {error === 'unknown'
               ? t(
                   'The outcome is unknown. Check the original operation before submitting another.',
@@ -629,112 +646,132 @@ function Billing({
               : message(error)}
           </p>
         )}
-        {notice && <p role="status">{notice}</p>}
+        {notice && (
+          <p role="status" className="notice">
+            {notice}
+          </p>
+        )}
         {busy && (
-          <p role="status">
+          <p role="status" className="notice">
             {t('Loading or saving…', 'جارٍ التحميل أو الحفظ…')}
           </p>
         )}
         {error && !pending && error !== 'storage' && (
-          <Button
-            disabled={busy}
-            onClick={() => {
-              if (link && shouldLoadStatement)
-                void refresh(link, family ? undefined : player);
-              else void load();
-            }}
-          >
-            {t('Reload billing', 'إعادة تحميل الفواتير')}
-          </Button>
+          <div className="journey-actions">
+            <Button
+              disabled={busy}
+              onClick={() => {
+                if (link && shouldLoadStatement)
+                  void refresh(link, family ? undefined : player);
+                else void load();
+              }}
+            >
+              {t('Reload billing', 'إعادة تحميل الفواتير')}
+            </Button>
+          </div>
         )}
         {pending && (
-          <section role="status">
+          <section role="status" className="apex-focus-card apex-recovery-panel">
             <p>
               {t(
                 'An original operation needs confirmation. Do not submit it again.',
                 'تحتاج العملية الأصلية إلى تأكيد. لا ترسلها مرة أخرى.',
               )}
             </p>
-            <Button disabled={busy} onClick={() => void reconcile()}>
-              {t('Check original operation', 'تحقق من العملية الأصلية')}
-            </Button>
+            <div className="journey-actions">
+              <Button disabled={busy} onClick={() => void reconcile()}>
+                {t('Check original operation', 'تحقق من العملية الأصلية')}
+              </Button>
+            </div>
           </section>
         )}
-        {family ? (
-          label(
-            t('Child', 'الطفل'),
-            <Select value={link} onChange={(e) => setLink(e.target.value)}>
-              <option value="">{t('Select a child', 'اختر طفلاً')}</option>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </Select>,
-          )
-        ) : (
-          <>
-            {label(
-              t('Player', 'اللاعب'),
-              <Select
-                value={player}
-                disabled={busy || !!pending}
-                onChange={(e) => setPlayer(e.target.value)}
-              >
-                <option value="">{t('Select a player', 'اختر لاعباً')}</option>
+        <section className="apex-planning-card">
+          {family ? (
+            label(
+              t('Child', 'الطفل'),
+              <Select value={link} onChange={(e) => setLink(e.target.value)}>
+                <option value="">{t('Select a child', 'اختر طفلاً')}</option>
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
                 ))}
               </Select>,
-            )}
-            {player &&
-              label(
-                t('Verified guardian', 'ولي الأمر المتحقق منه'),
-                <Select
-                  value={link}
-                  disabled={busy || !!pending}
-                  onChange={(e) => setLink(e.target.value)}
-                >
-                  <option value="">
-                    {t('Select a guardian', 'اختر ولي الأمر')}
-                  </option>
-                  {payers.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
+            )
+          ) : (
+            <div className="apex-compare">
+              <div>
+                {label(
+                  t('Player', 'اللاعب'),
+                  <Select
+                    value={player}
+                    disabled={busy || !!pending}
+                    onChange={(e) => setPlayer(e.target.value)}
+                  >
+                    <option value="">
+                      {t('Select a player', 'اختر لاعباً')}
                     </option>
-                  ))}
-                </Select>,
+                    {people.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </Select>,
+                )}
+              </div>
+              {player && (
+                <div>
+                  {label(
+                    t('Verified guardian', 'ولي الأمر المتحقق منه'),
+                    <Select
+                      value={link}
+                      disabled={busy || !!pending}
+                      onChange={(e) => setLink(e.target.value)}
+                    >
+                      <option value="">
+                        {t('Select a guardian', 'اختر ولي الأمر')}
+                      </option>
+                      {payers.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </Select>,
+                  )}
+                </div>
               )}
-          </>
-        )}
+            </div>
+          )}
+        </section>
         {!family && link && (
-          <>
-            <section>
-              <h2>{t('Statement access', 'صلاحية الكشف')}</h2>
-              <p>
-                {payers.find((p) => p.id === link)?.granted
+          <div className="apex-finance-grid">
+            <section className="apex-focus-card">
+              <span className="apex-role-badge">
+                {selectedPayer?.granted
                   ? t('Billing access enabled', 'صلاحية الفواتير مفعّلة')
                   : t(
                       'Billing access not enabled',
                       'صلاحية الفواتير غير مفعّلة',
                     )}
-              </p>
-              <Button
-                disabled={busy || !!pending}
-                onClick={() =>
-                  void mutate('grant', {
-                    enabled: !payers.find((p) => p.id === link)?.granted,
-                  })
-                }
-              >
-                {payers.find((p) => p.id === link)?.granted
-                  ? t('Revoke billing access', 'إلغاء صلاحية الفواتير')
-                  : t('Enable billing access', 'تفعيل صلاحية الفواتير')}
-              </Button>
+              </span>
+              <h2>{t('Statement access', 'صلاحية الكشف')}</h2>
+              <div className="journey-actions">
+                <Button
+                  variant={selectedPayer?.granted ? 'default' : 'primary'}
+                  disabled={busy || !!pending}
+                  onClick={() =>
+                    void mutate('grant', {
+                      enabled: !selectedPayer?.granted,
+                    })
+                  }
+                >
+                  {selectedPayer?.granted
+                    ? t('Revoke billing access', 'إلغاء صلاحية الفواتير')
+                    : t('Enable billing access', 'تفعيل صلاحية الفواتير')}
+                </Button>
+              </div>
             </section>
-            <section>
+            <section className="apex-planning-card">
               <h2>{t('Assign monthly fee', 'تعيين الرسوم الشهرية')}</h2>
               {label(
                 t('Effective from', 'ساري من'),
@@ -760,25 +797,28 @@ function Billing({
                   onChange={(e) => setFee(e.target.value)}
                 />,
               )}
-              <Button
-                disabled={
-                  busy ||
-                  !!pending ||
-                  !start ||
-                  !Number.isSafeInteger(minor(fee))
-                }
-                onClick={() =>
-                  void mutate('assign', {
-                    start,
-                    ...(end ? { end } : {}),
-                    amount: minor(fee),
-                  })
-                }
-              >
-                {t('Assign fee', 'تعيين الرسوم')}
-              </Button>
+              <div className="journey-actions">
+                <Button
+                  variant="primary"
+                  disabled={
+                    busy ||
+                    !!pending ||
+                    !start ||
+                    !Number.isSafeInteger(minor(fee))
+                  }
+                  onClick={() =>
+                    void mutate('assign', {
+                      start,
+                      ...(end ? { end } : {}),
+                      amount: minor(fee),
+                    })
+                  }
+                >
+                  {t('Assign fee', 'تعيين الرسوم')}
+                </Button>
+              </div>
             </section>
-            <section>
+            <section className="apex-planning-card">
               <h2>{t('Issue monthly bill', 'إصدار فاتورة شهرية')}</h2>
               {label(
                 t('Month', 'الشهر'),
@@ -791,51 +831,56 @@ function Billing({
                   }}
                 />,
               )}
-              <Button
-                disabled={busy || !!pending || !month}
-                onClick={async () => {
-                  setBusy(true);
-                  setError('');
-                  try {
-                    setPreview(
-                      await api(academy, {
-                        action: 'preview',
-                        player,
-                        link,
-                        month,
-                      }),
-                    );
-                  } catch (e) {
-                    setError(e instanceof Failure ? e.code : 'unavailable');
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                {t('Preview bill', 'معاينة الفاتورة')}
-              </Button>
+              <div className="journey-actions">
+                <Button
+                  disabled={busy || !!pending || !month}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError('');
+                    try {
+                      setPreview(
+                        await api(academy, {
+                          action: 'preview',
+                          player,
+                          link,
+                          month,
+                        }),
+                      );
+                    } catch (e) {
+                      setError(e instanceof Failure ? e.code : 'unavailable');
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  {t('Preview bill', 'معاينة الفاتورة')}
+                </Button>
+              </div>
               {preview && (
-                <div>
+                <div className="apex-focus-card">
                   <p>
                     {preview.month}: {preview.start} – {preview.end} ·{' '}
                     {t('Due date', 'تاريخ الاستحقاق')}: {preview.due} ·{' '}
                     {t('Bill amount', 'مبلغ الفاتورة')}: {money(preview.amount)}
                   </p>
-                  <Button
-                    disabled={busy || !!pending}
-                    onClick={() =>
-                      void mutate('issue', {
-                        month: preview.month,
-                        review: preview.review,
-                      })
-                    }
-                  >
-                    {t('Issue bill', 'إصدار الفاتورة')}
-                  </Button>
+                  <div className="journey-actions">
+                    <Button
+                      variant="primary"
+                      disabled={busy || !!pending}
+                      onClick={() =>
+                        void mutate('issue', {
+                          month: preview.month,
+                          review: preview.review,
+                        })
+                      }
+                    >
+                      {t('Issue bill', 'إصدار الفاتورة')}
+                    </Button>
+                  </div>
                 </div>
               )}
             </section>
-            <section>
+            <section className="apex-planning-card">
               <h2>{t('Record verified receipt', 'تسجيل إيصال متحقق منه')}</h2>
               {label(
                 t('Date received', 'تاريخ الاستلام'),
@@ -886,7 +931,7 @@ function Billing({
               )}
               <h3>{t('Explicit allocations', 'التوزيعات المحددة')}</h3>
               {allocations.map((a, i) => (
-                <div key={i}>
+                <div key={i} className="apex-allocation-row">
                   {label(
                     t('Bill', 'الفاتورة'),
                     <Select
@@ -927,24 +972,28 @@ function Billing({
                       }}
                     />,
                   )}
-                  <Button
-                    onClick={() => {
-                      setAllocations(allocations.filter((_, n) => n !== i));
-                      setReviewReceipt(false);
-                    }}
-                  >
-                    {t('Remove allocation', 'إزالة التوزيع')}
-                  </Button>
+                  <div className="journey-actions">
+                    <Button
+                      onClick={() => {
+                        setAllocations(allocations.filter((_, n) => n !== i));
+                        setReviewReceipt(false);
+                      }}
+                    >
+                      {t('Remove allocation', 'إزالة التوزيع')}
+                    </Button>
+                  </div>
                 </div>
               ))}
-              <Button
-                onClick={() => {
-                  setAllocations([...allocations, { bill: '', amount: '' }]);
-                  setReviewReceipt(false);
-                }}
-              >
-                {t('Add allocation', 'إضافة توزيع')}
-              </Button>
+              <div className="journey-actions">
+                <Button
+                  onClick={() => {
+                    setAllocations([...allocations, { bill: '', amount: '' }]);
+                    setReviewReceipt(false);
+                  }}
+                >
+                  {t('Add allocation', 'إضافة توزيع')}
+                </Button>
+              </div>
               <p>
                 {t('Unapplied amount', 'المبلغ غير الموزع')}:{' '}
                 {Number.isFinite(minor(amount))
@@ -974,34 +1023,37 @@ function Billing({
                     setReviewReceipt(false);
                   }}
                 />,
+                true,
               )}
-              <Button
-                disabled={
-                  busy ||
-                  !!pending ||
-                  !ledger ||
-                  !verified ||
-                  !received ||
-                  !Number.isSafeInteger(minor(amount)) ||
-                  minor(amount) <= 0 ||
-                  (method === 'bank' && !reference.trim()) ||
-                  allocations.some(
-                    (a) =>
-                      !a.bill ||
-                      !Number.isSafeInteger(minor(a.amount)) ||
-                      minor(a.amount) <= 0,
-                  ) ||
-                  new Set(allocations.map((a) => a.bill)).size !==
-                    allocations.length ||
-                  allocations.reduce((s, a) => s + (minor(a.amount) || 0), 0) >
-                    minor(amount)
-                }
-                onClick={() => setReviewReceipt(true)}
-              >
-                {t('Review receipt', 'مراجعة الإيصال')}
-              </Button>
+              <div className="journey-actions">
+                <Button
+                  disabled={
+                    busy ||
+                    !!pending ||
+                    !ledger ||
+                    !verified ||
+                    !received ||
+                    !Number.isSafeInteger(minor(amount)) ||
+                    minor(amount) <= 0 ||
+                    (method === 'bank' && !reference.trim()) ||
+                    allocations.some(
+                      (a) =>
+                        !a.bill ||
+                        !Number.isSafeInteger(minor(a.amount)) ||
+                        minor(a.amount) <= 0,
+                    ) ||
+                    new Set(allocations.map((a) => a.bill)).size !==
+                      allocations.length ||
+                    allocations.reduce((s, a) => s + (minor(a.amount) || 0), 0) >
+                      minor(amount)
+                  }
+                  onClick={() => setReviewReceipt(true)}
+                >
+                  {t('Review receipt', 'مراجعة الإيصال')}
+                </Button>
+              </div>
               {reviewReceipt && (
-                <div>
+                <div className="apex-focus-card">
                   <p>
                     {received} ·{' '}
                     {method === 'cash'
@@ -1016,27 +1068,30 @@ function Billing({
                       </li>
                     ))}
                   </ul>
-                  <Button
-                    disabled={busy || !!pending}
-                    onClick={() =>
-                      void mutate('receipt', {
-                        received,
-                        method,
-                        reference,
-                        amount: minor(amount),
-                        allocations: allocations.map((a) => ({
-                          bill: a.bill,
-                          amount: minor(a.amount),
-                        })),
-                      })
-                    }
-                  >
-                    {t('Post receipt', 'ترحيل الإيصال')}
-                  </Button>
+                  <div className="journey-actions">
+                    <Button
+                      variant="primary"
+                      disabled={busy || !!pending}
+                      onClick={() =>
+                        void mutate('receipt', {
+                          received,
+                          method,
+                          reference,
+                          amount: minor(amount),
+                          allocations: allocations.map((a) => ({
+                            bill: a.bill,
+                            amount: minor(a.amount),
+                          })),
+                        })
+                      }
+                    >
+                      {t('Post receipt', 'ترحيل الإيصال')}
+                    </Button>
+                  </div>
                 </div>
               )}
             </section>
-            <section>
+            <section className="apex-planning-card">
               <h2>{t('Credit or unapply', 'رصيد دائن أو إلغاء توزيع')}</h2>
               {label(
                 t('Amount', 'المبلغ'),
@@ -1053,92 +1108,138 @@ function Billing({
                   onChange={(e) => setReason(e.target.value)}
                 />,
               )}
-              {label(
-                t('Bill to credit', 'الفاتورة المراد إضافة رصيد لها'),
-                <Select value={bill} onChange={(e) => setBill(e.target.value)}>
-                  <option value="">{t('Select a bill', 'اختر فاتورة')}</option>
-                  {bills.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.period ?? b.date} · {b.id}
-                    </option>
-                  ))}
-                </Select>,
-              )}
-              <Button
-                disabled={
-                  busy ||
-                  !!pending ||
-                  !bill ||
-                  !reason.trim() ||
-                  !Number.isSafeInteger(minor(adjustment)) ||
-                  minor(adjustment) <= 0
-                }
-                onClick={() =>
-                  void mutate('credit', {
-                    bill,
-                    amount: minor(adjustment),
-                    reason,
-                  })
-                }
-              >
-                {t('Post credit', 'ترحيل الرصيد الدائن')}
-              </Button>
-              {label(
-                t('Allocation to unapply', 'التوزيع المراد إلغاؤه'),
-                <Select
-                  value={allocation}
-                  onChange={(e) => setAllocation(e.target.value)}
-                >
-                  <option value="">
-                    {t('Select an allocation', 'اختر توزيعاً')}
-                  </option>
-                  {allocationRows.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.id} · {money(a.amount)} · {a.bill}
-                    </option>
-                  ))}
-                </Select>,
-              )}
-              <Button
-                disabled={
-                  busy ||
-                  !!pending ||
-                  !allocation ||
-                  !reason.trim() ||
-                  !Number.isSafeInteger(minor(adjustment)) ||
-                  minor(adjustment) <= 0
-                }
-                onClick={() =>
-                  void mutate('unapply', {
-                    allocation,
-                    amount: minor(adjustment),
-                    reason,
-                  })
-                }
-              >
-                {t('Unapply allocation', 'إلغاء التوزيع')}
-              </Button>
+              <div className="apex-compare">
+                <div>
+                  {label(
+                    t('Bill to credit', 'الفاتورة المراد إضافة رصيد لها'),
+                    <Select
+                      value={bill}
+                      onChange={(e) => setBill(e.target.value)}
+                    >
+                      <option value="">
+                        {t('Select a bill', 'اختر فاتورة')}
+                      </option>
+                      {bills.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.period ?? b.date} · {b.id}
+                        </option>
+                      ))}
+                    </Select>,
+                  )}
+                  <div className="journey-actions">
+                    <Button
+                      disabled={
+                        busy ||
+                        !!pending ||
+                        !bill ||
+                        !reason.trim() ||
+                        !Number.isSafeInteger(minor(adjustment)) ||
+                        minor(adjustment) <= 0
+                      }
+                      onClick={() =>
+                        void mutate('credit', {
+                          bill,
+                          amount: minor(adjustment),
+                          reason,
+                        })
+                      }
+                    >
+                      {t('Post credit', 'ترحيل الرصيد الدائن')}
+                    </Button>
+                  </div>
+                </div>
+                <div>
+                  {label(
+                    t('Allocation to unapply', 'التوزيع المراد إلغاؤه'),
+                    <Select
+                      value={allocation}
+                      onChange={(e) => setAllocation(e.target.value)}
+                    >
+                      <option value="">
+                        {t('Select an allocation', 'اختر توزيعاً')}
+                      </option>
+                      {allocationRows.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.id} · {money(a.amount)} · {a.bill}
+                        </option>
+                      ))}
+                    </Select>,
+                  )}
+                  <div className="journey-actions">
+                    <Button
+                      disabled={
+                        busy ||
+                        !!pending ||
+                        !allocation ||
+                        !reason.trim() ||
+                        !Number.isSafeInteger(minor(adjustment)) ||
+                        minor(adjustment) <= 0
+                      }
+                      onClick={() =>
+                        void mutate('unapply', {
+                          allocation,
+                          amount: minor(adjustment),
+                          reason,
+                        })
+                      }
+                    >
+                      {t('Unapply allocation', 'إلغاء التوزيع')}
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </section>
-          </>
+          </div>
         )}
         {ledger && (
-          <section>
-            <h2>
-              {t('Posted statement', 'الكشف المرحّل')}: {ledger.name}
-            </h2>
-            <p>
-              {t('Due', 'المستحق')}: {money(ledger.totals.due)} ·{' '}
-              {t('Unapplied', 'غير الموزع')}: {money(ledger.totals.unapplied)} ·{' '}
-              {t('Net', 'الصافي')}: {money(ledger.totals.net)}
-            </p>
-            <p>
-              {t('Entries', 'السجلات')}: {ledger.items.length}
-            </p>
-            <Button disabled={busy} onClick={() => void download()}>
-              {t('Download CSV', 'تنزيل CSV')}
-            </Button>
-            <div style={{ overflowX: 'auto' }}>
-              <table>
+          <section className="apex-ledger-card">
+            <div className="apex-money-hero">
+              <div className="apex-money-hero-head">
+                <div className="apex-studio-title">
+                  <span className="apex-role-badge">
+                    {family
+                      ? t('Verified statement', 'الكشف المعتمد')
+                      : t('Posted ledger', 'دفتر الأستاذ المرحّل')}
+                  </span>
+                  <h2>
+                    {t('Posted statement', 'الكشف المرحّل')}: {ledger.name}
+                  </h2>
+                </div>
+                <Button
+                  variant="soft"
+                  disabled={busy}
+                  onClick={() => void download()}
+                >
+                  {t('Download CSV', 'تنزيل CSV')}
+                </Button>
+              </div>
+              <div className="apex-money-hero-metrics">
+                <div>
+                  <span>{t('Due', 'المستحق')}</span>
+                  <strong>
+                    <bdi>{money(ledger.totals.due)}</bdi>
+                  </strong>
+                </div>
+                <div>
+                  <span>{t('Unapplied', 'غير الموزع')}</span>
+                  <strong>
+                    <bdi>{money(ledger.totals.unapplied)}</bdi>
+                  </strong>
+                </div>
+                <div>
+                  <span>{t('Net', 'الصافي')}</span>
+                  <strong>
+                    <bdi>{money(ledger.totals.net)}</bdi>
+                  </strong>
+                </div>
+                <div>
+                  <span>{t('Entries', 'السجلات')}</span>
+                  <strong>{ledger.items.length}</strong>
+                </div>
+              </div>
+            </div>
+            <div className="apex-ledger-scroll">
+              <table className="apex-ledger-table">
                 <thead>
                   <tr>
                     {[

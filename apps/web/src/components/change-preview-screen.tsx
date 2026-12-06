@@ -29,38 +29,50 @@ export default function ChangePreviewScreen({ locale, preview, onConfirm, onCanc
   const formatMoney = (amount: number) => (amount / 100).toFixed(2);
 
   return (
-    <div style={{ border: '1px solid #ccc', borderRadius: '0.5rem', padding: '1.5rem', maxWidth: '32rem' }}>
-      <h3>{t('Change preview', 'معاينة التغيير')}</h3>
-
-      <div style={{ marginBottom: '1rem' }}>
-        <p>{t('Current', 'الحالي')}: {preview.currentPlan}</p>
-        <p>{t('New', 'الجديد')}: {preview.newPlan}</p>
+    <section className="apex-plan-card apex-planning-card" aria-labelledby="change-preview-heading" style={{ maxWidth: '38rem', minWidth: 0 }}>
+      <div className="apex-studio-title">
+        <span className="apex-role-badge">{t('Plan change', 'تغيير الخطة')}</span>
+        <h3 id="change-preview-heading" style={{ margin: 0 }}>{t('Change preview', 'معاينة التغيير')}</h3>
       </div>
 
-      <div style={{ marginBottom: '1rem' }}>
-        <h4>{t('What changes', 'ماذا يتغير')}</h4>
-        {preview.changes.map((c, i) => (
-          <p key={i}>• {c.dimension}: {c.from} → {c.to}</p>
-        ))}
+      <div className="apex-compare">
+        <div className="apex-focus-card" style={{ width: '100%' }}>
+          <p style={{ margin: 0 }}>{t('Current', 'الحالي')}: <strong>{preview.currentPlan}</strong></p>
+        </div>
+        <div className="apex-focus-card" style={{ width: '100%' }}>
+          <p style={{ margin: 0 }}>{t('New', 'الجديد')}: <strong>{preview.newPlan}</strong></p>
+        </div>
       </div>
 
-      <div style={{ marginBottom: '1rem' }}>
-        <h4>{t('Billing', 'الفوترة')}</h4>
-        <p>{t('Due today (prorated)', 'مستحق اليوم (按比例)')}: {formatMoney(preview.chargeToday)}</p>
-        <p>{t('Next renewal', 'التجديد القادم')} ({preview.renewalDate}): {formatMoney(preview.nextRenewal)}</p>
+      <div style={{ display: 'grid', gap: '0.5rem' }}>
+        <h4 style={{ margin: 0 }}>{t('What changes', 'ماذا يتغير')}</h4>
+        <ul className="apex-checklist">
+          {preview.changes.map((c, i) => (
+            <li key={i} className="apex-checklist-row">
+              <span className="apex-checklist-label">{c.dimension}</span>
+              <span className="apex-checklist-meta"><bdi>{c.from}</bdi> → <bdi>{c.to}</bdi></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.4rem' }}>
+        <h4 style={{ margin: 0 }}>{t('Billing', 'الفوترة')}</h4>
+        <p style={{ margin: 0 }}>{t('Due today (prorated)', 'مستحق اليوم (按比例)')}: <strong><bdi>{formatMoney(preview.chargeToday)}</bdi></strong></p>
+        <p style={{ margin: 0 }}>{t('Next renewal', 'التجديد القادم')} (<bdi>{preview.renewalDate}</bdi>): <strong><bdi>{formatMoney(preview.nextRenewal)}</bdi></strong></p>
         {preview.nextRenewal !== preview.previousRenewal && (
-          <p style={{ fontSize: '0.875rem', color: '#666' }}>
-            ({t('was', 'كان')} {formatMoney(preview.previousRenewal)}{t('/month', '/شهرياً')})
+          <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--muted)' }}>
+            ({t('was', 'كان')} <bdi>{formatMoney(preview.previousRenewal)}</bdi>{t('/month', '/شهرياً')})
           </p>
         )}
-        <p style={{ fontSize: '0.875rem', color: '#666' }}>
+        <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--muted)' }}>
           {preview.effectiveOnPayment
             ? t('Effective: When payment is confirmed', 'ساري: عند تأكيد الدفع')
             : t('Effective: At next renewal', 'ساري: عند التجديد القادم')}
         </p>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
+      <div className="journey-actions" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
         <Button disabled={busy} onClick={onConfirm}>
           {t('Confirm & Pay', 'تأكيد والدفع')}
         </Button>
@@ -68,6 +80,6 @@ export default function ChangePreviewScreen({ locale, preview, onConfirm, onCanc
           {t('Cancel', 'إلغاء')}
         </Button>
       </div>
-    </div>
+    </section>
   );
 }
