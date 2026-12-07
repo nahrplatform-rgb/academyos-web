@@ -112,7 +112,7 @@ function ProgramJourney({ locale, academy, subject, initialProgram }: { locale: 
   const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   const t = (en: string, arabic: string) => (ar ? arabic : en);
-  const languageHref =
+  const translatedPath =
     pathname && /^\/(en|ar)(?=\/|$)/.test(pathname)
       ? pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${nextLocale}`)
       : `/${nextLocale}/workspace/${academy}/programs${initialProgram ? `/${initialProgram}` : ''}`;
@@ -125,6 +125,10 @@ function ProgramJourney({ locale, academy, subject, initialProgram }: { locale: 
   const [previewWindows, setPreviewWindows] = useState<ProgramDate[][]>([]);
   const [draft, setDraft] = useState<ProgramDefinition>(empty);
   const [record, setRecord] = useState<ProgramRecord | null>(null);
+  const [createCancelled, setCreateCancelled] = useState(false);
+  const languageHref = record && (stage === 'detail' || stage === 'operation')
+    ? `/${nextLocale}/workspace/${academy}/programs/${record.id}`
+    : translatedPath;
   const [rows, setRows] = useState<ProgramDate[]>([]);
   const [windowIndex, setWindowIndex] = useState(0);
   const [reviewed, setReviewed] = useState(0);
@@ -339,10 +343,10 @@ function ProgramJourney({ locale, academy, subject, initialProgram }: { locale: 
           showToast(t('Original program found. Continue from its current state.', 'عُثر على البرنامج الأصلي. تابع من حالته الحالية.'), 'info');
         } else if (r.cancelled) {
           setStage('form');
+          setCreateCancelled(true);
           setReviewed(0);
           setReviewReceipt(null);
           setRows([]);
-          showToast(t('The original request did not commit and is cancelled.', 'لم يُحفظ الطلب الأصلي وحُسم إلغاؤه.'), 'info');
         }
       } else {
         const r = await call<{ program: ProgramRecord; dates: ProgramDate[]; context: ProgramContext }>({
@@ -642,7 +646,9 @@ function ProgramJourney({ locale, academy, subject, initialProgram }: { locale: 
         });
         if (!ok) return;
       }
-      const target = isLang && typeof window !== 'undefined' && !href.includes('?') ? href + window.location.search : href;
+      const target = isLang && typeof window !== 'undefined' && !href.includes('?')
+        ? href + window.location.search + window.location.hash
+        : href;
       router.push(target);
     })();
   }
@@ -963,6 +969,7 @@ function ProgramJourney({ locale, academy, subject, initialProgram }: { locale: 
                       className="button"
                       disabled={busy || !context || Boolean(error)}
                       onClick={() => {
+                        setCreateCancelled(false);
                         setDraft(context?.sports ? { ...empty, sport_id: context.sport_id } : empty);
                         setReviewed(0);
                         setReviewReceipt(null);
@@ -1052,6 +1059,7 @@ function ProgramJourney({ locale, academy, subject, initialProgram }: { locale: 
               )}
               {stage === 'form' && context && (
                 <section className="journey-card apex-planning-card">
+                  {createCancelled && <p role="status">{t('The original request did not commit and is cancelled. Review before saving again.', 'لم يُحفظ الطلب الأصلي وحُسم إلغاؤه. راجع قبل الحفظ مجدداً.')}</p>}
                   <p className="scope-line"><strong>{context.branch_name} · {draftSportLabel}</strong><bdi dir="ltr">{context.timezone}</bdi></p>
                   <details className="program-mobile-summary">
                     <summary>{t('Program summary', 'ملخص البرنامج')} · {proposedProgramCount(draft) ?? '—'} {t('proposed dates', 'تواريخ مقترحة')}</summary>
