@@ -102,7 +102,9 @@ try {
     }
 
     await owner.goto(`${workspace}/home`);
-    await owner.getByRole('link', { name: t('Trainer earnings', 'مستحقات المدربين'), exact: true }).click();
+    await owner.getByRole('link', { name: t('Finance', 'المالية'), exact: true }).click();
+    const finance = owner.getByRole('navigation', { name: t('Finance sections', 'أقسام المالية') });
+    await finance.getByRole('link', { name: t('Trainer earnings', 'مستحقات المدربين'), exact: true }).click();
     await expect(owner).toHaveURL(`${workspace}/trainer-compensation`);
     await selectTrainer();
     await call(earner, { action: 'context', view: 'owner', month }, 403);

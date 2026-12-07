@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-07T07:46:58.179Z",
+  "date": "2026-12-07T08:02:05.309Z",
   "passed": true,
   "scope": "Isolated Chromium with actual launch/account/slot/startup/worker sources; private component stubs, no hosted/installed/data authority proof",
   "browser": "156.0.8078.4",

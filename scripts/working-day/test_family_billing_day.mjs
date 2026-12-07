@@ -119,7 +119,7 @@ try {
       });
       await button(owner,'Post receipt','ترحيل الإيصال').click();
       await dropped;
-      await expect(owner.locator('main p[role=alert]')).toContainText(t('outcome is unknown','النتيجة غير معروفة'));
+      await expect(owner.getByRole('main').getByRole('alert')).toContainText(t('outcome is unknown','النتيجة غير معروفة'));
       await expect(button(owner,'Check original operation','تحقق من العملية الأصلية')).toBeVisible();
       await owner.unroute('**/api/billing');
       if(locale==='en') {
@@ -223,7 +223,7 @@ try {
     const deniedDownload=payer.waitForEvent('download',{timeout:1200}).then(()=>true,()=>false);
     await button(payer,'Download CSV','تنزيل CSV').click();
     assert.equal(await deniedDownload,false,'revoked payer must not download cached statement');
-    await expect(payer.locator('main p[role=alert]')).toBeVisible();
+    await expect(payer.getByRole('main').getByRole('alert')).toBeVisible();
     assert.deepEqual(errors,[]);
     console.log(`PASS ${locale} EX-21 Owner workflow, lost receipt response, payer ledger and CSV`);
     for(const page of [owner,payer,outsider]) await page.context().close();

@@ -91,6 +91,13 @@ export default function PreparedWorkspaceStartup() {
       <p role="status">{ar?'جارٍ فتح مساحة العمل…':'Opening your workspace…'}</p>
     </div>
   </main>;
+  const reconnectBanner=liveReady&&!dismissedBanner?<div role="status" className="apex-focus-card" lang={locale} dir={ar?'rtl':'ltr'} style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'12px',marginBlock:'10px',marginInline:'16px'}}>
+    <span>{ar?'عاد الاتصال — يمكنك الانتقال للعرض الحي متى شئت.':'Back online — switch to live view when ready.'}</span>
+    <span style={{display:'inline-flex',gap:'8px',alignItems:'center'}}>
+      <button type="button" className="button primary" onClick={()=>{try{sessionStorage.setItem(reentryKey,location.pathname+location.search);}catch{}location.reload();}}>{ar?'الانتقال للعرض الحي':'Switch to live view'}</button>
+      <button type="button" className="button" onClick={()=>setDismissedBanner(true)}>{ar?'لاحقاً':'Stay offline'}</button>
+    </span>
+  </div>:null;
   if(!scope?.subject||!scope.academy)return <main className="public-task apex-offline-card" lang={locale} dir={ar?'rtl':'ltr'}>
     <header className="apex-offline-hero">
       <span className="badge apex-role-badge">{ar?'وصول مقصور على هذا الجهاز':'Device-scoped access'}</span>
@@ -101,6 +108,7 @@ export default function PreparedWorkspaceStartup() {
         'This workspace has no prepared data on this device. Open it when connected.')}</p>
       {scope?.original&&<a className="button" href={location.pathname+location.search}>{ar?'تحقق من الحفظ الأصلي عبر الإنترنت':'Check original save online'}</a>}
     </div>
+    {reconnectBanner}
   </main>;
   const common={locale,academy:scope.academy,subject:scope.subject,prepared:true,publicOffline:true};
   const key=`${scope.generation}:${scope.academy}:${scope.view}`;
@@ -108,13 +116,6 @@ export default function PreparedWorkspaceStartup() {
     subject={scope.subject} generation={scope.generation!}><PreparedRegisterPanel
       locale={locale} scope={{subject:scope.subject!,academy:scope.academy!,event:scope.event!}}
       normal offline offlineGeneration={scope.generation}/></PreparedRegisterSession>;
-  const reconnectBanner=liveReady&&!dismissedBanner?<div role="status" className="apex-focus-card" lang={locale} dir={ar?'rtl':'ltr'} style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'12px',marginBlock:'10px',marginInline:'16px'}}>
-    <span>{ar?'عاد الاتصال — يمكنك الانتقال للعرض الحي متى شئت.':'Back online — switch to live view when ready.'}</span>
-    <span style={{display:'inline-flex',gap:'8px',alignItems:'center'}}>
-      <button type="button" className="button primary" onClick={()=>{try{sessionStorage.setItem(reentryKey,location.pathname+location.search);}catch{}location.reload();}}>{ar?'الانتقال للعرض الحي':'Switch to live view'}</button>
-      <button type="button" className="button" onClick={()=>setDismissedBanner(true)}>{ar?'لاحقاً':'Stay offline'}</button>
-    </span>
-  </div>:null;
   return <>
     {reconnectBanner}
     {scope.view==='players'?<PeopleJourney key={key} {...common}/>:

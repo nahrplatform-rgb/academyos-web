@@ -384,6 +384,8 @@ try {
     }
   }
   const beforeDraft = await planCounts();
+  const draftClock = Date.now();
+  await page.clock.setFixedTime(draftClock);
   await page.goto(origin+base+'/calendar?anchor='+draft.day);
   await draftSession.click();
   await link('Open this date').click();
@@ -394,6 +396,7 @@ try {
   await page.getByRole('checkbox',{name:'I reviewed this date and these changes.',exact:true}).check();
   await expect(button('Save draft plan')).toBeEnabled();
   const beforeResume = state.events.length;
+  await page.clock.setFixedTime(draftClock + 46_000);
   await page.evaluate(()=>{
     let visibility = 'hidden';
     Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>visibility});
@@ -499,6 +502,7 @@ try {
   pass('WD-15 refuses the first Owner stale save and compares the second Owner committed plan');
 
   const observer = await browser.newPage();
+  const observerClock = draftClock + 46_000;
   let releaseRefresh;
   const refreshGate = new Promise(resolve=>{releaseRefresh=resolve;});
   try {
@@ -545,6 +549,7 @@ try {
     const refreshed = observer.waitForResponse(response=>
       new URL(response.url()).pathname==='/api/planning' &&
       response.request().postDataJSON()?.action==='read');
+    await observer.clock.setFixedTime(observerClock + 46_000);
     await observer.evaluate(()=>window.dispatchEvent(new Event('fixture-visible-return')));
     await expect.poll(()=>observerCalls.length).toBe(2);
     assert.deepEqual(observerCalls[1],observerCalls[0]);

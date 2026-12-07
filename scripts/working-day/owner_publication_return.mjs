@@ -105,6 +105,8 @@ export async function checkOwnerPublicationRecovery(fixture,browser){
  const scope=await db({action:'publication_fixture',state:'ready'});
  const base=`/en/workspace/${scope.academy}`,path=`${base}/programs/${scope.program}/publish?job=${scope.job}`;
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
+ let clock=Date.now();
+ await page.clock.setFixedTime(clock);
  page.on('pageerror',error=>errors.push(error.message));
  const calls=start=>state.events.slice(start).map(({route,action,status})=>[route,action,status]);
  const review=page.getByRole('heading',{name:labels.en.review,exact:true});
@@ -131,6 +133,7 @@ export async function checkOwnerPublicationRecovery(fixture,browser){
   await discardScope.getByRole('button',{name:'Stay',exact:true}).click();
   await expect(from).toHaveValue('2099-11-08');
   const recheckStart=state.events.length;
+  await page.clock.setFixedTime(clock+=46_000);
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect.poll(()=>calls(recheckStart)).toEqual([['publication','context',200]]);
   await expect(from).toHaveValue('2099-11-08');
@@ -148,6 +151,7 @@ export async function checkOwnerPublicationRecovery(fixture,browser){
   };
   await page.route(pathPattern,hold);
   const refreshStart=state.events.length;
+  await page.clock.setFixedTime(clock+=46_000);
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   try{await expect.poll(()=>held).toBe(true);await expect(review).toBeVisible();await expect(publish).toBeDisabled();}
   finally{unblock();}

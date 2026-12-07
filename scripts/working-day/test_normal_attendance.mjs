@@ -40,7 +40,7 @@ const sources=['apps/web/src/components/workspace-launch.tsx','apps/web/src/lib/
 const hashes=Object.fromEntries(await Promise.all(sources.map(async p=>[p,createHash('sha256').update(await readFile(join(root,p))).digest('hex')])));
 if(process.argv.includes('--check')){const d=JSON.parse(await readFile(receipt,'utf8'));assert.deepEqual(d.hashes,hashes);assert.equal(d.checks.length,expectedChecks);console.log('PASS normal Attendance and Owner task return receipt matches sources');process.exit(0);}
 const temp=await mkdtemp(join(tmpdir(),'academyos-normal-attendance-'));
-let fixture,context,page;
+let fixture,context,page,clock;
 const checks=[],metrics={},errors=[];
 const pass=name=>{checks.push(name);console.log('PASS '+name);};
 try{
@@ -67,12 +67,15 @@ try{
  }finally{await returnBrowser.close();}
  const url=(scope,locale='en')=>`${origin}/${locale}/workspace/${scope.academy}/attendance/${scope.event}`;
  const button=(name,tab=page)=>tab.getByRole('button',{name,exact:true});
+ const expireReadLease=()=>page.clock.setFixedTime(clock+=46_000);
  const openActions=(tab=page)=>tab.locator('.register-action-menu > summary').click();
  const apiAfter=start=>state.events.slice(start);
  const settled=()=>expect(page.locator('.workspace-connection-tools [role=status]')).toHaveText('Online');
  async function browser(offline=false,width=1440){
   context=await chromium.launchPersistentContext(join(temp,'profile'),{viewport:{width,height:1000}});
   await context.setOffline(offline);page=context.pages()[0]??await context.newPage();
+  clock=Date.now();
+  await page.clock.setFixedTime(clock);
   page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  }
  async function prepare(scope,count=18){
@@ -351,7 +354,7 @@ try{
  await page.unroute('**/api/register-dispatch',expiredThenLost);
 
  await page.setViewportSize({width:1440,height:1000});await prepare(b);
- state.sessionValid=false;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ state.sessionValid=false;await expireReadLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect(page.locator('main').getByRole('alert')).toHaveText('Sign in to sync. Your saved work stays on this device.');
  await expect(page.locator('.register-roster li')).toHaveCount(18);
  state.sessionValid=true;await button('Retry current check').click();await settled();
@@ -441,6 +444,7 @@ try{
   resumeEntered();await resumeHold;await route.continue();
  };
  await page.route('**/api/attendance',holdResume);
+ await expireReadLease();
  await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('focus'));});await resumeSeen;
  try{
   await expect(page.locator('.workspace-inspector').getByRole('status')).toHaveText('التحقق من الصلاحية والحالة المحفوظة…');
@@ -456,6 +460,7 @@ try{
  pass('A clean canonical resume burst keeps the checked roster and context while one current signed roster read finishes');
 
  const authReadStart=state.events.length;state.sessionValid=false;
+ await expireReadLease();
  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect(page.locator('main').getByRole('alert')).toContainText('سجّل الدخول مجدداً للتحقق من هذه القائمة');
  await expect(page.locator('.register-roster')).toHaveCount(0);
@@ -474,7 +479,7 @@ try{
  assert.equal(apiAfter(localReturnStart).filter(r=>r.route==='register-key').length,0);
  pass('Saved-mark history/correction handoff uses the existing current online task and returns to the same prepared register');
 
- before=state.events.length;await db({action:'role',...b});await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ before=state.events.length;await db({action:'role',...b});await expireReadLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect(page.locator('main').getByRole('alert')).toHaveText('Access to this register changed. Check your current account and workspace. Saved work remains protected.');
  await expect(page.locator('.register-roster')).toHaveCount(0);
  assert.equal(apiAfter(before).filter(r=>r.route==='register-download').length,1);

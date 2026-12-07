@@ -41,7 +41,7 @@
     "The complete 1000-mark register settles through one POST with a bounded count receipt"
   ],
   "metrics": {
-    "replayMs": 41.61552099999972,
+    "replayMs": 30.33033400000022,
     "lostReply": {
       "httpAttempts": 2,
       "signedRpcs": 2,
@@ -52,7 +52,7 @@
       "httpAttempts": 1,
       "requestBytes": 80715,
       "receiptBytes": 132,
-      "elapsedMs": 174.1262760000027
+      "elapsedMs": 118.01695400000244
     }
   },
   "environment": {

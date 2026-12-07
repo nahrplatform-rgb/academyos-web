@@ -13,11 +13,32 @@ concurrency:
 
 jobs:
   capture:
+    name: Capture ${{ matrix.group }} journeys
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       M1_POSTGRES_BIN: /usr/lib/postgresql/17/bin
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: setup
+            journeys: onboarding people guardians trainers
+          - group: planning
+            journeys: programs planning program-planning session-changes publication
+          - group: register
+            journeys: attendance guardian-training corrections qr-attendance development
+          - group: workspace
+            journeys: experience-projections workspace-layout
+          - group: billing
+            journeys: billing
+          - group: compensation
+            journeys: trainer-compensation
+          - group: commerce
+            journeys: platform-commerce
+          - group: media
+            journeys: class-media
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -28,7 +49,6 @@ jobs:
           cache: npm
       - run: npm install --global npm@11.19.1
       - run: npm ci
-      - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Prepare disposable PostgreSQL
         run: |
@@ -39,23 +59,69 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y postgresql-17
           fi
-      - name: Verify sidebar stability during loading and failed reads
-        id: sidebar
+      - name: Capture and diagnose each synthetic journey
         env:
-          EX07_SIDEBAR_CONTINUITY_ONLY: '1'
-        run: node scripts/navigation/test_next.mjs
-      - name: Capture the full synthetic experience review
-        if: ${{ !cancelled() && (success() || steps.sidebar.outcome == 'failure') }}
-        id: review
+          JOURNEYS: ${{ matrix.journeys }}
         run: |
-          node scripts/experience-review/collect.mjs
+          mkdir -p "$RUNNER_TEMP/captures"
+          failed=0
+          for journey in $JOURNEYS; do
+            if timeout --kill-after=10s 200s node scripts/experience-review/collect.mjs "$journey"; then
+              cp "design/app-experience-review/captures/$journey.jsonl" "$RUNNER_TEMP/captures/"
+            else
+              failed=1
+              echo "::group::$journey failure"
+              log="design/app-experience-review/captures/$journey.log"
+              if [ -f "$log" ]; then
+                tail -n 110 "$log"
+              else
+                echo "Capture timed out before producing a log."
+              fi
+              echo "::endgroup::"
+            fi
+          done
+          test "$failed" -eq 0
+          tar -czf "$RUNNER_TEMP/part.tgz" -C "$RUNNER_TEMP/captures" .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: capture-part-${{ matrix.group }}
+          if-no-files-found: error
+          retention-days: 7
+          path: ${{ runner.temp }}/part.tgz
+
+  review:
+    name: Assemble and verify the experience review
+    needs: capture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: capture-part-*
+          path: ${{ runner.temp }}/review-parts
+      - name: Assemble the exact-source capture set
+        run: |
+          mkdir -p design/app-experience-review/captures
+          for archive in "$RUNNER_TEMP"/review-parts/*/part.tgz; do
+            tar -xzf "$archive" -C design/app-experience-review/captures
+          done
           node scripts/experience-review/static.mjs
           node scripts/experience-review/build.mjs
           node scripts/experience-review/test.mjs
           node scripts/experience-review/build.mjs --check
-      - name: Upload verified review files
-        if: ${{ !cancelled() && steps.review.outcome == 'success' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: experience-review
           if-no-files-found: error
@@ -65,23 +131,26 @@ jobs:
             design/app-experience-review/capture-pack.json.gz
             design/app-experience-review/manifest.json
             design/app-experience-review/evidence/verification.json
-      - name: Report failing synthetic capture checks
-        if: ${{ failure() && steps.review.outcome == 'failure' }}
-        run: |
-          node --input-type=module <<'JS'
-          import { readFile } from 'node:fs/promises';
-          const root = 'design/app-experience-review/captures';
-          const results = JSON.parse(await readFile(root + '/collection-result.json', 'utf8').catch(() => '[]'));
-          for (const { journey, status } of results) {
-            if (status === 'passed') continue;
-            console.log('::group::' + journey);
-            const log = await readFile(root + '/' + journey + '.log', 'utf8');
-            for (const line of log.split('\n').filter(line => /Error|Timeout|Call log|waiting for|at .*\.mjs:|Expected|Received|Locator:|actual:|expected:|^[-+ ][-+ ]?\d+\s*$/.test(line)).slice(0, 22)) {
-              console.log(line.slice(0, 260));
-            }
-            console.log('::endgroup::');
-          }
-          JS
+
+  sidebar:
+    name: Verify sidebar stability across portals
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      EX07_SIDEBAR_CONTINUITY_ONLY: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/navigation/test_next.mjs
 
   receipt:
     name: Record ${{ matrix.id }} evidence

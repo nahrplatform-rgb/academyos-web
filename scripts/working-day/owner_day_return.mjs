@@ -32,6 +32,7 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
     const context = await browser.newContext({viewport: {width, height: width < 768 ? 844 : 900}});
     try {
       const page = await context.newPage();
+      await page.clock.setFixedTime(Date.now());
       const documents = [], errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('request', request => {
@@ -125,7 +126,7 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
       await expect.poll(position).toEqual(sourceScroll);
       if (captures) await page.screenshot({path: join(captures, `returned-${locale}-${width}.png`)});
       const returned = calls(returnStart);
-      assert.deepEqual(returned, [['experience', `owner_${source}`, 200]]);
+      assert.deepEqual(returned, [], 'A warm dated-session return reuses the checked source projection');
       assert.equal(documents.length, 1);
       results.push({locale, width, source, players: 18, documents: documents.length,
         handoff, returned, datedRead, dirtyCancelPreservedChoice:true, sourceRestored:true, sourceScroll, phone});

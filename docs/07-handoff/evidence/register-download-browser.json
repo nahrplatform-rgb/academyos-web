@@ -103,19 +103,19 @@
     "baseline1000": {
       "requests": 20,
       "rows": 1000,
-      "bytes": 213903,
-      "ms": 192.3067009999926,
+      "bytes": 213906,
+      "ms": 620.7377020000422,
       "coherence": "per-row-only",
       "transport": "Direct fixture RPC; same PG/psql bridge, no API/WebCrypto"
     },
-    "prepare1000Ms": 490.2942809999986,
+    "prepare1000Ms": 835.0830559999995,
     "prepare1000": {
       "requests": 22,
       "pages": 20,
       "bytes": 228525,
-      "maxResponseBytes": 11318
+      "maxResponseBytes": 11320
     },
-    "localRead1000Ms": 86.90960900000027,
+    "localRead1000Ms": 154.2338290000007,
     "manifestExplain": [
       {
         "Plan": {
@@ -126,8 +126,8 @@
           "Total Cost": 0.26,
           "Plan Rows": 1,
           "Plan Width": 32,
-          "Actual Startup Time": 15.863,
-          "Actual Total Time": 15.863,
+          "Actual Startup Time": 26.751,
+          "Actual Total Time": 26.751,
           "Actual Rows": 1,
           "Actual Loops": 1,
           "Shared Hit Blocks": 2294,
@@ -153,15 +153,15 @@
           "Temp Read Blocks": 0,
           "Temp Written Blocks": 0
         },
-        "Planning Time": 0.037,
+        "Planning Time": 0.035,
         "Triggers": [],
-        "Execution Time": 15.885
+        "Execution Time": 26.777
       }
     ],
     "unchanged1000": {
       "requests": 1,
       "bytes": 1179,
-      "ms": 22.45118800000091
+      "ms": 37.14914199999839
     }
   },
   "scope": "Actual route with fictional identity/rate/PostgREST adapters -> disposable PG17 -> real Chromium WebCrypto/IndexedDB/coordinator. Local timings include fixture bridge/psql startup, not hosted percentiles, Clerk/key custody/provider quotas or independent security. No product caller, hosted migration, enablement or promotion."

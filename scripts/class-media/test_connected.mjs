@@ -157,6 +157,7 @@ try {
   await button(en, 'Delete photo').last().waitFor();
   const withdrawn = cards(en).filter({ hasText: 'Withdrawn' });
   await button(withdrawn, 'Delete photo').click();
+  await button(en.getByRole('dialog', { name: 'Delete this photo?', exact: true }), 'Delete photo').click();
   await expect(withdrawn).toHaveCount(0);
   assert.deepEqual(await readdir(directory(first, interruptedItem)), []);
   assert.deepEqual(await fixture.db({ action: 'counts', item: interruptedItem }), { rows: 1, finalized: 1, deleted: 1 });

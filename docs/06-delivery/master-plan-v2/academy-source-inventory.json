@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "da5e4e5d18fdfadc13aeacd195fee71d873cd0ac",
+  "source_anchor": "827a0d6101953375965e7c9da621b8e07ccc4880",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -735,8 +735,8 @@
     },
     {
       "path": "apps/web/src/components/prepared-workspace-startup.tsx",
-      "sha256": "1f23cb9831d23f6fe8cdfc2509e009553cff4b4233c437484e5c0407f39473c0",
-      "bytes": 8169
+      "sha256": "d8593a3731414389412cea5556d5a32bc4a43c323b0e33314c3c0dbaef88f6a8",
+      "bytes": 8191
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",

@@ -526,6 +526,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     ui.denyDocument();
     ui.setNetworkAvailable(true);
     await browser.setOffline(false);
+    await page.getByRole('button',{name:'الانتقال للعرض الحي',exact:true}).click();
     await expect(page.getByText('Current access denied',{exact:true})).toBeVisible();
     assert.deepEqual(pageErrors,[]);
     pass('Verified authority loss retires prepared coverage and the worker preserves an online HTTP denial');
