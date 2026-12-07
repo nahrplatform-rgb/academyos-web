@@ -12,6 +12,8 @@ await page.route('**/api/session-changes',async route=>{const b=route.request().
 const b=name=>page.getByRole('button',{name,exact:true}),ins=()=>page.locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body)');
 async function move(){await b('Move this date').click();await page.getByLabel('New date',{exact:true}).fill('2027-02-02');await page.getByLabel('Reason',{exact:true}).fill('Synthetic change reason');await b('Review change').click();await expect(b('Confirm move')).toBeVisible();await page.getByRole('checkbox').check();}
 let fixtureTime=Date.now();
+// Install the browser clock before the application captures Date.now.
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 try{
 await page.goto(`http://127.0.0.1:${server.address().port}`);await expect(b('Move this date')).toBeEnabled();assert.equal(calls.filter(c=>c.action==='read').length,1);

@@ -31,6 +31,8 @@ await page.route('**/api/planning',async route=>{const b=route.request().postDat
 const button=name=>page.getByRole('button',{name,exact:true});
 // Advance wall time without accelerating timers or other browser contexts.
 let fixtureTime=Date.now();
+// Install the browser clock before the application captures Date.now.
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 async function visibleReturn(ready){await advanceResumeLease();await page.evaluate(()=>{window.__datedVisibility='visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__datedVisibility});window.dispatchEvent(new Event('blur'));window.__datedVisibility='hidden';document.dispatchEvent(new Event('visibilitychange'));window.__datedVisibility='visible';document.dispatchEvent(new Event('visibilitychange'));});if(ready)await expect(ready).toBeEnabled();await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(80);}
 async function edit(){await button('Plan this date').click();await page.getByLabel('Capacity for this date',{exact:true}).fill('2');}

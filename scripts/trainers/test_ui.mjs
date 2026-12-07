@@ -41,6 +41,8 @@ const evidence=process.env.UI_EVIDENCE_DIR?resolve(process.env.UI_EVIDENCE_DIR):
 const button=name=>page.getByRole('button',{name:name==='Refresh saved state'?/^(Refresh view|Retry current read)$/:name==='تحديث الحالة المحفوظة'?/^(تحديث العرض|إعادة محاولة قراءة الحالة)$/:name,exact:true});
 // Advance wall time without accelerating timers or other browser contexts.
 let fixtureTime=Date.now();
+// Install the browser clock before the application captures Date.now.
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 async function visibleReturn(fresh=false){if(!fresh)await advanceResumeLease();await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(120);}
 try{

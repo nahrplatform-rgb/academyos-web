@@ -93,6 +93,8 @@ await page.route('**/api/onboarding',async route=>{
  await route.fulfill({json:{data}});
 });
 let fixtureTime=Date.now();
+// Install the browser clock before the application captures Date.now.
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 async function visibleReturn(){await advanceResumeLease();await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(120);}
 try{

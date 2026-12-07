@@ -13,6 +13,8 @@ const css=await readFile(root+'/apps/web/src/app/globals.css','utf8');
 const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div lang="en" dir="ltr"><div id="root"></div></div><script src="/bundle.js"></script></html>`);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
+// Install the browser clock before the application captures Date.now.
+await page.clock.setFixedTime(Date.now());
 const academy='00000000-0000-4000-8000-000000000001',branch='00000000-0000-4000-8000-000000000002';
 let failPreviewWindow=false,driftPreview=false;
 const swimming={id:'00000000-0000-4000-8000-000000000004',label_en:'Swimming',label_ar:'السباحة',catalog_key:'swimming'};

@@ -42,6 +42,8 @@ const button=name=>page.getByRole('button',{name:name==='Refresh saved state'?/^
 async function prepare(){if(!await page.getByLabel('Intended test recipient email',{exact:true}).isVisible())await button('Invite guardian').click();await page.getByLabel('Intended test recipient email',{exact:true}).fill('guardian@example.invalid');await expect(button('Review appointment')).toBeDisabled();await page.getByRole('checkbox').check();await button('Review appointment').click();await expect(button('Confirm appointment')).toBeVisible();}
 // Advance wall time without accelerating timers or other browser contexts.
 let fixtureTime=Date.now();
+// Install the browser clock before the application captures Date.now.
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 async function visibleReturn(fresh=false){if(!fresh)await advanceResumeLease();await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(120);}
 try{
