@@ -132,9 +132,8 @@ try {
   metrics.onlineEntry = slice(0);
   assert.deepEqual(metrics.onlineEntry,[
     ['experience','owner_home',200],['experience','owner_calendar',200],['planning','read',200],
-    ['experience','owner_calendar',200],['planning','read',200],
   ]);
-  pass('Actual Owner Home, Calendar and dated planning reach the fixture register in one document');
+  pass('Actual Owner Home, Calendar and dated planning reach the fixture register in one document; bounded warm returns reuse their current projections');
 
   let before=state.events.length;
   start=now();

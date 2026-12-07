@@ -189,7 +189,9 @@ try {
   });
   const keyBefore=state.events.filter(x=>x.route==='register-key').length;
   await online.goto(url(a));
-  await expect(online.getByText('Reopen the workspace to verify your current account.',{exact:true})).toBeVisible();
+  await expect(online.getByRole('heading',{name:'Account session changed',exact:true})).toBeVisible();
+  await expect(online.getByRole('link',{name:'Sign in again',exact:true})).toBeVisible();
+  await expect(online.locator('.register-roster')).toHaveCount(0);
   assert.equal(state.events.filter(x=>x.route==='register-key').length,keyBefore);
   pass('A mismatched Clerk account and protected-route principal cannot open or recover the device register');
 
