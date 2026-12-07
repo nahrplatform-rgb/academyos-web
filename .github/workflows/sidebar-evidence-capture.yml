@@ -1,4 +1,4 @@
-name: Performance prepared Calendar verification
+name: Performance dated-plan recovery verification
 on:
   push:
     branches: [codex/sidebar-evidence-capture]
@@ -40,5 +40,6 @@ jobs:
             node "$@" || failed=1
             printf '::endgroup::\n'
           }
-          run_test scripts/workspace-download/test_transport.mjs
+          run_test scripts/working-day/test_owner_next.mjs --record
+          run_test scripts/working-day/test_owner_startup.mjs --record
           exit "$failed"

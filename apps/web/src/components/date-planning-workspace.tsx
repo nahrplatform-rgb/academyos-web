@@ -140,6 +140,7 @@ function PlanningJourney({
   const [selected, setSelected] = useState(true);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
+  const [originalCancelled, setOriginalCancelled] = useState(false);
   const [denied, setDenied] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [readFailed, setReadFailed] = useState(false);
@@ -457,6 +458,7 @@ function PlanningJourney({
   async function save() {
     if (lock.current || !intent || !confirmed) return;
     setError('');
+    setOriginalCancelled(false);
     const op = crypto.randomUUID();
     if (!remember(op)) return;
     lock.current = true;
@@ -507,7 +509,7 @@ function PlanningJourney({
       invalidateWorkspaceReads();
       if (result.cancelled) {
         setStage(intent ? 'edit' : 'detail');
-        showToast(t('Original operation did not commit and is cancelled.', 'لم تُحفظ العملية الأصلية وحُسم إلغاؤها.'), 'info');
+        setOriginalCancelled(true);
         setConfirmed(false);
       } else {
         setStage('detail');
@@ -618,6 +620,9 @@ function PlanningJourney({
   const messages = (
     <>
       {error && <p role="alert" className="journey-error">{errors[error] ?? errors.unavailable}</p>}
+      {originalCancelled && !denied && stage !== 'unknown' && (
+        <p role="status">{t('The original operation did not commit and is cancelled.', 'لم تُحفظ العملية الأصلية وحُسم إلغاؤها.')}</p>
+      )}
     </>
   );
 
