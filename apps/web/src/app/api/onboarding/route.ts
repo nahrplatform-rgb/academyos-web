@@ -75,7 +75,8 @@ export async function POST(req: NextRequest) {
         try { handoff = openInvitation(req.cookies.get("m1_invitation")?.value ?? "", key); } catch { throw new JourneyError("invalid", 422); }
         const { invitation, token } = handoff;
         if (!/^[a-f0-9]{64}$/.test(token)) throw new JourneyError("invalid", 422);
-        data = await rpc(client, "m1_invitation_v1", { invitation_id: invitation, token, proof: await recipientProof(subject, invitation, token), accept_op: b.action === "accept" ? id(b.op) : null }); break;
+        const acceptOp = b.action === "accept" ? id(b.op) : null;
+        data = await rpc(client, "m1_invitation_v1", { invitation_id: invitation, token, proof: await recipientProof(subject, invitation, token, acceptOp !== null), accept_op: acceptOp }); break;
       }
       case "save": {
         if (!Number.isSafeInteger(b.version) || b.version < 0 || !["branch", "sport", "complete", "enable_sport"].includes(b.step) || !b.fields || Array.isArray(b.fields) || typeof b.fields !== "object") throw new JourneyError("invalid", 422);

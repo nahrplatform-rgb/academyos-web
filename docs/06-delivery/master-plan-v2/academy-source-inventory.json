@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "c1ffb27c5b65193bc493342d83a6e9290a13d09f",
+  "source_anchor": "bb1f24d556bd6176afd7c46ac31a1e811a2b664c",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -355,8 +355,8 @@
     },
     {
       "path": "apps/web/src/app/api/guardians/route.ts",
-      "sha256": "7b6b9854f6ff5a7ab86c1b2dacb4475c648b2d5524187fa01200459c74226e4b",
-      "bytes": 4850
+      "sha256": "9ec2e75394554a3b5c8dabdb2bcf85cb8095c63e282c2ddb8bfa1fd971d379b6",
+      "bytes": 4870
     },
     {
       "path": "apps/web/src/app/api/health/route.ts",
@@ -390,13 +390,13 @@
     },
     {
       "path": "apps/web/src/app/api/onboarding/route.ts",
-      "sha256": "f8763bb38cda02a3bae9a120362b7195ab00decd56afbde15f8bd020dbebe0bd",
-      "bytes": 6923
+      "sha256": "c4353e9cdcffcd6f2238e519524999cc7c029ed6c0fbc659d53d230e38ed100a",
+      "bytes": 6977
     },
     {
       "path": "apps/web/src/app/api/people/route.ts",
-      "sha256": "b575f78d33caf955c775712b9cbe07f2d7e70955abb1a9743ac09f4230f1c5f6",
-      "bytes": 3981
+      "sha256": "ba14a43b77a6c24bcb725e868e10cd9e0e7e747df038af7b23efd87fac843a2f",
+      "bytes": 4394
     },
     {
       "path": "apps/web/src/app/api/planning/route.ts",
@@ -485,8 +485,8 @@
     },
     {
       "path": "apps/web/src/app/api/trainers/route.ts",
-      "sha256": "c79b152943c6fde3ccbafe148b576e287edab741459ea1bb2ff1fa74c11580e5",
-      "bytes": 4834
+      "sha256": "5c6019a6716ed2807ebac513c703f8c374781432d3efd76cfa2fbed18e3ac501",
+      "bytes": 4854
     },
     {
       "path": "apps/web/src/app/api/webhooks/clerk-email/route.ts",
@@ -590,8 +590,8 @@
     },
     {
       "path": "apps/web/src/components/class-media-workspace.tsx",
-      "sha256": "e0b6f3d44eefaf359340d2c012ca1357d43bc12dded0a03c6fc388f48b382efa",
-      "bytes": 35389
+      "sha256": "9be6a49d0e923f74e69727530a813d34772c1fc30bed2968d89e80afa0c49052",
+      "bytes": 35673
     },
     {
       "path": "apps/web/src/components/correction-workspace.tsx",
@@ -740,8 +740,8 @@
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",
-      "sha256": "6cb3f93e4203e807fcc4351febc5c8a90425be317c6dce9217619cc302991a44",
-      "bytes": 48817
+      "sha256": "92f075621acaec5c78808a67d8701d16448baf7a1fc038af5597551044f28796",
+      "bytes": 49262
     },
     {
       "path": "apps/web/src/components/program-workspace.tsx",
@@ -780,8 +780,8 @@
     },
     {
       "path": "apps/web/src/components/session-change-workspace.tsx",
-      "sha256": "417b76f90b28329f926512cf278d40ec117912ebcd27301fbcab2fe51ca9cb60",
-      "bytes": 27225
+      "sha256": "c1cbeab074069013fb665766954c3433180003054fdb25b81c7fff764e3960c5",
+      "bytes": 27467
     },
     {
       "path": "apps/web/src/components/support-workspace.tsx",
@@ -1185,8 +1185,8 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
-      "sha256": "921de944626724cfc0f8a6dab6b74cc192b7374281621e448f7137751835d017",
-      "bytes": 4823
+      "sha256": "478be37fea3fbc1c8d688d812928c5f7fe1e1da518238a8802cb3d24125bde09",
+      "bytes": 5165
     },
     {
       "path": "apps/web/src/lib/onboarding.test.ts",

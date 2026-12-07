@@ -302,7 +302,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     await page('layout.tsx',clientImports(workspaceLayout,'__CLIENT__')
       .replace("import WorkspaceRuntime from '@/components/workspace-runtime';","import {Runtime as WorkspaceRuntime} from '__CLIENT__';")
       .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
-      .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=()=>true;")
+      .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=(_env: NodeJS.ProcessEnv)=>true;")
       .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
     for (const view of ['home','calendar']) await page(view+'/page.jsx',`import{Experience}from'__CLIENT__';
       export default async function Page({params,searchParams}){const p=await params,q=await searchParams;
@@ -329,7 +329,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       const platformLayout=await readFile(join(root,'apps/web/src',path),'utf8');
       const entry='./'+relative(dirname(join(temp,path)),join(temp,'fixture-client.jsx'));
       await put(path,clientImports(platformLayout,entry)
-        .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=()=>true;"));
+        .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=(_env: NodeJS.ProcessEnv)=>true;"));
       for (const [suffix, name, exportName] of [['', 'OnboardingWorkspace', 'Onboarding'], ['commerce', 'PlatformCommerceWorkspace', 'Commerce']]) {
         const file = join('app/[locale]/platform', suffix, 'page.tsx');
         const route = await readFile(join(root, 'apps/web/src', file), 'utf8');

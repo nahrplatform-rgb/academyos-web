@@ -1,4 +1,4 @@
-name: Sidebar candidate evidence capture
+name: Performance recovery evidence
 on:
   push:
     branches: [codex/sidebar-evidence-capture]
@@ -35,30 +35,16 @@ jobs:
           sudo install -d -o "$(id -u)" -g "$(id -g)" /private/tmp/academyos-review-evidence
           sudo install -d /opt/homebrew/opt/postgresql@17
           sudo ln -s /usr/lib/postgresql/17/bin /opt/homebrew/opt/postgresql@17/bin
-      - name: Execute browser capture and build the checked review
+      - name: Exercise affected recovery journeys
         run: |
-          node scripts/experience-review/collect.mjs
-          node scripts/experience-review/static.mjs
-          node scripts/experience-review/build.mjs
-          node scripts/experience-review/test.mjs
-          node scripts/experience-review/build.mjs --check
-      - name: Package checked synthetic review
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: checked-experience-review
-          path: |
-            design/app-experience-review/AcademyOS-experience-review.html
-            design/app-experience-review/capture-pack.json.gz
-            design/app-experience-review/manifest.json
-          if-no-files-found: error
-          retention-days: 3
+          node scripts/experience-review/collect.mjs session-changes program-planning billing trainer-compensation platform-commerce class-media
       - name: Report failed capture summaries
         if: failure()
         run: |
           shopt -s nullglob
           for log in design/app-experience-review/captures/*.log; do
             printf '\n%s\n' "$log"
-            grep -E -B 1 -A 9 -m 3 'ERROR|Error|Timed out|AssertionError|FAIL|Locator:' "$log" | tail -34 || true
+            tail -36 "$log"
           done
   runtime:
     name: Verify portal navigation and runtime receipts

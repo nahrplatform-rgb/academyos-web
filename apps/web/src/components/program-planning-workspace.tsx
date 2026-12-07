@@ -124,6 +124,7 @@ function ProgramPlanningJourney({ locale, academy, program, subject }: Props & {
   const [searchFor, setSearchFor] = useState<number | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
+  const [recoveryOutcome, setRecoveryOutcome] = useState<'cancelled' | 'committed' | 'recovered' | null>(null);
   const [denied, setDenied] = useState(false);
   const [readFailed, setReadFailed] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -240,6 +241,7 @@ function ProgramPlanningJourney({ locale, academy, program, subject }: Props & {
 
   async function read(j = targetJob.current ?? job?.job, cursor: string | null = pageCursor, week: number | null = weekday, playerAfter: string | null = playerCursor) {
     if (!j) return;
+    if (targetJob.current && targetJob.current !== j) setRecoveryOutcome(null);
     targetJob.current = j;
     setReadFailed(true);
     const r = await call<ProgramProposal>({ action: 'read', job: j, after_day: cursor, weekday: week, after_player: playerAfter });
@@ -260,6 +262,7 @@ function ProgramPlanningJourney({ locale, academy, program, subject }: Props & {
   }
 
   async function command(body: Record<string, unknown>, j?: string) {
+    setRecoveryOutcome(null);
     const op = crypto.randomUUID();
     remember({ op, job: j });
     try {
@@ -377,6 +380,7 @@ function ProgramPlanningJourney({ locale, academy, program, subject }: Props & {
   async function newProposal() {
     if (busy || pending) return;
     if (!(await confirmDiscard())) return;
+    setRecoveryOutcome(null);
     setReadFailed(false);
     targetJob.current = undefined;
     latestJob.current = null;
@@ -521,13 +525,8 @@ function ProgramPlanningJourney({ locale, academy, program, subject }: Props & {
     invalidateWorkspaceReads();
     setStage('review');
     setReadFailed(true);
-    if (r.cancelled) {
-      showToast(t('Original operation cancelled before it committed.', 'أُلغيت العملية الأصلية قبل تنفيذها.'), 'info');
-    } else if (r.state === 'committed') {
-      showToast(t('All reviewed date changes saved together.', 'حُفظت كل تغييرات التواريخ المراجعة معاً.'), 'success');
-    } else {
-      showToast(t('Original preparation recovered.', 'تمت استعادة التجهيز الأصلي.'), 'info');
-    }
+    setError('');
+    setRecoveryOutcome(r.cancelled ? 'cancelled' : r.state === 'committed' ? 'committed' : 'recovered');
     targetJob.current = r.job ?? original.job;
     const state = r.state;
     const version = r.version;
@@ -544,6 +543,15 @@ function ProgramPlanningJourney({ locale, academy, program, subject }: Props & {
 
   const detail = (
     <section>
+      {recoveryOutcome && !denied && !pending && (
+        <p role="status">
+          {recoveryOutcome === 'cancelled'
+            ? t('Original operation cancelled before it committed.', 'أُلغيت العملية الأصلية قبل تنفيذها.')
+            : recoveryOutcome === 'committed'
+              ? t('All reviewed date changes saved together.', 'حُفظت كل تغييرات التواريخ المراجعة معاً.')
+              : t('Original preparation recovered.', 'تمت استعادة التجهيز الأصلي.')}
+        </p>
+      )}
       {error && (
         <>
           <p role="alert">{messages[error] ?? messages.unavailable}</p>

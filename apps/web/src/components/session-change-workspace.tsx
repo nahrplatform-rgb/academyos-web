@@ -109,6 +109,7 @@ function ChangeJourney({ locale, academy, program, day, subject }: Props & { sub
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [originalOutcome, setOriginalOutcome] = useState<'cancelled' | 'confirmed' | null>(null);
   const [denied, setDenied] = useState(false);
   const [readFailed, setReadFailed] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
@@ -162,6 +163,7 @@ function ChangeJourney({ locale, academy, program, day, subject }: Props & { sub
       setIntent(null);
       setReview(null);
       setSavedNotice(false);
+      setOriginalOutcome(null);
     }
   }
 
@@ -233,6 +235,7 @@ function ChangeJourney({ locale, academy, program, day, subject }: Props & { sub
     setAck(false);
     setError('');
     setSavedNotice(false);
+    setOriginalOutcome(null);
     setStage('edit');
   }
 
@@ -307,13 +310,8 @@ function ChangeJourney({ locale, academy, program, day, subject }: Props & { sub
       setStage('detail');
       setIntent(null);
       setReview(null);
-      if (r.cancelled) {
-        setSavedNotice(false);
-        showToast(t('Original operation did not commit and is cancelled.', 'لم تُحفظ العملية الأصلية وحُسم إلغاؤها.'), 'info');
-      } else {
-        setSavedNotice(true);
-        showToast(t('Original change confirmed.', 'تأكد التغيير الأصلي.'), 'success');
-      }
+      setSavedNotice(!r.cancelled);
+      setOriginalOutcome(r.cancelled ? 'cancelled' : 'confirmed');
       setData(null);
       await read();
     });
@@ -369,6 +367,11 @@ function ChangeJourney({ locale, academy, program, day, subject }: Props & { sub
 
   const messages = (
     <>
+      {originalOutcome && !pending && !denied && (
+        <p role="status">{originalOutcome === 'cancelled'
+          ? t('Original operation did not commit and is cancelled.', 'لم تُحفظ العملية الأصلية وحُسم إلغاؤها.')
+          : t('Original change confirmed.', 'تأكد التغيير الأصلي.')}</p>
+      )}
       {savedNotice && readFailed && (
         <p role="alert" className="journey-error">
           {t('Change confirmed; the current read failed. Load the current date instead of saving again.', 'تأكد التغيير؛ فشلت القراءة الحالية. حمّل التاريخ الحالي ولا تحفظ مجدداً.')}

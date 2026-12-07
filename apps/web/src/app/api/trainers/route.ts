@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
             catch {
                 throw new TrainerInputError();
             }
-            Object.assign(operation.args, handoff, { proof: await recipientProof(subject, handoff.invitation, handoff.token) });
+            Object.assign(operation.args, handoff, { proof: await recipientProof(subject, handoff.invitation, handoff.token, operation.mutating) });
         }
         const data = await rpc(client, operation.rpc, operation.args);
         if (operation.dispatch)

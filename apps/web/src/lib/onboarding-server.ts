@@ -93,7 +93,12 @@ export async function rpc(
   if (data === null || Buffer.byteLength(JSON.stringify(data), "utf8") > responseLimit) throw new JourneyError("unavailable");
   return data;
 }
-export async function recipientProof(subject: string, id: string, token: string) {
+export async function recipientProof(subject: string, id: string, token: string, write: boolean) {
+  // A directory read happens before the signed RPC reaches its gateway budget.
+  const result = await stagingLimiter(stagingRedis(),
+    write ? 'onboarding-entry-write' : 'onboarding-entry-read', write ? 10 : 60,
+  ).limit(rateLimitSubject(subject));
+  if (!rateLimitAllowed(result)) throw new JourneyError('limited', 429);
   const user = await (await clerkClient()).users.getUser(subject);
   if (user.id !== subject) throw new JourneyError("denied", 403);
   return signProof("recipient", `${id}:${tokenHash(token)}`, subject, verifiedEmails(user), onboardingKey());
