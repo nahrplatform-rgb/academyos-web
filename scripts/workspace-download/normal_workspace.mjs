@@ -343,6 +343,8 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     ui.setNetworkAvailable(false);
     browser=await chromium.launchPersistentContext(profile,{offline:true});
     page=await browser.newPage();await track(page);
+    const resumeClock = Date.now();
+    await page.clock.setFixedTime(resumeClock);
     const originalViewport=page.viewportSize();
     assert.ok(originalViewport,'the cold-offline page has a restorable viewport');
     await page.setViewportSize({width:390,height:844});
@@ -473,6 +475,8 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
       assert.equal(rpcCalls.length,authStart.rpcs,'missing server authentication never reaches a domain RPC');
       const resumedProfile=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/people'&&
         response.request().method()==='POST'&&response.request().postDataJSON().action==='profile');
+      // A foreground return retries only after the client's freshness lease has elapsed.
+      await page.clock.setFixedTime(resumeClock + 46_000);
       await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
       assert.equal((await resumedProfile).status(),401);
       await expect.poll(()=>ui.calls.length).toBe(authStart.reads+2);

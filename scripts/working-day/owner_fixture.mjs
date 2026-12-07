@@ -303,6 +303,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       .replace("import WorkspaceRuntime from '@/components/workspace-runtime';","import {Runtime as WorkspaceRuntime} from '__CLIENT__';")
       .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
       .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=(_env: NodeJS.ProcessEnv)=>true;")
+      .replace("from '@/lib/class-media-store'",`from ${JSON.stringify(join(root,'apps/web/src/lib/class-media-store'))}`)
       .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
     for (const view of ['home','calendar']) await page(view+'/page.jsx',`import{Experience}from'__CLIENT__';
       export default async function Page({params,searchParams}){const p=await params,q=await searchParams;

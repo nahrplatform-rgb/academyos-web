@@ -2,13 +2,13 @@
   "passed": true,
   "hashes": {
     "apps/web/src/app/api/register-dispatch/route.ts": "6f07ba272ab8f1b6ff575f8292569d8ca6bbd492f0720dc3890a5bd3d805d0b0",
-    "apps/web/src/lib/register-original-dispatch.ts": "c78d9c6f1f4e63387c362c2b0ac2e1749b0a9e23f75522aa8503f159b9eed36f",
+    "apps/web/src/lib/register-original-dispatch.ts": "81f9eb163b12dde6e5d55f7dc843279012e292e35e7df00c404af2448086c362",
     "apps/web/src/lib/local-register-repository.ts": "cbf50fdf3f8175e610a8532ce635ca6c804b3e295ebcc8c120666ec6b2c4349e",
     "apps/web/src/lib/local-register-codec.ts": "75bd2ba32ebf8da06ce43bdcfe7e6075d7042f7a50957a3592557d5832f66462",
     "apps/web/src/lib/local-register-crypto.ts": "7f28afc9610f700d25bb94f98e0964b5025506a10aad460f04b513c79ecc04fb",
     "apps/web/src/lib/register-download.ts": "6de168d7c0a23bc31321c2a8f62108330780b78ce4307895899665f0b2a89c77",
     "apps/web/src/lib/attendance.ts": "395b93b28571d36032d93169f7fff70a017543df6c7df2ee05eb08044ca6eda3",
-    "apps/web/src/lib/onboarding-server.ts": "bd62980ecf6a237e6856b560902e693da9a85836ead1ec01f5944c12c9e4ce8a",
+    "apps/web/src/lib/onboarding-server.ts": "478be37fea3fbc1c8d688d812928c5f7fe1e1da518238a8802cb3d24125bde09",
     "apps/web/src/lib/onboarding-gateway.ts": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
     "apps/web/src/lib/onboarding.ts": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
     "scripts/offline-register/test_dispatch.mjs": "51afb7900739467dc82e668f8aa2a43e122da254da0e7afff32a3b496ad95476",
@@ -41,7 +41,7 @@
     "The complete 1000-mark register settles through one POST with a bounded count receipt"
   ],
   "metrics": {
-    "replayMs": 50.73954099999992,
+    "replayMs": 41.61552099999972,
     "lostReply": {
       "httpAttempts": 2,
       "signedRpcs": 2,
@@ -52,13 +52,13 @@
       "httpAttempts": 1,
       "requestBytes": 80715,
       "receiptBytes": 132,
-      "elapsedMs": 134.23995800000557
+      "elapsedMs": 174.1262760000027
     }
   },
   "environment": {
-    "node": "v24.14.0",
-    "platform": "darwin",
-    "architecture": "arm64",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64",
     "browser": "156.0.8078.4",
     "scope": "Loopback actual Next handler, Supabase SDK and signed gateway, disposable PG17, persistent Chromium. Fictional Clerk, limiter, key custody and PostgREST bridge. No hosted or physical-device verification."
   }

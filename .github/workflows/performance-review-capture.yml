@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: performance-review-capture
+  group: performance-review-capture-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
