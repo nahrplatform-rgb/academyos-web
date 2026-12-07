@@ -135,7 +135,7 @@ await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatc
 await row('Sam Demo').getByRole('button',{name:'Unmarked',exact:true}).click();
 // A changed result is applied; a failed check and a denied check still mask.
 data.players=data.players.map(p=>p.name==='Sam Demo'?{...p,status:'present',version:1}:p);data.saved=3;
-await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(row('Sam Demo')).toContainText('Saved');await expect(row('Sam Demo').getByText('Present',{exact:true})).toBeVisible();
+await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(row('Sam Demo')).toContainText('Saved');await expect(row('Sam Demo').getByText('Present',{exact:true})).toBeVisible();
 readFail=true;await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(page.locator('.register-roster')).toHaveCount(0);await expect(b('Load roster')).toBeVisible();readFail=false;await b('Load roster').click();await expect(page.locator('.register-roster li')).toHaveCount(18);
 authMissing=true;await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(page.locator('.register-roster')).toHaveCount(0);
 await writeFile(resolve(out,`resume-auth-${reactMode}.json`),JSON.stringify({alerts:await page.getByRole('alert').allTextContents(),rosterRows:await page.locator('.register-roster li').count()},null,2)+'\n');

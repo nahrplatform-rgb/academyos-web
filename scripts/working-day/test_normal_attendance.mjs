@@ -187,8 +187,12 @@ try{
    await expect(tab.getByText('Ready for offline reopening',{exact:true})).toHaveCount(0);
    await expect(button('Recover saved work',tab)).toHaveCount(0);
    if(scope.event===a.event){
+    const languageStart=state.events.length;
+    const setupUrl=tab.url();
     await tab.getByRole('link',{name:'العربية',exact:true}).click();await tab.setViewportSize({width:390,height:844});
     await expect(tab.locator('main').getByRole('alert')).toHaveText('يوجد سجل محضّر على جهاز آخر أو لتدريب آخر. يبقى عمله المحفوظ دون تغيير. يمكنك استخدام هذا السجل عبر الإنترنت.');
+    assert.equal(tab.url(),setupUrl,'A language switch keeps the device warning on the open task');
+    assert.deepEqual(apiAfter(languageStart),[],'Changing labels does not retry device preparation or the roster');
     assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     if(process.argv.includes('--record'))await tab.screenshot({path:join(output,'binding-device-conflict-ar-390.png'),fullPage:true});
     await button('استخدم السجل عبر الإنترنت',tab).click();

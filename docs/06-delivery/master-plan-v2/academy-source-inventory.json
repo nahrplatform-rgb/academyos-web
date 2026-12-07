@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "257f0da8e8db0be877e3ca229212103c5d1c7345",
+  "source_anchor": "6f9587fbeb199a45562784bb68171ccfd036929c",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -570,8 +570,8 @@
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",
-      "sha256": "295ce3d9e78d327f0f55b929e96bd649f560a4230edbbdb54406a872e31c5281",
-      "bytes": 40622
+      "sha256": "e19e222d041c743bcff9f43fe56620c94eb174eb001abbb74ca1ac1f43c320ea",
+      "bytes": 41168
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",
@@ -720,8 +720,8 @@
     },
     {
       "path": "apps/web/src/components/prepared-register-panel.tsx",
-      "sha256": "3d94f472fdc0ca9749424637286aa2063533788da1db0605f6743aca6fab1a53",
-      "bytes": 36115
+      "sha256": "5987627b330a63190f3155d8339111cae365e94f6705e0d2b5dd7d6fef38f5f3",
+      "bytes": 36197
     },
     {
       "path": "apps/web/src/components/prepared-register-session.tsx",

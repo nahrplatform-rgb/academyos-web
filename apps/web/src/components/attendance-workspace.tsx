@@ -103,6 +103,8 @@ export default function AttendanceWorkspace(props: Props) {
 /** A compatible prepared register is the normal task. The online original
  * locator has priority over local navigation and must reconcile on its old path. */
 function AttendanceEntry(props: Props & { subject: string }) {
+  const presentation = useWorkspacePresentationLocale(props.locale);
+  const { locale } = presentation;
   const account = useRegisterAccount();
   const [onlinePlayer, setOnlinePlayer] = useState<string | null>(null);
   const [localView, setLocalView] = useState<PreparedRegisterView | undefined>(undefined);
@@ -118,17 +120,17 @@ function AttendanceEntry(props: Props & { subject: string }) {
       return slot?.event === props.event && slot.namespace ? 'prepared' : 'online';
     } catch { return 'online'; }
   }, () => 'opening');
-  const ar = props.locale === 'ar';
+  const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   if (mode === 'opening') {
     return (
       <WorkspaceShell
         role="owner"
         module="attendance"
-        locale={props.locale}
+        locale={locale}
         context={ar ? 'مساحة الأكاديمية' : 'Academy workspace'}
         title={ar ? 'التدريب · الحضور' : 'Training · Attendance'}
-        homeHref={`/${props.locale}/workspace`}
+        homeHref={`/${locale}/workspace`}
         languageHref={`/${nextLocale}/workspace/${props.academy}/attendance/${props.event}`}
         navigation={ownerNavigation(props.locale, props.academy, 'scan')}
         account={<UserButton />}
@@ -140,8 +142,9 @@ function AttendanceEntry(props: Props & { subject: string }) {
   const local = eligible && mode !== 'original' && !onlinePlayer && mode === 'prepared';
   return local ? (
     <PreparedRegisterPanel
-      locale={props.locale}
+      locale={locale}
       scope={props}
+      presentation={presentation}
       normal
       account={<UserButton />}
       initialView={localView}
@@ -151,7 +154,7 @@ function AttendanceEntry(props: Props & { subject: string }) {
   ) : (
     <AttendanceJourney
       {...props}
-      locale={localView?.locale ?? props.locale}
+      presentation={presentation}
       initialPlayer={onlinePlayer === 'online' || onlinePlayer === 'setup' ? undefined : onlinePlayer ?? undefined}
       allowPrepare={Boolean(eligible)}
       onSetup={() => setOnlinePlayer('setup')}
@@ -160,7 +163,7 @@ function AttendanceEntry(props: Props & { subject: string }) {
     />
   );
 }
-function AttendanceJourney({ locale: routeLocale, academy, event, subject, deviceSubject, initialPlayer, allowPrepare, onLocalReturn, onSetup, onInspect }: Props & { subject: string; initialPlayer?: string; allowPrepare?: boolean; onLocalReturn?: () => void; onSetup: () => void; onInspect: (id: string, view: PreparedRegisterView) => void }) {
+function AttendanceJourney({ presentation, academy, event, subject, deviceSubject, initialPlayer, allowPrepare, onLocalReturn, onSetup, onInspect }: Props & { presentation: ReturnType<typeof useWorkspacePresentationLocale>; subject: string; initialPlayer?: string; allowPrepare?: boolean; onLocalReturn?: () => void; onSetup: () => void; onInspect: (id: string, view: PreparedRegisterView) => void }) {
   const sessionSource = useOwnerSessionSource();
   const [setupOpen, setSetupOpen] = useState(false);
   const setupOpener = useRef<HTMLButtonElement>(null);
@@ -178,7 +181,7 @@ function AttendanceJourney({ locale: routeLocale, academy, event, subject, devic
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const confirm = useConfirmDialog();
-  const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
+  const { locale, switchLanguage } = presentation;
   const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   const t = (en: string, a: string) => ar ? a : en;
@@ -294,7 +297,7 @@ function AttendanceJourney({ locale: routeLocale, academy, event, subject, devic
    setSelected(p);setHistory(null);setHistoryError(false);setStage('detail');setError('');setSavedNotice(false);
   })();
  }
- const messages=<>{savedNotice&&readFailed&&error&&<p role="alert">{t('Save confirmed; result read unavailable. Retry reading instead of saving again.','تأكد الحفظ؛ تعذرت قراءة النتيجة. أعد القراءة وليس الحفظ.')}</p>}{error&&<p role="alert">{labels[error]??(uncertain?t('The save is not confirmed. Check the original save before trying again.','لم يتأكد الحفظ. تحقّق من الحفظ الأصلي قبل المحاولة مجددًا.'):t('Could not load the requested view. Try again.','تعذّر تحميل العرض المطلوب. أعد المحاولة.'))}</p>}</>;
+ const messages=<>{(historyBusy||resumeBusy&&selected)&&<p role="status">{historyBusy?t('Loading attendance history…','جارٍ تحميل السجل…'):t('Checking current access and saved state…','التحقق من الصلاحية والحالة المحفوظة…')}</p>}{savedNotice&&readFailed&&error&&<p role="alert">{t('Save confirmed; result read unavailable. Retry reading instead of saving again.','تأكد الحفظ؛ تعذرت قراءة النتيجة. أعد القراءة وليس الحفظ.')}</p>}{error&&<p role="alert">{labels[error]??(uncertain?t('The save is not confirmed. Check the original save before trying again.','لم يتأكد الحفظ. تحقّق من الحفظ الأصلي قبل المحاولة مجددًا.'):t('Could not load the requested view. Try again.','تعذّر تحميل العرض المطلوب. أعد المحاولة.'))}</p>}</>;
  const detail=<section>{(selected||uncertain)&&messages}{uncertain?<div className="journey-card apex-focus-card"><h2>{t('Outcome unknown','النتيجة غير معروفة')}</h2><p>{t('Check the original save before another save.','تحقّق من الحفظ الأصلي قبل إجراء حفظ آخر.')}</p><Button disabled={busy} onClick={()=>void reconcile()}>{t('Check original save','التحقق من الحفظ الأصلي')}</Button></div>:readFailed||!data?<div className="journey-card apex-focus-card"><Button disabled={busy} onClick={()=>void run(()=>read())}>{t('Retry roster','إعادة تحميل القائمة')}</Button></div>:selected?<><div className="journey-card apex-register-card"><h2>{selected.name}</h2><p>{data.projection.name} · <bdi>{data.scheduled_day}</bdi></p><p>{[data.projection.branch, ar ? data.projection.sport_ar : data.projection.sport].filter(Boolean).join(" · ")} · <bdi>{data.projection.timezone}</bdi></p><p>{format(data.starts_at)} — {format(data.ends_at)}</p></div>{stage==='edit'||stage==='review'?<form className="journey-card apex-focus-card" onSubmit={e=>{e.preventDefault();if(stage==='edit'){setStage('review');setAck(false);}else void save();}}><fieldset disabled={busy}><legend>{selected.version?t('Correct attendance','تصحيح الحضور'):t('Record attendance','تسجيل الحضور')}</legend>{stage==='edit'?<><label>{t('Attendance','الحضور')}<Select value={intent} onChange={e=>setIntent(e.target.value as 'present'|'absent')}><option value="present">{status('present')}</option><option value="absent">{status('absent')}</option></Select></label>{selected.version>0&&<label>{t('Reason for correction','سبب التصحيح')}<Input required maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label>}<Button type="submit" disabled={!data.open||selected.status===intent||!!selected.version&&!reason.trim()}>{t('Review attendance','مراجعة الحضور')}</Button></>:<><p>{t('Current → proposed','الحالي ← المقترح')}: {status(selected.status)} → <strong>{status(intent)}</strong></p>{selected.version>0&&<p>{reason}</p>}<label className="checkbox-row"><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)}/>{t('I checked this player, session and choice.','راجعت اللاعب والتدريب والاختيار.')}</label><div className="journey-actions"><Button className="button" type="submit" disabled={!ack||!data.open}>{t('Confirm attendance','تأكيد الحضور')}</Button><Button type="button" onClick={()=>{setStage('edit');setAck(false);}}>{t('Change choice','تغيير الاختيار')}</Button></div></>}</fieldset></form>:<><div className="journey-card apex-focus-card"><p><strong>{status(selected.status)}</strong></p><div className="journey-actions">{data.open&&selected.version>0&&data.owner?<Button disabled={busy||uncertain} onClick={()=>{setIntent(selected.status==='present'?'absent':'present');setReason('');setStage('edit');setSavedNotice(false);}}>{selected.version?t('Correct saved mark','تصحيح التسجيل المحفوظ'):t('Record attendance','تسجيل الحضور')}</Button>:selected.version>0&&!data.owner?<p><a href={`/${locale}/workspace/${academy}/attendance/corrections?event=${event}&player=${selected.id}`} onClick={navigate}>{t('Request correction','طلب تصحيح')}</a></p>:null}<Button disabled={busy} onClick={()=>void run(()=>loadHistory(),'history')}>{t('View history','عرض السجل')}</Button></div></div>{historyError&&<p role="alert">{t('History unavailable. Retry history.','السجل غير متاح. أعد تحميله.')}</p>}{history&&!historyError&&<div className="journey-card apex-register-card">{history.items.length?<ol>{history.items.map(h=><li key={h.version}><p>{status(h.before_status)} → {status(h.status)} <span className="badge apex-role-badge">{h.actor_role==='owner'?t('Academy Owner','مالك الأكاديمية'):t('Assigned Trainer','المدرب المعيّن')}</span></p><p>{format(h.received_at)}</p>{h.reason&&<p>{h.reason}</p>}</li>)}</ol>:<p>{t('No saved attendance history.','لا سجل حضور محفوظ.')}</p>}{history.more&&<Button disabled={busy} onClick={()=>void run(()=>loadHistory(history.items.at(-1)?.version),'history')}>{t('Earlier history','سجل أقدم')}</Button>}</div>}</>}</>:<><div className="journey-card apex-register-card"><h2>{t('Keep the roster in view','احتفظ بالقائمة أمامك')}</h2><p>{t('Choose Present or Absent in the register. Open a player only for saved history or a correction.','اختر حاضر أو غائب في القائمة. افتح اللاعب للسجل المحفوظ أو التصحيح.')}</p>{data&&<dl className="register-context"><dt>{t('Recording window','فترة التسجيل')}</dt><dd>{format(data.starts_at)} → {format(data.closes_at)}</dd><dt>{t('Branch time','توقيت الفرع')}</dt><dd><bdi>{data.projection.timezone}</bdi></dd><dt>{t('Saved marks','التسجيلات المحفوظة')}</dt><dd>{data.saved} / {data.count}</dd></dl>}</div><section className="journey-card apex-focus-card"><h3>{t('Protected history','سجل محفوظ')}</h3><p>{t('Recorded attendance protects this session’s time, roster and publication. Changing a saved mark uses correction.','الحضور المحفوظ يحمي وقت التدريب وقائمته ونشره. تغيير تسجيل محفوظ يتطلب التصحيح.')}</p></section></>}</section>;
 
  const counts={present:0,absent:0,unmarked:data?.players.length??0};
@@ -317,7 +320,7 @@ function AttendanceJourney({ locale: routeLocale, academy, event, subject, devic
      </div>
    </details>
  </div>;
- if(setupOpen&&data?.owner&&!denied&&!uncertain)return <PreparedRegisterPanel locale={locale} scope={{subject,academy,event}} normal account={<UserButton/>} onCancel={()=>{restoreSetupFocus.current=true;setSetupOpen(false);}} onInspect={(id,view)=>{setSetupOpen(false);onInspect(id,view);void run(async()=>{const roster=await read();setSelected(roster.players.find(player=>player.id===id)??null);});}}/>;
+ if(setupOpen&&data?.owner&&!denied&&!uncertain)return <PreparedRegisterPanel locale={locale} scope={{subject,academy,event}} presentation={presentation} normal account={<UserButton/>} onCancel={()=>{restoreSetupFocus.current=true;setSetupOpen(false);}} onInspect={(id,view)=>{setSetupOpen(false);onInspect(id,view);void run(async()=>{const roster=await read();setSelected(roster.players.find(player=>player.id===id)??null);});}}/>;
  const initialLoading=busy&&!data&&!denied&&!error&&!uncertain&&!readFailed;
  const base=`/${locale}/workspace/${academy}`;
  const navigation=data?.owner?ownerNavigation(locale,academy,'scan'):[{href:`/${locale}/workspace`,label:t('Your workspaces','مساحاتك')},{href:backHref,label:t('Session schedule','جدول التدريب')},{href:'#register',label:t('Attendance','الحضور'),current:true}];
@@ -332,8 +335,8 @@ function AttendanceJourney({ locale: routeLocale, academy, event, subject, devic
  <p className="register-loaded">{t('Loaded','المحمّل')}: {formatCount(locale,data.players.length)} / {formatCount(locale,data.count)} · {t('Selected, not saved','مختار غير محفوظ')}: {formatCount(locale,Object.keys(draft).length)}</p>
  {error==='stale'&&<Button disabled={busy} onClick={()=>void latest()}>{t('Load latest register; choices stay selected','تحميل القائمة الأحدث مع إبقاء الاختيارات')}</Button>}
  <ul className="register-roster">{data.players.filter(p=>p.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())&&(filter==='all'||filter==='saved'&&p.version>0||filter==='selected'&&!!draft[p.id]||filter==='unmarked'&&!p.version)).map(p=><li key={p.id}>
- <div className="register-person"><span className="register-avatar" aria-hidden="true">{p.name.slice(0,1)}</span><div><Button disabled={busy||uncertain} aria-pressed={selected?.id===p.id} onClick={e=>{opener.current=e.currentTarget;choose(p);}}>{p.name}</Button><small>{p.version?t('Saved','محفوظ'):draft[p.id]?t('Not saved','غير محفوظ'):t('No saved mark','لا تسجيل محفوظ')}</small></div></div>
- {p.version?<div className="register-saved"><span className={`attendance-status ${p.status}`}>{status(p.status)}</span><Button disabled={busy||uncertain} onClick={e=>{opener.current=e.currentTarget;choose(p);}} aria-label={t('Details for ','تفاصيل ')+p.name}>{t('Details','التفاصيل')}</Button></div>:<div className="register-options" role="group" aria-label={p.name}>{(['present','absent','unmarked'] as const).map(v=><Button key={v} className={v} aria-pressed={(draft[p.id]?.status??'unmarked')===v} disabled={busy||uncertain||!data.open} onClick={()=>setDraft(old=>{const next={...old};if(v==='unmarked')delete next[p.id];else next[p.id]={player:p,status:v};return next;})}>{status(v==='unmarked'?null:v)}</Button>)}</div>}
+ <div className="register-person"><span className="register-avatar" aria-hidden="true">{p.name.slice(0,1)}</span><div><Button disabled={(busy&&!resumeBusy)||uncertain} aria-disabled={resumeBusy||undefined} aria-pressed={selected?.id===p.id} onClick={e=>{if(!busy){opener.current=e.currentTarget;choose(p);}}}>{p.name}</Button><small>{p.version?t('Saved','محفوظ'):draft[p.id]?t('Not saved','غير محفوظ'):t('No saved mark','لا تسجيل محفوظ')}</small></div></div>
+ {p.version?<div className="register-saved"><span className={`attendance-status ${p.status}`}>{status(p.status)}</span><Button disabled={(busy&&!resumeBusy)||uncertain} aria-disabled={resumeBusy||undefined} onClick={e=>{if(!busy){opener.current=e.currentTarget;choose(p);}}} aria-label={t('Details for ','تفاصيل ')+p.name}>{t('Details','التفاصيل')}</Button></div>:<div className="register-options" role="group" aria-label={p.name}>{(['present','absent','unmarked'] as const).map(v=><Button key={v} className={v} aria-pressed={(draft[p.id]?.status??'unmarked')===v} disabled={busy||uncertain||!data.open} onClick={()=>setDraft(old=>{const next={...old};if(v==='unmarked')delete next[p.id];else next[p.id]={player:p,status:v};return next;})}>{status(v==='unmarked'?null:v)}</Button>)}</div>}
  {p.version>0&&draft[p.id]&&<Button disabled={busy||uncertain} onClick={()=>setDraft(old=>{const next={...old};delete next[p.id];return next;})}>{t('Review newer saved mark; remove unsaved choice','مراجعة التسجيل الأحدث وإزالة الاختيار غير المحفوظ')}</Button>}
  </li>)}</ul>
  {data.more&&<Button disabled={busy||uncertain} onClick={()=>void run(()=>read(cursor))}>{t('Load next players — keep choices','تحميل التالي مع الاحتفاظ بالاختيارات')}</Button>}

@@ -9,7 +9,7 @@ import {SkeletonPage} from './ui/skeleton';
 import {useWorkspaceReadOwner} from './workspace-runtime';
 import {useRegisterAccount} from './register-account-context';
 import {ownerNavigation} from './owner-navigation';
-import WorkspaceShell from './workspace-shell';
+import WorkspaceShell, {useWorkspacePresentationLocale} from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import {usePathname,useRouter} from 'next/navigation';
 import {formatCount,formatQuantity} from '@/lib/experience-format';
@@ -28,7 +28,7 @@ type Pilot=ReturnType<typeof ownerRegisterPilot>;
 type Read=Awaited<ReturnType<Pilot['read']>>;
 type Mark='present'|'absent';
 export type PreparedRegisterView={query:string;filter:string;selected:string|null;loaded:number;locale:string;paneScroll:number;windowScroll:number};
-type Props={locale:string;scope:RegisterContext;offline?:boolean;offlineGeneration?:string;onCancel?:(locale:string)=>void;normal?:boolean;account?:ReactNode;initialView?:PreparedRegisterView;onInspect?:(player:string,view:PreparedRegisterView)=>void};
+type Props={locale:string;scope:RegisterContext;presentation?:ReturnType<typeof useWorkspacePresentationLocale>;offline?:boolean;offlineGeneration?:string;onCancel?:(locale:string)=>void;normal?:boolean;account?:ReactNode;initialView?:PreparedRegisterView;onInspect?:(player:string,view:PreparedRegisterView)=>void};
 async function readVisible(pilot:Pilot,count=0) {
   let read=await pilot.read();
   while(read.page?.more&&read.page.players.length<count){
@@ -46,7 +46,7 @@ function generation(subject:string) {
 }
 
 function subscribeConnection(listener:()=>void){window.addEventListener('online',listener);window.addEventListener('offline',listener);return()=>{window.removeEventListener('online',listener);window.removeEventListener('offline',listener);};}
-export default function PreparedRegisterPanel({locale:initialLocale,scope,offline=false,offlineGeneration,onCancel,normal=false,account,initialView,onInspect}:Props) {
+export default function PreparedRegisterPanel({locale:initialLocale,scope,presentation,offline=false,offlineGeneration,onCancel,normal=false,account,initialView,onInspect}:Props) {
   const {subject,academy,event}=scope;
   const sessionSource=useOwnerSessionSource();
   const beforeOnline=useRegisterSession();
@@ -55,7 +55,9 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   const {showToast}=useToast();
   const confirm=useConfirmDialog();
   const pathname=usePathname();
-  const locale=normal?initialLocale:(initialView?.locale??initialLocale),ar=locale==='ar',nextLocale=ar?'en':'ar',t=(en:string,arabic:string)=>ar?arabic:en;
+  const localPresentation=useWorkspacePresentationLocale(normal?initialLocale:(initialView?.locale??initialLocale));
+  const {locale,switchLanguage}=presentation??localPresentation;
+  const ar=locale==='ar',nextLocale=ar?'en':'ar',t=(en:string,arabic:string)=>ar?arabic:en;
   const languageHref=pathname&&/^\/(en|ar)(?=\/|$)/.test(pathname)
     ?pathname.replace(/^\/(en|ar)(?=\/|$)/,`/${nextLocale}`)
     :`/${nextLocale}/workspace/${academy}/attendance/${event}`;
@@ -389,11 +391,9 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   </section>;
   if(!normal)return content;
   function navigate(e:MouseEvent<HTMLAnchorElement>){
-    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+    if(switchLanguage(e)||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
     e.preventDefault();const href=e.currentTarget.getAttribute('href');
     if(!href)return;
-    const isLang=e.currentTarget.hasAttribute('hreflang');
-    const dest=isLang&&typeof window!=='undefined'&&!href.includes('?')?href+window.location.search:href;
     void(async()=>{
       if(selections.length>0&&hasAccess){
         const ok=await confirm({
@@ -406,7 +406,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
         if(!ok)return;
         setDraft({});
       }
-      if(offline||!online)location.assign(dest);else router.push(dest);
+      if(offline||!online)location.assign(href);else router.push(href);
     })();
   }
   const status=!online?t('Offline','غير متصل'):busy||checking?t('Online · Checking changes','متصل · التحقق من التغييرات'):t('Online','متصل');

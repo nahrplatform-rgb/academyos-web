@@ -83,7 +83,8 @@ jobs:
               echo "::group::$journey failure"
               log="design/app-experience-review/captures/$journey.log"
               if [ -f "$log" ]; then
-                tail -n 110 "$log"
+                head -n 76 "$log"
+                tail -n 32 "$log"
               else
                 echo "Capture timed out before producing a log."
               fi
