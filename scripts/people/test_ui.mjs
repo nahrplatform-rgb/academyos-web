@@ -541,7 +541,7 @@ try{
  const arabicNames=page.getByRole('region',{name:'تعديل أسماء اللاعب',exact:true});
  profileFails=true;
  await arabicNames.getByRole('button',{name:'تحقّق من تعديل الأسماء الأصلي'}).click();
- await expect(arabicNames.getByText('حُفظت أسماء اللاعب.',{exact:true})).toBeVisible();
+ await expect(page.locator('.apex-toast-region').getByText('حُفظت أسماء اللاعب.',{exact:true})).toBeVisible();
  await expect(arabicNames.getByRole('alert')).toContainText('تعذّر تحميل الأسماء المحفوظة');
  profileFails=false;
  await arabicNames.getByRole('button',{name:'أعد تحميل الأسماء المحفوظة'}).click();
