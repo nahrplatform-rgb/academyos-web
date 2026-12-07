@@ -82,7 +82,11 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     const saved=JSON.parse(sessionStorage.getItem(cacheKey)??'null');
     if(saved&&(!prepared||!isCivilDay(anchor)||saved.entryAnchor===anchor)){
      const previousHint=typeof saved.attendanceTask==='string'?ownerTodayTaskHint('attendance',saved.attendanceTask):null;
-     if(hint&&hint===(saved.todayTask??previousHint))queueReturn.current=hint;
+     if(hint&&hint===(saved.todayTask??previousHint)){
+      queueReturn.current=hint;
+      // Restore task focus only after checking the current queue.
+      forceFreshNext.current=true;
+     }
      if(saved.position&&['center','document'].every(key=>Number.isFinite(saved.position[key])&&saved.position[key]>=0&&saved.position[key]<=1000000)){
       scrollPosition.current={center:saved.position.center,document:saved.position.document};
       pendingPosition.current={...scrollPosition.current};

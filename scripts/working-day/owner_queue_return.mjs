@@ -5,9 +5,11 @@ import {expect} from '@playwright/test';
 const locales = [
   {locale:'en', width:1440, height:900, home:'Academy operations', search:'Search this loaded page',
     present:'Present', back:'Back to Today', review:'Review register', save:'Save selected marks',
+    discardTitle:'Discard unsaved attendance choices?', stay:'Stay', discard:'Discard & leave',
     saved:'Saved. Current result shown below.', queue:'Registers needing marks', zero:'0'},
   {locale:'ar', width:390, height:844, home:'عمليات الأكاديمية', search:'البحث في هذه الصفحة المحملة',
     present:'حاضر', back:'العودة إلى اليوم', review:'مراجعة الحضور', save:'حفظ التسجيلات المختارة',
+    discardTitle:'تجاهل اختيارات الحضور غير المحفوظة؟', stay:'البقاء', discard:'تجاهل ومغادرة',
     saved:'حُفظ. النتيجة الحالية أدناه.', queue:'سجلات تحتاج حضوراً', zero:'٠'},
 ];
 
@@ -51,9 +53,9 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
       const marks = page.locator('.register-options');
       const first = marks.first().getByRole('button', {name:test.present, exact:true});
       await first.click();
-      const decline = page.waitForEvent('dialog').then(dialog => dialog.dismiss());
+      const dialog=page.getByRole('dialog',{name:test.discardTitle,exact:true});
       await back.click();
-      await decline;
+      await dialog.getByRole('button',{name:test.stay,exact:true}).click();
       assert.equal(page.url(), origin + attendance);
       await expect(first).toHaveAttribute('aria-pressed','true');
       let saveCalls;
@@ -80,9 +82,8 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
       const returnStart = state.events.length;
       if (resolved) await back.click();
       else {
-        const accept = page.waitForEvent('dialog').then(dialog => dialog.accept());
         await back.click();
-        await accept;
+        await dialog.getByRole('button',{name:test.discard,exact:true}).click();
       }
       await page.waitForURL(url => url.pathname === `${base}/home`);
       await started;

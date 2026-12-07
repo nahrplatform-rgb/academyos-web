@@ -171,8 +171,9 @@ try {
   await expect(rows).toHaveCount(18);
   start=now();
   for(let i=0;i<18;i++) await rows.nth(i).getByRole('button',{name:i%2?'Absent':'Present',exact:true}).click();
-  page.once('dialog', dialog => dialog.dismiss());
+  const cancelLeave=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
   await link('Back to calendar').click();
+  await cancelLeave;
   assert.equal(page.url(),origin+linkedPath);
   await expect(page.locator('.register-options [aria-pressed=true]')).toHaveCount(18);
   await button('Review register').click();
@@ -363,7 +364,7 @@ try {
       assert.equal(planCalls.find(call=>call.action==='reconcile').op,original);
       await expect(button('Plan this date')).toBeEnabled();
       assert.equal(await pendingPlan(),null);
-      await expect(page.getByRole('status').filter({hasText:commit?'Draft plan saved.':'The original operation did not commit'})).toBeVisible();
+      await expect(page.getByRole('status').filter({hasText:commit?'Draft plan saved.':'Original operation did not commit and is cancelled.'})).toBeVisible();
       await button('Plan this date').click();
       const capacity = commit?'24':'23';
       await expect(page.getByLabel('Capacity for this date',{exact:true})).toHaveValue(capacity);
@@ -412,13 +413,9 @@ try {
 
   const datedUrl = page.url();
   async function leaveDraft(accept) {
-    const decision = page.waitForEvent('dialog').then(async dialog=>{
-      if (accept) await dialog.accept();
-      else await dialog.dismiss();
-      return {type:dialog.type(), message:dialog.message()};
-    });
     await button('Back to calendar').press('Enter');
-    assert.deepEqual(await decision,{type:'confirm',message:'Leave these unsaved changes?'});
+    const dialog=page.getByRole('dialog',{name:'Leave unsaved changes?',exact:true});
+    await dialog.getByRole('button',{name:accept?'Discard & leave':'Keep editing',exact:true}).click();
   }
   await leaveDraft(false);
   assert.equal(page.url(),datedUrl);

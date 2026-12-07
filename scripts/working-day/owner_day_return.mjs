@@ -10,6 +10,7 @@ const cases = [
     search: 'Search this loaded page', details: 'Session details', openDate: 'Open this date',
     attendance: 'Open attendance', actions: 'Session actions', backSession: 'Back to session',
     direct: 'Back to calendar', present: 'Present', backSource: 'Back to calendar',
+    discardTitle: 'Discard unsaved attendance choices?', stay: 'Stay', discard: 'Discard & leave',
   },
   {
     locale: 'ar', width: 390, source: 'home',
@@ -17,6 +18,7 @@ const cases = [
     details: 'تفاصيل التدريب', openDate: 'فتح هذا التاريخ', attendance: 'فتح الحضور',
     actions: 'إجراءات التدريب', backSession: 'الرجوع إلى التدريب', present: 'حاضر',
     direct: 'العودة إلى اليوم', backSource: 'العودة إلى رئيسية الأكاديمية',
+    discardTitle: 'تجاهل اختيارات الحضور غير المحفوظة؟', stay: 'البقاء', discard: 'تجاهل ومغادرة',
   },
 ];
 
@@ -104,15 +106,14 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
       }
       const firstMark=page.locator('.register-options').first().getByRole('button',{name:test.present,exact:true});
       await firstMark.click();
-      const stay=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
+      const dialog=page.getByRole('dialog',{name:test.discardTitle,exact:true});
       await direct.click();
-      await stay;
+      await dialog.getByRole('button',{name:test.stay,exact:true}).click();
       assert.equal(page.url(),origin+attendance+fragment);
       await expect(firstMark).toHaveAttribute('aria-pressed','true');
       const returnStart = state.events.length;
-      const discard=page.waitForEvent('dialog').then(dialog=>dialog.accept());
       await direct.click();
-      await discard;
+      await dialog.getByRole('button',{name:test.discard,exact:true}).click();
       await page.waitForURL(url => url.pathname === `${base}/${source}`);
       await expect(selected).toHaveAttribute('aria-pressed', 'true');
       await expect(page.getByRole('searchbox', {name: test.search, exact: true})).toHaveValue(filter);

@@ -114,15 +114,14 @@ try{
  const firstMark=page.locator('.register-options').first().getByRole('button',{name:'Present',exact:true});
  await firstMark.click();
  await expect(firstMark).toHaveAttribute('aria-pressed','true');
- const confirm=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
+ const discardChoices=page.getByRole('dialog',{name:'Discard unsaved attendance choices?',exact:true});
  await preparedReturn.click();
- await confirm;
+ await discardChoices.getByRole('button',{name:'Stay',exact:true}).click();
  assert.equal(page.url(),linkedAttendance);
  await expect(firstMark).toHaveAttribute('aria-pressed','true');
  const preparedDeparture=state.events.length;
- const discard=page.waitForEvent('dialog').then(dialog=>dialog.accept());
  await preparedReturn.click();
- await discard;
+ await discardChoices.getByRole('button',{name:'Discard & leave',exact:true}).click();
  await page.waitForURL(origin+calendarPath);
  await expect(page.locator('.calendar-toolbar')).toHaveAttribute('aria-busy','false');
  await expect(button('Month')).toHaveAttribute('aria-pressed','true');
@@ -232,7 +231,8 @@ try{
  assert.equal(apiAfter(before).filter(r=>r.route==='register-download').length,1);
  pass('Paired resume signals share one held freshness check while rows, filter, selection and unsaved marks remain usable');
 
- page.once('dialog',d=>d.dismiss());await page.getByRole('link',{name:'Calendar',exact:true}).click();
+ await page.getByRole('link',{name:'Calendar',exact:true}).click();
+ await discardChoices.getByRole('button',{name:'Stay',exact:true}).click();
  assert.equal(page.url(),url(a));await expect(first).toHaveAttribute('aria-pressed','true');
  before=state.events.length;fixture.disconnect();await context.setOffline(true);await page.getByLabel('Find a loaded player',{exact:true}).fill('');
  const rows=page.locator('.register-options');await expect(rows).toHaveCount(18);

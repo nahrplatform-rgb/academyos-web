@@ -60,14 +60,15 @@ export async function checkOwnerPublicationReturn(fixture,browser,captures){
    if(captures&&!completed)await page.screenshot({path:join(captures,`publication-task-${locale}.png`)});
    let decision=[];
    if(completed){
-    const declined=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
+    const dialog=page.getByRole('dialog',{name:locale==='ar'?'إلغاء التجهيز؟':'Cancel preparation?',exact:true});
     const noChangeStart=state.events.length;
-    await button(t.cancel).click();await declined;
+    await button(t.cancel).click();
+    await dialog.getByRole('button',{name:locale==='ar'?'الإبقاء':'Keep',exact:true}).click();
     assert.deepEqual(calls(noChangeStart),[]);
     await expect(button(t.resume)).toBeEnabled();
-    const accepted=page.waitForEvent('dialog').then(dialog=>dialog.accept());
     const start=state.events.length;
-    await button(t.cancel).click();await accepted;
+    await button(t.cancel).click();
+    await dialog.getByRole('button',{name:t.cancel,exact:true}).click();
     await expect(page.getByText(t.cancelled,{exact:true})).toBeVisible();
     // Confirmation deliberately precedes its follow-up read. Wait for the
     // authoritative read response before asserting the completed transport.
@@ -125,15 +126,16 @@ export async function checkOwnerPublicationRecovery(fixture,browser){
   await expect(from).toBeEnabled();
   await from.fill('2099-11-08');
   const back=page.getByRole('link',{name:labels.en.back,exact:true});
-  const decline=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
-  await back.click();await decline;
+  const discardScope=page.getByRole('dialog',{name:'Leave unsaved scope choices?',exact:true});
+  await back.click();
+  await discardScope.getByRole('button',{name:'Stay',exact:true}).click();
   await expect(from).toHaveValue('2099-11-08');
   const recheckStart=state.events.length;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect.poll(()=>calls(recheckStart)).toEqual([['publication','context',200]]);
   await expect(from).toHaveValue('2099-11-08');
-  const discard=page.waitForEvent('dialog').then(dialog=>dialog.accept());
-  await back.click();await discard;
+  await back.click();
+  await discardScope.getByRole('button',{name:'Discard & leave',exact:true}).click();
   await expect(task).toBeFocused();
   await task.click();await expect(ack).toBeEnabled();
   results.push({case:'dirty scope return and resume',resume:calls(recheckStart).slice(0,1)});

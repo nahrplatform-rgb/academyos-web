@@ -157,8 +157,10 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
       if(text.startsWith('WORKSPACE_NAV '))record('document',JSON.parse(text.slice(14)));
     });
     await page.addInitScript(()=>{
+      const documentId=crypto.randomUUID();
+      globalThis.__workspaceTestDocumentId=documentId;
       const emit=(event,extra={})=>console.debug('WORKSPACE_NAV '+JSON.stringify({event,
-        url:location.href,document:performance.timeOrigin,online:navigator.onLine,...extra}));
+        url:location.href,document:documentId,online:navigator.onLine,...extra}));
       emit('init');
       for(const name of ['pushState','replaceState']){
         const original=history[name].bind(history);
@@ -175,7 +177,8 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
   };
   async function openOffline(page,url){
     await expect.poll(()=>page.evaluate(()=>navigator.onLine)).toBe(false);
-    const previousDocument=await page.evaluate(()=>performance.timeOrigin);
+    const previousDocument=await page.evaluate(()=>globalThis.__workspaceTestDocumentId);
+    assert.ok(previousDocument);
     // Observe the requested navigation directly. goto can complete on an
     // interim same-document history event while the worker navigation commits.
     const response=page.waitForResponse(reply=>reply.url()===url&&reply.request().isNavigationRequest()&&
@@ -185,7 +188,10 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     assert.equal(reply.url(),url);
     await page.waitForURL(url,{waitUntil:'load'});
     assert.equal(page.url(),url);
-    await expect.poll(()=>page.evaluate(()=>performance.timeOrigin)).not.toBe(previousDocument);
+    await expect.poll(()=>page.evaluate(previous=>{
+      const current=globalThis.__workspaceTestDocumentId;
+      return Boolean(current && current!==previous);
+    },previousDocument)).toBe(true);
     assert.ok(reply.fromServiceWorker(),'normal route should come from the offline worker');
     await expect(page.locator('#academyos-public-workspace-shell')).toHaveCount(1);
     offlineShellNavigations++;

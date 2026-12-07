@@ -7,11 +7,15 @@ const labels = {
     correction:'Review decision',decisionReason:'Decision reason',review:'Review exact change',
     acknowledge:'I reviewed this player, session and consequence.',confirmDecision:'Confirm decision',
     correctionSaved:'Saved. Current result shown.',changes:'Request changes',reason:'Internal reason',
+    correctionDiscard:'Discard unsaved correction?', correctionLeave:'Discard',
+    developmentDiscard:'Leave without saving these edits?', developmentLeave:'Discard edits', keep:'Keep editing',
     confirmReturn:'Confirm return',developmentSaved:'Operation confirmed. The current saved result is shown.'},
   ar:{width:390,height:844,home:'عمليات الأكاديمية',search:'البحث في هذه الصفحة المحملة',back:'العودة إلى اليوم',
     correction:'مراجعة القرار',decisionReason:'سبب القرار',review:'مراجعة التغيير المحدد',
     acknowledge:'راجعت اللاعب والتدريب والنتيجة.',confirmDecision:'تأكيد القرار',
     correctionSaved:'حُفظ. النتيجة الحالية معروضة.',changes:'طلب تعديلات',reason:'سبب داخلي',
+    correctionDiscard:'تجاهل التصحيح غير المحفوظ؟', correctionLeave:'تجاهل',
+    developmentDiscard:'المغادرة دون حفظ هذه التعديلات؟', developmentLeave:'تجاهل التعديلات', keep:'متابعة التحرير',
     confirmReturn:'تأكيد الإعادة',developmentSaved:'تأكدت العملية. تُعرض النتيجة المحفوظة الحالية.'},
 };
 const cases = [
@@ -67,9 +71,11 @@ export async function checkOwnerReviewReturn(fixture,browser,captures) {
         await button(t.changes).click();
         await page.getByRole('textbox',{name:t.reason,exact:true}).fill('Synthetic review reason');
       }
+      const correction=kind==='correction';
+      const dialog=page.getByRole('dialog',{name:correction?t.correctionDiscard:t.developmentDiscard,exact:true});
       if(!resolved) {
-        const decline=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
-        await back.click();await decline;
+        await back.click();
+        await dialog.getByRole('button',{name:correction&&locale==='ar'?'متابعة التعديل':t.keep,exact:true}).click();
         assert.equal(page.url(),origin+destination);
         await expect(page.getByRole('textbox',{name:kind==='correction'?t.decisionReason:t.reason,exact:true})).toHaveValue('Synthetic review reason');
       } else {
@@ -91,8 +97,8 @@ export async function checkOwnerReviewReturn(fixture,browser,captures) {
       const returnStart=state.events.length;
       if(resolved) await back.click();
       else {
-        const accept=page.waitForEvent('dialog').then(dialog=>dialog.accept());
-        await back.click();await accept;
+        await back.click();
+        await dialog.getByRole('button',{name:correction?t.correctionLeave:t.developmentLeave,exact:true}).click();
       }
       await page.waitForURL(url=>url.pathname===base+'/home');
       await expect(filter).toHaveValue('review return test');
