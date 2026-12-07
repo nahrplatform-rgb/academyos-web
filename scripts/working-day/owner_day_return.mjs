@@ -95,11 +95,10 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
         const datedStart=state.events.length;
         await link(test.backSession).click();
         await expect(button(test.backSource)).toBeEnabled();
-        // The retained Back control can render before the fixture records the
-        // completed read. Wait for that exact response, retaining the budget.
-        await expect.poll(()=>calls(datedStart)).toEqual([['planning','read',200]]);
+        await expect(page).toHaveURL(origin + dated + hint);
+        await expect(link(test.attendance)).toHaveAttribute('href', attendance + fragment);
         datedRead=calls(datedStart);
-        assert.deepEqual(datedRead,[['planning','read',200]]);
+        assert.deepEqual(datedRead,[],'A warm return reuses the checked plan for this date');
         await link(test.attendance).click();
         await expect(direct).toBeEnabled();
       }

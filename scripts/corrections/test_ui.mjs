@@ -30,6 +30,7 @@ async function ownerReview(choice='approved'){
  await expect(b('Submit request')).toHaveCount(0);await expect(page.getByRole('status').filter({hasText:'Checking current access and saved state…'})).toHaveCount(0);owner=true;await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await b('Review decision').click();await page.getByRole('combobox',{name:'Decision',exact:true}).selectOption(choice);await page.getByRole('textbox',{name:'Decision reason',exact:true}).fill('Fictional decision');await b('Review exact change').click();await page.getByRole('checkbox').check();}
 async function reset(){owner=false;canonical='present';version=1;requests=[];ops.clear();denied=false;domain='';readFail=false;await page.reload();await expect(b('Request correction')).toBeVisible();}
 let fixtureTime=Date.now();
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 try{
 await page.goto(`http://127.0.0.1:${server.address().port}`);await expect(b('Request correction')).toBeVisible();assert.equal(calls.filter(c=>c.action==='correction_context').length,1);

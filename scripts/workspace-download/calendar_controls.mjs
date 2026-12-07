@@ -29,6 +29,8 @@ export async function checkPreparedCalendarControls({page,scope,ui,transferCalls
  // Restore the existing AR case and selected occurrence before the remaining suite.
  await page.goto(scope('ar','calendar?anchor=2099-11-01'));
  await expect(page.locator('[data-occurrence]').first()).toBeVisible();
+ // Local rows can render before the opening manifest settles.
+ await expect(page.locator('summary').filter({hasText:/^متصل$/})).toBeVisible();
  await page.locator('[data-occurrence]').first().click();
  return cases;
 }

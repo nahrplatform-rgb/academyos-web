@@ -27,6 +27,7 @@ async function startReview(){if(await ib('Back').isVisible())await ib('Back').cl
 async function create(){await startReview();await expect(ib('Publish 39 dates together')).toBeVisible();}
 async function prepare(){const latest=[...jobs.values()].at(-1);assert.deepEqual(calls.filter(c=>c.job===latest.job&&c.act==='prepare').map(c=>c.version),[1,2],'each bounded check follows the authoritative version');assert.equal(latest.prepared,40);assert.equal(latest.state,'ready');await expect(ins.getByRole('status').filter({hasText:'39 changes together'})).toContainText('39 changes together · 1 unchanged');await expect(ib('Publish 39 dates together')).toBeDisabled();await ins.getByRole('checkbox',{name:'I reviewed the changes, exceptions and exact audience.',exact:true}).check();}
 let fixtureTime=Date.now();
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 try{
 Object.assign(record,{sport_name:'Swimming',sport_name_ar:'السباحة'});

@@ -711,7 +711,7 @@ function OwnerPublication({ locale, academy, program, subject, initialJob }: Pro
         </dl>
         {exactTask
           ? <p>{t(`${count(job.prepared)} of ${count(job.total)} dates checked`, `فُحص ${count(job.prepared)} من ${count(job.total)} تاريخاً`)}</p>
-          : <p>{job.changes} {t('changes together', 'تغييراً معاً')} · {job.total - job.changes} {t('unchanged', 'دون تغيير')} · {job.prepared}/{job.total} {t('prepared', 'مجهز')} · {job.blocked} {t('blocked', 'متعارض')}</p>}
+          : <p role="status">{job.changes} {t('changes together', 'تغييراً معاً')} · {job.total - job.changes} {t('unchanged', 'دون تغيير')} · {job.prepared}/{job.total} {t('prepared', 'مجهز')} · {job.blocked} {t('blocked', 'متعارض')}</p>}
         <p>
           {job.state === 'committed'
             ? t('All included changes committed together. This is the operation record; current date summaries may differ.', 'حُفظت كل التغييرات المشمولة معاً. هذا سجل العملية؛ قد تختلف ملخصات التواريخ الحالية.')

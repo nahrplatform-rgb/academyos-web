@@ -38,6 +38,7 @@ async function publish(){await ownerOpen();await b('Review publication').click()
 async function test(name,fn){await reset();await fn();cases.push(name);}
 // Advance wall time without accelerating timers or other browser contexts.
 let fixtureTime=Date.now();
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 async function visibleReturn(fresh=false){if(!fresh)await advanceResumeLease();await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(120);}
 try{

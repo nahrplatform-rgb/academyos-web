@@ -76,7 +76,7 @@ jobs:
             if (status === 'passed') continue;
             console.log('::group::' + journey);
             const log = await readFile(root + '/' + journey + '.log', 'utf8');
-            for (const line of log.split('\n').filter(line => /Error|at .*\.mjs:|Expected|Received|Locator:|actual:|expected:|^[-+ ][-+ ]?\d+\s*$/.test(line)).slice(0, 22)) {
+            for (const line of log.split('\n').filter(line => /Error|Timeout|Call log|waiting for|at .*\.mjs:|Expected|Received|Locator:|actual:|expected:|^[-+ ][-+ ]?\d+\s*$/.test(line)).slice(0, 22)) {
               console.log(line.slice(0, 260));
             }
             console.log('::endgroup::');

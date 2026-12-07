@@ -21,7 +21,12 @@ async function snapshot(page,label){try{if(page.isClosed()||!page.url().startsWi
  });const id=journey+'-'+sequence++,viewport=page.viewportSize();const cssId=createHash('sha256').update(data.css).digest('hex');emit({type:'style',id:cssId,css:data.css});delete data.css;emit({type:'frame',id,journey,label,viewport,cssId,...data});return id;
  }catch(e){emit({type:'gap',journey,label,error:String(e)});return null}}
 async function wrapPage(page){if(pages.has(page))return page;pages.add(page);
- page.on('dialog',d=>emit({type:'dialog',journey,kind:d.type(),message:d.message(),scope:'Native dialog; not recreated inside product frame'}));
+ page.on('dialog',dialog=>{
+   emit({type:'dialog',journey,kind:dialog.type(),message:dialog.message(),scope:'Native dialog; not recreated inside product frame'});
+   // Keep Playwright's default dismissal when the test itself has no dialog handler.
+   if(page.listenerCount('dialog')===1&&page.context().listenerCount('dialog')===0)
+     void dialog.dismiss().catch(()=>{});
+ });
  const proto=Object.getPrototypeOf(page.locator('body'));
  if(!hooked.has(proto)){hooked.add(proto);for(const method of ['click','fill','check','uncheck','selectOption','press','setInputFiles']){const old=proto[method];if(!old)continue;proto[method]=async function(...args){const p=this.page();let node=null,label='';try{await this.evaluate(e=>e.setAttribute('data-review-target','yes'));label=await this.evaluate(e=>e.innerText||e.getAttribute('aria-label')||e.getAttribute('placeholder')||e.tagName)}catch{}
  const before=await snapshot(p,`${method}: ${label}`);try{node=await this.getAttribute('data-review-node')}catch{}

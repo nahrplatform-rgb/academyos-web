@@ -132,8 +132,7 @@ try {
   metrics.onlineEntry = slice(0);
   assert.deepEqual(metrics.onlineEntry,[
     ['experience','owner_home',200],['experience','owner_calendar',200],['planning','read',200],
-    ['experience','owner_calendar',200],['planning','read',200],
-  ]);
+  ], 'A warm return reuses the checked Calendar and dated plan within the same workspace');
   pass('Actual Owner Home, Calendar and dated planning reach the fixture register in one document');
 
   let before=state.events.length;

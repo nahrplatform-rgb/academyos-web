@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "7f4c8936d1c5da9d42cd4ef3b44e2945db1e3da0",
+  "source_anchor": "7c813d1a97287b51422169e4f23b4c46c4c157d5",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -750,8 +750,8 @@
     },
     {
       "path": "apps/web/src/components/publication-workspace.tsx",
-      "sha256": "e8d28f70b9fe630973221e04eb612dd11cc779807805c3fc76bfe0b3c726bcd4",
-      "bytes": 59014
+      "sha256": "a90d8162f8a2ea49ed3c192cd910d6b354fe5d6f3c80baa88cc579f41a981bf7",
+      "bytes": 59028
     },
     {
       "path": "apps/web/src/components/qr-camera.tsx",
