@@ -123,3 +123,37 @@ export function workspaceNavigation(
       };
     });
 }
+
+export function platformNavigation(locale: string, pathname: string | null): NavigationItem[] {
+  const ar = locale === 'ar';
+  const base = `/${locale}/platform`;
+  const commerce = `${base}/commerce`;
+  return [
+    { href: base, label: ar ? 'قبول الأكاديمية' : 'Academy admission', current: pathname === base },
+    { href: commerce, label: ar ? 'فوترة المنصة' : 'Platform billing', current: pathname === commerce },
+  ];
+}
+
+/** Shared destinations can resolve the role only after their current access read. */
+export function academyNavigationRole(
+  pathname: string | null,
+  locale: string,
+  academy: string,
+  reportedRole: NavigationRole | 'workspace' | null,
+  previousRole: NavigationRole | null,
+): NavigationRole | 'workspace' {
+  const base = `/${locale}/workspace/${academy}`;
+  if (!pathname?.startsWith(base + '/')) return 'workspace';
+  const [section, leaf] = pathname.slice(base.length + 1).split('/');
+  if (reportedRole === 'workspace') return reportedRole;
+  if (section === 'trainer' || section === 'guardian') return section;
+  const media = section === 'gallery' || section === 'class-media';
+  const shared = media || section === 'support' || section === 'development' ||
+    (section === 'attendance' && leaf !== 'settings');
+  if (!shared) return 'owner';
+  if (reportedRole) return reportedRole;
+  if (media && previousRole !== 'owner') return 'workspace';
+  return previousRole ?? 'workspace';
+}
+
+type NavigationRole = 'owner' | 'trainer' | 'guardian';

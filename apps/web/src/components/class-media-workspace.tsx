@@ -503,7 +503,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     ? ownerNavigation(locale, academy, 'people')
     : context ? [{ href: galleryHref, label: t('Gallery', 'المعرض') }] : [];
 
-  return <WorkspaceShell role={context?.role === 'owner' ? 'owner' : 'workspace'} module="people" locale={locale}
+  return <WorkspaceShell navigationPending={initialLoading} role={context?.role === 'owner' ? 'owner' : 'workspace'} module="people" locale={locale}
     context={context ? (context.role === 'owner' ? t('Academy Owner workspace', 'مساحة مالك الأكاديمية') : t('Manager workspace', 'مساحة المدير')) : t('Academy workspace', 'مساحة الأكاديمية')}
     title={t('Class photos', 'صور الحصة')} homeHref={`/${locale}/workspace`}
     languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/class-media/${event}${fromGallery ? '?from=gallery' : ''}`}

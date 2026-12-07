@@ -145,6 +145,7 @@ function Gallery({ locale, academy }: { locale: string; academy: string }) {
 
   return (
     <WorkspaceShell
+      navigationPending={initialLoading}
       role={data?.role === 'owner' ? 'owner' : 'workspace'}
       locale={locale}
       module="people"

@@ -38,6 +38,7 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
     toolbarMinHeight = 0,
     scopeLabel,
     guardianLink,
+    navigationPending,
     prefetch,
     children,
   } = props;
@@ -55,6 +56,7 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
       toolbarMinHeight,
       scopeLabel,
       guardianLink,
+      navigationPending,
       prefetch,
       hasExplicitNullAccount: account === null,
     };
@@ -75,6 +77,7 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
     toolbarMinHeight,
     scopeLabel,
     guardianLink,
+    navigationPending,
     prefetch,
   ]);
 

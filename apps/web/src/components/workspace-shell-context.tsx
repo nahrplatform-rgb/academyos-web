@@ -17,7 +17,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { workspaceNavigation } from './workspace-navigation';
+import { academyNavigationRole, platformNavigation, workspaceNavigation } from './workspace-navigation';
 import ThemeToggle from './theme-toggle';
 import {
   WorkspaceLayoutProvider,
@@ -131,6 +131,7 @@ export type WorkspaceShellProps = {
   toolbarMinHeight?: number;
   scopeLabel?: string;
   guardianLink?: string;
+  navigationPending?: boolean;
   prefetch?: false;
 };
 
@@ -146,6 +147,7 @@ export type WorkspaceShellRouteMeta = {
   toolbarMinHeight: number;
   scopeLabel?: string;
   guardianLink?: string;
+  navigationPending?: boolean;
   prefetch?: false;
   hasExplicitNullAccount: boolean;
 };
@@ -184,6 +186,7 @@ function routeMetaEqual(
     a.toolbarMinHeight === b.toolbarMinHeight &&
     a.scopeLabel === b.scopeLabel &&
     a.guardianLink === b.guardianLink &&
+    a.navigationPending === b.navigationPending &&
     a.prefetch === b.prefetch &&
     a.hasExplicitNullAccount === b.hasExplicitNullAccount &&
     navListsEqual(a.navigation, b.navigation)
@@ -295,6 +298,7 @@ function WorkspaceConnection({
 }
 
 type FrameProps = WorkspaceShellProps & {
+  academyScope?: string;
   toolsSlotRef?: (node: HTMLDivElement | null) => void;
 };
 
@@ -317,6 +321,7 @@ export function WorkspaceShellFrame({
   guardianLink,
   prefetch,
   toolsSlotRef,
+  academyScope,
 }: FrameProps) {
   const { preferences, update, reset } = useWorkspaceLayout();
   const navigationId = useId();
@@ -411,7 +416,7 @@ export function WorkspaceShellFrame({
     [isOnline, onNavigate],
   );
   const opener = useRef<HTMLButtonElement>(null);
-  const academy = navigation
+  const academy = academyScope ?? navigation
     .map(
       (item) =>
         item.href.match(/^\/(?:en|ar)\/workspace\/([a-f0-9-]{36})(?:\/|$)/i)?.[1],
@@ -571,7 +576,7 @@ export function WorkspaceShellFrame({
       aria-label={ar ? 'التنقل في مساحة العمل' : 'Workspace navigation'}
     >
       {menu.map((item, i) => (
-        <div key={item.href} className="nav-entry" data-module={item.module}>
+        <div key={item.href.split(/[?#]/)[0]} className="nav-entry" data-module={item.module}>
           {!bottom && item.group && menu[i - 1]?.group !== item.group && (
             <p className="nav-group">{item.group}</p>
           )}
@@ -825,13 +830,6 @@ export function WorkspaceShellFrame({
   );
 }
 
-function inferRoleFromPath(pathname: string | null, academy: string): Role {
-  if (!pathname) return 'owner';
-  if (pathname.includes(`/workspace/${academy}/trainer`)) return 'trainer';
-  if (pathname.includes(`/workspace/${academy}/guardian`)) return 'guardian';
-  return 'owner';
-}
-
 function inferModuleFromPath(pathname: string | null): Module {
   if (!pathname) return 'operations';
   if (pathname.includes('/calendar') || pathname.includes('/programs')) return 'training';
@@ -846,19 +844,20 @@ function inferModuleFromPath(pathname: string | null): Module {
 
 export function PersistentWorkspaceShell({
   locale,
-  academy,
+  academy = undefined,
+  portal = undefined,
   account,
   children,
 }: {
   locale: string;
-  academy: string;
   account?: ReactNode;
   children: ReactNode;
-}) {
+} & ({ academy: string; portal?: never } | { portal: 'platform'; academy?: never })) {
   const pathname = usePathname();
   const [routeMeta, setRouteMeta] = useState<WorkspaceShellRouteMeta | null>(null);
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [academyNames, setAcademyNames] = useState<Record<string, string>>({});
+  const [lastRole, setLastRole] = useState<'owner' | 'trainer' | 'guardian' | null>(null);
   const [toolsSlot, setToolsSlot] = useState<HTMLDivElement | null>(null);
 
   const activeIdRef = useRef<string | null>(null);
@@ -867,13 +866,17 @@ export function PersistentWorkspaceShell({
 
   const syncRoute = useCallback(
     (id: string, meta: WorkspaceShellRouteMeta, onNavigate?: NavigateHandler) => {
+      const scope = academy ?? portal ?? 'platform';
       activeIdRef.current = id;
       onNavigateRef.current = onNavigate;
+      if (academy && !meta.navigationPending) {
+        setLastRole(meta.role === 'workspace' || meta.role === 'platform' ? null : meta.role);
+      }
       setActiveRouteId((prev) => (prev === id ? prev : id));
 
       if (meta.context && !GENERIC_CONTEXTS.has(meta.context)) {
         setAcademyNames((prev) =>
-          prev[academy] === meta.context ? prev : { ...prev, [academy]: meta.context },
+          prev[scope] === meta.context ? prev : { ...prev, [scope]: meta.context },
         );
       }
 
@@ -882,7 +885,7 @@ export function PersistentWorkspaceShell({
         setRouteMeta(meta);
       }
     },
-    [academy],
+    [academy, portal],
   );
 
   const clearRoute = useCallback((id: string) => {
@@ -911,49 +914,47 @@ export function PersistentWorkspaceShell({
   );
 
   const ar = locale === 'ar';
-  const inferredRole = inferRoleFromPath(pathname, academy);
-  const inferredModule = inferModuleFromPath(pathname);
-
-  const fallbackNav = useMemo(
-    () =>
-      workspaceNavigation(
-        locale,
-        academy,
-        inferredRole === 'trainer' || inferredRole === 'guardian'
-          ? inferredRole
-          : 'owner',
-        pathname ? [{ href: pathname, label: '', current: true }] : [],
-        routeMeta?.guardianLink,
-      ),
-    [locale, academy, inferredRole, pathname, routeMeta?.guardianLink],
-  );
-
   const hasMountedRouteShell = activeRouteId !== null && routeMeta !== null;
   const effectiveLocale = hasMountedRouteShell ? routeMeta.locale : locale;
-  const effectiveRole = hasMountedRouteShell ? routeMeta.role : inferredRole;
-  const effectiveModule = hasMountedRouteShell ? routeMeta.module : inferredModule;
-  const cachedAcademyName = academyNames[academy];
+  const reportedRole = hasMountedRouteShell && !routeMeta.navigationPending && routeMeta.role !== 'platform'
+    ? routeMeta.role
+    : null;
+  const effectiveRole = academy
+    ? academyNavigationRole(pathname, locale, academy, reportedRole, lastRole)
+    : 'platform';
+  const effectiveModule = hasMountedRouteShell ? routeMeta.module : inferModuleFromPath(pathname);
+  const defaultContext = academy
+    ? ar ? 'مساحة الأكاديمية' : 'Academy workspace'
+    : ar ? 'مساحة المنصة' : 'Platform workspace';
   const effectiveContext =
     hasMountedRouteShell && routeMeta.context && !GENERIC_CONTEXTS.has(routeMeta.context)
       ? routeMeta.context
-      : cachedAcademyName ??
-        (hasMountedRouteShell ? routeMeta.context : undefined) ??
-        (ar ? 'مساحة الأكاديمية' : 'Academy workspace');
-  const effectiveTitle = hasMountedRouteShell
-    ? routeMeta.title
-    : ar
-      ? 'مساحة الأكاديمية'
-      : 'Academy workspace';
+      : academyNames[academy ?? portal ?? 'platform'] ?? defaultContext;
+  const effectiveTitle = hasMountedRouteShell ? routeMeta.title : defaultContext;
   const effectiveHomeHref = hasMountedRouteShell
     ? routeMeta.homeHref
-    : `/${locale}/workspace`;
+    : academy ? `/${locale}/workspace` : `/${locale}/platform`;
   const switchedLocalePath = pathname
     ? pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${ar ? 'en' : 'ar'}`)
-    : `/${ar ? 'en' : 'ar'}/workspace/${academy}/home`;
-  const effectiveLanguageHref = hasMountedRouteShell
-    ? routeMeta.languageHref
-    : switchedLocalePath;
-  const effectiveNavigation = hasMountedRouteShell ? routeMeta.navigation : fallbackNav;
+    : effectiveHomeHref.replace(/^\/(en|ar)(?=\/|$)/, `/${ar ? 'en' : 'ar'}`);
+  const effectiveLanguageHref = hasMountedRouteShell ? routeMeta.languageHref : switchedLocalePath;
+  const guardianLink = hasMountedRouteShell && effectiveRole === 'guardian' && routeMeta.role === 'guardian'
+    ? routeMeta.guardianLink
+    : undefined;
+  const mediaPath = academy && (pathname === `/${locale}/workspace/${academy}/gallery` ||
+    pathname?.startsWith(`/${locale}/workspace/${academy}/class-media/`));
+  const navigationHints = hasMountedRouteShell ? routeMeta.navigation : [];
+  const activeHints = [
+    ...navigationHints.map(item => ({ ...item, current: false })),
+    ...(pathname ? [{ href: pathname, label: '', current: true }] : []),
+  ];
+  const effectiveNavigation = !academy
+    ? platformNavigation(locale, pathname)
+    : effectiveRole !== 'workspace'
+      ? activeHints
+      : mediaPath && (!hasMountedRouteShell || routeMeta.navigationPending)
+        ? [{ href: `/${locale}/workspace/${academy}/gallery`, label: ar ? 'المعرض' : 'Gallery', current: true }]
+        : navigationHints;
   const effectiveAccount =
     hasMountedRouteShell && routeMeta.hasExplicitNullAccount ? null : account;
 
@@ -973,8 +974,9 @@ export function PersistentWorkspaceShell({
           role={effectiveRole}
           toolbarMinHeight={hasMountedRouteShell ? routeMeta.toolbarMinHeight : 0}
           scopeLabel={hasMountedRouteShell ? routeMeta.scopeLabel : undefined}
-          guardianLink={hasMountedRouteShell ? routeMeta.guardianLink : undefined}
+          guardianLink={guardianLink}
           prefetch={hasMountedRouteShell ? routeMeta.prefetch : undefined}
+          academyScope={academy}
           toolsSlotRef={toolsSlotRef}
         >
           {children}

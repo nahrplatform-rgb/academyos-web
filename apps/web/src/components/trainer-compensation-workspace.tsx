@@ -272,7 +272,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   })[status] ?? status;
   const initialLoading = busy && !context && !error && !pending;
   const isRefreshing = (busy || refreshing) && !initialLoading;
-  return <WorkspaceShell role={context?.role ?? 'workspace'} module="operations" locale={locale}
+  return <WorkspaceShell navigationPending={initialLoading} role={context?.role ?? 'workspace'} module="operations" locale={locale}
     context={context ? (trainer ? t('Trainer workspace', 'مساحة المدرب') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}
     title={title} homeHref={`/${locale}/workspace`} languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/${view}`}
     navigation={[{ href: `/${locale}/workspace/${academy}/${view}`, label: title, current: true }]} account={<UserButton />}>
