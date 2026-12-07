@@ -37,11 +37,13 @@ try{
    const data=view==='home'?{context,as_of:'2026-11-01T12:00:00Z',panels:{...panels,today:{state:'ready',count:Math.min(items.length,5),items:items.slice(0,5),more:false}}}:{context,as_of:'2026-11-01T12:00:00Z',from:body.from,to:body.to,total:items.length,items,more:false,next:null};
    await route.fulfill({json:{data}});
   });
+  let clock=Date.now();await page.clock.setFixedTime(clock);
   await page.goto(`http://127.0.0.1:${server.address().port}/?locale=${locale}&view=${view}`);
   await expect(page.locator('.experience-session')).toHaveCount(view==='home'?5:40);
   await page.locator('.workspace-center').evaluate(el=>{el.dataset.geometryProbe='same-center';el.scrollTop=600;if(getComputedStyle(el).overflowY==='visible')window.scrollTo(0,600);});
   async function snapshot(){return page.evaluate(()=>{const el=document.querySelector('.workspace-center'),input=document.querySelector('input[type=search]');return {sameCenter:el.dataset.geometryProbe==='same-center',scrollTop:el.scrollTop,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,overflowY:getComputedStyle(el).overflowY,windowY:window.scrollY,documentHeight:document.documentElement.scrollHeight,inputY:input?.getBoundingClientRect().top,privateRows:document.querySelectorAll('.experience-session').length,blocks:Object.fromEntries(['.task-header','.task-header>div','.experience-reload','.task-header>div>p:last-child','.experience-task-grid','.calendar-toolbar','.experience-sessions>header','.experience-sessions>p'].map(selector=>{const node=document.querySelector(selector),rect=node?.getBoundingClientRect();return [selector,rect?{top:rect.top,height:rect.height,marginTop:getComputedStyle(node).marginTop,marginBottom:getComputedStyle(node).marginBottom}:null]}))};});}
   const before=await snapshot();const start=reads;held=true;
+  await page.clock.setFixedTime(clock+=46_000);
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect.poll(()=>reads).toBe(start+1);await expect(page.locator('.experience-session')).toHaveCount(before.privateRows);
   const during=await snapshot();
@@ -68,14 +70,14 @@ try{
   }
   // A genuinely shorter current result needs separate treatment from a temporary
   // loading gap: never preserve a stale/private record merely to fill geometry.
-  phase='short';await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  phase='short';await page.clock.setFixedTime(clock+=46_000);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect(page.locator('.experience-session')).toHaveCount(3);const shortened=await snapshot();
   assert.equal(reads-start,2,'one read per deliberate revalidation; geometry probing starts no reads');
   assert.ok(shortened.scrollHeight<before.scrollHeight,'genuinely shorter results release the temporary reservation');
   const failures=[];
   for(const failure of ['unavailable','denied']){
    await expect(page.locator('.experience-reload')).toBeEnabled();
-   phase=failure;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   phase=failure;await page.clock.setFixedTime(clock+=46_000);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
    await expect(page.getByRole('alert')).toBeVisible();await expect(page.locator('.experience-session')).toHaveCount(0);await expect(page.getByText('Fictional geometry academy',{exact:true})).toHaveCount(0);
    const result=await snapshot();assert.ok(result.scrollHeight<before.scrollHeight,'failure releases geometry; no stale result retained');
    failures.push({failure,...result});

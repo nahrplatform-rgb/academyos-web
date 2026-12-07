@@ -18,6 +18,9 @@ const privateFixture=await build({stdin:{contents:`import React from 'react';imp
 const css=await readFile(root+'/apps/web/src/app/globals.css','utf8');
 const server=createServer((req,res)=>{const path=new URL(req.url,"http://127.0.0.1").pathname;res.setHeader('Content-Type',path?.endsWith('.js')?'text/javascript':'text/html');res.end(path==='/private.js'?privateFixture.outputFiles[0].text:path==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div lang="en" dir="ltr"><div id="root"></div></div><script src="${path==='/private'?'/private.js':'/bundle.js'}"></script></html>`);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1440,height:1000}});
+let fixtureTime=Date.now();
+await page.clock.setFixedTime(fixtureTime);
+async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const academy='00000000-0000-4000-8000-000000000001',branch='00000000-0000-4000-8000-000000000002';
 let players=[{id:'00000000-0000-4000-8000-000000000010',display_name:'Alex Demo',branch_name:'Main Demo Branch',contact_email:'contact@example.invalid'}],profileFails=false,revision=1,denied=false,authMissing=false,lost=false,dropBefore=false,stale=false,creates=0,hold=false,release;
@@ -154,7 +157,7 @@ async function checkDirectoryReturn(url, evidence){
  const secondPage=await pageKeys();
  await search.focus();
  readHold='list';releaseRead=null;const resumeStart=calls.length;
- await page.evaluate(()=>{document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));});
+ await advanceResumeLease();await page.evaluate(()=>{document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));});
  await expect.poll(()=>typeof releaseRead).toBe('function');
  await expect(rows).toHaveCount(5);await expect(search).toBeFocused();
  readHold=null;releaseRead();await expect(register).toBeEnabled();
@@ -206,11 +209,11 @@ try{
  await expect(page.locator('tbody tr')).toHaveCount(18);await page.getByLabel('Find a player by name',{exact:true}).fill('No such player');await page.getByText('No matching players. Try another name.',{exact:true}).waitFor();await page.getByRole('button',{name:'Clear search',exact:true}).click();await expect(page.locator('tbody tr')).toHaveCount(18);await page.screenshot({path:resolve(evidence,'directory-en-18.png'),fullPage:true});
  await page.getByLabel('Find a player by name',{exact:true}).fill('a');await page.getByText('Enter at least two characters to search.',{exact:true}).waitFor();await expect(page.getByRole('button',{name:'Register player',exact:true})).toBeEnabled();assert.equal(calls.some(c=>c.action==='list'&&c.query==='a'),false);await page.getByLabel('Find a player by name',{exact:true}).fill('Alex');await expect(page.getByRole('button',{name:'Alex Demo',exact:true})).toBeVisible();await page.getByLabel('Find a player by name',{exact:true}).fill('');await expect(page.getByRole('button',{name:'Register player',exact:true})).toBeEnabled();
  const baseline=process.env.EX02_PEOPLE_BASELINE==='1';
- async function visibleReturn(){await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(120);}
+ async function visibleReturn(){await advanceResumeLease();await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(120);}
  // The last checked same-scope rows stay mounted during one bounded resume read.
  await page.locator('tbody tr').first().evaluate(el=>el.dataset.resumeProbe='directory-row');
  const heldDirectoryStart=calls.length;readHold='list';releaseRead=null;
- await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect.poll(()=>calls.length).toBe(heldDirectoryStart+1);
  await expect(page.locator('tbody tr')).toHaveCount(18);
  await expect(page.locator('tbody tr').first()).toHaveAttribute('data-resume-probe','directory-row');
@@ -222,7 +225,7 @@ try{
  const directoryStart=calls.length;await visibleReturn();const directoryResumeReads=calls.length-directoryStart;assert.equal(directoryResumeReads,baseline?2:1,'one directory read per visible return');await expect(page.locator('tbody tr')).toHaveCount(18);
  await page.getByRole('button',{name:'Alex Demo',exact:true}).click();await expect(page.getByRole('button',{name:'Back to players',exact:true})).toBeEnabled();await expect(page.locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body) .inspector-heading h2')).toBeFocused();const heldProfileStart=calls.length;readHold='profile';releaseRead=null;
  await page.getByText('contact@example.invalid',{exact:true}).evaluate(el=>el.dataset.resumeProbe='profile-contact');
- await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect.poll(()=>calls.length).toBe(heldProfileStart+1);
  await expect(page.getByText('contact@example.invalid',{exact:true})).toHaveAttribute('data-resume-probe','profile-contact');
  // A secondary read may be cancelled; consequential save/unknown guards below
@@ -306,7 +309,7 @@ try{
  await freshForm('Authentication retained draft');
  await page.getByLabel('Parent/guardian contact email (optional)',{exact:true}).fill('retained@example.invalid');
  const draftAuthStart=calls.length;authMissing=true;
- await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect(page.getByRole('heading',{name:'Sign-in required',exact:true})).toBeVisible();
  await expect(page.getByLabel('Player display name (required)',{exact:true})).toHaveCount(0);
  authMissing=false;await page.getByRole('button',{name:'Try again',exact:true}).click();

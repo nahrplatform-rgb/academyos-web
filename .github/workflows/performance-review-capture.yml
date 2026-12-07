@@ -151,6 +151,16 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node scripts/navigation/test_next.mjs
+      - name: Exercise Foundation's routed identity and navigation coverage
+        env:
+          EX07_SIDEBAR_CONTINUITY_ONLY: '0'
+          EX02_READ_OWNER_MEASURE: '1'
+        run: node scripts/navigation/test_next.mjs
+      - name: Exercise Foundation's Owner geometry and privacy coverage
+        if: success() || failure()
+        run: |
+          test -x node_modules/.bin/playwright
+          node scripts/navigation/measure_geometry.mjs
 
   receipt:
     name: Record ${{ matrix.id }} evidence

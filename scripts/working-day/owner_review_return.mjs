@@ -6,17 +6,17 @@ const labels = {
   en:{width:1440,height:900,home:'Academy operations',search:'Search this loaded page',back:'Back to Today',
     correction:'Review decision',decisionReason:'Decision reason',review:'Review exact change',
     acknowledge:'I reviewed this player, session and consequence.',confirmDecision:'Confirm decision',
-    correctionSaved:'Saved. Current result shown.',changes:'Request changes',reason:'Internal reason',
+    correctionSaved:'Correction saved.',changes:'Request changes',reason:'Internal reason',
     correctionDiscard:'Discard unsaved correction?', correctionLeave:'Discard',
     developmentDiscard:'Leave without saving these edits?', developmentLeave:'Discard edits', keep:'Keep editing',
-    confirmReturn:'Confirm return',developmentSaved:'Operation confirmed. The current saved result is shown.'},
+    confirmReturn:'Confirm return',developmentSaved:'Changes saved.'},
   ar:{width:390,height:844,home:'عمليات الأكاديمية',search:'البحث في هذه الصفحة المحملة',back:'العودة إلى اليوم',
     correction:'مراجعة القرار',decisionReason:'سبب القرار',review:'مراجعة التغيير المحدد',
     acknowledge:'راجعت اللاعب والتدريب والنتيجة.',confirmDecision:'تأكيد القرار',
-    correctionSaved:'حُفظ. النتيجة الحالية معروضة.',changes:'طلب تعديلات',reason:'سبب داخلي',
+    correctionSaved:'حُفظ التصحيح.',changes:'طلب تعديلات',reason:'سبب داخلي',
     correctionDiscard:'تجاهل التصحيح غير المحفوظ؟', correctionLeave:'تجاهل',
     developmentDiscard:'المغادرة دون حفظ هذه التعديلات؟', developmentLeave:'تجاهل التعديلات', keep:'متابعة التحرير',
-    confirmReturn:'تأكيد الإعادة',developmentSaved:'تأكدت العملية. تُعرض النتيجة المحفوظة الحالية.'},
+    confirmReturn:'تأكيد الإعادة',developmentSaved:'تم حفظ التغييرات.'},
 };
 const cases = [
   {kind:'correction',locale:'en',resolved:false},
@@ -186,7 +186,7 @@ export async function checkOwnerReviewRecovery(fixture,browser) {
    await recover.click();
    const reconciled=(await lookup).postDataJSON();
    assert.equal(reconciled[correction?'op':'operation'],original[correction?'op':'operation']);
-   await expect(page.getByText(correction?'Saved. Current result shown.':'Operation confirmed. The current saved result is shown.',{exact:true})).toBeVisible();
+   await expect(page.getByText(correction?'Correction saved.':'Changes saved.',{exact:true})).toBeVisible();
    assert.equal(await stored(),null);
    const trace=calls(before).filter(([route,action])=>route===routeName&&[writeAction,lookupAction].includes(action));
    assert.deepEqual(trace,correction?[[routeName,writeAction,200],[routeName,lookupAction,200]]

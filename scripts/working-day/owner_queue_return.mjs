@@ -161,14 +161,17 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
       if(takeOver)await page.getByRole('link',{name:'Back to Today',exact:true}).click();
       else await page.goto(origin+base+'/home');
       await started;
-      const filter=page.getByRole('searchbox',{name:'Search this loaded page',exact:true});
-      if(takeOver){await filter.click();await filter.fill('my next task');}
+      const activeNavigation=page.getByRole('button',{name:'Show navigation',exact:true});
+      if(takeOver){
+        await page.getByRole('button',{name:'Hide navigation',exact:true}).click();
+        await expect(activeNavigation).toBeFocused();
+      }
       release();
       await expect(task).toBeVisible();
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await expect(task).not.toBeFocused();
       await expect(page.locator('#owner-today-attention')).not.toBeFocused();
-      if(takeOver){await expect(filter).toBeFocused();await expect(filter).toHaveValue('my next task');}
+      if(takeOver)await expect(activeNavigation).toBeFocused();
       results.push({locale:'en',width:1440,unrelatedVisit:!takeOver,interactionDuringReturn:takeOver,automaticFocusSuppressed:true});
     } finally{await context.close();}
   }

@@ -13,7 +13,7 @@ export async function checkSessionChangeFollowup({browser,origin,out,baseline=fa
   let saveEntered=false,readEntered=false,following=false,failed=false,writes=0,releaseSave,releaseRead;
   const saveGate=new Promise(r=>releaseSave=r),readGate=new Promise(r=>releaseRead=r);
   const b=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true}),ins=page.locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body)');
-  const original=()=>page.evaluate(k=>sessionStorage.getItem(k),key),retry=()=>b('Load current date','تحميل التاريخ الحالي'),unknown=()=>b('Check original operation','التحقق من العملية الأصلية');
+  const original=()=>page.evaluate(k=>sessionStorage.getItem(k),key),retry=()=>ins.getByRole('button',{name:t('Load current date','تحميل التاريخ الحالي'),exact:true}),unknown=()=>b('Check original operation','التحقق من العملية الأصلية');
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
   const snapshot=()=>({original:day,date:data.plan.scheduled_day,start:data.plan.start,end:data.plan.end,canceled:data.plan.canceled,schedule_version:data.plan.schedule_version,plan_version:data.plan.version,head:data.head});
   const changed=before=>({...before,date:kind==='move'?'2026-11-03':day,start:kind==='move'?'18:00':'17:00',end:kind==='move'?'19:00':'18:00',canceled:kind==='cancel'});

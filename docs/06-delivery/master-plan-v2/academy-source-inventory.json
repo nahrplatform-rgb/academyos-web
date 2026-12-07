@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "8a8cd54c40a18351ab734bc5feb722de0b76cf1f",
+  "source_anchor": "70bd3bcd851f9f28a51381cf30f9179cb9d14bc3",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -595,8 +595,8 @@
     },
     {
       "path": "apps/web/src/components/correction-workspace.tsx",
-      "sha256": "f8f93d10671ac9621e6e5b2f3c7422861c6bdea69919c0893fdfcc96c31810cc",
-      "bytes": 42446
+      "sha256": "2a608c5a957fef56fe25c1d212f405fe5334d960a31679e18ef5d13bf233db40",
+      "bytes": 42534
     },
     {
       "path": "apps/web/src/components/date-planning-workspace.tsx",

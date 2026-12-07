@@ -375,23 +375,23 @@ try{
    const ar=locale==='ar',pc=await browser.newContext({viewport:{width:1440,height:1000}}),p=await pc.newPage(),reads=[],docs=[],faults=[];
    p.on('pageerror',e=>faults.push(e.message));p.on('request',r=>{if(r.isNavigationRequest()&&r.resourceType()==='document')docs.push(new URL(r.url()).pathname);if(r.url().includes('/api/'))reads.push(r.postDataJSON()?.action)});
    const base=`${origin}/${locale}/workspace/${academy}`,steps=[];
-   async function ready(label){const calendar=new URL(p.url()).pathname.endsWith('/calendar');const name=calendar?(ar?'تحديث':'Refresh'):(ar?'إعادة تحميل العرض الحالي':'Reload current view');await expect(p.getByRole('button',{name,exact:true})).toBeEnabled();await expect(p.getByRole('status')).toHaveCount(0);await expect(p.locator('.experience-session')).toHaveCount(1);steps.push({label,reads:[...reads],documents:docs.length,owner:await p.evaluate(()=>({...window.__readOwnerProbe}))});}
+   async function ready(label){await expect(p.getByRole('button',{name:ar?'تحديث':'Refresh',exact:true})).toBeEnabled();await expect(p.locator('.experience-session')).toHaveCount(1);steps.push({label,reads:[...reads],documents:docs.length,owner:await p.evaluate(()=>({...window.__readOwnerProbe}))});}
    await p.goto(base+'/home');await ready('home');
    await p.getByRole('link',{name:ar?'فتح التقويم':'Open calendar',exact:true}).click();await p.waitForURL(/\/calendar/);await expect(p.getByRole('heading',{name:ar?'تقويم التدريب':'Training calendar',exact:true})).toBeVisible();await ready('calendar');
    await p.locator('.experience-session').click();await p.getByRole('link',{name:ar?'فتح هذا التاريخ':'Open this date',exact:true}).click();await expect(p.getByRole('button',{name:ar?'تخطيط هذا التاريخ':'Plan this date',exact:true})).toBeEnabled();steps.push({label:'date',reads:[...reads],documents:docs.length,owner:await p.evaluate(()=>({...window.__readOwnerProbe}))});
    await p.getByRole('button',{name:ar?'العودة إلى التقويم':'Back to calendar',exact:true}).click();await p.waitForURL(/\/calendar/);await ready('return');
    assert.ok(steps.every(s=>s.owner.mounts===1&&s.owner.unmounts===0&&s.documents===1),'one workspace owner survives task navigation;no document or auth bootstrap');
-   assert.deepEqual(reads,['owner_home','owner_calendar','read','owner_calendar'],'Home link carries its existing validated period hint');
+   assert.deepEqual(reads,['owner_home','owner_calendar','read'],'a warm Calendar return uses its checked current-period response');
    await p.evaluate(()=>window.dispatchEvent(new CustomEvent('fixture-identity',{detail:false})));await expect(p.locator('.public-task')).toBeVisible();assert.equal(await p.locator('.experience-session').count(),0,'uncertain identity masks old private views');
    await expect.poll(()=>p.evaluate(()=>window.__readOwnerProbe.unmounts)).toBe(1);
-   await p.evaluate(()=>window.dispatchEvent(new CustomEvent('fixture-identity',{detail:'user_second_synthetic'})));await ready('different-subject');assert.equal(steps.at(-1).owner.mounts,2);assert.equal(reads.length,5,'new identity checks current data once');
-   const before=reads.length;await p.getByRole('button',{name:ar?'تحديث':'Refresh',exact:true}).click();await ready('explicit-current-read');assert.equal(reads.length,before+1,'settled read is never a freshness/authority cache');
+   await p.evaluate(()=>window.dispatchEvent(new CustomEvent('fixture-identity',{detail:'user_second_synthetic'})));await ready('different-subject');assert.equal(steps.at(-1).owner.mounts,2);assert.equal(reads.length,4,'new identity checks current data once');
+   const before=reads.length;await p.getByRole('button',{name:ar?'تحديث':'Refresh',exact:true}).click();await ready('explicit-current-read');assert.equal(reads.length,before+1,'explicit refresh checks current authority despite the warm cache');
    await p.screenshot({path:join(evidence,`read-owner-calendar-${locale}.png`),fullPage:true});
    // Controlled same-resource consumers,not an allegation that current user routes render two tasks.
    await p.goto(base+'/read-probe');await expect(p.locator('.experience-session')).toHaveCount(2);assert.equal(reads.length,before+2,'two concurrent actual consumers share one current transport');
    assert.deepEqual(faults,[]);cases.push({locale,steps,controlledTwoConsumersReadStarts:1,errors:faults});await pc.close();
   }
-  await writeFile(join(evidence,'workspace-read-owner.json'),JSON.stringify({status:'passed',inputs,scope:'actual Next production layout/client components;fictional identity and read-only API;no hosted Clerk/DB/cost proof;no private disk or settled-result cache',cases},null,2));
+  await writeFile(join(evidence,'workspace-read-owner.json'),JSON.stringify({status:'passed',inputs,scope:'actual Next production layout/client components;fictional identity and read-only API;no hosted Clerk/DB/cost proof;no private disk results; warm cache partitioned by identity and workspace',cases},null,2));
  }
  // Clean Owner resume retains the checked task while current actions stay gated.
  // Required first/failed/changed-authority reads retain their separate fences.
@@ -400,10 +400,12 @@ try{
   const pc=await browser.newContext({viewport:{width:1440,height:1000}}),p=await pc.newPage();let hold=false,release;const calls=[];
   await p.route('**/api/experience',async route=>{calls.push(route.request().postDataJSON().action);if(hold)await new Promise(r=>{release=r;});await route.continue();});
   const url=`${origin}/en/workspace/${academy}/${view}${view==='calendar'?'?anchor='+day:''}`;
+  const clock=Date.now();await p.clock.setFixedTime(clock);
   await p.goto(url);await expect(p.locator('.experience-session')).toHaveCount(1);
   await p.locator('.experience-session').evaluate(el=>{el.dataset.resumeProbe='original';});
   const input=p.getByRole('searchbox',{name:'Search this loaded page',exact:true});await input.fill('Fictional');
   await input.evaluate(el=>{el.dataset.continuityProbe='original';});hold=true;const before=calls.length;
+  await p.clock.setFixedTime(clock+46_000);
   await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(()=>calls.length).toBe(before+1);await expect(p.locator('.experience-session')).toHaveCount(localControlsBaseline?0:1);
   if(!localControlsBaseline){await expect(p.locator('.experience-session')).toHaveAttribute('data-resume-probe','original');await expect(p.locator('.experience-reload')).toBeDisabled();}
   const inputRetained=await input.count()===1;
@@ -418,7 +420,9 @@ try{
   const pc=await browser.newContext(),p=await pc.newPage();let hold=false,release;const calls=[];
   await p.route('**/api/planning',async route=>{calls.push(route.request().postDataJSON().action);if(hold)await new Promise(r=>{release=r;});await route.continue();});
   const url=`${origin}/en/workspace/${academy}/programs/${program}/${day}?return=calendar`;
+  const clock=Date.now();await p.clock.setFixedTime(clock);
   await p.goto(url);await expect(p.getByRole('button',{name:'Plan this date',exact:true})).toBeEnabled();hold=true;
+  await p.clock.setFixedTime(clock+46_000);
   const before=calls.length;await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(()=>calls.length).toBe(before+1);await expect(p.getByRole('button',{name:'Plan this date',exact:true})).toBeDisabled();
   await p.getByRole('link',{name:'العربية',exact:true}).click();if(!localControlsBaseline)await expect(p.getByRole('heading',{name:'تواريخ المسودات',exact:true})).toBeVisible();const accepted=await p.getByRole('heading',{name:'تواريخ المسودات',exact:true}).isVisible();
   assert.equal(accepted,!localControlsBaseline,'single locale click during held dated read');await p.getByRole('link',{name:localControlsBaseline?'Today':'اليوم',exact:true}).click();assert.equal(p.url(),url,'busy authority check still blocks leaving the dated task');assert.equal(calls.length,before+1);hold=false;release();await expect(p.getByRole('button',{name:localControlsBaseline?'Plan this date':'تخطيط هذا التاريخ',exact:true})).toBeEnabled();
@@ -451,19 +455,21 @@ try{
  for(const locale of ['en','ar']){
   const ar=locale==='ar',pc=await browser.newContext(),p=await pc.newPage(),calls=[];
   await p.route('**/api/planning',async route=>{calls.push(route.request().postDataJSON().action);await route.continue();});
+  let clock=Date.now();await p.clock.setFixedTime(clock);
+  const advanceReadLease=()=>p.clock.setFixedTime(clock+=46_000);
   await p.goto(`${origin}/${locale}/workspace/${academy}/programs/${program}/${day}?return=calendar`);
   const plan=()=>p.getByRole('button',{name:ar?'تخطيط هذا التاريخ':'Plan this date',exact:true});await expect(plan()).toBeEnabled();
   await p.evaluate(()=>{window.__resumeVisibility='visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__resumeVisibility});});
   const visible=()=>p.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.__resumeVisibility='hidden';document.dispatchEvent(new Event('visibilitychange'));window.__resumeVisibility='visible';document.dispatchEvent(new Event('visibilitychange'));});
-  const before=calls.length;await visible();await expect.poll(()=>calls.length).toBe(before+1);await expect(plan()).toBeEnabled();
+  const before=calls.length;await advanceReadLease();await visible();await expect.poll(()=>calls.length).toBe(before+1);await expect(plan()).toBeEnabled();
   await p.waitForTimeout(40);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
   // A bounded observation window measures event pairing, never a product TTL.
   await p.waitForTimeout(80);const paired=calls.length-before;
   assert.equal(paired,process.env.EX02_DATED_RESUME_BASELINE==='1'?2:1,'one visible/focus return owns one dated read');
   await plan().click();const capacity=p.getByLabel(ar?'سعة هذا التاريخ':'Capacity for this date',{exact:true});await capacity.fill('7');
-  const dirtyBefore=calls.length;await visible();await expect.poll(()=>calls.length).toBe(dirtyBefore+1);await expect(capacity).toBeEnabled();await p.waitForTimeout(40);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await p.waitForTimeout(80);
+  const dirtyBefore=calls.length;await advanceReadLease();await visible();await expect.poll(()=>calls.length).toBe(dirtyBefore+1);await expect(capacity).toBeEnabled();await p.waitForTimeout(40);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await p.waitForTimeout(80);
   await expect(capacity).toHaveValue('7');const dirtyPaired=calls.length-dirtyBefore;assert.equal(dirtyPaired,process.env.EX02_DATED_RESUME_BASELINE==='1'?2:1);
-  const fresh=calls.length;await p.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});await expect.poll(()=>calls.length).toBe(fresh+1);await expect(capacity).toHaveValue('7');
+  const fresh=calls.length;await advanceReadLease();await p.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});await expect.poll(()=>calls.length).toBe(fresh+1);await expect(capacity).toHaveValue('7');
   datedResume.push({locale,pairedReads:paired,dirtyPairedReads:dirtyPaired,retainedCapacity:'7',distinctReturnReads:calls.length-fresh});await pc.close();
  }
  await writeFile(join(evidence,'dated-resume.json'),JSON.stringify({scope:'actual Next production;fictional identity/read-only planning APIs;40ms separated browser signals',datedResume},null,2));
@@ -475,6 +481,7 @@ try{
   const items=Array.from({length:40},(_,i)=>({...session,program:i===39?program:`00000000-0000-4000-8000-${String(i+100).padStart(12,'0')}`,id:i===39?program:`00000000-0000-4000-8000-${String(i+100).padStart(12,'0')}`,title:`Fictional Routing Session ${i+1}`}));
   await p.route('**/api/experience',async route=>{reads++;const body=route.request().postDataJSON();if(hold)await new Promise(r=>{release=r;});if(phase==='denied')return route.fulfill({status:403,json:{error:'denied'}});const current=phase==='short'?items.slice(0,3):items;await route.fulfill({json:{data:{context,as_of:'2026-11-01T12:00:00Z',from:body.from,to:body.to,total:current.length,items:current,more:false,next:null}}});});
   const base=`${origin}/${locale}/workspace/${academy}`;
+  let clock=Date.now();await p.clock.setFixedTime(clock);
   await p.goto(base+'/calendar?anchor='+day);await expect(p.locator('.experience-session')).toHaveCount(40);
   await p.locator('.experience-session').last().click();
   const position=()=>p.evaluate(()=>({center:document.querySelector('.workspace-center').scrollTop,document:window.scrollY}));
@@ -489,20 +496,21 @@ try{
   if(process.env.EX02_RETURN_BASELINE!=='1')await expect.poll(position).toEqual(before);
   const after=await position();returnPositions.push({locale,width,before,after,reads});
   if(process.env.EX02_RETURN_BASELINE!=='1')assert.ok(Math.abs(after.center-before.center)<=1&&Math.abs(after.document-before.document)<=1,'date return preserves long-list position');
-  assert.equal(reads,2,'initial and returned Calendar each own one read');
+  assert.equal(reads,process.env.EX02_RETURN_BASELINE==='1'?2:1,'warm return reuses the checked period');
   if(process.env.EX02_RETURN_BASELINE!=='1'){
    await p.goBack();await expect(p.getByRole('button',{name:ar?'تخطيط هذا التاريخ':'Plan this date',exact:true})).toBeEnabled();
-   hold=true;await p.goForward();await expect.poll(()=>reads).toBe(3);await expect(p.locator('.experience-session')).toHaveCount(0);
+   await p.clock.setFixedTime(clock+=301_000);
+   hold=true;await p.goForward();await expect.poll(()=>reads).toBe(2);await expect(p.locator('.experience-session')).toHaveCount(0);
    await expect(p.getByText('Fictional Routing Academy',{exact:true})).toHaveCount(0);hold=false;release();
    await expect.poll(position).toEqual(before);await expect(p.locator('.experience-session[aria-pressed="true"]')).toHaveCount(1);
    const saved=await p.evaluate(()=>JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(k=>k.startsWith('academyos:experience:')))));
-   assert.deepEqual(Object.keys(saved).sort(),['filter','from','position','selection','todayTask','view'],'navigation store contains only safe context');
+   assert.deepEqual(Object.keys(saved).sort(),['entryAnchor','filter','from','position','selection','todayTask','view'],'navigation store contains only safe context');
    assert.equal(saved.todayTask,null,'Calendar never carries an Owner Today task');
    assert.ok(!JSON.stringify(saved).includes('Fictional Routing'),'no private projection persisted');
-   phase='short';await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(p.locator('.experience-session')).toHaveCount(3);
+   phase='short';await p.clock.setFixedTime(clock+=46_000);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(p.locator('.experience-session')).toHaveCount(3);
    const shortened=await position();assert.ok(shortened.center<before.center||shortened.document<before.document,'current shorter result naturally clamps');
-   phase='denied';await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(p.locator('.workspace-content [role=alert]')).toHaveText(ar?'لم تعد الصلاحية متاحة. اختر مساحة عملك الحالية.':'Access is no longer available. Choose your current workspace.');await expect(p.locator('.experience-session')).toHaveCount(0);await expect(p.locator('dialog[open]')).toHaveCount(0);
-   assert.equal(reads,5,'history/short/denied changes add only their deliberate current read');
+   phase='denied';await p.clock.setFixedTime(clock+=46_000);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(p.locator('.workspace-content [role=alert]')).toHaveText(ar?'لم تعد الصلاحية متاحة. اختر مساحة عملك الحالية.':'Access is no longer available. Choose your current workspace.');await expect(p.locator('.experience-session')).toHaveCount(0);await expect(p.locator('dialog[open]')).toHaveCount(0);
+   assert.equal(reads,4,'history/short/denied changes add only their deliberate current read');
    Object.assign(returnPositions.at(-1),{historyRestored:true,heldPrivateMask:true,shortened,denied:true,totalReads:reads});
   }
   await pc.close();

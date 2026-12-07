@@ -11,6 +11,7 @@ export async function checkOwnerTabFocus(browser,origin,context,session) {
   try{
    const page=await pc.newPage(),other=await pc.newPage();
    await page.bringToFront();
+   const clock=Date.now();await page.clock.setFixedTime(clock);
    let reads=0,documents=0;
    page.on('request',req=>{
     if(req.isNavigationRequest()&&req.resourceType()==='document')documents++;
@@ -41,6 +42,7 @@ export async function checkOwnerTabFocus(browser,origin,context,session) {
    await other.bringToFront();
    await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(false);
    const otherTabVisibility=await page.evaluate(()=>document.visibilityState);
+   await page.clock.setFixedTime(clock+46_000);
    await page.bringToFront();
    await expect.poll(()=>reads).toBe(2);
    await expect(page.locator('.experience-reload')).toBeDisabled();
@@ -77,6 +79,7 @@ export async function checkOwnerTabResume(browser, origin, context, session) {
    await route.fulfill({json:{data}});
   });
   try {
+   let clock=Date.now();await page.clock.setFixedTime(clock);
    await page.goto(`${origin}/${locale}/workspace/${context.academy_id}/${view}${view==='calendar'?'?anchor=2026-11-01':''}`);
    const rows=page.locator('.experience-session'), search=page.locator('input[type=search]');
    await expect(rows).toHaveCount(items.length);
@@ -103,7 +106,7 @@ export async function checkOwnerTabResume(browser, origin, context, session) {
    });
    const before=await snap(); assert.ok(before.scroll>0||before.windowY>0,`${view} ${locale}: meaningful scroll`);
    const docCount=documents.length;
-   const resume=async()=>{await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});};
+   const resume=async()=>{await page.clock.setFixedTime(clock+=46_000);await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});};
    const pairedFocus=async()=>{await page.waitForTimeout(150);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));};
    let start=reads; held=true; await resume(); await expect.poll(()=>reads).toBe(start+1);
    await expect(rows).toHaveCount(items.length); await expect(rows.first()).toHaveAttribute('aria-pressed','true');
@@ -135,6 +138,7 @@ export async function checkOwnerTabResume(browser, origin, context, session) {
  const phoneContext=await browser.newContext({viewport:{width:390,height:720},isMobile:true,hasTouch:true});
  const phone=await phoneContext.newPage();
  try {
+  const clock=Date.now();await phone.clock.setFixedTime(clock);
   const calls=[];
   let nextStatus=200, release;
   let waitForReply=false;
@@ -156,6 +160,7 @@ export async function checkOwnerTabResume(browser, origin, context, session) {
   await expect(dialog).toBeVisible();
   nextStatus=503;
   waitForReply=true;
+  await phone.clock.setFixedTime(clock+46_000);
   await phone.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect.poll(()=>calls.length).toBe(2);
   await expect(details).toBeVisible();

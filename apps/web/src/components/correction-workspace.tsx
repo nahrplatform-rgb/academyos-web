@@ -483,9 +483,6 @@ function CorrectionJourney({ locale: routeLocale, academy, event, player, initia
 
   const messages = (
     <>
-      {savedNotice && readFailed && busy && !error && (
-        <p role="status">{t('Save confirmed. Loading the current result…', 'تأكد الحفظ. جارٍ تحميل النتيجة الحالية…')}</p>
-      )}
       {savedNotice && readFailed && error && (
         <p role="alert">
           {t('Save confirmed; reading failed. Retry reading instead of saving again.', 'تأكد الحفظ؛ فشلت القراءة. أعد القراءة وليس الحفظ.')}
@@ -719,7 +716,8 @@ function CorrectionJourney({ locale: routeLocale, academy, event, player, initia
     </nav>
   ) : null;
 
-  const initialLoading = busy && !list && !selected && !denied && !error && !pending;
+  const confirmingRead = savedNotice && busy && !denied && !error;
+  const initialLoading = busy && !list && !selected && !denied && !error && !pending && !confirmingRead;
 
   const task = initialRequest ? (
     <WorkspacePanes
@@ -790,6 +788,9 @@ function CorrectionJourney({ locale: routeLocale, academy, event, player, initia
         <SkeletonPage variant="table" delayMs={150} label={t('Attendance corrections', 'تصحيحات الحضور')} />
       ) : (
         <div className="correction-workspace">
+          {confirmingRead && (
+            <p role="status" className="notice">{t('Save confirmed. Loading the current result…', 'تأكد الحفظ. جارٍ تحميل النتيجة الحالية…')}</p>
+          )}
           {task ?? (
             <WorkspacePanes
               title={t('Correction details', 'تفاصيل التصحيح')}

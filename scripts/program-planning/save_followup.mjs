@@ -100,7 +100,7 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
    releaseRead();
    if(['read_failure','lost_reply','denied_read'].includes(outcome)){
     await expect(page.getByRole('alert').first()).toBeVisible();
-    const readButton=page.getByRole('button',{name:/^(Load (saved|current) preparation|تحميل التجهيز (المحفوظ|الحالي))$/});
+    const readButton=button('Load saved preparation','تحميل التجهيز المحفوظ');
     const recoveryBlocked=outcome!=='denied_read'&&await readButton.count()===0;
     if(recoveryBlocked)gaps.push({locale,outcome,phase:'failed-read',kind:'confirmed-recovery-still-unknown-no-read-action'});
     if(baseline&&recoveryBlocked){cases.push({locale,act,outcome,held,recoveryBlocked,calls,writes});continue;}
