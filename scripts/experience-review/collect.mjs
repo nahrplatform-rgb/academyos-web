@@ -1,5 +1,5 @@
 import {fixtureEnvironment} from '../local/workflow.mjs';
-import{readFile,writeFile,unlink,mkdir}from'node:fs/promises';import{spawn}from'node:child_process';import{gunzipSync}from'node:zlib';import{createHash}from'node:crypto';import{resolve}from'node:path';
+import{readFile,writeFile,unlink,mkdir,mkdtemp,appendFile}from'node:fs/promises';import{spawn}from'node:child_process';import{gunzipSync}from'node:zlib';import{createHash}from'node:crypto';import{join,resolve}from'node:path';import{tmpdir}from'node:os';
 const root=resolve(import.meta.dirname,'../..'),out=resolve(root,'design/app-experience-review/captures');await mkdir(out,{recursive:true});
 const journeys=['onboarding','people','guardians','trainers','programs','planning','program-planning','session-changes','publication','attendance','guardian-training','corrections','qr-attendance','development','experience-projections','workspace-layout','billing','trainer-compensation','platform-commerce','class-media'];
 async function uiFiles(dir){const {readdir}=await import('node:fs/promises');return(await Promise.all((await readdir(resolve(root,dir),{withFileTypes:true})).map(x=>x.isDirectory()?uiFiles(dir+'/'+x.name):dir+'/'+x.name))).flat()}
@@ -60,4 +60,50 @@ const parallel = selected.filter(name => !Object.hasOwn(connectedTests, name));
 const batches = Array.from({ length: Math.ceil(parallel.length / 2) }, (_, index) => parallel.slice(index * 2, index * 2 + 2));
 // Connected journeys share the disposable database and capture entry path.
 batches.push(...selected.filter(name => Object.hasOwn(connectedTests, name)).map(name => [name]));
-const results=[];for(const batch of batches)await Promise.all(batch.map(async name=>{if(!journeys.includes(name))throw Error('Unknown journey');const test=testSource(name),path=resolve(root,test.replace(/[^/]+$/,'.experience-capture.mjs')),log=resolve(out,name+'.log');let source=await readFile(resolve(root,test),'utf8');source=`import '../experience-review/capture.mjs';\n`+source.replaceAll('docs/07-handoff/evidence','/private/tmp/academyos-review-evidence');await writeFile(resolve(out,name+'.jsonl'),'');await writeFile(path,source);try{let output='';const status=await new Promise(r=>{const child=spawn(process.execPath,[path],{cwd:root,env:{...fixtureEnvironment(process.env),ACADEMY_REVIEW_CAPTURE:out,ACADEMY_REVIEW_JOURNEY:name,UI_EVIDENCE_DIR:'/private/tmp/academyos-review-evidence/'+name}});child.stdout.on('data',x=>output+=x);child.stderr.on('data',x=>output+=x);child.on('close',r)});await writeFile(log,output);const receipt={type:'run',journey:name,status:status===0?'passed':'failed',exit:status,inputs:captureInputs,dependencies:Object.fromEntries(await Promise.all((testDependencies[name]??[]).map(async p=>[p,createHash('sha256').update(await readFile(resolve(root,p))).digest('hex')]))),test: createHash('sha256').update(await readFile(resolve(root,test))).digest('hex')};results.push(receipt);const{appendFile}=await import('node:fs/promises');await appendFile(resolve(out,name+'.jsonl'),JSON.stringify(receipt)+'\n');console.log(name+': '+(status===0?'passed':'FAILED — see capture log'));}finally{await unlink(path)}}));await writeFile(resolve(out,'collection-result.json'),JSON.stringify(results,null,2)+'\n');if(results.some(x=>x.status!=='passed'))process.exitCode=1;
+const evidenceRoot = await mkdtemp(join(tmpdir(), 'academyos-review-evidence-'));
+const env = fixtureEnvironment(process.env);
+if (process.env.M1_POSTGRES_BIN) env.M1_POSTGRES_BIN = process.env.M1_POSTGRES_BIN;
+
+const results = [];
+for (const batch of batches) {
+  await Promise.all(batch.map(async name => {
+    if (!journeys.includes(name)) throw Error('Unknown journey: ' + name);
+    const test = testSource(name);
+    const path = resolve(root, test.replace(/[^/]+$/, '.experience-capture.mjs'));
+    const log = resolve(out, name + '.log');
+    const frames = resolve(out, name + '.jsonl');
+    const original = await readFile(resolve(root, test), 'utf8');
+    const source = "import '../experience-review/capture.mjs';\n" +
+      original.replaceAll('docs/07-handoff/evidence', evidenceRoot.replaceAll('\\', '/'));
+    await writeFile(frames, '');
+    await writeFile(path, source);
+    try {
+      let output = '';
+      const status = await new Promise((done, reject) => {
+        const child = spawn(process.execPath, [path], {
+          cwd: root,
+          env: { ...env, ACADEMY_REVIEW_CAPTURE: out, ACADEMY_REVIEW_JOURNEY: name, UI_EVIDENCE_DIR: join(evidenceRoot, name) },
+        });
+        child.stdout.on('data', chunk => output += chunk);
+        child.stderr.on('data', chunk => output += chunk);
+        child.on('close', done);
+        child.on('error', reject);
+      });
+      await writeFile(log, output);
+      const dependencies = await Promise.all((testDependencies[name] ?? []).map(async file =>
+        [file, createHash('sha256').update(await readFile(resolve(root, file))).digest('hex')]));
+      const receipt = {
+        type: 'run', journey: name, status: status === 0 ? 'passed' : 'failed', exit: status,
+        inputs: captureInputs, dependencies: Object.fromEntries(dependencies),
+        test: createHash('sha256').update(original).digest('hex'),
+      };
+      results.push(receipt);
+      await appendFile(frames, JSON.stringify(receipt) + '\n');
+      console.log(name + ': ' + (status === 0 ? 'passed' : 'FAILED — see capture log'));
+    } finally {
+      await unlink(path);
+    }
+  }));
+}
+await writeFile(resolve(out, 'collection-result.json'), JSON.stringify(results, null, 2) + '\n');
+if (results.some(result => result.status !== 'passed')) process.exitCode = 1;

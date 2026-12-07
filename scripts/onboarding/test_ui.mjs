@@ -93,6 +93,7 @@ await page.route('**/api/onboarding',async route=>{
  await route.fulfill({json:{data}});
 });
 let fixtureTime=Date.now();
+await page.clock.setFixedTime(fixtureTime);
 async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
 async function visibleReturn(){await advanceResumeLease();await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(40);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.waitForTimeout(120);}
 try{
@@ -148,7 +149,7 @@ try{
  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Create account',exact:true}).count(),0);
  await page.setViewportSize({width:1440,height:1000});
  await page.goto('http://127.0.0.1:3194/?mode=platform');
- await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();const cleanStart=platformReads;await visibleReturn();assert.equal(platformReads-cleanStart,process.env.EX02_ENTRY_BASELINE==='1'?2:1);resumeMetrics.cleanPairedReads=platformReads-cleanStart;await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const laterStart=platformReads;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(()=>platformReads-laterStart).toBe(1);await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();resumeMetrics.laterFocusReads=1;
+ await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();const cleanStart=platformReads;await visibleReturn();await expect.poll(()=>platformReads-cleanStart).toBe(process.env.EX02_ENTRY_BASELINE==='1'?2:1);resumeMetrics.cleanPairedReads=platformReads-cleanStart;await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const laterStart=platformReads;await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(()=>platformReads-laterStart).toBe(1);await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();resumeMetrics.laterFocusReads=1;
  await captureReview('01-admission','1. Platform Owner — academy admission','The real admission form, before creating the synthetic academy.');
  await page.getByRole('button',{name:'Create a synthetic academy',exact:true}).click();
  assert.equal(await page.locator('.workspace-task .admission-create').count(),1,'Creation is a central task rather than a narrow inspector');
