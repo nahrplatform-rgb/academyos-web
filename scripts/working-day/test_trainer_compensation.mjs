@@ -33,7 +33,7 @@ try {
     const button = (page, en, ar) => page.getByRole('button', { name: t(en, ar), exact: true });
     const field = (page, en, ar) => page.getByLabel(t(en, ar), { exact: true });
     const combo = (page, en, ar) => page.getByRole('combobox', { name: t(en, ar), exact: true });
-    const idle = page => expect(page.getByText(t('Loading or saving…', 'جارٍ التحميل أو الحفظ…'), { exact: true })).toBeHidden();
+    const idle = page => expect(page.getByText(t('Refreshing…', 'جارٍ التحديث…'), { exact: true })).toBeHidden();
     const main = page => page.locator('main.journey-card');
     const commandBody = (action, fields, operation = randomUUID()) => ({ action, operation, ...fields });
 
@@ -130,9 +130,12 @@ try {
 
     for (const [key, status] of [['overnight', 'present'], ['short', 'present'], ['substitute', 'present'], ['absent', 'absent']]) {
       const form = coverageForm(events[key].day);
-      await form.getByRole('combobox', { name: t('Attendance status', 'حالة الحضور'), exact: true }).selectOption(status);
+      const attendanceStatus = form.getByRole('combobox', { name: t('Attendance status', 'حالة الحضور'), exact: true });
+      await attendanceStatus.selectOption(status);
+      await expect(attendanceStatus).toHaveValue(status);
       if (status === 'present') await form.getByRole('combobox', { name: t('Actual trainer', 'المدرب الفعلي'), exact: true }).selectOption(trainer);
       await clickCommand(owner, 'coverage', form.getByRole('button', { name: t('Save attendance', 'حفظ الحضور'), exact: true }));
+      await expect(form).toContainText(t('Saved attendance', 'الحضور المحفوظ') + ': ' + (status === 'present' ? t('Present','حاضر') : t('Absent','غائب')));
     }
     const preparation = await recoverLostReply('prepare', button(owner, 'Prepare earnings', 'تجهيز المستحقات'));
     await selectTrainer();

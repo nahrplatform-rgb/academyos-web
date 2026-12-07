@@ -186,7 +186,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
     return () => { live = false; versionRef.current++; };
   }, [academy, role, month, period, staff]); // eslint-disable-line react-hooks/exhaustive-deps
   async function command(action: string, fields: Record<string, unknown>) {
-    if (busy || pending || !recoveryReady || recoveryBlocked || mutation.current) return;
+    if (busy || refreshing || pending || !recoveryReady || recoveryBlocked || mutation.current) return;
     const original = { operation: crypto.randomUUID() };
     try {
       const value = JSON.stringify(original);
@@ -227,7 +227,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   }
   const view = trainer ? 'trainer/compensation' : 'trainer-compensation';
   const title = trainer ? t('My earnings', 'مستحقاتي') : t('Trainer earnings', 'مستحقات المدربين');
-  const canAct = Boolean(context) && recoveryReady && !recoveryBlocked && !busy && !pending;
+  const canAct = Boolean(context) && recoveryReady && !recoveryBlocked && !busy && !refreshing && !pending;
   const run = context?.run;
   useEffect(() => {
     if (source) returnToReview.current?.focus();

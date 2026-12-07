@@ -75,10 +75,10 @@ export async function checkSetupShortcuts(browser, origin, context, session) {
           const branch = page.locator('#branch');
           await edit.click();
           await branch.fill('Fictional retained branch draft');
-          await Promise.all([shortcut.click(), page.waitForEvent('dialog').then(async dialog => {
-            record(dialog.type() === 'confirm', 'The shortcut relies on browser unload instead of the setup guard');
-            await dialog.dismiss();
-          })]);
+          await shortcut.click();
+          const leave = page.getByRole('dialog',{name:t('Discard unsaved draft?','تجاهل المسودة غير المحفوظة؟'),exact:true});
+          await expect(leave).toBeVisible();
+          await leave.getByRole('button',{name:t('Stay','البقاء'),exact:true}).click();
           await expect(branch).toHaveValue('Fictional retained branch draft');
           assert.equal(page.url(), origin+setup);
           assert.deepEqual(calls, ['setup']);
@@ -105,10 +105,7 @@ export async function checkSetupShortcuts(browser, origin, context, session) {
           await reconcile.click();
           await expect(shortcut).toBeVisible();
           assert.deepEqual(calls,['setup','save','operation','setup']);
-          // The current reconciliation keeps the old edit visible. Leave it
-          // through the explicit discard control if it is still present.
-          const discard = page.getByRole('button',{name:t('Discard unsaved draft','تجاهل المسودة غير المحفوظة'),exact:true});
-          if (await discard.isVisible()) await discard.click();
+          await expect(branch).toHaveCount(0);
         }
 
         const internalDocs = docs.length, readStart = calls.length;

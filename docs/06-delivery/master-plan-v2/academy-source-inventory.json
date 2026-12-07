@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "6f9587fbeb199a45562784bb68171ccfd036929c",
+  "source_anchor": "fcdde95ef7b7dbb77943063ccdb228115abd60f9",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -635,8 +635,8 @@
     },
     {
       "path": "apps/web/src/components/onboarding-workspace.tsx",
-      "sha256": "0ee0fd5888b275d78c4536d46510734a534f8491498fb2833c51855743ac35c6",
-      "bytes": 47012
+      "sha256": "b6cc4f421142f5e60fa32565a4efc27899f2b9c77db042d85844f7ce609dc5dd",
+      "bytes": 47030
     },
     {
       "path": "apps/web/src/components/owner-navigation.ts",
@@ -805,8 +805,8 @@
     },
     {
       "path": "apps/web/src/components/trainer-compensation-workspace.tsx",
-      "sha256": "0a6edd78650a6b5f5de4aba03cdcc3b4b21bd6ac32f02029ce79c8929a748560",
-      "bytes": 40785
+      "sha256": "9f98a4dc7f965e87f193dee3cf620c7bd4cf4eafa5b10a4191b42a2f9e6177d6",
+      "bytes": 40814
     },
     {
       "path": "apps/web/src/components/trainer-workspace.tsx",

@@ -266,7 +266,7 @@ try{
 
  // Returning to review retains typed intent and invalidates approval, with no silent commit.
  const beforeReturnCreates=creates;
- await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
+ await visibleReturn();
  await visible('مسودة لاعب جديد');assert.equal(await page.getByLabel('اسم عرض اللاعب (مطلوب)',{exact:true}).inputValue(),literalName);assert.equal(creates,beforeReturnCreates);
  await page.getByRole('link',{name:'English',exact:true}).click();await page.getByLabel('Player display name (required)',{exact:true}).fill('Confirmed Read Failure Demo');await page.getByRole('button',{name:'Continue to duplicate review',exact:true}).click();await visible('Confirm player registration');
  profileFails=true;await page.getByRole('button',{name:'Save registration',exact:true}).click();
