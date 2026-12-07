@@ -1,0 +1,84 @@
+name: AcademyOS experience review capture
+
+on:
+  push:
+    branches: [codex/performance-review-capture]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-review-capture
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      M1_POSTGRES_BIN: /usr/lib/postgresql/17/bin
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare disposable PostgreSQL
+        run: |
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo install -d /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 60 -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list
+            sudo apt-get update
+            sudo apt-get install -y postgresql-17
+          fi
+      - name: Verify sidebar stability during loading and failed reads
+        id: sidebar
+        env:
+          EX07_SIDEBAR_CONTINUITY_ONLY: '1'
+        run: node scripts/navigation/test_next.mjs
+      - name: Capture the full synthetic experience review
+        if: ${{ !cancelled() && (success() || steps.sidebar.outcome == 'failure') }}
+        id: review
+        run: |
+          node scripts/experience-review/collect.mjs
+          node scripts/experience-review/static.mjs
+          node scripts/experience-review/build.mjs
+          node scripts/experience-review/test.mjs
+          node scripts/experience-review/build.mjs --check
+      - name: Upload verified review files
+        if: ${{ !cancelled() && steps.review.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: experience-review
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            design/app-experience-review/AcademyOS-experience-review.html
+            design/app-experience-review/capture-pack.json.gz
+            design/app-experience-review/manifest.json
+            design/app-experience-review/evidence/verification.json
+      - name: Report failing synthetic capture checks
+        if: ${{ failure() && steps.review.outcome == 'failure' }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile } from 'node:fs/promises';
+          const root = 'design/app-experience-review/captures';
+          const results = JSON.parse(await readFile(root + '/collection-result.json', 'utf8').catch(() => '[]'));
+          for (const { journey, status } of results) {
+            if (status === 'passed') continue;
+            console.log('::group::' + journey);
+            const log = await readFile(root + '/' + journey + '.log', 'utf8');
+            for (const line of log.split('\n').filter(line => /Error|at .*\.mjs:|^Expected|^Received|^Locator:/.test(line)).slice(0, 22)) {
+              console.log(line.slice(0, 260));
+            }
+            console.log('::endgroup::');
+          }
+          JS
