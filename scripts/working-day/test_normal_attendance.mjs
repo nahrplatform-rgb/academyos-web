@@ -393,11 +393,11 @@ try{
   await leader.route('**/api/register-download',route=>route.fulfill({status:503,json:{error:'unavailable'}}),{times:1});
   await follower.bringToFront();
   await follower.evaluate(()=>window.dispatchEvent(new Event('online')));
-  await expect(follower.getByText('Checking saved work…',{exact:true})).toBeVisible();
+  await expect(follower.locator('.workspace-connection-tools [role=status]')).toContainText('Online · Checking changes');
  } finally {
   releaseSend();
  }
- await expect(leader.getByText('Save confirmed; latest register unavailable. Retry reading, not saving.',{exact:true})).toBeVisible();
+ await expect(leader.getByText('Save confirmed; latest register unavailable. Retry reading instead of saving.',{exact:true})).toBeVisible();
  await expect(follower.getByText('Saved on this device · Awaiting sync',{exact:true})).toHaveCount(0);
  assert.equal(state.dispatchBodies.length-sendCount,1);
  await button('Retry current check',leader).click();

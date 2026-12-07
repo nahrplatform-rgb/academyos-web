@@ -926,6 +926,9 @@ export function PersistentWorkspaceShell({
 
   const ar = locale === 'ar';
   const hasMountedRouteShell = activeRouteId !== null && routeMeta !== null;
+  const isAcademySetup = academy !== undefined && pathname === `/${locale}/workspace/${academy}`;
+  // Setup must wait for an explicit navigation before preparing operational routes.
+  const effectivePrefetch = hasMountedRouteShell && !isAcademySetup ? routeMeta.prefetch : false;
   const effectiveLocale = hasMountedRouteShell ? routeMeta.locale : locale;
   const reportedRole = hasMountedRouteShell && !routeMeta.navigationPending && routeMeta.role !== 'platform'
     ? routeMeta.role
@@ -985,7 +988,7 @@ export function PersistentWorkspaceShell({
           toolbarMinHeight={hasMountedRouteShell ? routeMeta.toolbarMinHeight : 0}
           scopeLabel={hasMountedRouteShell ? routeMeta.scopeLabel : undefined}
           guardianLink={guardianLink}
-          prefetch={hasMountedRouteShell ? routeMeta.prefetch : undefined}
+          prefetch={effectivePrefetch}
           academyScope={academy}
           galleryEnabled={galleryEnabled}
           toolsSlotRef={toolsSlotRef}

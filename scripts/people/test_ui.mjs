@@ -464,7 +464,7 @@ try{
  await actions.click();
  await expect(overview).toHaveAttribute('aria-selected','true');
  await panel.getByRole('button',{name:'Check original profile save'}).click();
- await expect(panel.getByText('Private details saved.',{exact:true})).toBeVisible();
+ await expect(page.locator('.apex-toast-region').getByText('Private details saved.',{exact:true}).last()).toBeVisible();
  await expect(panel.getByLabel('School name')).toHaveValue('Updated Fixture School');
  await expect(panel.getByText('Hidden',{exact:true})).toBeVisible();
  const privateWrites=calls.slice(privateStart).filter(c=>c.action==='savePrivateProfile');
