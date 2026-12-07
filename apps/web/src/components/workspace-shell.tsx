@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { workspaceNavigation } from "./workspace-navigation";
 import ThemeToggle from "./theme-toggle";
 import { WorkspaceLayoutProvider, navigationMin, navigationMax, useWorkspaceLayout } from "./workspace-layout";
@@ -54,9 +54,15 @@ function parseStoredTabHrefs(raw: string): string[] {
 type Module = 'training'|'attendance'|'people'|'development'|'family'|'operations';
 type Role = 'owner'|'trainer'|'guardian'|'platform'|'workspace';
 export type NavigationItem = { href: string; label: string; current?: boolean; group?: string; module?: Module };
-type Props = { locale: string; context: string; title: string; homeHref: string; languageHref: string; navigation: NavigationItem[]; onNavigate?: ComponentProps<typeof Link>["onClick"]; account?: ReactNode; children: ReactNode; tools?: ReactNode; module?: Module; role?: Role; toolbarMinHeight?: number; scopeLabel?: string; guardianLink?: string; prefetch?: false };
-function NavIcon({ href }: { href: string }) {
-  const path = href.includes('attendance') || href.includes('register') ? 'M4 4h16v16H4z M7 12l3 3 7-7' : href.includes('program') || href.includes('schedule') || href.includes('calendar') ? 'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4' : href.includes('players') || href.includes('guardian') || href.includes('staff') || href.includes('trainer') ? 'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8' : href.includes('development') ? 'M20 4c-12-2-18 7-12 12s16-2 12-12 M5 21L17 9' : 'M3 10l9-7 9 7v11H3z M9 21v-8h6v8';
+type Props = { locale: string; context: string; title: string; homeHref: string; languageHref: string; navigation: NavigationItem[]; onNavigate?: ComponentProps<typeof Link>["onClick"]; account?: ReactNode; children: ReactNode; tools?: ReactNode; module?: Module; role?: Role; toolbarMinHeight?: number; scopeLabel?: string; guardianLink?: string; prefetch?: false; apex?: boolean };
+function NavIcon({ href, apex = false }: { href: string; apex?: boolean }) {
+  const apexPath = apex ? {
+    home: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    billing: 'M3 5h18v14H3z M3 9h18 M7 15h5',
+    support: 'M5 19l-2 2v-5a8 8 0 1 1 5 4z M8 11h8',
+    programs: 'M3 4h18v16H3z M3 10h18 M3 15h18 M9 4v16',
+  }[href.split('/').at(-1) ?? ''] : undefined;
+  const path = apexPath || (href.includes('attendance') || href.includes('register') ? 'M4 4h16v16H4z M7 12l3 3 7-7' : href.includes('program') || href.includes('schedule') || href.includes('calendar') ? 'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4' : href.includes('players') || href.includes('guardian') || href.includes('staff') || href.includes('trainer') ? 'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8' : href.includes('development') ? 'M20 4c-12-2-18 7-12 12s16-2 12-12 M5 21L17 9' : 'M3 10l9-7 9 7v11H3z M9 21v-8h6v8');
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>;
 }
 function subscribeConnection(listener:()=>void) {
@@ -76,7 +82,7 @@ function WorkspaceConnection({arabic,children}:{arabic:boolean;children?:ReactNo
   </div>;
 }
 /** Presentation metadata never resolves membership or grants authority. Links remain domain-owned. */
-function WorkspaceShellContent({ locale, context, title, homeHref, languageHref, navigation, onNavigate, account, children, tools, module='operations', role='workspace', toolbarMinHeight=0, scopeLabel, guardianLink, prefetch }: Props) {
+function WorkspaceShellContent({ locale, context, title, homeHref, languageHref, navigation, onNavigate, account, children, tools, module='operations', role='workspace', toolbarMinHeight=0, scopeLabel, guardianLink, prefetch, apex=false }: Props) {
   const {preferences,update,reset}=useWorkspaceLayout();
   const navigationId = useId();
   const drawerId = useId();
@@ -109,9 +115,23 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
     return ()=>observer.disconnect();
   },[]);
   const ar=locale==='ar',drawer=useRef<HTMLDialogElement>(null),opener=useRef<HTMLButtonElement>(null);
+  const apexDrawerOpener=useRef<HTMLButtonElement|null>(null);
   const academy=navigation.map(item=>item.href.match(/^\/(?:en|ar)\/workspace\/([a-f0-9-]{36})(?:\/|$)/i)?.[1]).find(Boolean);
   const scopedRole=role==='owner'||role==='trainer'||role==='guardian'?role:null;
   const menu=academy&&scopedRole?workspaceNavigation(locale,academy,scopedRole,navigation,guardianLink):navigation.filter(item=>item.href!==`/${locale}/workspace`);
+  const apexNames: Record<string,string> = {
+    calendar: ar?'الجدولة':'Scheduling', staff: ar?'المدربون':'Trainers', programs: ar?'البرامج':'Programs',
+    development: ar?'التطور':'Development', billing: ar?'المالية':'Finance', scan: ar?'الحضور':'Attendance',
+  };
+  const apexMain = ['home', 'calendar', 'players', 'staff', 'programs', 'scan', 'development', 'billing', 'support'];
+  const apexItem = (suffix: string) => {
+    const item = menu.find(entry => entry.href.split('?')[0].endsWith('/'+suffix));
+    if (!item) return undefined;
+    const group = apexMain.indexOf(suffix) < 7 ? ar?'مساحة العمل':'Workspace' : ar?'الأعمال والخدمات':'Business & service';
+    return { ...item, href: suffix === 'calendar' ? item.href + (item.href.includes('?')?'&':'?')+'design=apex' : item.href,
+      label: apexNames[suffix] ?? item.label, group };
+  };
+  const apexMenu = apex ? apexMain.flatMap(suffix => apexItem(suffix) ?? []) : [];
   const defaultHome=academy&&scopedRole?`/${locale}/workspace/${academy}/${scopedRole==='owner'?'home':`${scopedRole}/home`}`:homeHref;
   const workspaceHome=scopedRole==='guardian'?menu.find(item=>item.href.split('?')[0]===defaultHome)?.href??defaultHome:defaultHome;
   const roleLabel=({owner:ar?'مالك الأكاديمية':'Academy Owner',trainer:ar?'مدرب':'Trainer',guardian:ar?'ولي أمر':'Guardian',platform:ar?'مالك المنصة':'Platform Owner',workspace:ar?'اختيار مساحة العمل':'Choose workspace'})[role];
@@ -121,7 +141,7 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
   const brand=<Link prefetch={prefetch} onClick={onNavigate} className="brand" href={workspaceHome} aria-label={homeLabel}><span className="mark" aria-hidden="true"><img src="/brand/academy-mark.svg" alt="" width={18} height={18}/></span><span>AcademyOS</span></Link>;
   const tabScopeKey=`${TAB_STORAGE_PREFIX}${academy??role}`;
   const storedTabsRaw=useSyncExternalStore(subscribeTabs,()=>readStoredTabRaw(tabScopeKey),()=>'[]');
-  const activeNav=useMemo(()=>menu.find(item=>item.current)??menu[0],[menu]);
+  const activeNav=menu.find(item=>item.current)??menu[0];
   const activeHref=activeNav?.href??'';
   useEffect(()=>{
     if(!activeHref)return;
@@ -130,7 +150,7 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
       writeStoredTabHrefs(tabScopeKey,[...existing,activeHref].slice(-MAX_WORKSPACE_TABS));
     }
   },[tabScopeKey,activeHref,menu]);
-  const openTabs:ApexTabItem[]=useMemo(()=>{
+  function getOpenTabs(): ApexTabItem[] {
     const menuByHref=new Map(menu.map(item=>[item.href,item]));
     const validHrefs=parseStoredTabHrefs(storedTabsRaw).filter(href=>menuByHref.has(href));
     if(activeHref&&!validHrefs.includes(activeHref)){
@@ -144,14 +164,15 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
       const item=menuByHref.get(href);
       return {id:href,href,label:item?.label??title,active:href===activeHref};
     });
-  },[storedTabsRaw,menu,activeHref,workspaceHome,title]);
-  const closeTab=useCallback((id:string)=>{
+  }
+  const openTabs=getOpenTabs();
+  function closeTab(id: string) {
     const current=parseStoredTabHrefs(readStoredTabRaw(tabScopeKey)).filter(href=>menu.some(item=>item.href===href));
     const ensured=activeHref&&!current.includes(activeHref)?[...current,activeHref]:current;
     const next=ensured.filter(href=>href!==id);
     if(next.length===0||next.length===ensured.length)return;
     writeStoredTabHrefs(tabScopeKey,next);
-  },[tabScopeKey,menu,activeHref]);
+  }
   const identity=<div className="workspace-identity"><p className="sidebar-context">{context}</p><strong>{roleLabel}</strong>{scopeLabel&&<span className="workspace-scope">{scopeLabel}</span>}{switcher}</div>;
   const environment=ar?'بيئة اختبار · بيانات اصطناعية فقط':'Staging · Synthetic data only';
   const navLabel=preferences.navigationHidden?(ar?'إظهار التنقل':'Show navigation'):(ar?'إخفاء التنقل':'Hide navigation');
@@ -159,18 +180,29 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
   const language=ar?'English':'العربية';
   const phoneRole=role==='trainer'||role==='guardian';
   useEffect(()=>{
-    const media=window.matchMedia('(min-width: 1280px)');
+    const media=window.matchMedia(apex?'(min-width: 851px)':'(min-width: 1280px)');
     const resize=()=>{if(media.matches)drawer.current?.close();};
     media.addEventListener('change',resize);
     return ()=>media.removeEventListener('change',resize);
-  },[]);
-  function close(){drawer.current?.close();opener.current?.focus();}
-  const links=(bottom=false)=><nav className={bottom?'workspace-bottom-nav':'workspace-navigation'} aria-label={ar?'التنقل في مساحة العمل':'Workspace navigation'}>{menu.map((item,i)=><div key={item.href} className="nav-entry" data-module={item.module}>{!bottom&&item.group&&menu[i-1]?.group!==item.group&&<p className="nav-group">{item.group}</p>}<Link prefetch={prefetch} href={item.href} onClick={e=>{onNavigate?.(e);if(!e.defaultPrevented)drawer.current?.close();}} aria-label={item.label} title={item.label} className={item.current?'selected':undefined} aria-current={item.current?'page':undefined}><NavIcon href={item.href}/><span>{item.label}</span></Link></div>)}</nav>;
+  },[apex]);
+  function close(){drawer.current?.close();(apexDrawerOpener.current??opener.current)?.focus();apexDrawerOpener.current=null;}
+  function follow(e: MouseEvent<HTMLAnchorElement>) {
+    onNavigate?.(e);
+    if (!e.defaultPrevented) drawer.current?.close();
+  }
+  const menuLink = (item: NavigationItem) => <Link prefetch={prefetch} href={item.href} onClick={follow}
+    aria-label={item.label} title={item.label} className={item.current?'selected':undefined} aria-current={item.current?'page':undefined}>
+    <NavIcon href={item.href} apex={apex}/><span>{item.label}</span>
+  </Link>;
+  const links=(bottom=false, useApexMenu=false)=>{
+    const items=useApexMenu?apexMenu:menu;
+    return <nav className={bottom?'workspace-bottom-nav':'workspace-navigation'} aria-label={ar?'التنقل في مساحة العمل':'Workspace navigation'}>{items.map((item,i)=><div key={item.href} className="nav-entry" data-module={item.module}>{!bottom&&item.group&&items[i-1]?.group!==item.group&&<p className="nav-group">{item.group}</p>}{menuLink(item)}</div>)}</nav>;
+  };
   const utilities=<div className="workspace-utilities">
     <WorkspaceConnection arabic={ar}>{tools}</WorkspaceConnection>
     <div className="workspace-utility-actions">
       <Link className="workspace-icon-button" prefetch={prefetch} onClick={e=>{onNavigate?.(e);if(!e.defaultPrevented)drawer.current?.close();}} href={languageHref} hrefLang={ar?'en':'ar'} aria-label={language} title={language}><span aria-hidden="true">{ar?'EN':'ع'}</span></Link>
-      <ThemeToggle arabic={ar}/>
+      {!apex&&<ThemeToggle arabic={ar}/>}
       <details className="layout-menu">
         <summary className="workspace-icon-button" aria-label={layoutLabel} title={layoutLabel}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4"/></svg></summary>
         <div><button className="layout-desktop-control" type="button" onClick={()=>update({compact:!preferences.compact,navigationHidden:false})}>{preferences.compact?(ar?'توسيع التنقل':'Expand navigation'):(ar?'تصغير التنقل':'Compact navigation')}</button><button type="button" onClick={reset}>{ar?'إعادة ضبط التخطيط':'Reset layout'}</button></div>
@@ -178,43 +210,71 @@ function WorkspaceShellContent({ locale, context, title, homeHref, languageHref,
       {account&&<RegisterAccountControl locale={locale}>{account}</RegisterAccountControl>}
     </div>
   </div>;
-  return <div ref={shell} className="app-scene" lang={locale} dir={ar?'rtl':'ltr'} data-module={module} data-workspace-role={role} data-navigation={preferences.navigationHidden?'closed':preferences.compact?'compact':'expanded'} style={{'--navigation-width':`${preferences.navigationWidth}px`} as CSSProperties}>
+  const [apexCompact,setApexCompact]=useState(false);
+  const railMode = apex ? (apexCompact?'compact':'expanded') : preferences.navigationHidden?'closed':preferences.compact?'compact':'expanded';
+  const navigationWidth = preferences.navigationWidth;
+  const drawerLabel = ar?'المزيد':'More';
+  const toggleRail = apexCompact ? (ar?'توسيع التنقل':'Expand navigation') : (ar?'طي التنقل':'Collapse navigation');
+  const openDrawer = (event:MouseEvent<HTMLButtonElement>) => { apexDrawerOpener.current=event.currentTarget; drawer.current?.showModal(); setDrawerOpen(true); };
+  const apexIdentity = <Link prefetch={false} href={`/${locale}/workspace`} onClick={follow} className="ax-identity"
+    title={ar?'تبديل مساحة العمل':'Switch workspace'}>
+    <span className="ax-identity-mark" aria-hidden="true">{context.trim().slice(0,1)}</span>
+    <span><strong>{context}</strong><small>{ar?'مساحة المالك':'Owner workspace'}</small></span>
+    <span aria-hidden="true">⌄</span>
+  </Link>;
+  return <div ref={shell} className="app-scene" lang={locale} dir={ar?'rtl':'ltr'} data-module={module} data-workspace-role={role} data-navigation={railMode} style={{'--navigation-width':`${navigationWidth}px`} as CSSProperties}>
     <a className="skip-link" href="#main">{ar?'انتقل إلى المحتوى':'Skip to content'}</a>
     <div className="workspace-window">
-      <header className="window-toolbar" style={{minHeight:toolbarMinHeight>0?toolbarMinHeight:undefined}}>
+      {!apex&&<header className="window-toolbar" style={{minHeight:toolbarMinHeight>0?toolbarMinHeight:undefined}}>
         <button type="button" ref={opener} className="navigation-toggle workspace-icon-button" aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={drawerOpen} aria-label={ar?'القائمة':'Menu'} onClick={()=>{drawer.current?.showModal();setDrawerOpen(true);}}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         {brand}
-      </header>
+      </header>}
       <div className="shell">
         <aside className="workspace-sidebar">
-          <div className="workspace-sidebar-head">{brand}<button type="button" className="workspace-icon-button desktop-navigation-toggle" aria-label={navLabel} title={navLabel} aria-controls={navigationId} aria-expanded={!preferences.navigationHidden} onClick={()=>update({navigationHidden:!preferences.navigationHidden})}>
+          <div className="workspace-sidebar-head">{brand}{!apex&&<button type="button" className="workspace-icon-button desktop-navigation-toggle" aria-label={navLabel} title={navLabel} aria-controls={navigationId} aria-expanded={!preferences.navigationHidden} onClick={()=>update({navigationHidden:!preferences.navigationHidden})}>
             <WorkspacePanelIcon side="start" expanded={!preferences.navigationHidden} arabic={ar}/>
-          </button></div>
-          <div className="workspace-nav-body" id={navigationId} hidden={preferences.navigationHidden}>{identity}{links()}</div>
+          </button>}</div>
+          <div className="workspace-nav-body" id={navigationId} hidden={!apex&&preferences.navigationHidden}>{apex?apexIdentity:identity}{links(false,apex)}</div>
           <div ref={dock} className="workspace-dock">
             {phoneRole&&links(true)}
+            {apex&&<><button type="button" className="ax-rail-action" aria-haspopup="dialog" onClick={openDrawer}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+              <span>{drawerLabel}</span>
+            </button><button type="button" className="ax-rail-action" aria-label={toggleRail} aria-controls={navigationId} aria-expanded={!apexCompact} onClick={()=>setApexCompact(value=>!value)}>
+              <WorkspacePanelIcon side="start" expanded={!apexCompact} arabic={ar}/><span>{toggleRail}</span>
+            </button></>}
             {utilities}
             <p className="sidebar-note">{environment}</p>
           </div>
         </aside>
-        <WorkspaceSeparator pane="navigation" label={ar?'تغيير عرض التنقل':'Resize navigation'} controls={navigationId} width={preferences.navigationWidth} minimum={navigationMin} maximum={navigationMax} arabic={ar} hidden={preferences.compact||preferences.navigationHidden} onResize={navigationWidth=>update({navigationWidth})}/>
+        {!apex&&<WorkspaceSeparator pane="navigation" label={ar?'تغيير عرض التنقل':'Resize navigation'} controls={navigationId} width={navigationWidth} minimum={navigationMin} maximum={navigationMax} arabic={ar} hidden={preferences.compact||preferences.navigationHidden} onResize={width=>update({navigationWidth:width})}/>}
         <div className="main">
-          <div className="apex-topbar">
+          {!apex&&<div className="apex-topbar">
             <ApexTabs tabs={openTabs} locale={locale} prefetch={prefetch} onSelect={(_,e)=>onNavigate?.(e)} onCloseTab={closeTab}/>
             <ApexCommandSearch locale={locale} navigation={menu} prefetch={prefetch} onNavigate={onNavigate} switcherHref={scopedRole?`/${locale}/workspace`:undefined}/>
             <button type="button" className="btn ghost apex-appearance-btn" aria-label={ar?'السمة والمظهر':'Appearance'} title={ar?'السمة والمظهر':'Appearance'} aria-haspopup="dialog" aria-expanded={studioOpen} onClick={()=>setStudioOpen(true)}>
               <span className="apex-appearance-swatch" aria-hidden="true"/>
               <span>{ar?'المظهر':'Appearance'}</span>
             </button>
-          </div>
+          </div>}
           <main id="main" aria-label={title}>{children}</main>
         </div>
       </div>
+      {apex&&<nav className="ax-phone-nav" aria-label={ar?'التنقل السريع':'Quick navigation'}>
+        {['home','calendar','players','staff'].map(suffix => {
+          const item = apexItem(suffix);
+          return item && <div key={suffix}>{menuLink(item)}</div>;
+        })}
+        <button type="button" ref={opener} aria-haspopup="dialog" aria-controls={drawerId} aria-expanded={drawerOpen} onClick={openDrawer}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+          {drawerLabel}
+        </button>
+      </nav>}
       <dialog ref={drawer} id={drawerId} className="workspace-drawer" aria-labelledby={`${drawerId}-title`} onClose={()=>setDrawerOpen(false)} onCancel={e=>{e.preventDefault();close();}}>
         <header><h2 id={`${drawerId}-title`}>{ar?'مساحة العمل':'Workspace'}</h2><button type="button" onClick={close}>{ar?'إغلاق':'Close'}</button></header>
-        <div className="workspace-drawer-body">{identity}{links()}</div>
+        <div className="workspace-drawer-body">{identity}{links()}{apex&&utilities}</div>
         <p className="sidebar-note">{environment}</p>
       </dialog>
       <ApexAppearanceStudio locale={locale} open={studioOpen} onClose={()=>setStudioOpen(false)} syncAccount={Boolean(account)}/>

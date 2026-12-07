@@ -7,6 +7,10 @@ import { WorkspaceReadFailure as ReadFailure } from '@/lib/workspace-read-owner'
 import { useWorkspaceReadOwner } from './workspace-runtime';
 import WorkspaceShell, { PublicWorkspace, type NavigationItem } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
+import ApexCalendarStudio from './apex-calendar-studio';
+import { useApexAppearance } from './apex-calendar-appearance';
+import { apexCalendarStart, type ApexPeriod } from '@/lib/apex-calendar';
+import type { DatePlan } from '@/lib/planning';
 import { Button, Select } from './ui/controls';
 import { ownerNavigation } from './owner-navigation';
 import { addCivilDays, monthGridStart, shiftMonth, sessionTime, isCivilDay, formatCount, formatQuantity } from '@/lib/experience-format';
@@ -15,7 +19,10 @@ import {useOwnerWorkspaceDevice,WorkspaceDeviceTools} from './owner-workspace-de
 import {rememberWorkspaceLaunch} from '@/lib/workspace-launch';
 import type { CalendarCursor, CurrentCalendarProjection, CalendarProjection, CalendarSession, ExperienceContext } from '@/lib/experience-projections';
 type Role='owner'|'trainer'|'guardian';
-type Props={locale:string;academy:string;role:Role;calendar?:boolean;anchor?:string;initialLink?:string;prepared?:boolean;publicOffline?:boolean};
+type Props={locale:string;academy:string;role:Role;calendar?:boolean;anchor?:string;initialLink?:string;prepared?:boolean;publicOffline?:boolean;classMedia?:boolean;apex?:boolean;registerDeviceSubject?:string};
+function calendarStart(anchor: string, window: 'week' | 'month', apex: boolean) {
+ return apex ? apexCalendarStart(anchor, window) : window === 'month' ? monthGridStart(anchor) : anchor;
+}
 type HomeTask={id:string;title?:string;kind:'program'|'publication'|'correction'|'feedback'|'attendance';program?:string;event?:string;player?:string};
 type Panel={tasks?:HomeTask[];state:'ready'|'unavailable';count?:number;items?:CalendarSession[];more?:boolean;item?:{id:string;title?:string;starts_at?:string;ends_at?:string;timezone?:string;date?:string;status?:string;created_at?:string}|null};
 type Home={context:ExperienceContext&{setup_required?:boolean;player_name?:string};as_of?:string;setup_required?:boolean;panels?:Record<string,Panel>};
@@ -32,15 +39,20 @@ export default function ExperienceWorkspace(props:Props){
  if(!session.user)return <PublicWorkspace locale={props.locale} title="AcademyOS"><Link prefetch={false} href={`/${props.locale}/sign-in`}>{ar?'تسجيل الدخول':'Sign in'}</Link></PublicWorkspace>;
  return <ExperienceJourney {...props} subject={session.user.id} key={`${session.user.id}:${props.academy}:${props.role}:${props.calendar}:${props.initialLink??''}`}/>;
 }
-export function ExperienceJourney({locale:initialLocale,academy,role,calendar=false,anchor,initialLink,subject,prepared=false,publicOffline=false}:Props&{subject:string}){
+export function ExperienceJourney({locale:initialLocale,academy,role,calendar=false,anchor,initialLink,subject,prepared=false,publicOffline=false,classMedia=false,apex=false,registerDeviceSubject}:Props&{subject:string}){
  const device=useOwnerWorkspaceDevice({subject,academy,priority:'calendar',prepared:prepared&&role==='owner'&&calendar,publicOffline,anchor});
  const {approved,active:deviceActive,offline,calendar:readCalendar,context:readContext,needMonth,remove}=device;
  const accessRevoked=device.phase==='denied';
  const [fromDevice,setFromDevice]=useState(false),[missingCoverage,setMissingCoverage]=useState(false),[checking,setChecking]=useState(false);
  const lastChecked=useRef(false),resumeCheck=useRef(false);
  const readOwner=useWorkspaceReadOwner(subject,academy);
- const[locale,setLocale]=useState(initialLocale),[home,setHome]=useState<Home|null>(null),[data,setData]=useState<CalendarProjection|null>(null),[links,setLinks]=useState<Link[]>([]),[link,setLink]=useState(''),[moreLinks,setMoreLinks]=useState(false),[linkAfter,setLinkAfter]=useState<string|null>(null),[from,setFrom]=useState(()=>isCivilDay(anchor)?anchor:''),[view,setView]=useState<'week'|'month'>('week'),[selected,setSelected]=useState<CalendarSession|null>(null),[pages,setPages]=useState<(CalendarCursor|null)[]>([]),[cursor,setCursor]=useState<CalendarCursor|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[filter,setFilter]=useState(''),[revision,setRevision]=useState(0);
+ const[locale,setLocale]=useState(initialLocale),[home,setHome]=useState<Home|null>(null),[data,setData]=useState<CalendarProjection|null>(null),[links,setLinks]=useState<Link[]>([]),[link,setLink]=useState(''),[moreLinks,setMoreLinks]=useState(false),[linkAfter,setLinkAfter]=useState<string|null>(null),[from,setFrom]=useState(()=>isCivilDay(anchor)?anchor:''),[view,setView]=useState<ApexPeriod>('week'),[selected,setSelected]=useState<CalendarSession|null>(null),[pages,setPages]=useState<(CalendarCursor|null)[]>([]),[cursor,setCursor]=useState<CalendarCursor|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[filter,setFilter]=useState(''),[revision,setRevision]=useState(0);
  // The resolved cold-entry anchor is display/navigation state, not another read trigger.
+ const readWindow = view === 'month' ? 'month' : 'week';
+ const [apexReturn,setApexReturn]=useState(false);
+ const studioActive=role==='owner'&&calendar&&(apex||apexReturn);
+ const studioScope=`${subject}:${academy}`;
+ const appearance=useApexAppearance(studioScope,studioActive);
  const currentAnchor=useRef('');
  const entryLink=useRef(initialLink);
  const localWinner=useRef(0);
@@ -50,6 +62,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
  const ar=locale==='ar',t=(en:string,a:string)=>ar?a:en,base=`/${locale}/workspace/${academy}`,roleBase=role==='owner'?base:`${base}/${role}`,generation=useRef(0),rowOpener=useRef<HTMLButtonElement|null>(null),selectionRef=useRef<{program:string;day:string}|null>(null),reading=useRef(false),controllers=useRef(new Set<AbortController>());
  const scene=useRef<HTMLDivElement|null>(null),taskHeader=useRef<HTMLElement|null>(null),headerContent=useRef<HTMLDivElement|null>(null),resultsRegion=useRef<HTMLDivElement|null>(null),headerContext=useRef<HTMLParagraphElement|null>(null),periodSummary=useRef<HTMLParagraphElement|null>(null),operationsSummary=useRef<HTMLElement|null>(null),taskGrid=useRef<HTMLElement|null>(null),[checkingHeight,setCheckingHeight]=useState(0),[checkingRegions,setCheckingRegions]=useState({context:0,summary:0,operationsSummary:0,tasks:0,header:0,headerWidth:0,toolbar:0});
  const scrollPosition=useRef<ViewPosition>({center:0,document:0}),pendingPosition=useRef<ViewPosition|null>(null),departurePosition=useRef<ViewPosition|null>(null);
+ const calendarScroll=useCallback(()=>scene.current?.querySelector<HTMLElement>('.ax-results')??scene.current?.querySelector<HTMLElement>('.workspace-center'),[]);
  const resumeRecovery=useRef<ResumeRecovery|null>(null),searchInput=useRef<HTMLInputElement>(null),reloadButton=useRef<HTMLButtonElement>(null);
  const queueReturn=useRef<string|null>(null);
  const reserveGeometry=useCallback(()=>{setCheckingHeight(resultsRegion.current?.getBoundingClientRect().height??0);setCheckingRegions({headerWidth:headerContent.current?.getBoundingClientRect().width??0,header:taskHeader.current?.getBoundingClientRect().height??0,toolbar:scene.current?.querySelector('.window-toolbar')?.getBoundingClientRect().height??0,context:headerContext.current?.getBoundingClientRect().height??0,summary:periodSummary.current?.getBoundingClientRect().height??0,operationsSummary:operationsSummary.current?.getBoundingClientRect().height??0,tasks:taskGrid.current?.getBoundingClientRect().height??0});},[]);
@@ -65,6 +78,8 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
    const hint=role==='owner'&&!calendar?ownerTodayReturnHint(window.location.hash):null;
    try{
     const saved=JSON.parse(sessionStorage.getItem(cacheKey)??'null');
+    const sample=role==='owner'&&calendar&&(apex||saved?.apex===true);
+    setApexReturn(sample);
     if(saved&&(!prepared||!isCivilDay(anchor)||saved.entryAnchor===anchor)){
      const previousHint=typeof saved.attendanceTask==='string'?ownerTodayTaskHint('attendance',saved.attendanceTask):null;
      if(hint&&hint===(saved.todayTask??previousHint))queueReturn.current=hint;
@@ -73,7 +88,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
       pendingPosition.current={...scrollPosition.current};
      }
      if(isCivilDay(saved.from))setFrom(saved.from);
-     if(saved.view==='week'||saved.view==='month')setView(saved.view);
+     if(saved.view==='week'||saved.view==='month'||sample&&(saved.view==='day'||saved.view==='agenda'))setView(saved.view);
      if(typeof saved.filter==='string'&&saved.filter.length<=80)setFilter(saved.filter);
      if(typeof saved.selection?.program==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(saved.selection.program)&&typeof saved.selection.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(saved.selection.day)){
       rememberSelection({program:saved.selection.program,day:saved.selection.day});
@@ -84,21 +99,21 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
    setRestored(true);
   });
   return()=>{live=false;resumeRecovery.current=null;};
- },[cacheKey,rememberSelection,anchor,prepared,role,calendar]);
+ },[cacheKey,rememberSelection,anchor,prepared,role,calendar,apex]);
  useEffect(()=>{
   if(!restored)return;
   try{
-   sessionStorage.setItem(cacheKey,JSON.stringify({entryAnchor:anchor,from:displayedFrom,view,filter,
+   sessionStorage.setItem(cacheKey,JSON.stringify({entryAnchor:anchor,from:displayedFrom,view,filter,apex:studioActive||undefined,
     selection:selectionRef.current,todayTask:queueReturn.current,position:scrollPosition.current}));
   }catch{/* Navigation remains available when storage is unavailable. */}
- },[cacheKey,restored,anchor,displayedFrom,view,filter,selectedKey]);
+ },[cacheKey,restored,anchor,displayedFrom,view,filter,selectedKey,studioActive]);
  // Navigation coordinates only: never persist the projection or restore before authority.
  useEffect(()=>{if(!restored)return;const node=scene.current;
   const remember=()=>{try{const saved=JSON.parse(sessionStorage.getItem(cacheKey)??'null');if(saved)sessionStorage.setItem(cacheKey,JSON.stringify({...saved,todayTask:queueReturn.current,position:departurePosition.current??scrollPosition.current}));}catch{}};
-  const track=(event:Event)=>{if(pendingPosition.current)return;const target=event.target;if(target instanceof HTMLElement&&target.classList.contains('workspace-center'))scrollPosition.current.center=target.scrollTop;else if(event.target===document)scrollPosition.current.document=window.scrollY;};
+  const track=(event:Event)=>{if(pendingPosition.current)return;if(event.target===calendarScroll())scrollPosition.current.center=calendarScroll()?.scrollTop??0;else if(event.target===document)scrollPosition.current.document=window.scrollY;};
   node?.addEventListener('scroll',track,true);window.addEventListener('scroll',track,{passive:true});window.addEventListener('pagehide',remember);
   return()=>{remember();node?.removeEventListener('scroll',track,true);window.removeEventListener('scroll',track);window.removeEventListener('pagehide',remember);};
- },[cacheKey,restored]);
+ },[cacheKey,restored,calendarScroll]);
  useEffect(()=>{
   if(busy||!restored)return;
   const recovery=resumeRecovery.current;
@@ -115,7 +130,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
   if(recovery&&(!home||home.setup_required||accessRevoked)){resumeRecovery.current=null;return;}
   const frame=requestAnimationFrame(()=>{
    if((resumeRecovery.current?.position??pendingPosition.current)!==position)return;
-   const center=scene.current?.querySelector<HTMLElement>('.workspace-center');
+   const center=calendarScroll();
    if(center)center.scrollTop=position.center;
    window.scrollTo({top:position.document,behavior:'instant'});
    if(recovery?.searchSelection&&searchInput.current){
@@ -127,7 +142,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
    scrollPosition.current={center:center?.scrollTop??0,document:window.scrollY};
   });
   return()=>cancelAnimationFrame(frame);
- },[busy,error,restored,home,accessRevoked]);
+ },[busy,error,restored,home,accessRevoked,calendarScroll]);
  useEffect(()=>{
   if(busy||!restored||role!=='owner'||calendar||error||!home||home.setup_required||!queueReturn.current)return;
   const id=queueReturn.current;
@@ -209,8 +224,8 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
      periodAnchor=periodAnchor||context?.today||'';
      if(periodAnchor){
       if(!from&&!currentAnchor.current){currentAnchor.current=periodAnchor;setResolvedAnchor(periodAnchor);}
-      const first=view==='month'?monthGridStart(periodAnchor):periodAnchor;
-      const result=await readCalendar(periodAnchor,first,addCivilDays(first,view==='week'?6:41),cursor).catch(()=>null);
+      const first=calendarStart(periodAnchor,readWindow,studioActive);
+      const result=await readCalendar(periodAnchor,first,addCivilDays(first,readWindow==='week'?6:41),cursor).catch(()=>null);
       if(!current())return;
       if(result){applyCalendar(result,true,true);return;}
       if(approved&&!offline)needMonth(periodAnchor);
@@ -224,18 +239,22 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
     if(accessRevoked)return;
     loading();
     if(calendar&&periodAnchor){
-     const first=view==='month'?monthGridStart(periodAnchor):periodAnchor;
-     const result=await request<CalendarProjection>('/api/experience',{action:`${role}_calendar`,...(role==='guardian'?{link}:{}),from:first,to:addCivilDays(first,view==='week'?6:41),cursor},c.signal);
+     const first=calendarStart(periodAnchor,readWindow,studioActive);
+     const result=await request<CalendarProjection>('/api/experience',{action:`${role}_calendar`,...(role==='guardian'?{link}:{}),from:first,to:addCivilDays(first,readWindow==='week'?6:41),cursor},c.signal);
      if(current()&&localWinner.current!==ticket)applyCalendar(result,false);
      return;
     }
     if(calendar&&role==='owner'){
-     const result=await request<CurrentCalendarProjection>('/api/experience',{action:'owner_current_calendar',view},c.signal);
+     const result=await request<CurrentCalendarProjection>('/api/experience',{action:'owner_current_calendar',view:readWindow},c.signal);
      if(!current())return;
      if(result.setup_required){setHome(result);rememberSelection(null);return;}
      if(!isCivilDay(result.anchor))throw new ReadFailure('unavailable');
      currentAnchor.current=result.anchor;setResolvedAnchor(result.anchor);
-     if(localWinner.current!==ticket)applyCalendar(result,false);
+     const first=calendarStart(result.anchor,readWindow,studioActive);
+     const aligned=studioActive&&result.from!==first
+      ? await request<CalendarProjection>('/api/experience',{action:'owner_calendar',from:first,to:addCivilDays(first,readWindow==='week'?6:41),cursor},c.signal)
+      : result;
+     if(current()&&localWinner.current!==ticket)applyCalendar(aligned,false);
      return;
     }
     const h=await request<Home>('/api/experience',{action:`${role}_home`,...(role==='guardian'?{link}:{})},c.signal);
@@ -253,7 +272,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
      const searchSelection=input&&focused===input&&input.selectionStart!==null&&input.selectionEnd!==null
       ?{start:input.selectionStart,end:input.selectionEnd}:null;
      resumeRecovery.current={
-      position:{center:scene.current?.querySelector('.workspace-center')?.scrollTop??0,document:window.scrollY},
+      position:{center:calendarScroll()?.scrollTop??0,document:window.scrollY},
       searchSelection,focusRetry:Boolean(focused&&(
        resultsRegion.current?.contains(focused)||focused.closest('.workspace-detail-dialog')
       )),
@@ -268,16 +287,16 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
    finally{if(current()){reading.current=false;setBusy(false);setChecking(false);}}
   })();
   return()=>{live=false;c.abort();pending.delete(c);};
- },[restored,role,calendar,link,from,view,cursor,revision,request,rememberSelection,reserveGeometry,
-    deviceActive,offline,approved,readCalendar,readContext,needMonth,remove,applyCalendar,accessRevoked]);
+ },[restored,role,calendar,link,from,readWindow,cursor,revision,request,rememberSelection,reserveGeometry,
+    deviceActive,offline,approved,readCalendar,readContext,needMonth,remove,applyCalendar,accessRevoked,studioActive,calendarScroll]);
  useEffect(()=>{
   if(!restored||!calendar||role!=='owner'||!deviceActive)return;
   const ticket=generation.current;let live=true;
   void(async()=>{
     const period=from||currentAnchor.current||(await readContext().catch(()=>null))?.today;
     if(!period)return;
-    const first=view==='month'?monthGridStart(period):period;
-    const result=await readCalendar(period,first,addCivilDays(first,view==='week'?6:41),cursor).catch(()=>null);
+    const first=calendarStart(period,readWindow,studioActive);
+    const result=await readCalendar(period,first,addCivilDays(first,readWindow==='week'?6:41),cursor).catch(()=>null);
     if(!live||ticket!==generation.current)return;
     if(!result){
       if(fromDevice&&!reading.current){
@@ -291,7 +310,7 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
     applyCalendar(result,true,true);
   })();
   return()=>{live=false;};
- },[restored,calendar,role,deviceActive,device.coverage,from,view,cursor,readContext,readCalendar,applyCalendar,fromDevice,offline,needMonth]);
+ },[restored,calendar,role,deviceActive,device.coverage,from,readWindow,cursor,readContext,readCalendar,applyCalendar,fromDevice,offline,needMonth,studioActive]);
  function resetPeriod(day:string){rememberSelection(null);setFrom(day);setCursor(null);setPages([]);setSelected(null);}
  function refreshView(){
   if(approved){device.refresh();return;}
@@ -314,13 +333,31 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
  const ownerToday = role === 'owner' && !calendar;
  const ownerCalendar = role === 'owner' && calendar;
  const protectedViewGone=accessRevoked||(fromDevice&&!deviceActive);
+ const studioFirst = isCivilDay(displayedFrom) ? apexCalendarStart(displayedFrom, readWindow) : '';
+ const studioData = data && studioFirst && !error && !protectedViewGone && !home?.setup_required &&
+   data.from === studioFirst && data.to === addCivilDays(studioFirst, readWindow === 'month' ? 41 : 6) ? data : null;
  useEffect(()=>{
   if(!ownerCalendar||!deviceActive||accessRevoked||!fromDevice||!data||!isCivilDay(displayedFrom))return;
   if(!offline&&(device.phase!=='ready'||device.shellUnavailable))return;
-  const first=view==='month'?monthGridStart(displayedFrom):displayedFrom;
-  if(data.from!==first||data.to!==addCivilDays(first,view==='week'?6:41))return;
+  const first=calendarStart(displayedFrom,readWindow,studioActive);
+  if(data.from!==first||data.to!==addCivilDays(first,readWindow==='week'?6:41))return;
   rememberWorkspaceLaunch(subject,{locale,anchor:displayedFrom});
- },[ownerCalendar,deviceActive,accessRevoked,fromDevice,data,displayedFrom,offline,device.phase,device.shellUnavailable,view,subject,locale]);
+ },[ownerCalendar,deviceActive,accessRevoked,fromDevice,data,displayedFrom,offline,device.phase,device.shellUnavailable,readWindow,subject,locale,studioActive]);
+ const readStudioRoster = useCallback((item: CalendarSession, after: string | null, signal: AbortSignal) =>
+  request<DatePlan>('/api/planning', { action: 'read', program: item.program, day: item.day, after }, signal), [request]);
+ function selectStudioSession(item: CalendarSession | null) {
+  rememberSelection(item ? { program: item.program, day: item.day } : null);
+  setSelected(item);
+ }
+ function chooseStudioPeriod(next: ApexPeriod, date?: string) {
+  setView(next);
+  if (date && date !== displayedFrom) resetPeriod(date);
+  else if ((next === 'month') !== (view === 'month')) { setCursor(null); setPages([]); }
+ }
+ function studioPage(next: boolean) {
+  if (next && data?.next) { setPages(stack => [...stack, cursor]); setCursor(data.next); }
+  else if (!next && pages.length) { setCursor(pages.at(-1) ?? null); setPages(stack => stack.slice(0, -1)); }
+ }
  const ownerOperations = role === 'owner';
  function sessionStatus(item: CalendarSession) {
   return {draft:t('Draft','مسودة'),published:t('Published','منشور'),moved:t('Moved','منقول'),cancelled:t('Cancelled','ملغى')}[item.state];
@@ -442,10 +479,27 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
    ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
    : <Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{role==='trainer'?t('Open register','فتح سجل الحضور'):t('Open player training','فتح تدريبات اللاعب')}</Link>}
  </div>;
- return <div ref={scene} className={ownerCalendar ? "owner-operations operations-calendar" : ownerToday ? "owner-operations" : undefined} onClickCapture={event=>{const anchor=event.target instanceof Element?event.target.closest('a[href]'):null;if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(anchor instanceof HTMLAnchorElement)||anchor.target==='_blank'||anchor.getAttribute('href')?.startsWith('#'))return;const task=anchor.getAttribute('data-owner-today-task');if(ownerToday&&task){queueReturn.current=task;rememberSelection(null);}const center=scene.current?.querySelector<HTMLElement>('.workspace-center');departurePosition.current={center:center?.scrollTop??0,document:window.scrollY};}}><WorkspaceShell prefetch={prepared?false:undefined} scopeLabel={ownerToday?home?.context.branch_name:undefined} toolbarMinHeight={busy?checkingRegions.toolbar:0} locale={locale} role={role} module={role==='guardian'?'family':calendar?'training':'operations'} context={(!protectedViewGone&&home?.context.academy_name)||t('Academy workspace','مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref="#language" onNavigate={e=>{if(e.currentTarget.getAttribute('href')==='#language'){e.preventDefault();setLocale(ar?'en':'ar');}
+ const studioNotices = studioActive && <div className="ax-notices">
+ {busy&&!checkingHeight&&<p role="status">{checking?t('Checking for changes…','جارٍ التحقق من التغييرات…'):calendar?t('Loading this calendar…','جارٍ تحميل هذا التقويم…'):t('Loading your current tasks…','جارٍ تحميل مهامك الحالية…')}</p>}
+ {(error||accessRevoked)&&<p role="alert">{accessRevoked||error==='denied'?t('Access is no longer available. Choose your current workspace.','لم تعد الصلاحية متاحة. اختر مساحة عملك الحالية.'):error==='authentication_required'?t('Sign in again, then reload this view.','سجّل الدخول مجددًا، ثم أعد تحميل هذا العرض.'):t('This view is unavailable. Refresh to try again.','هذا العرض غير متاح. حدّثه للمحاولة مجددًا.')}</p>}{error&&calendar&&!accessRevoked&&<Button disabled={busy} onClick={()=>{resumeRecovery.current=null;setCursor(null);setPages([]);currentAnchor.current='';setResolvedAnchor('');setFrom('');setRevision(x=>x+1);}}>{t('Return to the current period','العودة للفترة الحالية')}</Button>}
+ {!busy&&!error&&home?.setup_required&&<section className="journey-card"><h2>{t('Finish academy setup','أكمل إعداد الأكاديمية')}</h2><p>{t('Your saved setup is ready to resume.','يمكنك استئناف الإعداد المحفوظ.')}</p><Link prefetch={false} className="button" href={base}>{t('Continue setup','متابعة الإعداد')}</Link></section>}
+
+ {missingCoverage&&<p role="status">{offline?t('This period is not on this device yet. Connect to prepare it.','هذه الفترة غير متاحة على هذا الجهاز بعد. اتصل بالإنترنت لتحضيرها.'):device.phase==='preparing'?t('Preparing this period on your device…','جارٍ تحضير هذه الفترة على جهازك…'):t('This period is not ready on this device. Check for changes to try again.','هذه الفترة غير جاهزة على هذا الجهاز. تحقّق من التغييرات للمحاولة مجددًا.')}</p>}
+ </div>;
+ return <div ref={scene} className={studioActive ? "owner-apex-calendar" : ownerCalendar ? "owner-operations operations-calendar" : ownerToday ? "owner-operations" : undefined} {...(studioActive?appearance.presentation:{})} onClickCapture={event=>{const anchor=event.target instanceof Element?event.target.closest('a[href]'):null;if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(anchor instanceof HTMLAnchorElement)||anchor.target==='_blank'||anchor.getAttribute('href')?.startsWith('#'))return;const task=anchor.getAttribute('data-owner-today-task');if(ownerToday&&task){queueReturn.current=task;rememberSelection(null);}const center=calendarScroll();departurePosition.current={center:center?.scrollTop??0,document:window.scrollY};}}><WorkspaceShell apex={studioActive} prefetch={prepared?false:undefined} scopeLabel={ownerToday?home?.context.branch_name:undefined} toolbarMinHeight={busy?checkingRegions.toolbar:0} locale={locale} role={role} module={role==='guardian'?'family':calendar?'training':'operations'} context={(!protectedViewGone&&home?.context.academy_name)||t('Academy workspace','مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref="#language" onNavigate={e=>{if(e.currentTarget.getAttribute('href')==='#language'){e.preventDefault();setLocale(ar?'en':'ar');}
  else if(publicOffline){e.preventDefault();const path=new URL(e.currentTarget.href);if(path.pathname.endsWith('/players')||path.pathname.endsWith('/calendar'))window.location.assign(path.href);}}}
- account={publicOffline?null:<UserButton/>} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(home&&!home.setup_required)&&!error&&!accessRevoked}/>} navigation={nav} guardianLink={role==='guardian'?link:undefined}>
- <WorkspacePanes arabic={ar} title={t('Session details','تفاصيل التدريب')} selected={Boolean(ownerOperations?selected:selectedKey)&&!error&&!protectedViewGone} blocked={busy} selectionKey={selectedKey?`${selectedKey.program}:${selectedKey.day}`:''} onBack={()=>{const key=selectionRef.current?`${selectionRef.current.program}:${selectionRef.current.day}`:'';rememberSelection(null);setSelected(null);requestAnimationFrame(()=>{const opener=rowOpener.current?.isConnected?rowOpener.current:document.querySelector<HTMLButtonElement>(`[data-occurrence="${CSS.escape(key)}"]`);opener?.focus({preventScroll:true});});}} inspector={selected&&!protectedViewGone?(ownerOperations?ownerInspector:roleInspector):busy&&selectedKey?<p role="status">{t('Checking current access…','جارٍ التحقق من الصلاحية الحالية…')}</p>:<div className="inspector-empty"><h3>{t('A useful next step','خطوتك التالية')}</h3><p>{t('Choose a session to see its context and open the right task.','اختر تدريباً لعرض سياقه وفتح المهمة المناسبة.')}</p></div>}>
+ account={publicOffline||studioActive?null:<UserButton/>} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(home&&!home.setup_required)&&!error&&!accessRevoked}/>} navigation={nav} guardianLink={role==='guardian'?link:undefined}>
+ {studioActive ?
+ <ApexCalendarStudio locale={locale} base={base} scope={studioScope} period={view} day={displayedFrom}
+  appearance={appearance} navigation={nav} account={publicOffline?null:<UserButton/>}
+  academy={academy} registerDeviceSubject={registerDeviceSubject} focusAllowed={!accessRevoked && error!=='denied' && error!=='setup_required'}
+  data={studioData} selected={selected} query={filter}
+  busy={busy} checking={checking} offline={offline} previous={Boolean(pages.length)} paged={Boolean(cursor)}
+  refreshDisabled={busy||offline||accessRevoked} classMedia={classMedia} notices={studioNotices}
+  searchRef={searchInput} refreshRef={reloadButton} resultsRef={resultsRegion} headerRef={taskHeader}
+  changePeriod={chooseStudioPeriod} changeDate={resetPeriod} changeQuery={setFilter} select={selectStudioSession}
+  openDate={destination} readRoster={readStudioRoster} paginate={studioPage} refresh={refreshView}/>
+ : <WorkspacePanes arabic={ar} title={t('Session details','تفاصيل التدريب')} selected={Boolean(ownerOperations?selected:selectedKey)&&!error&&!protectedViewGone} blocked={busy} selectionKey={selectedKey?`${selectedKey.program}:${selectedKey.day}`:''} onBack={()=>{const key=selectionRef.current?`${selectionRef.current.program}:${selectionRef.current.day}`:'';rememberSelection(null);setSelected(null);requestAnimationFrame(()=>{const opener=rowOpener.current?.isConnected?rowOpener.current:document.querySelector<HTMLButtonElement>(`[data-occurrence="${CSS.escape(key)}"]`);opener?.focus({preventScroll:true});});}} inspector={selected&&!protectedViewGone?(ownerOperations?ownerInspector:roleInspector):busy&&selectedKey?<p role="status">{t('Checking current access…','جارٍ التحقق من الصلاحية الحالية…')}</p>:<div className="inspector-empty"><h3>{t('A useful next step','خطوتك التالية')}</h3><p>{t('Choose a session to see its context and open the right task.','اختر تدريباً لعرض سياقه وفتح المهمة المناسبة.')}</p></div>}>
  <header ref={taskHeader} style={{minHeight:busy&&checkingRegions.header?checkingRegions.header:undefined}} className="task-header"><div ref={headerContent} style={{minWidth:busy&&checkingRegions.headerWidth?`min(100%, ${checkingRegions.headerWidth}px)`:undefined}}>{!ownerOperations&&<p className="eyebrow">{role==='trainer'?t('Trainer','مدرب'):t('Guardian','ولي الأمر')}</p>}<h1>{title}</h1>{(home?.context.today||busy)&&<p ref={headerContext} style={{minHeight:busy&&checkingRegions.context?checkingRegions.context:undefined}}>{home?.context.today?<><bdi>{ownerCalendar?t('Session times follow each branch timezone.','تتبع أوقات التدريبات المنطقة الزمنية لكل فرع.'):ownerToday?new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{dateStyle:'full',timeZone:'UTC'}).format(new Date(home.context.today+'T12:00:00Z')):home.context.today}</bdi>{!ownerOperations&&<> · <bdi>{home.context.timezone}</bdi></>}</>:<span aria-hidden="true">&#160;</span>}</p>}</div><div className={ownerOperations?"operations-header-actions":undefined}>
  {ownerToday&&(home&&!home.setup_required
   ? <Link prefetch={false} className="operations-calendar-link" href={calendarHref}>{t('Open calendar','فتح التقويم')}</Link>
@@ -575,5 +629,5 @@ export function ExperienceJourney({locale:initialLocale,academy,role,calendar=fa
  {!calendar&&role!=='owner'&&<section className="experience-task-grid apex-role-summary-grid">{(role==='guardian'?['next_session','recent_attendance','latest_feedback']:['next_session']).map(key=>{const p=home?.panels?.[key],item=p?.item;return <section key={key} className={`experience-task-card apex-role-summary-card module-${key==='latest_feedback'?'development':'family'}`}><h2>{key==='next_session'?t('Next session','التدريب القادم'):key==='recent_attendance'?t('Latest session attendance','حضور آخر تدريب'):t('Latest published feedback','آخر ملاحظات منشورة')}</h2>{p?.state==='unavailable'?<p>{t('Unavailable for this link','غير متاح لهذا الارتباط')}</p>:item?<><h3>{item.title}</h3>{item.starts_at&&item.ends_at&&item.timezone&&<><p className="apex-role-meta"><bdi>{sessionTime(locale,item.timezone,item.starts_at,item.ends_at).date} · {sessionTime(locale,item.timezone,item.starts_at,item.ends_at).time}</bdi></p><p className="apex-role-status-pill">{new Date(item.starts_at)>new Date()?t('Scheduled','مجدول'):item.status==='present'?t('Present','حاضر'):item.status==='absent'?t('Absent','غائب'):t('Unmarked','غير مسجل')}</p></>}<Link prefetch={false} className="apex-role-card-link" href={key==='latest_feedback'?`${base}/guardian/development?link=${link}&assessment=${item.id}`:role==='trainer'?`${base}/attendance/${item.id}`:`${base}/guardian/training?link=${link}&event=${item.id}&from=${item.date??home?.context.today}`}>{t('Open details','فتح التفاصيل')}</Link></>:<p className="apex-role-empty">{key==='next_session'?t('No upcoming published session.','لا تدريب منشور قادم.'):key==='recent_attendance'?t('No completed published session yet.','لا تدريب منشور منتهٍ بعد.'):t('Nothing published yet.','لم يُنشر شيء بعد.')}</p>}</section>;})}</section>}
  {home?.as_of&&<p className="experience-freshness">{t('Checked at','تم التحقق في')} <bdi>{new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{timeStyle:'short',timeZone:home.context.timezone}).format(new Date(home.as_of))}</bdi> · {fromDevice?t('From your prepared device.','من البيانات المحضّرة على جهازك.'):t('Current access is checked on every request.','تُراجع الصلاحية الحالية مع كل طلب.')}</p>}
  </div>}
- </WorkspacePanes></WorkspaceShell></div>;
+ </WorkspacePanes>}</WorkspaceShell></div>;
 }

@@ -14,11 +14,24 @@ import {Button,Input,Select} from './ui/controls';
 import {isAttendanceReceipt,isRegisterReceipt} from '@/lib/attendance';
 import type {AttendanceRoster,AttendancePlayer,AttendanceHistory} from '@/lib/attendance';
 const PreparedRegisterPanel=dynamic(()=>import('./prepared-register-panel'));
-type Props={locale:string;academy:string;event:string;deviceSubject?:string};
+type FocusPresentation={from:string;href:string;onReturn:(changed?:boolean)=>void};
+type Props={locale:string;academy:string;event:string;deviceSubject?:string;focus?:FocusPresentation};
 class Failure extends Error{constructor(public code:string){super(code);}}
+function FocusStatus({locale,focus,children}:{locale:string;focus:FocusPresentation;children:React.ReactNode}) {
+ return <div className="ax-register-initial">
+  <Button data-ax-focus-exit onClick={()=>focus.onReturn()}>{locale==='ar'?'العودة إلى التقويم':'Back to calendar'}</Button>
+  {children}
+ </div>;
+}
 export default function AttendanceWorkspace(props:Props){
  const session=useUser(),[expired,setExpired]=useState(false);
  useEffect(()=>{if(session.isLoaded)return;const timer=setTimeout(()=>setExpired(true),15000);return()=>clearTimeout(timer);},[session.isLoaded]);
+ if(props.focus&&(!session.isLoaded||!session.user||props.deviceSubject&&props.deviceSubject!==session.user.id)){
+  const ar=props.locale==='ar';
+  return <FocusStatus locale={props.locale} focus={props.focus}>
+   <p role="status">{session.isLoaded||expired?(ar?'تحقّق من تسجيل الدخول.':'Check your sign-in.'):(ar?'تحميل الدخول…':'Loading sign-in…')}</p>
+  </FocusStatus>;
+ }
  if(!session.isLoaded)return <PublicWorkspace locale={props.locale} title="AcademyOS"><p role="status">{props.locale==='ar'?(expired?'تعذر تحميل الدخول.':'تحميل الدخول…'):(expired?'Sign-in unavailable.':'Loading sign-in…')}</p>{expired&&<Button onClick={()=>window.location.reload()}>{props.locale==='ar'?'إعادة المحاولة':'Retry'}</Button>}</PublicWorkspace>;
  if(!session.user)return <PublicWorkspace locale={props.locale} title="AcademyOS"><a href={`/${props.locale}/sign-in`}>{props.locale==='ar'?'تسجيل الدخول':'Sign in again'}</a></PublicWorkspace>;
  if(props.deviceSubject&&props.deviceSubject!==session.user.id)return <PublicWorkspace locale={props.locale} title="AcademyOS"><p role="status">{props.locale==='ar'?'أعد فتح مساحة العمل للتحقّق من حسابك.':'Reopen the workspace to verify your current account.'}</p></PublicWorkspace>;
@@ -42,16 +55,24 @@ function AttendanceEntry(props:Props&{subject:string}) {
      return slot?.event===props.event&&slot.namespace?'prepared':'online';
    }catch{return 'online';}
  },()=> 'opening');
- if(mode==='opening')return <PublicWorkspace locale={props.locale} title="AcademyOS"><p role="status">{props.locale==='ar'?'جارٍ فتح الحضور…':'Opening attendance…'}</p></PublicWorkspace>;
+ if(mode==='opening'){
+  const status=<p role="status">{props.locale==='ar'?'جارٍ فتح الحضور…':'Opening attendance…'}</p>;
+  return props.focus?<FocusStatus locale={props.locale} focus={props.focus}>{status}</FocusStatus>:<PublicWorkspace locale={props.locale} title="AcademyOS">{status}</PublicWorkspace>;
+ }
  const local=eligible&&mode!=='original'&&!onlinePlayer&&mode==='prepared';
+ if(local&&props.focus)return <FocusStatus locale={props.locale} focus={props.focus}>
+  <p>{props.locale==='ar'?'السجل جاهز على هذا الجهاز.':'This register is prepared on this device.'}</p>
+  <a className="button" href={props.focus.href}>{props.locale==='ar'?'فتح السجل المُحضّر':'Open prepared register'}</a>
+ </FocusStatus>;
  return local?<PreparedRegisterPanel locale={props.locale} scope={props} normal account={<UserButton/>} initialView={localView}
    onInspect={inspect} onCancel={()=>setOnlinePlayer('online')}/>:
    <AttendanceJourney {...props} locale={localView?.locale??props.locale} initialPlayer={onlinePlayer==='online'||onlinePlayer==='setup'?undefined:onlinePlayer??undefined}
-     allowPrepare={Boolean(eligible)} onSetup={()=>setOnlinePlayer('setup')} onInspect={inspect}
+     allowPrepare={Boolean(eligible)&&!props.focus} onSetup={()=>setOnlinePlayer('setup')} onInspect={inspect}
      onLocalReturn={mode==='prepared'?()=>setOnlinePlayer(null):undefined}/>;
 }
-function AttendanceJourney({locale:initialLocale,academy,event,subject,deviceSubject,initialPlayer,allowPrepare,onLocalReturn,onSetup,onInspect}:Props&{subject:string;initialPlayer?:string;allowPrepare?:boolean;onLocalReturn?:()=>void;onSetup:()=>void;onInspect:(id:string,view:PreparedRegisterView)=>void}){
- const sessionSource=useOwnerSessionSource();
+function AttendanceJourney({locale:initialLocale,academy,event,subject,deviceSubject,focus,initialPlayer,allowPrepare,onLocalReturn,onSetup,onInspect}:Props&{subject:string;initialPlayer?:string;allowPrepare?:boolean;onLocalReturn?:()=>void;onSetup:()=>void;onInspect:(id:string,view:PreparedRegisterView)=>void}){
+ const routeSource=useOwnerSessionSource();
+ const sessionSource=focus?{returnTo:'calendar' as const,from:focus.from}:routeSource;
  const [setupOpen,setSetupOpen]=useState(false);
  const setupOpener=useRef<HTMLButtonElement>(null),restoreSetupFocus=useRef(false);
  useEffect(()=>{
@@ -67,6 +88,8 @@ function AttendanceJourney({locale:initialLocale,academy,event,subject,deviceSub
  const[stage,setStage]=useState<'detail'|'edit'|'review'|'unknown'>('detail'),[intent,setIntent]=useState<'present'|'absent'>('present'),[reason,setReason]=useState(''),[ack,setAck]=useState(false),[pending,setPending]=useState<string|null>(null);
  const[busy,setBusy]=useState(false),[readMode,setReadMode]=useState<'history'|'resume'|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[denied,setDenied]=useState(false),[readFailed,setReadFailed]=useState(false),[cursor,setCursor]=useState<string|null>(null);
  const [draft,setDraft]=useState<Record<string,{player:AttendancePlayer;status:'present'|'absent'}>>({}),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[registerReview,setRegisterReview]=useState(false);
+ const savedDuringFocus=useRef(false);
+ useEffect(()=>{if(notice==='saved')savedDuringFocus.current=true;},[notice]);
  const dialog=useRef<HTMLDialogElement>(null),registerOpener=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(registerReview)dialog.current?.showModal();else dialog.current?.close();},[registerReview]);
  const opener=useRef<HTMLButtonElement|null>(null);
@@ -104,6 +127,11 @@ function AttendanceJourney({locale:initialLocale,academy,event,subject,deviceSub
  useEffect(()=>{const refresh=()=>{if(!setupOpen&&!lock.current&&!dirty&&!uncertain)void run(async()=>{await read(null,true);setHistory(null);},'resume');};window.addEventListener('focus',refresh);window.addEventListener('online',refresh);return()=>{window.removeEventListener('focus',refresh);window.removeEventListener('online',refresh);};});
  useEffect(()=>{if(!dirty&&!uncertain)return;const guard=(e:BeforeUnloadEvent)=>{e.preventDefault();};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[dirty,uncertain]);
  const clearDetails=()=>{if(busy||uncertain)return;if((stage==='edit'||stage==='review')&&!window.confirm(t('Discard this unsaved choice?','تجاهل الاختيار غير المحفوظ؟')))return;setStage('detail');setSelected(null);setHistory(null);requestAnimationFrame(()=>opener.current?.focus());};
+ function returnFromFocus(){
+  if(!focus||busy||lock.current||uncertain)return;
+  if(dirty&&!window.confirm(t('Discard this unsaved attendance choice?','تجاهل اختيار الحضور غير المحفوظ؟')))return;
+  focus.onReturn(savedDuringFocus.current);
+ }
  function navigate(e:MouseEvent<HTMLAnchorElement>){e.preventDefault();if(busy||uncertain)return;const href=e.currentTarget.getAttribute('href');if(href==='#register'){clearDetails();return;}if(href==='#language'){setLocale(ar?'en':'ar');return;}if(dirty&&!window.confirm(t('Discard this unsaved attendance choice?','تجاهل اختيار الحضور غير المحفوظ؟')))return;if(href)router.push(href);}
  async function save(){if(!selected||!data||!ack||uncertain)return;await run(async()=>{const op=crypto.randomUUID();try{sessionStorage.setItem(key,op);}catch{throw new Failure('storage_unavailable');}setPending(op);try{const receipt=await call({action:'mark',player:selected.id,status:intent,version:selected.version,reason:selected.version?reason.trim():null,captured_at:new Date().toISOString(),op});if(!isAttendanceReceipt(receipt,event)||receipt.player!==selected.id||receipt.status!==intent||receipt.version!==selected.version+1)throw new Failure('unavailable');forget();setStage('detail');setHistory(null);setNotice('saved');try{await read();}catch(e){fail(e);setReadFailed(true);}}catch(e){const code=e instanceof Failure?e.code:'unavailable';if(['denied','invalid','limited','stale','conflict','owner_correction_required','window_closed'].includes(code)){forget();setStage('detail');fail(e);if(code==='stale')await read();}else{setStage('unknown');fail(e);}}});}
  async function saveRegister(){if(!data||uncertain||!Object.keys(draft).length)return;const choices=Object.values(draft);setNotice('');setRegisterReview(false);await run(async()=>{const op=crypto.randomUUID();try{sessionStorage.setItem(key,op);}catch{throw new Failure('storage_unavailable');}setPending(op);let committed=false;try{const r=await call({action:'register',marks:choices.map(x=>({player:x.player.id,status:x.status,version:0})),captured_at:new Date().toISOString(),op});if(!isRegisterReceipt(r,event,op)||r.count!==choices.length)throw new Failure('unavailable');committed=true;forget();setDraft({});setNotice('saved');setHistory(null);await read();}catch(e){if(committed){fail(e);setReadFailed(true);return;}const code=e instanceof Failure?e.code:'unavailable';if(['denied','invalid','limited','stale','conflict','window_closed'].includes(code)){forget();setStage('detail');fail(e);}else{setStage('unknown');fail(e);}}});}
@@ -138,7 +166,8 @@ function AttendanceJourney({locale:initialLocale,academy,event,subject,deviceSub
    </details>
  </div>;
  if(setupOpen&&data?.owner&&!denied&&!uncertain)return <PreparedRegisterPanel locale={locale} scope={{subject,academy,event}} normal account={<UserButton/>} onCancel={nextLocale=>{restoreSetupFocus.current=true;setLocale(nextLocale);setSetupOpen(false);}} onInspect={(id,view)=>{setLocale(view.locale);setSetupOpen(false);onInspect(id,view);void run(async()=>{const roster=await read();setSelected(roster.players.find(player=>player.id===id)??null);});}}/>;
- return <div className="attendance-theme"><WorkspaceShell role={data?.owner?'owner':data?'trainer':'workspace'} module="attendance" locale={locale} context={data?(data.owner?t('Academy Owner workspace','مساحة مالك الأكاديمية'):t('Trainer workspace','مساحة المدرب')):t('Academy workspace','مساحة الأكاديمية')} title={t('Training · Attendance','التدريب · الحضور')} homeHref={`/${locale}/workspace`} languageHref="#language" onNavigate={navigate} account={<UserButton/>} navigation={[{href:`/${locale}/workspace`,label:t('Your workspaces','مساحاتك')},{href:backHref,label:t('Session schedule','جدول التدريب')},{href:'#register',label:t('Attendance','الحضور'),current:true}]}><WorkspacePanes modalOnPhone contextLabel={t('Details','التفاصيل')} paneActions={registerControls} title={t('Player attendance','حضور اللاعب')} arabic={ar} selected={!!selected&&!uncertain} selectionKey={`${selected?.id}:${stage}`} blocked={busy||uncertain} onBack={clearDetails} inspector={denied||uncertain?null:detail}><div className="register-heading"><h1>{t('Session attendance','حضور التدريب')}</h1><span role={resumeBusy?'status':undefined} className={`attendance-status apex-role-badge ${Object.keys(draft).length?'unsaved':resumeBusy?'':'register-idle'}`}>{Object.keys(draft).length?t('Unsaved choices','اختيارات غير محفوظة'):resumeBusy?t('Checking changes','التحقق من التغييرات'):t('Current register','القائمة الحالية')}</span></div>{onLocalReturn&&<Button disabled={dirty||busy||uncertain} onClick={onLocalReturn}>{t('Back to register','العودة إلى الحضور')}</Button>}{!denied&&!selected&&!uncertain&&messages}{uncertain&&<div className="register-recovery">{detail}</div>}{denied?<p role="alert">{labels.denied}</p>:showRoster?<><p className="register-meta"><strong>{data.projection.name}</strong> · {[data.projection.branch, ar ? data.projection.sport_ar : data.projection.sport].filter(Boolean).join(" · ")} · <bdi>{timeFormat.formatRange(new Date(data.starts_at),new Date(data.ends_at))}</bdi> · <bdi>{data.projection.timezone}</bdi></p>{!data.open&&<p role="status">{labels.window_closed}</p>}<div className="register-summary" role="status">{(['present','absent','unmarked'] as const).map(v=><div key={v} className={v}><strong>{formatCount(locale,counts[v])}</strong>{status(v==='unmarked'?null:v)}</div>)}</div><p className="register-counts">{t(allLoaded?'Counts include unsaved selections.':'Status counts cover loaded players only. Unloaded players are not inferred absent.',allLoaded?'الأعداد تشمل الاختيارات غير المحفوظة.':'الأعداد تخص اللاعبين المحمّلين فقط. لا يُفترض غياب غير المحمّلين.')} {t('Saved','محفوظ')}: {formatCount(locale,data.saved)}</p>{data.protected&&<p>{t('Attendance recorded: date, roster and publication are protected from changes.','سُجّل حضور: التاريخ والقائمة والنشر محمية من التغيير.')}</p>}{data.players.length?<>
+ const registerBody=<>
+<div className="register-heading">{focus?<h2>{data?.projection.name??t('Session attendance','حضور التدريب')}</h2>:<h1>{t('Session attendance','حضور التدريب')}</h1>}<span role={resumeBusy?'status':undefined} className={`attendance-status apex-role-badge ${Object.keys(draft).length?'unsaved':resumeBusy?'':'register-idle'}`}>{Object.keys(draft).length?t('Unsaved choices','اختيارات غير محفوظة'):resumeBusy?t('Checking changes','التحقق من التغييرات'):t('Current register','القائمة الحالية')}</span></div>{onLocalReturn&&<Button disabled={dirty||busy||uncertain} onClick={onLocalReturn}>{t('Back to register','العودة إلى الحضور')}</Button>}{!denied&&!selected&&!uncertain&&messages}{uncertain&&<div className="register-recovery">{detail}</div>}{denied?<p role="alert">{labels.denied}</p>:showRoster?<><p className="register-meta"><strong>{data.projection.name}</strong> · {[data.projection.branch, ar ? data.projection.sport_ar : data.projection.sport].filter(Boolean).join(" · ")} · <bdi>{timeFormat.formatRange(new Date(data.starts_at),new Date(data.ends_at))}</bdi> · <bdi>{data.projection.timezone}</bdi></p>{!data.open&&<p role="status">{labels.window_closed}</p>}<div className="register-summary" role="status">{(['present','absent','unmarked'] as const).map(v=><div key={v} className={v}><strong>{formatCount(locale,counts[v])}</strong>{status(v==='unmarked'?null:v)}</div>)}</div><p className="register-counts">{t(allLoaded?'Counts include unsaved selections.':'Status counts cover loaded players only. Unloaded players are not inferred absent.',allLoaded?'الأعداد تشمل الاختيارات غير المحفوظة.':'الأعداد تخص اللاعبين المحمّلين فقط. لا يُفترض غياب غير المحمّلين.')} {t('Saved','محفوظ')}: {formatCount(locale,data.saved)}</p>{data.protected&&<p>{t('Attendance recorded: date, roster and publication are protected from changes.','سُجّل حضور: التاريخ والقائمة والنشر محمية من التغيير.')}</p>}{data.players.length?<>
  <div className="register-filters"><label>{t('Find a loaded player','البحث في اللاعبين المحمّلين')}<Input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>{t('Show','عرض')}<Select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">{t('All loaded','كل المحمّلين')}</option><option value="unmarked">{status(null)}</option><option value="selected">{t('Unsaved','غير محفوظ')}</option><option value="saved">{t('Saved','محفوظ')}</option></Select></label></div>
  <p className="register-loaded">{t('Loaded','المحمّل')}: {formatCount(locale,data.players.length)} / {formatCount(locale,data.count)} · {t('Selected, not saved','مختار غير محفوظ')}: {formatCount(locale,Object.keys(draft).length)}</p>
  {error==='stale'&&<Button disabled={busy} onClick={()=>void latest()}>{t('Load latest register; choices stay selected','تحميل القائمة الأحدث مع إبقاء الاختيارات')}</Button>}
@@ -149,7 +178,23 @@ function AttendanceJourney({locale:initialLocale,academy,event,subject,deviceSub
  </li>)}</ul>
  {data.more&&<Button disabled={busy||uncertain} onClick={()=>void run(()=>read(cursor))}>{t('Load next players — keep choices','تحميل التالي مع الاحتفاظ بالاختيارات')}</Button>}
  <div className="register-savebar apex-register-bar"><p>{t('Selected','المحدد')}: {formatQuantity(locale,Object.keys(draft).length,'change')}. {t('Unmarked never means Absent.','عدم التسجيل لا يعني الغياب.')}</p><Button className="register-primary" ref={registerOpener} disabled={busy||uncertain||!data.open||!Object.keys(draft).length||Object.keys(draft).some(id=>data.players.some(p=>p.id===id&&p.version>0))} onClick={()=>setRegisterReview(true)}>{t('Review register','مراجعة الحضور')}</Button></div>
- </>:<div className="journey-card apex-focus-card"><p>{t('No players on this published roster. No absence is assumed.','لا لاعبون بهذه القائمة المنشورة. لا نفترض الغياب.')}</p></div>}</>:!uncertain?<div className="journey-card apex-focus-card">{!busy&&!error&&<p role="status">{t('Load the register to see current attendance.','حمّل القائمة لعرض الحضور الحالي.')}</p>}<Button disabled={busy} onClick={()=>void run(()=>read())}>{t('Load roster','تحميل القائمة')}</Button></div>:null}</WorkspacePanes>
- <dialog ref={dialog} className="register-dialog" aria-labelledby="register-review-title" onCancel={e=>{e.preventDefault();setRegisterReview(false);registerOpener.current?.focus();}}><h2 id="register-review-title">{t('Review your register','مراجعة الحضور')}</h2><p>{t('All selected new marks save together. If any current check fails, none are saved.','تُحفظ الاختيارات الجديدة معاً. إذا فشل أي فحص فلا تُحفظ تسجيلات جديدة.')}</p><ul>{Object.values(draft).map(x=><li key={x.player.id}>{x.player.name} · {status(null)} → {status(x.status)}</li>)}</ul><p className="register-unmarked-note">{t('Unmarked','دون تسجيل حضور')}: {formatQuantity(locale,Math.max(0,(data?.count??0)-(data?.saved??0)-Object.keys(draft).length),'player')}. {t('They will not be recorded absent.','لن يُسجّلوا غائبين.')}</p><p>{t('Unselected players stay unmarked. Existing saved marks require correction.','يبقى غير المختارين دون تسجيل. التسجيلات المحفوظة تتطلب التصحيح.')}</p><Button onClick={()=>{setRegisterReview(false);registerOpener.current?.focus();}}>{t('Keep editing','متابعة الاختيار')}</Button><Button className="register-primary" onClick={()=>void saveRegister()}>{t('Save selected marks','حفظ التسجيلات المختارة')}</Button></dialog>
+ </>:<div className="journey-card apex-focus-card"><p>{t('No players on this published roster. No absence is assumed.','لا لاعبون بهذه القائمة المنشورة. لا نفترض الغياب.')}</p></div>}</>:!uncertain?<div className="journey-card apex-focus-card">{!busy&&!error&&<p role="status">{t('Load the register to see current attendance.','حمّل القائمة لعرض الحضور الحالي.')}</p>}<Button disabled={busy} onClick={()=>void run(()=>read())}>{t('Load roster','تحميل القائمة')}</Button></div>:null}</>;
+ const review=<dialog ref={dialog} className="register-dialog" aria-labelledby="register-review-title" onCancel={e=>{e.preventDefault();setRegisterReview(false);registerOpener.current?.focus();}}><h2 id="register-review-title">{t('Review your register','مراجعة الحضور')}</h2><p>{t('All selected new marks save together. If any current check fails, none are saved.','تُحفظ الاختيارات الجديدة معاً. إذا فشل أي فحص فلا تُحفظ تسجيلات جديدة.')}</p><ul>{Object.values(draft).map(x=><li key={x.player.id}>{x.player.name} · {status(null)} → {status(x.status)}</li>)}</ul><p className="register-unmarked-note">{t('Unmarked','دون تسجيل حضور')}: {formatQuantity(locale,Math.max(0,(data?.count??0)-(data?.saved??0)-Object.keys(draft).length),'player')}. {t('They will not be recorded absent.','لن يُسجّلوا غائبين.')}</p><p>{t('Unselected players stay unmarked. Existing saved marks require correction.','يبقى غير المختارين دون تسجيل. التسجيلات المحفوظة تتطلب التصحيح.')}</p><Button onClick={()=>{setRegisterReview(false);registerOpener.current?.focus();}}>{t('Keep editing','متابعة الاختيار')}</Button><Button className="register-primary" onClick={()=>void saveRegister()}>{t('Save selected marks','حفظ التسجيلات المختارة')}</Button></dialog>;
+ if(focus)return <div className="attendance-theme ax-register-focus">
+  <header className="ax-between ax-register-header">
+   <span className="ax-eyebrow">{t('Focus · attendance','تركيز · الحضور')}</span>
+   <Button type="button" data-ax-focus-exit disabled={busy||uncertain} onClick={returnFromFocus}>{t('Back to calendar','العودة إلى التقويم')}</Button>
+  </header>
+  <div className="ax-register-body">
+   {registerBody}
+   {selected&&!uncertain&&<section className="ax-register-detail" aria-label={t('Player attendance','حضور اللاعب')}>
+    <Button type="button" disabled={busy} onClick={clearDetails}>{t('Back to register','العودة إلى الحضور')}</Button>
+    {detail}
+   </section>}
+  </div>
+  {review}
+ </div>;
+ return <div className="attendance-theme"><WorkspaceShell role={data?.owner?'owner':data?'trainer':'workspace'} module="attendance" locale={locale} context={data?(data.owner?t('Academy Owner workspace','مساحة مالك الأكاديمية'):t('Trainer workspace','مساحة المدرب')):t('Academy workspace','مساحة الأكاديمية')} title={t('Training · Attendance','التدريب · الحضور')} homeHref={`/${locale}/workspace`} languageHref="#language" onNavigate={navigate} account={<UserButton/>} navigation={[{href:`/${locale}/workspace`,label:t('Your workspaces','مساحاتك')},{href:backHref,label:t('Session schedule','جدول التدريب')},{href:'#register',label:t('Attendance','الحضور'),current:true}]}><WorkspacePanes modalOnPhone contextLabel={t('Details','التفاصيل')} paneActions={registerControls} title={t('Player attendance','حضور اللاعب')} arabic={ar} selected={!!selected&&!uncertain} selectionKey={`${selected?.id}:${stage}`} blocked={busy||uncertain} onBack={clearDetails} inspector={denied||uncertain?null:detail}>{registerBody}</WorkspacePanes>
+ {review}
  </WorkspaceShell></div>;
 }
