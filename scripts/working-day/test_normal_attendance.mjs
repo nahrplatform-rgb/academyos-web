@@ -410,8 +410,12 @@ try{
  await settled();before=state.events.length;
  await page.getByLabel('Find a loaded player',{exact:true}).fill(' ');
  await page.locator('.register-person button').first().click();
+ await page.getByRole('link',{name:'العربية',exact:true}).click();
+ const historyAndCorrections=button('السجل والتصحيحات');
+ await expect(historyAndCorrections).toBeEnabled();
  const scroll=await page.locator('.workspace-center').evaluate(el=>{el.scrollTop=240;return el.scrollTop;});
- await page.getByRole('link',{name:'العربية',exact:true}).click();await button('السجل والتصحيحات').click();
+ assert.ok(scroll>1,'Prepared register fixture exercises a scrolled return');
+ await historyAndCorrections.click();
  await expect(button('تصحيح التسجيل المحفوظ')).toBeVisible();await expect(button('عرض السجل')).toBeVisible();
  const selectedName=await page.locator('.register-person button[aria-pressed=true]').innerText();
  const onlineQuery=page.getByLabel('البحث في اللاعبين المحمّلين',{exact:true});
@@ -476,7 +480,7 @@ try{
  await button('العودة إلى الحضور').click();await expect(page.getByText('١٨ / ١٨ محمّلون من هذا الجهاز',{exact:true})).toBeVisible();
  await expect(page.getByLabel('البحث في اللاعبين المحمّلين',{exact:true})).toHaveValue(' ');
  await expect(page.locator('.register-person button').first()).toHaveAttribute('aria-pressed','true');
- assert.ok(Math.abs(await page.locator('.workspace-center').evaluate(el=>el.scrollTop)-scroll)<=1);
+ await expect.poll(async()=>Math.abs(await page.locator('.workspace-center').evaluate(el=>el.scrollTop)-scroll)).toBeLessThanOrEqual(1);
  await page.getByRole('link',{name:'English',exact:true}).click();await settled();
  assert.equal(state.events.slice(before,resumeStart).filter(r=>r.route==='attendance'&&r.action==='roster').length,1);
  assert.equal(apiAfter(localReturnStart).filter(r=>r.route==='attendance'&&r.action==='roster').length,0);

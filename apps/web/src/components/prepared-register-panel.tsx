@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useEffectEvent,useRef,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
+import {useEffect,useEffectEvent,useLayoutEffect,useRef,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import {listenForVisibleResume} from '@/lib/visible-resume';
 import {Button,Input,Select} from './ui/controls';
 import {useConfirmDialog} from './ui/confirm-dialog';
@@ -139,15 +139,12 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,presen
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[subject,academy,event,offline,offlineGeneration]);
 
-  useEffect(()=>{
-    if(!hasAccess||!initialView||restored.current)return;
+  useLayoutEffect(()=>{
+    if(!hasAccess||!initialView||restored.current||!region.current)return;
+    const pane=region.current.closest('.workspace-center');
+    if(pane)pane.scrollTop=initialView.paneScroll;
+    window.scrollTo(0,initialView.windowScroll);
     restored.current=true;
-    const frame=requestAnimationFrame(()=>{
-      const pane=region.current?.closest('.workspace-center');
-      if(pane)pane.scrollTop=initialView.paneScroll;
-      window.scrollTo(0,initialView.windowScroll);
-    });
-    return()=>cancelAnimationFrame(frame);
   },[hasAccess,initialView]);
 
   useEffect(()=>{

@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "ce9ec791e0b9bd7487ccb8eb5cedfe8b2ce743c4",
+  "source_anchor": "797243d6aa0887d980045999813efaded711a0e9",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -720,8 +720,8 @@
     },
     {
       "path": "apps/web/src/components/prepared-register-panel.tsx",
-      "sha256": "245e4787127091b1fb6f386c6064b205e82292a5b955809b642fac839f78ffaf",
-      "bytes": 36210
+      "sha256": "40736e54065c8b7b413bf3db3cc6bb9a3831b4d861d89ef6893b907220f610ed",
+      "bytes": 36147
     },
     {
       "path": "apps/web/src/components/prepared-register-session.tsx",
