@@ -126,6 +126,7 @@ function ProgramPlanningJourney({ locale: routeLocale, academy, program, subject
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [recoveryOutcome, setRecoveryOutcome] = useState<'cancelled' | 'committed' | 'recovered' | null>(null);
+  const [checkingSavedPreparation, setCheckingSavedPreparation] = useState(false);
   const [denied, setDenied] = useState(false);
   const [readFailed, setReadFailed] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -281,7 +282,17 @@ function ProgramPlanningJourney({ locale: routeLocale, academy, program, subject
       } else if (body.act !== 'prepare') {
         showToast(t('Preparation updated.', 'تُحدّث التجهيز.'), 'success');
       }
-      try { await read(result.job, null, body.act === 'players' ? weekday : null); await list(); } catch (e) { setReadFailed(true); fail(e); }
+      const readingPreparation = body.act === 'prepare';
+      if (readingPreparation) setCheckingSavedPreparation(true);
+      try {
+        await read(result.job, null, body.act === 'players' ? weekday : null);
+        await list();
+      } catch (e) {
+        setReadFailed(true);
+        fail(e);
+      } finally {
+        if (readingPreparation && live.current) setCheckingSavedPreparation(false);
+      }
       return result;
     } catch (e) {
       const code = e instanceof Failure ? e.code : 'unavailable';
@@ -543,6 +554,9 @@ function ProgramPlanningJourney({ locale: routeLocale, academy, program, subject
 
   const detail = (
     <section>
+      {checkingSavedPreparation && !denied && (
+        <p role="status">{t('Date checks saved. Loading the current preparation…', 'حُفظ فحص التواريخ. جارٍ تحميل التجهيز الحالي…')}</p>
+      )}
       {recoveryOutcome && !denied && !pending && (
         <p role="status">
           {recoveryOutcome === 'cancelled'

@@ -372,7 +372,7 @@ function ChangeJourney({ locale: routeLocale, academy, program, day, subject }: 
           ? t('Original operation did not commit and is cancelled.', 'لم تُحفظ العملية الأصلية وحُسم إلغاؤها.')
           : t('Original change confirmed.', 'تأكد التغيير الأصلي.')}</p>
       )}
-      {savedNotice && readFailed && (
+      {savedNotice && readFailed && error && !denied && (
         <p role="alert" className="journey-error">
           {t('Change confirmed; the current read failed. Load the current date instead of saving again.', 'تأكد التغيير؛ فشلت القراءة الحالية. حمّل التاريخ الحالي ولا تحفظ مجدداً.')}
         </p>

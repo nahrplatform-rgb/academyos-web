@@ -7,6 +7,7 @@ export async function checkPublicationSaveFollowup({browser,origin,out,academy,p
  const cases=[],gaps=[];
  for(const locale of ['en','ar'])for(const kind of ['publish','withdraw'])for(const act of (baseline?['activate']:['activate','cancel','create']))for(const outcome of ['success','read_failure','lost_reply','denied_read','context_failure']){
   const ar=locale==='ar',t=(en,a)=>ar?a:en,cancel=act==='cancel',create=act==='create',exact=act!=='create'&&outcome!=='context_failure';
+  const lost=outcome==='lost_reply'||outcome==='context_failure';
   const pc=await browser.newContext({viewport:{width:ar?390:1440,height:900}}),page=await pc.newPage();
   const calls=[],errors=[],documents=[],ops=new Map(),jobId='00000000-0000-4000-8000-000000000029';
   let job={job:jobId,program,kind,version:7,state:'ready',from:record.definition.from,to:record.definition.to,weekdays:[0,2,4],
@@ -17,7 +18,11 @@ export async function checkPublicationSaveFollowup({browser,origin,out,academy,p
   const button=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true});
   const confirmedText=t('All reviewed visibility changes committed together.','حُفظت كل تغييرات الظهور المراجعة معاً.');
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
-  const saved=()=>act!=='activate'?page.getByRole('status').filter({hasText:new RegExp('^(Preparation change confirmed\\.|Original operation confirmed\\.|تأكد تغيير التجهيز\\.|تأكدت العملية الأصلية\\.)$')}):page.getByRole('status').filter({hasText:confirmedText});
+  const saved=()=>page.getByText(act==='activate'
+   ?confirmedText
+   :lost?t('Original operation confirmed.','تأكدت العملية الأصلية.')
+   :cancel?t('Preparation cancelled.','أُلغي التجهيز.')
+   :t('Preparation change confirmed.','تأكد تغيير التجهيز.'),{exact:true}).last();
   const load=()=>button('Load saved preparation','تحميل التجهيز المحفوظ');
   const pending=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
@@ -74,7 +79,8 @@ export async function checkPublicationSaveFollowup({browser,origin,out,academy,p
    }
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await pending(),null);assert.equal(writes,1);
    const privateText=t('Private preparation. No visibility changes until final save.','تجهيز خاص. لا تغييرات ظهور حتى الحفظ النهائي.');
-   const held={confirmedNotice:await saved().count()>0,privateStatus:!create&&await page.getByText(privateText,{exact:true}).count()>0,unknown:await unknown().count()>0};
+   if(!baseline)await expect(saved()).toBeVisible();
+   const held={confirmedNotice:await saved().isVisible(),privateStatus:!create&&await page.getByText(privateText,{exact:true}).count()>0,unknown:await unknown().count()>0};
    if(!held.confirmedNotice||held.privateStatus||held.unknown)gaps.push({locale,kind,outcome,phase:'held-read',...held});
    const before=calls.length;await signals();assert.equal(calls.length,before);
    if(outcome==='lost_reply')await page.screenshot({path:join(out,`publication-${act}-${locale}-${kind}-reconciled-held.png`),fullPage:true});

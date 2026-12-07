@@ -23,7 +23,9 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
   const button=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true});
   const savedText=act==='activate'
    ?t('All reviewed date changes saved together.','حُفظت كل تغييرات التواريخ المراجعة معاً.')
-   :cancel?t('Preparation cancelled.','أُلغي التجهيز.'):t('Preparation updated.','تُحدّث التجهيز.');
+   :cancel?t('Preparation cancelled.','أُلغي التجهيز.')
+   :act==='prepare'?t('Date checks saved. Loading the current preparation…','حُفظ فحص التواريخ. جارٍ تحميل التجهيز الحالي…')
+   :t('Preparation updated.','تُحدّث التجهيز.');
   const recoveredText=act==='activate'?savedText:t('Original preparation recovered.','تمت استعادة التجهيز الأصلي.');
   const saved=()=>page.getByText(lost?recoveredText:savedText,{exact:true}).last();
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
@@ -91,8 +93,9 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await pending(),null);assert.equal(writes,1);
    const actualAr=ar;
    const privateText=actualAr?'تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.':'Private preparation · no effective date changes yet.';
-   const held={confirmedNotice:await saved().count()>0 || (act==='prepare' && await privateStatus().count()>0),
-    contradictoryPrivateStatus:!privateCommand&&await page.getByRole('status').filter({hasText:privateText}).count()>0,
+   if(!baseline)await expect(saved()).toBeVisible();
+   const held={confirmedNotice:await saved().isVisible(),
+    contradictoryPrivateStatus:!privateCommand&&await page.getByText(privateText,{exact:true}).count()>0,
     unknownAfterConfirmation:await page.getByRole('button',{name:/^(Check original operation|التحقق من العملية الأصلية)$/}).count()>0};
    if(!held.confirmedNotice||held.contradictoryPrivateStatus||held.unknownAfterConfirmation)gaps.push({locale,outcome,phase:'held-read',...held});
    const before=calls.length;await signals();assert.equal(calls.length,before);

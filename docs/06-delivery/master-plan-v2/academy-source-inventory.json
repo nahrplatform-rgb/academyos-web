@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "61fb7f2bedfd1af6e403bdb2f600d8ee53cbfd1b",
+  "source_anchor": "257f0da8e8db0be877e3ca229212103c5d1c7345",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -740,8 +740,8 @@
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",
-      "sha256": "efdadc49df31d24f6ba9deba6647daaf25bfc584be901fd028ba8e9bcf13be24",
-      "bytes": 49326
+      "sha256": "d915ca95337e5d8de19ade3b85871ef054d546bda0c6ff8b69db9f5d8d97e964",
+      "bytes": 49912
     },
     {
       "path": "apps/web/src/components/program-workspace.tsx",
@@ -780,8 +780,8 @@
     },
     {
       "path": "apps/web/src/components/session-change-workspace.tsx",
-      "sha256": "9d5c0b926685cdbcb878b72a3591f70932042d32d97abcab8895852dcd1aec2c",
-      "bytes": 27466
+      "sha256": "4d8e0bd4e69788de282658bad177c9a4ee0a1ed4d2117d87d55550ff83d93ebd",
+      "bytes": 27486
     },
     {
       "path": "apps/web/src/components/support-workspace.tsx",

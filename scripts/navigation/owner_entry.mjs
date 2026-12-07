@@ -48,7 +48,7 @@ export async function checkOwnerEntry(browser, origin, context, session) {
         const firstRead = page.waitForRequest('**/api/onboarding');
         await Promise.all([page.goto(origin + chooser), firstRead]);
         await expect(heading).toBeVisible();
-        await expect(main.getByRole('heading', {name: w('Checking access and saved progress', 'جارٍ التحقق من الصلاحيات والتقدم المحفوظ')})).toBeVisible();
+        await expect(main.getByRole('button', {name: w('Checking…', 'جارٍ التحقق…'), exact: true})).toHaveAttribute('aria-disabled', 'true');
         await expect(open).toHaveCount(0);
         await expect(empty).toHaveCount(0);
         hold.resolve();
@@ -104,7 +104,7 @@ export async function checkOwnerEntry(browser, origin, context, session) {
             await retry.focus();
             await expect(retry).toBeFocused();
             await page.keyboard.press('Enter');
-            await expect(main.getByRole('heading', {name: w('Checking access and saved progress', 'جارٍ التحقق من الصلاحيات والتقدم المحفوظ')})).toBeVisible();
+            await expect(main.getByRole('button', {name: w('Checking…', 'جارٍ التحقق…'), exact: true})).toHaveAttribute('aria-disabled', 'true');
             const stayedFocused = await page.evaluate(() => document.activeElement?.matches('main .read-toolbar button[aria-disabled="true"]') ?? false);
             note(stayedFocused, 'Retry loses keyboard focus during the read');
             await page.keyboard.press('Enter');
