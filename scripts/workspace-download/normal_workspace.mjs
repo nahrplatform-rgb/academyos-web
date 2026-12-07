@@ -294,7 +294,9 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     await expect(page.getByRole('button',{name:'شهر',exact:true})).toBeEnabled();
     await expect(page.locator(`[data-occurrence="${eventKey}"]`)).toHaveAttribute('aria-pressed','true');
     assert.equal(ui.calls.length,beforeMonth.reads);
-    assert.equal(transferCalls.length,beforeMonth.transfers);
+    assert.deepEqual(transferCalls.slice(beforeMonth.transfers)
+      .map(({action,month,collection})=>({action,month,collection})),[],
+      'The covered Month switch must not start a new manifest or page transfer');
     pass('Covered Calendar view change sends zero requests and an unchanged check downloads zero pages, retaining selection');
 
     const monthButton=page.getByRole('button',{name:'شهر',exact:true});

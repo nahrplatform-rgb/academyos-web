@@ -1,21 +1,16 @@
-name: Performance freshness timing verification
+name: Performance prepared Calendar verification
 on:
   push:
     branches: [codex/sidebar-evidence-capture]
 permissions:
   contents: read
+env:
+  M1_POSTGRES_BIN: /usr/lib/postgresql/17/bin
 jobs:
-  browser:
+  runtime:
+    name: Verify portal navigation and runtime receipts
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        journeys:
-          - onboarding people guardians trainers
-          - planning programs publication guardian-training
-          - attendance corrections development qr-attendance
-          - experience-projections
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -26,23 +21,24 @@ jobs:
           cache: npm
       - run: npm install --global npm@11.19.1
       - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Execute synthetic browser journeys
-        env:
-          JOURNEYS: ${{ matrix.journeys }}
+      - name: Prepare disposable PostgreSQL
         run: |
-          sudo install -d -o "$(id -u)" -g "$(id -g)" /private/tmp/academyos-review-evidence
-          node scripts/experience-review/collect.mjs $JOURNEYS
-      - name: Report failing assertions
-        if: failure()
-        env:
-          JOURNEYS: ${{ matrix.journeys }}
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo install -d /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 60 -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list
+            sudo apt-get update
+            sudo apt-get install -y postgresql-17
+          fi
+      - name: Exercise affected runtime receipts
         run: |
-          for journey in $JOURNEYS; do
-            log="design/app-experience-review/captures/$journey.log"
-            if [ -f "$log" ]; then
-              printf '\n%s\n' "$log"
-              sed -n '1,45p' "$log"
-              grep -m 4 -E 'at .*\.experience-capture\.mjs:' "$log" || true
-            fi
-          done
+          failed=0
+          run_test() {
+            printf '::group::%s\n' "$1"
+            node "$@" || failed=1
+            printf '::endgroup::\n'
+          }
+          run_test scripts/workspace-download/test_transport.mjs
+          exit "$failed"
