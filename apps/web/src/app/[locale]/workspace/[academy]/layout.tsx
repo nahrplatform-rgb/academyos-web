@@ -5,6 +5,7 @@ import WorkspaceRuntime from '@/components/workspace-runtime';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog';
 import { PersistentWorkspaceShell } from '@/components/workspace-shell-context';
+import { localClassMediaEnabled, stagingClassMediaAcademy } from '@/lib/class-media-store';
 import { authenticationConfigured } from '@/lib/config';
 import { uuidPattern } from '@/lib/onboarding';
 
@@ -26,8 +27,10 @@ export default async function Layout({
       <ToastProvider locale={locale}>
         <ConfirmDialogProvider locale={locale}>
           <PersistentWorkspaceShell
+            key={academy}
             locale={locale}
             academy={academy}
+            galleryEnabled={localClassMediaEnabled() || stagingClassMediaAcademy() === academy}
             account={hasAuth ? <UserButton /> : null}
           >
             {children}

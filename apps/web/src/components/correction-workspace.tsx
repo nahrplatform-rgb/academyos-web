@@ -771,7 +771,7 @@ function CorrectionJourney({ locale, academy, event, player, initialRequest, sub
       ];
 
   return (
-    <WorkspaceShell navigationPending={initialLoading}
+    <WorkspaceShell navigationPending={owner === undefined && !denied}
       role={owner === undefined ? 'workspace' : owner ? 'owner' : 'trainer'}
       module="attendance"
       locale={locale}

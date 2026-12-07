@@ -42,6 +42,7 @@ export function workspaceNavigation(
   role: 'owner' | 'trainer' | 'guardian',
   existing: NavigationItem[],
   guardianLink?: string,
+  galleryEnabled?: boolean,
 ): NavigationItem[] {
   const ar = locale === 'ar';
   const t = (en: string, arabic: string) => (ar ? arabic : en);
@@ -93,8 +94,16 @@ export function workspaceNavigation(
             module: 'development',
           },
         ];
-  const gallery = existing.find((item) => item.href === base + '/gallery');
-  if (role === 'owner' && gallery) items.push(gallery);
+  const galleryHref = base + '/gallery';
+  const gallery = existing.find((item) => item.href === galleryHref);
+  if (role === 'owner' && (galleryEnabled ?? Boolean(gallery))) {
+    items.push({
+      href: galleryHref,
+      label: t('Gallery', 'المعرض'),
+      group: t('Business', 'الأعمال'),
+      module: 'people',
+    });
+  }
   // Keep routes canonical and carry only the approved navigation hints.
   const calendarPath = `${base}/calendar`;
   const proposed =
@@ -143,6 +152,9 @@ export function academyNavigationRole(
   previousRole: NavigationRole | null,
 ): NavigationRole | 'workspace' {
   const base = `/${locale}/workspace/${academy}`;
+  if (pathname === base) {
+    return (reportedRole ?? previousRole) === 'owner' ? 'owner' : 'workspace';
+  }
   if (!pathname?.startsWith(base + '/')) return 'workspace';
   const [section, leaf] = pathname.slice(base.length + 1).split('/');
   if (reportedRole === 'workspace') return reportedRole;

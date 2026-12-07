@@ -56,7 +56,10 @@ test('academy navigation stays scoped while a destination resolves its role', ()
     assert.equal(role('/gallery', null, null), 'workspace');
     assert.equal(role('/class-media/event', null, 'owner'), 'owner');
     assert.equal(role('/class-media/event', null, 'trainer'), 'workspace');
-    assert.equal(role('', 'owner', 'owner'), 'workspace');
+    assert.equal(role('', null, 'owner'), 'owner');
+    assert.equal(role('', 'owner', null), 'owner');
+    assert.equal(role('', 'workspace', 'owner'), 'workspace');
+    assert.equal(role('', null, 'trainer'), 'workspace');
     assert.equal(academyNavigationRole(base + '2/trainer/calendar', locale, academy, null, 'owner'), 'workspace');
   }
 });
@@ -72,4 +75,14 @@ test('Platform admission and billing use the same bilingual navigation across ro
     }
     assert.deepEqual(menus[0].map(item => item.label), menus[1].map(item => item.label));
   }
+});
+
+test('Gallery remains in the same position while an enabled academy changes pages', () => {
+  const base = `/en/workspace/${academy}`;
+  const gallery = base + '/gallery';
+  const home = workspaceNavigation('en', academy, 'owner', [{ href: base + '/home', label: '', current: true }], undefined, true);
+  const galleryPage = workspaceNavigation('en', academy, 'owner', [{ href: gallery, label: '', current: true }], undefined, true);
+  assert.deepEqual(home.map(item => item.href), galleryPage.map(item => item.href));
+  assert.deepEqual(galleryPage.filter(item => item.current).map(item => item.href), [gallery]);
+  assert.ok(!workspaceNavigation('en', academy, 'owner', [], undefined, false).some(item => item.href === gallery));
 });

@@ -41,6 +41,12 @@ const GENERIC_CONTEXTS = new Set([
   'مساحة الأكاديمية',
   'AcademyOS workspace',
   'مساحة AcademyOS',
+  'Academy Owner workspace',
+  'مساحة مالك الأكاديمية',
+  'Trainer workspace',
+  'مساحة المدرب',
+  'Guardian workspace',
+  'مساحة ولي الأمر',
 ]);
 
 function subscribeTabs(listener: () => void) {
@@ -131,6 +137,7 @@ export type WorkspaceShellProps = {
   toolbarMinHeight?: number;
   scopeLabel?: string;
   guardianLink?: string;
+  /** The destination has not resolved its signed-in navigation role yet. */
   navigationPending?: boolean;
   prefetch?: false;
 };
@@ -299,6 +306,7 @@ function WorkspaceConnection({
 
 type FrameProps = WorkspaceShellProps & {
   academyScope?: string;
+  galleryEnabled?: boolean;
   toolsSlotRef?: (node: HTMLDivElement | null) => void;
 };
 
@@ -322,6 +330,7 @@ export function WorkspaceShellFrame({
   prefetch,
   toolsSlotRef,
   academyScope,
+  galleryEnabled,
 }: FrameProps) {
   const { preferences, update, reset } = useWorkspaceLayout();
   const navigationId = useId();
@@ -427,9 +436,9 @@ export function WorkspaceShellFrame({
   const menu = useMemo(
     () =>
       academy && scopedRole
-        ? workspaceNavigation(locale, academy, scopedRole, navigation, guardianLink)
+        ? workspaceNavigation(locale, academy, scopedRole, navigation, guardianLink, galleryEnabled)
         : navigation.filter((item) => item.href !== `/${locale}/workspace`),
-    [academy, scopedRole, locale, navigation, guardianLink],
+    [academy, scopedRole, locale, navigation, guardianLink, galleryEnabled],
   );
   const defaultHome =
     academy && scopedRole
@@ -535,10 +544,11 @@ export function WorkspaceShellFrame({
   );
 
   const identity = (
-    <div className="workspace-identity">
-      <p className="sidebar-context">{context}</p>
+    <div className={academyScope && scopedRole ? 'workspace-identity workspace-identity-scoped' : 'workspace-identity'}>
+      <p className="sidebar-context" title={context}>{context}</p>
       <strong>{roleLabel}</strong>
-      {scopeLabel && <span className="workspace-scope">{scopeLabel}</span>}
+      {scopeLabel ? <span className="workspace-scope" title={scopeLabel}>{scopeLabel}</span>
+        : academyScope && role === 'owner' ? <span className="workspace-scope" aria-hidden="true" /> : null}
       {switcher}
     </div>
   );
@@ -846,17 +856,19 @@ export function PersistentWorkspaceShell({
   locale,
   academy = undefined,
   portal = undefined,
+  galleryEnabled = undefined,
   account,
   children,
 }: {
   locale: string;
+  galleryEnabled?: boolean;
   account?: ReactNode;
   children: ReactNode;
 } & ({ academy: string; portal?: never } | { portal: 'platform'; academy?: never })) {
   const pathname = usePathname();
   const [routeMeta, setRouteMeta] = useState<WorkspaceShellRouteMeta | null>(null);
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
-  const [academyNames, setAcademyNames] = useState<Record<string, string>>({});
+  const [academyName, setAcademyName] = useState<string>();
   const [lastRole, setLastRole] = useState<'owner' | 'trainer' | 'guardian' | null>(null);
   const [toolsSlot, setToolsSlot] = useState<HTMLDivElement | null>(null);
 
@@ -866,26 +878,25 @@ export function PersistentWorkspaceShell({
 
   const syncRoute = useCallback(
     (id: string, meta: WorkspaceShellRouteMeta, onNavigate?: NavigateHandler) => {
-      const scope = academy ?? portal ?? 'platform';
       activeIdRef.current = id;
       onNavigateRef.current = onNavigate;
-      if (academy && !meta.navigationPending) {
-        setLastRole(meta.role === 'workspace' || meta.role === 'platform' ? null : meta.role);
+      if (academy && !meta.navigationPending && meta.role !== 'platform') {
+        if (meta.role === 'workspace') {
+          setLastRole(null);
+          setAcademyName(undefined);
+        } else {
+          setLastRole(meta.role);
+          if (meta.context && !GENERIC_CONTEXTS.has(meta.context)) setAcademyName(meta.context);
+        }
       }
       setActiveRouteId((prev) => (prev === id ? prev : id));
-
-      if (meta.context && !GENERIC_CONTEXTS.has(meta.context)) {
-        setAcademyNames((prev) =>
-          prev[scope] === meta.context ? prev : { ...prev, [scope]: meta.context },
-        );
-      }
 
       if (!routeMetaEqual(routeMetaRef.current, meta)) {
         routeMetaRef.current = meta;
         setRouteMeta(meta);
       }
     },
-    [academy, portal],
+    [academy],
   );
 
   const clearRoute = useCallback((id: string) => {
@@ -923,13 +934,11 @@ export function PersistentWorkspaceShell({
     ? academyNavigationRole(pathname, locale, academy, reportedRole, lastRole)
     : 'platform';
   const effectiveModule = hasMountedRouteShell ? routeMeta.module : inferModuleFromPath(pathname);
-  const defaultContext = academy
-    ? ar ? 'مساحة الأكاديمية' : 'Academy workspace'
-    : ar ? 'مساحة المنصة' : 'Platform workspace';
-  const effectiveContext =
-    hasMountedRouteShell && routeMeta.context && !GENERIC_CONTEXTS.has(routeMeta.context)
-      ? routeMeta.context
-      : academyNames[academy ?? portal ?? 'platform'] ?? defaultContext;
+  const defaultContext = portal === 'platform'
+    ? ar ? 'مساحة المنصة' : 'Platform workspace'
+    : ar ? 'مساحة الأكاديمية' : 'Academy workspace';
+  const effectiveContext = effectiveRole === 'workspace' && hasMountedRouteShell &&
+    !routeMeta.navigationPending ? routeMeta.context : academyName ?? defaultContext;
   const effectiveTitle = hasMountedRouteShell ? routeMeta.title : defaultContext;
   const effectiveHomeHref = hasMountedRouteShell
     ? routeMeta.homeHref
@@ -977,6 +986,7 @@ export function PersistentWorkspaceShell({
           guardianLink={guardianLink}
           prefetch={hasMountedRouteShell ? routeMeta.prefetch : undefined}
           academyScope={academy}
+          galleryEnabled={galleryEnabled}
           toolsSlotRef={toolsSlotRef}
         >
           {children}

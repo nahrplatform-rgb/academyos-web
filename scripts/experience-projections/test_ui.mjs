@@ -2,7 +2,9 @@
 import {build} from 'esbuild';import{chromium,expect}from'@playwright/test';import{createServer}from'node:http';import{readFile,mkdir,writeFile}from'node:fs/promises';import{resolve}from'node:path';import{tmpdir}from'node:os';import assert from'node:assert/strict';
 const root=resolve(import.meta.dirname,'../..'),mode=process.env.UI_REACT_MODE==='development'?'development':'production';
 const adapter=`import React from 'react';let actor='user_synthetic';const listeners=new Set();window.addEventListener('synthetic-session',e=>{actor=e.detail;listeners.forEach(f=>f());});export function useUser(){const id=React.useSyncExternalStore(f=>{listeners.add(f);return()=>listeners.delete(f)},()=>actor);return {isLoaded:true,user:id?{id}:null};}export function UserButton(){return <button>Test account</button>}`;
-const compiled=await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Runtime from '${root}/apps/web/src/components/workspace-runtime.tsx';import Experience from '${root}/apps/web/src/components/experience-workspace.tsx';const p=new URLSearchParams(location.search);createRoot(document.getElementById('root')).render(<React.StrictMode><Runtime academy="00000000-0000-4000-8000-000000000001"><Experience locale={p.get('locale')||'en'} academy="00000000-0000-4000-8000-000000000001" role={p.get('role')||'owner'} calendar={p.has('calendar')} anchor={p.get('anchor')||undefined}/></Runtime></React.StrictMode>);`,resolveDir:root,loader:'tsx'},bundle:true,write:false,format:'iife',jsx:'automatic',plugins:[{name:'test-adapters',setup(b){b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'test'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='clerk'?adapter:`import React from 'react';export default function Link({children,prefetch:_prefetch,...props}){return <a {...props}>{children}</a>}`,resolveDir:root,loader:'tsx'}));}}],define:{'process.env.NODE_ENV':JSON.stringify(mode)}});
+const compiled=await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Runtime from '${root}/apps/web/src/components/workspace-runtime.tsx';import Experience from '${root}/apps/web/src/components/experience-workspace.tsx';const p=new URLSearchParams(location.search);createRoot(document.getElementById('root')).render(<React.StrictMode><Runtime academy="00000000-0000-4000-8000-000000000001"><Experience locale={p.get('locale')||'en'} academy="00000000-0000-4000-8000-000000000001" role={p.get('role')||'owner'} calendar={p.has('calendar')} anchor={p.get('anchor')||undefined}/></Runtime></React.StrictMode>);`,resolveDir:root,loader:'tsx'},bundle:true,write:false,format:'iife',jsx:'automatic',plugins:[{name:'test-adapters',setup(b){b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='navigation'?`export const usePathname=()=>location.pathname;
+      export const useParams=()=>({locale:location.pathname.split('/')[1]});
+      export const useRouter=()=>({push:href=>location.assign(href),replace:href=>location.replace(href)});`:a.path==='clerk'?adapter:`import React from 'react';export default function Link({children,prefetch:_prefetch,...props}){return <a {...props}>{children}</a>}`,resolveDir:root,loader:'tsx'}));}}],define:{'process.env.NODE_ENV':JSON.stringify(mode)}});
 const css=await readFile(root+'/apps/web/src/app/globals.css','utf8');
 const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'ar':'en'}" dir="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'rtl':'ltr'}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="root"></div><script src="/bundle.js"></script>`);});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -12,7 +14,14 @@ function rows(role,from,to){return Array.from({length:55},(_,i)=>{const id=`0000
 await page.route('**/api/guardians',route=>route.fulfill({json:{data:{items:denied?[]:[{id:link,display_name:'Alex Demo',branch_name:'Main Demo Branch'}],more:false}}}));
  await page.route('**/api/experience',async route=>{const b=route.request().postDataJSON();reads.push(b);if(readDelay)await new Promise(r=>setTimeout(r,readDelay));if(invalidCursor&&b.cursor)return route.fulfill({status:422,json:{error:'invalid'}});if(denied||unavailable)return route.fulfill({status:denied?403:503,json:{error:denied?'denied':'unavailable'}});const role=b.action.split('_')[0];if(b.action.endsWith('_home'))return route.fulfill({json:{data:{context,as_of:'2026-11-01T12:00:00Z',panels:{today:{state:training?'ready':'unavailable',count:emptyToday?0:55,items:training?(emptyToday?[]:rows(role,context.today,context.today).slice(0,5)):undefined,more:!emptyToday},...(role==='owner'?{unfinished_programs:{state:'ready',count:programCompleted?0:4,...(programFixture?{tasks:programCompleted?[]:[{id:link,kind:'program'}]}:{})},feedback_reviews:{state:'ready',count:3,tasks:[{id:link,event:link,player:link,kind:'feedback'}]},incomplete_attendance:{state:'ready',count:2,tasks:[{id:link,title:'Synthetic register',kind:'attendance'}]},private_publication_reviews:{state:'ready',count:1,tasks:[{id:link,program:link,title:'publish',kind:'publication'}]}}:role==='trainer'?{feedback_drafts:{state:'ready',count:2}}:{next_session:{state:training?'ready':'unavailable',item:training?{id:link,title:'Synthetic Next Session',starts_at:'2099-11-01T15:00:00Z',ends_at:'2099-11-01T16:00:00Z',timezone:'Africa/Cairo',status:null}:null},latest_feedback:{state:'ready',item:{id:link,title:'Synthetic published feedback'}}})}}}});if(role==='guardian'&&!training)return route.fulfill({status:403,json:{error:'denied'}});if(b.action==='owner_current_calendar'){b.from=b.view==='month'?'2026-11-01':context.today;b.to=b.view==='month'?'2026-12-12':'2026-11-07';}const all=rows(role,b.from,b.to).filter((_,i)=>!omitFirst||i!==0),start=b.cursor?50:0,items=all.slice(start,start+50);return route.fulfill({json:{data:{context,as_of:'2026-11-01T12:00:00Z',anchor:context.today,from:b.from,to:b.to,total:55,items,more:start===0,next:start===0?items.at(-1).cursor:null}}});});
 const out=resolve(process.env.UI_EVIDENCE_DIR??resolve(tmpdir(),'academyos-experience-projections-ui'));await mkdir(out,{recursive:true});
-async function open(query=''){await page.goto(`http://127.0.0.1:${server.address().port}/?`+query);await expect(page.locator('.experience-reload')).toBeEnabled();await expect(page.getByRole('status')).toHaveCount(0);}
+let fixtureTime=Date.now();
+async function advanceResumeLease(){fixtureTime+=46_000;await page.clock.setFixedTime(fixtureTime);}
+async function open(query=''){
+ await page.goto(`http://127.0.0.1:${server.address().port}/?`+query);
+ if(denied)await expect(page.getByRole('alert')).toContainText('Access is no longer available');
+ else await expect(page.getByRole('button',{name:query.includes('locale=ar')?'تحديث':'Refresh',exact:true})).toBeEnabled();
+ await expect(page.getByRole('status')).toHaveCount(0);
+}
 try{
  // A date hint selects a query, never authority or private payload reuse.
  for(const [anchor,expected] of [['2026-11-08',['owner_calendar']],['2026-02-30',['owner_current_calendar']]]){
@@ -83,11 +92,12 @@ try{
  await page.locator('.experience-session').first().click();
  const selectedKey=await page.locator('.experience-session[aria-pressed="true"]').getAttribute('data-occurrence');
  readDelay=250;const beforeResume=reads.length;
+ await advanceResumeLease();
  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect(page.getByRole('button',{name:'Week',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Week',exact:true})).toBeDisabled();
  await expect(page.locator('.experience-session')).toHaveCount(50);
- await expect(page.getByText('Checking for changes…',{exact:true})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Calendar controls',exact:true})).toHaveAttribute('aria-busy','true');
  await expect(page.getByRole('link',{name:'Open this date',exact:true})).toHaveAttribute('aria-disabled','true');
  await page.waitForTimeout(40);await page.evaluate(()=>{document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));});
  await expect(page.locator('.experience-session[aria-pressed="true"]')).toHaveAttribute('data-occurrence',selectedKey);
@@ -99,7 +109,7 @@ try{
  await expect(page.locator('.experience-reload')).toBeEnabled();
  await expect(page.locator('.experience-session[aria-pressed="true"]')).toHaveCount(0);
  await expect(page.getByRole('link',{name:'Open this date',exact:true})).toHaveCount(0);
- omitFirst=false;denied=true;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ omitFirst=false;denied=true;await advanceResumeLease();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect(page.getByRole('alert')).toContainText('Access is no longer available');
  await expect(page.locator('.experience-session')).toHaveCount(0);denied=false;
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('synthetic-session',{detail:null})));await expect(page.getByRole('link',{name:'Sign in',exact:true})).toBeVisible();assert.equal(await page.getByText('Synthetic Session 1',{exact:true}).count(),0);

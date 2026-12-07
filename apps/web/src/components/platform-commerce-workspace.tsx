@@ -351,7 +351,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
   const initialLoading = busy && !context && !error && !pending;
   const isRefreshing = (busy || refreshing) && !initialLoading;
 
-  return <WorkspaceShell navigationPending={initialLoading} role={context ? view : 'workspace'} module="operations" locale={locale}
+  return <WorkspaceShell navigationPending={!context && error !== 'denied' && error !== 'sign_in_required'} role={context ? view : 'workspace'} module="operations" locale={locale}
     context={context ? (platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}
     title={title} homeHref={platform ? `/${locale}/platform` : `/${locale}/workspace`} languageHref={other}
     navigation={platform ? [
