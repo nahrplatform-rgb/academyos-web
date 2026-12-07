@@ -1,9 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sessionTime } from '@/lib/experience-format';
-import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import WorkspaceShell from './workspace-shell';
+import { useWorkspaceSubject } from './workspace-runtime';
+import { useToast } from './ui/toast';
+import { SkeletonPage } from './ui/skeleton';
 import { Button, Input, Select } from './ui/controls';
 
 type Staff = { id: string; name: string; branch: string };
@@ -42,8 +46,19 @@ async function api<T>(academy: string, body: Record<string, unknown>): Promise<T
     signal: AbortSignal.timeout(15000), body: JSON.stringify({ academy, ...body }),
   });
   const json = await response.json().catch(() => ({}));
-  if (!response.ok || !Object.hasOwn(json, 'data')) throw new Failure(typeof json.error === 'string' ? json.error : 'unavailable');
+  if (!response.ok || !Object.hasOwn(json, 'data')) {
+    const code = response.status === 401 ? 'sign_in_required' : response.status === 403 && typeof json.error !== 'string' ? 'denied' : typeof json.error === 'string' ? json.error : 'unavailable';
+    throw new Failure(code);
+  }
   return json.data as T;
+}
+function monthInTimezone(timezone: string): string | null {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+    const year = parts.find(part => part.type === 'year')?.value;
+    const month = parts.find(part => part.type === 'month')?.value;
+    return year && month ? `${year}-${month}` : null;
+  } catch { return null; }
 }
 function readOriginal(key: string): Original | null {
   try {
@@ -56,15 +71,46 @@ function readOriginal(key: string): Original | null {
   } catch { throw new Failure('recovery'); }
 }
 export default function TrainerCompensationWorkspace(props: { locale: string; academy: string; trainer?: boolean }) {
+  const serverSubject = useWorkspaceSubject();
   const { isLoaded, user } = useUser();
+  const subject = serverSubject ?? user?.id ?? null;
   const ar = props.locale === 'ar';
-  if (!isLoaded || !user) return <PublicWorkspace locale={props.locale} title={ar ? 'مستحقات المدربين' : 'Trainer earnings'}>
-    <p role={isLoaded ? 'alert' : 'status'}>{isLoaded ? (ar ? 'يرجى تسجيل الدخول.' : 'Please sign in.') : (ar ? 'جارٍ التحميل…' : 'Loading…')}</p>
-  </PublicWorkspace>;
-  return <Compensation key={`${user.id}:${props.academy}:${props.trainer ? 'trainer' : 'owner'}`} {...props} subject={user.id} />;
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  const view = props.trainer ? 'trainer/compensation' : 'trainer-compensation';
+  const title = props.trainer ? t('My earnings', 'مستحقاتي') : t('Trainer earnings', 'مستحقات المدربين');
+  if (!subject) {
+    return (
+      <WorkspaceShell
+        role={props.trainer ? 'trainer' : 'owner'}
+        module="operations"
+        locale={props.locale}
+        context={props.trainer ? t('Trainer workspace', 'مساحة المدرب') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')}
+        title={title}
+        homeHref={`/${props.locale}/workspace`}
+        languageHref={`/${ar ? 'en' : 'ar'}/workspace/${props.academy}/${view}`}
+        navigation={[{ href: `/${props.locale}/workspace/${props.academy}/${view}`, label: title, current: true }]}
+        account={<UserButton />}
+      >
+        {!isLoaded ? (
+          <SkeletonPage variant="table" delayMs={150} label={t('Loading earnings…', 'جارٍ تحميل المستحقات…')} />
+        ) : (
+          <main className="journey-card apex-compensation-workspace">
+            <div className="apex-recovery-panel">
+              <p role="alert">{t('Please sign in to view trainer earnings.', 'يرجى تسجيل الدخول لعرض المستحقات.')}</p>
+              <div className="journey-actions">
+                <Link className="button primary" href={`/${props.locale}/sign-in`}>{t('Sign in', 'تسجيل الدخول')}</Link>
+              </div>
+            </div>
+          </main>
+        )}
+      </WorkspaceShell>
+    );
+  }
+  return <Compensation key={`${subject}:${props.academy}:${props.trainer ? 'trainer' : 'owner'}`} {...props} subject={subject} />;
 }
 function Compensation({ locale, academy, trainer = false, subject }: { locale: string; academy: string; trainer?: boolean; subject: string }) {
   const ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
+  const { showToast } = useToast();
   const role = trainer ? 'trainer' : 'owner';
   const key = `academyos:trainer-compensation:${subject}:${academy}:${role}`;
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
@@ -78,7 +124,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   const [extraReason, setExtraReason] = useState('');
   const [staff, setStaff] = useState('');
   const [context, setContext] = useState<Context | null>(null);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(true), [refreshing, setRefreshing] = useState(false), [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false), [downloadError, setDownloadError] = useState('');
   const [source, setSource] = useState<{ event: string; trigger: HTMLButtonElement } | null>(null);
   const returnToReview = useRef<HTMLButtonElement>(null);
@@ -88,8 +134,9 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   const [approvalReason, setApprovalReason] = useState('');
   const [line, setLine] = useState(''), [correction, setCorrection] = useState(''), [correctionReason, setCorrectionReason] = useState(''), [requestId, setRequestId] = useState('');
   const [payout, setPayout] = useState(''), [method, setMethod] = useState<'cash' | 'bank'>('cash'), [date, setDate] = useState(''), [reference, setReference] = useState(''), [payoutVerified, setPayoutVerified] = useState(false);
-  const readVersion = useRef(0), mutation = useRef(false);
+  const readVersion = useRef(0), mutation = useRef(false), monthEdited = useRef(false);
   const errorMessage = (code: string) => ({
+    sign_in_required: t('Your session expired. Sign in again to continue.', 'انتهت جلستك. سجّل الدخول مجدداً للمتابعة.'),
     denied: t('Access is unavailable. Check your account and current permission.', 'الصلاحية غير متاحة. تحقق من الحساب والصلاحية الحالية.'),
     invalid: t('Check the entered values.', 'تحقق من البيانات المدخلة.'),
     conflict: t('The saved information changed. Review the current details.', 'تغيرت البيانات المحفوظة. راجع التفاصيل الحالية.'),
@@ -103,20 +150,26 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
     const version = ++readVersion.current;
     const after = append ? context?.next : null;
     if (append && !after) return;
-    setBusy(true); setError('');
+    if (context) setRefreshing(true); else setBusy(true);
+    setError('');
     try {
       const result = await api<Context>(academy, { action: 'context', view: role, ...(period ? { period } : { month }), ...(staff && !trainer ? { staff } : {}), ...(after ? { after } : {}) });
       if (result.role !== role || !Array.isArray(result.staff) || !Array.isArray(result.events) || !Array.isArray(result.terms)) throw new Failure('unavailable');
       if (version !== readVersion.current) return;
+      const academyMonth = !append && !period && !monthEdited.current ? monthInTimezone(result.timezone) : null;
+      if (academyMonth && academyMonth !== month) {
+        setMonth(academyMonth);
+        return;
+      }
       setContext(previous => append && previous ? { ...result, events: [...previous.events, ...result.events] } : result);
       if (!append) setCoverage({});
     } catch (cause) {
       if (version !== readVersion.current) return;
       const code = cause instanceof Failure ? cause.code : 'unavailable';
-      if (code === 'denied' || !append) setContext(null);
+      if (code === 'denied' || code === 'sign_in_required' || !append) setContext(null);
       setError(code);
-    } finally { if (version === readVersion.current) setBusy(false); }
-  }, [academy, role, month, period, staff, trainer, context?.next]);
+    } finally { if (version === readVersion.current) { setBusy(false); setRefreshing(false); } }
+  }, [academy, role, month, period, staff, trainer, context]);
   useEffect(() => {
     let live = true;
     Promise.resolve().then(() => {
@@ -140,18 +193,18 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
       sessionStorage.setItem(key, value);
       if (sessionStorage.getItem(key) !== value) throw Error();
     } catch { setError('storage'); return; }
-    mutation.current = true; setPending(original); setBusy(true); setError(''); setNotice('');
+    mutation.current = true; setPending(original); setBusy(true); setError('');
     try {
       await api(academy, { action, ...original, ...fields });
-      sessionStorage.removeItem(key); setPending(null); setNotice(t('Operation confirmed.', 'تم تأكيد العملية.'));
+      sessionStorage.removeItem(key); setPending(null); showToast(t('Changes saved.', 'تم حفظ التغييرات.'), 'success');
       if (action === 'payout') { setPayout(''); setReference(''); setPayoutVerified(false); }
       setBusy(false); mutation.current = false;
       await load();
     } catch (cause) {
       const code = cause instanceof Failure ? cause.code : 'unavailable';
-      if (['denied', 'invalid', 'conflict', 'review_required', 'limited', 'setup_required'].includes(code)) {
+      if (['sign_in_required', 'denied', 'invalid', 'conflict', 'review_required', 'limited', 'setup_required'].includes(code)) {
         sessionStorage.removeItem(key); setPending(null);
-        if (code === 'denied') setContext(null);
+        if (code === 'denied' || code === 'sign_in_required') setContext(null);
         setError(code);
       } else setError('unknown');
       setBusy(false); mutation.current = false;
@@ -164,10 +217,13 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
       const result = await api<{ id?: string; action?: string; cancelled?: boolean }>(academy, { action: 'operation', ...pending });
       if (!result.cancelled && (!result.id || !result.action)) throw new Failure('unavailable');
       sessionStorage.removeItem(key); setPending(null);
-      setNotice(result.cancelled ? t('The original operation was cancelled. Review the retained input before submitting again.', 'أُلغيت العملية الأصلية. راجع البيانات قبل إعادة الإرسال.') : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'));
+      showToast(
+        result.cancelled ? t('The original operation was cancelled. Review your entries before submitting again.', 'أُلغيت العملية الأصلية. راجع البيانات قبل إعادة الإرسال.') : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'),
+        result.cancelled ? 'info' : 'success',
+      );
       setBusy(false); mutation.current = false;
       await load();
-    } catch (cause) { const code = cause instanceof Failure ? cause.code : 'unavailable'; if (code === 'denied') setContext(null); setError(code); setBusy(false); mutation.current = false; }
+    } catch (cause) { const code = cause instanceof Failure ? cause.code : 'unavailable'; if (code === 'denied' || code === 'sign_in_required') setContext(null); setError(code); setBusy(false); mutation.current = false; }
   }
   const view = trainer ? 'trainer/compensation' : 'trainer-compensation';
   const title = trainer ? t('My earnings', 'مستحقاتي') : t('Trainer earnings', 'مستحقات المدربين');
@@ -214,7 +270,9 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
     draft: t('Ready for review', 'جاهزة للمراجعة'), approved: t('Approved', 'معتمدة'),
     pending: t('Pending', 'قيد المراجعة'), resolved: t('Resolved', 'تمت المعالجة'),
   })[status] ?? status;
-  return <WorkspaceShell role={context?.role ?? 'workspace'} module="operations" locale={locale}
+  const initialLoading = busy && !context && !error && !pending;
+  const isRefreshing = (busy || refreshing) && !initialLoading;
+  return <WorkspaceShell navigationPending={initialLoading} role={context?.role ?? 'workspace'} module="operations" locale={locale}
     context={context ? (trainer ? t('Trainer workspace', 'مساحة المدرب') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}
     title={title} homeHref={`/${locale}/workspace`} languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/${view}`}
     navigation={[{ href: `/${locale}/workspace/${academy}/${view}`, label: title, current: true }]} account={<UserButton />}>
@@ -225,24 +283,46 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
             {trainer ? t('Own earnings statement', 'كشف مستحقاتي') : t('Trainer compensation', 'مستحقات المدربين')}
           </span>
           <h1>{title}</h1>
-          <p>{t('Synthetic trial amounts use fictional units.', 'المبالغ التجريبية بوحدات افتراضية.')}</p>
+          <p>{trainer ? t('Review your sessions, approved payslips, and payouts.', 'راجع جلساتك وقسائم المستحقات المعتمدة والدفعات.') : t('Verify trainer attendance, contract rates, approved payslips, and payouts.', 'تحقق من حضور المدربين وشروط العقود والقسائم المعتمدة والدفعات.')}</p>
         </div>
+        {isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
       </header>
+      {!trainer && (
+        <nav className="apex-tabs" aria-label={t('Finance sections', 'أقسام المالية')}>
+          <Link href={`/${locale}/workspace/${academy}/billing`} className="tab">
+            {t('Academy billing', 'فواتير الأكاديمية')}
+          </Link>
+          <Link href={`/${locale}/workspace/${academy}/trainer-compensation`} className="tab active" aria-current="page">
+            {t('Trainer earnings', 'مستحقات المدربين')}
+          </Link>
+          <Link href={`/${locale}/workspace/${academy}/platform-plan`} className="tab">
+            {t('Platform plan', 'خطة المنصة')}
+          </Link>
+        </nav>
+      )}
       {recoveryBlocked && <p role="alert" className="apex-recovery-panel">{errorMessage('recovery')}</p>}
-      {error && <p role="alert" className="apex-recovery-panel">{errorMessage(error)}</p>}
-      {notice && <p role="status" className="notice">{notice}</p>}
-      {busy && <p role="status" className="notice">{t('Loading or saving…', 'جارٍ التحميل أو الحفظ…')}</p>}
+      {error && <div role="alert" className="apex-recovery-panel">
+        <p>{errorMessage(error)}</p>
+        {error === 'sign_in_required' ? (
+          <div className="journey-actions"><Link className="button primary" href={`/${locale}/sign-in`}>{t('Sign in', 'تسجيل الدخول')}</Link></div>
+        ) : !pending ? (
+          <div className="journey-actions"><Button disabled={busy} onClick={() => void load()}>{t('Try again', 'حاول مجدداً')}</Button></div>
+        ) : null}
+      </div>}
       {pending && <section role="status" className="apex-focus-card apex-recovery-panel">
         <p>{t('An original operation needs confirmation. Do not submit it again.', 'تحتاج العملية الأصلية إلى تأكيد. لا ترسلها مرة أخرى.')}</p>
         <div className="journey-actions">
           <Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button>
         </div>
       </section>}
-      {error && !pending && <div className="journey-actions"><Button disabled={busy} onClick={() => void load()}>{t('Reload earnings', 'إعادة تحميل المستحقات')}</Button></div>}
+      {initialLoading ? (
+        <SkeletonPage variant="table" delayMs={150} label={t('Loading earnings…', 'جارٍ تحميل المستحقات…')} />
+      ) : (
+        <>
       <section className="apex-planning-card">
         <div className="apex-compare">
           <div>
-            <label className="apex-field-label"><span>{t('Month', 'الشهر')}</span> <Input type="month" value={month} disabled={busy || !!pending} onChange={e => { setContext(null); setPeriod(''); setMonth(e.target.value); }} /></label>
+            <label className="apex-field-label"><span>{t('Month', 'الشهر')}</span> <Input type="month" value={month} disabled={busy || !!pending} onChange={e => { monthEdited.current = true; setContext(null); setPeriod(''); setMonth(e.target.value); }} /></label>
           </div>
           <div>
             <label className="apex-field-label"><span>{t('Payslip date', 'تاريخ قسيمة المستحقات')}</span> <Input type="date" value={period} disabled={busy || !!pending}
@@ -412,6 +492,8 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
           </div>}
         </section>}
       </>}
+        </>
+      )}
     </main>
   </WorkspaceShell>;
 }

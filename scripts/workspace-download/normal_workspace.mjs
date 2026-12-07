@@ -42,9 +42,12 @@ export async function normalWorkspaceFixture(root, fixture, options={}) {
     `,resolveDir:root,loader:'tsx'},bundle:true,write:false,jsx:'automatic',
     tsconfig:join(root,'apps/web/tsconfig.json'),define:{'process.env.NODE_ENV':'"production"'},
     plugins:[{name:'normal-workspace-fixture',setup(bundle){
-      bundle.onResolve({filter:/^(@clerk\/nextjs|next\/link)$/},({path})=>({path,namespace:'fictional'}));
+      bundle.onResolve({filter:/^(@clerk\/nextjs|next\/(link|navigation))$/},({path})=>({path,namespace:'fictional'}));
       bundle.onLoad({filter:/.*/,namespace:'fictional'},({path})=>({loader:'tsx',resolveDir:root,contents:
         path==='next/link'?'export default function Link({prefetch,...props}){return <a {...props}/>;}':
+        path==='next/navigation'?`export const usePathname=()=>location.pathname;
+          export const useParams=()=>({locale:location.pathname.split('/')[1]});
+          export const useRouter=()=>({push:href=>location.assign(href),replace:href=>location.replace(href)});`:
           "export const useUser=()=>({isLoaded:true,user:{id:'user_owner'}});export const useClerk=()=>({});export const UserButton=()=>null;export function ClerkProvider(){throw Error('Unexpected Attendance auth in Players/Calendar fixture');}export function useAuth(){throw Error('Unexpected Attendance auth in Players/Calendar fixture');}"}));
     }}]});
   const [worker,css,publicPage]=await Promise.all(['public/prepared-workspace-worker.js','src/app/globals.css',
@@ -188,10 +191,15 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     offlineShellNavigations++;
   }
   async function reconnect(page,url,{prepared=true}={}){
-    const navigation=page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===url);
     ui.setNetworkAvailable(true);
     await browser.setOffline(false);
-    await navigation;
+    const switchView=page.getByRole('button',{name:/^(Switch to live view|الانتقال للعرض الحي)$/});
+    await expect(switchView).toBeVisible();
+    await expect(page.locator('#academyos-public-workspace-shell')).toHaveCount(1);
+    await Promise.all([
+      page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===url),
+      switchView.click(),
+    ]);
     assert.equal(page.url(),url);
     await expect(page.locator('#academyos-public-workspace-shell')).toHaveCount(0);
     if(prepared)await expect(online(page)).toBeVisible({timeout:30000});

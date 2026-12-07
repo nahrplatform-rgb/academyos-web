@@ -1,18 +1,23 @@
 "use client";
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { UserButton, useUser } from '@clerk/nextjs';
-import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
+import WorkspaceShell from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import { ownerNavigation } from './owner-navigation';
 import { listenForVisibleResume } from '@/lib/visible-resume';
-import {formatQuantity} from '@/lib/experience-format';
+import { formatQuantity } from '@/lib/experience-format';
 import Link from 'next/link';
 import { Button, Input } from './ui/controls';
-import {useOwnerWorkspaceDevice,WorkspaceDeviceTools} from './owner-workspace-device';
-import {decodePeopleViewContext,type PeopleViewContext} from '@/lib/people-view-context';
-import {PlayerMemberLookup, PlayerPrivateDetails} from './player-private-details';
-import {PlayerNameCorrection} from './player-name-correction';
-import PlayerLifecycle, {readPendingLifecycle} from './player-lifecycle';
+import { useToast } from './ui/toast';
+import { useConfirmDialog } from './ui/confirm-dialog';
+import { SkeletonPage } from './ui/skeleton';
+import { useOwnerWorkspaceDevice, WorkspaceDeviceTools } from './owner-workspace-device';
+import { decodePeopleViewContext, type PeopleViewContext } from '@/lib/people-view-context';
+import { PlayerMemberLookup, PlayerPrivateDetails } from './player-private-details';
+import { PlayerNameCorrection } from './player-name-correction';
+import PlayerLifecycle, { readPendingLifecycle } from './player-lifecycle';
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Player = {
     id: string;
@@ -62,22 +67,22 @@ export default function PeopleWorkspace(props: {
     nameCorrections?: boolean;
     lifecycleTrial?: boolean;
 }) {
+    const workspaceSubject = useWorkspaceSubject();
     const session = useUser();
-    const [initializationExpired, setInitializationExpired] = useState(false);
-    useEffect(() => {
-        if (session.isLoaded) return;
-        const timer = setTimeout(() => setInitializationExpired(true), 15000);
-        return () => clearTimeout(timer);
-    }, [session.isLoaded]);
-    if (!session.isLoaded && initializationExpired)
-        return <PublicWorkspace locale={props.locale} title={props.locale === 'ar' ? 'تسجيل الدخول والصلاحية' : 'Sign-in and access'}><section className="journey-card apex-focus-card"><span className="apex-role-badge">{props.locale === 'ar' ? 'الوصول والحساب' : 'Access status'}</span><h1>{props.locale === 'ar' ? 'تعذر تحميل تسجيل الدخول' : 'Could not load sign-in'}</h1><p role="alert">{props.locale === 'ar' ? 'لم تُحمّل بيانات اللاعبين. أعد تحميل الصفحة للمحاولة مجدداً.' : 'No player data was loaded. Reload the page to try again.'}</p><Button onClick={() => window.location.reload()}>{props.locale === 'ar' ? 'إعادة تحميل الصفحة' : 'Retry loading page'}</Button></section></PublicWorkspace>;
-    if (!session.isLoaded)
-        return <PublicWorkspace locale={props.locale} title="AcademyOS"><p role="status">{props.locale === 'ar' ? 'جارٍ التحميل…' : 'Loading…'}</p></PublicWorkspace>;
-    if (!session.user)
-        return <PublicWorkspace locale={props.locale} title="AcademyOS"><p>{props.locale === 'ar' ? 'سجّل الدخول للمتابعة.' : 'Sign in to continue.'}</p></PublicWorkspace>;
-    return <PeopleJourney key={`${session.user.id}:${props.academy}`} {...props} subject={session.user.id}/>;
+    const subject = workspaceSubject ?? (session.isLoaded ? session.user?.id ?? null : null);
+    const ar = props.locale === 'ar';
+    const t = (en: string, arabic: string) => (ar ? arabic : en);
+    const nextLocale = ar ? 'en' : 'ar';
+    const title = t('Players', 'اللاعبون');
+    const langHref = `/${nextLocale}/workspace/${props.academy}/players`;
+
+    if (!subject && !session.isLoaded)
+        return <WorkspaceShell role="owner" module="people" locale={props.locale} context={t('Academy workspace', 'مساحة الأكاديمية')} title={title} homeHref={`/${props.locale}/workspace`} languageHref={langHref} navigation={ownerNavigation(props.locale, props.academy, 'people')} account={<UserButton />}><SkeletonPage variant="directory" delayMs={150} label={title} /></WorkspaceShell>;
+    if (!subject)
+        return <WorkspaceShell role="owner" module="people" locale={props.locale} context={t('Academy workspace', 'مساحة الأكاديمية')} title={title} homeHref={`/${props.locale}/workspace`} languageHref={langHref} navigation={ownerNavigation(props.locale, props.academy, 'people')} account={<UserButton />}><section className="journey-card apex-focus-card"><p role="alert">{t('Sign in to continue.', 'سجّل الدخول للمتابعة.')}</p><div className="journey-actions"><Link className="button primary" prefetch={false} href={`/${props.locale}/sign-in`}>{t('Sign in', 'تسجيل الدخول')}</Link></div></section></WorkspaceShell>;
+    return <PeopleJourney key={`${subject}:${props.academy}`} {...props} subject={subject}/>;
 }
-export function PeopleJourney({ locale: initialLocale, academy, subject,prepared,publicOffline,privateProfiles,initialPlayer,nameCorrections,lifecycleTrial }: {
+export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,privateProfiles,initialPlayer,nameCorrections,lifecycleTrial }: {
     locale: string;
     academy: string;
     subject: string;
@@ -88,7 +93,15 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
     nameCorrections?: boolean;
     lifecycleTrial?: boolean;
 }) {
-    const [locale, setLocale] = useState(initialLocale), ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
+    const router = useRouter();
+    const pathname = usePathname();
+    const readOwner = useWorkspaceReadOwner(subject, academy);
+    const { showToast } = useToast();
+    const confirm = useConfirmDialog();
+    const ar = locale === 'ar', nextLocale = ar ? 'en' : 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
+    const languageHref = pathname && /^\/(en|ar)(?=\/|$)/.test(pathname)
+        ? pathname.replace(/^\/(en|ar)(?=\/|$)/, `/${nextLocale}`)
+        : `/${nextLocale}/workspace/${academy}/players`;
     const device=useOwnerWorkspaceDevice({subject,academy,priority:'people',prepared,publicOffline});
     const [localRows,setLocalRows]=useState(false), [summaryOnly,setSummaryOnly]=useState(false);
     const [localUpdating,setLocalUpdating]=useState(false),[registrationCommitted,setRegistrationCommitted]=useState(false);
@@ -111,7 +124,8 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
     const [profileTab,setProfileTab]=useState<ProfileTab>('profile');
     const [privateEditorRevision,resetPrivateEditor]=useState(0);
     const [correctingNames,setCorrectingNames]=useState(false);
-    const privateEditor=useRef<{canLeave:()=>boolean}>(null);
+    const privateEditor=useRef<{canLeave:()=>Promise<boolean>;isDirty?:()=>boolean;isBlocked?:()=>boolean}>(null);
+    const lifecycleRef=useRef<{canLeave:()=>boolean}>(null);
     const [profileId, setProfileId] = useState(''), [selected, setSelected] = useState<Player | null>(null), [saved, setSaved] = useState(false);
     const operation = useRef<string | null>(null), heading = useRef<HTMLHeadingElement>(null), nameInput = useRef<HTMLInputElement>(null);
     const profileOpeners = useRef(new Map<string, HTMLButtonElement>()), searchInput = useRef<HTMLInputElement>(null);
@@ -296,16 +310,19 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         if (active.current)
             setBusy(false);
     } }
-    function canLeaveProfile() {
-        return privateEditor.current?.canLeave() ?? true;
+    async function canLeaveProfile(): Promise<boolean> {
+        if (lifecycleRef.current && !lifecycleRef.current.canLeave()) return false;
+        return (await privateEditor.current?.canLeave()) ?? true;
     }
     function selectPlayer(player:Player) {
-        if(!canLeaveProfile())return;
-        pendingView.current=null;
-        if(!device.offline){void openProfile(player.id);return;}
-        setProfileTab('profile');
-        cancelProfileRead();
-        setSaved(false);setProfileId(player.id);setSelected(player);setSummaryOnly(true);go('profile');
+        void (async () => {
+            if(!(await canLeaveProfile()))return;
+            pendingView.current=null;
+            if(!device.offline){void openProfile(player.id);return;}
+            setProfileTab('profile');
+            cancelProfileRead();
+            setSaved(false);setProfileId(player.id);setSelected(player);setSummaryOnly(true);go('profile');
+        })();
     }
     function cancelProfileRead() {
         profileTicket.current++;
@@ -359,9 +376,25 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         setNotice('');
         setStage(next);
     }
-    function guard(event: MouseEvent<HTMLAnchorElement>) { event.preventDefault(); if (['saving', 'unknown'].includes(stage)||!canLeaveProfile())
-        return; if (['form', 'duplicates', 'review'].includes(stage) && !window.confirm(t('Discard this unsaved draft?', 'تجاهل المسودة غير المحفوظة؟')))
-        return; setName(''); setAlternateName(''); setContact(''); go('directory'); void loadDirectory(); }
+    async function confirmDiscardDraft(): Promise<boolean> {
+        if (!['form', 'duplicates', 'review'].includes(stage)) return true;
+        return confirm({
+            title: t('Discard this unsaved draft?', 'تجاهل المسودة غير المحفوظة؟'),
+            description: t('Your unsaved registration draft will be lost.', 'ستُفقد مسودة التسجيل غير المحفوظة.'),
+            confirmLabel: t('Discard', 'تجاهل'),
+            cancelLabel: t('Keep editing', 'متابعة التعديل'),
+            tone: 'destructive',
+        });
+    }
+    function guard(event: MouseEvent<HTMLAnchorElement>) {
+        event.preventDefault();
+        if (['saving', 'unknown'].includes(stage)) return;
+        void (async () => {
+            if (!(await canLeaveProfile())) return;
+            if (!(await confirmDiscardDraft())) return;
+            setName(''); setAlternateName(''); setContact(''); go('directory'); void loadDirectory();
+        })();
+    }
     async function continueDraft(event: FormEvent) { event.preventDefault(); if (!name.trim()) {
         setError('invalid');
         nameInput.current?.focus();
@@ -392,6 +425,10 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
             setSaved(true);
             setRegistrationCommitted(true);
             forget();
+            readOwner.invalidatePath('/api/people');
+            readOwner.invalidatePath('/api/planning');
+            readOwner.invalidatePath('/api/experience');
+            showToast(t('Registration saved', 'حُفظ التسجيل'), 'success');
             setName('');
             setAlternateName('');
             setContact('');
@@ -432,8 +469,12 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         }>({ action: 'reconcile', op: operation.current });
         if (r.player_id) {
             forget();
+            readOwner.invalidatePath('/api/people');
+            readOwner.invalidatePath('/api/planning');
+            readOwner.invalidatePath('/api/experience');
             setSaved(true);
             setRegistrationCommitted(true);
+            showToast(t('Registration saved', 'حُفظ التسجيل'), 'success');
             setName('');
             setAlternateName('');
             setContact('');
@@ -443,7 +484,7 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         else if (r.cancelled) {
             forget();
             setStage(name ? 'form' : 'directory');
-            setNotice(t('The original save did not commit and is now cancelled. You may register again.', 'لم يُحفظ الطلب الأصلي وأُلغي الآن. يمكنك التسجيل مجدداً.'));
+            showToast(t('The original save did not commit and is now cancelled.', 'لم يُحفظ الطلب الأصلي وأُلغي الآن.'), 'info');
             if (!name||!context)
                 await loadDirectory();
             else {authenticationRequired.current=false;setBlocked(false);setError('');}
@@ -561,12 +602,15 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         directoryFocus.current={ticket:directoryTicket.current,player:profileId};
     }
     function closeProfile() {
-        if (busy || stage === 'unknown' || stage === 'saving' || !canLeaveProfile()) return;
+        if (busy || stage === 'unknown' || stage === 'saving') return;
         if (stage === 'review' || stage === 'duplicates') { go('form'); return; }
-        if(stage === 'form' && !window.confirm(t('Discard this unsaved draft?', 'تجاهل المسودة غير المحفوظة؟'))) return;
-        go('directory');
-        if(saved||!context||namesChanged.current)reloadReturnedDirectory();
-        else directoryFocus.current={ticket:directoryTicket.current,player:profileId};
+        void (async () => {
+            if (!(await canLeaveProfile())) return;
+            if (stage === 'form' && !(await confirmDiscardDraft())) return;
+            go('directory');
+            if(saved||!context||namesChanged.current)reloadReturnedDirectory();
+            else directoryFocus.current={ticket:directoryTicket.current,player:profileId};
+        })();
     }
     function switchArchiveView() {
         const archived = !archivedOnly;
@@ -580,6 +624,9 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
     async function verifyLifecycle(id: string, archived: boolean) {
         setPlayers(rows => rows.filter(row => row.id !== id));
         namesChanged.current = true;
+        readOwner.invalidatePath('/api/people');
+        readOwner.invalidatePath('/api/planning');
+        readOwner.invalidatePath('/api/experience');
         if (device.active) setSearchOnline(true);
         if (device.approved) device.refresh();
         const current = playerRow(await request<Row>({action:'profile',player:id}));
@@ -597,8 +644,7 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         void loadDirectory(undefined,null,false,false,{online,query});
         searchInput.current?.focus();
     }
-    function changeSearch(value:string) {
-        if(stage==='profile'&&!canLeaveProfile())return;
+    function applySearchValue(value:string) {
         const nextQuery=value.normalize('NFKC').trim();
         setSearch(value);
         if(nextQuery===searchQuery)return;
@@ -608,6 +654,16 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         const needsRead=nextQuery.length!==1||!context||authenticationRequired.current;
         setChecking(false);setSaved(false);setBusy(needsRead);
         setSearchMode(needsRead?(localRows&&device.active&&!searchOnline?'device':'online'):null);
+    }
+    function changeSearch(value:string) {
+        if(stage==='profile'){
+            if(privateEditor.current?.isBlocked?.()||(lifecycleRef.current&&!lifecycleRef.current.canLeave()))return;
+            if(privateEditor.current?.isDirty?.()){
+                void canLeaveProfile().then(ok=>{if(ok)applySearchValue(value);});
+                return;
+            }
+        }
+        applySearchValue(value);
     }
     function retryBlockedView() {
         accessDenied.current=false;
@@ -626,12 +682,18 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
         {id:'actions',label:t('Actions','الإجراءات')},
     ];
     function switchProfileTab(tab:ProfileTab) {
-        if(tab!==profileTab&&canLeaveProfile()){setCorrectingNames(false);setProfileTab(tab);}
+        if(tab===profileTab)return;
+        void (async () => {
+            if(await canLeaveProfile()){setCorrectingNames(false);setProfileTab(tab);}
+        })();
     }
     async function readCorrectedNames(id:string){
         const updated=playerRow(await request<Row>({action:'profile',player:id}));
         if(!Number.isInteger(updated.version)||updated.version===undefined||updated.id!==id)
             throw Error('Missing checked player name version');
+        readOwner.invalidatePath('/api/people');
+        readOwner.invalidatePath('/api/planning');
+        readOwner.invalidatePath('/api/experience');
         setSelected(updated);
         if(localRows)void loadDirectory(undefined,localPosition.current,true);
         else setPlayers(rows=>rows.map(row=>row.id===id?{...row,name:updated.name}:row));
@@ -664,13 +726,13 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
             <label htmlFor="contact-email">{t('Parent/guardian contact email (optional)', 'بريد جهة اتصال ولي الأمر (اختياري)')}</label>
             <Input id="contact-email" type="email" dir="ltr" maxLength={254} value={contact} onChange={event => setContact(event.target.value)} aria-describedby="contact-help"/>
             <small id="contact-help">{t('Unverified contact only. Use @example.invalid. No parent account, invitation or child access.', 'جهة اتصال غير موثقة فقط. استخدم @example.invalid. لا حساب لولي الأمر أو دعوة أو وصول لبيانات الطفل.')}</small>
-            <div className="journey-actions"><Button disabled={busy} type="submit" className="button">{t('Continue to duplicate review', 'المتابعة لمراجعة التكرار')}</Button><Button type="button" onClick={() => { if (window.confirm(t('Discard this unsaved draft?', 'تجاهل المسودة غير المحفوظة؟'))) {
+            <div className="journey-actions"><Button disabled={busy} type="submit" className="button">{t('Continue to duplicate review', 'المتابعة لمراجعة التكرار')}</Button><Button type="button" onClick={() => { void (async () => { if (await confirmDiscardDraft()) {
                 setName('');
                 setAlternateName('');
                 setContact('');
                 go('directory');
                 void loadDirectory();
-            } }}>{t('Discard draft', 'تجاهل المسودة')}</Button></div>
+            } })(); }}>{t('Discard draft', 'تجاهل المسودة')}</Button></div>
           </fieldset></form>
         </section>}
         {stage === 'duplicates' && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Step 2 · Duplicate review', 'الخطوة ٢ · مراجعة التكرار')}</span><h2>{t('Review possible duplicates', 'مراجعة السجلات المتشابهة')}</h2>
@@ -739,11 +801,11 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
                     readCurrent={()=>readCorrectedNames(selected.id)}
                     onConfirmed={()=>{namesChanged.current=true;if(device.approved)device.refresh();}}
                     onFailure={failure} onClose={()=>setCorrectingNames(false)} t={t}/>
-                : <Button type="button" disabled={profileBusy} onClick={()=>{if(canLeaveProfile())setCorrectingNames(true);}}>
+                : <Button type="button" disabled={profileBusy} onClick={()=>{void (async () => { if(await canLeaveProfile())setCorrectingNames(true); })();}}>
                     {t('Correct player names','تعديل أسماء اللاعب')}
                   </Button>
             )}
-            {fullProfile&&name&&!saved&&<Button onClick={()=>{if(canLeaveProfile())go('form');}}>{t('Return to registration draft', 'العودة لمسودة التسجيل')}</Button>}
+            {fullProfile&&name&&!saved&&<Button onClick={()=>{void (async () => { if(await canLeaveProfile())go('form'); })();}}>{t('Return to registration draft', 'العودة لمسودة التسجيل')}</Button>}
           </div>
           {fullProfile&&<div hidden={profileTab!=='participation'} id="player-profile-panel-participation" role="tabpanel" aria-labelledby="player-profile-tab-participation">
             <p className="notice">{t('Sport participation, groups and schedule assignments will appear here.','ستظهر هنا مشاركات اللاعب في الرياضات والمجموعات والجدول.')}</p>
@@ -757,7 +819,7 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
           </div>
           {profileTab==='actions'&&lifecycleTrial&&typeof selected.archived==='boolean'&&selected.version!==undefined&&
             <PlayerLifecycle key={selected.id} player={selected.id} version={selected.version} archived={selected.archived}
-              ref={privateEditor} storageKey={lifecycleKey} request={request} t={t} onFailure={failure}
+              ref={lifecycleRef} storageKey={lifecycleKey} request={request} t={t} onFailure={failure}
               onConfirmed={archived=>verifyLifecycle(selected.id,archived)}/>}
           </div>}
         </section>}
@@ -766,16 +828,29 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
     </>;
     const directoryView = stage === 'directory' || stage === 'profile';
     const title = directoryView ? t('Players', 'اللاعبون') : t('Register a player', 'تسجيل لاعب');
+    const initialLoading = !unavailable && busy && !context && !players.length && stage === 'directory' && !checking && !searchPending;
     return <>
-    <WorkspaceShell prefetch={prepared?false:undefined} role="owner" module="people" locale={locale} context={(!protectedViewGone&&context?.academy_name)||t('Academy workspace', 'مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref="#language" navigation={ownerNavigation(locale,academy,'people')} onNavigate={event => { if(publicOffline&&event.currentTarget.hash!=='#language'){event.preventDefault();const path=new URL(event.currentTarget.href);if(path.pathname.endsWith('/players')||path.pathname.endsWith('/calendar'))window.location.assign(path.href);return;} if (event.currentTarget.hash === '#language') {
+    <WorkspaceShell prefetch={prepared?false:undefined} role="owner" module="people" locale={locale} context={(!protectedViewGone&&context?.academy_name)||t('Academy workspace', 'مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref={languageHref} navigation={ownerNavigation(locale,academy,'people')} onNavigate={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
-        setLocale(ar ? 'en' : 'ar');
-    }
-    else if (event.currentTarget.hash === '#directory')
-        guard(event);
-    else if (!canLeaveProfile() || ['saving', 'unknown'].includes(stage) || (['form', 'duplicates', 'review'].includes(stage) && !window.confirm(t('Discard this unsaved draft?', 'تجاهل المسودة غير المحفوظة؟'))))
-        event.preventDefault(); }} account={publicOffline?null:<UserButton />} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(context)&&!blocked}/>}>
-      <WorkspacePanes task={registrationTask} arabic={ar} title={stage === 'profile' ? t('Player profile','ملف اللاعب') : t('Current task','المهمة الحالية')} inspector={inspector} selected={!protectedViewGone&&(stage === 'profile' || registrationTask)} blocked={busy || stage === 'unknown' || stage === 'saving'} onBack={closeProfile} selectionKey={stage + profileId} backLabel={stage === 'profile' ? t('Back to players','العودة للاعبين') : undefined}>
+        const href = event.currentTarget.getAttribute('href');
+        if (!href) return;
+        const isLang = event.currentTarget.hasAttribute('hreflang');
+        const dest = isLang && typeof window !== 'undefined' && !href.includes('?') ? href + window.location.search : href;
+        if (publicOffline) {
+            const path = new URL(dest, window.location.origin);
+            if (path.pathname.endsWith('/players') || path.pathname.endsWith('/calendar')) window.location.assign(path.href);
+            return;
+        }
+        if (event.currentTarget.hash === '#directory') { guard(event); return; }
+        if (['saving', 'unknown'].includes(stage)) return;
+        void (async () => {
+            if (!(await canLeaveProfile())) return;
+            if (!(await confirmDiscardDraft())) return;
+            router.push(dest);
+        })();
+    }} account={publicOffline?null:<UserButton />} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(context)&&!blocked}/>}>
+      {initialLoading ? <SkeletonPage variant="directory" delayMs={150} label={title} /> : <WorkspacePanes task={registrationTask} arabic={ar} title={stage === 'profile' ? t('Player profile','ملف اللاعب') : t('Current task','المهمة الحالية')} inspector={inspector} selected={!protectedViewGone&&(stage === 'profile' || registrationTask)} blocked={busy || stage === 'unknown' || stage === 'saving'} onBack={closeProfile} selectionKey={stage + profileId} backLabel={stage === 'profile' ? t('Back to players','العودة للاعبين') : undefined}>
       <header className={directoryView?'task-header people-directory-header apex-studio-head':'task-header apex-studio-head'}>
       {directoryView?<div>
         <span className="apex-role-badge">{t('People workspace', 'مساحة الأشخاص')}</span>
@@ -784,12 +859,16 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
       </div>:<div><span className="apex-role-badge">{t('Registration workflow', 'مسار التسجيل')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1></div>}
       {registrationTask && <ol className="people-steps" aria-label={t('Registration progress','مراحل التسجيل')}><li aria-current={stage==='form'?'step':undefined}>{t('Player details','بيانات اللاعب')}</li><li aria-current={stage==='duplicates'?'step':undefined}>{t('Duplicate check','فحص التكرار')}</li><li aria-current={['review','saving','unknown'].includes(stage)?'step':undefined}>{t('Review and save','المراجعة والحفظ')}</li></ol>}
       {!unavailable && stage !== 'profile' && stage !== 'unknown' && stage !== 'saving' && <div className="read-toolbar"><Button disabled={busy} onClick={() => { if (stage === 'directory' || stage === 'form') void loadDirectory(undefined,null,false,stage==='directory'&&!localRows); else { setDifferent(false); setStage('form'); void reviewCandidates(); } }}>{checking?t('Checking…','جارٍ التحقّق…'):t(error ? 'Retry current read' : stage === 'review' || stage === 'duplicates' ? 'Recheck current state' : 'Refresh view', error ? 'إعادة محاولة قراءة الحالة' : stage === 'review' || stage === 'duplicates' ? 'إعادة التحقق من الحالة' : 'تحديث العرض')}</Button></div>}</header>
+      {directoryView && !publicOffline && <nav className="apex-tabs" aria-label={t('Players views', 'أقسام اللاعبين')}>
+        <Link href={`/${locale}/workspace/${academy}/players`} className="btn primary" aria-current="page">{t('Players', 'اللاعبون')}</Link>
+        <Link href={`/${locale}/workspace/${academy}/gallery`}>{t('Gallery', 'المعرض')}</Link>
+      </nav>}
       {context && !protectedViewGone && !directoryView && <p className="notice">{`${context.academy_name} · ${context.branch_name}`}</p>}
       {showSavedResult && <p className="notice" role="status">{registrationSaved}</p>}
       {((!registrationTask&&stage!=='profile')||protectedViewGone) && error && !blocked && device.phase!=='denied' && <p className="journey-error" role="alert">{errorText(error)}</p>}
       {!registrationTask && stage !== 'profile' && notice && <p className="notice" role="status">{notice}</p>}
       {checking&&<p role="status" className="visually-hidden">{t('Checking current players…','جارٍ التحقق من بيانات اللاعبين…')}</p>}
-      {busy && !checking && !searchPending && stage !== 'saving' && stage !== 'profile' && !(localRows&&device.active&&stage==='directory') && <p role="status">{t('Loading players…','جارٍ تحميل اللاعبين…')}</p>}
+      {busy && !checking && !searchPending && stage !== 'saving' && stage !== 'profile' && !(localRows&&device.active&&stage==='directory') && context && <p role="status">{t('Loading players…','جارٍ تحميل اللاعبين…')}</p>}
       {error === 'setup_required' && <a href={`/${locale}/workspace/${academy}`}>{t('Complete initial setup', 'أكمل الإعداد الأولي')}</a>}
       {unavailable ? <section className="journey-card apex-focus-card" role="alert">
         <span className="apex-role-badge">{t('Access status', 'حالة الوصول')}</span>
@@ -818,7 +897,7 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
               <Button disabled={busy} aria-pressed={archivedOnly} onClick={switchArchiveView}>
                 {t('Archived players','اللاعبون المؤرشفون')}
               </Button>}
-            <Button disabled={busy||device.offline||!context} className="button" onClick={() => { if(!canLeaveProfile())return; setName(''); setAlternateName(''); setContact(''); setDifferent(false); setSaved(false); operation.current = null; go('form'); }}>{t('Register player', 'تسجيل لاعب')}</Button>
+            <Button disabled={busy||device.offline||!context} className="button" onClick={() => { void (async () => { if(!(await canLeaveProfile()))return; setName(''); setAlternateName(''); setContact(''); setDifferent(false); setSaved(false); operation.current = null; go('form'); })(); }}>{t('Register player', 'تسجيل لاعب')}</Button>
           </div>
           {privateProfiles && !archivedOnly && stage==='directory' && context && !device.offline && <PlayerMemberLookup
             request={request} openProfile={openProfile} onFailure={failure} t={t}/>}
@@ -837,13 +916,13 @@ export function PeopleJourney({ locale: initialLocale, academy, subject,prepared
           {context && searchMode!=='online' && !shortSearch && (!busy||checking||(localRows&&device.active)) && <p className="directory-page-summary">{formatQuantity(locale,players.length,'player')} {t('on this page','في هذه الصفحة')}{more?t(' · More players available',' · يتوفر مزيد من اللاعبين'):''}</p>}
           <table className="workspace-table" aria-busy={searchPending||undefined}><caption className="visually-hidden">{archivedOnly?t('Archived players','اللاعبون المؤرشفون'):t('Player directory','قائمة اللاعبين')}</caption><thead><tr><th>{t('Player','اللاعب')}</th><th>{t('Branch','الفرع')}</th></tr></thead><tbody>{!onlineSearchDisconnected&&!shortSearch && (!busy||checking||localRows||previousSearchRows) && (!localRows||device.active) && players.map(player => <tr key={player.id} className={profileId === player.id && stage === 'profile' ? 'selected' : undefined}><th scope="row"><Button ref={node => { if (node) profileOpeners.current.set(player.id,node); else profileOpeners.current.delete(player.id); }} disabled={busy&&(!localRows||checking||searchPending)} onClick={() => selectPlayer(player)}>{player.name}</Button></th><td>{player.branch}</td></tr>)}</tbody></table>
           <div className="people-directory-footer">
-            {context && !shortSearch && <div className="people-directory-pages"><Button disabled={busy} onClick={() => {if(!canLeaveProfile())return;if(stage==='profile')go('directory');setSaved(false);void loadDirectory();}}>{t('First page', 'الصفحة الأولى')}</Button>{more && <Button disabled={busy} onClick={() => {if(!canLeaveProfile())return;if(stage==='profile')go('directory');setSaved(false);void (localRows?loadDirectory(undefined,localNext.current):loadDirectory(players.at(-1)?.id));}}>{t('Next page', 'الصفحة التالية')}</Button>}</div>}
+            {context && !shortSearch && <div className="people-directory-pages"><Button disabled={busy} onClick={() => {void (async () => { if(!(await canLeaveProfile()))return;if(stage==='profile')go('directory');setSaved(false);void loadDirectory(); })();}}>{t('First page', 'الصفحة الأولى')}</Button>{more && <Button disabled={busy} onClick={() => {void (async () => { if(!(await canLeaveProfile()))return;if(stage==='profile')go('directory');setSaved(false);void (localRows?loadDirectory(undefined,localNext.current):loadDirectory(players.at(-1)?.id)); })();}}>{t('Next page', 'الصفحة التالية')}</Button>}</div>}
             <small>{t('Up to 25 players per page. Contact details appear only in profiles.', 'حتى 25 لاعباً في الصفحة. بيانات الاتصال في الملفات فقط.')}</small>
           </div>
         </section>}
 
       </>}
-    </WorkspacePanes>
+    </WorkspacePanes>}
     </WorkspaceShell>
   </>;
 }

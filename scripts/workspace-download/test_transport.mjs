@@ -240,8 +240,7 @@ try{
     assert.equal(response.headers.get('referrer-policy'),'no-referrer');
     assert.equal(state.sessions,before.auth+1);assert.equal(state.calls.length,before.calls+1);
     assert.deepEqual(state.limits.slice(before.limits),[
-      {prefix:'onboarding-entry-read',limit:60,subject:state.subject},
-      {prefix:'onboarding-read',limit:60,subject:state.subject},
+      {prefix:'onboarding-read',limit:120,subject:state.subject},
     ]);
     return (await response.json()).data;
   };
@@ -261,9 +260,9 @@ try{
   const complete=await successful('complete',receipt);
   assert.equal(complete.kind,'complete');assert.equal(complete.total,56);assert.equal(pages,3);
   assert.equal(new Set(items.map(i=>i.id)).size,56);
-  assert.equal(state.calls.length,5);assert.equal(state.limits.length,10);
+  assert.equal(state.calls.length,5);assert.equal(state.limits.length,5);
   pass('Actual SDK, gateway HMAC and PostgreSQL return one manifest, three bounded pages and a coherent completion');
-  pass('Each transfer phase uses one entry budget, one gateway read budget and one RPC, independent of row count');
+  pass('Each transfer phase uses one gateway read budget and one RPC, independent of row count');
   metrics.initialPeople={players:56,pages,apiRequests:state.calls.length,limiterChecks:state.limits.length,
     requestBytes:state.calls.reduce((n,c)=>n+c.requestBytes,0),responseBytes:state.calls.reduce((n,c)=>n+c.responseBytes,0)};
   const unchanged=await successful('manifest');

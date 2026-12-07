@@ -13,6 +13,7 @@ import {checkCalendarControls} from './calendar_controls.mjs';
 import {checkOwnerEntry} from './owner_entry.mjs';
 import {checkSetupShortcuts} from './setup_shortcuts.mjs';
 import {checkOwnerTabResume,checkOwnerTabFocus} from './owner_tab_resume.mjs';
+const sidebarOnly=process.env.EX07_SIDEBAR_CONTINUITY_ONLY==='1';
 const calendarControlsOnly=process.env.EX07_CALENDAR_CONTROLS_ONLY==='1';
 const calendarControlsBaseline=process.env.EX07_CALENDAR_CONTROLS_BASELINE==='1';
 const ownerEntryOnly = process.env.EX07_OWNER_ENTRY_ONLY === '1';
@@ -41,13 +42,32 @@ await put('app/layout.jsx',`import './globals.css';export default function Layou
 const clerk=((measureShell||measureReadOwner)?`import React from 'react';let loaded=true,subject='user_synthetic_navigation';const listeners=new Set();if(typeof window!=='undefined')window.addEventListener('fixture-identity',e=>{loaded=e.detail!==false;if(typeof e.detail==='string')subject=e.detail;listeners.forEach(f=>f())});export function useUser(){const id=React.useSyncExternalStore(f=>{listeners.add(f);return()=>listeners.delete(f)},()=>loaded?subject:null,()=>subject);return {isLoaded:id!==null,isSignedIn:id!==null,user:id?{id}:undefined}}export function UserButton(){return <span>Fictional identity provider</span>}`:`import React from 'react';export function useUser(){return {isLoaded:true,isSignedIn:true,user:{id:'user_synthetic_navigation'}}}export function UserButton(){return <span>Fictional routing test account</span>}`)+
   `export function SignInButton({children}){return children}export function SignUpButton({children}){return children}`;
 if(tabResumeReference)inputs['apps/web/src/components/experience-workspace.tsx']=createHash('sha256').update(await readFile(tabResumeReference)).digest('hex');
-const bundled=await build({stdin:{contents:`export {default as Onboarding} from '${root}/apps/web/src/components/onboarding-workspace.tsx';export {default as People} from '${root}/apps/web/src/components/people-workspace.tsx';export {default as Runtime} from '${root}/apps/web/src/components/workspace-runtime.tsx';export {default as Experience} from '${root}/apps/web/src/components/experience-workspace.tsx';export {default as ProgramPlanning} from '${root}/apps/web/src/components/program-planning-workspace.tsx';export {default as Programs} from '${root}/apps/web/src/components/program-workspace.tsx';export {default as Planning} from '${root}/apps/web/src/components/date-planning-workspace.tsx';`,resolveDir:root,loader:'tsx'},tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,write:false,format:'esm',jsx:'automatic',external:['react','react-dom','next/*'],banner:{js:'"use client";'},plugins:[{name:'synthetic-identity-only',setup(b){if(measureShell)b.onLoad({filter:/workspace-shell\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('import { useRef,','import { useEffect, useRef,');source=source.replace('export default function WorkspaceShell(props:Props){','export default function WorkspaceShell(props:Props){useEffect(()=>{const counts=window.__shellProbe??={mounts:0,unmounts:0};counts.mounts++;return()=>{counts.unmounts++;};},[]);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});if(measureReadOwner)b.onLoad({filter:/workspace-runtime\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('  const owner = useMemo',`  useEffect(()=>{const p=window.__readOwnerProbe??={mounts:0,unmounts:0};p.mounts++;return()=>{p.unmounts++;};},[]);\n  const owner = useMemo`);return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:clerk,loader:'tsx'}));if(!baseline)b.onLoad({filter:/experience-workspace\.tsx$/},async args=>{let source=await readFile(tabResumeReference??args.path,'utf8');const marker='const item=scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);';if(!source.includes(marker))throw new Error('routed-return negative-control injection point missing from experience-workspace.tsx');source=source.replace(marker,'const item=globalThis.__breakProgramReturn===true?null:scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});}}]});
+const bundled=await build({stdin:{contents:`export {default as Onboarding} from '${root}/apps/web/src/components/onboarding-workspace.tsx';export {default as Commerce} from '${root}/apps/web/src/components/platform-commerce-workspace.tsx';export {default as People} from '${root}/apps/web/src/components/people-workspace.tsx';export {default as Runtime} from '${root}/apps/web/src/components/workspace-runtime.tsx';export {PersistentWorkspaceShell} from '${root}/apps/web/src/components/workspace-shell-context.tsx';export {ToastProvider} from '${root}/apps/web/src/components/ui/toast.tsx';export {ConfirmDialogProvider} from '${root}/apps/web/src/components/ui/confirm-dialog.tsx';export {UserButton} from '@clerk/nextjs';export {default as Experience} from '${root}/apps/web/src/components/experience-workspace.tsx';export {default as ProgramPlanning} from '${root}/apps/web/src/components/program-planning-workspace.tsx';export {default as Programs} from '${root}/apps/web/src/components/program-workspace.tsx';export {default as Planning} from '${root}/apps/web/src/components/date-planning-workspace.tsx';`,resolveDir:root,loader:'tsx'},tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,write:false,format:'esm',jsx:'automatic',external:['react','react-dom','next/*'],banner:{js:'"use client";'},plugins:[{name:'synthetic-identity-only',setup(b){if(measureShell)b.onLoad({filter:/workspace-shell\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('import { useRef,','import { useEffect, useRef,');source=source.replace('export default function WorkspaceShell(props:Props){','export default function WorkspaceShell(props:Props){useEffect(()=>{const counts=window.__shellProbe??={mounts:0,unmounts:0};counts.mounts++;return()=>{counts.unmounts++;};},[]);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});if(measureReadOwner)b.onLoad({filter:/workspace-runtime\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('  const owner = useMemo',`  useEffect(()=>{const p=window.__readOwnerProbe??={mounts:0,unmounts:0};p.mounts++;return()=>{p.unmounts++;};},[]);\n  const owner = useMemo`);return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:clerk,loader:'tsx'}));if(!baseline)b.onLoad({filter:/experience-workspace\.tsx$/},async args=>{let source=await readFile(tabResumeReference??args.path,'utf8');const marker='const item=scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);';if(!source.includes(marker))throw new Error('routed-return negative-control injection point missing from experience-workspace.tsx');source=source.replace(marker,'const item=globalThis.__breakProgramReturn===true?null:scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});}}]});
 await put('product-fixture.jsx',bundled.outputFiles[0].text);
+const replaceProviderImports=(source,imp)=>source.replace(
+ /from ['"]@\/components\/(ui\/toast|ui\/confirm-dialog|workspace-shell-context)['"]/g,`from '${imp}'`);
 const academy='00000000-0000-4000-8000-000000000001',program='00000000-0000-4000-8000-000000000002',day='2026-11-01';
 {
  const path='app/[locale]/workspace/[academy]/layout.tsx',imp='./'+relative(dirname(join(fixture,path)),join(fixture,'product-fixture.jsx'));
  const actual=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]/layout.tsx'),'utf8');
- await put(path,actual.replace("import WorkspaceRuntime from '@/components/workspace-runtime';",`import {Runtime as WorkspaceRuntime} from '${imp}';`).replace("import { uuidPattern } from '@/lib/onboarding';",`const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;`));
+ const from=file=>'./'+relative(dirname(join(fixture,path)),join(fixture,file));
+ // Keep the real shared layout in the fixture, with the same fictional
+ // identity used by its page components. The providers and shell are real.
+ await put(path,replaceProviderImports(actual,imp)
+  .replace("'@clerk/nextjs/server'",JSON.stringify(from('fixture-auth.js')))
+  .replace("'@/lib/config'",JSON.stringify(from('fixture-config')))
+  .replace("'@/lib/onboarding'",JSON.stringify(from('fixture-onboarding')))
+  .replace("import WorkspaceRuntime from '@/components/workspace-runtime';",`import {Runtime as WorkspaceRuntime} from '${imp}';`)
+  .replace("from '@clerk/nextjs'",`from '${imp}'`));
+}
+if(sidebarOnly){
+ const path='app/[locale]/platform/layout.tsx';
+ const imp='./'+relative(dirname(join(fixture,path)),join(fixture,'product-fixture.jsx'));
+ const config='./'+relative(dirname(join(fixture,path)),join(fixture,'fixture-config'));
+ const actual=await readFile(join(root,'apps/web/src',path),'utf8');
+ await put(path,replaceProviderImports(actual,imp)
+  .replace("'@clerk/nextjs'",`'${imp}'`)
+  .replace("'@/lib/config'",`'${config}'`));
 }
 if(measureReadOwner){
  const path='app/[locale]/workspace/[academy]/read-probe/page.jsx',imp='./'+relative(dirname(join(fixture,path)),join(fixture,'product-fixture.jsx'));
@@ -56,7 +76,7 @@ if(measureReadOwner){
 
 // Copy the real route entry points. Adapt only identity and module resolution
 // in this temporary app; these routes still parse their actual parameters.
-await put('fixture-auth.js', 'export const auth = {protect: async () => {}};');
+await put('fixture-auth.js', "export const auth = {protect: async () => ({userId: 'user_synthetic_navigation'})};");
 await put('fixture-onboarding.ts', await readFile(join(root, 'apps/web/src/lib/onboarding.ts'), 'utf8'));
 await put('fixture-config.ts', await readFile(join(root, 'apps/web/src/lib/config.ts'), 'utf8'));
 await put('fixture-experience-format.ts', await readFile(join(root, 'apps/web/src/lib/experience-format.ts'), 'utf8'));
@@ -67,11 +87,17 @@ for (const [path, component, exported] of [
  ['app/[locale]/workspace/[academy]/home/page.tsx', 'ExperienceWorkspace', 'Experience'],
  ['app/[locale]/workspace/[academy]/calendar/page.tsx', 'ExperienceWorkspace', 'Experience'],
  ['app/[locale]/platform/page.tsx', 'OnboardingWorkspace', 'Onboarding'],
+ ...(sidebarOnly ? [
+  ['app/[locale]/platform/commerce/page.tsx', 'PlatformCommerceWorkspace', 'Commerce'],
+  ...['trainer','guardian'].flatMap(role=>['home','calendar'].map(screen=>[
+   `app/[locale]/workspace/[academy]/${role}/${screen}/page.tsx`, 'ExperienceWorkspace', 'Experience',
+  ])),
+ ] : []),
 ]) {
  const directory = dirname(join(fixture, path));
  const from = file => './' + relative(directory, join(fixture, file));
  const source = await readFile(join(root, 'apps/web/src', path), 'utf8');
- await put(path, source
+ await put(path, replaceProviderImports(source,from('product-fixture.jsx'))
   .replace(/(['"])@clerk\/nextjs\/server\1/, JSON.stringify(from('fixture-auth.js')))
   .replace(new RegExp(`import ${component} from ['"]@/components/[^'"]+['"];`),
    `import {${exported} as ${component}} from "${from('product-fixture.jsx')}";`)
@@ -103,7 +129,7 @@ const programRecord={id:program,definition:{name:'Fictional Routing Program',fro
 await put('app/api/programs/route.js',`const context=${JSON.stringify({...context,sport_name:'Football',sport_name_ar:'كرة القدم',version:1})},program=${JSON.stringify(programRecord)};export async function POST(req){const b=await req.json();if(!['list','read'].includes(b.action))return Response.json({error:'test_read_only'},{status:403});return Response.json({data:b.action==='list'?{context,items:[program],more:false}:{context,program,dates:[{date:'${day}',start:'17:00',end:'18:00',utcStart:'${day}T15:00:00Z',utcEnd:'${day}T16:00:00Z'}]}});}`);
 await put('app/api/program-planning/route.js',`const context=${JSON.stringify({...context,sport_name:'Football',sport_name_ar:'كرة القدم',version:1})},program=${JSON.stringify(programRecord)};export async function POST(req){const b=await req.json();if(!['context','list'].includes(b.action))return Response.json({error:'test_read_only'},{status:403});return Response.json({data:b.action==='context'?{context,program,dates:[{date:'${day}'}]}:{items:[],more:false}});}`);
 const next=join(root,'node_modules/next/dist/bin/next');let log='';
-async function run(args){const child=spawn(process.execPath,[next,...args],{cwd:fixture,env:{...process.env,NEXT_TELEMETRY_DISABLED:'1'}});child.stdout.on('data',s=>log+=s);child.stderr.on('data',s=>log+=s);return new Promise((resolve,reject)=>child.on('close',c=>c===0?resolve():reject(new Error(`Next ${args[0]} exited ${c}`))));}
+async function run(args){const child=spawn(process.execPath,[next,...args],{cwd:fixture,env:{...process.env,NEXT_TELEMETRY_DISABLED:'1'}});child.stdout.on('data',s=>log+=s);child.stderr.on('data',s=>log+=s);return new Promise((resolve,reject)=>child.on('close',c=>c===0?resolve():reject(new Error(`Next ${args[0]} exited ${c}\n${log.slice(-3000)}`))));}
 let server,browser;
 try{
  await run(['build','--webpack']);
@@ -111,6 +137,39 @@ try{
  server=spawn(process.execPath,[next,'start','--port',String(port),'--hostname','127.0.0.1'],{cwd:fixture,env:{...process.env,NEXT_TELEMETRY_DISABLED:'1'}});server.stdout.on('data',s=>log+=s);server.stderr.on('data',s=>log+=s);
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(origin+'/en/workspace/'+academy+'/home')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}assert.ok(ready,'isolated Next server ready');
  browser=await chromium.launch();
+ if(sidebarOnly){
+  for(const locale of ['en','ar']){
+   const academyPath=`/${locale}/workspace/${academy}`;
+   const platformPath=`/${locale}/platform`;
+   const routes=[
+    ['Platform Owner', platformPath, platformPath+'/commerce'],
+    ['Academy Owner', academyPath+'/home', academyPath+'/calendar'],
+    ['Trainer', academyPath+'/trainer/home', academyPath+'/trainer/calendar'],
+    ['Guardian', academyPath+'/guardian/home', academyPath+'/guardian/calendar'],
+   ];
+   for(const [portal, home, next] of routes){
+    const page=await browser.newPage({viewport:{width:1440,height:960}});
+    try{
+     await page.goto(origin+home);
+     const rail=page.locator('.workspace-sidebar .workspace-navigation');
+     const original=await rail.elementHandle();
+     assert.ok(original, portal+' visible rail');
+     const nextLink=rail.locator(`a[href^="${next}"]`).first();
+     await nextLink.click();
+     await page.waitForURL(url=>url.pathname===next);
+     await expect(nextLink).toHaveAttribute('aria-current','page');
+     assert.ok(await original.evaluate(node=>node.isConnected), portal+' rail stays mounted');
+     const homeLink=rail.locator(`a[href="${home}"],a[href^="${home}?"]`).first();
+     await homeLink.focus();
+     await page.keyboard.press('Enter');
+     await page.waitForURL(url=>url.pathname===home);
+     await expect(homeLink).toHaveAttribute('aria-current','page');
+     assert.ok(await original.evaluate(node=>node.isConnected), portal+' rail stays mounted on keyboard return');
+    } finally { await page.close(); }
+   }
+  }
+  console.log('PASS WD-58/68: shared sidebar survives navigation and keyboard return for four portals in EN and AR');
+ } else {
  if(calendarControlsOnly||(!ownerEntryOnly&&!setupShortcutsOnly&&!tabResumeOnly&&!baseline&&!planningBaseline&&!continuityBaseline&&!localControlsBaseline)){
   const result=await checkCalendarControls(browser,origin,context,session,{baseline:calendarControlsBaseline,evidence});
   const extraInputs=Object.fromEntries(await Promise.all(['scripts/navigation/test_next.mjs','scripts/navigation/calendar_controls.mjs','apps/web/src/lib/experience-format.ts','apps/web/src/app/globals.css'].map(async p=>[p,createHash('sha256').update(await readFile(join(root,p))).digest('hex')])));
@@ -478,6 +537,7 @@ try{
   await pc.close();
  }
  assert.deepEqual(speculativeDates,[],'task links add no speculative dated-route prefetch');assert.deepEqual(errors,[]);await writeFile(join(evidence,'receipt.json'),JSON.stringify({status:'passed',runtime:process.version,baseline,planningBaseline,continuityBaseline,continuity,localControlsBaseline,localControls,inputs,speculativeDatePrefetches:speculativeDates.length,routedReturn,scope:'actual Next production router with product components; synthetic identity/read-only API fixtures; not hosted/auth proof',results,errors},null,2));console.log('PASS actual Next production navigation EN/AR, dirty guards, selection and Back/Forward');
+ }
  }
 }catch(e){await writeFile(join(evidence,'receipt.json'),JSON.stringify({status:'failed',error:String(e),fixture},null,2));throw e;}
 finally{await browser?.close();server?.kill('SIGTERM');await writeFile(join(evidence,'next-fixture.log'),log);}

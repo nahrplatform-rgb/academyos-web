@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { STAGING_AUTH_ORIGINS } from '@/lib/config';
 import { GatewayError } from '@/lib/onboarding-gateway';
-import { JourneyError, onboardingSession, rpc } from '@/lib/onboarding-server';
-import { rateLimitAllowed, rateLimitSubject, stagingLimiter, stagingRedis } from '@/lib/rate-limit';
+import { JourneyError, onboardingSession, rpc, type SessionTiming } from '@/lib/onboarding-server';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -14,17 +13,23 @@ const mutations = new Set(['create_ticket', 'reply', 'resolve', 'reopen']);
 
 class SupportInputError extends Error {}
 
-function respond(data: unknown, status = 200) {
-  return NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
-}
-
 export async function POST(request: NextRequest) {
+  const start = performance.now();
+  let timing: SessionTiming | undefined;
+  function respond(data: unknown, status = 200) {
+    const total = performance.now() - start;
+    return NextResponse.json(data, { status, headers: {
+      'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+      'Server-Timing': timing ? timing.header(total) : `total;dur=${total.toFixed(1)}`,
+    } });
+  }
   try {
     if (process.env.APP_ENV !== 'staging' || request.headers.get('origin') !== request.nextUrl.origin ||
         !STAGING_AUTH_ORIGINS.includes(request.nextUrl.origin) || request.headers.get('content-type')?.split(';')[0] !== 'application/json')
       return respond({ error: 'denied' }, 403);
 
-    const { subject, client } = await onboardingSession();
+    let client;
+    ({ client, timing } = await onboardingSession());
     if (Number(request.headers.get('content-length')) > requestLimit) return respond({ error: 'invalid' }, 413);
     const reader = request.body?.getReader();
     if (!reader) throw new SupportInputError();
@@ -41,10 +46,9 @@ export async function POST(request: NextRequest) {
     const action = body?.action;
     const academyId = String(body?.academy_id ?? '').trim();
     if (!uuid.test(academyId)) throw new SupportInputError();
-
-    const mutating = mutations.has(action);
-    if (!rateLimitAllowed(await stagingLimiter(stagingRedis(), mutating ? 'onboarding-entry-write' : 'onboarding-entry-read', 60).limit(rateLimitSubject(subject))))
-      return respond({ error: 'limited' }, 429);
+    if (!mutations.has(action) && action !== 'list_tickets' && action !== 'list_messages' && action !== 'reconcile') {
+      throw new SupportInputError();
+    }
 
     const id = (value: unknown) => {
       const text = String(value ?? '');

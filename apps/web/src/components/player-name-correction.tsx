@@ -2,6 +2,8 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Button, Input } from './ui/controls';
+import { useToast } from './ui/toast';
+import { useConfirmDialog } from './ui/confirm-dialog';
 
 type Names = { id: string; name: string; alternateName?: string; version: number };
 type Candidate = { id: string; display_name: string; branch_name: string };
@@ -17,8 +19,10 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
     onFailure: (error: unknown) => void;
     onClose: () => void;
     t: (en: string, ar: string) => string;
-    ref: Ref<{canLeave: () => boolean}>;
+    ref: Ref<{canLeave: () => Promise<boolean>; isDirty?: () => boolean; isBlocked?: () => boolean}>;
 }) {
+    const { showToast } = useToast();
+    const confirmDialog = useConfirmDialog();
     const [base,setBase]=useState(player);
     const [name,setName]=useState(player.name);
     const [alternate,setAlternate]=useState(player.alternateName??'');
@@ -39,11 +43,18 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
         return ()=>window.removeEventListener('beforeunload',guard);
     },[pending,dirty,busy,confirmed]);
 
-    function canLeave() {
-        return !pending&&!locked.current&&(confirmed||!dirty||
-            window.confirm(t('Discard unsaved name corrections?', 'تجاهل تعديلات الأسماء غير المحفوظة؟')));
+    async function canLeave(): Promise<boolean> {
+        if (pending || locked.current) return false;
+        if (confirmed || !dirty) return true;
+        return confirmDialog({
+            title: t('Discard unsaved name corrections?', 'تجاهل تعديلات الأسماء غير المحفوظة؟'),
+            description: t('Your unsaved name edits will be lost.', 'ستُفقد تعديلات الأسماء غير المحفوظة.'),
+            confirmLabel: t('Discard', 'تجاهل'),
+            cancelLabel: t('Keep editing', 'متابعة التعديل'),
+            tone: 'destructive',
+        });
     }
-    useImperativeHandle(ref,()=>({canLeave}));
+    useImperativeHandle(ref,()=>({canLeave, isDirty: () => !confirmed && dirty, isBlocked: () => Boolean(pending) || locked.current}));
 
     function clearReview(){
         setReview(null);
@@ -91,12 +102,13 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
         clearReview();
         setNeedsCurrent(false);
     }
-    async function confirm(receipt:Receipt){
+    async function confirmReceipt(receipt:Receipt){
         if(receipt.player_id!==player.id||!Number.isInteger(receipt.name_version)||(receipt.name_version??0)<2)
             throw Error('Unexpected name correction receipt');
         forget();
         setConfirmed(true);
         setNeedsCurrent(true);
+        showToast(t('Player names saved.', 'حُفظت أسماء اللاعب.'), 'success');
         onConfirmed();
         try{await reloadNames(true);}
         catch(error){
@@ -130,7 +142,7 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
             if(['invalid','limited'].includes(codeOf(error)??''))forget();
             throw error;
         }
-        await confirm(receipt);
+        await confirmReceipt(receipt);
     }
     async function recover(){
         const original=await request<Receipt>({action:'reconcile',op:pending});
@@ -138,17 +150,15 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
             forget();
             clearReview();
             setNeedsCurrent(true);
-            setNotice(t('The original correction did not save.', 'لم يُحفظ تعديل الأسماء الأصلي.'));
+            showToast(t('The original correction did not save.', 'لم يُحفظ تعديل الأسماء الأصلي.'), 'info');
             return;
         }
-        await confirm(original);
+        await confirmReceipt(original);
     }
 
     return <section className="apex-planning-card apex-correction-card" aria-label={t('Correct player names','تعديل أسماء اللاعب')}>
         <span className="apex-role-badge">{t('Name review', 'مراجعة الاسم')}</span>
-        {confirmed&&<p role="status">{t('Player names saved.', 'حُفظت أسماء اللاعب.')}</p>}
         {notice&&<p role="alert">{notice}</p>}
-        {confirmed&&needsCurrent&&busy&&<p role="status">{t('Loading saved names…','جارٍ تحميل الأسماء المحفوظة…')}</p>}
         {pending?<Button type="button" disabled={busy} onClick={()=>void run(recover)}>
             {t('Check original name correction','تحقّق من تعديل الأسماء الأصلي')}
         </Button>:<>
@@ -198,7 +208,7 @@ export function PlayerNameCorrection({ player, storageKey, request, readCurrent,
             </>}
         </>}
         <div className="journey-actions">
-            <Button type="button" disabled={busy||Boolean(pending)} onClick={()=>{if(canLeave())onClose();}}>
+            <Button type="button" disabled={busy||Boolean(pending)} onClick={()=>{void (async () => { if(await canLeave())onClose(); })();}}>
                 {t('Close name correction','إغلاق تعديل الأسماء')}
             </Button>
         </div>

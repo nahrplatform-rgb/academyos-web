@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { staffQrPattern } from '@/lib/qr-attendance';
 import { newQrCode } from '@/lib/qr-attendance';
+import { useToast } from './ui/toast';
 import { Button, Input, Select } from './ui/controls';
 import QrPrintCard from './qr-print-card';
 
@@ -21,6 +22,7 @@ const TrainerArrivalPanel = forwardRef<TrainerArrivalHandle, {
   arabic: boolean; events: Slot[]; onBlocked: (blocked: boolean) => void;
 }>(function TrainerArrivalPanel({academy,branch,branchName,timezone,subject,arabic,events,onBlocked}, ref) {
   const t = (en: string, ar: string) => arabic ? ar : en;
+  const { showToast } = useToast();
   const storageKey = `trainer-arrival:${subject}:${academy}:${branch}`;
   const [context, setContext] = useState<Context | null>(null);
   const [selected, setSelected] = useState('');
@@ -86,7 +88,12 @@ const TrainerArrivalPanel = forwardRef<TrainerArrivalHandle, {
       setArrivalId(result.arrival);
       setCoverage({});
     }
-    setStatus(result.cancelled ? 'cancelled' : 'saved');
+    if (result.cancelled) {
+      showToast(arabic ? 'لم تُحفظ العملية الأصلية.' : 'The original operation did not save.', 'info');
+    } else {
+      showToast(arabic ? 'تم تأكيد عملية المدرب.' : 'Trainer operation confirmed.', 'success');
+    }
+    setStatus('');
   }
   async function mutate(action: string, details: Record<string,unknown>, credential?: { name:string; code:string }) {
     if (lock.current || pending || !ready || !online || !navigator.onLine) return;
@@ -162,17 +169,17 @@ const TrainerArrivalPanel = forwardRef<TrainerArrivalHandle, {
       {context && <Button disabled={disabled} onClick={() => void load().catch(() => setStatus('unavailable'))}>{t('Refresh Trainer attendance','حدّث حضور المدربين')}</Button>}
     </div>
     {!online && <p className="notice" role="status">{statusText.offline}</p>}
-    {status && <p className={status==='saved'?'notice':'journey-error'} role={status==='saved'?'status':'alert'}>{statusText[status] ?? t('Could not load or confirm Trainer attendance.','تعذر تحميل حضور المدرب أو تأكيده.')}</p>}
-    {pending && <div className="apex-focus-card"><Button disabled={busy || !online} onClick={() => void reconcile()}>{t('Check original Trainer operation','تحقق من عملية المدرب الأصلية')}</Button></div>}
+    {status && <p className="journey-error" role="alert">{statusText[status] ?? t('Could not load or confirm Trainer attendance.','تعذر تحميل حضور المدرب أو تأكيده.')}</p>}
+    {pending && <div className="apex-focus-card"><Button style={{ minBlockSize: '48px' }} disabled={busy || !online} onClick={() => void reconcile()}>{t('Check original Trainer operation','تحقق من عملية المدرب الأصلية')}</Button></div>}
     {context && <>
       <div className="apex-focus-card">
         <span className="apex-role-badge">{t('QR check-in','تسجيل ببطاقة QR')}</span>
         <label>{t('Trainer QR code','رمز المدرب')} <Input disabled={disabled || choices.length>0} value={code} autoComplete="off" onChange={e => setCode(e.target.value)} /></label>
-        <Button className="button" disabled={disabled || choices.length>0 || !staffQrPattern.test(code)} onClick={() => scan(code)}>{t('Scan Trainer card','امسح بطاقة المدرب')}</Button>
+        <Button className="button primary" style={{ minBlockSize: '48px' }} disabled={disabled || choices.length>0 || !staffQrPattern.test(code)} onClick={() => scan(code)}>{t('Scan Trainer card','امسح بطاقة المدرب')}</Button>
         {choices.length>0 && <fieldset><legend>{t('Choose the starting session','اختر جلسة البداية')}</legend>
-          <div className="journey-actions">
-            {choices.map(slot => <Button key={slot.id} disabled={disabled} onClick={() => void mutate('staff_arrival',{code:token.current,event:slot.id})}>{slot.name} · {format(slot.starts_at)}</Button>)}
-            <Button disabled={disabled} onClick={() => {token.current='';setChoices([]);}}>{t('Cancel Trainer scan','ألغِ مسح بطاقة المدرب')}</Button>
+          <div className="journey-actions" style={{ gap: 10 }}>
+            {choices.map(slot => <Button key={slot.id} style={{ minBlockSize: '48px' }} disabled={disabled} onClick={() => void mutate('staff_arrival',{code:token.current,event:slot.id})}>{slot.name} · {format(slot.starts_at)}</Button>)}
+            <Button style={{ minBlockSize: '48px' }} disabled={disabled} onClick={() => {token.current='';setChoices([]);}}>{t('Cancel Trainer scan','ألغِ مسح بطاقة المدرب')}</Button>
           </div>
         </fieldset>}
       </div>
@@ -194,7 +201,7 @@ const TrainerArrivalPanel = forwardRef<TrainerArrivalHandle, {
             {events.map(slot => <option key={slot.id} value={slot.id}>{slot.name} · {format(slot.starts_at)}</option>)}
           </Select></label>
           <label>{t('Manual arrival reason','سبب الوصول اليدوي')} <Input disabled={disabled} value={manualReason} maxLength={300} onChange={e => setManualReason(e.target.value)} /></label>
-          <Button className="button" disabled={disabled || !manualEvent || !manualReason.trim()} onClick={() => void mutate('staff_arrival',{staff:trainer.id,event:manualEvent,reason:manualReason.trim()})}>{t('Record manual arrival','سجّل الوصول اليدوي')}</Button>
+          <Button className="button" style={{ minBlockSize: '48px' }} disabled={disabled || !manualEvent || !manualReason.trim()} onClick={() => void mutate('staff_arrival',{staff:trainer.id,event:manualEvent,reason:manualReason.trim()})}>{t('Record manual arrival','سجّل الوصول اليدوي')}</Button>
         </>}
       </details>
       <div className="apex-focus-card">
@@ -211,7 +218,7 @@ const TrainerArrivalPanel = forwardRef<TrainerArrivalHandle, {
               {context.staff.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
             </Select></label>)}
           <label>{t('Substitution or correction reason','سبب الاستبدال أو التصحيح')} <Input disabled={disabled} value={reason} maxLength={300} onChange={e => setReason(e.target.value)} /></label>
-          <Button className="button" disabled={disabled || !arrival.cardActive || !selectedSlots.length || (requiresReason && !reason.trim())} onClick={() => void mutate('staff_verify',{
+          <Button className="button primary" style={{ minBlockSize: '48px' }} disabled={disabled || !arrival.cardActive || !selectedSlots.length || (requiresReason && !reason.trim())} onClick={() => void mutate('staff_verify',{
             arrival:arrival.id,reason:reason.trim(),coverage:selectedSlots.map(slot => ({event:slot.id,staff:coverage[slot.id],version:slot.coverageVersion ?? 0})),
           })}>{t('Confirm Trainer coverage','أكد تغطية المدرب')}</Button>
         </fieldset>}

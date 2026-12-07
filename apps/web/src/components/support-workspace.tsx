@@ -1,8 +1,14 @@
 'use client';
 
+import Link from 'next/link';
+import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WorkspaceShell from './workspace-shell';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
+import { useToast } from './ui/toast';
+import { Skeleton, SkeletonPage } from './ui/skeleton';
 import { Button, Input } from './ui/controls';
+import { WorkspaceReadFailure } from '@/lib/workspace-read-owner';
 
 type Ticket = {
   id: string; subject: string; status: 'open' | 'resolved' | 'reopened'; version: number;
@@ -21,17 +27,6 @@ class ApiError extends Error {
   constructor(public code: string) { super(code); }
 }
 
-async function call<T>(academy: string, body: Record<string, unknown>): Promise<T> {
-  const res = await fetch('/api/support', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ academy_id: academy, ...body }),
-  });
-  const payload = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(payload?.error ?? 'unavailable');
-  return payload?.data as T;
-}
-
 function newOperation(): string {
   const generator = globalThis.crypto?.randomUUID;
   if (typeof generator === 'function') return generator.call(globalThis.crypto);
@@ -44,18 +39,61 @@ function newOperation(): string {
 }
 
 export default function SupportWorkspace({ locale, academy }: { locale: string; academy: string }) {
+  const serverSubject = useWorkspaceSubject();
+  const { user } = useUser();
+  const subject = serverSubject ?? user?.id ?? '';
+  const readOwner = useWorkspaceReadOwner(subject || 'anonymous', academy);
+  const { showToast } = useToast();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [subject, setSubject] = useState('');
+  const [ticketSubject, setTicketSubject] = useState('');
   const [message, setMessage] = useState('');
   const [reply, setReply] = useState('');
   const [loading, setLoading] = useState(true);
+  const [messagesLoading, setMessagesLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorKind | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const replyRef = useRef<HTMLTextAreaElement | null>(null);
+  const alive = useRef(true);
+  const controllers = useRef(new Set<AbortController>());
+
+  useEffect(() => {
+    alive.current = true;
+    const pendingControllers = controllers.current;
+    return () => {
+      alive.current = false;
+      pendingControllers.forEach(controller => controller.abort());
+      pendingControllers.clear();
+    };
+  }, []);
+
+  const call = useCallback(async <T,>(body: Record<string, unknown>): Promise<T> => {
+    const controller = new AbortController();
+    controllers.current.add(controller);
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch('/api/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        signal: controller.signal,
+        body: JSON.stringify({ academy_id: academy, ...body }),
+      });
+      const payload = await res.json().catch(() => null);
+      if (!alive.current || controller.signal.aborted) throw new ApiError('aborted');
+      if (!res.ok) {
+        const code = res.status === 401 || res.status === 403 ? 'denied' : (payload?.error ?? 'unavailable');
+        throw new ApiError(code);
+      }
+      return payload?.data as T;
+    } finally {
+      clearTimeout(timeout);
+      controllers.current.delete(controller);
+    }
+  }, [academy]);
 
   const ar = locale === 'ar';
   const t = (en: string, arText: string) => ar ? arText : en;
@@ -71,23 +109,91 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     uncommitted: t('No saved result was found for that request. You can retry it.', 'لم يتم العثور على نتيجة محفوظة لهذا الطلب. يمكنك إعادة المحاولة.'),
   };
 
-  const loadTickets = useCallback(async () => {
+  const clearPrivate = useCallback(() => {
+    setTickets([]);
+    setSelected(null);
+    setMessages([]);
+  }, []);
+
+  const loadTickets = useCallback(async (forceFresh = false) => {
+    const controller = new AbortController();
+    controllers.current.add(controller);
     try {
-      const data = await call<Ticket[]>(academy, { action: 'list_tickets' });
+      const data = subject
+        ? await readOwner.read<Ticket[]>(
+            'owner',
+            '/api/support',
+            { action: 'list_tickets', academy_id: academy },
+            controller.signal,
+            {
+              staleTime: 45_000,
+              forceFresh,
+              onRevalidated: (fresh) => {
+                if (alive.current && !controller.signal.aborted) {
+                  setTickets(Array.isArray(fresh) ? fresh : []);
+                }
+              },
+            },
+          )
+        : await call<Ticket[]>({ action: 'list_tickets' });
+      if (!alive.current || controller.signal.aborted) return;
       setTickets(Array.isArray(data) ? data : []);
     } catch (e) {
-      setError(e instanceof ApiError && e.code === 'denied' ? 'refused' : 'unknown');
+      if (!alive.current || controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
+      const code = e instanceof WorkspaceReadFailure
+        ? (e.status === 401 || e.status === 403 || e.code === 'denied' ? 'denied' : e.code)
+        : e instanceof ApiError ? e.code : 'unavailable';
+      if (code === 'denied') {
+        clearPrivate();
+        setError('refused');
+      } else {
+        setError('unknown');
+      }
+    } finally {
+      controllers.current.delete(controller);
     }
-  }, [academy]);
+  }, [academy, call, clearPrivate, readOwner, subject]);
 
-  const loadMessages = useCallback(async (ticketId: string) => {
+  const loadMessages = useCallback(async (ticketId: string, forceFresh = false) => {
+    const controller = new AbortController();
+    controllers.current.add(controller);
+    setMessagesLoading(true);
     try {
-      const data = await call<Message[]>(academy, { action: 'list_messages', ticket_id: ticketId });
+      const data = subject
+        ? await readOwner.read<Message[]>(
+            'owner',
+            '/api/support',
+            { action: 'list_messages', academy_id: academy, ticket_id: ticketId },
+            controller.signal,
+            {
+              staleTime: 45_000,
+              forceFresh,
+              onRevalidated: (fresh) => {
+                if (alive.current && !controller.signal.aborted) {
+                  setMessages(Array.isArray(fresh) ? fresh : []);
+                }
+              },
+            },
+          )
+        : await call<Message[]>({ action: 'list_messages', ticket_id: ticketId });
+      if (!alive.current || controller.signal.aborted) return;
       setMessages(Array.isArray(data) ? data : []);
     } catch (e) {
-      setError(e instanceof ApiError && e.code === 'denied' ? 'refused' : 'unknown');
+      if (!alive.current || controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
+      const code = e instanceof WorkspaceReadFailure
+        ? (e.status === 401 || e.status === 403 || e.code === 'denied' ? 'denied' : e.code)
+        : e instanceof ApiError ? e.code : 'unavailable';
+      if (code === 'denied') {
+        clearPrivate();
+        setError('refused');
+      } else {
+        setError('unknown');
+      }
+    } finally {
+      controllers.current.delete(controller);
+      if (alive.current) setMessagesLoading(false);
     }
-  }, [academy]);
+  }, [academy, call, clearPrivate, readOwner, subject]);
 
   useEffect(() => {
     let active = true;
@@ -105,31 +211,43 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     // Only a definitive answer retires the original operation. A transport or
     // provider failure keeps it so the caller can retry or reconcile it.
     if (['invalid', 'denied', 'not_found', 'conflict', 'stale'].includes(code)) setPending(null);
-    if (code === 'stale') { setError('stale'); await loadTickets(); return; }
+    if (code === 'stale') {
+      readOwner.invalidatePath('/api/support');
+      setError('stale');
+      await loadTickets(true);
+      return;
+    }
     if (code === 'conflict') { setError('conflict'); return; }
     if (code === 'invalid') { setError('invalid'); return; }
-    if (code === 'denied' || code === 'not_found') { setError('refused'); return; }
+    if (code === 'denied' || code === 'not_found') { clearPrivate(); setError('refused'); return; }
     if (code === 'limited') { setError('limited'); return; }
     setError('unknown');
-  }, [loadTickets]);
+  }, [clearPrivate, loadTickets, readOwner]);
 
   const applyOutcome = useCallback(async (p: Pending, data: Record<string, unknown> | null) => {
     setError(null);
     setPending(null);
+    readOwner.invalidatePath('/api/support');
     if (p.kind === 'create') {
-      setSubject(''); setMessage('');
-      await loadTickets();
+      setTicketSubject(''); setMessage('');
+      showToast(ar ? 'تم إنشاء تذكرة الدعم.' : 'Support ticket created.', 'success');
+      await loadTickets(true);
       const ticketId = typeof data?.ticket_id === 'string' ? data.ticket_id : null;
-      if (ticketId) { setSelected(ticketId); await loadMessages(ticketId); }
+      if (ticketId) { setSelected(ticketId); await loadMessages(ticketId, true); }
       requestAnimationFrame(() => headingRef.current?.focus());
     } else if (p.kind === 'reply') {
       setReply('');
-      await loadMessages(p.ticketId);
+      showToast(ar ? 'تم إرسال الرد.' : 'Reply sent.', 'success');
+      await loadMessages(p.ticketId, true);
       requestAnimationFrame(() => replyRef.current?.focus());
     } else {
-      await loadTickets();
+      showToast(
+        p.kind === 'resolve' ? (ar ? 'تم تحديد التذكرة كمحلولة.' : 'Ticket marked resolved.') : (ar ? 'تمت إعادة فتح التذكرة.' : 'Ticket reopened.'),
+        'success',
+      );
+      await loadTickets(true);
     }
-  }, [loadMessages, loadTickets]);
+  }, [ar, loadMessages, loadTickets, readOwner, showToast]);
 
   const submit = useCallback(async (p: Pending) => {
     setBusy(true);
@@ -138,22 +256,23 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     try {
       let data: Record<string, unknown> | null = null;
       if (p.kind === 'create') {
-        data = await call(academy, { action: 'create_ticket', subject: p.subject, message: p.message, op: p.op });
+        data = await call({ action: 'create_ticket', subject: p.subject, message: p.message, op: p.op });
       } else if (p.kind === 'reply') {
-        data = await call(academy, { action: 'reply', ticket_id: p.ticketId, message: p.message, op: p.op });
+        data = await call({ action: 'reply', ticket_id: p.ticketId, message: p.message, op: p.op });
       } else {
-        data = await call(academy, { action: p.kind, ticket_id: p.ticketId, version: p.version, op: p.op });
+        data = await call({ action: p.kind, ticket_id: p.ticketId, version: p.version, op: p.op });
       }
+      if (!alive.current) return;
       await applyOutcome(p, data);
     } catch (e) {
-      await fail(e);
+      if (alive.current) await fail(e);
     } finally {
-      setBusy(false);
+      if (alive.current) setBusy(false);
     }
-  }, [academy, applyOutcome, fail]);
+  }, [applyOutcome, call, fail]);
 
   const createTicket = () => {
-    const cleanSubject = subject.trim();
+    const cleanSubject = ticketSubject.trim();
     const cleanMessage = message.trim();
     if (!cleanSubject || !cleanMessage || busy) return;
     submit({ kind: 'create', op: newOperation(), subject: cleanSubject, message: cleanMessage });
@@ -178,13 +297,14 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     setBusy(true);
     setError(null);
     try {
-      const data = await call<Record<string, unknown>>(academy, { action: 'reconcile', op: pending.op });
+      const data = await call<Record<string, unknown>>({ action: 'reconcile', op: pending.op });
+      if (!alive.current) return;
       if (data?.error === 'not_found') { setError('uncommitted'); return; }
       await applyOutcome(pending, data);
     } catch (e) {
-      await fail(e);
+      if (alive.current) await fail(e);
     } finally {
-      setBusy(false);
+      if (alive.current) setBusy(false);
     }
   };
 
@@ -207,7 +327,7 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
       homeHref={`/${locale}/workspace`}
       languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/support`}
       navigation={[{ href: `/${locale}/workspace/${academy}/support`, label: t('Support', 'الدعم'), current: true }]}
-      account={<></>}
+      account={<UserButton />}
     >
       <section className="support-workspace" aria-busy={busy || undefined}>
         <header className="apex-studio-head">
@@ -215,11 +335,19 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
             <span className="apex-role-badge">{t('Internal support', 'الدعم الداخلي')}</span>
             <h1>{t('Support', 'الدعم')}</h1>
             <p className="support-scope">
-              {t('Messages stay inside AcademyOS. External email, SMS and push are not enabled.',
-                'تبقى الرسائل داخل AcademyOS. البريد الإلكتروني والرسائل النصية والإشعارات غير مفعّلة.')}
+              {t('Send questions or report issues directly inside AcademyOS.',
+                'أرسل الأسئلة أو البلاغات مباشرة داخل AcademyOS.')}
             </p>
           </div>
         </header>
+        <nav className="apex-tabs" aria-label={t('Settings and support', 'الإعدادات والدعم')}>
+          <Link href={`/${locale}/workspace/${academy}`} className="tab">
+            {t('Workspace setup', 'إعداد مساحة العمل')}
+          </Link>
+          <Link href={`/${locale}/workspace/${academy}/support`} className="tab active" aria-current="page">
+            {t('Support', 'الدعم')}
+          </Link>
+        </nav>
 
         {error && (
           <div role="alert" className="support-error apex-recovery-panel">
@@ -234,20 +362,23 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
           </div>
         )}
 
+        {loading && tickets.length === 0 && !error ? (
+          <SkeletonPage variant="directory" delayMs={150} label={t('Loading support…', 'جارٍ تحميل الدعم…')} />
+        ) : (
         <div className="support-columns">
           <div className="support-column">
             <section className="apex-focus-card apex-support-composer">
               <h2>{t('New ticket', 'تذكرة جديدة')}</h2>
               <label className="support-field">
                 <span>{t('Subject', 'الموضوع')}</span>
-                <Input value={subject} maxLength={200} onChange={e => setSubject(e.target.value)} disabled={busy} />
+                <Input value={ticketSubject} maxLength={200} onChange={e => setTicketSubject(e.target.value)} disabled={busy} />
               </label>
               <label className="support-field">
                 <span>{t('Message', 'الرسالة')}</span>
                 <textarea value={message} maxLength={4000} onChange={e => setMessage(e.target.value)} rows={3} disabled={busy} style={{ width: '100%' }} />
               </label>
               <div className="support-actions">
-                <Button type="button" className="primary" onClick={createTicket} disabled={busy || !subject.trim() || !message.trim()}>
+                <Button type="button" className="primary" onClick={createTicket} disabled={busy || !ticketSubject.trim() || !message.trim()}>
                   {busy && pending?.kind === 'create' ? t('Creating…', 'جارٍ الإنشاء…') : t('Create ticket', 'إنشاء تذكرة')}
                 </Button>
               </div>
@@ -255,9 +386,7 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
 
             <section className="apex-planning-card apex-support-list-card">
               <h2>{t('Tickets', 'التذاكر')}</h2>
-              {loading ? (
-                <p role="status">{t('Loading…', 'جارٍ التحميل…')}</p>
-              ) : tickets.length === 0 ? (
+              {tickets.length === 0 ? (
                 <p className="support-empty">{t('No support tickets yet.', 'لا توجد تذاكر دعم بعد.')}</p>
               ) : (
                 <ul className="support-list apex-support-list">
@@ -287,9 +416,11 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
                     <h2 ref={headingRef} tabIndex={-1}>{selectedTicket.subject} — {statusLabel(selectedTicket.status)}</h2>
                   </header>
                   <div className="support-messages" role="log">
-                    {messages.length === 0
-                      ? <p className="support-empty">{t('Loading messages…', 'جارٍ تحميل الرسائل…')}</p>
-                      : messages.map(item => (
+                    {messagesLoading && messages.length === 0
+                      ? <div style={{ display: 'grid', gap: 8 }}><Skeleton height={44} radius={10} /><Skeleton height={44} radius={10} /></div>
+                      : messages.length === 0
+                        ? <p className="support-empty">{t('No messages in this ticket yet.', 'لا توجد رسائل في هذه التذكرة بعد.')}</p>
+                        : messages.map(item => (
                         <article key={item.id} className="support-message apex-thread-item">
                           <small className="apex-thread-meta">{item.author_id} · {new Date(item.created_at).toLocaleString(ar ? 'ar' : 'en')}</small>
                           <p dir="auto">{item.body}</p>
@@ -317,6 +448,7 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
             </section>
           </div>
         </div>
+        )}
       </section>
     </WorkspaceShell>
   );

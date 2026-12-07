@@ -2,6 +2,8 @@
 
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type FormEvent, type Ref } from 'react';
 import { Button, Input } from './ui/controls';
+import { useToast } from './ui/toast';
+import { useConfirmDialog } from './ui/confirm-dialog';
 
 type Translate = (en: string, ar: string) => string;
 type Request = <T>(body: Record<string, unknown>) => Promise<T>;
@@ -23,8 +25,10 @@ type Details = Partial<Record<Field, string | null>> & { version: number; nation
 type Photo = { version: number; image: string | null };
 
 export function PlayerPrivateDetails({ player, storageKey, extended, request, onFailure, onClose, t, ref }: {
-    player: string; storageKey: string; extended?: boolean; request: Request; onFailure: (error: unknown) => void; onClose: () => void; t: Translate; ref?: Ref<{canLeave: () => boolean}>;
+    player: string; storageKey: string; extended?: boolean; request: Request; onFailure: (error: unknown) => void; onClose: () => void; t: Translate; ref?: Ref<{canLeave: () => Promise<boolean>; isDirty?: () => boolean; isBlocked?: () => boolean}>;
 }) {
+    const { showToast } = useToast();
+    const confirmDialog = useConfirmDialog();
     const mounted = useRef(true);
     const locked = useRef(false);
     const [busy, setBusy] = useState(false);
@@ -85,13 +89,22 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         initialRead.current = true;
         start();
     }, []);
-    function canLeave() {
+    async function canLeave(): Promise<boolean> {
         if (locked.current || pending) return false;
-        return !(dirty || file) || window.confirm(t('Discard unsaved changes?', 'تجاهل التغييرات غير المحفوظة؟'));
+        if (!(dirty || file)) return true;
+        return confirmDialog({
+            title: t('Discard unsaved changes?', 'تجاهل التغييرات غير المحفوظة؟'),
+            description: t('Your unsaved private details will be lost.', 'ستُفقد البيانات الخاصة غير المحفوظة.'),
+            confirmLabel: t('Discard', 'تجاهل'),
+            cancelLabel: t('Keep editing', 'متابعة التعديل'),
+            tone: 'destructive',
+        });
     }
-    useImperativeHandle(ref, () => ({canLeave}));
+    useImperativeHandle(ref, () => ({canLeave, isDirty: () => dirty || Boolean(file), isBlocked: () => locked.current || Boolean(pending)}));
     function finish() {
-        if (canLeave()) onClose();
+        void (async () => {
+            if (await canLeave()) onClose();
+        })();
     }
     function forget() {
         sessionStorage.removeItem(storageKey);
@@ -103,6 +116,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         setDraft({});
         setCurrent(null);
         setNotice('saved');
+        showToast(t('Private details saved.', 'حُفظت البيانات الخاصة.'), 'success');
         try { await read(); }
         catch (error) {
             if (['denied', 'authentication_required', 'setup_required'].includes((error as { code?: string })?.code ?? '')) throw error;
@@ -143,6 +157,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
                 forget();
                 if (!current) await read();
                 setNotice('cancelled');
+                showToast(t('The original save did not commit.', 'لم يكتمل الحفظ الأصلي.'), 'info');
             } else setNotice('unavailable');
         });
     }
@@ -156,6 +171,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         setFile(null);
         setPhoto(null);
         setNotice('saved');
+        showToast(t('Profile photo updated.', 'تم تحديث صورة الملف.'), 'success');
         try { await readPhoto(); }
         catch (error) {
             if (['denied', 'authentication_required', 'setup_required'].includes((error as { code?: string })?.code ?? '')) throw error;
@@ -183,11 +199,9 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
     }
     const update = (key: Field, value: string) => setDraft(previous => ({ ...previous, [key]: value }));
 
-    return <section className="journey-card player-private-details apex-planning-card">
+    return <section className="journey-card player-private-details apex-planning-card" aria-busy={busy || undefined}>
                 <span className="apex-role-badge">{t('Protected record', 'سجل خاص')}</span>
-                {busy && <p role="status">{t('Working…', 'جارٍ التنفيذ…')}</p>}
-                {notice === 'saved' && <p role="status">{current ? t('Private details saved.', 'حُفظت البيانات الخاصة.') : t('Private details saved. Reload to view them.', 'حُفظت البيانات الخاصة. أعد التحميل لعرضها.')}</p>}
-                {notice === 'cancelled' && <p role="status">{t('The original save did not commit.', 'لم يكتمل الحفظ الأصلي.')}</p>}
+                {notice === 'saved' && !current && <p role="status">{t('Private details saved. Reload to view them.', 'حُفظت البيانات الخاصة. أعد التحميل لعرضها.')}</p>}
                 {notice === 'unavailable' && <p role="alert">{t('Could not complete the request.', 'تعذّر إكمال الطلب.')}</p>}
                 {conflict && <p role="alert">{t('The profile changed or the existing ID belongs to another player. Reload current details and review your draft.', 'تغيّر الملف أو أن رقم العضوية السابق يخص لاعبًا آخر. أعد تحميل البيانات الحالية وراجع المسودة.')}</p>}
                 {pending ? <Button type="button" disabled={busy} onClick={recover}>{t('Check original profile save', 'تحقّق من حفظ الملف الأصلي')}</Button>

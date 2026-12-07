@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { STAGING_AUTH_ORIGINS } from '@/lib/config';
-import { onboardingSession, recipientProof, rpc, JourneyError } from '@/lib/onboarding-server';
+import { onboardingSession, recipientProof, rpc, JourneyError, type SessionTiming } from '@/lib/onboarding-server';
 import { GatewayError, exchangeNetworkKey } from '@/lib/onboarding-gateway';
 import { trainerRequest, TrainerInputError, trainerRecipientAllowed, trainerToken } from '@/lib/trainers';
 import { onboardingKey, tokenHash, uuidPattern } from '@/lib/onboarding';
 import { sealInvitation, openInvitation } from '@/lib/invitation-cookie';
-import { rateLimitAllowed, rateLimitSubject, stagingLimiter, stagingRedis } from '@/lib/rate-limit';
+import { rateLimitAllowed, stagingLimiter, stagingRedis } from '@/lib/rate-limit';
 import { dispatchTrainer } from '@/lib/trainer-delivery';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 15;
 export async function POST(req: NextRequest) {
     const start = performance.now();
-    const respond = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'Server-Timing': `total;dur=${(performance.now() - start).toFixed(1)}` } });
+    let timing: SessionTiming | undefined;
+    const respond = (data: unknown, status = 200) => {
+        const total = performance.now() - start;
+        return NextResponse.json(data, { status, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'Server-Timing': timing ? timing.header(total) : `total;dur=${total.toFixed(1)}` } });
+    };
     try {
         if (process.env.APP_ENV !== 'staging' || req.headers.get('origin') !== req.nextUrl.origin || !STAGING_AUTH_ORIGINS.includes(req.nextUrl.origin) || req.headers.get('content-type')?.split(';')[0] !== 'application/json')
             return respond({ error: 'denied' }, 403);
@@ -44,9 +48,9 @@ export async function POST(req: NextRequest) {
             res.cookies.set('t4_invitation', sealInvitation(b.invitation.toLowerCase(), b.token, key), { httpOnly: true, secure: req.nextUrl.protocol === 'https:', sameSite: 'strict', path: '/api/trainers', maxAge: 900 });
             return res;
         }
-        const operation = trainerRequest(b), { subject, client } = await onboardingSession();
-        if (!rateLimitAllowed(await stagingLimiter(stagingRedis(), operation.mutating ? 'onboarding-entry-write' : 'onboarding-entry-read', operation.mutating ? 10 : 60).limit(rateLimitSubject(subject))))
-            return respond({ error: 'limited' }, 429);
+        const operation = trainerRequest(b);
+        let subject, client;
+        ({ subject, client, timing } = await onboardingSession());
         if (b.action === 'appoint') {
             if (!trainerRecipientAllowed(operation.args.recipient as string))
                 return respond({ error: 'recipient_not_authorized' }, 403);
@@ -63,7 +67,7 @@ export async function POST(req: NextRequest) {
             catch {
                 throw new TrainerInputError();
             }
-            Object.assign(operation.args, handoff, { proof: await recipientProof(subject, handoff.invitation, handoff.token) });
+            Object.assign(operation.args, handoff, { proof: await recipientProof(subject, handoff.invitation, handoff.token, operation.mutating) });
         }
         const data = await rpc(client, operation.rpc, operation.args);
         if (operation.dispatch)
