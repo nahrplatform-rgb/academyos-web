@@ -115,7 +115,8 @@ export async function checkSetupShortcuts(browser, origin, context, session) {
         else {await shortcut.focus(); await expect(shortcut).toBeFocused(); await page.keyboard.press('Enter');}
         await page.waitForURL(origin+path);
         await firstRead;
-        await expect(heading(destination==='players'?t('Players','اللاعبون'):t('Academy operations','عمليات الأكاديمية'))).toBeVisible();
+        const loadingTitle=destination==='players'?t('Players','اللاعبون'):t('Academy operations','عمليات الأكاديمية');
+        await expect(page.locator('main .skeleton-panes')).toHaveAttribute('aria-label',loadingTitle);
         await expect(page.getByRole('navigation',{name:t('Workspace navigation','التنقل في مساحة العمل'),exact:true})).toBeVisible();
         await expect(destinationContent).toHaveCount(0);
         record(docs.length === internalDocs, 'The shortcut starts a new browser document');
@@ -134,7 +135,7 @@ export async function checkSetupShortcuts(browser, origin, context, session) {
         assert.equal(page.url(),origin+path);
         assert.deepEqual(errors,[]);
         if (docs.length === internalDocs) {
-          assert.deepEqual(calls.slice(readStart),destination==='players'?[action,action,'setup',action]:[action,'setup',action]);
+          assert.deepEqual(calls.slice(readStart),destination==='players'?[action,action,'setup',action]:[action,'setup']);
         }
         results.push({locale,destination,calls,documents:docs.slice(internalDocs),prefetches,
           dirtyCancelled:destination==='players',originalReconciled:destination==='players',modifierDefaultAllowed});

@@ -162,10 +162,26 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node scripts/navigation/test_next.mjs
+
+  foundation-navigation:
+    name: Verify Foundation navigation and privacy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      EX02_READ_OWNER_MEASURE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - name: Exercise Foundation's routed identity and navigation coverage
-        env:
-          EX07_SIDEBAR_CONTINUITY_ONLY: '0'
-          EX02_READ_OWNER_MEASURE: '1'
         run: node scripts/navigation/test_next.mjs
       - name: Exercise Foundation's Owner geometry and privacy coverage
         if: success() || failure()

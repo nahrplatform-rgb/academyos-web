@@ -295,6 +295,18 @@ try{
  }
  if (!calendarControlsOnly && !ownerEntryOnly && !setupShortcutsOnly && !tabResumeOnly) {
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],documents=[],results=[],speculativeDates=[];
+ async function respondToDraftGuard(trigger,title,choice,native=false){
+  if(native){
+   const confirm=choice.startsWith('Discard')||choice.startsWith('تجاهل');
+   await Promise.all([page.waitForEvent('dialog').then(dialog=>confirm?dialog.accept():dialog.dismiss()),trigger.click()]);
+   return;
+  }
+  await trigger.click();
+  const dialog=page.getByRole('dialog',{name:title,exact:true});
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button',{name:choice,exact:true}).click();
+ }
+
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(new URL(r.url()).pathname.includes('/programs/')&&r.headers()['next-router-prefetch']==='1')speculativeDates.push(new URL(r.url()).pathname);});page.on('request',r=>{if(r.isNavigationRequest()&&r.resourceType()==='document')documents.push(new URL(r.url()).pathname)});
  // Routinely check direct dated links for hydration errors. Run the wider
  // delayed-transport matrix separately when inspecting cold-entry behavior.
@@ -527,8 +539,12 @@ try{
   const back=()=>page.getByRole('button',{name:ar?'العودة إلى التقويم':'Back to calendar',exact:true});
   await expect(page.getByRole('button',{name:ar?'تخطيط هذا التاريخ':'Plan this date',exact:true})).toBeEnabled();
   await page.getByRole('button',{name:ar?'تخطيط هذا التاريخ':'Plan this date',exact:true}).click();
-  page.once('dialog',d=>d.dismiss());const dirtyUrl=page.url();await back().click();assert.equal(page.url(),dirtyUrl,'dismissed dirty exit stays on task');
-  page.once('dialog',d=>d.accept());await back().click();await page.waitForURL(base+'/calendar');
+  const dateGuard=ar?'مغادرة التغييرات غير المحفوظة؟':'Leave unsaved changes?';
+  const dirtyUrl=page.url();
+  await respondToDraftGuard(back(),dateGuard,ar?'متابعة التعديل':'Keep editing',baseline);
+  assert.equal(page.url(),dirtyUrl,'dismissed dirty exit stays on task');
+  await respondToDraftGuard(back(),dateGuard,ar?'تجاهل ومغادرة':'Discard & leave',baseline);
+  await page.waitForURL(base+'/calendar');
   await expect(page.locator('.experience-session[aria-pressed="true"]')).toHaveCount(1);
   await page.goBack();await expect(back()).toBeVisible();await page.goForward();await expect(page.locator('.experience-session[aria-pressed="true"]')).toHaveCount(1);
   assert.equal(documents.length,before,'normal task navigation/guarded return/history adds no document loads');assert.equal(await page.evaluate(()=>window.__routingMarker),'same-document','same browser document survives');
@@ -551,9 +567,13 @@ try{
   results.push({locale,programTaskDocuments:documents.length-before,baseline});
   await page.goto(base+'/programs');await page.getByRole('button',{name:ar?'برنامج جديد':'New program',exact:true}).click();
   await page.getByLabel(ar?'اسم البرنامج الخيالي':'Fictional program name',{exact:true}).fill('Retained navigation draft');
-  page.once('dialog',d=>d.dismiss());await page.getByRole('link',{name:ar?'اليوم':'Today',exact:true}).click();
+  const today=()=>page.getByRole('link',{name:ar?'اليوم':'Today',exact:true});
+  const programGuard=ar?'مغادرة المسودة غير المحفوظة؟':'Leave unsaved draft?';
+  await respondToDraftGuard(today(),programGuard,ar?'البقاء':'Stay',baseline);
   assert.equal(page.url(),base+'/programs');await expect(page.getByLabel(ar?'اسم البرنامج الخيالي':'Fictional program name',{exact:true})).toHaveValue('Retained navigation draft');
-  page.once('dialog',d=>d.accept());const exitBefore=documents.length;await page.getByRole('link',{name:ar?'اليوم':'Today',exact:true}).click();await page.waitForURL(base+'/home');await expect(page.locator('.experience-session')).toHaveCount(1);
+  const exitBefore=documents.length;
+  await respondToDraftGuard(today(),programGuard,ar?'تجاهل ومغادرة':'Discard & leave',baseline);
+  await page.waitForURL(base+'/home');await expect(page.locator('.experience-session')).toHaveCount(1);
   assert.equal(documents.length-exitBefore,baseline?1:0,'confirmed draft exit document count');
  }
  for(const locale of ['en','ar']){
@@ -566,8 +586,13 @@ try{
   assert.equal(await page.evaluate(()=>window.__planningMarker),planningBaseline?undefined:'same-document');
   await page.goto(url);await page.getByRole('button',{name:ar?'مقترح جديد':'New proposal',exact:true}).first().click();
   const capacity=page.getByRole('spinbutton',{name:ar?'السعة':'Capacity',exact:true});await capacity.fill('7');
-  const today=()=>page.getByRole('link',{name:ar?'اليوم':'Today',exact:true});page.once('dialog',d=>d.dismiss());await today().click();assert.equal(page.url(),url);await expect(capacity).toHaveValue('7');
-  const leaveBefore=documents.length;page.once('dialog',d=>d.accept());await today().click();await page.waitForURL(base+'/home');await expect(page.locator('.experience-session')).toHaveCount(1);assert.equal(documents.length-leaveBefore,planningBaseline?1:0,'planning confirmed dirty exit document count');
+  const today=()=>page.getByRole('link',{name:ar?'اليوم':'Today',exact:true});
+  const proposalGuard=ar?'مغادرة المقترح غير المحفوظ؟':'Leave unsaved proposal?';
+  await respondToDraftGuard(today(),proposalGuard,ar?'البقاء':'Stay',planningBaseline);
+  assert.equal(page.url(),url);await expect(capacity).toHaveValue('7');
+  const leaveBefore=documents.length;
+  await respondToDraftGuard(today(),proposalGuard,ar?'تجاهل ومغادرة':'Discard & leave',planningBaseline);
+  await page.waitForURL(base+'/home');await expect(page.locator('.experience-session')).toHaveCount(1);assert.equal(documents.length-leaveBefore,planningBaseline?1:0,'planning confirmed dirty exit document count');
   results.push({locale,planningCleanDocuments:planningBaseline?1:0,planningConfirmedDirtyDocuments:documents.length-leaveBefore,dirtyCancel:true,planningBaseline});
  }
  // Real routed Owner unfinished-program return: Today task → actual Program

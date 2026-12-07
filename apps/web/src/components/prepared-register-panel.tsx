@@ -3,7 +3,6 @@
 import {useEffect,useEffectEvent,useRef,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
 import {listenForVisibleResume} from '@/lib/visible-resume';
 import {Button,Input,Select} from './ui/controls';
-import {useToast} from './ui/toast';
 import {useConfirmDialog} from './ui/confirm-dialog';
 import {SkeletonPage} from './ui/skeleton';
 import {useWorkspaceReadOwner} from './workspace-runtime';
@@ -52,7 +51,6 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,presen
   const beforeOnline=useRegisterSession();
   const registerAccount=useRegisterAccount();
   const readOwner=useWorkspaceReadOwner(subject,academy);
-  const {showToast}=useToast();
   const confirm=useConfirmDialog();
   const pathname=usePathname();
   const localPresentation=useWorkspacePresentationLocale(normal?initialLocale:(initialView?.locale??initialLocale));
@@ -212,10 +210,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,presen
       const p=pilot(current), result=await p.sync();
       setConfirmed(result.kind==='confirmed');
       setNotice(result.kind==='unknown'?'unknown':result.kind==='needs_review'?'needs_review':'');
-      if(result.kind==='confirmed'){
-        readOwner.invalidatePath('/api/experience');
-        showToast(t('Synced · Server recorded the register.','تمت المزامنة · سجّل الخادم الحضور.'),'success');
-      }
+      if(result.kind==='confirmed')readOwner.invalidatePath('/api/experience');
       show(await p.read(),current);
       if(normal&&result.kind==='confirmed'){
         checked.current=true;
@@ -333,6 +328,8 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,presen
     {busy&&!normal&&<p role="status">{t('Checking saved work…','جارٍ التحقق من العمل المحفوظ…')}</p>}
     {notice==='shell_unavailable'&&<p role="status">{messages[notice]}</p>}{normal&&shellReady&&hasAccess&&page&&<p className="register-device-ready" role="status">{t('Ready for offline reopening','جاهز لإعادة الفتح دون اتصال')}</p>}
     {confirmed&&hasAccess&&notice==='confirmed_read_failed'&&<p role="alert">{t('Save confirmed; latest register unavailable. Retry reading instead of saving.','تأكد الحفظ؛ تعذّرت قراءة القائمة الأحدث. أعد القراءة وليس الحفظ.')}</p>}
+    {confirmed&&hasAccess&&!busy&&!checking&&!problem&&!pending&&notice!=='confirmed_read_failed'&&
+      <p role="status">{t('Synced · Server recorded the register.','تمت المزامنة · سجّل الخادم الحضور.')}</p>}
     {showSetupCard&&<div className="journey-card apex-recovery-panel">
       <span className="badge apex-role-badge">{problem?t('Recovery required','يتطلب استعادة'):page?t('Device check','التحقق من الجهاز'):t('Device setup','إعداد الجهاز')}</span>
       {!reviewOpen&&problemAlert}
