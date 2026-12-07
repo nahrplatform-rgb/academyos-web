@@ -463,7 +463,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   </dl>
   {selected.state==='cancelled'
    ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
-   : offline?<p className="apex-inspector-note">{t('Connect to open planning for this date.','اتصل بالإنترنت لفتح التخطيط لهذا التاريخ.')}</p>:<Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy&&!checking} onClick={e=>{if(busy&&!checking)e.preventDefault();}}>{t('Open this date','فتح هذا التاريخ')}</Link>}
+   : offline?<p className="apex-inspector-note">{t('Connect to open planning for this date.','اتصل بالإنترنت لفتح التخطيط لهذا التاريخ.')}</p>:<Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{t('Open this date','فتح هذا التاريخ')}</Link>}
  </div>;
  const roleInspector = selected && selectedTime && <div className="operations-inspection apex-inspector-card">
   <div className="apex-inspector-hero">
@@ -482,7 +482,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   </dl>
   {selected.state==='cancelled'
    ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
-   : <Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy&&!checking} onClick={e=>{if(busy&&!checking)e.preventDefault();}}>{role==='trainer'?t('Open register','فتح سجل الحضور'):t('Open player training','فتح تدريبات اللاعب')}</Link>}
+   : <Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{role==='trainer'?t('Open register','فتح سجل الحضور'):t('Open player training','فتح تدريبات اللاعب')}</Link>}
  </div>;
  const initialLoading=busy&&!home&&!data&&!error&&!accessRevoked&&!missingCoverage&&!checking;
  return <div ref={scene} className={ownerCalendar ? "owner-operations operations-calendar" : ownerToday ? "owner-operations" : undefined} onClickCapture={event=>{const anchor=event.target instanceof Element?event.target.closest('a[href]'):null;if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(anchor instanceof HTMLAnchorElement)||anchor.target==='_blank'||anchor.getAttribute('href')?.startsWith('#'))return;const task=anchor.getAttribute('data-owner-today-task');if(ownerToday&&task){queueReturn.current=task;rememberSelection(null);}const center=scene.current?.querySelector<HTMLElement>('.workspace-center');departurePosition.current={center:center?.scrollTop??0,document:window.scrollY};}}><WorkspaceShell prefetch={prepared?false:undefined} scopeLabel={ownerToday?home?.context.branch_name:undefined} toolbarMinHeight={busy?checkingRegions.toolbar:0} locale={locale} role={role} module={role==='guardian'?'family':calendar?'training':'operations'} context={(!protectedViewGone&&home?.context.academy_name)||t('Academy workspace','مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref={languageHref} onNavigate={e=>{

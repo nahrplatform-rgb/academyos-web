@@ -38,7 +38,7 @@ await page.route('**/api/trainers',async route=>{const b=route.request().postDat
  await route.fulfill({json:{data}});
 });
 const evidence=process.env.UI_EVIDENCE_DIR?resolve(process.env.UI_EVIDENCE_DIR):resolve(root,`docs/07-handoff/evidence/workflow-clarity-2026-10-25/trainers/${mode}`);await mkdir(evidence,{recursive:true});
-const button=name=>page.getByRole('button',{name:name==='Refresh saved state'?/^(Refresh view|Retry current read)$/:name==='تحديث الحالة المحفوظة'?/^(تحديث العرض|إعادة محاولة قراءة الحالة)$/:name,exact:true});
+const button=name=>page.getByRole('button',{name:name==='Refresh saved state'?/^(Refresh|Try again)$/:name==='تحديث الحالة المحفوظة'?/^(تحديث العرض|إعادة محاولة قراءة الحالة)$/:name,exact:true});
 // Advance wall time without accelerating timers or other browser contexts.
 let fixtureTime=Date.now();
 await page.clock.setFixedTime(fixtureTime);

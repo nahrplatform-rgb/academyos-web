@@ -60,10 +60,12 @@ export async function checkEmptyPreparedRegistration({browser,fixture,ui,base,tr
       assert.equal(transferCalls.length,offlineStart.transfers);
       const offlineApiRequests=requests.slice(offlineStart.requests).filter(url=>new URL(url).pathname.startsWith('/api/'));
       assert.deepEqual(offlineApiRequests,[]);
-      const restored=page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===route);
       ui.setNetworkAvailable(true);
       await context.setOffline(false);
-      await restored;
+      await Promise.all([
+        page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===route),
+        page.getByRole('button',{name:'Switch to live view',exact:true}).click(),
+      ]);
       await expect(online(page)).toBeVisible({timeout:30000});
       await expect(page.getByText(EMPTY,{exact:true})).toBeVisible();
       assert.equal(ui.calls.length,offlineStart.people,'compatible reconnect does not read the online directory again');

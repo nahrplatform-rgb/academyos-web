@@ -13,7 +13,7 @@ const endpoint = '/api/trainer-compensation';
 const month = '2026-11';
 let fixture, browser;
 try {
-  fixture = await ownerFixture(root, temp, { compensation: true });
+  fixture = await ownerFixture(root, temp, { compensation: true, billing: true });
   browser = await chromium.launch();
   for (const [index, locale] of ['en', 'ar'].entries()) {
     const { academy, trainer, other, events } = fixture.data.compensationDays[index];

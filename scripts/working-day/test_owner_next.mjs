@@ -431,7 +431,7 @@ try {
   await button('Plan this date').click();
   await expect(capacityInput).toHaveValue('24');
   assert.deepEqual(slice(beforeResume),[
-    ['planning','read',200],['experience','owner_calendar',200],['planning','read',200],
+    ['planning','read',200],['experience','owner_calendar',200],
   ]);
   assert.equal(await pendingPlan(),null);
   const afterDraft = await planCounts();

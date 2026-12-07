@@ -218,7 +218,9 @@ try {
       const bill=exportRows.find(b=>b.id===row.bill);
       assert.deepEqual(values,[row.date,row.kind,row.period??bill?.period??'',row.start??'',row.end??'',row.due??'',row.method??'',(row.amount/100).toFixed(2)]);
     }
-    await command(owner,'grant',button(owner,'Revoke billing access','إلغاء صلاحية الفواتير'));
+    await button(owner,'Revoke billing access','إلغاء صلاحية الفواتير').click();
+    const revoke=owner.getByRole('dialog',{name:t('Revoke billing access?','إلغاء صلاحية الفواتير؟'),exact:true});
+    await command(owner,'grant',button(revoke,'Revoke access','إلغاء الصلاحية'));
     await api(payer,{action:'statement',link},403);
     const deniedDownload=payer.waitForEvent('download',{timeout:1200}).then(()=>true,()=>false);
     await button(payer,'Download CSV','تنزيل CSV').click();

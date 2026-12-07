@@ -43,7 +43,8 @@ export async function checkPhoneRegister(page,mode,locale,captures) {
       assert.ok(measure.minimumMarkHeight>=44&&measure.minimumMarkWidth>=44);
       assert.ok(measure.markBottom<=Math.min(measure.reviewTop,measure.viewportHeight),
         JSON.stringify({mode,locale,width,...measure}));
-      assert.equal(measure.visibleMarkTargets,3);
+      await expect.poll(async()=> (await registerGeometry(page)).visibleMarkTargets,
+        {message: JSON.stringify({mode,locale,width,...measure})}).toBe(3);
       if(width===390&&captures)await page.screenshot({path:join(captures,`${mode}-${locale}-390.png`)});
       if(width===320&&mode==='canonical'){
         const actions=page.locator('.register-action-menu > summary');

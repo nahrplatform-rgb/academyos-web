@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "827a0d6101953375965e7c9da621b8e07ccc4880",
+  "source_anchor": "ff50dbcdc666405ec1d550d6335655f2407f8429",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -615,8 +615,8 @@
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
-      "sha256": "01888fae5ca3d7877cf7c1ec0b9d69835ae8c21f4d26331b0b4f97b5e08dfae8",
-      "bytes": 63765
+      "sha256": "e37e4ab04e675f5d4c49ddd7be7964102057b8bafa55fc4f8a5010be9e02e1fe",
+      "bytes": 63721
     },
     {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",

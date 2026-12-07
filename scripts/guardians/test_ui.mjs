@@ -38,7 +38,7 @@ await page.route('**/api/guardians',async route=>{const b=route.request().postDa
  await route.fulfill({json:{data}});
 });
 const evidence=process.env.UI_EVIDENCE_DIR?resolve(process.env.UI_EVIDENCE_DIR):resolve(root,`docs/07-handoff/evidence/workflow-clarity-2026-10-25/guardians/${mode}`);await mkdir(evidence,{recursive:true});
-const button=name=>page.getByRole('button',{name:name==='Refresh saved state'?/^(Refresh view|Retry current read)$/:name==='تحديث الحالة المحفوظة'?/^(تحديث العرض|إعادة محاولة قراءة الحالة)$/:name,exact:true});
+const button=name=>page.getByRole('button',{name:name==='Refresh saved state'?/^(Refresh|Try again)$/:name==='تحديث الحالة المحفوظة'?/^(تحديث العرض|إعادة محاولة قراءة الحالة)$/:name,exact:true});
 async function prepare(){if(!await page.getByLabel('Intended test recipient email',{exact:true}).isVisible())await button('Invite guardian').click();await page.getByLabel('Intended test recipient email',{exact:true}).fill('guardian@example.invalid');await expect(button('Review appointment')).toBeDisabled();await page.getByRole('checkbox').check();await button('Review appointment').click();await expect(button('Confirm appointment')).toBeVisible();}
 // Advance wall time without accelerating timers or other browser contexts.
 let fixtureTime=Date.now();

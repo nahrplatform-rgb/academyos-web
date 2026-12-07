@@ -181,7 +181,7 @@ try{
  await page.getByRole('group',{name:'Filter loaded academies',exact:true}).getByRole('button',{name:/^All/}).click();
  // Loading, unavailable and partial coverage never masquerade as complete-empty.
  holdPlatform=true;
- await page.reload();await expect(page.getByRole('heading',{name:'Checking access and saved progress',exact:true})).toBeVisible();
+ await page.reload();await expect(page.locator('[aria-busy=true][aria-label="Loading workspace…"]')).toBeAttached();
  await expect(page.getByText('No academies on this page.',{exact:true})).toHaveCount(0);
  await expect(page.locator('.admission-filters strong')).toHaveCount(0);
  await expect.poll(()=>typeof releasePlatform).toBe('function');holdPlatform=false;releasePlatform();
