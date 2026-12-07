@@ -1,5 +1,7 @@
 # AcademyOS continuation in OpenCode
 
+**26 November commercial milestone.** The Owner selected the frozen Commercial & Business Operations vision as the next stage after EX-25. The [repository audit and Phase 1a handoff](ex30-commercial-and-business-operations-entry-2026-11-26.md) records that milestone. The [living continuation](../06-delivery/continue-academyos.md) gives the current priority. Reuse the proven EX-23 synthetic platform billing path where compatible. The dated checkpoints below retain their evidence.
+
 16 November follow-on: [feedback amendment and withdrawal](mp-b01-feedback-lifecycle-2026-11-16.md) adds40 passing EN/AR actual-component cases and11 disposable database tests with no product change. The tracker owns next action.
 
 16 November follow-on: [Trainer correction and feedback submission](mp-b01-trainer-submission-2026-11-16.md) retains the exact confirmed correction request on retry, with60 EN/AR cases and4 reproduced before-source gaps. The tracker owns next action.
