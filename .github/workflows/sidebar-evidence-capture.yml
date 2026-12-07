@@ -1,0 +1,128 @@
+name: Sidebar candidate evidence capture
+on:
+  push:
+    branches: [codex/sidebar-evidence-capture]
+permissions:
+  contents: read
+env:
+  M1_POSTGRES_BIN: /usr/lib/postgresql/17/bin
+jobs:
+  capture:
+    name: Capture synthetic journey evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare disposable PostgreSQL and capture directories
+        run: |
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo install -d /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 60 -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list
+            sudo apt-get update
+            sudo apt-get install -y postgresql-17
+          fi
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /private/tmp/academyos-review-evidence
+          sudo install -d /opt/homebrew/opt/postgresql@17
+          sudo ln -s /usr/lib/postgresql/17/bin /opt/homebrew/opt/postgresql@17/bin
+      - name: Execute browser capture and build the checked review
+        run: |
+          node scripts/experience-review/collect.mjs
+          node scripts/experience-review/static.mjs
+          node scripts/experience-review/build.mjs
+          node scripts/experience-review/test.mjs
+          node scripts/experience-review/build.mjs --check
+      - name: Package checked synthetic review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checked-experience-review
+          path: |
+            design/app-experience-review/AcademyOS-experience-review.html
+            design/app-experience-review/capture-pack.json.gz
+            design/app-experience-review/manifest.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Report failed capture summaries
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for log in design/app-experience-review/captures/*.log; do
+            if grep -qE 'Error:|Timed out|AssertionError|FAIL' "$log"; then
+              printf '\n%s\n' "$log"
+              grep -E 'Error:|Timed out|AssertionError|FAIL' "$log" | tail -8
+            fi
+          done
+  runtime:
+    name: Verify portal navigation and runtime receipts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare disposable PostgreSQL
+        run: |
+          if [ ! -x /usr/lib/postgresql/17/bin/initdb ]; then
+            sudo install -d /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error --retry 2 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 60 -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list
+            sudo apt-get update
+            sudo apt-get install -y postgresql-17
+          fi
+      - name: Verify mounted sidebar and real keyboard navigation in both locales
+        env:
+          EX07_SIDEBAR_CONTINUITY_ONLY: '1'
+        run: node scripts/navigation/test_next.mjs
+      - name: Exercise affected runtime receipts
+        if: success() || failure()
+        run: |
+          failed=0
+          run_test() {
+            printf '::group::%s\n' "$1"
+            node "$@" || failed=1
+            printf '::endgroup::\n'
+          }
+          run_test scripts/register-download/test_browser.mjs
+          run_test scripts/workspace-launch/test.mjs
+          run_test scripts/workspace-download/test_transport.mjs
+          run_test scripts/offline-register/test_dispatch.mjs
+          run_test scripts/working-day/test_owner_next.mjs --record
+          run_test scripts/register-key/test_key.mjs --record
+          run_test scripts/working-day/test_owner_startup.mjs --record
+          run_test scripts/working-day/test_normal_attendance.mjs --record
+          run_test scripts/working-day/test_additive_attendance.mjs --record
+          exit "$failed"
+      - name: Package generated runtime receipts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: checked-runtime-receipts
+          path: |
+            docs/07-handoff/evidence/register-download-browser.json
+            docs/07-handoff/evidence/mp-b01-wd71-coverage/launch.json
+            docs/07-handoff/evidence/ex13b-workspace-transfer/transport.json
+            docs/07-handoff/evidence/offline-register-dispatch-2026-11-04.json
+            docs/07-handoff/evidence/owner-working-day-next-2026-11-04.json
+            docs/07-handoff/evidence/owner-register-key-2026-11-04.json
+            docs/07-handoff/evidence/owner-register-workspace-2026-11-04.json
+            docs/07-handoff/evidence/ex07-normal-attendance/runtime.json
+            docs/07-handoff/evidence/ex07-additive-attendance.json
+          if-no-files-found: error
+          retention-days: 3
