@@ -52,29 +52,34 @@ export async function checkStartupResume(root,pass){
     const page=await browser.newPage();
     await page.goto(target);
     await page.evaluate(()=>window.dispatchEvent(new Event('online')));
-    const first=page.waitForResponse(response=>response.request().isNavigationRequest()&&response.url()===target);
     await page.evaluate(()=>window.mountStartup());
-    assert.equal((await first).status(),200);
-    await expect(page.getByText('This workspace has no prepared data on this device.',{exact:false})).toBeVisible();
+    const live=page.getByRole('button',{name:'Switch to live view',exact:true});
+    const stay=page.getByRole('button',{name:'Stay offline',exact:true});
+    const empty=page.getByText('This workspace has no prepared data on this device.',{exact:false});
+    await expect(live).toBeVisible();
+    await expect(empty).toBeVisible();
     assert.equal(probes,1);
-    assert.equal(await page.evaluate(()=>sessionStorage.getItem('academyos.workspace-reentry.v1')),new URL(target).pathname);
+    assert.equal(documents,1);
+    await stay.click();
     await page.evaluate(()=>{
       window.dispatchEvent(new Event('online'));
       window.dispatchEvent(new Event('online'));
     });
-    assert.equal(documents,2);
+    await expect(live).toHaveCount(0);
+    assert.equal(documents,1);
     assert.equal(probes,1);
-    pass('A connection restored before public startup mounts retries the normal URL once without a reload loop');
-    const next=page.waitForResponse(response=>response.request().isNavigationRequest()&&response.url()===target);
-    await page.evaluate(()=>{
-      window.dispatchEvent(new Event('offline'));
-      window.dispatchEvent(new Event('online'));
-    });
-    await next;
-    await expect(page.getByText('This workspace has no prepared data on this device.',{exact:false})).toBeVisible();
-    assert.equal(documents,3);
+    pass('A connection restored before public startup mounts offers one live switch and dismissal preserves the current page');
+
+    await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+    await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await expect(live).toBeVisible();
     assert.equal(probes,2);
-    pass('A later offline/online cycle clears the public reentry guard and permits the next recovery');
+    const next=page.waitForResponse(response=>response.request().isNavigationRequest()&&response.url()===target);
+    await live.click();
+    assert.equal((await next).status(),200);
+    await expect(empty).toBeVisible();
+    assert.equal(documents,2);
+    pass('A later offline and online cycle offers recovery again, and choosing it reopens the exact normal URL once');
 
     await page.close();
     documents=0;probes=0;reachable=false;
@@ -83,6 +88,7 @@ export async function checkStartupResume(root,pass){
     await unavailable.evaluate(()=>window.mountStartup());
     await expect.poll(()=>probes).toBe(1);
     await expect(unavailable.getByText('This workspace has no prepared data on this device.',{exact:false})).toBeVisible();
+    await expect(unavailable.getByRole('button',{name:'Switch to live view',exact:true})).toHaveCount(0);
     assert.equal(documents,1);
     pass('A browser reporting online with an unavailable origin retains the public workspace without reloading it');
     await unavailable.close();

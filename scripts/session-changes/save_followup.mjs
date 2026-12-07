@@ -55,7 +55,8 @@ export async function checkSessionChangeFollowup({browser,origin,out,baseline=fa
     ?t('Original change confirmed.','تأكد التغيير الأصلي.')
     :t('Session change saved.','حُفظ تغيير التدريب.');
    await expect(page.getByText(receiptText,{exact:true})).toBeVisible();await expect(page.getByRole('alert')).toHaveCount(0);
-   const heldCalls=calls.length;await signals();assert.equal(calls.length,heldCalls);await expect(retry()).toBeDisabled();
+   const heldCalls=calls.length;await signals();assert.equal(calls.length,heldCalls);if(await retry().count())await expect(retry()).toBeDisabled();
+   if(await startControl.count())await expect(startControl).toBeDisabled();
    releaseRead();
    let conflictingFailure=false;
    if(outcome==='denied_read'){

@@ -64,6 +64,7 @@ function JourneyWorkspace({ locale, mode, academy, galleryAcademy, handoff, isLo
   const ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
   const [context, setContext] = useState<Context | null>(null), [items, setItems] = useState<Academy[]>([]), [more, setMore] = useState(false), [setup, setSetup] = useState<Setup | null>(null), [invite, setInvite] = useState<Invitation | null>(null);
   const [busy, setBusy] = useState(false), [loading, setLoading] = useState(true), [refreshing, setRefreshing] = useState(false), [requestError, setError] = useState('');
+  const [confirmedRead, setConfirmedRead] = useState<'loading' | 'failed' | null>(null);
   const hasLoadedOnce = context !== null || items.length > 0 || setup !== null || invite !== null;
   const exchanged = handoff === 'ready', error = handoff === 'failed' ? 'invalid' : requestError;
   const [review, setReview] = useState<Payload | null>(null), [pending, setPending] = useState<Payload | null>(null), [uncertain, setUncertain] = useState(false);
@@ -98,9 +99,11 @@ function JourneyWorkspace({ locale, mode, academy, galleryAcademy, handoff, isLo
   }
   function forgetOperation() { try { sessionStorage.removeItem(storageKey); } catch { } }
   function wipe() { setContext(null); setItems([]); setSetup(null); setInvite(null); setPending(null); setReview(null); setBranch(''); setTimezone(''); setSportEn(''); setSportAr(''); setName(''); setEmail(''); setEditing(null); setAdmissionView({selectedId:null,search:'',filter:'all'}); }
-  async function load(next = false, initial = false, background = false) {
+  async function load(next = false, initial = false, background = false, afterConfirmation = false) {
     const ticket = ++epoch.current; readInFlight.current = true;
     const quiet = background && hasLoadedOnce;
+    const checkingSavedProgress = afterConfirmation || confirmedRead === 'failed';
+    if (checkingSavedProgress) setConfirmedRead('loading');
     if (!initial && !quiet) { setLoading(true); setError(''); }
     if (quiet) { setRefreshing(true); setError(''); }
     try {
@@ -115,7 +118,16 @@ function JourneyWorkspace({ locale, mode, academy, galleryAcademy, handoff, isLo
       } else {
         const data = await request({ action: 'review' }) as Invitation; if (!alive.current || ticket !== epoch.current) return; setInvite(data);
       }
-    } catch (e) { if (alive.current && ticket === epoch.current) { const code = e instanceof RequestError ? e.code : 'unavailable'; setError(code); if (code === 'denied') { wipe(); } else {setContext(null);setItems([]);setSetup(null);setInvite(null);} } }
+      if (checkingSavedProgress) setConfirmedRead(null);
+    } catch (e) {
+      if (alive.current && ticket === epoch.current) {
+        const code = e instanceof RequestError ? e.code : 'unavailable';
+        setError(code);
+        if (checkingSavedProgress) setConfirmedRead(code === 'denied' ? null : 'failed');
+        if (code === 'denied') wipe();
+        else { setContext(null); setItems([]); setSetup(null); setInvite(null); }
+      }
+    }
     finally { if (alive.current && ticket === epoch.current) {readInFlight.current = false;setLoading(false);setRefreshing(false);} }
   }
   useEffect(() => {
@@ -140,13 +152,13 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
   useEffect(() => { if (!editing) return; const guard = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload', guard); return () => window.removeEventListener('beforeunload', guard); }, [editing]);
   async function mutate(body: Payload) {
     const ticket = epoch.current; const original = { ...body, op: body.op ?? crypto.randomUUID() }; try { sessionStorage.setItem(storageKey, JSON.stringify({ op: original.op, started: Date.now() })); } catch { } setPending(original); setBusy(true); setError('');
-    try { await request(original); if (!alive.current || ticket !== epoch.current) return; forgetOperation(); setPending(null); setReview(null); setUncertain(false); showToast(t('Changes saved.', 'تم حفظ التغييرات.'), 'success'); setEditing(null); if (body.action === 'create') { setCreateOpen(false); setName(''); setEmail(''); } await load(false, false, hasLoadedOnce); heading.current?.focus(); }
+    try { await request(original); if (!alive.current || ticket !== epoch.current) return; forgetOperation(); setPending(null); setReview(null); setUncertain(false); showToast(t('Changes saved.', 'تم حفظ التغييرات.'), 'success'); setEditing(null); if (body.action === 'create') { setCreateOpen(false); setName(''); setEmail(''); } await load(false, false, hasLoadedOnce, true); heading.current?.focus(); }
     catch (e) { if (!alive.current || ticket !== epoch.current) return; const code = e instanceof RequestError ? e.code : 'unavailable'; setError(code); setUncertain(['unknown', 'unavailable'].includes(code)); if (code === 'denied') { wipe(); } else if (!['unknown', 'unavailable'].includes(code)) { forgetOperation(); setPending(null); } }
     finally { setBusy(false); }
   }
   async function reconcile() {
     if (!pending) return; setBusy(true); setError('');
-    try { const r = await request({ action: 'operation', op: pending.op }); if (r.found) { if (pending.action === 'create') { setCreateOpen(false); setName(''); setEmail(''); } forgetOperation(); setUncertain(false); setPending(null); setReview(null); showToast(t('The original operation was committed once.', 'حُفظت العملية الأصلية مرة واحدة.'), 'success'); await load(false, false, hasLoadedOnce); } else { setUncertain(false); showToast(t('No committed receipt was found. You can retry the original request.', 'لم يُعثر على نتيجة محفوظة. يمكنك إعادة إرسال الطلب الأصلي.'), 'info'); } }
+    try { const r = await request({ action: 'operation', op: pending.op }); if (r.found) { if (pending.action === 'create') { setCreateOpen(false); setName(''); setEmail(''); } forgetOperation(); setUncertain(false); setPending(null); setReview(null); showToast(t('The original operation was committed once.', 'حُفظت العملية الأصلية مرة واحدة.'), 'success'); await load(false, false, hasLoadedOnce, true); } else { setUncertain(false); showToast(t('No committed receipt was found. You can retry the original request.', 'لم يُعثر على نتيجة محفوظة. يمكنك إعادة إرسال الطلب الأصلي.'), 'info'); } }
     catch (e) { const code = e instanceof RequestError ? e.code : 'unavailable'; setError(code); if (code === 'denied') { wipe(); setUncertain(false); } } finally { setBusy(false); }
   }
   function save(e: FormEvent, step: 'branch' | 'sport') { e.preventDefault(); if (!setup) return; void mutate({ action: 'save', academy, version: setup.version, step, fields: step === 'branch' ? { name: branch, timezone } : { label_en: sportEn, label_ar: sportAr } }); }
@@ -159,7 +171,9 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
     limited: t('Too many requests. Wait a minute before checking again.', 'طلبات كثيرة. انتظر دقيقة قبل المحاولة مجدداً.')
 };
   const contextReadInterrupted = mode === 'context' && !uncertain && (error === 'unknown' || error === 'unavailable');
-  const errorText = contextReadInterrupted
+  const errorText = confirmedRead === 'failed'
+    ? t('Operation confirmed; current progress could not be loaded. Retry reading.', 'تأكدت العملية؛ تعذر تحميل التقدم الحالي. أعد القراءة.')
+    : contextReadInterrupted
     ? t('We couldn’t check your workspaces. Try again.', 'تعذر التحقق من مساحات عملك. حاول مرة أخرى.')
     : messages[error] ?? messages.unavailable;
   const disabled = busy || loading || uncertain || pending !== null || error === 'denied';
@@ -233,7 +247,9 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
           </nav>
         )}
         {error && <div className="journey-error" role="alert">{errorText}</div>}
-        {(busy || refreshing) && <span className="apex-role-badge" aria-live="polite">{busy ? t('Saving…', 'جارٍ الحفظ…') : t('Refreshing…', 'جارٍ التحديث…')}</span>}
+        {confirmedRead === 'loading'
+          ? <p role="status" className="notice">{t('Operation confirmed. Loading current saved progress…', 'تأكدت العملية. جارٍ تحميل التقدم المحفوظ الحالي…')}</p>
+          : (busy || refreshing) && <span className="apex-role-badge" aria-live="polite">{busy ? t('Saving…', 'جارٍ الحفظ…') : t('Refreshing…', 'جارٍ التحديث…')}</span>}
         {uncertain && <section className="journey-card apex-focus-card">
           <h2>{t('Check the original operation', 'التحقق من العملية الأصلية')}</h2>
           <p>{t('Do not create a replacement. Your request keeps its original reference.', 'لا تنشئ طلباً بديلاً. يحتفظ الطلب بمرجعه الأصلي.')}</p>
@@ -301,7 +317,7 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
           {mode === 'platform' && error !== 'denied' && <>
             <AdmissionDirectory heading={<h1 tabIndex={-1} ref={heading}>{t('Academy admission', 'قبول الأكاديمية')}</h1>} toolbar={<Button disabled={busy} onClick={() => void load()}>{t(error ? 'Retry current read' : editing || review ? 'Recheck current state' : 'Refresh view', error ? 'إعادة محاولة قراءة الحالة' : editing || review ? 'إعادة التحقق من الحالة' : 'تحديث العرض')}</Button>} footer={more && <Button disabled={disabled} onClick={() => void load(true)}>{t('More academies', 'المزيد من الأكاديميات')}</Button>} items={items} arabic={ar} disabled={disabled} hasError={Boolean(error)} hasMore={more} view={admissionView} onViewChange={patch => setAdmissionView(previous => ({...previous,...patch}))}
               onReview={setReview} onRetry={body => void mutate(body)} creation={createPanel} changeReview={changePanel} creating={createOpen} reviewing={Boolean(review && review.action !== 'create')}
-              onCancelReview={() => setReview(null)} feedback={<>{error && <p className="journey-error" role="alert">{messages[error] ?? messages.unavailable}</p>}{busy && <span className="apex-role-badge" aria-live="polite">{t('Saving…', 'جارٍ الحفظ…')}</span>}</>} onCreate={() => setCreateOpen(true)} onClose={() => {setCreateOpen(false);setReview(null);}} />
+              onCancelReview={() => setReview(null)} feedback={<>{error && <p className="journey-error" role="alert">{messages[error] ?? messages.unavailable}</p>}{busy && confirmedRead !== 'loading' && <span className="apex-role-badge" aria-live="polite">{t('Saving…', 'جارٍ الحفظ…')}</span>}</>} onCreate={() => setCreateOpen(true)} onClose={() => {setCreateOpen(false);setReview(null);}} />
           </>}
           {mode === 'invitation' && invite && <section className="journey-card apex-focus-card">
             <div className="apex-setup-stepper" aria-label={t('Owner invitation steps', 'خطوات دعوة المالك')}>

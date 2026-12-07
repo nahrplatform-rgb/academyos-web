@@ -6,11 +6,11 @@ const locales = [
   {locale:'en', width:1440, height:900, home:'Academy operations', search:'Search this loaded page',
     present:'Present', back:'Back to Today', review:'Review register', save:'Save selected marks',
     discardTitle:'Discard unsaved attendance choices?', stay:'Stay', discard:'Discard & leave',
-    saved:'Saved. Current result shown below.', queue:'Registers needing marks', zero:'0'},
+    saved:'Attendance saved.', queue:'Registers needing marks', zero:'0'},
   {locale:'ar', width:390, height:844, home:'عمليات الأكاديمية', search:'البحث في هذه الصفحة المحملة',
     present:'حاضر', back:'العودة إلى اليوم', review:'مراجعة الحضور', save:'حفظ التسجيلات المختارة',
     discardTitle:'تجاهل اختيارات الحضور غير المحفوظة؟', stay:'البقاء', discard:'تجاهل ومغادرة',
-    saved:'حُفظ. النتيجة الحالية أدناه.', queue:'سجلات تحتاج حضوراً', zero:'٠'},
+    saved:'حُفظ الحضور.', queue:'سجلات تحتاج حضوراً', zero:'٠'},
 ];
 
 /** Exercise exact Today queue returns using independent, real synthetic registers. */

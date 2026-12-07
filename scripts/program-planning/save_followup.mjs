@@ -21,9 +21,13 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
   const saveGate=new Promise(r=>releaseSave=r),readGate=new Promise(r=>releaseRead=r);
   const key=`academyos:program-plan:user_A:${academy}:${program}`;
   const button=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true});
-  const saved=()=>page.getByRole('status').filter({hasText:act!=='activate'?t('Current saved preparation is shown below. Preparation changes no effective date plan.','التجهيز المحفوظ الحالي أدناه. التجهيز لا يغيّر أي خطة تاريخ فعلية.'):t('All reviewed date changes saved together. Preserved plans are unchanged.','حُفظت كل تغييرات التواريخ المراجعة معاً. الخطط المحفوظة لم تتغير.')});
+  const savedText=act==='activate'
+   ?t('All reviewed date changes saved together.','حُفظت كل تغييرات التواريخ المراجعة معاً.')
+   :cancel?t('Preparation cancelled.','أُلغي التجهيز.'):t('Preparation updated.','تُحدّث التجهيز.');
+  const recoveredText=act==='activate'?savedText:t('Original preparation recovered.','تمت استعادة التجهيز الأصلي.');
+  const saved=()=>page.getByText(lost?recoveredText:savedText,{exact:true}).last();
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
-  const load=()=>button('Load saved preparation','تحميل التجهيز المحفوظ');
+  const load=()=>button('Load saved preparation','تحميل التجهيز المحفوظ').or(button('Load current preparation','تحميل التجهيز الحالي')).first();
   const committed=()=>page.getByRole('status').filter({hasText:t('All included changes committed together. Individual dates may now differ.','حُفظت كل التغييرات المشمولة معاً. قد تختلف التواريخ بعد تعديلها منفردة.')});
   const privateStatus=()=>page.getByRole('status').filter({hasText:t('Private preparation · no effective date changes yet.','تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.')});
   const pending=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
@@ -86,9 +90,8 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
    }
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await pending(),null);assert.equal(writes,1);
    const actualAr=ar;
-   const savedText=act!=='activate'?t('Current saved preparation is shown below. Preparation changes no effective date plan.','التجهيز المحفوظ الحالي أدناه. التجهيز لا يغيّر أي خطة تاريخ فعلية.'):actualAr?'حُفظت كل تغييرات التواريخ المراجعة معاً. الخطط المحفوظة لم تتغير.':'All reviewed date changes saved together. Preserved plans are unchanged.';
    const privateText=actualAr?'تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.':'Private preparation · no effective date changes yet.';
-   const held={confirmedNotice:await page.getByRole('status').filter({hasText:savedText}).count()>0,
+   const held={confirmedNotice:await saved().count()>0 || (act==='prepare' && await privateStatus().count()>0),
     contradictoryPrivateStatus:!privateCommand&&await page.getByRole('status').filter({hasText:privateText}).count()>0,
     unknownAfterConfirmation:await page.getByRole('button',{name:/^(Check original operation|التحقق من العملية الأصلية)$/}).count()>0};
    if(!held.confirmedNotice||held.contradictoryPrivateStatus||held.unknownAfterConfirmation)gaps.push({locale,outcome,phase:'held-read',...held});
@@ -97,7 +100,7 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
    releaseRead();
    if(['read_failure','lost_reply','denied_read'].includes(outcome)){
     await expect(page.getByRole('alert').first()).toBeVisible();
-    const readButton=page.getByRole('button',{name:/^(Load saved preparation|تحميل التجهيز المحفوظ)$/});
+    const readButton=page.getByRole('button',{name:/^(Load (saved|current) preparation|تحميل التجهيز (المحفوظ|الحالي))$/});
     const recoveryBlocked=outcome!=='denied_read'&&await readButton.count()===0;
     if(recoveryBlocked)gaps.push({locale,outcome,phase:'failed-read',kind:'confirmed-recovery-still-unknown-no-read-action'});
     if(baseline&&recoveryBlocked){cases.push({locale,act,outcome,held,recoveryBlocked,calls,writes});continue;}

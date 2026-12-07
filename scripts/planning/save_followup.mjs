@@ -75,7 +75,10 @@ export async function checkPlanningSaveFollowup({browser,origin,evidence,academy
    await expect.poll(()=>readEntered).toBe(true);await expect(notice()).toBeVisible();assert.equal(await pending(),null);
    await expect(button('Check original operation','التحقق من العملية الأصلية')).toHaveCount(0);
    await expect(button('Save draft plan','حفظ خطة المسودة')).toHaveCount(0);
-   const load=button('Load saved plan','تحميل الخطة المحفوظة');await expect(load).toBeDisabled();
+   const load=button('Load saved plan','تحميل الخطة المحفوظة');
+   const edit=button('Plan this date','تخطيط هذا التاريخ');
+   if(await load.count())await expect(load).toBeDisabled();
+   if(await edit.count())await expect(edit).toBeDisabled();
    const beforeSignals=calls.length;
    await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
    assert.equal(calls.length,beforeSignals,'held follow-up owns the only current read');

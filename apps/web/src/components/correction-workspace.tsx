@@ -483,7 +483,10 @@ function CorrectionJourney({ locale: routeLocale, academy, event, player, initia
 
   const messages = (
     <>
-      {savedNotice && readFailed && (
+      {savedNotice && readFailed && busy && !error && (
+        <p role="status">{t('Save confirmed. Loading the current result…', 'تأكد الحفظ. جارٍ تحميل النتيجة الحالية…')}</p>
+      )}
+      {savedNotice && readFailed && error && (
         <p role="alert">
           {t('Save confirmed; reading failed. Retry reading instead of saving again.', 'تأكد الحفظ؛ فشلت القراءة. أعد القراءة وليس الحفظ.')}
         </p>

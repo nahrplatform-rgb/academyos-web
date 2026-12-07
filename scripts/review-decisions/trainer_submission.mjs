@@ -19,7 +19,7 @@ export async function checkTrainerSubmission({browser,origin,out,kind}) {
   const original=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const button=(en,arabic)=>page.getByRole('button',{name:t(en,arabic),exact:true});
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
-  const retry=()=>page.getByRole('button',{name:t('Retry current view',correction?'إعادة تحميل العرض':'إعادة تحميل العرض الحالي'),exact:true}).last();
+  const retry=()=>page.getByRole('button',{name:correction?t('Retry','إعادة المحاولة'):t('Try again','حاول مجدداً'),exact:true}).last();
   const saveAction=correction?'correction_submit':'command',detailAction=correction?'correction_detail':'detail',listAction=correction?'correction_list':'roster',reconcileAction=correction?'correction_reconcile':'operation';
   const projection={name:'Synthetic Program',branch:'Main Demo Branch',timezone:'Africa/Cairo'};
   let data=correction?{event:ev,player,name:'Alex Demo',owner:false,self:true,current:'present',version:7,open:true,projection,starts_at:'2026-11-01T17:00:00Z',ends_at:'2026-11-01T18:00:00Z',closes_at:'2026-11-02T18:00:00Z',existing:null}
@@ -71,7 +71,7 @@ export async function checkTrainerSubmission({browser,origin,out,kind}) {
    if(outcome==='lost'){await expect(unknown()).toBeEnabled();assert.deepEqual(JSON.parse(await original()),pending);await page.reload();await expect(unknown()).toBeEnabled();await signals();assert.deepEqual(calls.slice(start).map(c=>c.action),[saveAction]);await unknown().focus();await page.keyboard.press('Enter');}
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await original(),null);assert.equal(writes,1);await expect(unknown()).toHaveCount(0);
    const loading=correction?t('Save confirmed. Loading the current result…','تأكد الحفظ. جارٍ تحميل النتيجة الحالية…'):t('Operation confirmed. Reloading the current saved result.','تأكدت العملية. جارٍ تحميل النتيجة المحفوظة الحالية.');
-   const failure=correction?t('Save confirmed; reading failed. Retry reading, not saving.','تأكد الحفظ؛ فشلت القراءة. أعد القراءة وليس الحفظ.'):t('Save confirmed; the current read failed. Reload before continuing.','تأكد الحفظ وفشلت القراءة الحالية. أعد التحميل قبل المتابعة.');
+   const failure=correction?t('Save confirmed; reading failed. Retry reading instead of saving again.','تأكد الحفظ؛ فشلت القراءة. أعد القراءة وليس الحفظ.'):t('Save confirmed; the current read failed. Reload before continuing.','تأكد الحفظ وفشلت القراءة الحالية. أعد التحميل قبل المتابعة.');
    await expect(page.getByText(loading,{exact:true}).first()).toBeVisible();await expect(page.getByText(failure,{exact:true})).toHaveCount(0);
    const held=calls.length;await signals();assert.equal(calls.length,held);releaseRead();
    if(outcome==='denied') {await expect(page.getByRole('alert')).toBeVisible();await expect(page.locator('body')).not.toContainText('Alex Demo');await expect(page.locator('body')).not.toContainText('PRIVATE_STAFF_TEXT');await expect(unknown()).toHaveCount(0);}

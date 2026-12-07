@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "9cdac27b38be212dd78a0aea34f97e0cd476f325",
+  "source_anchor": "8a8cd54c40a18351ab734bc5feb722de0b76cf1f",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -595,8 +595,8 @@
     },
     {
       "path": "apps/web/src/components/correction-workspace.tsx",
-      "sha256": "35c5baa04de5a667dcc8afa6b9a3d23be7ba93d07d853d8ec6457cdbf03e31dc",
-      "bytes": 42213
+      "sha256": "f8f93d10671ac9621e6e5b2f3c7422861c6bdea69919c0893fdfcc96c31810cc",
+      "bytes": 42446
     },
     {
       "path": "apps/web/src/components/date-planning-workspace.tsx",
@@ -610,8 +610,8 @@
     },
     {
       "path": "apps/web/src/components/development-workspace.tsx",
-      "sha256": "d6fe31d2c0f3666fa150ad4cfa484f93c2686fa5f1bb4a10fd83bb71e86a7606",
-      "bytes": 46824
+      "sha256": "8c8b2689ca39967233f7d7f6d634490bc7f6aca870eeb599bc491c368f0fd70e",
+      "bytes": 47042
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
@@ -635,8 +635,8 @@
     },
     {
       "path": "apps/web/src/components/onboarding-workspace.tsx",
-      "sha256": "95d4c485447a9f672dac35dee9900303427a0acc5f7af5fbbb6a576b6a464f2c",
-      "bytes": 46047
+      "sha256": "0ee0fd5888b275d78c4536d46510734a534f8491498fb2833c51855743ac35c6",
+      "bytes": 47012
     },
     {
       "path": "apps/web/src/components/owner-navigation.ts",
@@ -735,8 +735,8 @@
     },
     {
       "path": "apps/web/src/components/prepared-workspace-startup.tsx",
-      "sha256": "d8593a3731414389412cea5556d5a32bc4a43c323b0e33314c3c0dbaef88f6a8",
-      "bytes": 8191
+      "sha256": "072aced7bf833f1e4b47ef7d3cb18805ffa38de4335048bc4a5d92f6f5a5d3c1",
+      "bytes": 8069
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",
@@ -765,8 +765,8 @@
     },
     {
       "path": "apps/web/src/components/qr-workspace.tsx",
-      "sha256": "88db7dedcc9d25951ad5a4b619c296791e34adaaac06abd90073794badcdcfd1",
-      "bytes": 48313
+      "sha256": "2bf4a3f1af4105725c6a97a391e8a72760f28715756b933be4ace10a6e9f1e52",
+      "bytes": 48422
     },
     {
       "path": "apps/web/src/components/register-account-boundary.tsx",
