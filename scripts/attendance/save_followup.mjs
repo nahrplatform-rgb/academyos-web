@@ -40,14 +40,14 @@ export async function checkAttendanceFollowup({browser,origin,out,baseline=false
    const op=await stored();assert.match(op,/^[a-f0-9-]{36}$/);await signals();assert.deepEqual(calls.slice(start).map(c=>c.action),[command]);releaseSave();
    if(outcome==='lost'){await expect(unknown()).toBeEnabled();assert.equal(await stored(),op);await page.reload();await expect(unknown()).toBeEnabled();assert.equal(await stored(),op);const n=calls.length;await signals();assert.equal(calls.length,n);await unknown().focus();await expect(unknown()).toBeFocused();await page.keyboard.press('Enter');}
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await stored(),null);assert.equal(writes,1);await expect(unknown()).toHaveCount(0);
-   const loading=t('Save confirmed. Loading the current register…','تأكد الحفظ. جارٍ تحميل القائمة الحالية…'),failure=t('Save confirmed; result read unavailable. Retry reading, not saving.','تأكد الحفظ؛ تعذرت قراءة النتيجة. أعد القراءة وليس الحفظ.');
+   const loading=t('Save confirmed. Loading the current register…','تأكد الحفظ. جارٍ تحميل القائمة الحالية…'),failure=t('Save confirmed; result read unavailable. Retry reading instead of saving again.','تأكد الحفظ؛ تعذرت قراءة النتيجة. أعد القراءة وليس الحفظ.');
    const premature=await page.getByText(failure,{exact:true}).count()>0;
    if(baseline){assert.ok(premature);gaps.push({locale,command,outcome,prematureReadFailure:true});}else{await expect(page.getByText(loading,{exact:true}).first()).toBeVisible();await expect(page.getByText(failure,{exact:true})).toHaveCount(0);}
    const held=calls.length;await signals();assert.equal(calls.length,held);releaseRead();
    if(outcome==='denied'){await expect(page.getByRole('alert').first()).toContainText(t('Access unavailable','الصلاحية غير متاحة'));await expect(page.locator('body')).not.toContainText('Alex Demo');await expect(unknown()).toHaveCount(0);}
    else{
     if(outcome!=='success'){await expect(page.getByText(failure,{exact:true}).first()).toBeVisible();const retry=button('Load roster','تحميل القائمة').or(button('Retry roster','إعادة تحميل القائمة')).filter({visible:true}).last();await retry.focus();await expect(retry).toBeFocused();await page.keyboard.press('Enter');}
-    await expect(button('Alex Demo','Alex Demo')).toBeVisible();await expect(page.getByText(t('Saved. Current result shown below.','حُفظ. النتيجة الحالية أدناه.'),{exact:true}).first()).toBeVisible();
+    await expect(button('Alex Demo','Alex Demo')).toBeVisible();await expect(page.locator('.apex-toast-region').getByText(t('Attendance saved.','حُفظ الحضور.'),{exact:true}).last()).toBeVisible();
    }
    const expected=[command,...(outcome==='lost'?['roster','reconcile']:[]),'roster',...(['read503','lost'].includes(outcome)?['roster']:[])];await expect.poll(()=>calls.slice(start).map(c=>c.action)).toEqual(expected);assert.equal(writes,1);assert.equal(ops.size,1);assert.equal(await stored(),null);assert.deepEqual(errors,[]);
    cases.push({locale,command,outcome,actions:expected,writes,versions:data.players.map(p=>p.version),errors});

@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "a737bf34a548f006bb4fa689908fb95cc55551ec",
+  "source_anchor": "61fb7f2bedfd1af6e403bdb2f600d8ee53cbfd1b",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -570,8 +570,8 @@
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",
-      "sha256": "8f8baf77efecf2e3a5a13b82d1b451003a2c38e005a8aa95aa079c177fb0ebea",
-      "bytes": 40423
+      "sha256": "295ce3d9e78d327f0f55b929e96bd649f560a4230edbbdb54406a872e31c5281",
+      "bytes": 40622
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",

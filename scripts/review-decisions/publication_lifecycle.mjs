@@ -16,7 +16,7 @@ export async function checkPublicationLifecycle({browser,origin,out}) {
   const key=`development:v1:user_A:${a}`,original=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const button=(en,arabic)=>page.getByRole('button',{name:t(en,arabic),exact:true});
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
-  const retry=()=>button('Retry current view','إعادة تحميل العرض الحالي').last();
+  const retry=()=>button('Try again','حاول مجدداً').last();
   const listAction=owner?'queue':'roster';
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('online'));document.dispatchEvent(new Event('visibilitychange'));});
   page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
