@@ -6,7 +6,7 @@ import { combineSignals, timeoutSignal } from '@/lib/abort-signal';
 import { useUser, UserButton } from '@clerk/nextjs';
 import { usePathname, useRouter } from 'next/navigation';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
-import WorkspaceShell from './workspace-shell';
+import WorkspaceShell, { useWorkspacePresentationLocale } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import { ownerNavigation } from './owner-navigation';
 import { Button, Select } from './ui/controls';
@@ -97,7 +97,7 @@ export default function QrWorkspace(props: Props) {
     }
     return <Journey key={`${subject}:${props.academy}:${props.view}:${props.player}:${props.event}`} {...props} subject={subject}/>;
 }
-function Journey({ locale, academy, view, player, event, day: initialDay, subject }: Props & {
+function Journey({ locale: routeLocale, academy, view, player, event, day: initialDay, subject }: Props & {
     subject: string;
 }) {
     const router = useRouter();
@@ -105,6 +105,7 @@ function Journey({ locale, academy, view, player, event, day: initialDay, subjec
     const readOwner = useWorkspaceReadOwner(subject, academy);
     const { showToast } = useToast();
     const confirm = useConfirmDialog();
+    const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
     const ar = locale === 'ar';
     const nextLocale = ar ? 'en' : 'ar';
     const t = (e: string, a: string) => ar ? a : e;
@@ -296,22 +297,21 @@ function Journey({ locale, academy, view, player, event, day: initialDay, subjec
         });
     }
     function navigate(e: MouseEvent<HTMLAnchorElement>) {
+        if (switchLanguage(e)) return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
         const href = e.currentTarget.getAttribute('href');
         if (!href) return;
-        const isLang = e.currentTarget.hasAttribute('hreflang');
-        const dest = isLang && typeof window !== 'undefined' && !href.includes('?') ? href + window.location.search : href;
         if (denied) {
             setRunning(false);
-            router.push(dest);
+            router.push(href);
             return;
         }
         if (busy || uncertain) return;
         void (async () => {
             if (!(await abandon())) return;
             setRunning(false);
-            router.push(dest);
+            router.push(href);
         })();
     }
     function forget() {

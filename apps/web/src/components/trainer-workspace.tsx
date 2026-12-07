@@ -4,7 +4,7 @@ import { listenForVisibleResume } from '@/lib/visible-resume';
 import { useRouter } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, useUser } from '@clerk/nextjs';
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import WorkspaceShell, { PublicWorkspace, useWorkspacePresentationLocale } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
 import { useToast } from './ui/toast';
@@ -87,7 +87,7 @@ export default function TrainerWorkspace(props: Props) {
     }
     return <TrainerJourney key={`${subject}:${props.mode}:${props.academy ?? ''}`} {...props} subject={subject}/>;
 }
-function TrainerJourney({ locale, mode, academy, subject }: Props & {
+function TrainerJourney({ locale: routeLocale, mode, academy, subject }: Props & {
     subject: string;
 }) {
     const router = useRouter();
@@ -95,6 +95,7 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
     const { showToast } = useToast();
     const { confirm } = useConfirmDialog();
     const [draftOpen, setDraftOpen] = useState(false);
+    const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
     const ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
     const [branch, setBranch] = useState<{ branch_id: string; branch_name: string } | null>(null), [name, setName] = useState(''), [appointments, setAppointments] = useState<Appointment[]>([]), [profile, setProfile] = useState<Result | null>(null), [more, setMore] = useState(false), [invite, setInvite] = useState<Result | null>(null);
     const [email, setEmail] = useState(''), [confirmed, setConfirmed] = useState(false), [reason, setReason] = useState(''), [inspected, setInspected] = useState<Appointment | null>(null), [selected, setSelected] = useState<Appointment | null>(null), [review, setReview] = useState<Command | null>(null);
@@ -340,6 +341,7 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
     function prepare(e: FormEvent) { e.preventDefault(); if (!confirmed || !email.trim() || !name.trim() || !branch)
         return; setReview({ action: 'appoint', branch: branch.branch_id, name: name.trim(), invitation: crypto.randomUUID(), email: email.trim().toLowerCase(), confirmed: true }); }
     function navigate(e: MouseEvent<HTMLAnchorElement>) {
+        if (switchLanguage(e)) return;
         if (busy || unknown) { e.preventDefault(); return; }
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.currentTarget.target && e.currentTarget.target !== '_self')) return;
         if (name || email || reason || review) {

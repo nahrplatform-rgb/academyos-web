@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState,type MouseEvent}from'react';
 import{useUser,UserButton}from'@clerk/nextjs';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import WorkspaceShell from'./workspace-shell';
+import WorkspaceShell, { useWorkspacePresentationLocale } from './workspace-shell';
 import WorkspacePanes from'./workspace-panes';
 import {useWorkspaceReadOwner, useWorkspaceSubject} from './workspace-runtime';
 import {useToast} from './ui/toast';
@@ -56,12 +56,13 @@ export default function DevelopmentWorkspace(props:Props){
  }
  return <Journey key={`${subject}:${props.academy}:${props.family}:${props.initialEvent??''}:${props.initialPlayer??''}:${props.initialLink??''}:${props.initialAssessment??''}`} {...props} subject={subject}/>;
 }
-function Journey({locale,academy,family=false,initialEvent,initialPlayer,initialLink,initialAssessment,subject}:Props&{subject:string}){
+function Journey({locale: routeLocale,academy,family=false,initialEvent,initialPlayer,initialLink,initialAssessment,subject}:Props&{subject:string}){
  const router=useRouter();
  const readOwner=useWorkspaceReadOwner(subject,academy);
  const {showToast}=useToast();
  const {confirm}=useConfirmDialog();
  const reviewSource=useOwnerTodayReviewSource();
+ const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
  const exactTask=!family&&Boolean(initialEvent&&initialPlayer);
  const recoveryKey=`development:v1:${subject}:${academy}`;
  const resultTarget=useRef<FeedbackTarget|null>(null);
@@ -116,6 +117,7 @@ function Journey({locale,academy,family=false,initialEvent,initialPlayer,initial
   });
  }
  function guardNavigation(e:MouseEvent<HTMLAnchorElement>){
+  if (switchLanguage(e)) return;
   if(locked){e.preventDefault();return;}
   if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.currentTarget.target&&e.currentTarget.target!=='_self'))return;
   if(dirty){

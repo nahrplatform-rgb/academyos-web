@@ -373,7 +373,7 @@ try{
    }
   }
   await tabTo(save);holdSave=true;await page.keyboard.press('Enter');
-  await page.getByText(label('Saving… waiting for confirmation.','جارٍ الحفظ… بانتظار التأكيد.'),{exact:true}).waitFor();
+  await page.getByText(label('Saving…','جارٍ الحفظ…'),{exact:true}).waitFor();
   assert.equal(await save.isDisabled(),true);assert.equal(setup.version,versionBefore,'Pending save is not committed success');
   await page.keyboard.press('Enter');await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(saveCalls,callsBefore+1,'Repeated Enter while pending must not create a second submission');

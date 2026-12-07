@@ -953,9 +953,10 @@ export function PersistentWorkspaceShell({
   const mediaPath = academy && (pathname === `/${locale}/workspace/${academy}/gallery` ||
     pathname?.startsWith(`/${locale}/workspace/${academy}/class-media/`));
   const navigationHints = hasMountedRouteShell ? routeMeta.navigation : [];
+  const presentedPath = pathname?.replace(/^\/(en|ar)(?=\/|$)/, `/${effectiveLocale}`);
   const activeHints = [
     ...navigationHints.map(item => ({ ...item, current: false })),
-    ...(pathname ? [{ href: pathname, label: '', current: true }] : []),
+    ...(presentedPath ? [{ href: presentedPath, label: '', current: true }] : []),
   ];
   const effectiveNavigation = !academy
     ? platformNavigation(locale, pathname)

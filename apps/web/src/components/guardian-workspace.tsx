@@ -4,7 +4,7 @@ import { listenForVisibleResume } from '@/lib/visible-resume';
 import { useRouter } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, useUser } from '@clerk/nextjs';
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type MouseEvent } from 'react';
-import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import WorkspaceShell, { PublicWorkspace, useWorkspacePresentationLocale } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
 import { useToast } from './ui/toast';
@@ -90,7 +90,7 @@ export default function GuardianWorkspace(props: Props) {
     }
     return <GuardianJourney key={`${subject}:${props.mode}:${props.academy ?? ''}:${props.player ?? ''}`} {...props} subject={subject}/>;
 }
-function GuardianJourney({ locale, mode, academy, player: playerId, subject }: Props & {
+function GuardianJourney({ locale: routeLocale, mode, academy, player: playerId, subject }: Props & {
     subject: string;
 }) {
     const router = useRouter();
@@ -98,6 +98,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     const { showToast } = useToast();
     const { confirm } = useConfirmDialog();
     const [draftOpen, setDraftOpen] = useState(false);
+    const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
     const ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
     const [person, setPerson] = useState<Person | null>(null), [appointments, setAppointments] = useState<Appointment[]>([]), [children, setChildren] = useState<Person[]>([]), [selectedChild, setSelectedChild] = useState(''), [more, setMore] = useState(false), [invite, setInvite] = useState<Result | null>(null);
     const [email, setEmail] = useState(''), [confirmed, setConfirmed] = useState(false), [reason, setReason] = useState(''), [inspected, setInspected] = useState<Appointment | null>(null), [selected, setSelected] = useState<Appointment | null>(null), [review, setReview] = useState<Command | null>(null);
@@ -346,6 +347,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     function prepare(e: FormEvent) { e.preventDefault(); if (!confirmed || !email.trim() || !person)
         return; setReview({ action: 'appoint', player: playerId, invitation: crypto.randomUUID(), email: email.trim().toLowerCase(), confirmed: true }); }
     function navigate(e: MouseEvent<HTMLAnchorElement>) {
+        if (switchLanguage(e)) return;
         if (busy || unknown) { e.preventDefault(); return; }
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.currentTarget.target && e.currentTarget.target !== '_self')) return;
         if (email || reason || review) {

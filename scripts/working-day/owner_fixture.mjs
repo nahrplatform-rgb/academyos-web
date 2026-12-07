@@ -273,7 +273,13 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
             sessionStorage.setItem('fixture-signed-out','1');window.dispatchEvent(new Event(event));
           }}}
           `:`
-          export function useUser(){return{isLoaded:true,isSignedIn:true,user:{id:${multiActor?"typeof document==='undefined'?'user_owner':document.cookie.match(/family-day-actor=(user_[a-z_]+)/)?.[1]??'user_owner'":"'user_owner'"}}};}
+          import {useSyncExternalStore} from 'react';
+          const subscribe=()=>()=>{};
+          const currentSubject=()=>${multiActor?"document.cookie.match(/family-day-actor=(user_[a-z_]+)/)?.[1]??'user_owner'":"'user_owner'"};
+          export function useUser(){
+            const id=useSyncExternalStore(subscribe,currentSubject,()=>null);
+            return {isLoaded:id!==null,isSignedIn:id!==null,user:id?{id}:null};
+          }
           export function UserButton(){return null;}
           export function SignInButton({children}){return children;}
           export function SignUpButton({children}){return children;}`,loader:'js',resolveDir:root}));

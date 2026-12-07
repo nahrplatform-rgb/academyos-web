@@ -9,7 +9,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { formatCount, formatQuantity } from '@/lib/experience-format';
 import { ownerSessionReturn, ownerSessionSourceSuffix, useOwnerSessionSource } from '@/lib/owner-session-navigation';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
-import WorkspaceShell from './workspace-shell';
+import WorkspaceShell, { useWorkspacePresentationLocale } from './workspace-shell';
 import { ownerNavigation } from './owner-navigation';
 import { useRegisterAccount } from './register-account-context';
 import type { PreparedRegisterView } from './prepared-register-panel';
@@ -160,7 +160,7 @@ function AttendanceEntry(props: Props & { subject: string }) {
     />
   );
 }
-function AttendanceJourney({ locale, academy, event, subject, deviceSubject, initialPlayer, allowPrepare, onLocalReturn, onSetup, onInspect }: Props & { subject: string; initialPlayer?: string; allowPrepare?: boolean; onLocalReturn?: () => void; onSetup: () => void; onInspect: (id: string, view: PreparedRegisterView) => void }) {
+function AttendanceJourney({ locale: routeLocale, academy, event, subject, deviceSubject, initialPlayer, allowPrepare, onLocalReturn, onSetup, onInspect }: Props & { subject: string; initialPlayer?: string; allowPrepare?: boolean; onLocalReturn?: () => void; onSetup: () => void; onInspect: (id: string, view: PreparedRegisterView) => void }) {
   const sessionSource = useOwnerSessionSource();
   const [setupOpen, setSetupOpen] = useState(false);
   const setupOpener = useRef<HTMLButtonElement>(null);
@@ -178,6 +178,7 @@ function AttendanceJourney({ locale, academy, event, subject, deviceSubject, ini
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const confirm = useConfirmDialog();
+  const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
   const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   const t = (en: string, a: string) => ar ? a : en;
@@ -261,13 +262,12 @@ function AttendanceJourney({ locale, academy, event, subject, deviceSubject, ini
   })();
  };
  function navigate(e:MouseEvent<HTMLAnchorElement>){
+  if (switchLanguage(e)) return;
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
   e.preventDefault();if(busy||uncertain)return;
   const href=e.currentTarget.getAttribute('href');
   if(!href)return;
   if(href==='#register'){clearDetails();return;}
-  const isLang=e.currentTarget.hasAttribute('hreflang');
-  const dest=isLang&&typeof window!=='undefined'&&!href.includes('?')?href+window.location.search:href;
   void(async()=>{
    if(dirty&&!(await confirm({
     title:t('Discard unsaved attendance choices?','تجاهل اختيارات الحضور غير المحفوظة؟'),
@@ -276,7 +276,7 @@ function AttendanceJourney({ locale, academy, event, subject, deviceSubject, ini
     cancelLabel:t('Stay','البقاء'),
     tone:'destructive',
    })))return;
-   router.push(dest);
+   router.push(href);
   })();
  }
  async function save(){if(!selected||!data||!ack||uncertain)return;await run(async()=>{const op=crypto.randomUUID();try{sessionStorage.setItem(key,op);}catch{throw new Failure('storage_unavailable');}setPending(op);try{const receipt=await call({action:'mark',player:selected.id,status:intent,version:selected.version,reason:selected.version?reason.trim():null,captured_at:new Date().toISOString(),op});if(!isAttendanceReceipt(receipt,event)||receipt.player!==selected.id||receipt.status!==intent||receipt.version!==selected.version+1)throw new Failure('unavailable');forget();readOwner.invalidatePath('/api/experience');setStage('detail');setHistory(null);setSavedNotice(true);showToast(t('Attendance saved.','حُفظ الحضور.'),'success');try{await read();}catch(e){fail(e);setReadFailed(true);}}catch(e){const code=e instanceof Failure?e.code:'unavailable';if(['denied','invalid','limited','stale','conflict','owner_correction_required','window_closed'].includes(code)){forget();setStage('detail');fail(e);if(code==='stale')await read();}else{setStage('unknown');fail(e);}}});}

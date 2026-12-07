@@ -88,7 +88,7 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
       await page.waitForURL(url => url.pathname === `${base}/home`);
       await started;
       await expect(task).toHaveCount(0);
-      await expect(heading).not.toBeFocused();
+      await expect(page.locator('#owner-today-attention:focus')).toHaveCount(0);
       releaseReturn();
       await expect(filter).toHaveValue('queue return test');
       if (resolved) {

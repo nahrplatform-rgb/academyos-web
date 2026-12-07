@@ -5,7 +5,7 @@ import { ownerNavigation } from './owner-navigation';
 import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from 'react';
 import { useUser, UserButton } from '@clerk/nextjs';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
-import WorkspaceShell from './workspace-shell';
+import WorkspaceShell, { useWorkspacePresentationLocale } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import { Button, Input } from './ui/controls';
 import { useToast } from './ui/toast';
@@ -186,13 +186,14 @@ export default function PublicationWorkspace(props: Props) {
   );
 }
 
-function OwnerPublication({ locale, academy, program, subject, initialJob }: Props & { program: string; subject: string }) {
+function OwnerPublication({ locale: routeLocale, academy, program, subject, initialJob }: Props & { program: string; subject: string }) {
   const api = useTransport(academy);
   const router = useRouter();
   const pathname = usePathname();
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const confirm = useConfirmDialog();
+  const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
   const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   const t = (en: string, a: string) => (ar ? a : en);
@@ -501,15 +502,14 @@ function OwnerPublication({ locale, academy, program, subject, initialJob }: Pro
   }
 
   function navigate(e: MouseEvent<HTMLAnchorElement>) {
+    if (switchLanguage(e)) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     const href = e.currentTarget.getAttribute('href');
     if (!href) return;
-    const isLang = e.currentTarget.hasAttribute('hreflang');
     void (async () => {
       if (!(await mayLeave())) return;
-      const dest = isLang && typeof window !== 'undefined' && !href.includes('?') ? href + window.location.search : href;
-      router.push(dest);
+      router.push(href);
     })();
   }
 
@@ -866,10 +866,11 @@ function OwnerPublication({ locale, academy, program, subject, initialJob }: Pro
   );
 }
 
-function TrainerSchedule({ locale, academy }: Props) {
+function TrainerSchedule({ locale: routeLocale, academy }: Props) {
   const api = useTransport(academy);
   const router = useRouter();
   const pathname = usePathname();
+  const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
   const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   const t = (en: string, a: string) => (ar ? a : en);
@@ -951,14 +952,13 @@ function TrainerSchedule({ locale, academy }: Props) {
   useEffect(() => listenForVisibleResume(() => refresh()), []);
 
   function navigate(e: MouseEvent<HTMLAnchorElement>) {
+    if (switchLanguage(e)) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     if (api.busy) return;
     const href = e.currentTarget.getAttribute('href');
     if (!href) return;
-    const isLang = e.currentTarget.hasAttribute('hreflang');
-    const dest = isLang && typeof window !== 'undefined' && !href.includes('?') ? href + window.location.search : href;
-    router.push(dest);
+    router.push(href);
   }
 
   const headers = data?.items.filter(r => tab !== 'today' || r.day === data.today) ?? [];

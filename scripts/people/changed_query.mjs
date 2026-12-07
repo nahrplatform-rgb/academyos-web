@@ -74,13 +74,12 @@ export async function checkChangedQuery({browser,url,evidence,reactMode,baseline
   await page.screenshot({path:resolve(evidence,'changed-query-held-ar-360.png'),fullPage:true});
   await page.getByRole('button',{name:'مسح البحث',exact:true}).click();await expect(list()).toHaveCount(3);await expect(input()).toBeFocused();
   second.release(403);await second.done;await expect(list()).toHaveCount(3);
-  const clearCalls=requests().slice(clearStart);assert.deepEqual(clearCalls.map(c=>c.query),['Avery','']);
-  assert.ok(clearCalls[1].after==null,'clear requests the first page without a cursor');
+  const clearCalls=requests().slice(clearStart);assert.deepEqual(clearCalls.map(c=>c.query),['Avery'],'Clearing restores the checked first page from cache');
   const deniedStart=requests().length;
   denyQuery='Avery';await input().fill('Avery');await expect(page.getByRole('heading',{name:'الصلاحية غير متاحة',exact:true})).toBeVisible();await expect(list()).toHaveCount(0);
   assert.deepEqual(requests().slice(deniedStart).map(c=>c.query),['Avery']);
   assert.deepEqual(errors,[]);
-  const result={baseline:false,reactMode,held:observed,short:{loadingVisible:false,countVisible:0,requests:0},clear:clearCalls.map(c=>({query:c.query,after:c.after??null})),checks:['held checked rows remain mounted, disabled and scoped without count or full loading','obsolete refusal cannot replace newer query','equivalent normalized input sends no request','one-character guidance sends no request or false count','Arabic 360 clear cancels pending search and requests blank first page','current 403 masks private rows'],scope:'Actual React/Chromium with synthetic HTTP transport; not provider, database or hosted proof'};
+  const result={baseline:false,reactMode,held:observed,short:{loadingVisible:false,countVisible:0,requests:0},clear:clearCalls.map(c=>({query:c.query,after:c.after??null})),checks:['held checked rows remain mounted, disabled and scoped without count or full loading','obsolete refusal cannot replace newer query','equivalent normalized input sends no request','one-character guidance sends no request or false count','Arabic 360 clear cancels pending search and restores the checked first page','current 403 masks private rows'],scope:'Actual React/Chromium with synthetic HTTP transport; not provider, database or hosted proof'};
   await writeFile(resolve(evidence,`changed-query-${reactMode}.json`),JSON.stringify(result,null,2)+'\n');return result;
  } finally {for(const item of pending)item.release(200);await context.close();}
 }

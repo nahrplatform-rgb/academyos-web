@@ -174,7 +174,9 @@ export async function checkEmptyPreparedRegistration({browser,fixture,ui,base,tr
     await expect(page.getByText('The downloaded directory has not updated yet. Check for changes.',{exact:true})).toHaveCount(0);
     await page.getByRole('button',{name:'Clear search',exact:true}).click();
     await expect(rows.getByRole('button',{name,exact:true})).toBeVisible();
-    const expectedActions=variant==='lost_reply'?['candidates','create','reconcile','profile']:['candidates','create','profile'];
+    const expectedActions=['candidates','create'];
+    if(variant==='lost_reply')expectedActions.push('reconcile');
+    expectedActions.push('profile');
     assert.deepEqual(actions(ui.calls,saveStart.people),expectedActions,
       'the prepared directory requires no extra online list or replacement create');
     const expectedTransfers=variant==='transfer_failure'?['manifest','page','manifest','page','manifest','page','complete']:['manifest','page','complete'];

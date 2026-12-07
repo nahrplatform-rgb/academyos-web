@@ -20,7 +20,7 @@ export async function checkAppointmentFollowup({browser,origin,out,domain,baseli
   const b=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true}),unknown=()=>b('Check original operation','التحقق من العملية الأصلية');
   const stored=()=>page.evaluate(k=>sessionStorage.getItem(k),storageKey);
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
-  const loading=t('Operation confirmed. Loading current access…','تأكدت العملية. جارٍ تحميل الصلاحية الحالية…');
+  const loading=outcome==='lost_reply'?t('Original operation confirmed.','تم تأكيد العملية الأصلية.'):t('Changes saved.','تم حفظ التغييرات.');
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(`**/api/${domain}`,async route=>{
    const body=route.request().postDataJSON();calls.push(body);if(mode==='owner')assert.equal(body.academy,academy);
@@ -77,10 +77,10 @@ export async function checkAppointmentFollowup({browser,origin,out,domain,baseli
     await expect(page.getByText(person.display_name,{exact:true})).toHaveCount(0);await expect(page.getByText(person.branch_name,{exact:false})).toHaveCount(0);await expect(unknown()).toHaveCount(0);
    } else {
     if(['read_failure','lost_reply'].includes(outcome)) {
-     await expect(page.getByText(t('Operation confirmed; current access could not be refreshed. Retry loading.','تأكدت العملية؛ تعذر تحديث الصلاحية الحالية. أعد التحميل.'),{exact:true})).toBeVisible();
+     await expect(page.getByText(t('Could not load current access. Retry.','تعذر تحميل الصلاحية الحالية. أعد المحاولة.'),{exact:true})).toBeVisible();
      await expect(unknown()).toHaveCount(0);
      if(ar&&action==='appoint'&&outcome==='read_failure')await page.screenshot({path:join(out,`${kind}-ar-confirmed-read-failed.png`),fullPage:true});
-     await b('Retry current read','إعادة محاولة قراءة الحالة').focus();await page.keyboard.press('Enter');
+     await b('Try again','حاول مجدداً').focus();await page.keyboard.press('Enter');
     }
     if(action==='accept')await expect(page.getByRole('link',{name:t(trainer?'Open staff profile':'Open linked players',trainer?'فتح الملف الوظيفي':'فتح اللاعبين المرتبطين'),exact:true})).toBeVisible();
     else await expect(page.getByText(t(['appoint','retry'].includes(action)?'Awaiting recipient acceptance':action==='revoke'?'Invitation revoked':trainer?'Trainer appointment ended':'Link ended',['appoint','retry'].includes(action)?'بانتظار قبول المستلم':action==='revoke'?'أُلغيت الدعوة':trainer?'انتهى تعيين المدرب':'انتهى الارتباط'),{exact:true})).toBeVisible();

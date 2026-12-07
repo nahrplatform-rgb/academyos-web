@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { WorkspaceLayoutProvider } from "./workspace-layout";
 import {
@@ -19,6 +19,23 @@ export { WorkspaceShellFrame, useIsInsidePersistentShell };
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/** Keep the task mounted when changing its presentation language. */
+export function useWorkspacePresentationLocale(routeLocale: string) {
+  const [choice, setChoice] = useState<{ routeLocale: string; locale: string }>();
+  const locale = choice?.routeLocale === routeLocale ? choice.locale : routeLocale;
+
+  function switchLanguage(event: MouseEvent<HTMLAnchorElement>) {
+    const language = event.currentTarget.hreflang;
+    if ((language !== 'en' && language !== 'ar') || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+    event.preventDefault();
+    setChoice({ routeLocale, locale: language });
+    return true;
+  }
+
+  return { locale, switchLanguage };
+}
 
 function PersistentShellRouteBridge(props: WorkspaceShellProps) {
   const bridge = useWorkspaceShellBridge()!;

@@ -51,7 +51,10 @@ export async function checkSessionChangeFollowup({browser,origin,out,baseline=fa
     assert.deepEqual(calls.slice(start).map(c=>c.action),['save','read']);await unknown().focus();await page.keyboard.press('Enter');
    }
    await expect.poll(()=>readEntered).toBe(true);await expect(unknown()).toHaveCount(0);assert.equal(await original(),null);assert.equal(writes,1);
-   await expect(ins.getByRole('status').filter({hasText:t('Change','التغيير')})).toBeVisible();await expect(page.getByRole('alert')).toHaveCount(0);
+   const receiptText=outcome==='lost_reply'
+    ?t('Original change confirmed.','تأكد التغيير الأصلي.')
+    :t('Session change saved.','حُفظ تغيير التدريب.');
+   await expect(page.getByText(receiptText,{exact:true})).toBeVisible();await expect(page.getByRole('alert')).toHaveCount(0);
    const heldCalls=calls.length;await signals();assert.equal(calls.length,heldCalls);await expect(retry()).toBeDisabled();
    releaseRead();
    let conflictingFailure=false;
@@ -62,7 +65,7 @@ export async function checkSessionChangeFollowup({browser,origin,out,baseline=fa
      await expect(retry()).toBeEnabled();await expect(confirm).toHaveCount(0);
      conflictingFailure=await page.getByRole('alert').filter({hasText:t('No success is assumed.','لا يُفترض نجاح العملية.')}).count()>0;
      if(conflictingFailure)gaps.push({locale,kind,outcome,phase:'confirmed-read-failure',gap:'confirmed-save-beside-no-success-assumed'});
-     if(!baseline)await expect(ins.getByRole('status').filter({hasText:t('Change confirmed; the current read failed. Load the current date, not save again.','تأكد التغيير؛ فشلت القراءة الحالية. حمّل التاريخ الحالي ولا تحفظ مجدداً.')})).toBeVisible();
+     if(!baseline)await expect(ins.getByRole('alert').filter({hasText:t('Change confirmed; the current read failed. Load the current date instead of saving again.','تأكد التغيير؛ فشلت القراءة الحالية. حمّل التاريخ الحالي ولا تحفظ مجدداً.')})).toBeVisible();
      if(outcome==='lost_reply')await page.screenshot({path:join(out,`session-change-${locale}-${kind}-confirmed-read-failed.png`),fullPage:true});
      await retry().focus();await page.keyboard.press('Enter');
     }

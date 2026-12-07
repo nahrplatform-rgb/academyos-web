@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "174ea91e369552ce7fa0d100f28e8da08eee54c6",
+  "source_anchor": "9cdac27b38be212dd78a0aea34f97e0cd476f325",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -570,8 +570,8 @@
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",
-      "sha256": "5ef1767b13a1c5149ada1c09d8c7018a374e9552abfee0e4b81c4083e669e42c",
-      "bytes": 40420
+      "sha256": "8f8baf77efecf2e3a5a13b82d1b451003a2c38e005a8aa95aa079c177fb0ebea",
+      "bytes": 40423
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",
@@ -595,13 +595,13 @@
     },
     {
       "path": "apps/web/src/components/correction-workspace.tsx",
-      "sha256": "58266dfcc84ad858b8686d1a2be368b5fa4831cdfd3d45c80ceac5b4f3151fbf",
-      "bytes": 42234
+      "sha256": "35c5baa04de5a667dcc8afa6b9a3d23be7ba93d07d853d8ec6457cdbf03e31dc",
+      "bytes": 42213
     },
     {
       "path": "apps/web/src/components/date-planning-workspace.tsx",
-      "sha256": "d4b01d331ab720f56b9907cabc56e8bd0a011556bc0ac71836c23468080a2cc2",
-      "bytes": 42289
+      "sha256": "74b01c04cabf018f51bbca62d2d2fc90cfec1986fb04081aa7d572498530e27b",
+      "bytes": 42268
     },
     {
       "path": "apps/web/src/components/demo-conversion-flow.tsx",
@@ -610,23 +610,23 @@
     },
     {
       "path": "apps/web/src/components/development-workspace.tsx",
-      "sha256": "9a241a44dd788de838f6f4d45616842181d89f61c9ad70f1e9db3975a4f7c43e",
-      "bytes": 46660
+      "sha256": "d6fe31d2c0f3666fa150ad4cfa484f93c2686fa5f1bb4a10fd83bb71e86a7606",
+      "bytes": 46824
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
-      "sha256": "9b3ca2c63143c72b964e68cbde1984c2774e8e772b6d80e7fd539e87af23d32d",
-      "bytes": 63922
+      "sha256": "973eb40604be8fd6d4dfbf3a142ce0f7c818e9b298249548f3bded79b494ddff",
+      "bytes": 63616
     },
     {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
-      "sha256": "284128a93125f8d6e8bcf6807fe60b32e92f7806ce7ecabdfd5eb90059e7061f",
-      "bytes": 22329
+      "sha256": "19c13256e1fe844ce44cf95a523de7bcbdf697f85318b307ff8c36dd8c826d44",
+      "bytes": 22683
     },
     {
       "path": "apps/web/src/components/guardian-workspace.tsx",
-      "sha256": "46a8221743e1cb38f352eacb98405008f2e46ef3794730bb9a6b9c99e01b8d33",
-      "bytes": 42368
+      "sha256": "8b7c52b4d2d53746fc0162807e138eb7afc8614249b9e9502a87d83ab5021a69",
+      "bytes": 42536
     },
     {
       "path": "apps/web/src/components/mrr-dashboard.tsx",
@@ -650,8 +650,8 @@
     },
     {
       "path": "apps/web/src/components/people-workspace.tsx",
-      "sha256": "7cfb871af346d1df995af3bc9f128e2f666ad9daa271d4a53105595099c322f2",
-      "bytes": 71118
+      "sha256": "4e7c38bd24260f8dc99246e4e7f245db73cf728041d57d835873c4cdd264b067",
+      "bytes": 69783
     },
     {
       "path": "apps/web/src/components/plan-change-acceptance.tsx",
@@ -740,8 +740,8 @@
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",
-      "sha256": "92f075621acaec5c78808a67d8701d16448baf7a1fc038af5597551044f28796",
-      "bytes": 49262
+      "sha256": "efdadc49df31d24f6ba9deba6647daaf25bfc584be901fd028ba8e9bcf13be24",
+      "bytes": 49326
     },
     {
       "path": "apps/web/src/components/program-workspace.tsx",
@@ -750,8 +750,8 @@
     },
     {
       "path": "apps/web/src/components/publication-workspace.tsx",
-      "sha256": "a90d8162f8a2ea49ed3c192cd910d6b354fe5d6f3c80baa88cc579f41a981bf7",
-      "bytes": 59028
+      "sha256": "eaa2aa4fdec6b26b1706b0a480a3a10b5095c31daab9e1f40e2207066f7d9279",
+      "bytes": 58960
     },
     {
       "path": "apps/web/src/components/qr-camera.tsx",
@@ -765,8 +765,8 @@
     },
     {
       "path": "apps/web/src/components/qr-workspace.tsx",
-      "sha256": "48a5bf69759bbc634894e6a05fc9feeeb4b369487e283e98c781e11c416164e8",
-      "bytes": 48330
+      "sha256": "88db7dedcc9d25951ad5a4b619c296791e34adaaac06abd90073794badcdcfd1",
+      "bytes": 48313
     },
     {
       "path": "apps/web/src/components/register-account-boundary.tsx",
@@ -780,8 +780,8 @@
     },
     {
       "path": "apps/web/src/components/session-change-workspace.tsx",
-      "sha256": "c1cbeab074069013fb665766954c3433180003054fdb25b81c7fff764e3960c5",
-      "bytes": 27467
+      "sha256": "702093117c0b41436c9fcee062eaae58c097e51de45dd3f93c51ca2db3fda30e",
+      "bytes": 27446
     },
     {
       "path": "apps/web/src/components/support-workspace.tsx",
@@ -810,8 +810,8 @@
     },
     {
       "path": "apps/web/src/components/trainer-workspace.tsx",
-      "sha256": "cb649a66415dd9b5f6e782922bef0a6ece2d10a0e5937a694398a717dd6b800f",
-      "bytes": 38976
+      "sha256": "fa3feca6626238e78287c146fac1cdb078003afa6effffb4846f80bca5dadc4f",
+      "bytes": 39144
     },
     {
       "path": "apps/web/src/components/ui/apex-primitives.tsx",
@@ -880,13 +880,13 @@
     },
     {
       "path": "apps/web/src/components/workspace-shell-context.tsx",
-      "sha256": "7ff945d66db122fc0e1c06b036cbf7c932ec90e8491b308b8b06dc151d6299bf",
-      "bytes": 33339
+      "sha256": "a05d3db882d529692cc08b2507be86d8a110e91fa539ea7a899acefe52703307",
+      "bytes": 33437
     },
     {
       "path": "apps/web/src/components/workspace-shell.tsx",
-      "sha256": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
-      "bytes": 3011
+      "sha256": "58f53976b2e67b5885dc5e9631df48ccf8d0fc5a52c9aa26c117d7386f36f36d",
+      "bytes": 3765
     },
     {
       "path": "apps/web/src/instrumentation-client.ts",

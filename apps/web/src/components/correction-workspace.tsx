@@ -6,7 +6,7 @@ import { combineSignals, timeoutSignal } from '@/lib/abort-signal';
 import { useUser, UserButton } from '@clerk/nextjs';
 import { usePathname, useRouter } from 'next/navigation';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
-import WorkspaceShell from './workspace-shell';
+import WorkspaceShell, { useWorkspacePresentationLocale } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import { ownerNavigation } from './owner-navigation';
 import { Button, Select } from './ui/controls';
@@ -91,13 +91,14 @@ export default function CorrectionWorkspace(props: Props) {
   );
 }
 
-function CorrectionJourney({ locale, academy, event, player, initialRequest, subject }: Props & { subject: string }) {
+function CorrectionJourney({ locale: routeLocale, academy, event, player, initialRequest, subject }: Props & { subject: string }) {
   const reviewSource = useOwnerTodayReviewSource();
   const router = useRouter();
   const pathname = usePathname();
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const confirm = useConfirmDialog();
+  const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
   const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   const t = (en: string, a: string) => (ar ? a : en);
@@ -330,20 +331,19 @@ function CorrectionJourney({ locale, academy, event, player, initialRequest, sub
   }, [dirty, uncertain]);
 
   function navigate(e: MouseEvent<HTMLAnchorElement>) {
+    if (switchLanguage(e)) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     const href = e.currentTarget.getAttribute('href');
     if (!href) return;
-    const isLang = e.currentTarget.hasAttribute('hreflang');
-    const target = isLang && typeof window !== 'undefined' && !href.includes('?') ? href + window.location.search : href;
     if (denied) {
-      router.push(target);
+      router.push(href);
       return;
     }
     if (busy || uncertain) return;
     void (async () => {
       if (!(await abandon())) return;
-      router.push(target);
+      router.push(href);
     })();
   }
 

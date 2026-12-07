@@ -27,7 +27,7 @@ export async function checkProfileContinuity({browser,url,evidence,reactMode,bas
  const nameInput=()=>page.getByRole('textbox',{name:'Find a player by name',exact:true});
  const back=()=>page.getByRole('button',{name:'Back to players',exact:true});
  async function startHeld(name){pending=null;holdNext=true;await page.getByRole('button',{name,exact:true}).click();await expect.poll(()=>Boolean(pending)).toBe(true);return pending;}
- async function directory(){await expect(page.locator('tbody tr')).toHaveCount(18);await expect(page.getByRole('button',{name:/^(Register player|تسجيل لاعب)$/})).toBeEnabled();}
+ async function directory(){await expect(page.locator('tbody tr')).toHaveCount(18);await expect(page.getByRole('button',{name:'Register player',exact:true})).toBeEnabled();}
  const checks=[];await mkdir(evidence,{recursive:true});
  try {
   await page.goto(url);await directory();
@@ -54,10 +54,7 @@ export async function checkProfileContinuity({browser,url,evidence,reactMode,bas
   checks.push('toolbar menu closes with Escape/outside press and restores keyboard opener');
   assert.equal(geometry.paddingBlock,'8px');assert.ok(geometry.buttonHeight>=44);
   for(const language of ['en','ar']){
-   if(language==='ar'){
-    await page.getByRole('link',{name:'العربية',exact:true}).click();
-    await directory();
-   }
+   if(language==='ar')await page.getByRole('link',{name:'العربية',exact:true}).click();
    for(const width of [320,360,390,768,1440]){
     await page.setViewportSize({width,height:1000});await summary.click();
     const rect=await layout.locator(':scope > div').boundingBox();
@@ -67,11 +64,9 @@ export async function checkProfileContinuity({browser,url,evidence,reactMode,bas
    }
   }
   await page.getByRole('link',{name:'English',exact:true}).click();
-  await directory();
   await page.getByRole('button',{name:'Dark mode',exact:true}).click();await summary.click();await page.keyboard.press('Escape');
   await expect(summary).toBeFocused();await page.getByRole('button',{name:'Light mode',exact:true}).click();
-  assert.deepEqual(calls.slice(menuStart).map(request=>request.action),['list','list'],
-   'Each language navigation opens its directory once; layout and theme changes make no reads');
+  assert.equal(calls.length,menuStart,'layout/theme/locale menu checks have zero operating requests');
   checks.push('Search and Register share the desktop controls row; 8px desktop rows retain44px targets; EN/AR directory and menus fit320/360/390/768/1440; Charcoal menu restores focus');}
   await page.locator('tbody tr').first().evaluate(el=>el.dataset.continuityProbe='checked-row');
   await page.getByRole('button',{name:'Fictional Player 17',exact:true}).scrollIntoViewIfNeeded();
@@ -100,24 +95,16 @@ export async function checkProfileContinuity({browser,url,evidence,reactMode,bas
   await expect(back()).toBeEnabled();await expect(nameInput()).toBeEnabled();
   assert.deepEqual(calls.slice(firstStart).map(c=>c.action),['profile']);
   checks.push('held initial profile retains18same DOM rows/scroll;one profile read and zero list reads');
-  holdNext=true;
   await page.getByRole('link',{name:'العربية',exact:true}).click();
-  await expect.poll(()=>pending!==first).toBe(true);
-  const arabic=pending;
   await expect(page.locator('tbody tr')).toHaveCount(18);
   await expect(page.getByText('جارٍ تحميل الملف…',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'العودة للاعبين',exact:true})).toBeEnabled();
   await page.screenshot({path:resolve(evidence,'held-ar.png'),fullPage:true});
-  holdNext=true;
   await page.getByRole('link',{name:'English',exact:true}).click();
-  await expect.poll(()=>pending!==arabic).toBe(true);
-  const english=pending;
-  await back().click();
-  first.release(403);arabic.release(403);english.release(403);
-  await directory();
+  await back().click();await expect(page.getByRole('button',{name:'Fictional Player 17',exact:true})).toBeFocused();
+  first.release(403);await directory();
   await expect(page.getByRole('heading',{name:'Access unavailable',exact:true})).toHaveCount(0);
-  assert.deepEqual(calls.slice(firstStart).map(request=>request.action),['profile','list','profile','list','profile'],
-   'The same selected player is rechecked in each language; Back makes no extra read');
+  assert.equal(calls.length-firstStart,1,'Back and locale do not add a list read');
   checks.push('EN/AR pending Back restores opener;cancelled late refusal cannot replace the task');
 
   const raceStart=calls.length,older=await startHeld('Alex Demo');

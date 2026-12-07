@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from 're
 import { useUser, UserButton } from '@clerk/nextjs';
 import { WorkspaceReadFailure as Failure } from '@/lib/workspace-read-owner';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
-import WorkspaceShell from './workspace-shell';
+import WorkspaceShell, { useWorkspacePresentationLocale } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
 import { Button, Input } from './ui/controls';
 import { useToast } from './ui/toast';
@@ -110,7 +110,7 @@ export default function DatePlanningWorkspace(props: Props) {
 }
 
 function PlanningJourney({
-  locale,
+  locale: routeLocale,
   academy,
   program,
   day,
@@ -126,6 +126,7 @@ function PlanningJourney({
   const pathname = usePathname();
   const { showToast } = useToast();
   const confirm = useConfirmDialog();
+  const { locale, switchLanguage } = useWorkspacePresentationLocale(routeLocale);
   const ar = locale === 'ar';
   const nextLocale = ar ? 'en' : 'ar';
   const t = (en: string, arabic: string) => (ar ? arabic : en);
@@ -561,16 +562,15 @@ function PlanningJourney({
   }
 
   function navigate(e: MouseEvent<HTMLAnchorElement>) {
+    if (switchLanguage(e)) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.currentTarget.target && e.currentTarget.target !== '_self')) return;
     e.preventDefault();
     if (busy || stage === 'unknown') return;
     const href = e.currentTarget.getAttribute('href');
     if (!href) return;
-    const isLang = e.currentTarget.hasAttribute('hreflang');
     void (async () => {
       if (!(await confirmDiscard())) return;
-      const target = isLang && typeof window !== 'undefined' && !href.includes('?') ? href + window.location.search : href;
-      router.push(target);
+      router.push(href);
     })();
   }
 

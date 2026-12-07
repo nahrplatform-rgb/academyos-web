@@ -24,7 +24,7 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
   const saved=()=>page.getByRole('status').filter({hasText:act!=='activate'?t('Current saved preparation is shown below. Preparation changes no effective date plan.','التجهيز المحفوظ الحالي أدناه. التجهيز لا يغيّر أي خطة تاريخ فعلية.'):t('All reviewed date changes saved together. Preserved plans are unchanged.','حُفظت كل تغييرات التواريخ المراجعة معاً. الخطط المحفوظة لم تتغير.')});
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
   const load=()=>button('Load saved preparation','تحميل التجهيز المحفوظ');
-  const committed=()=>page.getByRole('status').filter({hasText:t('All included changes committed together. This is the operation snapshot; individual dates may now differ.','حُفظت كل التغييرات المشمولة معاً. هذا سجل العملية؛ قد تختلف التواريخ بعد تعديلها منفردة.')});
+  const committed=()=>page.getByRole('status').filter({hasText:t('All included changes committed together. Individual dates may now differ.','حُفظت كل التغييرات المشمولة معاً. قد تختلف التواريخ بعد تعديلها منفردة.')});
   const privateStatus=()=>page.getByRole('status').filter({hasText:t('Private preparation · no effective date changes yet.','تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.')});
   const pending=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
