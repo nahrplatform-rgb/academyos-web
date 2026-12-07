@@ -13,7 +13,7 @@ import{Button,Select}from'./ui/controls';
 import{listenForVisibleResume}from'@/lib/visible-resume';
 import{combineSignals,timeoutSignal}from'@/lib/abort-signal';
 import {ownerTodayTaskReturn,useOwnerTodayReviewSource} from '@/lib/owner-session-navigation';
-import {WorkspaceReadFailure, type WorkspaceCapability} from '@/lib/workspace-read-owner';
+import {WorkspaceReadFailure, type WorkspaceCapability, type WorkspaceReadOptions} from '@/lib/workspace-read-owner';
 import type{FeedbackFields,FeedbackDetail,FeedbackSummary,FeedbackHistory,FeedbackPublication}from'@/lib/development';
 const emptyFeedback=():FeedbackFields=>({strengths:'',focus:'',next:'',private:''});
 type Props={locale:string;academy:string;family?:boolean;initialEvent?:string;initialPlayer?:string;initialLink?:string;initialAssessment?:string};
@@ -73,13 +73,13 @@ function Journey({locale,academy,family=false,initialEvent,initialPlayer,initial
  useEffect(()=>{dirtyRef.current=dirty;detailRef.current=detail;queryRef.current=query;},[dirty,detail,query]);
  const capability:WorkspaceCapability=family?'guardian':role==='trainer'?'trainer':'owner';
  const message=(code:string)=>({denied:t('Access is unavailable. Return to your workspaces or sign in with the intended account.','الصلاحية غير متاحة. عد إلى مساحاتك أو سجل الدخول بالحساب المقصود.'),stale:t('A newer version exists. Reload it; retain and compare your text before reapplying.','يوجد إصدار أحدث. أعد تحميله وقارن نصك المحتفظ به قبل إعادة تطبيقه.'),conflict:t('This operation no longer matches the current state. Reload before trying again.','لم تعد العملية تطابق الحالة الحالية. أعد التحميل قبل المحاولة.'),state_changed:t('This revision is no longer editable or reviewable. Reload the current state.','لم يعد هذا الإصدار قابلاً للتحرير أو المراجعة. أعد تحميل الحالة الحالية.'),author_ineligible:t('The author’s original assignment is no longer current. Return this submission for a new reviewable version.','لم يعد تعيين المؤلف الأصلي سارياً. أعد الإرسال للحصول على إصدار جديد للمراجعة.'),not_ended:t('Feedback can be written after the session ends.','يمكن كتابة الملاحظات بعد انتهاء التدريب.'),limited:t('Too many requests. Wait briefly, then retry.','طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.'),invalid:t('Check the required text, field lengths and selected values.','تحقق من النصوص المطلوبة وأطوال الحقول والقيم المحددة.'),sign_in_required:t('Sign in again to check this feedback or recover the original save.','سجّل الدخول مجدداً للتحقق من الملاحظات أو استعادة الحفظ الأصلي.'),storage_unavailable:t('This browser could not keep a recovery reference. Nothing was submitted.','تعذر حفظ مرجع الاستعادة في هذا المتصفح. لم يُرسل شيء.'),recovery_unavailable:t('The saved recovery reference is unavailable. Keep this tab open and retry before saving.','مرجع الاستعادة المحفوظ غير متاح. أبقِ علامة التبويب مفتوحة وأعد المحاولة قبل الحفظ.')}[code]??t('Could not load or confirm the operation. Retry the current read.','تعذر تحميل العملية أو تأكيدها. أعد محاولة القراءة الحالية.'));
- const raw=useCallback(async<T,>(body:Record<string,unknown>,signal?:AbortSignal,options?:{forceFresh?:boolean;onRevalidated?:(value:T)=>void;cap?:WorkspaceCapability}):Promise<T>=>{
+ const raw=useCallback(async<T,>(body:Record<string,unknown>,signal?:AbortSignal,options?:WorkspaceReadOptions<T>&{cap?:WorkspaceCapability}):Promise<T>=>{
   const action=typeof body.action==='string'?body.action:'';
   if(READ_ACTIONS.has(action)){
    const opController=signal?null:new AbortController();
    const activeSignal=signal??combineSignals([opController!.signal,timeoutSignal(15000)]);
    try{
-    return await readOwner.read<T>(options?.cap??capability,'/api/development',body,activeSignal,{staleTime:45_000,forceFresh:options?.forceFresh,onRevalidated:options?.onRevalidated});
+    return await readOwner.read<T>(options?.cap??capability,'/api/development',body,activeSignal,{staleTime:45_000,...options});
    }catch(e){
     if(e instanceof WorkspaceReadFailure){
      if(e.status===401)throw new Failure('sign_in_required');
@@ -98,6 +98,10 @@ function Journey({locale,academy,family=false,initialEvent,initialPlayer,initial
   if(!response.ok||result?.error||result?.data?.error)throw new Failure(result?.error??result?.data?.error??'unavailable');
   return result?.data as T;
  },[academy,capability,readOwner]);
+ function hideOnAccessLoss(gen:number){return (error:WorkspaceReadFailure)=>{
+  if(alive.current&&gen===generation.current)
+   deny(error.status===401?'sign_in_required':error.code==='setup_required'?'setup_required':'denied');
+ };}
  function clearSelection(){setDetail(null);setPublication(null);setMode('view');setFields(emptyFeedback());setReason('');setHistory([]);setHistoryOpen(false);setHistoryError('');setHistoryBusy(false);}
  function deny(code='denied'){generation.current++;controller.current?.abort();setDenied(true);setDetail(null);setPublication(null);setListing(null);setFields(emptyFeedback());setReason('');setHistory([]);setReceipt('');setMode('view');setConfirmed(false);setBusy(false);setRefreshing(false);setError(code);}
  async function confirmDiscard(){
@@ -121,7 +125,7 @@ function Journey({locale,academy,family=false,initialEvent,initialPlayer,initial
    void confirmDiscard().then(ok=>{if(ok)router.push(href);});
   }
  }
- async function load(q:Query,newStack:Query[]=[],forceFresh=false){const gen=++generation.current;controller.current?.abort();const c=new AbortController();controller.current=c;clearSelection();const hadListing=listing!==null;if(hadListing)setRefreshing(true);else setBusy(true);setQuery(q);setStack(newStack);setError('');try{const data=await raw<Listing>(q,combineSignals([c.signal,timeoutSignal(15000)]),{forceFresh,onRevalidated:fresh=>{if(alive.current&&gen===generation.current)setListing(fresh);}});if(!alive.current||gen!==generation.current)return;setListing(data);setDenied(false);return true;}catch(e){if(!alive.current||gen!==generation.current||(e instanceof DOMException&&e.name==='AbortError'))return;const code=e instanceof Failure?e.code:'unavailable';if(isAccessFailure(code))deny(code);else{setListing(null);setError(code);}}finally{if(alive.current&&gen===generation.current){setBusy(false);setRefreshing(false);}}}
+ async function load(q:Query,newStack:Query[]=[],forceFresh=false){const gen=++generation.current;controller.current?.abort();const c=new AbortController();controller.current=c;clearSelection();const hadListing=listing!==null;if(hadListing)setRefreshing(true);else setBusy(true);setQuery(q);setStack(newStack);setError('');try{const data=await raw<Listing>(q,combineSignals([c.signal,timeoutSignal(15000)]),{forceFresh,onAccessLost:hideOnAccessLoss(gen),onRevalidated:fresh=>{if(alive.current&&gen===generation.current)setListing(fresh);}});if(!alive.current||gen!==generation.current)return;setListing(data);setDenied(false);return true;}catch(e){if(!alive.current||gen!==generation.current||(e instanceof DOMException&&e.name==='AbortError'))return;const code=e instanceof Failure?e.code:'unavailable';if(isAccessFailure(code))deny(code);else{setListing(null);setError(code);}}finally{if(alive.current&&gen===generation.current){setBusy(false);setRefreshing(false);}}}
  function showDetail(next:FeedbackDetail){
   setDetail(next);setRole(next.owner?'owner':'trainer');setDenied(false);
   setFields(next.fields??emptyFeedback());setLanguage(next.language??(ar?'ar':'en'));
@@ -185,8 +189,8 @@ function Journey({locale,academy,family=false,initialEvent,initialPlayer,initial
   if(query?.action==='sessions'){await load({action:'roster',event:item.id});return;}
   if(query?.action==='links'){await load({action:'family_list',link:item.id});return;}
   const gen=++generation.current;controller.current?.abort();const c=new AbortController();controller.current=c;clearSelection();setRefreshing(true);setError('');
-  try{if(family){const p=await raw<FeedbackPublication>({action:'family_detail',link:query?.link,assessment:item.id},combineSignals([c.signal,timeoutSignal(15000)]),{onRevalidated:fresh=>{if(alive.current&&gen===generation.current)setPublication(fresh);}});if(!alive.current||gen!==generation.current)return;setPublication(p);}
-   else{const d=await raw<FeedbackDetail>({action:'detail',event:item.event_id??query?.event,player:item.player_id??item.id},combineSignals([c.signal,timeoutSignal(15000)]),{onRevalidated:fresh=>{if(alive.current&&gen===generation.current&&!dirtyRef.current)showDetail(fresh);}});if(!alive.current||gen!==generation.current)return;setDetail(d);setFields(d.fields??emptyFeedback());setLanguage(d.language??(ar?'ar':'en'));}}
+  try{if(family){const p=await raw<FeedbackPublication>({action:'family_detail',link:query?.link,assessment:item.id},combineSignals([c.signal,timeoutSignal(15000)]),{onAccessLost:hideOnAccessLoss(gen),onRevalidated:fresh=>{if(alive.current&&gen===generation.current)setPublication(fresh);}});if(!alive.current||gen!==generation.current)return;setPublication(p);}
+   else{const d=await raw<FeedbackDetail>({action:'detail',event:item.event_id??query?.event,player:item.player_id??item.id},combineSignals([c.signal,timeoutSignal(15000)]),{onAccessLost:hideOnAccessLoss(gen),onRevalidated:fresh=>{if(alive.current&&gen===generation.current&&!dirtyRef.current)showDetail(fresh);}});if(!alive.current||gen!==generation.current)return;setDetail(d);setFields(d.fields??emptyFeedback());setLanguage(d.language??(ar?'ar':'en'));}}
   catch(e){if(alive.current&&gen===generation.current&&!(e instanceof DOMException&&e.name==='AbortError')){const code=e instanceof Failure?e.code:'unavailable';if(isAccessFailure(code))deny(code);else setError(code);}}finally{if(alive.current&&gen===generation.current)setRefreshing(false);}}
  async function refresh(keepText=false,background=false){
   if(pending||opRunning.current||refreshingRef.current)return;

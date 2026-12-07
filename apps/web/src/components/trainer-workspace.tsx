@@ -142,6 +142,14 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
                     : t('Changes saved.', 'تم حفظ التغييرات.');
             showToast(toastText, confirmedNotice === 'cancelled' ? 'info' : 'success');
         }
+        const clearCheckedView = (error: unknown) => {
+            if (!active.current || ticket !== generation.current) return;
+            setAppointments([]); setProfile(null); setInvite(null);
+            fail(error);
+        };
+        const onAccessLost = (error: WorkspaceReadFailure) => {
+            clearCheckedView(new Failure(error.code === 'setup_required' ? 'setup_required' : 'denied'));
+        };
         try {
             if (mode === 'owner') {
                 let r: Result<Appointment>;
@@ -157,6 +165,7 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
                             {
                                 staleTime: 45_000,
                                 forceFresh,
+                                onAccessLost,
                                 onRevalidated: (fresh) => {
                                     if (!active.current || ticket !== generation.current) return;
                                     setBranch(fresh.branch ?? null);
@@ -194,6 +203,7 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
                             {
                                 staleTime: 45_000,
                                 forceFresh,
+                                onAccessLost,
                                 onRevalidated: (fresh) => {
                                     if (!active.current || ticket !== generation.current) return;
                                     setProfile(fresh);
@@ -224,7 +234,7 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
         }
         catch (e) {
             if (e instanceof DOMException && e.name === 'AbortError') return;
-            if (ticket === generation.current) { setAppointments([]); setProfile(null); setInvite(null); fail(e); }
+            clearCheckedView(e);
         }
         finally {
             if (active.current && ticket === generation.current) { readInFlight.current = false; setBusy(false); setRefreshing(false); }

@@ -278,7 +278,7 @@ try{
  assert.equal(await page.getByRole('heading',{name:'Confirm invitation change',exact:true}).evaluate(el=>el===document.activeElement),true,'Invitation review receives keyboard focus');
  assert.equal(invitationChanges.length,0,'Review alone never commits');
  await page.getByRole('button',{name:'Confirm change',exact:true}).click();
- await page.getByText('Operation confirmed. Saved progress is shown below.',{exact:true}).waitFor();
+ await page.getByText('Changes saved.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Synthetic Academy B — view details',exact:true}).waitFor();
  assert.equal(invitationChanges.length,1);assert.equal(invitationChanges[0].invitation,secondId);assert.equal(invitationChanges[0].generation,7);
  for(const locale of ['en','ar']){
@@ -377,7 +377,7 @@ try{
   assert.equal(await save.isDisabled(),true);assert.equal(setup.version,versionBefore,'Pending save is not committed success');
   await page.keyboard.press('Enter');await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(saveCalls,callsBefore+1,'Repeated Enter while pending must not create a second submission');
-  holdSave=false;releaseSave();await page.getByText(label('Operation confirmed. Saved progress is shown below.','تم تأكيد العملية. يظهر التقدم المحفوظ أدناه.'),{exact:true}).waitFor();
+  holdSave=false;releaseSave();await page.getByText(label('Changes saved.','تم حفظ التغييرات.'),{exact:true}).waitFor();
   const title=page.getByRole('heading',{level:1});await page.waitForFunction(()=>document.activeElement?.tagName==='H1');
   assert.equal(await title.evaluate(element=>element===document.activeElement),true);assert.equal(setup.version,versionBefore+1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

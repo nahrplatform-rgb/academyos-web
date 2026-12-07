@@ -78,12 +78,14 @@ test('stale hit within gcMs serves cloned stale value immediately and dedupes ba
   const controllerB = new AbortController();
 
   const staleA = await owner.read<{ revision: number }>('owner', '/api/experience', home, signal(), {
+    onAccessLost: (error) => assert.fail(error.message),
     onRevalidated: (fresh) => {
       revalidatedA.push(fresh.revision);
       fresh.revision = 999;
     },
   });
   const staleB = await owner.read<{ revision: number }>('owner', '/api/experience', home, controllerB.signal, {
+    onAccessLost: (error) => assert.fail(error.message),
     onRevalidated: (fresh) => revalidatedB.push(fresh.revision),
   });
 
@@ -100,6 +102,34 @@ test('stale hit within gcMs serves cloned stale value immediately and dedupes ba
   const freshAfter = await owner.read<{ revision: number }>('owner', '/api/experience', home, signal());
   assert.equal(calls.length, 2);
   assert.deepEqual(freshAfter, { revision: 2 });
+});
+
+test('stale protected views receive the background access refusal and the denied value is evicted', async () => {
+  const { owner, calls, advance } = fixture();
+  const first = owner.read('owner', '/api/experience', home, signal());
+  calls[0].resolve(ok({ revision: 1 }));
+  await first;
+  advance(DEFAULT_READ_STALE_MS + 1);
+
+  const accessLost = Promise.withResolvers<WorkspaceReadFailure>();
+  const stale = await owner.read('owner', '/api/experience', home, signal(), {
+    onRevalidated: () => assert.fail('Access was refused'),
+    onAccessLost: accessLost.resolve,
+  });
+  const blocking = owner.read('owner', '/api/experience', home, signal(), {
+    onRevalidated: () => assert.fail('No background read without an access-loss handler'),
+  });
+  const rejected = assert.rejects(blocking, { code: 'denied', status: 403 });
+  assert.deepEqual(stale, { revision: 1 });
+  assert.equal(calls.length, 2);
+  calls[1].resolve(Response.json({ error: 'denied' }, { status: 403 }));
+  await rejected;
+  assert.equal((await accessLost.promise).code, 'denied');
+
+  const retry = owner.read('owner', '/api/experience', home, signal());
+  assert.equal(calls.length, 3);
+  calls[2].resolve(ok({ revision: 2 }));
+  assert.deepEqual(await retry, { revision: 2 });
 });
 
 test('settled entries past gcMs are evicted and require a fresh network fetch', async () => {

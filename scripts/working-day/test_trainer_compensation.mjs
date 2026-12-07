@@ -79,7 +79,9 @@ try {
       ]);
       assert.equal(recovered.request().postDataJSON().operation, original.operation);
       assert.deepEqual((await recovered.json()).data, committed);
-      await expect(main(owner)).toContainText(t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'));
+      await expect(owner.locator('.apex-toast-region').getByRole('status').filter({
+        hasText: t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'),
+      })).toBeVisible();
       assert.equal(sends, 1);
       await owner.unroute(`**${endpoint}`, intercept);
       return original;

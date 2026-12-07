@@ -638,7 +638,7 @@ try {
     await page.unroute('**/api/experience',holdOldHome);
   }
   const beforeAccess = state.events.length;
-  const reloadToday = button('Reload current view');
+  const reloadToday = button('Refresh');
   const readToday = () => reloadToday.press('Enter');
   const accessAlert = page.locator('main').getByRole('alert');
   state.sessionValid = false;

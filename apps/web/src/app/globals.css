@@ -3031,6 +3031,28 @@ body[data-custom-champagne] .apex-bento-lime {
   background: linear-gradient(140deg, #121520 0%, #20263b 62%, var(--hero-end) 100%);
 }
 @media (max-width: 767px) {
+  .attendance-theme .register-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .attendance-theme .register-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .attendance-theme .register-summary strong {
+    margin-inline-end: 4px;
+  }
+  .attendance-theme .register-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .attendance-theme .register-filters :is(input, select) {
+    inline-size: 100%;
+  }
   .apex-directory-card {
     padding: 12px;
     border-radius: 14px;

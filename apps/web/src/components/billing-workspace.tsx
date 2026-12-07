@@ -119,7 +119,7 @@ async function allPeople(
   action: string,
   extra: Record<string, unknown> = {},
   signal: AbortSignal,
-  options?: { forceFresh?: boolean; onRevalidated?: () => void },
+  options?: { forceFresh?: boolean; onRevalidated?: () => void; onAccessLost?: (error: WorkspaceReadFailure) => void },
 ): Promise<Person[]> {
   const items: Person[] = [];
   let after: string | undefined;
@@ -139,6 +139,7 @@ async function allPeople(
           ? {
               staleTime: 45_000,
               forceFresh: options?.forceFresh,
+              onAccessLost: options?.onAccessLost,
               onRevalidated: options?.onRevalidated ? () => options.onRevalidated?.() : undefined,
             }
           : { staleTime: 45_000, forceFresh: options?.forceFresh },
@@ -162,7 +163,7 @@ async function fullStatement(
   link: string,
   signal: AbortSignal,
   pinned?: string,
-  options?: { forceFresh?: boolean; onRevalidated?: (freshFirstPage: Statement) => void },
+  options?: { forceFresh?: boolean; onRevalidated?: (freshFirstPage: Statement) => void; onAccessLost?: (error: WorkspaceReadFailure) => void },
 ): Promise<Statement> {
   let after: string | undefined,
     snapshot: string | undefined = pinned,
@@ -186,6 +187,7 @@ async function fullStatement(
           ? {
               staleTime: 45_000,
               forceFresh: options?.forceFresh || Boolean(pinned),
+              onAccessLost: options?.onAccessLost,
               onRevalidated: options?.onRevalidated,
             }
           : { staleTime: 45_000, forceFresh: options?.forceFresh || Boolean(pinned) },
@@ -411,6 +413,10 @@ function Billing({
     setLedger(null);
     setPreview(null);
   }, []);
+  const handleAccessLoss = useCallback((error: WorkspaceReadFailure) => {
+    clearPrivateState();
+    setError(mapReadError(error).code);
+  }, [clearPrivateState]);
   const load = useCallback(async (forceFresh = false) => {
     const controller = new AbortController();
     controllers.current.add(controller);
@@ -428,6 +434,7 @@ function Billing({
         controller.signal,
         {
           forceFresh,
+          onAccessLost: handleAccessLoss,
           onRevalidated: () => {
             void allPeople(
               readOwner,
@@ -458,7 +465,7 @@ function Billing({
       setBusy(false);
       setRefreshing(false);
     }
-  }, [capability, clearPrivateState, family, key, people.length, readOwner]);
+  }, [capability, clearPrivateState, family, handleAccessLoss, key, people.length, readOwner]);
   useEffect(() => {
     void load();
     // Initial load per mounted subject/academy/role.
@@ -475,6 +482,7 @@ function Billing({
     activeControllers.add(controller);
     setRefreshing(true);
     allPeople(readOwner, capability, 'payers', { player }, controller.signal, {
+      onAccessLost: handleAccessLoss,
       onRevalidated: () => {
         void allPeople(readOwner, capability, 'payers', { player }, controller.signal)
           .then((fresh) => {
@@ -502,7 +510,7 @@ function Billing({
       controller.abort();
       activeControllers.delete(controller);
     };
-  }, [academy, capability, clearPrivateState, family, player, readOwner]);
+  }, [academy, capability, clearPrivateState, family, handleAccessLoss, player, readOwner]);
   const refresh = useCallback(
     async (target: string, expectedPlayer?: string, forceFresh = false) => {
       const version = ++readVersion.current;
@@ -520,6 +528,9 @@ function Billing({
           undefined,
           {
             forceFresh,
+            onAccessLost: (error) => {
+              if (version === readVersion.current) handleAccessLoss(error);
+            },
             onRevalidated: (freshFirstPage) => {
               if (version !== readVersion.current || controller.signal.aborted) return;
               if (!freshFirstPage.next && (!expectedPlayer || freshFirstPage.player === expectedPlayer)) {
@@ -554,7 +565,7 @@ function Billing({
         }
       }
     },
-    [capability, clearPrivateState, readOwner],
+    [capability, clearPrivateState, handleAccessLoss, readOwner],
   );
   useEffect(() => {
     setLedger(null);

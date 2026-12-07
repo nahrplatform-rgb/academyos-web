@@ -219,6 +219,27 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     resumeCheck.current=false;reserveGeometry();setChecking(rechecking);setBusy(true);setError('');
     if(!rechecking){lastChecked.current=false;setHome(null);setData(null);setSelected(null);setFromDevice(false);setMissingCoverage(false);}
   }
+  function handleReadFailure(e: unknown){
+    if(!current())return;
+    const code=e instanceof ReadFailure?(e.status===401?'authentication_required':e.status===403?'denied':e.code):'unavailable';
+    if(code==='unavailable'&&rechecking){
+     // The failure masks the results. Keep only navigation coordinates for a checked retry.
+     const focused=document.activeElement,input=searchInput.current;
+     const searchSelection=input&&focused===input&&input.selectionStart!==null&&input.selectionEnd!==null
+      ?{start:input.selectionStart,end:input.selectionEnd}:null;
+     resumeRecovery.current={
+      position:{center:scene.current?.querySelector('.workspace-center')?.scrollTop??0,document:window.scrollY},
+      searchSelection,focusRetry:Boolean(focused&&(
+       resultsRegion.current?.contains(focused)||focused.closest('.workspace-detail-dialog')
+      )),
+     };
+    }else if(code!=='unavailable')resumeRecovery.current=null;
+    lastChecked.current=false;setError(code);setHome(null);setData(null);setSelected(null);setFromDevice(false);
+    if(code==='denied'||code==='setup_required'){
+      if(approved)void remove();
+      rememberSelection(null);setLinks([]);setLink('');
+    }
+   }
   const forceFresh=forceFreshNext.current;forceFreshNext.current=false;
   void(async()=>{
    try{
@@ -247,6 +268,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
      const first=view==='month'?monthGridStart(periodAnchor):periodAnchor;
      const result=await request<CalendarProjection>('/api/experience',{action:`${role}_calendar`,...(role==='guardian'?{link}:{}),from:first,to:addCivilDays(first,view==='week'?6:41),cursor},c.signal,{
       forceFresh,
+      onAccessLost:handleReadFailure,
       onRevalidated:fresh=>{if(current()&&localWinner.current!==ticket)applyCalendar(fresh,false);},
      });
      if(current()&&localWinner.current!==ticket)applyCalendar(result,false);
@@ -255,6 +277,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     if(calendar&&role==='owner'){
      const result=await request<CurrentCalendarProjection>('/api/experience',{action:'owner_current_calendar',view},c.signal,{
       forceFresh,
+      onAccessLost:handleReadFailure,
       onRevalidated:fresh=>{
        if(!current())return;
        if(fresh.setup_required){setHome(fresh);rememberSelection(null);return;}
@@ -273,6 +296,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     }
     const h=await request<Home>('/api/experience',{action:`${role}_home`,...(role==='guardian'?{link}:{})},c.signal,{
      forceFresh,
+     onAccessLost:handleReadFailure,
      onRevalidated:fresh=>{
       if(!current())return;
       lastChecked.current=!fresh.setup_required;setHome(fresh);
@@ -285,27 +309,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     const chosen=h.panels?.today?.items?.find(i=>i.program===selectionRef.current?.program&&i.day===selectionRef.current?.day)??null;
     rememberSelection(chosen?{program:chosen.program,day:chosen.day}:null);setSelected(chosen);
     if(calendar&&!h.setup_required&&!from)setFrom(h.context.today);
-   }catch(e){
-    if(!current())return;
-    const code=e instanceof ReadFailure?(e.status===401?'authentication_required':e.code):'unavailable';
-    if(code==='unavailable'&&rechecking){
-     // The failure masks the results. Keep only navigation coordinates for a checked retry.
-     const focused=document.activeElement,input=searchInput.current;
-     const searchSelection=input&&focused===input&&input.selectionStart!==null&&input.selectionEnd!==null
-      ?{start:input.selectionStart,end:input.selectionEnd}:null;
-     resumeRecovery.current={
-      position:{center:scene.current?.querySelector('.workspace-center')?.scrollTop??0,document:window.scrollY},
-      searchSelection,focusRetry:Boolean(focused&&(
-       resultsRegion.current?.contains(focused)||focused.closest('.workspace-detail-dialog')
-      )),
-     };
-    }else if(code!=='unavailable')resumeRecovery.current=null;
-    lastChecked.current=false;setError(code);setHome(null);setData(null);setSelected(null);setFromDevice(false);
-    if(code==='denied'||code==='setup_required'){
-      if(approved)void remove();
-      rememberSelection(null);setLinks([]);setLink('');
-    }
-   }
+   }catch(e){handleReadFailure(e);}
    finally{if(current()){reading.current=false;setBusy(false);setChecking(false);}}
   })();
   return()=>{live=false;c.abort();pending.delete(c);};

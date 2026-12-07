@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "ff50dbcdc666405ec1d550d6335655f2407f8429",
+  "source_anchor": "174ea91e369552ce7fa0d100f28e8da08eee54c6",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -510,8 +510,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "49bc356198eb32fcf1c97b3fa4fd1ce7b016eaa5307ca7123e2e3f02a6afaaf6",
-      "bytes": 163697
+      "sha256": "18d28d4721ef5ae23f50edac2bf50c34f1425edaf6d5520523395940785c1475",
+      "bytes": 164258
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -575,8 +575,8 @@
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",
-      "sha256": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3",
-      "bytes": 58085
+      "sha256": "43f53ccce1a3d0d7ada29be59e49f7985232f8ff9e7120438c705e3c6df1ef1e",
+      "bytes": 58725
     },
     {
       "path": "apps/web/src/components/change-preview-screen.tsx",
@@ -610,13 +610,13 @@
     },
     {
       "path": "apps/web/src/components/development-workspace.tsx",
-      "sha256": "e31c82eea594f3107703cb8d4d7a3770e77e7408c966713621b70420c1955287",
-      "bytes": 46379
+      "sha256": "9a241a44dd788de838f6f4d45616842181d89f61c9ad70f1e9db3975a4f7c43e",
+      "bytes": 46660
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
-      "sha256": "e37e4ab04e675f5d4c49ddd7be7964102057b8bafa55fc4f8a5010be9e02e1fe",
-      "bytes": 63721
+      "sha256": "9b3ca2c63143c72b964e68cbde1984c2774e8e772b6d80e7fd539e87af23d32d",
+      "bytes": 63922
     },
     {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
@@ -625,8 +625,8 @@
     },
     {
       "path": "apps/web/src/components/guardian-workspace.tsx",
-      "sha256": "f8ff4b9f597b6258e4f972b02b258ef756ed03408212b0078b5198de01c3744b",
-      "bytes": 41945
+      "sha256": "46a8221743e1cb38f352eacb98405008f2e46ef3794730bb9a6b9c99e01b8d33",
+      "bytes": 42368
     },
     {
       "path": "apps/web/src/components/mrr-dashboard.tsx",
@@ -650,8 +650,8 @@
     },
     {
       "path": "apps/web/src/components/people-workspace.tsx",
-      "sha256": "7ee930ae193e083fbb6ccc9de484837b2457931b4d9e52533b960174e9da9ce9",
-      "bytes": 69800
+      "sha256": "7cfb871af346d1df995af3bc9f128e2f666ad9daa271d4a53105595099c322f2",
+      "bytes": 71118
     },
     {
       "path": "apps/web/src/components/plan-change-acceptance.tsx",
@@ -785,8 +785,8 @@
     },
     {
       "path": "apps/web/src/components/support-workspace.tsx",
-      "sha256": "88ba19b8e436d15958edff10b7dc0901638104af3c7a46e3c2438a54fa02620e",
-      "bytes": 21302
+      "sha256": "be43c7cb05701404673d4f13f56cba973df84870ea9afd959a554340b1c34fb5",
+      "bytes": 21724
     },
     {
       "path": "apps/web/src/components/theme-toggle.tsx",
@@ -810,8 +810,8 @@
     },
     {
       "path": "apps/web/src/components/trainer-workspace.tsx",
-      "sha256": "6194f45dcf9f436e858c9f4d5ce2ed005d869547153ab48758db897a37e5d4d3",
-      "bytes": 38553
+      "sha256": "cb649a66415dd9b5f6e782922bef0a6ece2d10a0e5937a694398a717dd6b800f",
+      "bytes": 38976
     },
     {
       "path": "apps/web/src/components/ui/apex-primitives.tsx",
@@ -1525,13 +1525,13 @@
     },
     {
       "path": "apps/web/src/lib/workspace-read-owner.test.ts",
-      "sha256": "0f03a69b19e2d2db254d8dc1b425a394bffea19c97c0e5d99d913422ea879871",
-      "bytes": 18385
+      "sha256": "5ede7a19642192607b8ae88a5bf2ebda079ba635628f5015a15cf4e95ce57c95",
+      "bytes": 19758
     },
     {
       "path": "apps/web/src/lib/workspace-read-owner.ts",
-      "sha256": "b22866fe577facce56dd0fc3c623b3edcfa060323643b66517ab105cb313a25a",
-      "bytes": 9681
+      "sha256": "a5623b3737d767fcf4953dfa64c55a23239504e688f8cd9569209917d15b927c",
+      "bytes": 9983
     },
     {
       "path": "apps/web/src/lib/workspace-storage.test.ts",

@@ -128,6 +128,12 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
             {
               staleTime: 45_000,
               forceFresh,
+              onAccessLost: () => {
+                if (alive.current && !controller.signal.aborted) {
+                  clearPrivate();
+                  setError('refused');
+                }
+              },
               onRevalidated: (fresh) => {
                 if (alive.current && !controller.signal.aborted) {
                   setTickets(Array.isArray(fresh) ? fresh : []);
@@ -168,6 +174,12 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
             {
               staleTime: 45_000,
               forceFresh,
+              onAccessLost: () => {
+                if (alive.current && !controller.signal.aborted) {
+                  clearPrivate();
+                  setError('refused');
+                }
+              },
               onRevalidated: (fresh) => {
                 if (alive.current && !controller.signal.aborted) {
                   setMessages(Array.isArray(fresh) ? fresh : []);

@@ -6,6 +6,7 @@ export type WorkspaceReadOptions<T = unknown> = {
   forceFresh?: boolean;
   staleTime?: number;
   onRevalidated?: (value: T) => void;
+  onAccessLost?: (error: WorkspaceReadFailure) => void;
 };
 
 export const DEFAULT_READ_STALE_MS = 45_000;
@@ -14,6 +15,11 @@ export const MAX_SETTLED_ENTRIES = 64;
 
 export class WorkspaceReadFailure extends Error {
   constructor(public code: string, public status?: number) { super(code); }
+}
+
+function isAccessFailure(error: unknown): error is WorkspaceReadFailure {
+  return error instanceof WorkspaceReadFailure &&
+    (error.status === 401 || error.status === 403 || error.code === 'denied' || error.code === 'setup_required');
 }
 
 type Subscriber = {
@@ -133,14 +139,16 @@ export class WorkspaceReadOwner {
         if (age < staleTime) {
           return structuredClone(cached.value) as T;
         }
-        if (options?.onRevalidated) {
-          const onRevalidated = options.onRevalidated;
+        // Once a result is stale, a background check is safe only when the
+        // caller can remove it immediately if the server refuses access.
+        if (options?.onRevalidated && options.onAccessLost) {
+          const { onRevalidated, onAccessLost } = options;
           void this.startFetch<T>(capability, path, packet, key, signal).then(
             (fresh) => {
               if (!signal.aborted) onRevalidated(fresh);
             },
-            () => {
-              // Background revalidation aborts/failures are swallowed; auth denials still invalidate scope.
+            (error) => {
+              if (!signal.aborted && isAccessFailure(error)) onAccessLost(error);
             },
           );
           return structuredClone(cached.value) as T;
@@ -261,10 +269,7 @@ export class WorkspaceReadOwner {
       }
       this.finish(entry, { value: value.data });
     } catch (error) {
-      if (
-        error instanceof WorkspaceReadFailure &&
-        (error.status === 401 || error.status === 403 || error.code === 'denied' || error.code === 'setup_required')
-      ) {
+      if (isAccessFailure(error)) {
         this.invalidate(entry.capability, error);
       } else this.finish(entry, { error });
     }

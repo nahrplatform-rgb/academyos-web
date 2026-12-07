@@ -137,6 +137,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
     const lifecycleKey = storageKey + ':lifecycle';
     const nameStorageKey = (player:string) => `${storageKey}:names:${player}`;
     const viewKey = `academyos:people-view:${subject}:${academy}:owner:v1`;
+    const localeProfileKey = `${viewKey}:locale-profile`;
     const pendingView=useRef<PeopleViewContext|null>(null);
     const authenticationRequired=useRef(false);
     const accessDenied=useRef(false);
@@ -210,7 +211,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         }
     }
     async function loadDirectory(after?:string, position:LocalPosition=null, quiet=false, recheck=false,
-        source?: { online: boolean; query: string; archived?: boolean }, requestedPlayer?: string) {
+        source?: { online: boolean; query: string; archived?: boolean }, requestedPlayer?: string, confirmedRegistration = false) {
         const archived=(source?.archived??archivedOnly)&&!device.offline;
         const online=(archived || (source?.online??searchOnline))&&!device.offline;
         if(quiet&&authenticationRequired.current)return;
@@ -254,7 +255,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
                     const restore=pendingView.current;
                     pendingView.current=null;
                     if(requestedPlayer&&!device.offline){
-                        void openProfile(requestedPlayer);
+                        void openProfile(requestedPlayer,confirmedRegistration);
                     } else if(restore?.selection&&!operation.current){
                         const selected=rows.find(row=>row.id===restore.selection);
                         if(selected)selectPlayer(selected);
@@ -280,7 +281,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             namesChanged.current=false;
             setContext(result);setPlayers(q.length===1?[]:result.items.map(playerRow));setMore(q.length!==1&&result.more);
             setMissing(false);setLocalRows(false);setLocalUpdating(false);setBlocked(false);
-            if(requestedPlayer)void openProfile(requestedPlayer);
+            if(requestedPlayer)void openProfile(requestedPlayer,confirmedRegistration);
         } catch(e) {
             if(!quiet&&ticket===directoryTicket.current){setContext(null);setPlayers([]);setMore(false);setBlocked(true);failure(e);}
         } finally {
@@ -509,9 +510,18 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         const saved=pendingView.current;
         if(saved){setSearch(saved.search);localSearch.current=saved.search.normalize('NFKC').trim();localPosition.current=saved.position;}
     }
+    let localeProfile: {player:string;saved:boolean}|undefined;
+    try {
+        const handoff=JSON.parse(sessionStorage.getItem(localeProfileKey)??'null');
+        sessionStorage.removeItem(localeProfileKey);
+        if(handoff?.locale===locale&&uuidPattern.test(handoff.player)&&handoff.expires>Date.now()){
+            localeProfile={player:handoff.player,saved:handoff.saved===true};
+        }
+    } catch { /* Workspaces can open without navigation storage. */ }
     const pendingLifecycle=lifecycleTrial?readPendingLifecycle(lifecycleKey):null;
-    const requestedPlayer=operation.current?undefined:pendingLifecycle?.player??initialPlayer;
-    void loadDirectory(undefined,null,false,false,undefined,requestedPlayer);
+    const requestedPlayer=operation.current?undefined:pendingLifecycle?.player??initialPlayer??localeProfile?.player;
+    void loadDirectory(undefined,null,false,false,undefined,requestedPlayer,
+        Boolean(localeProfile?.saved&&localeProfile.player===requestedPlayer));
     });
     const searchDirectory=useEffectEvent(()=>{
         if(searchPending&&stage==='directory'&&!unavailable)void loadDirectory();
@@ -847,6 +857,16 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         void (async () => {
             if (!(await canLeaveProfile())) return;
             if (!(await confirmDiscardDraft())) return;
+            if(isLang&&stage==='profile'&&uuidPattern.test(profileId)){
+                // Carry only the current selection and local confirmation label;
+                // the destination still reloads the profile with current access.
+                try {
+                    sessionStorage.setItem(localeProfileKey,JSON.stringify({
+                        locale:new URL(dest,location.origin).pathname.split('/')[1],
+                        player:profileId,saved,expires:Date.now()+30_000,
+                    }));
+                } catch { /* Language switching does not depend on storage. */ }
+            }
             router.push(dest);
         })();
     }} account={publicOffline?null:<UserButton />} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(context)&&!blocked}/>}>
