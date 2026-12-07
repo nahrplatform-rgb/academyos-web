@@ -50,7 +50,7 @@ export async function checkCalendarControls(browser,origin,context,session,{base
    const beforeFilter=calls.length;await search.fill('no match');await expect(rows).toHaveCount(0);
    await expect(page.getByText(ar?'لا تطابق في هذه الصفحة. امسح البحث أو افحص صفحة أخرى.':'No match on this page. Clear the search or check another page.',{exact:true})).toBeVisible();
    assert.equal(calls.length,beforeFilter);await expect(search).toBeFocused();
-   await search.fill('Fictional');deny=true;await next.click();await expect(page.getByRole('alert')).toBeVisible();
+   await search.fill('Fictional');deny=true;await next.click();await expect(page.getByRole('main').getByRole('alert')).toContainText(ar?'لم تعد الصلاحية متاحة':'Access is no longer available');
    await expect(rows).toHaveCount(0);await expect(page.locator('.operations-inspection')).toHaveCount(0);
    assert.deepEqual(errors,[]);cases.push({locale,kind:'online-controls',pending,calls,documents:documents.length,errors,latestWins:true,loadedPageFilterRequests:0,denialMasked:true});
   }finally{held.forEach(x=>x.release());await pc.close();}

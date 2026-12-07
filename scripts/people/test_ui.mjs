@@ -344,10 +344,12 @@ try{
  await page.getByRole('button',{name:'Back to players',exact:true}).click();
  await expect.poll(()=>typeof releaseRead).toBe('function');
  const releaseReturningList=releaseRead;readHold=null;
- await page.getByLabel('Find a player by name',{exact:true}).fill('a');
+ const directorySearch=page.getByLabel('Find a player by name',{exact:true});
+ await expect(directorySearch).toHaveCount(0);
+ releaseReturningList();
+ await directorySearch.fill('a');
  await expect(page.getByText('Enter at least two characters to search.',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Register player',exact:true})).toBeEnabled();
- releaseReturningList();
  await freshForm('Authentication before commit demo');
  await page.getByRole('button',{name:'Continue to duplicate review',exact:true}).click();
  const beforeUncommitted=creates,uncommittedStart=calls.length;authMissing=true;
