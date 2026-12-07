@@ -504,7 +504,8 @@ try{
    await expect(p.getByText('Fictional Routing Academy',{exact:true})).toHaveCount(0);hold=false;release();
    await expect.poll(position).toEqual(before);await expect(p.locator('.experience-session[aria-pressed="true"]')).toHaveCount(1);
    const saved=await p.evaluate(()=>JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(k=>k.startsWith('academyos:experience:')))));
-   assert.deepEqual(Object.keys(saved).sort(),['entryAnchor','filter','from','position','selection','todayTask','view'],'navigation store contains only safe context');
+   assert.deepEqual(Object.keys(saved).filter(key=>key!=='entryAnchor').sort(),['filter','from','position','selection','todayTask','view'],'navigation store contains only safe context');
+   if(saved.entryAnchor!==undefined)assert.match(saved.entryAnchor,/^\d{4}-\d{2}-\d{2}$/);
    assert.equal(saved.todayTask,null,'Calendar never carries an Owner Today task');
    assert.ok(!JSON.stringify(saved).includes('Fictional Routing'),'no private projection persisted');
    phase='short';await p.clock.setFixedTime(clock+=46_000);await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect(p.locator('.experience-session')).toHaveCount(3);

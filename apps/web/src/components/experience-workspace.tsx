@@ -50,6 +50,7 @@ export function ExperienceJourney({locale:routeLocale,academy,role,calendar=fals
  const {approved,active:deviceActive,offline,calendar:readCalendar,context:readContext,needMonth,remove}=device;
  const accessRevoked=device.phase==='denied';
  const [fromDevice,setFromDevice]=useState(false),[missingCoverage,setMissingCoverage]=useState(false),[checking,setChecking]=useState(false);
+ const [calendarOpened,setCalendarOpened]=useState(false);
  const lastChecked=useRef(false),resumeCheck=useRef(false),forceFreshNext=useRef(false);
  const readOwner=useWorkspaceReadOwner(subject,academy);
  const[home,setHome]=useState<Home|null>(null),[data,setData]=useState<CalendarProjection|null>(null),[links,setLinks]=useState<Link[]>([]),[link,setLink]=useState(''),[moreLinks,setMoreLinks]=useState(false),[linkAfter,setLinkAfter]=useState<string|null>(null),[from,setFrom]=useState(()=>isCivilDay(anchor)?anchor:''),[view,setView]=useState<'week'|'month'>('week'),[selected,setSelected]=useState<CalendarSession|null>(null),[pages,setPages]=useState<(CalendarCursor|null)[]>([]),[cursor,setCursor]=useState<CalendarCursor|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[filter,setFilter]=useState(''),[revision,setRevision]=useState(0);
@@ -198,7 +199,7 @@ export function ExperienceJourney({locale:routeLocale,academy,role,calendar=fals
   return()=>{live=false;c.abort();pending.delete(c);};
  },[restored,role,linkAfter,request,revision,rememberSelection]);
  const applyCalendar=useCallback((result:CalendarProjection,local:boolean,preserveMissing=false)=>{
-   lastChecked.current=true;setData(result);setHome({context:result.context,as_of:result.as_of});
+   lastChecked.current=true;setCalendarOpened(true);setData(result);setHome({context:result.context,as_of:result.as_of});
    setFromDevice(local);setMissingCoverage(false);setError('');
    const chosen=result.items.find(i=>i.program===selectionRef.current?.program&&i.day===selectionRef.current?.day)??null;
    if(chosen)rememberSelection({program:chosen.program,day:chosen.day});
@@ -488,7 +489,10 @@ export function ExperienceJourney({locale:routeLocale,academy,role,calendar=fals
    ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
    : <Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy} onClick={e=>{if(busy)e.preventDefault();}}>{role==='trainer'?t('Open register','فتح سجل الحضور'):t('Open player training','فتح تدريبات اللاعب')}</Link>}
  </div>;
- const initialLoading=busy&&!home&&!data&&!error&&!accessRevoked&&!missingCoverage&&!checking;
+ const initialLoading=busy&&!home&&!data&&!error&&!accessRevoked&&!missingCoverage&&!checking&&!(ownerCalendar&&calendarOpened);
+ const readStatus=checking
+  ?t('Checking for changes…','جارٍ التحقق من التغييرات…')
+  :calendar?t('Loading this calendar…','جارٍ تحميل هذا التقويم…'):t('Loading your current tasks…','جارٍ تحميل مهامك الحالية…');
  return <div ref={scene} className={ownerCalendar ? "owner-operations operations-calendar" : ownerToday ? "owner-operations" : undefined} onClickCapture={event=>{const anchor=event.target instanceof Element?event.target.closest('a[href]'):null;if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(anchor instanceof HTMLAnchorElement)||anchor.target==='_blank'||anchor.hreflang||anchor.getAttribute('href')?.startsWith('#'))return;const task=anchor.getAttribute('data-owner-today-task');if(ownerToday&&task){queueReturn.current=task;rememberSelection(null);}const center=scene.current?.querySelector<HTMLElement>('.workspace-center');departurePosition.current={center:center?.scrollTop??0,document:window.scrollY};}}><WorkspaceShell prefetch={prepared?false:undefined} scopeLabel={ownerToday?home?.context.branch_name:undefined} toolbarMinHeight={busy?checkingRegions.toolbar:0} locale={locale} role={role} module={role==='guardian'?'family':calendar?'training':'operations'} context={(!protectedViewGone&&home?.context.academy_name)||t('Academy workspace','مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref={languageHref} onNavigate={e=>{
   if(switchLanguage(e)||!publicOffline||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
@@ -503,6 +507,7 @@ export function ExperienceJourney({locale:routeLocale,academy,role,calendar=fals
   : busy&&checkingRegions.operationsSummary>0&&<span aria-hidden="true" className="operations-calendar-link operations-placeholder">{t('Open calendar','فتح التقويم')}</span>)}
  <Button ref={reloadButton} className="experience-reload" aria-label={t('Refresh','تحديث')} disabled={busy||offline||accessRevoked} onClick={refreshView}>{t('Refresh','تحديث')}</Button>
  </div></header>
+ {busy&&!checkingHeight&&<p role="status">{readStatus}</p>}
  {ownerCalendar&&!publicOffline&&<nav className="apex-tabs" aria-label={t('Schedule views','طرق عرض الجدول')}>
   <Link prefetch={false} href={`${base}/calendar`} className="btn primary" aria-current="page">{t('Calendar','التقويم')}</Link>
   <Link prefetch={false} href={`${base}/programs`}>{t('Programs','البرامج')}</Link>
@@ -512,6 +517,7 @@ export function ExperienceJourney({locale:routeLocale,academy,role,calendar=fals
  {!busy&&!error&&home?.setup_required&&<section className="journey-card"><h2>{t('Finish academy setup','أكمل إعداد الأكاديمية')}</h2><p>{t('Your saved setup is ready to resume.','يمكنك استئناف الإعداد المحفوظ.')}</p><Link prefetch={false} className="button" href={base}>{t('Continue setup','متابعة الإعداد')}</Link></section>}
  {!busy&&!error&&role==='guardian'&&!links.length&&<section className="journey-card"><h2>{t('No active player links','لا ارتباطات نشطة بلاعبين')}</h2><p>{t('Ask the academy to review your invitation or current access.','اطلب من الأكاديمية مراجعة دعوتك أو صلاحيتك الحالية.')}</p></section>}
  {(home||calendar||restored)&&!home?.setup_required&&!error&&!protectedViewGone&&<div ref={resultsRegion} style={{display:'flow-root',minHeight:busy&&checkingHeight?checkingHeight:undefined}}>
+ {busy&&checkingHeight>0&&<div style={{height:0,position:'sticky',top:Math.max(80,checkingRegions.toolbar+8),zIndex:1}}><p role="status" style={{margin:0,background:'var(--surface)'}}>{readStatus}</p></div>}
  {calendar&&(ownerCalendar?<section className="calendar-toolbar operations-calendar-toolbar apex-scheduling-bar" aria-busy={busy} aria-label={t('Calendar controls','أدوات التقويم')}>
   <div className="operations-period-actions" role="group" aria-label={t('Change period','تغيير الفترة')}>
    <Button aria-label={t('Previous period','الفترة السابقة')} disabled={!displayedFrom||(busy&&checking)} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,-7):shiftMonth(displayedFrom,-1))}><span aria-hidden="true" className="directional">‹</span></Button>

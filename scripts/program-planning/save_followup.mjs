@@ -29,7 +29,7 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
   const load=()=>button('Load saved preparation','تحميل التجهيز المحفوظ').or(button('Load current preparation','تحميل التجهيز الحالي')).first();
   const committed=()=>page.getByRole('status').filter({hasText:t('All included changes committed together. Individual dates may now differ.','حُفظت كل التغييرات المشمولة معاً. قد تختلف التواريخ بعد تعديلها منفردة.')});
-  const privateStatus=()=>page.getByRole('status').filter({hasText:t('Private preparation · no effective date changes yet.','تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.')});
+  const privateStatus=()=>page.getByText(t('Private preparation · no effective date changes yet.','تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.'),{exact:true});
   const pending=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
   page.on('pageerror',e=>errors.push(e.message));

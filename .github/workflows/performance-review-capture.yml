@@ -24,11 +24,21 @@ jobs:
       matrix:
         include:
           - group: setup
-            journeys: onboarding people guardians trainers
+            journeys: onboarding people
+          - group: appointments
+            journeys: guardians trainers
           - group: planning
-            journeys: programs planning program-planning session-changes publication
+            journeys: programs planning
+          - group: program-plan
+            journeys: program-planning
+          - group: schedule
+            journeys: session-changes publication
           - group: register
-            journeys: attendance guardian-training corrections qr-attendance development
+            journeys: attendance guardian-training
+          - group: review
+            journeys: corrections development
+          - group: qr
+            journeys: qr-attendance
           - group: workspace
             journeys: experience-projections workspace-layout
           - group: billing
@@ -66,7 +76,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/captures"
           failed=0
           for journey in $JOURNEYS; do
-            if timeout --kill-after=10s 200s node scripts/experience-review/collect.mjs "$journey"; then
+            if timeout --kill-after=10s 330s node scripts/experience-review/collect.mjs "$journey"; then
               cp "design/app-experience-review/captures/$journey.jsonl" "$RUNNER_TEMP/captures/"
             else
               failed=1

@@ -89,10 +89,11 @@ export async function checkOwnerReviewReturn(fixture,browser,captures) {
           await button(t.confirmReturn).click();
           await expect(page.getByText(t.developmentSaved,{exact:true})).toBeVisible();
         }
-        decision=calls(start);
-        assert.deepEqual(decision,kind==='correction'
+        const checkedDecision=kind==='correction'
           ? [['attendance','correction_decide',200],['attendance','correction_detail',200]]
-          : [['development','command',200],['development','detail',200]]);
+          : [['development','command',200],['development','detail',200]];
+        await expect.poll(()=>calls(start)).toEqual(checkedDecision);
+        decision=calls(start);
       }
       const returnStart=state.events.length;
       if(resolved) await back.click();

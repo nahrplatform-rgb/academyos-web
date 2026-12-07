@@ -363,7 +363,7 @@ function ChangeJourney({ locale: routeLocale, academy, program, day, subject }: 
     <p><bdi>{v.date} · {v.start}–{v.end}</bdi> · {v.canceled ? t('Canceled', 'ملغى') : t('Private', 'خاص')}</p>
   );
 
-  const initialLoading = busy && !data && !denied && !error && !pending;
+  const initialLoading = busy && !data && !denied && !error && !pending && !originalOutcome;
 
   const messages = (
     <>

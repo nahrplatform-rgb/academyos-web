@@ -25,7 +25,7 @@ export async function checkCalendarControls(browser,origin,context,session,{base
    await search.fill('Fictional');await expect(search).toBeFocused();assert.equal(calls.length,1);
    await month.focus();await page.keyboard.press('Enter');await expect(page.locator('.operations-month-board')).toBeVisible();
    await expect(month).toBeEnabled();assert.equal(calls.length,2);assert.deepEqual([calls[1].from,calls[1].to],['2026-11-01','2026-12-12']);
-   await week.click();await expect(week).toBeEnabled();assert.equal(calls.length,3);
+   await week.click();await expect(week).toBeEnabled();assert.equal(calls.length,baseline?3:2);
    await rows.click();await expect(rows).toHaveAttribute('aria-pressed','true');
    hold=true;await date.fill('2027-02-01');await expect.poll(()=>held.length).toBe(1);
    await expect(page.getByRole('status').filter({hasText:ar?'جارٍ تحميل هذا التقويم…':'Loading this calendar…'})).toBeVisible();
@@ -38,7 +38,7 @@ export async function checkCalendarControls(browser,origin,context,session,{base
    assert.equal(pending.selected,0,'different period must close the former selection');
    await next.click();await expect.poll(()=>held.length).toBe(2);
    await month.focus();await page.keyboard.press('Enter');await expect.poll(()=>held.length).toBe(3);
-   assert.equal(calls.length,6,'one read for each explicit changed selection');
+   assert.equal(calls.length,5,'each uncached period change starts one current read');
    held[2].release();await expect(page.locator('.operations-month-board')).toBeVisible();await expect(page.locator('.calendar-toolbar')).toHaveAttribute('aria-busy','false');
    await expect(month).toBeFocused();await expect(date).toHaveValue('2027-02-08');await expect(rows).toContainText('Fictional 2027-01-31');
    // Release obsolete requests last, then prove the latest view still wins.
