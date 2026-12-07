@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "9eff898147c3a3cbc53fa8b1f6244aa602ed7787",
+  "source_anchor": "82248c08fb625a1bcdadbc21d221bd0f867f1af8",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -460,8 +460,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "48456f208f3c54c11b72bfbe0f724b22ffc90b4e4cc2323be70395d0360abb08",
-      "bytes": 154999
+      "sha256": "6044ea3b2834b9c39314483f6d372ce54ffe75db04f7f8a0d84404ba718fafe5",
+      "bytes": 156404
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -475,8 +475,8 @@
     },
     {
       "path": "apps/web/src/app/not-found.tsx",
-      "sha256": "c84deb379cf1ebe39423cbda1f936ee9a250c0480cde3f86a9e22f5bd08d0965",
-      "bytes": 231
+      "sha256": "059dbe06e4838c6fc915a4e7ec8d8a7bba928c3ad75daed71819f7e37a55a098",
+      "bytes": 968
     },
     {
       "path": "apps/web/src/app/page.tsx",

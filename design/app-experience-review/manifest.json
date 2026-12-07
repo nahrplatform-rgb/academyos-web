@@ -1,6 +1,6 @@
 {
-  "source": "9eff898147c3a3cbc53fa8b1f6244aa602ed7787",
-  "generatedAt": "2026-12-06T23:20:55.448Z",
+  "source": "82248c08fb625a1bcdadbc21d221bd0f867f1af8",
+  "generatedAt": "2026-12-07T00:08:18.621Z",
   "inputs": {
     "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
     "apps/web/src/app/[locale]/invitation/page.tsx": "a186f1721ef83de6ae6af90496bf94341684b2aff204386a75aca9add3395f45",
@@ -54,7 +54,7 @@
     "apps/web/src/app/api/class-media/route.ts": "7766165617348e9fe595ffa0f7de8fb7af8cc42f1f308db66d20ca7dc885cab2",
     "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
     "apps/web/src/app/api/trainer-compensation/route.ts": "0d6d2ddd7a697a54ff2141b745d6d602d6c95197c8157e5423b4a7ac083c840b",
-    "apps/web/src/app/globals.css": "48456f208f3c54c11b72bfbe0f724b22ffc90b4e4cc2323be70395d0360abb08",
+    "apps/web/src/app/globals.css": "6044ea3b2834b9c39314483f6d372ce54ffe75db04f7f8a0d84404ba718fafe5",
     "apps/web/src/app/layout.tsx": "042312ef42be98f54ba92318d08782ca7294bd9cee1f1ff35df2e3b243cf8881",
     "apps/web/src/app/page.tsx": "c9a2c1e855fdb86224c93f3b7cf45ee26248eb3ba5da3bc33d89b8dd9ee5655f",
     "apps/web/src/app/prepared-register/page.tsx": "170250bcd0199f30d82c3d22a84e81991109529a845b152dd4faa0713e1093ac",
@@ -215,9 +215,9 @@
     "supabase/migrations/20261208120000_ex30_prepaid_history_documents.sql": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77",
     "supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec"
   },
-  "capturePackSha256": "4838ebd641c62e7ddcebd005868d9c4480a9df52071b2c0b72338f94c2a3a258",
-  "htmlSha256": "1bf0f46223f9fe54fd618798b1b65c15ad76487706dd7bda366dc464c8873a56",
-  "frames": 2645,
+  "capturePackSha256": "7a6a7430177c9a64b0fe9ff2e9de3ee9801951551e22e05f4a2e1047d11bf9df",
+  "htmlSha256": "88775abba4ec5abb4a8ef16b0799311961f4529d7a34699af478d200eacf84cf",
+  "frames": 2655,
   "transitions": 3316,
   "sourceFiles": 121,
   "sourceLiterals": 15879,
@@ -280,7 +280,7 @@
     },
     {
       "id": "development",
-      "frames": 149
+      "frames": 150
     },
     {
       "id": "experience-projections",
@@ -292,15 +292,15 @@
     },
     {
       "id": "billing",
-      "frames": 107
+      "frames": 115
     },
     {
       "id": "trainer-compensation",
-      "frames": 124
+      "frames": 130
     },
     {
       "id": "platform-commerce",
-      "frames": 393
+      "frames": 388
     },
     {
       "id": "class-media",
