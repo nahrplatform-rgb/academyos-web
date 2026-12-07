@@ -1,12 +1,18 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- Browser previews use blob URLs, and private variants must go directly through the authenticated same-origin route. */
+import Link from 'next/link';
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { classMediaLimits } from '@/lib/class-media-limits';
 import { ClassMediaImageError, prepareClassMediaImage, type PreparedClassMediaImage } from '@/lib/class-media-image';
-import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import { useWorkspaceSubject } from './workspace-runtime';
+import WorkspaceShell from './workspace-shell';
+import { ownerNavigation } from './owner-navigation';
 import { Button, Input } from './ui/controls';
+import { useToast } from './ui/toast';
+import { useConfirmDialog } from './ui/confirm-dialog';
+import { SkeletonPage } from './ui/skeleton';
 
 type Props = { locale: string; academy: string; event: string; chunkedUploads?: boolean; fromGallery?: boolean };
 type UploadVariant = 'main' | 'thumbnail' | 'part-0' | 'part-1' | 'part-2';
@@ -62,15 +68,64 @@ function readPending(key: string): Original | null {
 }
 
 export default function ClassMediaWorkspace(props: Props) {
+  const workspaceSubject = useWorkspaceSubject();
   const { isLoaded, user } = useUser();
+  const subject = workspaceSubject ?? (isLoaded ? user?.id ?? null : null);
   const ar = props.locale === 'ar';
-  if (!isLoaded || !user) return <PublicWorkspace locale={props.locale} title={ar ? 'صور الحصة' : 'Class photos'}>
-    <p role={isLoaded ? 'alert' : 'status'}>{isLoaded ? (ar ? 'يرجى تسجيل الدخول.' : 'Please sign in.') : (ar ? 'جارٍ التحميل…' : 'Loading…')}</p>
-  </PublicWorkspace>;
-  return <ClassMedia key={`${user.id}:${props.academy}:${props.event}`} {...props} subject={user.id} />;
+  const t = (en: string, arabic: string) => (ar ? arabic : en);
+  const title = t('Class photos', 'صور الحصة');
+  const nextLocale = ar ? 'en' : 'ar';
+  const langHref = `/${nextLocale}/workspace/${props.academy}/class-media/${props.event}${props.fromGallery ? '?from=gallery' : ''}`;
+
+  if (!subject && !isLoaded) {
+    return (
+      <WorkspaceShell
+        role="workspace"
+        module="people"
+        locale={props.locale}
+        context={t('Academy workspace', 'مساحة الأكاديمية')}
+        title={title}
+        homeHref={`/${props.locale}/workspace`}
+        languageHref={langHref}
+        navigation={ownerNavigation(props.locale, props.academy, 'people')}
+        account={<UserButton />}
+      >
+        <SkeletonPage variant="detail" delayMs={150} label={title} />
+      </WorkspaceShell>
+    );
+  }
+
+  if (!subject) {
+    return (
+      <WorkspaceShell
+        role="workspace"
+        module="people"
+        locale={props.locale}
+        context={t('Academy workspace', 'مساحة الأكاديمية')}
+        title={title}
+        homeHref={`/${props.locale}/workspace`}
+        languageHref={langHref}
+        navigation={[{ href: `/${props.locale}/workspace`, label: t('Your workspaces', 'مساحات العمل') }]}
+        account={<UserButton />}
+      >
+        <section className="journey-card apex-focus-card">
+          <p role="alert">{t('Please sign in.', 'يرجى تسجيل الدخول.')}</p>
+          <div className="journey-actions">
+            <Link className="button primary" prefetch={false} href={`/${props.locale}/sign-in`}>
+              {t('Sign in', 'تسجيل الدخول')}
+            </Link>
+          </div>
+        </section>
+      </WorkspaceShell>
+    );
+  }
+
+  return <ClassMedia key={`${subject}:${props.academy}:${props.event}`} {...props} subject={subject} />;
 }
 
 function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGallery }: Props & { subject: string }) {
+  const { showToast } = useToast();
+  const confirm = useConfirmDialog();
   const ar = locale === 'ar';
   const t = (en: string, arabic: string) => ar ? arabic : en;
   const key = `academyos:class-media:${subject}:${academy}:${event}`;
@@ -79,8 +134,8 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
   const [recoveryReady, setRecoveryReady] = useState(false);
   const [recoveryBlocked, setRecoveryBlocked] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [initialLoaded, setInitialLoaded] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [batchRunning, setBatchRunning] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
@@ -123,6 +178,8 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
       setContext(null);
       setOpened(null);
       setError(cause instanceof Failure ? cause.code : 'unavailable');
+    } finally {
+      if (version === readVersion.current) setInitialLoaded(true);
     }
   }, [academy, event]);
 
@@ -277,7 +334,6 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     mutation.current = true;
     setBusy(true);
     setError('');
-    setNotice('');
     setUploads(previous => previous.map(item => item.id === entry.id ? { ...item, stage: 'uploading', error: undefined } : item));
     let item = entry.item;
     try {
@@ -303,7 +359,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
       }
       setUploads(previous => previous.map(value => value.id === entry.id
         ? { ...value, stage: 'saved', item, prepared: undefined, preview: undefined } : value));
-      setNotice(t('Photo saved as a private draft.', 'حُفظت الصورة كمسودة خاصة.'));
+      showToast(t('Photo saved as a private draft.', 'حُفظت الصورة كمسودة خاصة.'), 'success');
       await load();
     } catch (cause) {
       const code = cause instanceof Failure ? cause.code : 'unavailable';
@@ -333,14 +389,28 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
 
   async function action(name: string, fields: Record<string, unknown>) {
     if (busy || pending || mutation.current || !recoveryReady || recoveryBlocked) return;
+    if (name === 'delete') {
+      const ok = await confirm({
+        title: t('Delete this photo?', 'حذف هذه الصورة؟'),
+        description: t('This removes the photo from the class gallery.', 'يؤدي هذا إلى إزالة الصورة من معرض الحصة.'),
+        confirmLabel: t('Delete photo', 'حذف الصورة'),
+        cancelLabel: t('Keep', 'الإبقاء'),
+        tone: 'destructive',
+      });
+      if (!ok) return;
+    }
     mutation.current = true;
     setBusy(true);
     setError('');
-    setNotice('');
     try {
       const result = await command(name, fields);
       if (name === 'withdraw' || name === 'delete' || (name === 'consent' && fields.allowed === false)) setOpened(null);
-      setNotice(result.state === 'deleting' ? t('Deletion is pending. Check the original operation.', 'الحذف قيد التنفيذ. تحقق من العملية الأصلية.') : t('Change saved.', 'تم حفظ التغيير.'));
+      showToast(
+        result.state === 'deleting'
+          ? t('Deletion is pending. Check the original operation.', 'الحذف قيد التنفيذ. تحقق من العملية الأصلية.')
+          : t('Change saved.', 'تم حفظ التغيير.'),
+        result.state === 'deleting' ? 'info' : 'success',
+      );
       await load();
     } catch (cause) {
       setError(cause instanceof Failure ? cause.code : 'unavailable');
@@ -382,9 +452,12 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
             error: resumed.state === 'draft' ? undefined : 'resume_upload' }
           : item));
       }
-      setNotice(resumed.state === 'deleting'
-        ? t('Deletion is pending. Check the original operation again.', 'الحذف قيد التنفيذ. تحقق من العملية الأصلية مجددًا.')
-        : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'));
+      showToast(
+        resumed.state === 'deleting'
+          ? t('Deletion is pending. Check the original operation again.', 'الحذف قيد التنفيذ. تحقق من العملية الأصلية مجددًا.')
+          : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'),
+        resumed.state === 'deleting' ? 'info' : 'success',
+      );
       await load();
     } catch (cause) {
       const code = cause instanceof Failure ? cause.code : 'unavailable';
@@ -401,12 +474,14 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     mutation.current = true;
     setBusy(true);
     setError('');
-    setNotice('');
     try {
       const result = await send<{ items: { state: string }[]; receipts: { more: boolean } }>(academy, event, { action: 'cleanup' });
-      setNotice(result.receipts.more || result.items.length === 10 || result.items.some(item => item.state !== 'deleted')
-        ? t('This cleanup pass finished. Run another pass to check the remaining items.', 'انتهت هذه الجولة من التنظيف. شغّل جولة أخرى للتحقق من العناصر المتبقية.')
-        : t('Expired media and receipts checked.', 'تم التحقق من الصور والإيصالات منتهية الصلاحية.'));
+      showToast(
+        result.receipts.more || result.items.length === 10 || result.items.some(item => item.state !== 'deleted')
+          ? t('This cleanup pass finished. Run another pass to check the remaining items.', 'انتهت هذه الجولة من التنظيف. شغّل جولة أخرى للتحقق من العناصر المتبقية.')
+          : t('Expired media and receipts checked.', 'تم التحقق من الصور والإيصالات منتهية الصلاحية.'),
+        'info',
+      );
       await load();
     } catch (cause) {
       setError(cause instanceof Failure ? cause.code : 'unavailable');
@@ -423,13 +498,17 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     deleted: t('Deleted', 'محذوفة'),
   })[state];
   const galleryHref = `/${locale}/workspace/${academy}/gallery`;
+  const initialLoading = !initialLoaded && !context && !error && !pending && !recoveryBlocked;
+  const navigation = context?.role === 'owner'
+    ? ownerNavigation(locale, academy, 'people')
+    : context ? [{ href: galleryHref, label: t('Gallery', 'المعرض') }] : [];
 
   return <WorkspaceShell role={context?.role === 'owner' ? 'owner' : 'workspace'} module="people" locale={locale}
     context={context ? (context.role === 'owner' ? t('Academy Owner workspace', 'مساحة مالك الأكاديمية') : t('Manager workspace', 'مساحة المدير')) : t('Academy workspace', 'مساحة الأكاديمية')}
     title={t('Class photos', 'صور الحصة')} homeHref={`/${locale}/workspace`}
     languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/class-media/${event}${fromGallery ? '?from=gallery' : ''}`}
-    navigation={context ? [{ href: galleryHref, label: t('Gallery', 'المعرض') }] : []} account={<UserButton />}>
-    <div className="class-media-workspace">
+    navigation={navigation} account={<UserButton />}>
+    {initialLoading ? <SkeletonPage variant="detail" delayMs={150} label={t('Class photos', 'صور الحصة')} /> : <div className="class-media-workspace">
       <header className="apex-studio-head">
         <div className="apex-studio-title">
           <span className="apex-role-badge">
@@ -440,20 +519,22 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
         </div>
         {context && <div className="journey-actions">
           {fromGallery
-            ? <a className="ui-button" href={galleryHref + '#class-' + event}>{t('Back to Gallery', 'العودة إلى المعرض')}</a>
+            ? <Link className="ui-button" href={galleryHref + '#class-' + event}>{t('Back to Gallery', 'العودة إلى المعرض')}</Link>
             : context.role === 'owner'
-            ? <a className="ui-button" href={`/${locale}/workspace/${academy}/programs/${context.class.program}/${context.class.day}`}>{t('Back to class', 'العودة إلى الحصة')}</a>
-            : <a className="ui-button" href={`/${locale}/workspace`}>{t('Back to workspaces', 'العودة إلى مساحات العمل')}</a>}
-          {!fromGallery && <a className="ui-button" href={galleryHref}>{t('Open Gallery', 'فتح المعرض')}</a>}
+            ? <Link className="ui-button" href={`/${locale}/workspace/${academy}/programs/${context.class.program}/${context.class.day}`}>{t('Back to class', 'العودة إلى الحصة')}</Link>
+            : <Link className="ui-button" href={`/${locale}/workspace`}>{t('Back to workspaces', 'العودة إلى مساحات العمل')}</Link>}
+          {!fromGallery && <Link className="ui-button" href={galleryHref}>{t('Open Gallery', 'فتح المعرض')}</Link>}
         </div>}
       </header>
+      {context?.role === 'owner' && <nav className="apex-tabs" aria-label={t('Players views', 'أقسام اللاعبين')}>
+        <Link href={`/${locale}/workspace/${academy}/players`}>{t('Players', 'اللاعبون')}</Link>
+        <Link href={galleryHref}>{t('Gallery', 'المعرض')}</Link>
+      </nav>}
       {recoveryBlocked && <p role="alert" className="apex-recovery-panel">{errorText('recovery')}</p>}
       {error && <p role="alert" className="apex-recovery-panel">{error === 'batch_limit' ? t('Keep at most 10 prepared photos at a time. Upload or clear a selection first.', 'احتفظ بعشر صور مجهزة كحد أقصى في كل مرة. ارفع الصور أو امسح اختيارًا أولًا.') : errorText(error)}</p>}
-      {notice && <p role="status" className="notice">{notice}</p>}
-      {busy && <p role="status">{t('Working…', 'جارٍ التنفيذ…')}</p>}
       {pending && <section role="status" className="apex-focus-card apex-recovery-panel"><p>{t('An original operation needs confirmation.', 'تحتاج العملية الأصلية إلى تأكيد.')}</p>
         <Button className="primary" disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
-      {!context && !busy && <div className="apex-planning-card"><Button onClick={() => void load()}>{t('Reload photos', 'إعادة تحميل الصور')}</Button></div>}
+      {!context && !busy && initialLoaded && <div className="apex-planning-card"><Button onClick={() => void load()}>{t('Reload photos', 'إعادة تحميل الصور')}</Button></div>}
       {context && <>
         <section className="apex-focus-card apex-media-upload-card">
           <div className="apex-media-section-head">
@@ -526,6 +607,6 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
           <img src={variantUrl(academy, event, opened, 'main')} alt={t('Class photo', 'صورة الحصة')} style={{ display: 'block', maxWidth: '100%', height: 'auto' }} />
         </section>}
       </>}
-    </div>
+    </div>}
   </WorkspaceShell>;
 }

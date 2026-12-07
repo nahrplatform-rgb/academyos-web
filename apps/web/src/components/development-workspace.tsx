@@ -1,15 +1,21 @@
 'use client';
-import {useCallback,useEffect,useRef,useState}from'react';
-import{useUser,UserButton,SignInButton}from'@clerk/nextjs';
+import {useCallback,useEffect,useRef,useState,type MouseEvent}from'react';
+import{useUser,UserButton}from'@clerk/nextjs';
 import Link from 'next/link';
-import WorkspaceShell,{PublicWorkspace}from'./workspace-shell';
+import {useRouter} from 'next/navigation';
+import WorkspaceShell from'./workspace-shell';
 import WorkspacePanes from'./workspace-panes';
+import {useWorkspaceReadOwner, useWorkspaceSubject} from './workspace-runtime';
+import {useToast} from './ui/toast';
+import {useConfirmDialog} from './ui/confirm-dialog';
+import {SkeletonPage} from './ui/skeleton';
 import{Button,Select}from'./ui/controls';
 import{listenForVisibleResume}from'@/lib/visible-resume';
+import{combineSignals,timeoutSignal}from'@/lib/abort-signal';
 import {ownerTodayTaskReturn,useOwnerTodayReviewSource} from '@/lib/owner-session-navigation';
+import {WorkspaceReadFailure, type WorkspaceCapability} from '@/lib/workspace-read-owner';
 import type{FeedbackFields,FeedbackDetail,FeedbackSummary,FeedbackHistory,FeedbackPublication}from'@/lib/development';
 const emptyFeedback=():FeedbackFields=>({strengths:'',focus:'',next:'',private:''});
-type Notice=''|'retained'|'cancelled'|'confirmed_loading'|'confirmed';
 type Props={locale:string;academy:string;family?:boolean;initialEvent?:string;initialPlayer?:string;initialLink?:string;initialAssessment?:string};
 type Query=Record<string,unknown>&{action:string};
 type Listing={items:FeedbackSummary[];more:boolean;context?:{name:string}};
@@ -17,6 +23,7 @@ type FeedbackTarget={event:string;player:string};
 type Pending=FeedbackTarget&{operation:string};
 type OperationResult={cancelled?:boolean;operation?:string;event?:string;player?:string};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const READ_ACTIONS=new Set(['context','queue','sessions','roster','detail','history','links','family_list','family_detail']);
 class Failure extends Error{constructor(public code:string){super(code);}}
 const isAccessFailure=(code:string)=>code==='denied'||code==='sign_in_required';
 
@@ -33,20 +40,55 @@ function readOriginal(key:string):Pending|null {
 function confirmedOriginal(result:OperationResult,original:Pending){
  return result?.operation===original.operation&&result.event===original.event&&result.player===original.player;
 }
-export default function DevelopmentWorkspace(props:Props){const user=useUser();const[authTimeout,setAuthTimeout]=useState(false);useEffect(()=>{if(user.isLoaded)return;const timer=setTimeout(()=>setAuthTimeout(true),15000);return()=>clearTimeout(timer);},[user.isLoaded]);if(!user.isLoaded)return <PublicWorkspace locale={props.locale} title={props.locale==='ar'?'التطور':'Development'}><p role="status">{authTimeout?(props.locale==='ar'?'تعذر تحميل تسجيل الدخول. أعد تحميل الصفحة.':'Could not load sign-in. Reload this page.'):(props.locale==='ar'?'جارٍ تحميل تسجيل الدخول…':'Loading sign-in…')}</p>{authTimeout&&<Button onClick={()=>window.location.reload()}>{props.locale==='ar'?'إعادة المحاولة':'Retry'}</Button>}</PublicWorkspace>;if(!user.user)return <PublicWorkspace locale={props.locale} title={props.locale==='ar'?'تسجيل الدخول':'Sign in'}><SignInButton forceRedirectUrl={`/${props.locale}/workspace/${props.academy}/${props.family?'guardian/':''}development`}><Button>{props.locale==='ar'?'تسجيل الدخول':'Sign in'}</Button></SignInButton></PublicWorkspace>;return <Journey key={`${user.user.id}:${props.academy}:${props.family}:${props.initialEvent??''}:${props.initialPlayer??''}:${props.initialLink??''}:${props.initialAssessment??''}`} {...props} subject={user.user.id}/>;}
-function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer,initialLink,initialAssessment,subject}:Props&{subject:string}){
+export default function DevelopmentWorkspace(props:Props){
+ const serverSubject=useWorkspaceSubject();
+ const user=useUser();
+ const subject=serverSubject??user.user?.id??null;
+ const ar=props.locale==='ar';
+ const t=(en:string,a:string)=>ar?a:en;
+ const baseHref=`/${props.locale}/workspace/${props.academy}/${props.family?'guardian/':''}development`;
+ if(!subject){
+  return <div className="development-layout"><WorkspaceShell role={props.family?'guardian':'workspace'} module="development" locale={props.locale} context={props.family?t('Guardian workspace','مساحة ولي الأمر'):t('Academy workspace','مساحة الأكاديمية')} title={t('Development feedback','ملاحظات التطور')} homeHref={`/${props.locale}/workspace`} languageHref={`/${ar?'en':'ar'}/workspace/${props.academy}/${props.family?'guardian/':''}development`} navigation={[{href:baseHref,label:t('Development','التطور'),current:true}]} account={<UserButton/>}>
+   {!user.isLoaded
+    ?<SkeletonPage variant={props.initialEvent&&props.initialPlayer?'detail':'directory'} delayMs={150} label={t('Loading development…','جارٍ تحميل التطور…')}/>
+    :<section className="development-workspace"><div className="apex-recovery-panel"><p role="alert">{t('Please sign in to view development feedback.','يرجى تسجيل الدخول لعرض ملاحظات التطور.')}</p><div className="journey-actions"><Link className="button primary" href={`/${props.locale}/sign-in`}>{t('Sign in','تسجيل الدخول')}</Link></div></div></section>}
+  </WorkspaceShell></div>;
+ }
+ return <Journey key={`${subject}:${props.academy}:${props.family}:${props.initialEvent??''}:${props.initialPlayer??''}:${props.initialLink??''}:${props.initialAssessment??''}`} {...props} subject={subject}/>;
+}
+function Journey({locale,academy,family=false,initialEvent,initialPlayer,initialLink,initialAssessment,subject}:Props&{subject:string}){
+ const router=useRouter();
+ const readOwner=useWorkspaceReadOwner(subject,academy);
+ const {showToast}=useToast();
+ const {confirm}=useConfirmDialog();
  const reviewSource=useOwnerTodayReviewSource();
  const exactTask=!family&&Boolean(initialEvent&&initialPlayer);
  const recoveryKey=`development:v1:${subject}:${academy}`;
  const resultTarget=useRef<FeedbackTarget|null>(null);
- const[locale,setLocale]=useState(initial),[role,setRole]=useState(''),[query,setQuery]=useState<Query|null>(null),[listing,setListing]=useState<Listing|null>(null),[stack,setStack]=useState<Query[]>([]),[detail,setDetail]=useState<FeedbackDetail|null>(null),[publication,setPublication]=useState<FeedbackPublication|null>(null);
- const[fields,setFields]=useState<FeedbackFields>(emptyFeedback),[language,setLanguage]=useState<'en'|'ar'>(initial==='ar'?'ar':'en'),[reason,setReason]=useState(''),[mode,setMode]=useState('view'),[busy,setBusy]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState<Notice>(''),[denied,setDenied]=useState(false),[pending,setPending]=useState<Pending|null>(null),[unknown,setUnknown]=useState(false),[confirmed,setConfirmed]=useState(false),[history,setHistory]=useState<FeedbackHistory[]>([]),[historyMore,setHistoryMore]=useState(false),[historyOpen,setHistoryOpen]=useState(false),[historyError,setHistoryError]=useState(''),[historyBusy,setHistoryBusy]=useState(false);
+ const[role,setRole]=useState(''),[query,setQuery]=useState<Query|null>(null),[listing,setListing]=useState<Listing|null>(null),[stack,setStack]=useState<Query[]>([]),[detail,setDetail]=useState<FeedbackDetail|null>(null),[publication,setPublication]=useState<FeedbackPublication|null>(null);
+ const[fields,setFields]=useState<FeedbackFields>(emptyFeedback),[language,setLanguage]=useState<'en'|'ar'>(locale==='ar'?'ar':'en'),[reason,setReason]=useState(''),[mode,setMode]=useState('view'),[busy,setBusy]=useState(true),[refreshing,setRefreshing]=useState(false),[error,setError]=useState(''),[denied,setDenied]=useState(false),[pending,setPending]=useState<Pending|null>(null),[unknown,setUnknown]=useState(false),[confirmed,setConfirmed]=useState(false),[history,setHistory]=useState<FeedbackHistory[]>([]),[historyMore,setHistoryMore]=useState(false),[historyOpen,setHistoryOpen]=useState(false),[historyError,setHistoryError]=useState(''),[historyBusy,setHistoryBusy]=useState(false);
  const[from,setFrom]=useState(()=>{const d=new Date();d.setUTCDate(d.getUTCDate()-13);return d.toISOString().slice(0,10);}),[filter,setFilter]=useState('all'),[receipt,setReceipt]=useState('');
- const alive=useRef(true),generation=useRef(0),controller=useRef<AbortController|null>(null),opRunning=useRef(false),dirtyRef=useRef(false),detailRef=useRef<FeedbackDetail|null>(null),queryRef=useRef<Query|null>(null),refreshRef=useRef<()=>void>(()=>{}),opener=useRef<HTMLButtonElement|null>(null),openerId=useRef('');
+ const alive=useRef(true),generation=useRef(0),controller=useRef<AbortController|null>(null),opRunning=useRef(false),refreshingRef=useRef(false),dirtyRef=useRef(false),detailRef=useRef<FeedbackDetail|null>(null),queryRef=useRef<Query|null>(null),refreshRef=useRef<()=>void>(()=>{}),opener=useRef<HTMLButtonElement|null>(null),openerId=useRef('');
  const ar=locale==='ar',t=(en:string,a:string)=>ar?a:en,locked=!!pending||busy||confirmed,dirty=!!detail&&['edit','submit'].includes(mode)&&JSON.stringify(fields)!==JSON.stringify(detail.fields??emptyFeedback())||!!reason&&['return','withdraw'].includes(mode);
  useEffect(()=>{dirtyRef.current=dirty;detailRef.current=detail;queryRef.current=query;},[dirty,detail,query]);
+ const capability:WorkspaceCapability=family?'guardian':role==='trainer'?'trainer':'owner';
  const message=(code:string)=>({denied:t('Access is unavailable. Return to your workspaces or sign in with the intended account.','الصلاحية غير متاحة. عد إلى مساحاتك أو سجل الدخول بالحساب المقصود.'),stale:t('A newer version exists. Reload it; retain and compare your text before reapplying.','يوجد إصدار أحدث. أعد تحميله وقارن نصك المحتفظ به قبل إعادة تطبيقه.'),conflict:t('This operation no longer matches the current state. Reload before trying again.','لم تعد العملية تطابق الحالة الحالية. أعد التحميل قبل المحاولة.'),state_changed:t('This revision is no longer editable or reviewable. Reload the current state.','لم يعد هذا الإصدار قابلاً للتحرير أو المراجعة. أعد تحميل الحالة الحالية.'),author_ineligible:t('The author’s original assignment is no longer current. Return this submission for a new reviewable version.','لم يعد تعيين المؤلف الأصلي سارياً. أعد الإرسال للحصول على إصدار جديد للمراجعة.'),not_ended:t('Feedback can be written after the session ends.','يمكن كتابة الملاحظات بعد انتهاء التدريب.'),limited:t('Too many requests. Wait briefly, then retry.','طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.'),invalid:t('Check the required text, field lengths and selected values.','تحقق من النصوص المطلوبة وأطوال الحقول والقيم المحددة.'),sign_in_required:t('Sign in again to check this feedback or recover the original save.','سجّل الدخول مجدداً للتحقق من الملاحظات أو استعادة الحفظ الأصلي.'),storage_unavailable:t('This browser could not keep a recovery reference. Nothing was submitted.','تعذر حفظ مرجع الاستعادة في هذا المتصفح. لم يُرسل شيء.'),recovery_unavailable:t('The saved recovery reference is unavailable. Keep this tab open and retry before saving.','مرجع الاستعادة المحفوظ غير متاح. أبقِ علامة التبويب مفتوحة وأعد المحاولة قبل الحفظ.')}[code]??t('Could not load or confirm the operation. Retry the current read.','تعذر تحميل العملية أو تأكيدها. أعد محاولة القراءة الحالية.'));
- const raw=useCallback(async<T,>(body:Record<string,unknown>,signal?:AbortSignal):Promise<T>=>{
+ const raw=useCallback(async<T,>(body:Record<string,unknown>,signal?:AbortSignal,options?:{forceFresh?:boolean;onRevalidated?:(value:T)=>void;cap?:WorkspaceCapability}):Promise<T>=>{
+  const action=typeof body.action==='string'?body.action:'';
+  if(READ_ACTIONS.has(action)){
+   const opController=signal?null:new AbortController();
+   const activeSignal=signal??combineSignals([opController!.signal,timeoutSignal(15000)]);
+   try{
+    return await readOwner.read<T>(options?.cap??capability,'/api/development',body,activeSignal,{staleTime:45_000,forceFresh:options?.forceFresh,onRevalidated:options?.onRevalidated});
+   }catch(e){
+    if(e instanceof WorkspaceReadFailure){
+     if(e.status===401)throw new Failure('sign_in_required');
+     if(e.status===403||e.code==='denied')throw new Failure('denied');
+     throw new Failure(e.code);
+    }
+    throw e;
+   }
+  }
   const response=await fetch('/api/development',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({...body,academy}),cache:'no-store',signal:signal??AbortSignal.timeout(15000)});
   if(response.status===401)throw new Failure('sign_in_required');
@@ -55,11 +97,31 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
   try{result=await response.json();}catch{throw new Failure('unavailable');}
   if(!response.ok||result?.error||result?.data?.error)throw new Failure(result?.error??result?.data?.error??'unavailable');
   return result?.data as T;
- },[academy]);
+ },[academy,capability,readOwner]);
  function clearSelection(){setDetail(null);setPublication(null);setMode('view');setFields(emptyFeedback());setReason('');setHistory([]);setHistoryOpen(false);setHistoryError('');setHistoryBusy(false);}
- function deny(code='denied'){generation.current++;controller.current?.abort();setDenied(true);setDetail(null);setPublication(null);setListing(null);setFields(emptyFeedback());setReason('');setHistory([]);setReceipt('');setMode('view');setConfirmed(false);setBusy(false);setError(code);}
- function guard(){return !locked&&(!dirty||window.confirm(t('Leave without saving these edits?','المغادرة دون حفظ هذه التعديلات؟')));}
- async function load(q:Query,newStack:Query[]=[]){const gen=++generation.current;controller.current?.abort();const c=new AbortController();controller.current=c;clearSelection();setListing(null);setQuery(q);setStack(newStack);setBusy(true);setError('');setNotice('');try{const data=await raw<Listing>(q,AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(!alive.current||gen!==generation.current)return;setListing(data);setDenied(false);return true;}catch(e){if(!alive.current||gen!==generation.current)return;const code=e instanceof Failure?e.code:'unavailable';if(isAccessFailure(code))deny(code);else setError(code);}finally{if(alive.current&&gen===generation.current)setBusy(false);}}
+ function deny(code='denied'){generation.current++;controller.current?.abort();setDenied(true);setDetail(null);setPublication(null);setListing(null);setFields(emptyFeedback());setReason('');setHistory([]);setReceipt('');setMode('view');setConfirmed(false);setBusy(false);setRefreshing(false);setError(code);}
+ async function confirmDiscard(){
+  if(locked)return false;
+  if(!dirty)return true;
+  return confirm({
+   title:t('Leave without saving these edits?','المغادرة دون حفظ هذه التعديلات؟'),
+   description:t('Your unsaved feedback edits will be discarded.','ستُهمل تعديلات الملاحظات غير المحفوظة.'),
+   confirmLabel:t('Discard edits','تجاهل التعديلات'),
+   cancelLabel:t('Keep editing','متابعة التحرير'),
+   tone:'destructive',
+  });
+ }
+ function guardNavigation(e:MouseEvent<HTMLAnchorElement>){
+  if(locked){e.preventDefault();return;}
+  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(e.currentTarget.target&&e.currentTarget.target!=='_self'))return;
+  if(dirty){
+   const href=e.currentTarget.getAttribute('href');
+   e.preventDefault();
+   if(!href)return;
+   void confirmDiscard().then(ok=>{if(ok)router.push(href);});
+  }
+ }
+ async function load(q:Query,newStack:Query[]=[],forceFresh=false){const gen=++generation.current;controller.current?.abort();const c=new AbortController();controller.current=c;clearSelection();const hadListing=listing!==null;if(hadListing)setRefreshing(true);else setBusy(true);setQuery(q);setStack(newStack);setError('');try{const data=await raw<Listing>(q,combineSignals([c.signal,timeoutSignal(15000)]),{forceFresh,onRevalidated:fresh=>{if(alive.current&&gen===generation.current)setListing(fresh);}});if(!alive.current||gen!==generation.current)return;setListing(data);setDenied(false);return true;}catch(e){if(!alive.current||gen!==generation.current||(e instanceof DOMException&&e.name==='AbortError'))return;const code=e instanceof Failure?e.code:'unavailable';if(isAccessFailure(code))deny(code);else{setListing(null);setError(code);}}finally{if(alive.current&&gen===generation.current){setBusy(false);setRefreshing(false);}}}
  function showDetail(next:FeedbackDetail){
   setDetail(next);setRole(next.owner?'owner':'trainer');setDenied(false);
   setFields(next.fields??emptyFeedback());setLanguage(next.language??(ar?'ar':'en'));
@@ -90,7 +152,7 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
     if(alive.current&&gen===generation.current)showDetail(next);
     return;
    }
-   const ctx=await raw<{role:string}>({action:'context'});
+   const ctx=await raw<{role:string}>({action:'context'},undefined,{cap:'owner'});
    if(!alive.current||gen!==generation.current)return;
    setRole(ctx.role);
    await load(ctx.role==='owner'?{action:'queue',scope:'all'}:{action:'sessions',from});
@@ -119,15 +181,15 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
  // Identity, academy and explicit route changes remount this journey.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
- async function open(item:FeedbackSummary,event?:React.MouseEvent<HTMLButtonElement>){if(!guard())return;opener.current=event?.currentTarget??null;openerId.current=item.id;
+ async function open(item:FeedbackSummary,event?:React.MouseEvent<HTMLButtonElement>){if(!(await confirmDiscard()))return;opener.current=event?.currentTarget??null;openerId.current=item.id;
   if(query?.action==='sessions'){await load({action:'roster',event:item.id});return;}
   if(query?.action==='links'){await load({action:'family_list',link:item.id});return;}
-  const gen=++generation.current;controller.current?.abort();const c=new AbortController();controller.current=c;clearSelection();setBusy(true);setError('');setNotice('');
-  try{if(family){const p=await raw<FeedbackPublication>({action:'family_detail',link:query?.link,assessment:item.id},AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(!alive.current||gen!==generation.current)return;setPublication(p);}
-   else{const d=await raw<FeedbackDetail>({action:'detail',event:item.event_id??query?.event,player:item.player_id??item.id},AbortSignal.any([c.signal,AbortSignal.timeout(15000)]));if(!alive.current||gen!==generation.current)return;setDetail(d);setFields(d.fields??emptyFeedback());setLanguage(d.language??(ar?'ar':'en'));}}
-  catch(e){if(alive.current&&gen===generation.current){const code=e instanceof Failure?e.code:'unavailable';if(isAccessFailure(code))deny(code);else setError(code);}}finally{if(alive.current&&gen===generation.current)setBusy(false);}}
- async function refresh(keepText=false){
-  if(pending||opRunning.current)return;
+  const gen=++generation.current;controller.current?.abort();const c=new AbortController();controller.current=c;clearSelection();setRefreshing(true);setError('');
+  try{if(family){const p=await raw<FeedbackPublication>({action:'family_detail',link:query?.link,assessment:item.id},combineSignals([c.signal,timeoutSignal(15000)]),{onRevalidated:fresh=>{if(alive.current&&gen===generation.current)setPublication(fresh);}});if(!alive.current||gen!==generation.current)return;setPublication(p);}
+   else{const d=await raw<FeedbackDetail>({action:'detail',event:item.event_id??query?.event,player:item.player_id??item.id},combineSignals([c.signal,timeoutSignal(15000)]),{onRevalidated:fresh=>{if(alive.current&&gen===generation.current&&!dirtyRef.current)showDetail(fresh);}});if(!alive.current||gen!==generation.current)return;setDetail(d);setFields(d.fields??emptyFeedback());setLanguage(d.language??(ar?'ar':'en'));}}
+  catch(e){if(alive.current&&gen===generation.current&&!(e instanceof DOMException&&e.name==='AbortError')){const code=e instanceof Failure?e.code:'unavailable';if(isAccessFailure(code))deny(code);else setError(code);}}finally{if(alive.current&&gen===generation.current)setRefreshing(false);}}
+ async function refresh(keepText=false,background=false){
+  if(pending||opRunning.current||refreshingRef.current)return;
   const target=resultTarget.current??detailRef.current;
   if(!query&&!target){
    if(!family){
@@ -139,17 +201,19 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
    await initialLoad();return;
   }
   const gen=++generation.current;
-  setBusy(true);setError('');setNotice('');
+  refreshingRef.current=true;
+  if(background||listing!==null||detail!==null||publication!==null)setRefreshing(true);else setBusy(true);
+  setError('');
   try{
    if(target){
-    const fresh=await raw<FeedbackDetail>({action:'detail',event:target.event,player:target.player});
+    const fresh=await raw<FeedbackDetail>({action:'detail',event:target.event,player:target.player},undefined,{forceFresh:true});
     if(!alive.current||gen!==generation.current)return;
-    if(keepText){setDetail(fresh);setNotice('retained');}
+    if(keepText){setDetail(fresh);showToast(t('Current version loaded. Your text is retained; compare it before saving.','حُمّل الإصدار الحالي. احتُفظ بنصك؛ قارنه قبل الحفظ.'),'info');}
     else{showDetail(fresh);setMode('view');setReason('');}
    }
    if(publication&&family&&query){
     try{
-     const next=await raw<FeedbackPublication>({action:'family_detail',link:query.link,assessment:publication.id});
+     const next=await raw<FeedbackPublication>({action:'family_detail',link:query.link,assessment:publication.id},undefined,{forceFresh:true});
      if(!alive.current||gen!==generation.current)return;
      setPublication(next);
     }catch(e){
@@ -160,11 +224,11 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
     }
    }
    if(query){
-    const next=await raw<Listing>(query);
+    const next=await raw<Listing>(query,undefined,{forceFresh:true});
     if(!alive.current||gen!==generation.current)return;
     setListing(next);setDenied(false);
    }
-   if(confirmed)setNotice('confirmed');
+   if(confirmed)showToast(t('Changes saved.','تم حفظ التغييرات.'),'success');
    setConfirmed(false);resultTarget.current=null;
   }catch(e){
    if(!alive.current||gen!==generation.current)return;
@@ -172,10 +236,11 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
    if(isAccessFailure(code))deny(code);
    else{setError(code);setListing(null);}
   }finally{
-   if(alive.current&&gen===generation.current)setBusy(false);
+   refreshingRef.current=false;
+   if(alive.current&&gen===generation.current){setBusy(false);setRefreshing(false);}
   }
  }
- useEffect(()=>{refreshRef.current=()=>{if(opRunning.current||pending||busy)return;void refresh(dirtyRef.current);};});
+ useEffect(()=>{refreshRef.current=()=>{if(opRunning.current||pending||busy||refreshingRef.current)return;void refresh(dirtyRef.current,true);};});
  useEffect(()=>listenForVisibleResume(()=>refreshRef.current()),[]);
  useEffect(()=>{
   const onLeave=(e:BeforeUnloadEvent)=>{if(dirty||pending){e.preventDefault();e.returnValue='';}};
@@ -190,34 +255,36 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
  }
  async function acknowledged(result:OperationResult,original:Pending){
   clearOriginal(original);
+  readOwner.invalidatePath('/api/development');
   if(result.cancelled&&detailRef.current?.event===original.event&&detailRef.current.player===original.player){
-   setNotice('cancelled');return;
+   showToast(t('The original operation did not commit. Review your retained input before trying again.','لم تُحفظ العملية الأصلية. راجع مدخلاتك المحتفظ بها قبل المحاولة.'),'info');return;
   }
   if(!result.cancelled){
-   setReceipt(original.operation);setConfirmed(true);setNotice('confirmed_loading');
+   setReceipt(original.operation);setConfirmed(true);
   }
   const gen=generation.current;
   resultTarget.current={event:original.event,player:original.player};
-  setBusy(true);
+  setRefreshing(true);
   try{
-   const next=await raw<FeedbackDetail>({action:'detail',event:original.event,player:original.player});
-   const list=queryRef.current?await raw<Listing>(queryRef.current):null;
+   const next=await raw<FeedbackDetail>({action:'detail',event:original.event,player:original.player},undefined,{forceFresh:true});
+   const list=queryRef.current?await raw<Listing>(queryRef.current,undefined,{forceFresh:true}):null;
    if(!alive.current||gen!==generation.current)return;
    showDetail(next);setReason('');setMode('view');setHistoryOpen(false);setHistory([]);
    if(list)setListing(list);
-   setNotice(result.cancelled?'cancelled':'confirmed');setConfirmed(false);resultTarget.current=null;
+   showToast(result.cancelled?t('The original operation did not commit.','لم تُحفظ العملية الأصلية.'):t('Changes saved.','تم حفظ التغييرات.'),result.cancelled?'info':'success');
+   setConfirmed(false);resultTarget.current=null;
   }catch(e){
    if(!alive.current||gen!==generation.current)return;
    const code=e instanceof Failure?e.code:'unavailable';
    if(isAccessFailure(code))deny(code);
-   else{setNotice('');setListing(null);setError(code);}
+   else{setListing(null);setError(code);}
   }finally{
-   if(alive.current&&gen===generation.current)setBusy(false);
+   if(alive.current&&gen===generation.current)setRefreshing(false);
   }
  }
  async function command(act:string){
   if(!detail||locked||opRunning.current)return;
-  setError('');setNotice('');
+  setError('');
   const original={event:detail.event,player:detail.player,operation:crypto.randomUUID()};
   try{
    const existing=readOriginal(recoveryKey);
@@ -237,10 +304,10 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
    const code=e instanceof Failure?e.code:'unavailable';
    if(code==='denied'){clearOriginal(original);deny(code);}
    else if(['stale','conflict','state_changed','invalid','limited','author_ineligible','not_ended'].includes(code)){
-    clearOriginal(original);setError(code);
+    clearOriginal(original);if(['stale','conflict','state_changed'].includes(code))readOwner.invalidatePath('/api/development');setError(code);
    }else{
     if(code==='sign_in_required')deny(code);
-    setUnknown(true);setNotice('');
+    setUnknown(true);
    }
   }finally{opRunning.current=false;}
  }
@@ -263,7 +330,7 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
   }
  }
  async function loadHistory(before?:number){if(!detail||historyBusy||pending)return;setHistoryBusy(true);setHistoryError('');const gen=generation.current;try{const h=await raw<{items:FeedbackHistory[];more:boolean}>({action:'history',event:detail.event,player:detail.player,before});if(!alive.current||gen!==generation.current)return;setHistory(before?[...history,...h.items]:h.items);setHistoryMore(h.more);setHistoryOpen(true);}catch(e){if(alive.current&&gen===generation.current){if(e instanceof Failure&&isAccessFailure(e.code))deny(e.code);else setHistoryError('unavailable');}}finally{if(alive.current&&gen===generation.current)setHistoryBusy(false);}}
- function next(){if(!listing?.more||!query||!guard())return;const last=listing.items.at(-1)!;void load({...query,after:last.id,...(query.action==='sessions'?{after_at:last.starts_at}:{})},[...stack,query]);}
+ async function next(){if(!listing?.more||!query||!(await confirmDiscard()))return;const last=listing.items.at(-1)!;void load({...query,after:last.id,...(query.action==='sessions'?{after_at:last.starts_at}:{})},[...stack,query]);}
  const status=(s:string|null|undefined)=>({draft:t('Draft','مسودة'),submitted:t('Awaiting Owner review','بانتظار مراجعة المالك'),returned:t('Changes requested','مطلوب تعديل'),published:t('Published','منشور'),withdrawn:t('Withdrawn','مسحوب')}[s??'']??t('Not started','لم يبدأ'));
  const publicFields=(f:Partial<FeedbackFields>)=><div className="development-public">{(['strengths','focus','next']as const).map((key,i)=><section key={key} className="apex-dev-field"><h3>{[t('Strengths','نقاط القوة'),t('Improvement focus','محور التحسين'),t('Next steps','الخطوات القادمة')][i]}</h3><p dir="auto">{f[key]||t('Not entered','لم تُكتب بعد')}</p></section>)}</div>;
  const historyTitle=(kind:string)=>({save:t('Draft saved','حُفظت المسودة'),submit:t('Submitted','أُرسلت للمراجعة'),return:t('Returned for changes','أُعيدت للتعديل'),publish:t('Published','نُشرت'),amend:t('Amendment started','بدأ التعديل'),withdraw:t('Withdrawn','سُحبت')}[kind]??kind);
@@ -290,7 +357,9 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
  const familyBase=`/${locale}/workspace/${academy}/guardian`;
  const guardianLink=!denied&&query?.action==='family_list'&&typeof query.link==='string'?query.link:undefined;
  const roleBadgeLabel=family?t('Guardian progression','تطور اللاعب لولي الأمر'):role==='owner'?t('Owner review queue','قائمة مراجعة المالك'):t('Trainer assessment','تقييم المدرب');
- return <div className="development-layout"><WorkspaceShell role={family?'guardian':role==='owner'?'owner':role==='trainer'?'trainer':'workspace'} module="development" locale={locale} context={family?t('Guardian workspace','مساحة ولي الأمر'):role==='owner'?t('Academy Owner workspace','مساحة مالك الأكاديمية'):t('Trainer workspace','مساحة المدرب')} title={t('Development feedback','ملاحظات التطور')} homeHref={`/${locale}/workspace`} languageHref={`/${ar?'en':'ar'}/workspace/${academy}/${family?'guardian/':''}development`} onNavigate={e=>{if(e.currentTarget.href.includes('/development')&&e.currentTarget.getAttribute('hreflang')){e.preventDefault();setLocale(ar?'en':'ar');return;}if(!guard())e.preventDefault();}} guardianLink={guardianLink} navigation={[{href:`/${locale}/workspace`,label:t('Your workspaces','مساحاتك')},{href:family?`${familyBase}/training`:`/${locale}/workspace/${academy}/${role==='owner'?'programs':'trainer/schedule'}`,label:t('Training & attendance','التدريبات والحضور')},{href:family?`${familyBase}/development`:browseHref,label:t('Development','التطور'),current:true}]} account={<UserButton/>}>
+ const initialLoading=busy&&!listing&&!detail&&!publication&&!error&&!denied&&!unknown&&!confirmed;
+ const isRefreshing=(busy||refreshing)&&!initialLoading;
+ return <div className="development-layout"><WorkspaceShell role={family?'guardian':role==='owner'?'owner':role==='trainer'?'trainer':'workspace'} module="development" locale={locale} context={family?t('Guardian workspace','مساحة ولي الأمر'):role==='owner'?t('Academy Owner workspace','مساحة مالك الأكاديمية'):t('Trainer workspace','مساحة المدرب')} title={t('Development feedback','ملاحظات التطور')} homeHref={`/${locale}/workspace`} languageHref={`/${ar?'en':'ar'}/workspace/${academy}/${family?'guardian/':''}development`} onNavigate={guardNavigation} guardianLink={guardianLink} navigation={[{href:`/${locale}/workspace`,label:t('Your workspaces','مساحاتك')},{href:family?`${familyBase}/training`:`/${locale}/workspace/${academy}/${role==='owner'?'programs':'trainer/schedule'}`,label:t('Training & attendance','التدريبات والحضور')},{href:family?`${familyBase}/development`:browseHref,label:t('Development','التطور'),current:true}]} account={<UserButton/>}>
  <header className="task-header apex-studio-head">
   <div className="apex-studio-title">
    <span className="apex-role-badge">{roleBadgeLabel}</span>
@@ -298,32 +367,32 @@ function Journey({locale:initial,academy,family=false,initialEvent,initialPlayer
    {!exactTask&&<p>{family?t('Published feedback for your approved linked player.','الملاحظات المنشورة للاعب المرتبط بك والمعتمد.'):t('Write after a session, review the exact version, then share published feedback with the approved family.','اكتب بعد التدريب وراجع الإصدار بالتحديد ثم شارك المنشور مع الأسرة المعتمدة.')}</p>}
   </div>
   <div className="journey-actions">
-   {todayReturn&&<Link className="ui-button" href={todayReturn.href} prefetch={false} aria-disabled={locked} onClick={e=>{if(!guard())e.preventDefault();}}>{todayReturn.label}</Link>}
-   {exactTask&&<Link className="ui-button" href={browseHref} prefetch={false} aria-disabled={locked} onClick={e=>{if(!guard())e.preventDefault();}}>{t('Browse development','تصفح التطور')}</Link>}
-   <Button disabled={locked} onClick={()=>void refresh(dirty)}>{t('Refresh view','تحديث العرض')}</Button>
+   {isRefreshing&&<span className="apex-role-badge" aria-live="polite">{t('Refreshing…','جارٍ التحديث…')}</span>}
+   {todayReturn&&<Link className="ui-button" href={todayReturn.href} prefetch={false} aria-disabled={locked} onClick={guardNavigation}>{todayReturn.label}</Link>}
+   {exactTask&&<Link className="ui-button" href={browseHref} prefetch={false} aria-disabled={locked} onClick={guardNavigation}>{t('Browse development','تصفح التطور')}</Link>}
+   <Button disabled={locked} onClick={()=>void refresh(dirty)}>{t('Refresh','تحديث')}</Button>
   </div>
  </header>
  <section className="development-workspace">
  {pending&&<section role="status" className="development-confirm apex-focus-card apex-recovery-panel"><strong>{unknown?t('Outcome unknown. Do not submit again.','النتيجة غير معروفة. لا ترسل مجدداً.'):t('Saving…','جارٍ الحفظ…')}</strong>{unknown&&<Button disabled={busy} onClick={()=>void reconcile()}>{t('Check original operation','التحقق من العملية الأصلية')}</Button>}</section>}
  {denied?<p role="alert" className="apex-recovery-panel">{message(error||'denied')}</p>:<>
- {error&&!(confirmed&&error==='unavailable')&&<div role="alert" className="apex-recovery-panel">{message(error)}{!pending&&<Button disabled={busy} onClick={()=>void refresh(dirty)}>{t('Reload current view; retain my text','إعادة تحميل العرض والاحتفاظ بنصي')}</Button>}</div>}{notice&&<p role="status" className="notice">{({retained:t('Current version loaded. Your text is retained; compare it before saving.','حُمّل الإصدار الحالي. احتُفظ بنصك؛ قارنه قبل الحفظ.'),cancelled:t('The original operation did not commit and is fenced. Review your retained input before trying again.','لم تُحفظ العملية الأصلية وأُغلقت. راجع مدخلاتك المحتفظ بها قبل المحاولة.'),confirmed_loading:t('Operation confirmed. Reloading the current saved result.','تأكدت العملية. جارٍ تحميل النتيجة المحفوظة الحالية.'),confirmed:t('Operation confirmed. The current saved result is shown.','تأكدت العملية. تُعرض النتيجة المحفوظة الحالية.')}[notice])}</p>}{receipt&&<p className="development-receipt">{t('Confirmed operation','العملية المؤكدة')}: {receipt}</p>}
- {confirmed&&!pending&&!busy&&<section role="status" className="apex-recovery-panel"><p>{t('Save confirmed; the current read failed. Reload before continuing.','تأكد الحفظ وفشلت القراءة الحالية. أعد التحميل قبل المتابعة.')}</p><Button disabled={busy} onClick={()=>void refresh()}>{t('Retry current view','إعادة تحميل العرض الحالي')}</Button></section>}
- {busy&&<p role="status">{t('Loading current authorized view…','جارٍ تحميل العرض المسموح الحالي…')}</p>}
- {!confirmed&&!unknown&&(exactTask
+ {error&&!(confirmed&&error==='unavailable')&&<div role="alert" className="apex-recovery-panel">{message(error)}{!pending&&<Button disabled={busy} onClick={()=>void refresh(dirty)}>{t('Try again; retain text','أعد المحاولة مع الاحتفاظ بالنص')}</Button>}</div>}{receipt&&<p className="development-receipt">{t('Confirmed operation','العملية المؤكدة')}: {receipt}</p>}
+ {confirmed&&!pending&&!busy&&!refreshing&&<section role="status" className="apex-recovery-panel"><p>{t('Save confirmed; the current read failed. Reload before continuing.','تأكد الحفظ وفشلت القراءة الحالية. أعد التحميل قبل المتابعة.')}</p><Button disabled={busy} onClick={()=>void refresh()}>{t('Try again','حاول مجدداً')}</Button></section>}
+ {initialLoading?<SkeletonPage variant={exactTask?'detail':'directory'} delayMs={150} label={t('Loading development…','جارٍ تحميل التطور…')}/>:!confirmed&&!unknown&&(exactTask
  ?<WorkspacePanes task arabic={ar} title={t('Feedback details','تفاصيل الملاحظات')} selected={!!detail} selectionKey={detail?.id??detail?.player}
-   inspector={error==='unavailable'?<p>{t('Read unavailable. Reload the current view; your unsaved text is retained.','القراءة غير متاحة. أعد تحميل العرض الحالي؛ نصك غير المحفوظ باقٍ.')}</p>:detail?inspector:null}>{null}</WorkspacePanes>
- :<WorkspacePanes arabic={ar} title={t('Feedback details','تفاصيل الملاحظات')} selected={!!detail||!!publication} selectionKey={detail?.player??publication?.id} blocked={locked} onBack={()=>{if(!guard())return;clearSelection();requestAnimationFrame(()=>{const target=opener.current?.isConnected?opener.current:document.querySelector<HTMLButtonElement>(`button[data-feedback-id="${openerId.current}"]`);target?.focus();});}} inspector={error==='unavailable'?<p>{t('Read unavailable. Reload the current view; your unsaved text is retained.','القراءة غير متاحة. أعد تحميل العرض الحالي؛ نصك غير المحفوظ باقٍ.')}</p>:inspector}>
+   inspector={error==='unavailable'?<p>{t('Read unavailable. Try again; your unsaved text is retained.','القراءة غير متاحة. أعد المحاولة؛ نصك غير المحفوظ باقٍ.')}</p>:detail?inspector:null}>{null}</WorkspacePanes>
+ :<WorkspacePanes arabic={ar} title={t('Feedback details','تفاصيل الملاحظات')} selected={!!detail||!!publication} selectionKey={detail?.player??publication?.id} blocked={locked} onBack={()=>{void confirmDiscard().then(ok=>{if(!ok)return;clearSelection();requestAnimationFrame(()=>{const target=opener.current?.isConnected?opener.current:document.querySelector<HTMLButtonElement>(`button[data-feedback-id="${openerId.current}"]`);target?.focus();});});}} inspector={error==='unavailable'?<p>{t('Read unavailable. Try again; your unsaved text is retained.','القراءة غير متاحة. أعد المحاولة؛ نصك غير المحفوظ باقٍ.')}</p>:inspector}>
  {(role==='owner'||query?.action==='sessions'||query?.action==='queue'||query?.action==='roster'||query?.action==='family_list')&&<div className="apex-planning-card apex-dev-controls">
-  {role==='owner'&&<div className="journey-actions"><Button className={query?.action==='queue'?'primary':undefined} disabled={locked} onClick={()=>{if(guard())void load({action:'queue',scope:filter});}}>{t('Assessments','التقييمات')}</Button><Button className={query?.action==='sessions'||query?.action==='roster'?'primary':undefined} disabled={locked} onClick={()=>{if(guard())void load({action:'sessions',from});}}>{t('Session players','لاعبو التدريب')}</Button></div>}
-  {query?.action==='sessions'&&<div className="apex-dev-filter-row"><label>{t('First day — 14-day view','أول يوم — عرض ١٤ يوماً')}<input type="date" disabled={locked} value={from} onChange={e=>setFrom(e.target.value)}/></label><Button disabled={locked||!from} onClick={()=>{if(guard())void load({action:'sessions',from});}}>{t('Show ended sessions','عرض التدريبات المنتهية')}</Button></div>}
-  {query?.action==='queue'&&<label>{t('Review filter','تصفية المراجعة')}<Select disabled={locked} value={filter} onChange={e=>{if(!guard())return;setFilter(e.target.value);void load({action:'queue',scope:e.target.value});}}><option value="all">{t('All retained assessments','كل التقييمات المحفوظة')}</option><option value="submitted">{t('Awaiting my review','بانتظار مراجعتي')}</option></Select></label>}
-  {query?.action==='roster'&&<Button disabled={locked} onClick={()=>{if(guard())void load({action:'sessions',from});}}>{t('Back to sessions','العودة للتدريبات')}</Button>}
+  {role==='owner'&&<div className="journey-actions"><Button className={query?.action==='queue'?'primary':undefined} disabled={locked} onClick={()=>{void confirmDiscard().then(ok=>{if(ok)void load({action:'queue',scope:filter});});}}>{t('Assessments','التقييمات')}</Button><Button className={query?.action==='sessions'||query?.action==='roster'?'primary':undefined} disabled={locked} onClick={()=>{void confirmDiscard().then(ok=>{if(ok)void load({action:'sessions',from});});}}>{t('Session players','لاعبو التدريب')}</Button></div>}
+  {query?.action==='sessions'&&<div className="apex-dev-filter-row"><label>{t('First day — 14-day view','أول يوم — عرض ١٤ يوماً')}<input type="date" disabled={locked} value={from} onChange={e=>setFrom(e.target.value)}/></label><Button disabled={locked||!from} onClick={()=>{void confirmDiscard().then(ok=>{if(ok)void load({action:'sessions',from});});}}>{t('Show ended sessions','عرض التدريبات المنتهية')}</Button></div>}
+  {query?.action==='queue'&&<label>{t('Review filter','تصفية المراجعة')}<Select disabled={locked} value={filter} onChange={e=>{const nextFilter=e.target.value;void confirmDiscard().then(ok=>{if(!ok)return;setFilter(nextFilter);void load({action:'queue',scope:nextFilter});});}}><option value="all">{t('All retained assessments','كل التقييمات المحفوظة')}</option><option value="submitted">{t('Awaiting my review','بانتظار مراجعتي')}</option></Select></label>}
+  {query?.action==='roster'&&<Button disabled={locked} onClick={()=>{void confirmDiscard().then(ok=>{if(ok)void load({action:'sessions',from});});}}>{t('Back to sessions','العودة للتدريبات')}</Button>}
   {query?.action==='family_list'&&<div className="journey-actions">
    {listing?.context?.name&&<p dir="auto">{listing.context.name}</p>}
-   <Button disabled={locked} onClick={()=>{if(guard())void load({action:'links'});}}>{t('Choose linked player','اختيار اللاعب المرتبط')}</Button>
+   <Button disabled={locked} onClick={()=>{void confirmDiscard().then(ok=>{if(ok)void load({action:'links'});});}}>{t('Choose linked player','اختيار اللاعب المرتبط')}</Button>
   </div>}
  </div>}
- {!busy&&listing&&<div className="apex-planning-card apex-dev-list-card"><h2>{query?.action==='links'?t('Linked players','اللاعبون المرتبطون'):query?.action==='sessions'?t('Ended published sessions','التدريبات المنشورة المنتهية'):query?.action==='roster'?t('Session players','لاعبو التدريب'):query?.action==='family_list'?t('Published feedback','ملاحظات منشورة'):t('Assessments','التقييمات')}</h2>{listing.items.length===0?<section className="journey-card apex-dev-empty"><h3>{t('Nothing to show in this selection','لا توجد نتائج ضمن هذا الاختيار')}</h3><p>{family?t('Only currently approved development links and published feedback appear. Contact the academy if you expected access.','تظهر فقط ارتباطات التطور المعتمدة حالياً والملاحظات المنشورة. تواصل مع الأكاديمية إذا توقعت صلاحية.'):t('Choose another period or filter. Drafts are created by assigned Trainers after a published session ends.','اختر فترة أو تصفية أخرى. ينشئ المدرب المعيّن المسودة بعد انتهاء التدريب المنشور.')}</p></section>:<ul className="development-list">{listing.items.map(item=><li key={item.id}><Button className="apex-dev-card" data-feedback-id={item.id} disabled={locked||item.available===false} aria-pressed={detail?.player===item.id||detail?.id===item.id||publication?.id===item.id} onClick={e=>void open(item,e)}><strong>{item.name??item.title}</strong>{item.branch&&<span className="apex-dev-item-meta">{item.branch} · {item.sport}</span>}{item.starts_at&&<span className="apex-dev-item-meta">{new Date(item.starts_at).toLocaleString(ar?'ar':'en',item.timezone?{timeZone:item.timezone}:{})}</span>}{!family&&item.state!==undefined&&<span className="apex-role-badge">{status(item.state)}</span>}{item.available===false&&<span className="apex-dev-item-meta">{t('Authored by a different Trainer','كتبه مدرب مختلف')}</span>}</Button></li>)}</ul>}<div className="journey-actions"><Button disabled={locked||stack.length===0} onClick={()=>{if(!guard())return;void load(stack.at(-1)!,stack.slice(0,-1));}}>{t('Previous page','الصفحة السابقة')}</Button><Button disabled={locked||!listing.more} onClick={next}>{t('Next page','الصفحة التالية')}</Button></div></div>}
+ {listing&&<div className="apex-planning-card apex-dev-list-card"><h2>{query?.action==='links'?t('Linked players','اللاعبون المرتبطون'):query?.action==='sessions'?t('Ended published sessions','التدريبات المنشورة المنتهية'):query?.action==='roster'?t('Session players','لاعبو التدريب'):query?.action==='family_list'?t('Published feedback','ملاحظات منشورة'):t('Assessments','التقييمات')}</h2>{listing.items.length===0?<section className="journey-card apex-dev-empty"><h3>{t('Nothing to show in this selection','لا توجد نتائج ضمن هذا الاختيار')}</h3><p>{family?t('Only currently approved development links and published feedback appear. Contact the academy if you expected access.','تظهر فقط ارتباطات التطور المعتمدة حالياً والملاحظات المنشورة. تواصل مع الأكاديمية إذا توقعت صلاحية.'):t('Choose another period or filter. Drafts are created by assigned Trainers after a published session ends.','اختر فترة أو تصفية أخرى. ينشئ المدرب المعيّن المسودة بعد انتهاء التدريب المنشور.')}</p></section>:<ul className="development-list">{listing.items.map(item=><li key={item.id}><Button className="apex-dev-card" data-feedback-id={item.id} disabled={locked||item.available===false} aria-pressed={detail?.player===item.id||detail?.id===item.id||publication?.id===item.id} onClick={e=>void open(item,e)}><strong>{item.name??item.title}</strong>{item.branch&&<span className="apex-dev-item-meta">{item.branch} · {item.sport}</span>}{item.starts_at&&<span className="apex-dev-item-meta">{new Date(item.starts_at).toLocaleString(ar?'ar':'en',item.timezone?{timeZone:item.timezone}:{})}</span>}{!family&&item.state!==undefined&&<span className="apex-role-badge">{status(item.state)}</span>}{item.available===false&&<span className="apex-dev-item-meta">{t('Authored by a different Trainer','كتبه مدرب مختلف')}</span>}</Button></li>)}</ul>}<div className="journey-actions"><Button disabled={locked||stack.length===0} onClick={()=>{void confirmDiscard().then(ok=>{if(ok)void load(stack.at(-1)!,stack.slice(0,-1));});}}>{t('Previous page','الصفحة السابقة')}</Button><Button disabled={locked||!listing.more} onClick={()=>void next()}>{t('Next page','الصفحة التالية')}</Button></div></div>}
  </WorkspacePanes>)}
  </>}
  </section></WorkspaceShell></div>;

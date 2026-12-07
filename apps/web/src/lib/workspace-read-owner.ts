@@ -1,4 +1,16 @@
+import { combineSignals, timeoutSignal } from './abort-signal';
+
 export type WorkspaceCapability = 'owner' | 'trainer' | 'guardian';
+
+export type WorkspaceReadOptions<T = unknown> = {
+  forceFresh?: boolean;
+  staleTime?: number;
+  onRevalidated?: (value: T) => void;
+};
+
+export const DEFAULT_READ_STALE_MS = 45_000;
+export const DEFAULT_READ_GC_MS = 300_000;
+export const MAX_SETTLED_ENTRIES = 64;
 
 export class WorkspaceReadFailure extends Error {
   constructor(public code: string, public status?: number) { super(code); }
@@ -12,8 +24,48 @@ type Subscriber = {
 type PendingRead = {
   key: string;
   capability: WorkspaceCapability;
+  path: string;
   controller: AbortController;
   subscribers: Set<Subscriber>;
+  cacheable: boolean;
+};
+type SettledRead = {
+  value: unknown;
+  fetchedAt: number;
+  capability: WorkspaceCapability;
+  path: string;
+};
+
+const READ_ACTIONS: Record<string, Partial<Record<WorkspaceCapability, ReadonlySet<string>>>> = {
+  '/api/guardians': {
+    guardian: new Set(['links']),
+    owner: new Set(['owner-list']),
+  },
+  '/api/planning': {
+    owner: new Set(['read', 'dates', 'candidates']),
+  },
+  '/api/people': {
+    owner: new Set(['list', 'archivedList', 'profile']),
+  },
+  '/api/programs': {
+    owner: new Set(['list', 'read', 'dates']),
+  },
+  '/api/development': {
+    owner: new Set(['context', 'queue', 'sessions', 'roster', 'detail', 'history']),
+    trainer: new Set(['context', 'queue', 'sessions', 'roster', 'detail', 'history']),
+    guardian: new Set(['links', 'family_list', 'family_detail']),
+  },
+  '/api/billing': {
+    owner: new Set(['players', 'payers', 'statement']),
+    guardian: new Set(['grants', 'statement']),
+  },
+  '/api/trainers': {
+    owner: new Set(['owner-list']),
+    trainer: new Set(['profile']),
+  },
+  '/api/support': {
+    owner: new Set(['list_tickets', 'list_messages']),
+  },
 };
 
 function canonical(value: unknown): unknown {
@@ -24,33 +76,43 @@ function canonical(value: unknown): unknown {
   return value;
 }
 
-function isRead(capability: WorkspaceCapability, path: string, action: unknown) {
-  if (path === '/api/experience') return typeof action === 'string' && (
-    action === `${capability}_home` || action === `${capability}_calendar` ||
-    capability === 'owner' && action === 'owner_current_calendar'
-  );
-  if (path === '/api/guardians') return capability === 'guardian' && action === 'links';
-  return path === '/api/planning' && capability === 'owner' &&
-    (action === 'read' || action === 'dates' || action === 'candidates');
+function isRead(capability: WorkspaceCapability, path: string, action: unknown): boolean {
+  if (typeof action !== 'string') return false;
+  if (path === '/api/experience') {
+    return (
+      action === `${capability}_home` ||
+      action === `${capability}_calendar` ||
+      (capability === 'owner' && action === 'owner_current_calendar')
+    );
+  }
+  return READ_ACTIONS[path]?.[capability]?.has(action) ?? false;
 }
 
 const aborted = () => new DOMException('The read consumer left its scope.', 'AbortError');
 
-/** In-flight reads only. No settled cache, credentials, authorization, disk or commands. */
+/** Scoped in-flight dedupe + RAM-only SWR read cache. No credentials, authorization, disk or commands. */
 export class WorkspaceReadOwner {
   private pending = new Map<string, PendingRead>();
+  private settled = new Map<string, SettledRead>();
 
   constructor(
     private subject: string,
     private academy: string,
     private transport: typeof fetch = (...args) => fetch(...args),
+    private clock: () => number = Date.now,
   ) {}
 
   matches(subject: string, academy: string) {
     return subject === this.subject && academy === this.academy;
   }
 
-  async read<T>(capability: WorkspaceCapability, path: string, body: Record<string, unknown>, signal: AbortSignal): Promise<T> {
+  async read<T>(
+    capability: WorkspaceCapability,
+    path: string,
+    body: Record<string, unknown>,
+    signal: AbortSignal,
+    options?: WorkspaceReadOptions<T>,
+  ): Promise<T> {
     if (signal.aborted) throw aborted();
     if (!isRead(capability, path, body.action) || body.academy !== undefined && body.academy !== this.academy) {
       throw new WorkspaceReadFailure('invalid');
@@ -59,10 +121,46 @@ export class WorkspaceReadOwner {
     // Exact parameters (including child/window/cursor) are private in-memory keys,
     // never diagnostics. Separate owners partition principal/academy/origin lifetime.
     const key = JSON.stringify([capability, path, packet]);
+    const cached = this.settled.get(key);
+    if (cached) {
+      const age = this.clock() - cached.fetchedAt;
+      if (age >= DEFAULT_READ_GC_MS) {
+        this.settled.delete(key);
+      } else if (!options?.forceFresh) {
+        this.settled.delete(key);
+        this.settled.set(key, cached);
+        const staleTime = options?.staleTime ?? DEFAULT_READ_STALE_MS;
+        if (age < staleTime) {
+          return structuredClone(cached.value) as T;
+        }
+        if (options?.onRevalidated) {
+          const onRevalidated = options.onRevalidated;
+          void this.startFetch<T>(capability, path, packet, key, signal).then(
+            (fresh) => {
+              if (!signal.aborted) onRevalidated(fresh);
+            },
+            () => {
+              // Background revalidation aborts/failures are swallowed; auth denials still invalidate scope.
+            },
+          );
+          return structuredClone(cached.value) as T;
+        }
+      }
+    }
+    return await this.startFetch<T>(capability, path, packet, key, signal);
+  }
+
+  private async startFetch<T>(
+    capability: WorkspaceCapability,
+    path: string,
+    packet: string,
+    key: string,
+    signal: AbortSignal,
+  ): Promise<T> {
     let entry = this.pending.get(key);
     const start = !entry;
     if (!entry) {
-      entry = { key, capability, controller: new AbortController(), subscribers: new Set() };
+      entry = { key, capability, path, controller: new AbortController(), subscribers: new Set(), cacheable: true };
       this.pending.set(key, entry);
     }
     const current = entry;
@@ -85,13 +183,35 @@ export class WorkspaceReadOwner {
   }
 
   cancelAll() {
+    this.settled.clear();
     for (const entry of this.pending.values()) {
       this.finish(entry, { error: aborted() });
       entry.controller.abort();
     }
   }
 
+  invalidateCapability(capability: WorkspaceCapability) {
+    for (const [key, entry] of this.settled.entries()) {
+      if (entry.capability === capability) this.settled.delete(key);
+    }
+    for (const entry of this.pending.values()) {
+      if (entry.capability === capability) entry.cacheable = false;
+    }
+  }
+
+  invalidatePath(path: string) {
+    for (const [key, entry] of this.settled.entries()) {
+      if (entry.path === path) this.settled.delete(key);
+    }
+    for (const entry of this.pending.values()) {
+      if (entry.path === path) entry.cacheable = false;
+    }
+  }
+
   private invalidate(capability: WorkspaceCapability, reason: unknown) {
+    for (const [key, entry] of this.settled.entries()) {
+      if (entry.capability === capability) this.settled.delete(key);
+    }
     for (const entry of this.pending.values()) {
       if (entry.capability !== capability) continue;
       this.finish(entry, { error: reason });
@@ -99,9 +219,23 @@ export class WorkspaceReadOwner {
     }
   }
 
+  private storeSettled(key: string, capability: WorkspaceCapability, path: string, value: unknown) {
+    this.settled.delete(key);
+    while (this.settled.size >= MAX_SETTLED_ENTRIES) {
+      const oldest = this.settled.keys().next().value;
+      if (oldest === undefined) break;
+      this.settled.delete(oldest);
+    }
+    this.settled.set(key, { value, fetchedAt: this.clock(), capability, path });
+  }
+
   private finish(entry: PendingRead, result: { value: unknown } | { error: unknown }) {
     if (this.pending.get(entry.key) !== entry) return;
     this.pending.delete(entry.key);
+    if ('value' in result && entry.cacheable && !entry.controller.signal.aborted) {
+      try { this.storeSettled(entry.key, entry.capability, entry.path, structuredClone(result.value)); }
+      catch { /* Non-cloneable payload is handled per subscriber below. */ }
+    }
     for (const subscriber of entry.subscribers) {
       subscriber.detach();
       if ('error' in result) subscriber.reject(result.error);
@@ -118,16 +252,19 @@ export class WorkspaceReadOwner {
     try {
       const response = await this.transport(path, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: packet,
-        signal: AbortSignal.any([entry.controller.signal, AbortSignal.timeout(15000)]),
+        signal: combineSignals([entry.controller.signal, timeoutSignal(15000)]),
       });
-      const value = await response.json();
+      const value = response.ok ? await response.json() : await response.json().catch(() => ({}));
       if (entry.controller.signal.aborted) throw aborted();
       if (!response.ok || value.error || value.data?.error) {
         throw new WorkspaceReadFailure(value.error ?? value.data?.error ?? 'unavailable', response.status);
       }
       this.finish(entry, { value: value.data });
     } catch (error) {
-      if (error instanceof WorkspaceReadFailure && (error.code === 'denied' || error.code === 'setup_required')) {
+      if (
+        error instanceof WorkspaceReadFailure &&
+        (error.status === 401 || error.status === 403 || error.code === 'denied' || error.code === 'setup_required')
+      ) {
         this.invalidate(entry.capability, error);
       } else this.finish(entry, { error });
     }

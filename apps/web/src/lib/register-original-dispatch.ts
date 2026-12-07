@@ -1,4 +1,5 @@
 /** Owner register sender. The workspace owns the scope lifetime. */
+import { combineSignals, timeoutSignal } from './abort-signal';
 import type {LocalRegisterRepository} from './local-register-repository';
 import {registerScopeHeaders, registerWithdrawn} from './register-scope-transport';
 import {identifier, refuse} from './local-register-codec';
@@ -43,7 +44,7 @@ export function registerOriginalDispatch(repository: LocalRegisterRepository, sc
       const response = await fetch('/api/register-dispatch', {
         method: 'POST', body: wire, credentials: 'same-origin', cache: 'no-store', redirect: 'error',
         headers: {'content-type': 'application/json', ...registerScopeHeaders(scope)},
-        signal: AbortSignal.any([scopeSignal, AbortSignal.timeout(20000)]),
+        signal: combineSignals([scopeSignal, timeoutSignal(20000)]),
       });
       return {response,reply:await readReply(response)};
       } catch {

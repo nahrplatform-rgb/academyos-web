@@ -1,3 +1,4 @@
+import { combineSignals, timeoutSignal } from './abort-signal';
 import {isCivilDay} from './experience-format';
 import {identifier} from './local-register-codec';
 import {readWorkspaceReceipt, sameWorkspaceVersion, verifyWorkspaceCompletion, workspaceBinding} from './local-workspace-codec';
@@ -40,8 +41,8 @@ function monthOffset(month: string, delta: number) {
   return `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-01`;
 }
 async function post(path: '/api/workspace-key' | '/api/workspace-download', body: unknown, headers: Record<string,string>, signal?: AbortSignal) {
-  const timeout = AbortSignal.timeout(20000);
-  const lifetime = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const timeout = timeoutSignal(20000);
+  const lifetime = combineSignals([signal, timeout]);
   let response: Response;
   try {
     response = await fetch(path, {method:'POST', credentials:'same-origin', cache:'no-store', redirect:'error',

@@ -1,8 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import WorkspaceShell from './workspace-shell';
+import { useWorkspaceSubject } from './workspace-runtime';
+import { useToast } from './ui/toast';
+import { SkeletonPage } from './ui/skeleton';
 import PlatformDemoPreview from './platform-demo-preview';
 import PlatformDemoLifecycleActions from './platform-demo-lifecycle-actions';
 import PlatformAcademyBillingSettings from './platform-academy-billing-settings';
@@ -44,7 +48,7 @@ type Completion = {
   demoSeed: { type: string; quantity: number; labelEn: string; labelAr: string }[];
 };
 type Original = { operation: string; academy?: string; demo?: true };
-type Props = { locale: string; view: View; academy?: string; initialAcademy?: string; initialInvoice?: string };
+type Props = { locale: string; view: View; academy?: string; initialAcademy?: string; initialInvoice?: string; serverSubject?: string };
 class Failure extends Error { constructor(public code: string) { super(code); } }
 
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
@@ -56,7 +60,10 @@ async function api<T>(body: Record<string, unknown>): Promise<T> {
     signal: AbortSignal.timeout(15000), body: JSON.stringify(body),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok || !Object.hasOwn(result, 'data')) throw new Failure(typeof result.error === 'string' ? result.error : 'unavailable');
+  if (!response.ok || !Object.hasOwn(result, 'data')) {
+    const code = response.status === 401 ? 'sign_in_required' : response.status === 403 && typeof result.error !== 'string' ? 'denied' : typeof result.error === 'string' ? result.error : 'unavailable';
+    throw new Failure(code);
+  }
   return result.data as T;
 }
 
@@ -77,20 +84,53 @@ function originalFromStorage(key: string): Original | null {
 }
 
 export default function PlatformCommerceWorkspace(props: Props) {
+  const workspaceSubject = useWorkspaceSubject();
   const { isLoaded, user } = useUser();
+  const subject = props.serverSubject ?? workspaceSubject ?? user?.id ?? null;
   const ar = props.locale === 'ar';
-  if (!isLoaded || !user) return <PublicWorkspace locale={props.locale} title={ar ? 'فوترة المنصة' : 'Platform billing'}>
-    <div className="apex-focus-card">
-      <span className="apex-role-badge">{ar ? 'فوترة المنصة' : 'Platform billing'}</span>
-      <p role={isLoaded ? 'alert' : 'status'}>{isLoaded ? (ar ? 'يرجى تسجيل الدخول.' : 'Please sign in.') : (ar ? 'جارٍ التحميل…' : 'Loading…')}</p>
-    </div>
-  </PublicWorkspace>;
-  return <Commerce key={`${user.id}:${props.view}:${props.academy ?? props.initialAcademy ?? 'platform'}:${props.initialInvoice ?? ''}`} {...props} subject={user.id} />;
+  const t = (en: string, arabic: string) => ar ? arabic : en;
+  const platform = props.view === 'platform';
+  const title = platform ? t('Platform billing', 'فوترة المنصة') : t('Academy plan', 'خطة الأكاديمية');
+  const base = platform ? `/${props.locale}/platform/commerce` : `/${props.locale}/workspace/${props.academy}/platform-plan`;
+  const other = platform ? `/${ar ? 'en' : 'ar'}/platform/commerce` : `/${ar ? 'en' : 'ar'}/workspace/${props.academy}/platform-plan`;
+  if (!subject) {
+    return (
+      <WorkspaceShell
+        role={platform ? 'platform' : 'owner'}
+        module="operations"
+        locale={props.locale}
+        context={platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')}
+        title={title}
+        homeHref={platform ? `/${props.locale}/platform` : `/${props.locale}/workspace`}
+        languageHref={other}
+        navigation={platform ? [
+          { href: `/${props.locale}/platform`, label: t('Academy admission', 'قبول الأكاديمية') },
+          { href: base, label: title, current: true },
+        ] : [{ href: base, label: title, current: true }]}
+        account={<UserButton />}
+      >
+        {!isLoaded ? (
+          <SkeletonPage variant="table" delayMs={150} label={t('Loading billing…', 'جارٍ تحميل الفوترة…')} />
+        ) : (
+          <main className="journey-card">
+            <div className="apex-recovery-panel">
+              <p role="alert">{t('Please sign in to view platform billing.', 'يرجى تسجيل الدخول لعرض فوترة المنصة.')}</p>
+              <div className="journey-actions">
+                <Link className="button primary" href={`/${props.locale}/sign-in`}>{t('Sign in', 'تسجيل الدخول')}</Link>
+              </div>
+            </div>
+          </main>
+        )}
+      </WorkspaceShell>
+    );
+  }
+  return <Commerce key={`${subject}:${props.view}:${props.academy ?? props.initialAcademy ?? 'platform'}:${props.initialInvoice ?? ''}`} {...props} subject={subject} />;
 }
 
 function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initialInvoice, subject }: Props & { subject: string }) {
   const ar = locale === 'ar';
   const t = (en: string, arabic: string) => ar ? arabic : en;
+  const { showToast } = useToast();
   const platform = view === 'platform';
   const title = platform ? t('Platform billing', 'فوترة المنصة') : t('Academy plan', 'خطة الأكاديمية');
   const key = `academyos:platform-commerce:${subject}:${view}:${ownerAcademy ?? 'platform'}`;
@@ -103,9 +143,9 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
   const [benefitMigrations, setBenefitMigrations] = useState<BenefitMigration[]>([]);
   const [completion, setCompletion] = useState<Completion | null>(null);
   const [refresh, setRefresh] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [pending, setPending] = useState<Original | null>(null);
   const [recoveryReady, setRecoveryReady] = useState(false);
   const [recoveryBlocked, setRecoveryBlocked] = useState(false);
@@ -136,6 +176,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
   const mutation = useRef(false);
 
   const errorMessage = (code: string) => ({
+    sign_in_required: t('Your session expired. Sign in again to continue.', 'انتهت جلستك. سجّل الدخول مجدداً للمتابعة.'),
     denied: t('Access is unavailable. Check your account and current permission.', 'الصلاحية غير متاحة. تحقق من الحساب والصلاحية الحالية.'),
     invalid: t('Check the entered values.', 'تحقق من البيانات المدخلة.'),
     invalid_proof: t('The payment proof could not be read as a valid image.', 'تعذر قراءة إثبات الدفع كصورة صالحة.'),
@@ -150,7 +191,8 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
 
   const load = useCallback(async () => {
     const current = ++version.current;
-    setBusy(true); setError('');
+    if (context) setRefreshing(true); else setBusy(true);
+    setError('');
     try {
       const result = await api<Context>({ action: 'context', view, ...(academy ? { academy } : {}) });
       if (result.role !== view || !Array.isArray(result.academies) || !Array.isArray(result.plans) || !Array.isArray(result.claims)) throw new Failure('unavailable');
@@ -179,9 +221,13 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     } catch (cause) {
       if (current !== version.current) return;
       setContext(null);
+      setOverview(null);
+      setCatalog(null);
       setCompletion(null);
       setError(cause instanceof Failure ? cause.code : 'unavailable');
-    } finally { if (current === version.current) setBusy(false); }
+    } finally { if (current === version.current) { setBusy(false); setRefreshing(false); } }
+    // context is checked only for quiet refresh vs initial loading skeleton.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, platform, view]);
 
   const readPrepaid = useCallback(<T,>(fields: Record<string, unknown>) => api<T>({ ...fields, academy }), [academy]);
@@ -216,11 +262,11 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
       sessionStorage.setItem(key, value);
       if (sessionStorage.getItem(key) !== value) throw Error();
     } catch { setError('storage'); return false; }
-    mutation.current = true; setPending(original); setBusy(true); setError(''); setNotice('');
+    mutation.current = true; setPending(original); setBusy(true); setError('');
     try {
       await api({ action, ...target, ...fields });
       sessionStorage.removeItem(key); setPending(null);
-      setNotice(t('Operation confirmed.', 'تم تأكيد العملية.'));
+      showToast(t('Changes saved.', 'تم حفظ التغييرات.'), 'success');
       if (action === 'claim') setReference('');
       if (action === 'review') { setReviewReason(''); setClaimId(''); setVerified(false); }
       if (action === 'addon_add') { setAddonCode(''); setAddonQuantity(1); }
@@ -230,9 +276,9 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
       return true;
     } catch (cause) {
       const code = cause instanceof Failure ? cause.code : 'unavailable';
-      if (['denied', 'invalid', 'invalid_proof', 'conflict', 'review_required', 'limited', 'setup_required'].includes(code)) {
+      if (['sign_in_required', 'denied', 'invalid', 'invalid_proof', 'conflict', 'review_required', 'limited', 'setup_required'].includes(code)) {
         sessionStorage.removeItem(key); setPending(null);
-        if (code === 'denied') setContext(null);
+        if (code === 'denied' || code === 'sign_in_required') { setContext(null); setOverview(null); setCatalog(null); setCompletion(null); }
         setError(code);
       } else setError('unknown');
       setBusy(false); mutation.current = false;
@@ -249,14 +295,17 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
       });
       if (!result.cancelled && (!result.id || !result.action)) throw new Failure('unavailable');
       sessionStorage.removeItem(key); setPending(null);
-      setNotice(result.cancelled
-        ? t('The original operation was cancelled. Review the retained input before submitting again.', 'أُلغيت العملية الأصلية. راجع البيانات قبل إعادة الإرسال.')
-        : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'));
+      showToast(
+        result.cancelled
+          ? t('The original operation was cancelled. Review your entries before submitting again.', 'أُلغيت العملية الأصلية. راجع البيانات قبل إعادة الإرسال.')
+          : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'),
+        result.cancelled ? 'info' : 'success',
+      );
       setBusy(false); mutation.current = false;
       await load();
     } catch (cause) {
       const code = cause instanceof Failure ? cause.code : 'unavailable';
-      if (code === 'denied') setContext(null);
+      if (code === 'denied' || code === 'sign_in_required') { setContext(null); setOverview(null); setCatalog(null); setCompletion(null); }
       setError(code); setBusy(false); mutation.current = false;
     }
   }
@@ -299,6 +348,9 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
   const detail = academy ? `?academy=${academy}${selectedInvoice ? `&invoice=${selectedInvoice}` : ''}#academy-billing` : '';
   const other = platform ? `/${ar ? 'en' : 'ar'}/platform/commerce${detail}` : `/${ar ? 'en' : 'ar'}/workspace/${ownerAcademy}/platform-plan`;
 
+  const initialLoading = busy && !context && !error && !pending;
+  const isRefreshing = (busy || refreshing) && !initialLoading;
+
   return <WorkspaceShell role={context ? view : 'workspace'} module="operations" locale={locale}
     context={context ? (platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}
     title={title} homeHref={platform ? `/${locale}/platform` : `/${locale}/workspace`} languageHref={other}
@@ -311,15 +363,34 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
         <div className="apex-studio-title">
           <span className="apex-role-badge">{context ? (platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}</span>
           <h1>{title}</h1>
-          <p>{t('Synthetic trial amounts use fictional units.', 'المبالغ التجريبية بوحدات افتراضية.')}</p>
+          <p>{platform ? t('Manage platform plans, academy subscriptions, invoices, and demos.', 'إدارة خطط المنصة واشتراكات الأكاديميات والفواتير والعروض.') : t('Manage your academy subscription, invoices, and payment channels.', 'إدارة اشتراك الأكاديمية والفواتير وقنوات الدفع.')}</p>
         </div>
+        {isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
       </header>
+      {!platform && ownerAcademy && (
+        <nav className="apex-tabs" aria-label={t('Finance sections', 'أقسام المالية')}>
+          <Link href={`/${locale}/workspace/${ownerAcademy}/billing`} className="tab">
+            {t('Academy billing', 'فواتير الأكاديمية')}
+          </Link>
+          <Link href={`/${locale}/workspace/${ownerAcademy}/trainer-compensation`} className="tab">
+            {t('Trainer earnings', 'مستحقات المدربين')}
+          </Link>
+          <Link href={`/${locale}/workspace/${ownerAcademy}/platform-plan`} className="tab active" aria-current="page">
+            {t('Platform plan', 'خطة المنصة')}
+          </Link>
+        </nav>
+      )}
       {recoveryBlocked && <p role="alert" className="apex-recovery-panel">{errorMessage('recovery')}</p>}
-      {error && <p role="alert" className="apex-recovery-panel">{errorMessage(error)}</p>}
-      {notice && <p role="status" className="apex-role-badge">{notice}</p>}
-      {busy && <p role="status">{t('Loading or saving…', 'جارٍ التحميل أو الحفظ…')}</p>}
+      {error && <div role="alert" className="apex-recovery-panel">
+        <p>{errorMessage(error)}</p>
+        {error === 'sign_in_required' ? (
+          <div className="journey-actions"><Link className="button primary" href={`/${locale}/sign-in`}>{t('Sign in', 'تسجيل الدخول')}</Link></div>
+        ) : !pending ? (
+          <div className="journey-actions"><Button disabled={busy} onClick={() => void load()}>{t('Try again', 'حاول مجدداً')}</Button></div>
+        ) : null}
+      </div>}
       {pending && <section role="status" className="apex-recovery-panel"><p style={{ margin: 0 }}>{t('An original operation needs confirmation. Do not submit it again.', 'تحتاج العملية الأصلية إلى تأكيد. لا ترسلها مرة أخرى.')}</p><Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
-      {error && !pending && <Button disabled={busy} onClick={() => void load()}>{t('Reload billing', 'إعادة تحميل الفوترة')}</Button>}
+      {initialLoading && <SkeletonPage variant="table" delayMs={150} label={t('Loading billing…', 'جارٍ تحميل الفوترة…')} />}
       {context && <>
         {academy && context.commercialStatus && <section id="commercial-status" aria-labelledby="commercial-status-title" className="apex-plan-card">
           <h2 id="commercial-status-title">{t('Commercial status', 'الحالة التجارية')}</h2>
@@ -413,7 +484,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
                   demoAcademyId={demo.academyId}
                   onConverted={newAcademyId => {
                     setConvertingDemoId(null);
-                    setNotice(t('Demo converted to a real academy.', 'تم تحويل العرض التجريبي إلى أكاديمية حقيقية.'));
+                    showToast(t('Demo converted to a real academy.', 'تم تحويل العرض التجريبي إلى أكاديمية حقيقية.'), 'success');
                     setAcademy(newAcademyId);
                   }}
                 />
@@ -454,7 +525,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
               <li className="apex-checklist-row is-warning"><span className="apex-checklist-label">{t('Paymob Egypt — On hold.', 'بايموب مصر — قيد الإيقاف المؤقت.')}</span></li>
               <li className="apex-checklist-row is-warning"><span className="apex-checklist-label">{t('Whop International — On hold.', 'Whop الدولي — قيد الإيقاف المؤقت.')}</span></li>
             </ul>
-            <p role="status" style={{ margin: 0 }}>
+            <p className="muted" style={{ margin: 0 }}>
               {t(
                 'Online payment providers (Paymob Egypt and Whop International) are currently on hold. Manual Prepaid (InstaPay / Wallet) is active.',
                 'مزودا الدفع الإلكتروني (بايموب مصر وWhop الدولي) قيد الإيقاف المؤقت حالياً. الدفع اليدوي المسبق (إنستاباي / المحفظة) نشط.',

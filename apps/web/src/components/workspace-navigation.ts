@@ -2,28 +2,124 @@ import { isCivilDay } from '@/lib/experience-format';
 import { ownerNavigation } from './owner-navigation';
 import type { NavigationItem } from './workspace-shell';
 
-const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+
+function isOwnerHubActive(itemHref: string, base: string, active: string | undefined): boolean {
+  if (!active) return false;
+  if (active === itemHref) return true;
+  if (itemHref === `${base}/calendar`) {
+    return (
+      active.startsWith(`${base}/calendar/`) ||
+      active === `${base}/programs` ||
+      active.startsWith(`${base}/programs/`)
+    );
+  }
+  if (itemHref === `${base}/players`) {
+    return active.startsWith(`${base}/players/`) || active.startsWith(`${base}/class-media/`);
+  }
+  if (itemHref === `${base}/attendance/scan`) {
+    return active === `${base}/attendance` || active.startsWith(`${base}/attendance/`);
+  }
+  if (itemHref === `${base}/billing`) {
+    return (
+      active.startsWith(`${base}/billing/`) ||
+      active === `${base}/trainer-compensation` ||
+      active.startsWith(`${base}/trainer-compensation/`) ||
+      active === `${base}/platform-plan` ||
+      active.startsWith(`${base}/platform-plan/`)
+    );
+  }
+  if (itemHref === `${base}/support`) {
+    return active === base || active.startsWith(`${base}/support/`);
+  }
+  return itemHref !== base && active.startsWith(`${itemHref}/`);
+}
 
 /** Presentation-only route catalogue. Every destination checks current server authority. */
-export function workspaceNavigation(locale: string, academy: string, role: 'owner'|'trainer'|'guardian', existing: NavigationItem[], guardianLink?: string): NavigationItem[] {
-  const ar=locale==='ar',t=(en:string,arabic:string)=>ar?arabic:en,base=`/${locale}/workspace/${academy}`;
-  const active=existing.find(item=>item.current)?.href.split(/[?#]/)[0];
-  const items:NavigationItem[]=role==='owner'?ownerNavigation(locale,academy,undefined):[
-    {href:`${base}/${role}/home`,label:role==='trainer'?t('Today','اليوم'):t('Home','الرئيسية'),module:role==='guardian'?'family':'operations'},
-    {href:`${base}/${role}/calendar`,label:t('Calendar','التقويم'),module:'training'},
-    {href:role==='trainer'?`${base}/trainer/schedule`:`${base}/guardian/training`,label:role==='trainer'?t('My sessions','تدريباتي'):t('Training & attendance','التدريبات والحضور'),module:'attendance'},
-    ...(role==='guardian'?[{href:`${base}/guardian/billing`,label:t('Billing','الفواتير'),module:'family' as const}]:[]),
-    ...(role==='trainer'?[{href:`${base}/trainer/compensation`,label:t('My earnings','مستحقاتي'),module:'operations' as const}]:[]),
-    {href:role==='trainer'?`${base}/development`:`${base}/guardian/development`,label:t('Development','التطور'),module:'development'},
-  ];
-  const gallery = existing.find(item => item.href === base + '/gallery');
+export function workspaceNavigation(
+  locale: string,
+  academy: string,
+  role: 'owner' | 'trainer' | 'guardian',
+  existing: NavigationItem[],
+  guardianLink?: string,
+): NavigationItem[] {
+  const ar = locale === 'ar';
+  const t = (en: string, arabic: string) => (ar ? arabic : en);
+  const base = `/${locale}/workspace/${academy}`;
+  const active = existing.find((item) => item.current)?.href.split(/[?#]/)[0];
+  const items: NavigationItem[] =
+    role === 'owner'
+      ? ownerNavigation(locale, academy, undefined)
+      : [
+          {
+            href: `${base}/${role}/home`,
+            label: role === 'trainer' ? t('Today', 'اليوم') : t('Home', 'الرئيسية'),
+            module: role === 'guardian' ? 'family' : 'operations',
+          },
+          {
+            href: `${base}/${role}/calendar`,
+            label: t('Calendar', 'التقويم'),
+            module: 'training',
+          },
+          {
+            href: role === 'trainer' ? `${base}/trainer/schedule` : `${base}/guardian/training`,
+            label:
+              role === 'trainer'
+                ? t('My sessions', 'تدريباتي')
+                : t('Training & attendance', 'التدريبات والحضور'),
+            module: 'attendance',
+          },
+          ...(role === 'guardian'
+            ? [
+                {
+                  href: `${base}/guardian/billing`,
+                  label: t('Billing', 'الفواتير'),
+                  module: 'family' as const,
+                },
+              ]
+            : []),
+          ...(role === 'trainer'
+            ? [
+                {
+                  href: `${base}/trainer/compensation`,
+                  label: t('My earnings', 'مستحقاتي'),
+                  module: 'operations' as const,
+                },
+              ]
+            : []),
+          {
+            href: role === 'trainer' ? `${base}/development` : `${base}/guardian/development`,
+            label: t('Development', 'التطور'),
+            module: 'development',
+          },
+        ];
+  const gallery = existing.find((item) => item.href === base + '/gallery');
   if (role === 'owner' && gallery) items.push(gallery);
   // Keep routes canonical and carry only the approved navigation hints.
-  const calendarPath=`${base}/calendar`;
-  const proposed=role==='owner'?existing.find(item=>item.href.startsWith(calendarPath+'?'))?.href:undefined;
-  const query=new URLSearchParams(proposed?.slice(calendarPath.length+1).split('#')[0]);
-  const anchor=query.getAll('anchor');
-  const calendarHref=anchor.length===1&&isCivilDay(anchor[0])?`${calendarPath}?anchor=${anchor[0]}`:calendarPath;
-  const childQuery=role==='guardian'&&guardianLink&&uuidPattern.test(guardianLink)?`?link=${guardianLink}`:'';
-  return items.filter(item=>item.href!==`/${locale}/workspace`).map(item=>({...item,href:item.href===calendarPath?calendarHref:item.href+childQuery,current:active===item.href || Boolean(item.href!==base && active?.startsWith(item.href+'/'))}));
+  const calendarPath = `${base}/calendar`;
+  const proposed =
+    role === 'owner'
+      ? existing.find((item) => item.href.startsWith(calendarPath + '?'))?.href
+      : undefined;
+  const query = new URLSearchParams(proposed?.slice(calendarPath.length + 1).split('#')[0]);
+  const anchor = query.getAll('anchor');
+  const calendarHref =
+    anchor.length === 1 && isCivilDay(anchor[0]) ? `${calendarPath}?anchor=${anchor[0]}` : calendarPath;
+  const childQuery =
+    role === 'guardian' && guardianLink && uuidPattern.test(guardianLink)
+      ? `?link=${guardianLink}`
+      : '';
+  return items
+    .filter((item) => item.href !== `/${locale}/workspace`)
+    .map((item) => {
+      const current =
+        role === 'owner'
+          ? isOwnerHubActive(item.href, base, active)
+          : active === item.href || Boolean(item.href !== base && active?.startsWith(item.href + '/'));
+      return {
+        ...item,
+        href: item.href === calendarPath ? calendarHref : item.href + childQuery,
+        current,
+      };
+    });
 }

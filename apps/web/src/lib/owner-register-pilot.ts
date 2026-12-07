@@ -1,5 +1,6 @@
 /** Inactive lifecycle for the approved personal-device register. The future
  * workspace owns the verified subject, lifetime and immediate UI masking. */
+import { combineSignals, timeoutSignal } from './abort-signal';
 import {openLocalRegister, type LocalRegisterRepository, type RegisterScope, type RecoveryTicket} from './local-register-repository';
 import {registerDownloadCoordinator} from './register-download-coordinator';
 import {registerOriginalDispatch} from './register-original-dispatch';
@@ -53,7 +54,7 @@ async function post(path: string, body: unknown, signal: AbortSignal, scope?: Re
 }
 
 export function ownerRegisterPilot(input: RegisterContext, scopeSignal: AbortSignal, assertAccount = () => {}, beforeOnline?:RegisterSessionCheck) {
-  const ended = new AbortController(), lifetime = AbortSignal.any([scopeSignal,ended.signal]);
+  const ended = new AbortController(), lifetime = combineSignals([scopeSignal, ended.signal]);
   const {subject, academy, event} = {...input};
   identifier(academy); identifier(event);
   if (!/^user_[a-zA-Z0-9_]{1,120}$/.test(subject)) refuse('invalid_scope');
@@ -103,7 +104,7 @@ export function ownerRegisterPilot(input: RegisterContext, scopeSignal: AbortSig
     let grant: Record<string,unknown>;
     try {
       grant = record(await post('/api/register-key',{subject,academy,event,device:slot.device,...recoverScope},
-        AbortSignal.any([lifetime,AbortSignal.timeout(20000)]),undefined,beforeOnline));
+        combineSignals([lifetime, timeoutSignal(20000)]),undefined,beforeOnline));
     } catch (error) {
       if (error instanceof RegisterAuthorityLoss) await lose(slot,'known_denial');
       throw error;
@@ -156,7 +157,7 @@ export function ownerRegisterPilot(input: RegisterContext, scopeSignal: AbortSig
     await activation(false);
     return operate(async (repo,scope,fence) => {
       const result = await registerDownloadCoordinator(repo,academy,(command,signal)=>
-        post('/api/register-download',command,AbortSignal.any([signal,AbortSignal.timeout(20000)]),scope,beforeOnline),lifetime).prepare(event);
+        post('/api/register-download',command,combineSignals([signal, timeoutSignal(20000)]),scope,beforeOnline),lifetime).prepare(event);
       await repo.noteReplicaVerification(result.verifiedAt,fence);
       return result.kind;
     });

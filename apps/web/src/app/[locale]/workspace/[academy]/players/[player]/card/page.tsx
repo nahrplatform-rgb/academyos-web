@@ -1,2 +1,3 @@
-import{auth}from'@clerk/nextjs/server';import{notFound}from'next/navigation';import QrWorkspace from'@/components/qr-workspace';
+import type{Metadata}from'next';import{auth}from'@clerk/nextjs/server';import{notFound}from'next/navigation';import QrWorkspace from'@/components/qr-workspace';
+export async function generateMetadata({params}:{params:Promise<{locale:string;academy:string;player:string}>}):Promise<Metadata>{const{locale}=await params;return{title:locale==='ar'?'بطاقة QR للاعب · AcademyOS':'Player QR Card · AcademyOS'};}
 export default async function Page({params}:{params:Promise<{locale:string;academy:string;player:string}>}){await auth.protect();const p=await params;if(!/^[a-f0-9-]{36}$/i.test(p.academy)||!/^[a-f0-9-]{36}$/i.test(p.player))notFound();return <QrWorkspace {...p} view="card"/>}
