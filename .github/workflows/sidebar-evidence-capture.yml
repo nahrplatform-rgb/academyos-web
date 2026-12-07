@@ -57,10 +57,8 @@ jobs:
         run: |
           shopt -s nullglob
           for log in design/app-experience-review/captures/*.log; do
-            if grep -qE 'Error:|Timed out|AssertionError|FAIL' "$log"; then
-              printf '\n%s\n' "$log"
-              grep -E 'Error:|Timed out|AssertionError|FAIL' "$log" | tail -8
-            fi
+            printf '\n%s\n' "$log"
+            grep -E -B 1 -A 9 -m 3 'ERROR|Error|Timed out|AssertionError|FAIL|Locator:' "$log" | tail -34 || true
           done
   runtime:
     name: Verify portal navigation and runtime receipts
@@ -102,6 +100,7 @@ jobs:
           }
           run_test scripts/register-download/test_browser.mjs
           run_test scripts/workspace-launch/test.mjs
+          run_test scripts/workspace-download/test_api.mjs
           run_test scripts/workspace-download/test_transport.mjs
           run_test scripts/offline-register/test_dispatch.mjs
           run_test scripts/working-day/test_owner_next.mjs --record
