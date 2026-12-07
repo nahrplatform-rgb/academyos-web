@@ -136,6 +136,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
   const [busy, setBusy] = useState(false);
   const [initialLoaded, setInitialLoaded] = useState(false);
   const [error, setError] = useState('');
+  const [recoveryOutcome, setRecoveryOutcome] = useState<'deleting' | 'confirmed' | null>(null);
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [batchRunning, setBatchRunning] = useState(false);
   const [opened, setOpened] = useState<string | null>(null);
@@ -334,6 +335,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     mutation.current = true;
     setBusy(true);
     setError('');
+    setRecoveryOutcome(null);
     setUploads(previous => previous.map(item => item.id === entry.id ? { ...item, stage: 'uploading', error: undefined } : item));
     let item = entry.item;
     try {
@@ -402,6 +404,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     mutation.current = true;
     setBusy(true);
     setError('');
+    setRecoveryOutcome(null);
     try {
       const result = await command(name, fields);
       if (name === 'withdraw' || name === 'delete' || (name === 'consent' && fields.allowed === false)) setOpened(null);
@@ -425,6 +428,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     mutation.current = true;
     setBusy(true);
     setError('');
+    setRecoveryOutcome(null);
     try {
       const result = await send<{ id?: string; state?: string; missing?: boolean }>(academy, event, {
         action: 'recover', operation: pending.operation,
@@ -452,12 +456,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
             error: resumed.state === 'draft' ? undefined : 'resume_upload' }
           : item));
       }
-      showToast(
-        resumed.state === 'deleting'
-          ? t('Deletion is pending. Check the original operation again.', 'الحذف قيد التنفيذ. تحقق من العملية الأصلية مجددًا.')
-          : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'),
-        resumed.state === 'deleting' ? 'info' : 'success',
-      );
+      setRecoveryOutcome(resumed.state === 'deleting' ? 'deleting' : 'confirmed');
       await load();
     } catch (cause) {
       const code = cause instanceof Failure ? cause.code : 'unavailable';
@@ -473,6 +472,7 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
     if (busy || pendingRef.current || mutation.current) return;
     mutation.current = true;
     setBusy(true);
+    setRecoveryOutcome(null);
     setError('');
     try {
       const result = await send<{ items: { state: string }[]; receipts: { more: boolean } }>(academy, event, { action: 'cleanup' });
@@ -532,6 +532,9 @@ function ClassMedia({ locale, academy, event, subject, chunkedUploads, fromGalle
       </nav>}
       {recoveryBlocked && <p role="alert" className="apex-recovery-panel">{errorText('recovery')}</p>}
       {error && <p role="alert" className="apex-recovery-panel">{error === 'batch_limit' ? t('Keep at most 10 prepared photos at a time. Upload or clear a selection first.', 'احتفظ بعشر صور مجهزة كحد أقصى في كل مرة. ارفع الصور أو امسح اختيارًا أولًا.') : errorText(error)}</p>}
+      {context && recoveryOutcome && <p role="status" className="notice">{recoveryOutcome === 'deleting'
+        ? t('Deletion is pending. Check the original operation again.', 'الحذف قيد التنفيذ. تحقق من العملية الأصلية مجددًا.')
+        : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.')}</p>}
       {pending && <section role="status" className="apex-focus-card apex-recovery-panel"><p>{t('An original operation needs confirmation.', 'تحتاج العملية الأصلية إلى تأكيد.')}</p>
         <Button className="primary" disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button></section>}
       {!context && !busy && initialLoaded && <div className="apex-planning-card"><Button onClick={() => void load()}>{t('Reload photos', 'إعادة تحميل الصور')}</Button></div>}

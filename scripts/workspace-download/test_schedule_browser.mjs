@@ -47,7 +47,7 @@ const bundle = await build({
         contents: path === '@clerk/nextjs'
           ? "export const useUser=()=>({isLoaded:true,user:{id:'user_owner'}});export const UserButton=()=>null;"
           : path === 'next/navigation'
-            ? 'export const useRouter=()=>({push:href=>location.assign(href)});'
+            ? 'export const usePathname=()=>location.pathname;export const useParams=()=>({locale:location.pathname.split(\'/\')[1]});export const useRouter=()=>({push:href=>location.assign(href)});'
             : path === 'next/dynamic' ? 'import {lazy} from "react"; export default lazy;'
             : 'export default function Link({children,prefetch,...props}){return <a {...props}>{children}</a>}',
       }));

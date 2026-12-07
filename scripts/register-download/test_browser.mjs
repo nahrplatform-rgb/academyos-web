@@ -14,10 +14,11 @@ import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
 
 const root = resolve(import.meta.dirname, '../..'), require = createRequire(import.meta.url);
+const database = 'https://snpphkenmvmhpjstbeul.supabase.co';
 const sources = ['apps/web/src/lib/register-download.ts', 'apps/web/src/lib/register-download-coordinator.ts',
   'apps/web/src/app/api/register-download/route.ts', 'apps/web/src/lib/local-register-repository.ts',
   'apps/web/src/lib/local-register-codec.ts', 'apps/web/src/lib/local-register-crypto.ts',
-  'apps/web/src/lib/onboarding-gateway.ts', 'scripts/register-download/test_browser.mjs',
+  'apps/web/src/lib/onboarding-server.ts', 'apps/web/src/lib/onboarding-gateway.ts', 'scripts/register-download/test_browser.mjs',
   'scripts/register-download/bridge.py', 'scripts/register-key/bound_fixture.py',
   'apps/web/src/lib/register-scope-transport.ts', 'supabase/migrations/20261104013632_owner_register_bound_transport.sql', 'scripts/register-download/test_boundary.py',
   'supabase/migrations/20261103165604_owner_register_download_contract.sql'];
@@ -56,20 +57,27 @@ const db = (command) => new Promise((resolve,reject) => {
   const id = ++sequence;pending.set(id,{resolve,reject,action:command.action});bridge.stdin.write(JSON.stringify({...command,id})+'\n');
 });
 const adapters = {
-  state: `export const state={session:0,rpcCalls:0,limits:[],who:'user_owner',rate:{success:true},execute:null};`,
-  server: `import {state}from'test:state';export class JourneyError extends Error{constructor(code,http){super(code);this.code=code;this.http=http}}export async function onboardingSession(){state.session++;return{subject:state.who,client:{}}}export async function rpc(c,name,args){state.rpcCalls++;if(name!=='x20_register_download_v1')throw new Error('Unexpected RPC');try{return await state.execute(args,state.who)}catch{throw new JourneyError('denied',403)}}`,
-  limiter: `import{state}from'test:state';export const stagingRedis=()=>({});export const rateLimitSubject=s=>s;export const rateLimitAllowed=r=>r.success&&r.reason!=='timeout';export function stagingLimiter(r,p,n){return{limit:async()=>{state.limits.push({prefix:p,limit:n});if(state.rate==='throw')throw new Error('Unavailable');return state.rate}}}`,
+  state: `export const state={session:0,rpcCalls:0,limits:[],who:'user_owner',rate:{success:true}};`,
+  clerk: `import {state} from 'test:state';
+    export async function auth(){state.session++;return{userId:state.who,getToken:async()=> 'fictional-token'};}
+    export async function clerkClient(){throw new Error('Unexpected provider directory lookup');}`,
+  limiter: `import{state}from'test:state';export const stagingRedis=()=>({});export const rateLimitSubject=s=>s;export const rateLimitAllowed=r=>r.success&&r.reason!=='timeout';export function stagingLimiter(r,p,n){return{limit:async subject=>{state.limits.push({prefix:p,limit:n,subject});if(state.rate==='throw')throw new Error('Unavailable');return state.rate}}}`,
+  serverOnly: '',
 };
 const api = (await build({stdin: {contents: `export{POST}from'${root}/apps/web/src/app/api/register-download/route.ts';export{NextRequest}from'next/server';export{state}from'test:state';`,resolveDir:root},
   bundle:true,write:false,format:'esm',platform:'node',packages:'external',plugins:[{name:'explicit-fixtures',setup(b){
     b.onResolve({filter:/^test:state$/},()=>({path:'state',namespace:'fixture'}));
-    for(const [path,name]of[['@/lib/onboarding-server','server'],['@/lib/rate-limit','limiter']])b.onResolve({filter:new RegExp('^'+path+'$')},()=>({path:name,namespace:'fixture'}));
-    b.onResolve({filter:/^next\/server$/},()=>({path:require.resolve('next/server'),external:true}));
+    b.onResolve({filter:/^@clerk\/nextjs\/server$/},()=>({path:'clerk',namespace:'fixture'}));
+    b.onResolve({filter:/^(\.\/rate-limit|@\/lib\/rate-limit)$/},()=>({path:'limiter',namespace:'fixture'}));
+    b.onResolve({filter:/^server-only$/},()=>({path:'serverOnly',namespace:'fixture'}));
+    b.onResolve({filter:/^(next\/server|@supabase\/supabase-js)$/},v=>({path:require.resolve(v.path),external:true}));
     b.onLoad({filter:/.*/,namespace:'fixture'},v=>({contents:adapters[v.path],loader:'js'}));
   }}]})).outputFiles[0].text;
 await writeFile(join(temp,'api.mjs'),api);
 const {POST,NextRequest,state} = await import(pathToFileURL(join(temp,'api.mjs')));
-const env = {APP_ENV: process.env.APP_ENV, LOCAL_REGISTER_TRANSFER_ENABLED: process.env.LOCAL_REGISTER_TRANSFER_ENABLED};
+const realFetch=globalThis.fetch;
+const env=Object.fromEntries(['APP_ENV','LOCAL_REGISTER_TRANSFER_ENABLED','ONBOARDING_PROOF_KEY',
+  'NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'].map(k=>[k,process.env[k]]));
 const browserEntry = `import{openLocalRegister,LOCAL_REGISTER_DATABASE}from'./apps/web/src/lib/local-register-repository.ts';
 import{registerDownloadCoordinator}from'./apps/web/src/lib/register-download-coordinator.ts';import*as protocol from'./apps/web/src/lib/register-download.ts';
 import{registerScopeHeaders}from'./apps/web/src/lib/register-scope-transport.ts';
@@ -109,8 +117,22 @@ const waitComplete=async()=>{const deadline=Date.now()+15000;while(!blocked){if(
 const release=()=>{if(blocked){blocked.res.writeHead(blocked.status,{'content-type':'application/json'});blocked.res.end(blocked.body);blocked=null}holdComplete=false;};
 try{
   await ready;
-  state.execute=(args,who)=>db({action:'rpc',args,who});
-  process.env.APP_ENV='staging';delete process.env.LOCAL_REGISTER_TRANSFER_ENABLED;
+  Object.assign(process.env,{APP_ENV:'staging',ONBOARDING_PROOF_KEY:'a'.repeat(64),
+    NEXT_PUBLIC_SUPABASE_URL:database,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'synthetic-publishable-key'});
+  delete process.env.LOCAL_REGISTER_TRANSFER_ENABLED;
+  globalThis.fetch=async(input,init)=>{
+    assert.equal(String(input),database+'/rest/v1/rpc/x20_register_download_v1');
+    assert.equal(init.method,'POST');
+    assert.equal(init.cache,'no-store');
+    const proof=JSON.parse(new Headers(init.headers).get('x-academyos-gateway'));
+    assert.equal(proof.subject,state.who);
+    state.rpcCalls++;
+    try {
+      return Response.json(await db({action:'rpc',args:JSON.parse(init.body),who:proof.subject}));
+    } catch {
+      return Response.json({code:'42501',message:'Synthetic refusal'},{status:403});
+    }
+  };
   const sample={action:'manifest',academy:randomUUID(),event:randomUUID(),expected:null,after:null};
   const send=(body,headers={})=>POST(new NextRequest('https://staging.academy.nahr.dev/api/register-download',{method:'POST',headers:{origin:'https://staging.academy.nahr.dev','content-type':'application/json','x-academyos-register-namespace':randomUUID(),
     'x-academyos-register-device':randomUUID(),'x-academyos-original-subject':'user_owner',...headers},body:JSON.stringify(body)}));
@@ -122,7 +144,8 @@ try{
   }
   response=await send(sample,{origin:'https://foreign.example'});assert.equal(response.status,403);
   for(const rate of [{success:false},{success:true,reason:'timeout'},'throw']){state.rate=rate;response=await send(sample);assert.equal(response.status,rate==='throw'?503:429);assert.equal(state.rpcCalls,0)}
-  assert.ok(state.limits.every(x=>x.prefix==='onboarding-entry-read'&&x.limit===60));state.rate={success:true};
+  assert.deepEqual(state.limits,Array.from({length:3},()=>({prefix:'onboarding-read',limit:120,subject:'user_owner'})));
+  state.rate={success:true};
   pass('Invalid/oversize/forged-scope bodies, foreign origin and exhausted/timed-out/unavailable limiter never reach the database');
   await new Promise(a=>server.listen(0,'127.0.0.1',a));const origin=`http://127.0.0.1:${server.address().port}`;
   browser=await chromium.launch();context=await browser.newContext();page=await context.newPage();
@@ -242,6 +265,7 @@ try{
   await writeFile(evidence,JSON.stringify({passed:true,hashes,checks,metrics,scope:'Actual route with fictional identity/rate/PostgREST adapters -> disposable PG17 -> real Chromium WebCrypto/IndexedDB/coordinator. Local timings include fixture bridge/psql startup, not hosted percentiles, Clerk/key custody/provider quotas or independent security. No product caller, hosted migration, enablement or promotion.'},null,2)+'\n');
   console.log(JSON.stringify({passed:true,cases:checks.length,metrics}));
 }catch(error){console.error('Completed cases:',checks.map(c=>c.case));throw error;}finally{
+  globalThis.fetch=realFetch;
   release();await context?.close();await browser?.close();await new Promise(a=>server.listening?server.close(a):a());
   lines.close();bridge.stdin.end(JSON.stringify({action:'close',id:++sequence})+'\n');
   await new Promise(a=>{if(bridge.exitCode!==null)a();else bridge.once('exit',a)});
