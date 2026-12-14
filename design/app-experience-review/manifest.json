@@ -1,6 +1,6 @@
 {
-  "source": "7ef1f1fe8f9718a7f3b25220eca9fdc754cf5f63",
-  "generatedAt": "2026-12-14T18:36:44.030Z",
+  "source": "0bdd54afae7e892df25fce89d2ecb7f1f473978f",
+  "generatedAt": "2026-12-14T23:21:00.003Z",
   "inputs": {
     "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
     "apps/web/src/app/[locale]/invitation/page.tsx": "a186f1721ef83de6ae6af90496bf94341684b2aff204386a75aca9add3395f45",
@@ -75,7 +75,7 @@
     "apps/web/src/components/date-planning-workspace.tsx": "d4b01d331ab720f56b9907cabc56e8bd0a011556bc0ac71836c23468080a2cc2",
     "apps/web/src/components/demo-conversion-flow.tsx": "8e4858a290acfbcf2831e06d32023f4d524c7437d4f444180af89a5f937b1193",
     "apps/web/src/components/development-workspace.tsx": "64e072ea8a584b743431471f43477daf8f52aaa8a4f614e8efbd6db8b176a265",
-    "apps/web/src/components/experience-workspace.tsx": "e0aa0d7141790cb744ec1ce272f47c89fdffd5b69c4d2b7ce2f5d26dceded7b7",
+    "apps/web/src/components/experience-workspace.tsx": "928ad2e50f62d9b743a3db95841595ec24d4f441cbc85689558d004c92578509",
     "apps/web/src/components/guardian-training-workspace.tsx": "284128a93125f8d6e8bcf6807fe60b32e92f7806ce7ecabdfd5eb90059e7061f",
     "apps/web/src/components/guardian-workspace.tsx": "f8ff4b9f597b6258e4f972b02b258ef756ed03408212b0078b5198de01c3744b",
     "apps/web/src/components/mrr-dashboard.tsx": "77371eb249bc5623e1477b0f5d29a7b47170b956c6a85b710cf4c0d493beb123",
@@ -126,7 +126,7 @@
     "apps/web/src/components/workspace-navigation.ts": "85ca8cdf0d7933338c7aa3668a380093f3c5705c77cf69cc0006542c3d14d7b6",
     "apps/web/src/components/workspace-panel-icon.tsx": "25e6d38f430db0de251d1a81cfae9811600eb4421d121ca4630fbcab908cac4f",
     "apps/web/src/components/workspace-panes.tsx": "8692a80e19e15faccf34d5ad1eca787c226daf659c71648ffa7fc02fba5df31c",
-    "apps/web/src/components/workspace-runtime.tsx": "5b77389a686841188ba863fe018b72e725d4ebf429c71a63b494bd791d2662ab",
+    "apps/web/src/components/workspace-runtime.tsx": "04245ed1daafccfab863bc83e774211908bc8429c58a5dbd4bec5de1caeb7de2",
     "apps/web/src/components/workspace-separator.tsx": "84057c44609389e5aab29eabfeb93192c5947f5720ac5291e9d1cf9c0614da5f",
     "apps/web/src/components/workspace-shell-context.tsx": "0f8112d67afe44ce228de62185fbbcf1f3fcb3dbb98325dd0c7576ab997a9899",
     "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
@@ -221,9 +221,9 @@
     "supabase/migrations/20261208120000_ex30_prepaid_history_documents.sql": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77",
     "supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec"
   },
-  "capturePackSha256": "e164f3e3b49d00757817b070e0288afec1d44c1fdf52895a5923c432809558a0",
-  "htmlSha256": "60626e00abc731ff2b64f0e08dbf1edc0b146ad742f37f30ba4bd83f5b7e4da6",
-  "frames": 2764,
+  "capturePackSha256": "a4f6bb2fb046285739eba9b6a5d737452e9e6e4a724313dddca31a50d98a3540",
+  "htmlSha256": "70e71f839390084ac60a430578d96856cdbb2ae208bb5f36bfc47295f6146291",
+  "frames": 2768,
   "transitions": 3385,
   "sourceFiles": 127,
   "sourceLiterals": 17366,
@@ -290,7 +290,7 @@
     },
     {
       "id": "experience-projections",
-      "frames": 72
+      "frames": 73
     },
     {
       "id": "workspace-layout",
@@ -298,15 +298,15 @@
     },
     {
       "id": "billing",
-      "frames": 117
+      "frames": 124
     },
     {
       "id": "trainer-compensation",
-      "frames": 122
+      "frames": 125
     },
     {
       "id": "platform-commerce",
-      "frames": 395
+      "frames": 388
     },
     {
       "id": "class-media",
