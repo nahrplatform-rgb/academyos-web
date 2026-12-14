@@ -1,0 +1,26 @@
+{
+  "variant": "confirmed",
+  "message": "TimeoutError: page.waitForEvent: Timeout 30000ms exceeded while waiting for event \"framenavigated\"\n=========================== logs ===========================\nwaiting for event \"framenavigated\"\n============================================================",
+  "peopleActions": [
+    "list"
+  ],
+  "transferActions": [
+    "prepare",
+    "manifest",
+    "page",
+    "complete",
+    "page",
+    "complete",
+    "page",
+    "complete",
+    "page",
+    "complete"
+  ],
+  "canonical": {
+    "registration": null,
+    "totalPlayers": 0,
+    "peopleRevision": "10"
+  },
+  "text": "Back online — switch to live view when ready.\nSwitch to live view\nStay offline\nSkip to content\nAcademyOS\n\nSynthetic Academy\n\nAcademy Owner\nSwitch workspace\n\nWORKSPACE\n\nToday\n\nOPERATIONS\n\nCalendar\nPlayers\nAttendance\nTrainers\n\nBUSINESS\n\nFinance\nDevelopment\nSettings & Support\nOnline\nOffline\nع\n\nStaging · Synthetic data only\n\nPlayers\nFind anything\n⌘ K\nAppearance\nPeople workspace\nPlayers\n\nSynthetic branch\n\nRefresh view\nLoaded rows\n0\nDirectory view\nOn this device\nFind a player by name\nRegister player\n\nNo players registered yet. Register the first fictional player.\n\n0 players on this page\n\nPlayer directory\nPLAYER\tBRANCH\nFirst page\nUp to 25 players per page. Contact details appear only in profiles.\nCurrent task\n📍\n⤢\nDirectory guide\nWorking with players\n\nSelect a saved player to inspect their profile. New registration keeps duplicate review and confirmation separate.\n\nSynthetic branch",
+  "pageErrors": []
+}

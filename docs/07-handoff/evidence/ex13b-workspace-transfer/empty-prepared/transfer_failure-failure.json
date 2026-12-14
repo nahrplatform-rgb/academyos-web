@@ -1,0 +1,47 @@
+{
+  "variant": "transfer_failure",
+  "message": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'manifest',\n    'page',\n    'manifest',\n    'page',\n    'manifest',\n+   'manifest',\n    'page',\n+   'manifest',\n+   'page',\n    'complete'\n  ]\n",
+  "peopleActions": [
+    "list",
+    "candidates",
+    "create",
+    "profile"
+  ],
+  "transferActions": [
+    "prepare",
+    "manifest",
+    "page",
+    "complete",
+    "page",
+    "complete",
+    "page",
+    "complete",
+    "page",
+    "complete",
+    "manifest",
+    "page",
+    "manifest",
+    "page",
+    "manifest",
+    "manifest",
+    "page",
+    "manifest",
+    "page",
+    "complete"
+  ],
+  "canonical": {
+    "registration": {
+      "audits": 1,
+      "result": {
+        "version": 1,
+        "player_id": "fa602ca3-3e0a-4cab-a85e-8d99a8132fe3"
+      },
+      "players": 1,
+      "operations": 1
+    },
+    "totalPlayers": 1,
+    "peopleRevision": "11"
+  },
+  "text": "Skip to content\nAcademyOS\n\nSynthetic Academy\n\nAcademy Owner\nSwitch workspace\n\nWORKSPACE\n\nToday\n\nOPERATIONS\n\nCalendar\nPlayers\nAttendance\nTrainers\n\nBUSINESS\n\nFinance\nDevelopment\nSettings & Support\nOnline\nOnline\nع\n\nStaging · Synthetic data only\n\nPlayers\nFind anything\n⌘ K\nAppearance\nPeople workspace\nPlayers\n\nSynthetic branch\n\nRefresh view\nPlayers\nGallery\nLoaded rows\n1\nDirectory view\nOn this device\nFind a player by name\nSearch all names online\nRegister player\n\n1 player on this page\n\nPlayer directory\nPLAYER\tBRANCH\nSynthetic empty transfer_failure\tSynthetic branch\nFirst page\nUp to 25 players per page. Contact details appear only in profiles.\nCurrent task\n📍\n⤢\nDirectory guide\nWorking with players\n\nSelect a saved player to inspect their profile. New registration keeps duplicate review and confirmation separate.\n\nSynthetic branch",
+  "pageErrors": []
+}
