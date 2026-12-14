@@ -18,6 +18,18 @@ The Owner supplied and reported verification of the browse MCP setup on 15 Novem
 
 Provider, profile, local model catalog and MCP configuration changes require explicit Owner approval. The Owner's approved Codex provider names are `signor-prod` and `signor-cheap`. Credentials remain in their existing protected location. Keep secret values out of tool output, chat, configuration text and Git. The removed `signor-main` mapping requires explicit approval to reintroduce. The briefing supplies configuration context and grants no new spending or release authority.
 
+### Mac browser routing check
+
+On 27 November 2026, a direct connection to the installed Browse 0.1.5 MCP server tested the Nahr, Hieu and Dokkanni Chrome profiles using disposable named tabs and a loopback fixture. Each tab received exactly one click after a window switch, a second Nahr tab stayed at zero, and closed tab IDs were refused. Nahr's tab rejected navigation to a second loopback port outside its allowlist. Read-only staging checks confirmed Nahr as Academy Owner and Hieu as Platform Owner. Dokkanni reached the workspace chooser without a verified role.
+
+| Surface | Observed behavior and routing |
+|---|---|
+| Chrome Nahr and Hieu | Browse can target task-owned tabs by explicit profile and tab ID. Verify the live app role before working in either profile. |
+| Chrome Dokkanni | The same Browse tab controls passed. Verify the destination account and role for each task. |
+| Safari Personal and Shopify | The installed Browse relay covers Chrome-family browsers. Native Safari control followed the frontmost window. Both disposable tabs worked after explicitly selecting the intended window and taking a fresh snapshot. The existing Personal Paymob dashboard reopened signed in. Use a bounded foreground step or handoff for Safari-only work, and use the provider API where available for repeatable checks. |
+
+Codex had no Browse registration in this check. The direct local MCP connection exposed `execute`, `status` and `tabs`. Named tabs and per-tab origin limits were available. The required `session_new` tool was absent, so the earlier named-session rule still needs a compatible tool or an explicitly approved fallback for the particular task.
+
 ## Daily workflow
 
 1. Read the generated continuation, current checkpoint and relevant accepted contracts. Reconcile Git and preserve existing edits. Write the exact useful outcome, file ownership and required acceptance cases in that checkpoint.

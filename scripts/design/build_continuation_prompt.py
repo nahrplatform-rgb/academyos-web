@@ -123,11 +123,11 @@ Generated from `experience-execution.csv` and the v2 batch catalog. Do not edit 
 
 Reusable instruction: **Continue from the living continuation prompt.**
 
-Continue AcademyOS in `/Users/moamenghareeb/AcademyOS`. Inspect the actual tree/source and retain pre-existing edits, completed work, accepted rules, stable IDs and exact evidence.
+Continue AcademyOS in the assigned worktree. Use `/Users/moamenghareeb/AcademyOS` when no other worktree is assigned. Inspect the actual tree and retain pre-existing edits, completed work, accepted rules, stable IDs and exact evidence.
 
-When changing AI clients, start from [the portable handoff](../07-handoff/opencode-project-handoff-2026-11-12.md), then use this generated prompt and the current tracker. The handoff's dated release snapshot is historical after later checkpoints. One coordinator owns the working checkout. Record actual available tools and configured models. Keep the same delivery and promotion authority across clients.
+When changing AI clients, read the applicable client guidance in [the portable handoff](../07-handoff/opencode-project-handoff-2026-11-12.md). Use the latest checkpoint for release facts. One coordinator owns the working checkout. Record actual available tools and configured models. Keep the same delivery and promotion authority across clients.
 
-The reusable instruction means read these files afresh, reconcile the single current tracker row with Git and existing edits, then continue its next permitted connected checkpoint. Implement and verify authorized work, record evidence and update the tracker, and regenerate this prompt after a checkpoint or interruption. Continue through ready work until the requested outcome, a genuine blocker, required Owner decision or existing stopping condition. A handover-verification-only request stops after verification. The files carry continuity when earlier conversation context or Auto routing is unavailable.
+The reusable instruction means reconcile the active tracker row and its latest checkpoint with Git and existing edits, then continue its next permitted connected checkpoint. Implement and verify authorized work, record evidence and update the tracker, and regenerate this prompt after a checkpoint or interruption. Continue through ready work until the requested outcome, a genuine blocker, required Owner decision or existing stopping condition. A handover-verification-only request stops after verification. The files carry continuity when earlier conversation context or Auto routing is unavailable.
 
 Auto may classify this short request before reading the tracker. Determine complexity and required authority from the actual batch before implementation. If Auto cannot reconsider that context or its selected model is unsuitable, manually select an already authorized capable model for the same task. Balanced and Authority are reported paid Signor routes; verify the executed provider/model and spending authorization for manual calls too. The reported daily budget is a soft gate using estimated accounting. See the current delegation policy for evidence levels, estimated usage, explicit helpers and manual fallback limits.
 
@@ -137,12 +137,12 @@ For interaction with the user's browser, follow the [15 November browse session 
 
 ## Read in this order
 
-1. `AGENTS.md`, `docs/06-delivery/master-plan-v2/README.md` and `product-outcomes-and-simplicity.md` in that package.
-2. The single current tracker row, its batch definition, `baseline-and-coverage.md` and its evidence. Dated old next-step paragraphs cannot override the tracker.
+1. Apply `AGENTS.md` and applicable nested instructions. Reuse them if the client already supplied them. For a targeted task, inspect the affected source, tests and governing sections. For continuation, read the tracker header and single current row, **Current priority** and **Actual delivery status** below, and the latest applicable checkpoint in its evidence file.
+2. Open the relevant batch definition and use `docs/06-delivery/master-plan-v2/README.md` to find the applicable sections of the master plan, including `product-outcomes-and-simplicity.md` and `baseline-and-coverage.md` as needed. Search by heading or stable ID and expand the read when there is a dependency, exception or conflict. The tracker governs current priority.
 3. The applicable module specification, PYSA capability/field/adoption rows, new detail/decision dependencies and existing canonical action/loading/security contracts. Reference source is read-only; field/UI presence is not a verified end-to-end behavior. Read `source-conversation-review.md` for historical chat limits and `finance-simplification-and-control.md` for financial work.
 4. `docs/03-design/operations-design-reference.md`, the v2 UI/UX/sport/tenant specifications and verified design-tool register for affected work.
 5. `docs/06-delivery/local-data-and-sync-plan.md`, v2 local/sync/PWA specification, existing field/key/repository/original/conflict contracts and PW/WD cases for affected work. Use the Shift iOS mechanism review as reference, not imported academy policy.
-6. Engineering charter, staging/public-repository/AI-delegation policies, request findings/impact and applicable current source/tests. Read the narrow relevant evidence instead of replaying every historical packet.
+6. Engineering charter, staging, public-repository and AI-delegation policies, request findings and impact, and applicable source and tests. Read the full applicable contracts and acceptance cases before consequential work, including billing, migrations, access and offline recovery. Use targeted sections and output excerpts for orientation while preserving approval, test and evidence requirements.
 
 ## Current delivery method and authority
 

@@ -1,5 +1,9 @@
 # Delivery roadmap and dependency-ordered backlog
 
+## Commercial & Business Operations — 26 November 2026
+
+The Owner selected [the frozen commercial vision](master-plan-v2/commercial-and-business-operations-vision.md) as the next stage after the EX-25 synthetic Gallery checkpoint. **EX-30 / MP-B15** starts by auditing what can be reused from EX-23, then takes the single-academy versioned offer and manual payment journey through Phase 1a. The [entry handoff](../07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md) records the finish line and later phase dependencies. EX-26 reports and privacy requests remain queued. Follow the [living continuation](continue-academyos.md) for the current action.
+
 ## Canonical version2 roadmap —7November2026
 
 [Canonical master plan v2](master-plan-v2/README.md). The new master package and batch catalog consolidate the complete product and larger outcome sequence. Preserve the release meanings and historical requirements below. The single execution tracker owns current priority; pending Owner release and ready independent development are separate. Catalog scope is not acceptance of unchosen business rules.
