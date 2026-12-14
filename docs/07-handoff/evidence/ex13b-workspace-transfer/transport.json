@@ -27,7 +27,7 @@
     "apps/web/src/lib/people-view-context.ts": "660e6fb79808aedab76ab6e3ad90d2c90c1d14053ee5772c4582c554bb13586c",
     "apps/web/src/lib/people-view-context.test.ts": "00dbd427c73b6c2c4d1905db8ce370d23775c0dfcee3234c296626f8cfc4f2b1",
     "supabase/migrations/20261105003702_owner_workspace_transfer_contract.sql": "6a0055045cdb9f0b72e6b08797af96b66425c2b8ea3ce7ce1ad067a59b8a5cdf",
-    "scripts/workspace-download/test_transport.mjs": "c72423ec7610639a7b49b8ac43b8b3f3ec152377a12b64047c3bd4d816d5b500",
+    "scripts/workspace-download/test_transport.mjs": "72402f076885fb16aee9d124853ea7da6c2bf2f35d4f6548e00cac5f59403e76",
     "scripts/workspace-download/bridge.py": "9fd802f972570a0e3d0089e854e457c5cf6c64421fa6750c542e73a8e4197ef4",
     "scripts/workspace-download/test_boundary.py": "04ba04a628680b002a47a5c48df24831164db6b5329c37b754445de9b4bfc420",
     "scripts/workspace-download/normal_workspace.mjs": "9384f0d03a589478a95bad48acd7ed8e222b9830bee2fbc6351eb417e9be4ae7",
@@ -152,7 +152,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 18.45458300000064,
+      "elapsedMs": 18.538916999999856,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -297,7 +297,7 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "5eef5444-7964-464a-be14-3753ef73cb2f"
+          "player_id": "d7c73957-9fda-41b8-bc0e-1a4f3e1eae53"
         }
       }
     },
@@ -370,7 +370,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "571bbe1b-e2c4-46f7-bc88-2ad68b12d2e3"
+              "player_id": "7f02437b-d192-49d7-ac42-f729e1ba0c9a"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +412,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "2d13bb83-1e7d-4cd9-8630-78c40f1e17ba"
+              "player_id": "1b4cd78b-6301-420b-9b0f-45b7f935b515"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +449,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "f5fcbb1a-03d6-42b6-8e35-637cdc8c5d73"
+              "player_id": "ebd93c0a-627c-4715-b584-e1f95c2d9a62"
             },
             "players": 1,
             "operations": 1
@@ -492,7 +492,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "c5dd4503-f53c-4992-ba2b-3adbbf23be32"
+              "player_id": "efeb9341-3aa4-4b51-9b4b-6f18db38d607"
             },
             "players": 1,
             "operations": 1
@@ -528,7 +528,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "f415603d-a4c6-4c5b-8adf-6e680ccfed8b"
+              "player_id": "4b8a9bde-bb53-40d0-b2d8-efd33ec687ea"
             },
             "players": 1,
             "operations": 1
