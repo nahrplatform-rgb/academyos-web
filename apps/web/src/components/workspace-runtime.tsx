@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { WorkspaceReadOwner } from '@/lib/workspace-read-owner';
 
@@ -45,13 +45,13 @@ export default function WorkspaceRuntime({
         : 'en';
   const ar = resolvedLocale === 'ar';
 
-  const sawLoaded = useRef(false);
-  if (session.isLoaded) {
-    sawLoaded.current = true;
+  const [sawLoaded, setSawLoaded] = useState(session.isLoaded);
+  if (session.isLoaded && !sawLoaded) {
+    setSawLoaded(true);
   }
   const activeSubject = session.isLoaded
     ? (session.user?.id ?? null)
-    : sawLoaded.current
+    : sawLoaded
       ? null
       : (serverSubject ?? null);
 
