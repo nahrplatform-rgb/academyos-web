@@ -294,6 +294,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     await expect(online(page)).toBeVisible();
     assert.deepEqual(transferCalls.slice(beforeCheck).map(call=>call.action),['manifest']);
     await expect(event).toHaveAttribute('aria-pressed','true');
+    await page.waitForTimeout(250);
     const beforeMonth={reads:ui.calls.length,transfers:transferCalls.length};
     await page.getByRole('button',{name:'شهر',exact:true}).click();
     await expect(page.getByRole('button',{name:'شهر',exact:true})).toBeEnabled();

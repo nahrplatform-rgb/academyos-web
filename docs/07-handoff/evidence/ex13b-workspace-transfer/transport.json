@@ -30,7 +30,7 @@
     "scripts/workspace-download/test_transport.mjs": "72402f076885fb16aee9d124853ea7da6c2bf2f35d4f6548e00cac5f59403e76",
     "scripts/workspace-download/bridge.py": "9fd802f972570a0e3d0089e854e457c5cf6c64421fa6750c542e73a8e4197ef4",
     "scripts/workspace-download/test_boundary.py": "04ba04a628680b002a47a5c48df24831164db6b5329c37b754445de9b4bfc420",
-    "scripts/workspace-download/normal_workspace.mjs": "9384f0d03a589478a95bad48acd7ed8e222b9830bee2fbc6351eb417e9be4ae7",
+    "scripts/workspace-download/normal_workspace.mjs": "8469638e3473010fc2967d938b50375bcaf7eb8a0c09721457f92cef2ba1f494",
     "scripts/workspace-download/calendar_controls.mjs": "77939ec8ec76c364ff0f903799c2301e77fa743ee8e0e91fce884122de2f4622",
     "scripts/workspace-download/empty_online_registration.mjs": "aa475ecd1fc48623e9ee6ba0fca6712072db207dd910f3a9bbd747e48110886f",
     "scripts/workspace-download/empty_prepared_registration.mjs": "6aae1f007e38d76c2d1ca5c5ee1edc85f673e02fd88810be347c4d937c68ecba",
@@ -152,7 +152,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 18.538916999999856,
+      "elapsedMs": 17.862624999999753,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -297,7 +297,7 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "d7c73957-9fda-41b8-bc0e-1a4f3e1eae53"
+          "player_id": "a5f9bbf7-97da-488e-bdf7-0c699d29a1fd"
         }
       }
     },
@@ -370,7 +370,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "7f02437b-d192-49d7-ac42-f729e1ba0c9a"
+              "player_id": "3f0fe98c-71a4-4a36-b024-c867b5271edd"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +412,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "1b4cd78b-6301-420b-9b0f-45b7f935b515"
+              "player_id": "5398a393-7827-467f-9fb9-056f93e99c1f"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +449,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "ebd93c0a-627c-4715-b584-e1f95c2d9a62"
+              "player_id": "618fe3fc-a96c-45a2-822e-2af4a0b6fae5"
             },
             "players": 1,
             "operations": 1
@@ -492,7 +492,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "efeb9341-3aa4-4b51-9b4b-6f18db38d607"
+              "player_id": "54c1c6f9-6439-4cb9-a3c9-6b50a88656db"
             },
             "players": 1,
             "operations": 1
@@ -528,7 +528,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "4b8a9bde-bb53-40d0-b2d8-efd33ec687ea"
+              "player_id": "110e0c78-de00-4f03-9dc7-15ded0d0f863"
             },
             "players": 1,
             "operations": 1
