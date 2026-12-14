@@ -114,7 +114,7 @@ if(process.argv.includes('--check')){
     assert.equal(BigInt(prepared.final.peopleRevision),BigInt(prepared.initial.peopleRevision)+1n);
     assert.equal(prepared.oneCanonicalResult,true);assert.equal(prepared.originalIdForwarded,true);
     assert.deepEqual(prepared.peopleActions,variant==='lost_reply'?['candidates','create','reconcile','profile']:['candidates','create','profile']);
-    assert.deepEqual(prepared.transferActions,variant==='transfer_failure'?['manifest','page','manifest','page','manifest','page','complete']:['manifest','page','complete']);
+    assert.deepEqual(prepared.transferActions,variant==='transfer_failure'?['manifest','page','manifest','page','manifest','manifest','page','manifest','page','complete']:['manifest','page','complete']);
     assert.deepEqual(prepared.pageErrors,[]);
   }
   assert.deepEqual(receipt.metrics.emptyPreparedRegistration.confirmed.offlineReopening,
