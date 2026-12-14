@@ -1,0 +1,12 @@
+{
+  "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+  "calls": [
+    {
+      "action": "read",
+      "job": "00000000-0000-4000-8000-000000000029",
+      "after_day": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "errors": []
+}

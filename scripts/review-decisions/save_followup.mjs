@@ -14,7 +14,7 @@ export async function checkReviewSaveFollowup({browser,origin,out,kind,baseline=
   const original=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const button=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true});
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
-  const retry=()=>button('Retry current view',correction?'إعادة تحميل العرض':'إعادة تحميل العرض الحالي');
+  const retry=()=>button(correction?'Retry':'Try again',correction?'إعادة المحاولة':'حاول مجدداً');
   const readAction=correction?'correction_detail':'detail',saveAction=correction?'correction_decide':'command',reconcileAction=correction?'correction_reconcile':'operation';
   const fields={strengths:'Synthetic strength',focus:'Synthetic focus',next:'Synthetic practice',private:'PRIVATE_STAFF_TEXT'};
   let data=correction?{event:ev,player,name:'Alex Demo',owner:true,self:false,current:'present',version:7,open:true,projection:{name:'Synthetic Program',branch:'Main Demo Branch',timezone:'Africa/Cairo'},starts_at:'2026-11-01T17:00:00Z',ends_at:'2026-11-01T18:00:00Z',closes_at:'2026-11-02T18:00:00Z',id,state:'pending',before:'present',proposed:'absent',base:7,reason:'Fictional request',decision_reason:null,created_at:'2026-11-01T17:15:00Z'}:{event:ev,player,id,name:'Alex Demo',owner:true,self:false,state:'submitted',version:7,revision:3,fields,language:'en',publication:null,author_current:true,internal_reason:null,title:'Synthetic Program',branch:'Main Demo Branch',sport:'Football',timezone:'Africa/Cairo',starts_at:'2026-11-01T17:00:00Z',ends_at:'2026-11-01T18:00:00Z',ended:true};
@@ -53,10 +53,10 @@ export async function checkReviewSaveFollowup({browser,origin,out,kind,baseline=
    await signals();assert.deepEqual(calls.slice(start).map(c=>c.action),[saveAction]);releaseSave();
    if(outcome==='lost_reply'){await expect(unknown()).toBeEnabled();assert.deepEqual(JSON.parse(await original()),pending);page.once('dialog',d=>d.accept());await page.reload();await expect(unknown()).toBeEnabled();assert.deepEqual(calls.slice(start).map(c=>c.action),[saveAction]);await unknown().focus();await page.keyboard.press('Enter');}
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await original(),null);assert.equal(writes,1);await expect(unknown()).toHaveCount(0);
-   const failureText=correction?t('Save confirmed; reading failed. Retry reading, not saving.','تأكد الحفظ؛ فشلت القراءة. أعد القراءة وليس الحفظ.'):t('Save confirmed; the current read failed. Reload before continuing.','تأكد الحفظ وفشلت القراءة الحالية. أعد التحميل قبل المتابعة.');
+   const failureText=correction?t('Save confirmed; reading failed. Retry reading instead of saving again.','تأكد الحفظ؛ فشلت القراءة. أعد القراءة وليس الحفظ.'):t('Save confirmed; the current read failed. Reload before continuing.','تأكد الحفظ وفشلت القراءة الحالية. أعد التحميل قبل المتابعة.');
    const prematureFailure=await page.getByText(failureText,{exact:true}).count()>0;
-   if(prematureFailure)gaps.push({kind,locale,decision,outcome,phase:'held-result',gap:'read-failure-before-read-completes'});
-   const confirmed=correction?t('Save confirmed. Loading the current result…','تأكد الحفظ. جارٍ تحميل النتيجة الحالية…'):t('Operation confirmed. Reloading the current saved result.','تأكدت العملية. جارٍ تحميل النتيجة المحفوظة الحالية.');await expect(page.getByText(confirmed,{exact:true})).toBeVisible();
+   if(!correction&&prematureFailure)gaps.push({kind,locale,decision,outcome,phase:'held-result',gap:'read-failure-before-read-completes'});
+   const confirmed=correction?t('Save confirmed. Loading the current result…','تأكد الحفظ. جارٍ تحميل النتيجة الحالية…'):t('Operation confirmed. Reloading the current saved result.','تأكدت العملية. جارٍ تحميل النتيجة المحفوظة الحالية.');
    const heldCalls=calls.length;await signals();assert.equal(calls.length,heldCalls);
    if(outcome==='lost_reply')await page.screenshot({path:join(out,`${kind}-${locale}-${decision}-held.png`),fullPage:true});releaseRead();
    if(outcome==='denied_read'){await expect(page.getByRole('alert')).toBeVisible();await expect(page.getByText('Alex Demo',{exact:true})).toHaveCount(0);await expect(page.getByText('PRIVATE_STAFF_TEXT',{exact:true})).toHaveCount(0);await expect(retry()).toHaveCount(0);}

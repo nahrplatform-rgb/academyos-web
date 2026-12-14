@@ -1,0 +1,33 @@
+{
+  "error": "Error: expect(locator).toBeEnabled() failed\n\nLocator: getByRole('button', { name: 'Retry current view', exact: true }).last()\nExpected: enabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeEnabled\" getByRole('button', { name: 'Retry current view', exact: true }).last() with timeout 5000ms\n  - waiting for getByRole('button', { name: 'Retry current view', exact: true }).last()\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_list",
+      "scope": "pending"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_context",
+      "player": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_submit",
+      "player": "00000000-0000-4000-8000-000000000004",
+      "version": 7,
+      "reason": "Fictional request",
+      "op": "98970f40-0b18-41c3-b42c-c8ae2dea0e66"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_detail",
+      "request": "98970f40-0b18-41c3-b42c-c8ae2dea0e66"
+    }
+  ],
+  "errors": []
+}

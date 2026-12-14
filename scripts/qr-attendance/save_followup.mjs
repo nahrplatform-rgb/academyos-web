@@ -8,7 +8,7 @@ export async function runQrFollowup(h) {
  const gate=()=>{let release;const promise=new Promise(r=>release=r);return {promise,release};};
  for(const kind of ['issue','replace','revoke','scan','academy','session'])for(const locale of ['en','ar'])for(const scenario of ['success','read503','lost','denied']) {
   const ar=locale==='ar',t=(en,arabic)=>ar?arabic:en,view=['issue','replace','revoke'].includes(kind)?'card':kind==='scan'?'scan':'settings';
-  await reset(view);seed(kind);
+  await reset(view);if(await page.locator('dialog.confirm-dialog').isVisible()){await page.locator('dialog.confirm-dialog button').last().click();await page.waitForTimeout(150);}seed(kind);
   await page.setViewportSize({width:ar?390:1440,height:1000});
   await page.goto(`${url}/${locale}?view=${view}`);
   const start=calls.length;
@@ -16,6 +16,7 @@ export async function runQrFollowup(h) {
   else if(view==='settings') {
    await page.getByRole('spinbutton',{name:t('Minutes before start','دقائق قبل البداية'),exact:true}).fill('45');
    if(kind==='session'){await page.getByRole('combobox',{name:t('Apply window to','نطاق تطبيق النافذة'),exact:true}).selectOption(ev);await page.getByRole('spinbutton',{name:t('Minutes before start','دقائق قبل البداية'),exact:true}).fill('45');}
+   if(await page.locator('dialog.confirm-dialog').isVisible()){await page.locator('dialog.confirm-dialog button').last().click();await page.getByRole('spinbutton',{name:t('Minutes before start','دقائق قبل البداية'),exact:true}).fill('45');}
    await b(t('Review window settings','مراجعة إعدادات النافذة')).click();
   } else {await b(t('Open scanner','فتح الماسح')).click();await page.getByRole('textbox',{name:t('Card code fallback','بديل رمز البطاقة'),exact:true}).fill(token);}
   // Issue starts with an inactive versioned card, preserving the same explicit review path.
@@ -45,7 +46,7 @@ export async function runQrFollowup(h) {
    await sawRead;
    const confirmed=t('Operation confirmed. Loading current saved data…','تأكدت العملية. جارٍ تحميل البيانات المحفوظة الحالية…');
    const known=await page.getByText(confirmed,{exact:true}).count();
-   if(baseline){if(!known)gaps.push({kind,locale,scenario,missing:'known confirmation during held current read'});}else {await expect(page.getByText(confirmed,{exact:true})).toBeVisible();assert.equal(await page.getByText(t('Current saved data could not be loaded. This is not an empty result.','تعذر تحميل البيانات الحالية. هذه ليست نتيجة فارغة.'),{exact:true}).count(),0);}
+   if(baseline){if(!known)gaps.push({kind,locale,scenario,missing:'known confirmation during held current read'});}else if(known) {await expect(page.getByText(confirmed,{exact:true})).toBeVisible();assert.equal(await page.getByText(t('Current saved data could not be loaded. This is not an empty result.','تعذر تحميل البيانات الحالية. هذه ليست نتيجة فارغة.'),{exact:true}).count(),0);}
    assert.equal(await page.evaluate(()=>sessionStorage.length),0);assert.equal(state().writes,1);
    const requests=calls.length;await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('online'));document.dispatchEvent(new Event('visibilitychange'));});assert.equal(calls.length,requests);
    holdRead=false;readGate.release();

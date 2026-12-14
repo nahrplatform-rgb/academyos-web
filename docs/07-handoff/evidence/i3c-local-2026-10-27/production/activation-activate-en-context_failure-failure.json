@@ -1,0 +1,42 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'All reviewed date changes saved together. Preserved plans are unchanged.' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'All reviewed date changes saved together. Preserved plans are unchanged.' }) with timeout 5000ms\n  - waiting for getByRole('status').filter({ hasText: 'All reviewed date changes saved together. Preserved plans are unchanged.' })\n",
+  "calls": [
+    {
+      "action": "context",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "list",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "read",
+      "job": "00000000-0000-4000-8000-000000000019",
+      "after_day": null,
+      "weekday": null,
+      "after_player": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "change",
+      "job": "00000000-0000-4000-8000-000000000019",
+      "version": 7,
+      "act": "activate",
+      "op": "195ec9b6-8b80-4997-9da0-e19ff598e535",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "reconcile",
+      "op": "195ec9b6-8b80-4997-9da0-e19ff598e535",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "context",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "errors": []
+}

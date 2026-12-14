@@ -1,0 +1,27 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Save confirmed. Loading the current result…', { exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Save confirmed. Loading the current result…', { exact: true }) with timeout 5000ms\n  - waiting for getByText('Save confirmed. Loading the current result…', { exact: true })\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_detail",
+      "request": "00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_decide",
+      "request": "00000000-0000-4000-8000-000000000005",
+      "choice": "approved",
+      "reason": "Fictional decision",
+      "op": "47693ab0-54ad-461e-a4b7-7e4dc8fb89b5"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_detail",
+      "request": "00000000-0000-4000-8000-000000000005"
+    }
+  ],
+  "errors": []
+}

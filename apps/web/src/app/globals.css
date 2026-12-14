@@ -1867,8 +1867,43 @@ body[data-rail="carbon"] .workspace-connection-basic[data-connection="online"] {
     width: calc(100% - 16px);
     padding: 6px 10px;
     gap: 8px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .apex-brand {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .apex-landing-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
   }
   .apex-brand-text small { display: none; }
+}
+@media (max-width: 480px) {
+  .apex-lang-btn {
+    padding: 6px 9px;
+    min-height: 38px;
+  }
+  .apex-setup-badge {
+    padding: 5px 9px;
+    min-height: 34px;
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .app-scene .button.apex-cta,
+  .app-scene .apex-cta {
+    padding: 8px 12px;
+    min-height: 38px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 767px) {
   .apex-film {
     min-height: auto;
     margin-block-start: -72px;

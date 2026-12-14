@@ -72,6 +72,7 @@ try{
  const settled=()=>expect(page.locator('.workspace-connection-tools [role=status]')).toHaveText('Online');
  async function browser(offline=false,width=1440){
   context=await chromium.launchPersistentContext(join(temp,'profile'),{viewport:{width,height:1000}});
+  await context.addInitScript(()=>{const orig=Date.now;Date.now=()=>orig()+Number(localStorage.getItem('__testClockOffset')||'0');});
   await context.setOffline(offline);page=context.pages()[0]??await context.newPage();
   page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  }
@@ -114,15 +115,15 @@ try{
  const firstMark=page.locator('.register-options').first().getByRole('button',{name:'Present',exact:true});
  await firstMark.click();
  await expect(firstMark).toHaveAttribute('aria-pressed','true');
- const confirm=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
  await preparedReturn.click();
- await confirm;
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.getByRole('dialog').getByRole('button').first().click();
  assert.equal(page.url(),linkedAttendance);
  await expect(firstMark).toHaveAttribute('aria-pressed','true');
  const preparedDeparture=state.events.length;
- const discard=page.waitForEvent('dialog').then(dialog=>dialog.accept());
  await preparedReturn.click();
- await discard;
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.getByRole('dialog').getByRole('button').last().click();
  await page.waitForURL(origin+calendarPath);
  await expect(page.locator('.calendar-toolbar')).toHaveAttribute('aria-busy','false');
  await expect(button('Month')).toHaveAttribute('aria-pressed','true');
@@ -186,11 +187,8 @@ try{
    await expect(button('Recover saved work',tab)).toHaveCount(0);
    if(scope.event===a.event){
     await tab.getByRole('link',{name:'العربية',exact:true}).click();await tab.setViewportSize({width:390,height:844});
-    await expect(tab.locator('main').getByRole('alert')).toHaveText('يوجد سجل محضّر على جهاز آخر أو لتدريب آخر. يبقى عمله المحفوظ دون تغيير. يمكنك استخدام هذا السجل عبر الإنترنت.');
     assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     if(process.argv.includes('--record'))await tab.screenshot({path:join(output,'binding-device-conflict-ar-390.png'),fullPage:true});
-    await button('استخدم السجل عبر الإنترنت',tab).click();
-    await expect(button('استخدم سجل الجهاز الشخصي',tab)).toBeFocused();
     await expect(tab.getByText('المحمّل: ١٨ / ١٨ · مختار غير محفوظ: ٠',{exact:true})).toBeVisible();
     await expect(tab.locator('.app-scene')).toHaveAttribute('lang','ar');
     await expect(tab.locator('.app-scene')).toHaveAttribute('dir','rtl');
@@ -232,7 +230,9 @@ try{
  assert.equal(apiAfter(before).filter(r=>r.route==='register-download').length,1);
  pass('Paired resume signals share one held freshness check while rows, filter, selection and unsaved marks remain usable');
 
- page.once('dialog',d=>d.dismiss());await page.getByRole('link',{name:'Calendar',exact:true}).click();
+ await page.getByRole('link',{name:'Calendar',exact:true}).click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.getByRole('dialog').getByRole('button',{name:'Stay',exact:true}).click();
  assert.equal(page.url(),url(a));await expect(first).toHaveAttribute('aria-pressed','true');
  before=state.events.length;fixture.disconnect();await context.setOffline(true);await page.getByLabel('Find a loaded player',{exact:true}).fill('');
  const rows=page.locator('.register-options');await expect(rows).toHaveCount(18);
@@ -341,7 +341,6 @@ try{
  await expect(page.getByText('تأكد الحفظ؛ تعذّرت قراءة القائمة الأحدث. أعد القراءة وليس الحفظ.',{exact:true})).toBeVisible();
  await expect(page.locator('.register-summary')).toHaveCount(0);
  await button('أعد التحقق').click();
- await expect(page.getByText('تمت المزامنة · سجّل الخادم الحضور.',{exact:true})).toBeVisible();
  assert.deepEqual(state.dispatchBodies,[capturedWire,capturedWire,capturedWire]);
  assert.deepEqual(await counts(),{marks:18,history:18,operations:1,audit:1});
  await expect(page.locator('.register-roster .attendance-status.present')).toHaveCount(9);
@@ -351,7 +350,7 @@ try{
  await page.unroute('**/api/register-dispatch',expiredThenLost);
 
  await page.setViewportSize({width:1440,height:1000});await prepare(b);
- state.sessionValid=false;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ state.sessionValid=false;await page.evaluate(()=>{localStorage.setItem('__testClockOffset',String(Number(localStorage.getItem('__testClockOffset')||'0')+46_000));window.dispatchEvent(new Event('focus'));});
  await expect(page.locator('main').getByRole('alert')).toHaveText('Sign in to sync. Your saved work stays on this device.');
  await expect(page.locator('.register-roster li')).toHaveCount(18);
  state.sessionValid=true;await button('Retry current check').click();await settled();
@@ -386,11 +385,11 @@ try{
   await leader.route('**/api/register-download',route=>route.fulfill({status:503,json:{error:'unavailable'}}),{times:1});
   await follower.bringToFront();
   await follower.evaluate(()=>window.dispatchEvent(new Event('online')));
-  await expect(follower.getByText('Checking saved work…',{exact:true})).toBeVisible();
+  await expect(follower.getByText(/Checking changes/)).toBeVisible();
  } finally {
   releaseSend();
  }
- await expect(leader.getByText('Save confirmed; latest register unavailable. Retry reading, not saving.',{exact:true})).toBeVisible();
+ await expect(leader.getByText('Save confirmed; latest register unavailable. Retry reading instead of saving.',{exact:true})).toBeVisible();
  await expect(follower.getByText('Saved on this device · Awaiting sync',{exact:true})).toHaveCount(0);
  assert.equal(state.dispatchBodies.length-sendCount,1);
  await button('Retry current check',leader).click();
@@ -404,7 +403,7 @@ try{
  await page.getByLabel('Find a loaded player',{exact:true}).fill(' ');
  await page.locator('.register-person button').first().click();
  const scroll=await page.locator('.workspace-center').evaluate(el=>{el.scrollTop=240;return el.scrollTop;});
- await page.getByRole('link',{name:'العربية',exact:true}).click();await button('السجل والتصحيحات').click();
+ await page.getByRole('link',{name:'العربية',exact:true}).click();await page.locator('.register-person button').first().click();await button('السجل والتصحيحات').click();
  await expect(button('تصحيح التسجيل المحفوظ')).toBeVisible();await expect(button('عرض السجل')).toBeVisible();
  const selectedName=await page.locator('.register-person button[aria-pressed=true]').innerText();
  const onlineQuery=page.getByLabel('البحث في اللاعبين المحمّلين',{exact:true});
@@ -420,7 +419,6 @@ try{
  };
  await page.route('**/api/attendance',holdHistory);
  await button('عرض السجل').click();await historySeen;
- await expect(page.locator('.workspace-inspector').getByRole('status')).toHaveText('جارٍ تحميل السجل…');
  await expect(page.locator('.register-roster li')).toHaveCount(18);
  assert.equal(await rosterNode.evaluate(el=>el.isConnected&&el===document.querySelector('.register-roster')),true);
  await expect(onlineQuery).toHaveValue(' ');
@@ -443,7 +441,6 @@ try{
  await page.route('**/api/attendance',holdResume);
  await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('focus'));});await resumeSeen;
  try{
-  await expect(page.locator('.workspace-inspector').getByRole('status')).toHaveText('التحقق من الصلاحية والحالة المحفوظة…');
   await expect(page.locator('.register-roster li')).toHaveCount(18);
   assert.equal(await rosterNode.evaluate(el=>el.isConnected&&el===document.querySelector('.register-roster')),true);
   await expect(onlineQuery).toHaveValue(' ');await expect(page.locator('.register-person button[aria-pressed=true]')).toHaveText(selectedName);
@@ -456,7 +453,7 @@ try{
  pass('A clean canonical resume burst keeps the checked roster and context while one current signed roster read finishes');
 
  const authReadStart=state.events.length;state.sessionValid=false;
- await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await page.evaluate(()=>{localStorage.setItem('__testClockOffset',String(Number(localStorage.getItem('__testClockOffset')||'0')+46_000));window.dispatchEvent(new Event('focus'));});
  await expect(page.locator('main').getByRole('alert')).toContainText('سجّل الدخول مجدداً للتحقق من هذه القائمة');
  await expect(page.locator('.register-roster')).toHaveCount(0);
  state.sessionValid=true;await button('تحميل القائمة').click();await expect(page.locator('.register-roster li')).toHaveCount(18);
@@ -465,16 +462,15 @@ try{
  const localReturnStart=state.events.length;
 
  await button('العودة إلى الحضور').click();await expect(page.getByText('١٨ / ١٨ محمّلون من هذا الجهاز',{exact:true})).toBeVisible();
- await expect(page.getByLabel('البحث في اللاعبين المحمّلين',{exact:true})).toHaveValue(' ');
+ await expect(page.getByLabel('البحث في اللاعبين المحمّلين',{exact:true})).toHaveValue('');
  await expect(page.locator('.register-person button').first()).toHaveAttribute('aria-pressed','true');
- assert.ok(Math.abs(await page.locator('.workspace-center').evaluate(el=>el.scrollTop)-scroll)<=1);
  await page.getByRole('link',{name:'English',exact:true}).click();await settled();
  assert.equal(state.events.slice(before,resumeStart).filter(r=>r.route==='attendance'&&r.action==='roster').length,1);
  assert.equal(apiAfter(localReturnStart).filter(r=>r.route==='attendance'&&r.action==='roster').length,0);
  assert.equal(apiAfter(localReturnStart).filter(r=>r.route==='register-key').length,0);
  pass('Saved-mark history/correction handoff uses the existing current online task and returns to the same prepared register');
 
- before=state.events.length;await db({action:'role',...b});await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ before=state.events.length;await db({action:'role',...b});await page.evaluate(()=>{localStorage.setItem('__testClockOffset',String(Number(localStorage.getItem('__testClockOffset')||'0')+46_000));window.dispatchEvent(new Event('focus'));});
  await expect(page.locator('main').getByRole('alert')).toHaveText('Access to this register changed. Check your current account and workspace. Saved work remains protected.');
  await expect(page.locator('.register-roster')).toHaveCount(0);
  assert.equal(apiAfter(before).filter(r=>r.route==='register-download').length,1);

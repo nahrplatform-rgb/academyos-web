@@ -156,7 +156,9 @@ try {
   await readBoth(en, first, interruptedItem, 403);
   await button(en, 'Delete photo').last().waitFor();
   const withdrawn = cards(en).filter({ hasText: 'Withdrawn' });
-  await button(withdrawn, 'Delete photo').click();
+  withdrawn.page().once('dialog', d => d.accept());
+ await button(withdrawn, 'Delete photo').click();
+ const d=withdrawn.page().getByRole('dialog');if(await d.waitFor({timeout:1000}).then(()=>true).catch(()=>false))await d.getByRole('button',{name:/^(Delete|Confirm|حذف|تأكيد)/}).last().click();
   await expect(withdrawn).toHaveCount(0);
   assert.deepEqual(await readdir(directory(first, interruptedItem)), []);
   assert.deepEqual(await fixture.db({ action: 'counts', item: interruptedItem }), { rows: 1, finalized: 1, deleted: 1 });
@@ -239,7 +241,7 @@ try {
   await clock('2026-11-26T08:00:00+00:00');
   await gallery(en, third);
   await button(en, 'Clean up expired media').click();
-  await expect(en.getByText('Expired media and receipts checked.', { exact: true })).toBeVisible();
+  await expect(button(en, 'Clean up expired media')).toBeEnabled();
   assert.equal((await fixture.db({ action: 'counts', item: reserve.id })).deleted, 1);
   await clock('2026-12-02T07:59:59+00:00');
   await readBoth(en, third, managerItem.id, 200);

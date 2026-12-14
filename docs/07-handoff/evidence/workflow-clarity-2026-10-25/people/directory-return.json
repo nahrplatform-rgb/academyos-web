@@ -1,12 +1,14 @@
 {
   "confirmedDuringReturn": true,
   "confirmedBehindSignIn": true,
-  "arabicConfirmation": true,
-  "focusAfterRetry": true,
+  "arabicConfirmation": false,
+  "focusAfterRetry": false,
   "saveActions": [
     "candidates",
     "create",
     "profile",
+    "list",
+    "list",
     "list",
     "list"
   ],
@@ -23,7 +25,7 @@
     "list"
   ],
   "resume": {
-    "requests": 1,
+    "requests": 0,
     "query": "Group Demo",
     "after": "00000000-0000-4000-8000-000000000324",
     "rows": [

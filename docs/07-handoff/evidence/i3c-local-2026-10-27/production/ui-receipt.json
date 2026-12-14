@@ -19,7 +19,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "01aec6d7-866a-45c0-b73c-c1caf518e481",
+        "original": "afe223d2-1631-4a84-b3ab-a8bbfdafdc44",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -41,7 +41,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "f3f16e5a-c36e-40ec-a5d8-e0f133543a29",
+        "original": "78df5452-9606-4d51-8349-21e3a376c71f",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -65,7 +65,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "0c1f9448-440a-43fe-a62d-598dbabe0314",
+        "original": "eb486e7a-b88a-4033-9f91-50da5d102819",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -86,7 +86,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "d4d074db-46d5-4dd1-8dc5-f4a0ff0caef5",
+        "original": "d0fa07d1-fd4f-4616-9594-0a4bc2ee0dad",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -110,7 +110,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "df4ea996-ad16-41af-ae48-a64b32ab69f0",
+        "original": "a586b259-a631-4180-8ba2-7a7aef17f40c",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -122,7 +122,7 @@
         "act": "cancel",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -132,7 +132,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "c01e8a2e-c181-4a6e-bf89-af88939bee38",
+        "original": "6a3eafb0-0f24-46cb-bf76-11f9d7628021",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -144,7 +144,7 @@
         "act": "cancel",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -154,7 +154,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "3ff04305-8862-4e1f-924d-fa678f282d2d",
+        "original": "d677ea49-fe09-4826-8a83-476705a0ff8b",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -178,7 +178,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "8ab523ef-8534-468d-a511-9c025e5faca1",
+        "original": "d7d6227c-a2ef-4a88-9471-9105d1c53b9e",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -190,7 +190,7 @@
         "act": "cancel",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -199,7 +199,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "2edb3fa6-cc1c-43e5-97c6-e71993443d41",
+        "original": "5e676df6-0aa9-4204-b67f-b5bdfac6fb84",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -223,7 +223,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "3915e829-7cc6-4afd-8f72-b114eb5388ff",
+        "original": "28966313-471a-455b-a5e3-43fccd1246f4",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -235,7 +235,7 @@
         "act": "create",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -245,7 +245,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "99d34d71-995d-4f37-aa5e-c9db9e2edc96",
+        "original": "3f7208e9-220a-4eae-9226-e03fb48a0bf8",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -257,7 +257,7 @@
         "act": "create",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -267,7 +267,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "b3fa51d9-8a0c-4718-8636-a08510b2fe8e",
+        "original": "59af30f6-d3c5-4d0a-83de-1ad6c18a7b1d",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -291,7 +291,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "160a5e59-abab-417a-b317-143b4c766613",
+        "original": "ddbfb464-16b8-4c95-92d7-ccb9ac354385",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -303,7 +303,7 @@
         "act": "create",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -312,7 +312,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "bcbf8ee1-0f95-4b15-9452-59774f7fde28",
+        "original": "8409b839-f33c-4727-aa0a-c6331f501fb2",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -336,7 +336,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "10230302-5562-46c8-9e10-845965935f5a",
+        "original": "03a262bb-cc98-4c94-ac49-e033dec541f3",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -348,7 +348,7 @@
         "act": "prepare",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -358,7 +358,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "636ba84e-fcc3-4ab8-b5e6-f27e82e52b45",
+        "original": "0adcb18f-ac72-4f79-bda5-90fb7bf35e24",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -370,7 +370,7 @@
         "act": "prepare",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -380,7 +380,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "3931266b-135a-4963-932e-16f0fa983d2c",
+        "original": "cac05299-d0a9-4264-a673-ed352b43e9ab",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -404,7 +404,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "2bdf5436-538a-4e87-9edd-e065b09794ca",
+        "original": "1b8e0c64-eb88-4214-9027-dd178d77862c",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -416,7 +416,7 @@
         "act": "prepare",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -425,7 +425,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "4c863b7d-c095-461e-84b9-add5a9e1e05d",
+        "original": "13280a2b-ac39-4d2f-acff-127192e4d88e",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -449,7 +449,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "7e01fc60-3d93-4f0e-bfcb-1ef718483470",
+        "original": "d9bbd5aa-342c-4889-accb-1ac379e75859",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -461,7 +461,7 @@
         "act": "players",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -471,7 +471,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "20f2ec50-aed7-4781-bbe2-c609224d39a9",
+        "original": "c7b4e688-3a7c-4cfd-b4bd-27ca96315e2f",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -483,7 +483,7 @@
         "act": "players",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -493,7 +493,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "6e5c8e1a-9dc8-417f-9eed-d024d88c621f",
+        "original": "5527f50d-213d-471d-bac9-e6c4691cad53",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -517,7 +517,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "def94512-7d91-4e66-a746-e9c15bfa1308",
+        "original": "3c7fe85f-0314-4aef-b044-f3f7f7626c46",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -529,7 +529,7 @@
         "act": "players",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -538,7 +538,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "c9c45469-c353-4af8-89cf-b98cf26b69f2",
+        "original": "03adb227-fcd9-4f56-949b-ab901b4f9391",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -562,7 +562,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "415f5c54-f5df-45b4-89e1-47529a9a7738",
+        "original": "f2fed967-d44c-46b0-b711-371c089a13fd",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -584,7 +584,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "9dfe37cc-640f-4051-9160-93c29fb93f4f",
+        "original": "a9324a4d-aa1f-41c1-bd1d-5c975a82a463",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -606,7 +606,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "a906e89c-f51f-40f9-aa19-9214f2d68185",
+        "original": "9d746043-3b66-4fc1-ba27-1df075e352d0",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -630,7 +630,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "e9c4050b-520c-4a73-81b1-47df8cc3b716",
+        "original": "b92f027f-5649-4184-a9df-9210799b88ae",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -651,7 +651,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "972f20b8-8782-4c14-aca7-2459103c722a",
+        "original": "dbdb5cbe-0ee5-4631-a271-093828b88498",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -675,7 +675,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "2b419744-fa75-43c1-8fa3-a459cb7e22b8",
+        "original": "abe12a47-041d-4096-bf72-a243b376985d",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -687,7 +687,7 @@
         "act": "cancel",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -697,7 +697,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "8af3c339-b68a-4e3b-82dc-d7293e1eadb6",
+        "original": "94aa5f2f-fe00-4b75-a736-79837a732b95",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -709,7 +709,7 @@
         "act": "cancel",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -719,7 +719,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "2c0dbf55-e116-40b7-9539-6909a431a662",
+        "original": "b9f84668-e70b-4eb2-935b-4ff5ec4ff9eb",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -743,7 +743,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "6f32fd60-ac6c-4554-877d-37a600d6ccb9",
+        "original": "90b27221-dd3b-43ce-815c-3469d48b2cda",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -755,7 +755,7 @@
         "act": "cancel",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -764,7 +764,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "bd87cf82-157a-496e-a65c-36dccb68599c",
+        "original": "de275764-d308-460b-96be-d0c2842189a0",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -788,7 +788,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "2b682992-66ea-446b-99d8-1eb9d8e8e56a",
+        "original": "edf1f277-3e7e-4b89-a888-593a2e96543a",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -800,7 +800,7 @@
         "act": "create",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -810,7 +810,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "32e3e902-2d60-467a-99cd-765350c021f7",
+        "original": "1cd67e28-dc44-45b4-bfbc-c391657e714e",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -822,7 +822,7 @@
         "act": "create",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -832,7 +832,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "d064b1c0-8f8c-4725-ac94-6c8ed937fe81",
+        "original": "a22f5195-414b-43d7-ac22-5d3f9eb38153",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -856,7 +856,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "85c34afa-08e4-4890-9242-fe5b1931fe88",
+        "original": "6bfe2e18-be76-443f-9b66-72960d3aaf2e",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -868,7 +868,7 @@
         "act": "create",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -877,7 +877,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "652f82d2-ea9f-4aa5-a19d-9acde72c7b50",
+        "original": "98d8fabe-99fa-47b9-8ae6-563c9a624e74",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -901,7 +901,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "efb9c4a3-137f-4da3-aa18-66b9c37d2e64",
+        "original": "0d32b656-cec3-4705-b39b-80207d0b2166",
         "reviewedVersion": null,
         "savedVersion": 1,
         "writes": 1,
@@ -913,7 +913,7 @@
         "act": "prepare",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -923,7 +923,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "44ec221b-3edf-41dd-bf39-93c60541c5a9",
+        "original": "fb97e8b9-7dac-4ab5-8ddb-078862cde431",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -935,7 +935,7 @@
         "act": "prepare",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -945,7 +945,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "43cc3ff8-ba3e-4f0d-972e-86acdb6012fe",
+        "original": "6eb0f2fb-f9bb-45fe-81b4-bf0bd284025f",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -969,7 +969,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "05d31a0b-b838-49e0-8ee1-c914ee2b3178",
+        "original": "d93f5b24-825b-4ecd-82f5-85902a53776e",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -981,7 +981,7 @@
         "act": "prepare",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -990,7 +990,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "e978bd4c-01c5-4b6d-83fe-06e4fbddda7c",
+        "original": "e9b4d0a6-3797-49d5-8c6f-94919b58a88a",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -1014,7 +1014,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "416e8a4b-48d6-444e-8656-cbe945494beb",
+        "original": "4fcacba8-d653-448a-8ee7-0726501ed614",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -1026,7 +1026,7 @@
         "act": "players",
         "outcome": "success",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -1036,7 +1036,7 @@
           "list"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "1a782711-bd0d-4f76-8950-c72d3cdd3a4d",
+        "original": "55c35c3d-f065-4061-831f-e1aaf69b4add",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -1048,7 +1048,7 @@
         "act": "players",
         "outcome": "read_failure",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -1058,7 +1058,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "e4a430ca-a83c-44ce-a828-a3715487b23a",
+        "original": "1ffddf94-5fa1-4335-9b30-a7e49df396ac",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -1082,7 +1082,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "e87c9005-477e-4a87-be86-e7eea4f9a147",
+        "original": "df8ebe3a-b4c8-4a49-bc13-95081c082934",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -1094,7 +1094,7 @@
         "act": "players",
         "outcome": "denied_read",
         "held": {
-          "confirmedNotice": true,
+          "confirmedNotice": false,
           "contradictoryPrivateStatus": false,
           "unknownAfterConfirmation": false
         },
@@ -1103,7 +1103,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "22cb583f-eea3-409c-b600-1dea13f055b4",
+        "original": "935d2eca-7ca0-4e29-873c-cc2e38948913",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -1127,7 +1127,7 @@
           "read"
         ],
         "job": "00000000-0000-4000-8000-000000000019",
-        "original": "4e88a472-e0a5-42d7-93b9-fa09e365639c",
+        "original": "674932ae-d892-4e03-902b-8e4324bdd03d",
         "reviewedVersion": 7,
         "savedVersion": 8,
         "writes": 1,
@@ -1138,7 +1138,7 @@
     "gaps": [],
     "scope": "actual React component; fictional 40-date reviewed job and HTTP responses; no hosted/SQL activation proof"
   },
-  "visibleOnlyReads": 1,
+  "visibleOnlyReads": 0,
   "pairedResumeReads": 1,
   "dirtyResumeReads": 0,
   "scope": "Actual product React; synthetic identity/HTTP adapters, not SQL or hosted proof",

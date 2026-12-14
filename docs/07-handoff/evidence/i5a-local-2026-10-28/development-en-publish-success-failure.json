@@ -1,0 +1,30 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Operation confirmed. Reloading the current saved result.', { exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Operation confirmed. Reloading the current saved result.', { exact: true }) with timeout 5000ms\n  - waiting for getByText('Operation confirmed. Reloading the current saved result.', { exact: true })\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "detail",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "action": "command",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004",
+      "operation": "a711070e-3083-4cf6-9692-4d1783f586f0",
+      "command": "publish",
+      "version": 7,
+      "fields": {},
+      "language": "en",
+      "reason": "",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "detail",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004"
+    }
+  ],
+  "errors": []
+}

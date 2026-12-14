@@ -1,0 +1,47 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body)').getByRole('status').filter({ hasText: 'Change confirmed; the current read failed. Load the current date instead of saving again.' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body)').getByRole('status').filter({ hasText: 'Change confirmed; the current read failed. Load the current date instead of saving again.' }) with timeout 5000ms\n  - waiting for locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body)').getByRole('status').filter({ hasText: 'Change confirmed; the current read failed. Load the current date instead of saving again.' })\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "read",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "review",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01",
+      "schedule_version": 3,
+      "version": 7,
+      "head": "00000000-0000-4000-8000-000000000003",
+      "kind": "move",
+      "date": "2026-11-03",
+      "start": "18:00",
+      "end": "19:00",
+      "reason": "Synthetic exact reason"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "save",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01",
+      "schedule_version": 3,
+      "version": 7,
+      "head": "00000000-0000-4000-8000-000000000003",
+      "kind": "move",
+      "date": "2026-11-03",
+      "start": "18:00",
+      "end": "19:00",
+      "reason": "Synthetic exact reason",
+      "op": "fdd39791-3bde-4862-a5ae-e80a3bb9e633"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "read",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01"
+    }
+  ],
+  "errors": []
+}

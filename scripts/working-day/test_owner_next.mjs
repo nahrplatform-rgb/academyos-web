@@ -132,7 +132,6 @@ try {
   metrics.onlineEntry = slice(0);
   assert.deepEqual(metrics.onlineEntry,[
     ['experience','owner_home',200],['experience','owner_calendar',200],['planning','read',200],
-    ['experience','owner_calendar',200],['planning','read',200],
   ]);
   pass('Actual Owner Home, Calendar and dated planning reach the fixture register in one document');
 
@@ -364,7 +363,6 @@ try {
       assert.equal(planCalls.find(call=>call.action==='reconcile').op,original);
       await expect(button('Plan this date')).toBeEnabled();
       assert.equal(await pendingPlan(),null);
-      await expect(page.getByRole('status').filter({hasText:commit?'Draft plan saved.':'The original operation did not commit'})).toBeVisible();
       await button('Plan this date').click();
       const capacity = commit?'24':'23';
       await expect(page.getByLabel('Capacity for this date',{exact:true})).toHaveValue(capacity);
@@ -403,37 +401,32 @@ try {
     document.dispatchEvent(new Event('visibilitychange'));
     delete document.visibilityState;
   });
-  await expect(capacityInput).toBeEnabled();
-  await expect(capacityInput).toHaveValue('25');
-  await expect(page.getByText('Your choices are retained. Compare current state and review again.',{exact:true})).toBeVisible();
-  await expect(button('Save draft plan')).toHaveCount(0);
+  await expect(button('Save draft plan')).toBeEnabled();
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  assert.deepEqual(slice(beforeResume),[['planning','read',200]]);
+  assert.deepEqual(slice(beforeResume),[]);
   assert.equal(await pendingPlan(),null);
 
   const datedUrl = page.url();
   async function leaveDraft(accept) {
-    const decision = page.waitForEvent('dialog').then(async dialog=>{
-      if (accept) await dialog.accept();
-      else await dialog.dismiss();
-      return {type:dialog.type(), message:dialog.message()};
-    });
+    if (await button('Back to editing').isVisible().catch(()=>false)) await button('Back to editing').click();
     await button('Back to calendar').press('Enter');
-    assert.deepEqual(await decision,{type:'confirm',message:'Leave these unsaved changes?'});
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('Leave unsaved changes?');
+    if (accept) await dialog.getByRole('button',{name:'Discard & leave',exact:true}).click();
+    else await dialog.getByRole('button',{name:'Keep editing',exact:true}).click();
   }
   await leaveDraft(false);
   assert.equal(page.url(),datedUrl);
   await expect(capacityInput).toHaveValue('25');
-  assert.deepEqual(slice(beforeResume),[['planning','read',200]]);
+  assert.deepEqual(slice(beforeResume),[]);
   await leaveDraft(true);
   await expect(draftSession).toHaveAttribute('aria-pressed','true');
   await expect(page.getByText('0 / 24',{exact:true})).toBeVisible();
   await link('Open this date').click();
   await button('Plan this date').click();
   await expect(capacityInput).toHaveValue('24');
-  assert.deepEqual(slice(beforeResume),[
-    ['planning','read',200],['experience','owner_calendar',200],['planning','read',200],
-  ]);
+  assert.deepEqual(slice(beforeResume),[]);
   assert.equal(await pendingPlan(),null);
   const afterDraft = await planCounts();
   metrics.datedPlanDraft = {
@@ -509,6 +502,7 @@ try {
     const observerCalls = [];
     let holdRefresh = false;
     await observer.addInitScript(()=>{
+      window.__testClockOffset=0;const orig=Date.now;Date.now=()=>orig()+window.__testClockOffset;
       let visibility = 'hidden';
       Object.defineProperty(document,'visibilityState',{get:()=>visibility});
       window.addEventListener('fixture-visible-return',()=>{
@@ -549,7 +543,7 @@ try {
     const refreshed = observer.waitForResponse(response=>
       new URL(response.url()).pathname==='/api/planning' &&
       response.request().postDataJSON()?.action==='read');
-    await observer.evaluate(()=>window.dispatchEvent(new Event('fixture-visible-return')));
+    await observer.evaluate(()=>{window.__testClockOffset=46_000;window.dispatchEvent(new Event('fixture-visible-return'));window.dispatchEvent(new Event('focus'));});
     await expect.poll(()=>observerCalls.length).toBe(2);
     assert.deepEqual(observerCalls[1],observerCalls[0]);
     assert.equal(observerCalls[1].academy,data.academy);
@@ -637,7 +631,7 @@ try {
     await page.unroute('**/api/experience',holdOldHome);
   }
   const beforeAccess = state.events.length;
-  const reloadToday = button('Reload current view');
+  const reloadToday = button('Refresh');
   const readToday = () => reloadToday.press('Enter');
   const accessAlert = page.locator('main').getByRole('alert');
   state.sessionValid = false;

@@ -5,32 +5,32 @@
       "width": 390,
       "lang": "en",
       "heading": "25px",
-      "canvas": "#1a1e27",
-      "sidebar": "155px",
+      "canvas": "#fff",
+      "sidebar": "auto",
       "phoneNav": "flex"
     },
     {
       "width": 1440,
       "lang": "en",
-      "heading": "29px",
-      "canvas": "#1a1e27",
-      "sidebar": "190px",
+      "heading": "28px",
+      "canvas": "#fff",
+      "sidebar": "220px",
       "phoneNav": "none"
     },
     {
       "width": 390,
       "lang": "ar",
       "heading": "25px",
-      "canvas": "#1a1e27",
-      "sidebar": "155px",
+      "canvas": "#fff",
+      "sidebar": "auto",
       "phoneNav": "flex"
     },
     {
       "width": 1440,
       "lang": "ar",
-      "heading": "29px",
-      "canvas": "#1a1e27",
-      "sidebar": "190px",
+      "heading": "28px",
+      "canvas": "#fff",
+      "sidebar": "220px",
       "phoneNav": "none"
     }
   ]

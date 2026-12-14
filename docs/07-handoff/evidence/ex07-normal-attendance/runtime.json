@@ -53,20 +53,8 @@
               200
             ]
           ],
-          "returned": [
-            [
-              "experience",
-              "owner_calendar",
-              200
-            ]
-          ],
-          "datedRead": [
-            [
-              "planning",
-              "read",
-              200
-            ]
-          ],
+          "returned": [],
+          "datedRead": [],
           "dirtyCancelPreservedChoice": true,
           "sourceRestored": true,
           "sourceScroll": [
@@ -78,11 +66,11 @@
               "mode": "canonical",
               "locale": "en",
               "width": 390,
-              "firstRowTop": 509,
-              "markBottom": 650,
+              "firstRowTop": 611,
+              "markBottom": 752,
               "minimumMarkHeight": 44,
               "minimumMarkWidth": 68,
-              "reviewTop": 3258,
+              "reviewTop": 3360,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -93,11 +81,11 @@
               "mode": "canonical",
               "locale": "en",
               "width": 360,
-              "firstRowTop": 509,
-              "markBottom": 650,
+              "firstRowTop": 611,
+              "markBottom": 752,
               "minimumMarkHeight": 44,
               "minimumMarkWidth": 68,
-              "reviewTop": 3258,
+              "reviewTop": 3360,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
@@ -108,15 +96,15 @@
               "mode": "canonical",
               "locale": "en",
               "width": 320,
-              "firstRowTop": 525,
-              "markBottom": 714,
+              "firstRowTop": 627,
+              "markBottom": 816,
               "minimumMarkHeight": 44,
               "minimumMarkWidth": 68,
-              "reviewTop": 4145,
+              "reviewTop": 4247,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
-              "visibleMarkTargets": 3,
+              "visibleMarkTargets": 2,
               "lastMarkReachable": true
             }
           ]
@@ -139,13 +127,7 @@
               200
             ]
           ],
-          "returned": [
-            [
-              "experience",
-              "owner_home",
-              200
-            ]
-          ],
+          "returned": [],
           "dirtyCancelPreservedChoice": true,
           "sourceRestored": true,
           "sourceScroll": [
@@ -157,45 +139,45 @@
               "mode": "canonical",
               "locale": "ar",
               "width": 390,
-              "firstRowTop": 556,
-              "markBottom": 711,
+              "firstRowTop": 681,
+              "markBottom": 836,
               "minimumMarkHeight": 44,
               "minimumMarkWidth": 55,
-              "reviewTop": 3561,
+              "reviewTop": 3687,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
-              "visibleMarkTargets": 3,
+              "visibleMarkTargets": 0,
               "lastMarkReachable": true
             },
             {
               "mode": "canonical",
               "locale": "ar",
               "width": 360,
-              "firstRowTop": 559,
-              "markBottom": 714,
+              "firstRowTop": 661,
+              "markBottom": 816,
               "minimumMarkHeight": 44,
               "minimumMarkWidth": 55,
-              "reviewTop": 3564,
+              "reviewTop": 3666,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
-              "visibleMarkTargets": 3,
+              "visibleMarkTargets": 0,
               "lastMarkReachable": true
             },
             {
               "mode": "canonical",
               "locale": "ar",
               "width": 320,
-              "firstRowTop": 625,
-              "markBottom": 785,
+              "firstRowTop": 727,
+              "markBottom": 887,
               "minimumMarkHeight": 44,
               "minimumMarkWidth": 55,
-              "reviewTop": 3709,
+              "reviewTop": 3811,
               "viewportHeight": 844,
               "horizontalOverflow": 0,
               "actionable": true,
-              "visibleMarkTargets": 3,
+              "visibleMarkTargets": 0,
               "lastMarkReachable": true
             }
           ]
@@ -226,13 +208,7 @@
             200
           ]
         ],
-        "returned": [
-          [
-            "experience",
-            "owner_home",
-            200
-          ]
-        ],
+        "returned": [],
         "documents": 1,
         "beforeScroll": {
           "center": 0,
@@ -244,7 +220,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=eb21b4d4-a149-4ec9-9193-e1593657661e"
+          "task": "#attendance-return=65bfa350-4240-456f-961b-f6654432697d"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -308,13 +284,7 @@
             200
           ]
         ],
-        "returned": [
-          [
-            "experience",
-            "owner_home",
-            200
-          ]
-        ],
+        "returned": [],
         "documents": 1,
         "beforeScroll": {
           "center": 0,
@@ -326,7 +296,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=304f4cf4-180b-4536-807e-3aaf1be2f21d"
+          "task": "#attendance-return=39921904-d465-44fe-93b2-5799c3120b9c"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -435,13 +405,7 @@
             200
           ]
         ],
-        "returned": [
-          [
-            "experience",
-            "owner_home",
-            200
-          ]
-        ],
+        "returned": [],
         "documents": 1,
         "beforeScroll": {
           "center": 0,
@@ -453,7 +417,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#correction-return=1145cc18-ca41-4470-9d6a-99c18fad1c7a"
+          "task": "#correction-return=b35be589-c8f5-4f18-9f86-141fd1ae81db"
         },
         "dirtyCancelPreserved": true
       },
@@ -517,13 +481,7 @@
             200
           ]
         ],
-        "returned": [
-          [
-            "experience",
-            "owner_home",
-            200
-          ]
-        ],
+        "returned": [],
         "documents": 1,
         "beforeScroll": {
           "center": 0,
@@ -535,7 +493,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=bb110727-d412-4428-8456-ec93027d6d64"
+          "task": "#development-return=566413b4-9dc5-4e27-bf4a-e0466fa8c056"
         },
         "dirtyCancelPreserved": true
       },
@@ -599,13 +557,7 @@
             200
           ]
         ],
-        "returned": [
-          [
-            "experience",
-            "owner_home",
-            200
-          ]
-        ],
+        "returned": [],
         "documents": 1,
         "beforeScroll": {
           "center": 0,
@@ -617,7 +569,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=35704cb6-3c4a-4166-a8d3-b09d4d760f70"
+          "task": "#development-return=ccd147a6-aec1-4229-93db-6fdd01ceeb2b"
         },
         "dirtyCancelPreserved": true
       },
@@ -736,13 +688,7 @@
           ]
         ],
         "decision": [],
-        "returned": [
-          [
-            "experience",
-            "owner_home",
-            200
-          ]
-        ],
+        "returned": [],
         "documents": 1,
         "beforeScroll": {
           "center": 0,
@@ -754,7 +700,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=d19e4de8-cef9-4b8b-b387-b054739a7145"
+          "task": "#publication-return=2d83ba36-53d4-4dc1-9588-addff01f79ea"
         }
       },
       {
@@ -769,13 +715,7 @@
           ]
         ],
         "decision": [],
-        "returned": [
-          [
-            "experience",
-            "owner_home",
-            200
-          ]
-        ],
+        "returned": [],
         "documents": 1,
         "beforeScroll": {
           "center": 0,
@@ -787,7 +727,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=4366ffd1-a1a2-45b8-9825-a4ede0e60c6d"
+          "task": "#publication-return=46653c2c-3b8d-4ee7-b84a-754fde659b00"
         }
       },
       {
@@ -908,11 +848,11 @@
         "mode": "prepared",
         "locale": "en",
         "width": 390,
-        "firstRowTop": 481,
-        "markBottom": 590,
+        "firstRowTop": 583,
+        "markBottom": 692,
         "minimumMarkHeight": 44,
         "minimumMarkWidth": 68,
-        "reviewTop": 2654,
+        "reviewTop": 2756,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -923,11 +863,11 @@
         "mode": "prepared",
         "locale": "en",
         "width": 360,
-        "firstRowTop": 497,
-        "markBottom": 606,
+        "firstRowTop": 599,
+        "markBottom": 708,
         "minimumMarkHeight": 44,
         "minimumMarkWidth": 68,
-        "reviewTop": 2670,
+        "reviewTop": 2772,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -938,11 +878,11 @@
         "mode": "prepared",
         "locale": "en",
         "width": 320,
-        "firstRowTop": 513,
-        "markBottom": 686,
+        "firstRowTop": 615,
+        "markBottom": 788,
         "minimumMarkHeight": 44,
         "minimumMarkWidth": 68,
-        "reviewTop": 3845,
+        "reviewTop": 3947,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -953,11 +893,11 @@
         "mode": "prepared",
         "locale": "ar",
         "width": 390,
-        "firstRowTop": 558,
-        "markBottom": 667,
+        "firstRowTop": 660,
+        "markBottom": 769,
         "minimumMarkHeight": 44,
         "minimumMarkWidth": 55,
-        "reviewTop": 2732,
+        "reviewTop": 2834,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -968,11 +908,11 @@
         "mode": "prepared",
         "locale": "ar",
         "width": 360,
-        "firstRowTop": 561,
-        "markBottom": 693,
+        "firstRowTop": 663,
+        "markBottom": 795,
         "minimumMarkHeight": 44,
         "minimumMarkWidth": 55,
-        "reviewTop": 2943,
+        "reviewTop": 3045,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
@@ -983,15 +923,15 @@
         "mode": "prepared",
         "locale": "ar",
         "width": 320,
-        "firstRowTop": 604,
-        "markBottom": 741,
+        "firstRowTop": 706,
+        "markBottom": 843,
         "minimumMarkHeight": 44,
         "minimumMarkWidth": 55,
-        "reviewTop": 3273,
+        "reviewTop": 3375,
         "viewportHeight": 844,
         "horizontalOverflow": 0,
         "actionable": true,
-        "visibleMarkTargets": 3,
+        "visibleMarkTargets": 0,
         "lastMarkReachable": true
       }
     ],
@@ -1023,58 +963,58 @@
     "concurrentConfirmedSends": 1
   },
   "hashes": {
-    "apps/web/src/components/workspace-launch.tsx": "1d7ddc363573d2b063f95f426744a7886bce1345e251288f05c35f2c4b4de1d9",
+    "apps/web/src/components/workspace-launch.tsx": "7e153f9a9a53979bbc89ac1b1c9db2c155cf1fa20ab7662aa608a687ef78db1d",
     "apps/web/src/lib/workspace-launch.ts": "cfcdf09033bba47a75a20b78c8834def92b7e7bc23e31c5f32f80e7d88674c73",
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
     "apps/web/src/lib/owner-session-navigation.ts": "539b53276dd368dfbf12ab0a06ad4b29743b5236cf4e4f8d9a31c0914abdb584",
-    "scripts/working-day/test_normal_attendance.mjs": "96e33835082b96327bb80d7dd58cfb85a168bf0c731a5abc6322f1d88d98a5e6",
-    "scripts/working-day/owner_day_return.mjs": "0c698c581439c3b83e564a8baf15233119ebc7dbe5ed4f3e169995e6ab466c29",
-    "scripts/working-day/owner_queue_return.mjs": "6b6f0ef4fbe8a2a9f8982bbf81d3c5099cce5d7564fde9e01c005264df929e3c",
-    "scripts/working-day/owner_review_return.mjs": "12589131eaf0d5e1a8b0dab11a1b760371efe9ffa5f930ba9f26d85577906cae",
-    "scripts/working-day/owner_publication_return.mjs": "ce8b032171f9c70e37ab6f1d9a3edeb618769b166fe8c0f2a0f17cef85254308",
-    "scripts/working-day/register_geometry.mjs": "3b0c6155c078722e461c052f2f5a78fde876fc4fc9c9c4f2aeafffbd2e4a46d9",
-    "scripts/working-day/owner_fixture.mjs": "b2677f8d3da80ae51238b2e53d63da54393be6de1718edb13bfa37b3d65a81e4",
+    "scripts/working-day/test_normal_attendance.mjs": "530ca4ed7bacbe84e1a112a3c943e6855f4e3b1401711c47ec654dff9abdc081",
+    "scripts/working-day/owner_day_return.mjs": "fc472e4646b5e4ee9d2c24d8c378d83925a8dc69703bff9ec5ae0ef3b8da1347",
+    "scripts/working-day/owner_queue_return.mjs": "fe897c420c8ad9ef20082ff1f074c8cccf182d6319544b14aa8d41103357a489",
+    "scripts/working-day/owner_review_return.mjs": "e516306d00e525f66b873d2bea5b66ba69730b61b6329ae7bff03e687793caec",
+    "scripts/working-day/owner_publication_return.mjs": "2ad52ae42451ac1d07265cd4a5cce9c266a2e917cd589ada4305b7871c3caef8",
+    "scripts/working-day/register_geometry.mjs": "5c77f3ffca9c1fb1cb9c134fbe394e3bc4169e2c2a29fd82c7f082abb1aca9b4",
+    "scripts/working-day/owner_fixture.mjs": "9566ebb63abd75eff204a64de5100c3bf0f326b1f87f93fe5c89d29302ab712b",
     "scripts/working-day/owner_db.py": "ff000239dff81534483c4730676e0434653870601d839825e1c275ce5f38c833",
-    "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "996d8350b59b0d2b1ed7f070274ab02afef0eb543c558b0bc10a6fbf15c11364",
-    "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx": "7c8c07f629daae46c2e5de5db69f9e53b15530afee10869d8b5ae9b46d120150",
-    "apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx": "de87ec0609ab2ce72daa98c55ca56ba1c0958dfbb8f8b3e35c5c36a471ba6983",
-    "apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx": "01ba7db3c7a17f99bb15f2b5903396d80c905d32b7c89c1dbbdae1ef280bb97f",
-    "apps/web/src/components/correction-workspace.tsx": "95dd95a15939eac3ddeef8e46e4043df4bd96e2eba1e5eb8f7fc71676b73ab33",
-    "apps/web/src/components/development-workspace.tsx": "dc483b3d1237bd8cd3c6ea771083286029e42885b4c49f460cc3ae5b3608d921",
-    "apps/web/src/components/publication-workspace.tsx": "b11b17a8ee9dec5f09ec73dee5bcfe24006e1ab0f7453c3402201496fdd9f4d1",
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx": "61034ff3ce57b7e5716a63e803e9dac5f37543c89d2d20d4bea3d584e93b188a",
+    "apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx": "8074590459d29e349a843286f358479b4c96dd08bf97f66756a3d6046ae59df1",
+    "apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx": "5ecb6ac86aee803849909ce55eb187cbd99e59eb3f5d26b39cbb2e1c6454c96f",
+    "apps/web/src/components/correction-workspace.tsx": "34a9870196cc01252e3971979ae1345ba5d73909c2fac63cc6f61bb9903e4e11",
+    "apps/web/src/components/development-workspace.tsx": "64e072ea8a584b743431471f43477daf8f52aaa8a4f614e8efbd6db8b176a265",
+    "apps/web/src/components/publication-workspace.tsx": "e8d28f70b9fe630973221e04eb612dd11cc779807805c3fc76bfe0b3c726bcd4",
     "apps/web/src/lib/publication.ts": "a01dbcd3ad8c9d9a92afe398ca856e843240c5590f27f4fd9b662b6beb8c9600",
-    "apps/web/src/app/api/attendance/route.ts": "f653d31b4c733cf60736229b0c6f37f807f477ff47a2d539c18872472ee25a23",
-    "apps/web/src/app/api/development/route.ts": "707018b4050a3eb60eac5e68100261d43878f2dde878f94739c90751a259c138",
-    "apps/web/src/app/api/publication/route.ts": "7b4a786607ae0a04400d777c4f246ff44fbafe83e538bf78a5d38d74fb1d6d4b",
+    "apps/web/src/app/api/attendance/route.ts": "663d1a4629d9e3a21081af4fa51a21d63f6fe0238416d562dc01f25253e25571",
+    "apps/web/src/app/api/development/route.ts": "c816b2ffc991e615d220fa355ec3c3acfa5e745bcf61e33d6ec8e0479fe5c4ca",
+    "apps/web/src/app/api/publication/route.ts": "c5524f40b662fcd7d8e19833a644fa1d58e6026a909444622783291b88349073",
     "scripts/publication/test_boundary.py": "584fcbbbd2123ec35764aaad9ba864883b9983c12885c0ac93883eb9d6081926",
     "supabase/migrations/20261027210954_i3d_published_trainer_schedule.sql": "eecf0fdecded0736035908c32ff55c058e8c68a934870ba9a5e7e18fff86d493",
     "supabase/migrations/20261028153040_i4c_attendance_correction_requests.sql": "74826fc23c2a682ab67713723e6793bee50b75654bf2069235228a163277ca8c",
     "supabase/migrations/20261028233812_i5a_development_feedback.sql": "bdea901b8f6464721ede36bb6e7a1b65e2f70722bc5acb508d334f93529fa177",
-    "apps/web/src/components/attendance-workspace.tsx": "eca89b09aeebf02e169045ae0d76d2811a413157762dfc34962e5b406046b65b",
-    "apps/web/src/components/date-planning-workspace.tsx": "995e9232eb23495e46bb5aca8a09db8607f358ce9d20c5fefa4d1c2dc90d25e8",
-    "apps/web/src/components/experience-workspace.tsx": "89935c8e705704f1a42d8c6049c5ac61b47a8e73be6751360ddb041a54ff1fe0",
+    "apps/web/src/components/attendance-workspace.tsx": "a86478fee8c805400afb70a6d23752b5a6e004efbd74968e5414f47b37c92c4b",
+    "apps/web/src/components/date-planning-workspace.tsx": "d4b01d331ab720f56b9907cabc56e8bd0a011556bc0ac71836c23468080a2cc2",
+    "apps/web/src/components/experience-workspace.tsx": "e0aa0d7141790cb744ec1ce272f47c89fdffd5b69c4d2b7ce2f5d26dceded7b7",
     "apps/web/src/components/owner-workspace-device.tsx": "daec761d7c217a59cddec2ecff022eb90963ca17d215a62c11bb8c0554a4fdb6",
-    "apps/web/src/components/prepared-register-panel.tsx": "0492906110f5c60ced35462b2bc547a91cc38bbcd9a00364b67852123d205a94",
-    "apps/web/src/components/prepared-register-session.tsx": "0d22aacd0fa1d5e37bc7266814577eca583e0eafb9cfb8bd955452c82d8a400c",
-    "apps/web/src/components/prepared-workspace-startup.tsx": "22f50345ecb7c1af2acd8dffb71381ae7c8e45e87c7635bef07679ac25180a25",
-    "apps/web/src/components/workspace-shell.tsx": "8309a2802a8c90997abd577ef3dc6f250443997023aa008d1fe7a2d32c0dbbee",
-    "apps/web/src/components/workspace-panes.tsx": "84ea4cfcbfc93d33449fff1952fd8641610bcd21b2b33b2e320e5133750a3d87",
+    "apps/web/src/components/prepared-register-panel.tsx": "3d94f472fdc0ca9749424637286aa2063533788da1db0605f6743aca6fab1a53",
+    "apps/web/src/components/prepared-register-session.tsx": "6749e66ea7c0f7e562e586abd910e1eab8f171ca97a841204998f428e49c56a6",
+    "apps/web/src/components/prepared-workspace-startup.tsx": "1f23cb9831d23f6fe8cdfc2509e009553cff4b4233c437484e5c0407f39473c0",
+    "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
+    "apps/web/src/components/workspace-panes.tsx": "8692a80e19e15faccf34d5ad1eca787c226daf659c71648ffa7fc02fba5df31c",
     "apps/web/src/components/workspace-panel-icon.tsx": "25e6d38f430db0de251d1a81cfae9811600eb4421d121ca4630fbcab908cac4f",
     "apps/web/src/components/theme-toggle.tsx": "3add4a9c4ef12c5e7b8f113287c651c03c5d0b3beb08d31dafefb741d54b5bc9",
     "apps/web/src/components/register-account-context.tsx": "644c347e5089db45905f2e45f051ec64ff7cb04149904acabccaffb858e43395",
     "apps/web/src/components/register-account-boundary.tsx": "da8cf6c53df546b61a493e886906c0b5eb9b17718df4b08af3432ddcfca24708",
-    "apps/web/src/lib/owner-register-pilot.ts": "5058a94724f29ce18fa27ee68331eb5ed4145b52db767827d26d8952ae6b01ae",
+    "apps/web/src/lib/owner-register-pilot.ts": "2718e5bf2f5de47dd733af889799117ad06358f4ce40f8335f5a79b862291585",
     "apps/web/src/lib/register-session.ts": "b03b3136e633bebf75e746245f84f306812e3ec62591e4a7cd2a7a9717bcef32",
     "apps/web/src/lib/local-register-repository.ts": "cbf50fdf3f8175e610a8532ce635ca6c804b3e295ebcc8c120666ec6b2c4349e",
     "apps/web/src/lib/register-device-account.ts": "ea0cbc927aba2eed3f712c1b15889a07d0a5ecd7b0e2a65e9fbe9bad731f32c6",
     "apps/web/src/lib/register-device-slots.ts": "2ada83a4af5cf13626c8d2666163dee20230d0fc9868eb8f4814c47bb82be632",
-    "apps/web/src/lib/register-original-dispatch.ts": "c78d9c6f1f4e63387c362c2b0ac2e1749b0a9e23f75522aa8503f159b9eed36f",
+    "apps/web/src/lib/register-original-dispatch.ts": "81f9eb163b12dde6e5d55f7dc843279012e292e35e7df00c404af2448086c362",
     "apps/web/src/lib/workspace-public-shell.ts": "0ad6d6a3809deaf7c5ddedf2247e064d00392c933dac1b9f99f4fc8782cd4f41",
     "apps/web/src/lib/register-download-coordinator.ts": "ba8891c32255a9eea714479c8bb57179f44d95bccfe77ee2dfebccde15777bbe",
     "apps/web/public/prepared-workspace-worker.js": "46b3719173d6dd8ea04bc63f4210d1e14352f39ffaaa5ed6f149441018258df3",
     "apps/web/public/prepared-register-worker.js": "d94703075e35f5356f34c0441d72799b92ebea0373412a02edcdbe6cca61af4f",
-    "apps/web/src/app/globals.css": "6044ea3b2834b9c39314483f6d372ce54ffe75db04f7f8a0d84404ba718fafe5",
+    "apps/web/src/app/globals.css": "9e265af2316c2091fb6933a93d1ce5513e81313adcdf8b913ac6324d49cad6c8",
     "apps/web/src/app/api/register-key/route.ts": "c61454155c8fc7dd2d2088e0feb30bcaf6d766f43b636ef0211a674bac49c7fb",
     "supabase/migrations/20261106174606_owner_register_binding_conflict.sql": "f355f997945a7783770f4480995622d196eb8c39a78351cffcb4df70ff9d769a",
     "package-lock.json": "861c5e9cf5e892a710ed20c7997bd7a9a9559b3b048cde760823979145d89cb2"

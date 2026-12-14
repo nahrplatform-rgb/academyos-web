@@ -1,0 +1,26 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: /^(Preparation change confirmed\\.|Original operation confirmed\\.|تأكد تغيير التجهيز\\.|تأكدت العملية الأصلية\\.)$/ })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: /^(Preparation change confirmed\\.|Original operation confirmed\\.|تأكد تغيير التجهيز\\.|تأكدت العملية الأصلية\\.)$/ }) with timeout 5000ms\n  - waiting for getByRole('status').filter({ hasText: /^(Preparation change confirmed\\.|Original operation confirmed\\.|تأكد تغيير التجهيز\\.|تأكدت العملية الأصلية\\.)$/ })\n",
+  "calls": [
+    {
+      "action": "read",
+      "job": "00000000-0000-4000-8000-000000000029",
+      "after_day": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "change",
+      "job": "00000000-0000-4000-8000-000000000029",
+      "version": 7,
+      "act": "cancel",
+      "op": "f7196b19-2cfb-4fe7-a9da-ff993ba912d7",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "read",
+      "job": "00000000-0000-4000-8000-000000000029",
+      "after_day": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "errors": []
+}

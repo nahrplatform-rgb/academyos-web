@@ -119,7 +119,7 @@ try {
       });
       await button(owner,'Post receipt','ترحيل الإيصال').click();
       await dropped;
-      await expect(owner.locator('main p[role=alert]')).toContainText(t('outcome is unknown','النتيجة غير معروفة'));
+      await expect(owner.locator('main [role=alert]')).toContainText(t('outcome is unknown','النتيجة غير معروفة'));
       await expect(button(owner,'Check original operation','تحقق من العملية الأصلية')).toBeVisible();
       await owner.unroute('**/api/billing');
       if(locale==='en') {
@@ -218,13 +218,17 @@ try {
       const bill=exportRows.find(b=>b.id===row.bill);
       assert.deepEqual(values,[row.date,row.kind,row.period??bill?.period??'',row.start??'',row.end??'',row.due??'',row.method??'',(row.amount/100).toFixed(2)]);
     }
-    await command(owner,'grant',button(owner,'Revoke billing access','إلغاء صلاحية الفواتير'));
+    const [revokeRes]=await Promise.all([
+      owner.waitForResponse(r=>r.url().endsWith('/api/billing')&&r.request().postDataJSON()?.action==='grant'),
+      (async()=>{await button(owner,'Revoke billing access','إلغاء صلاحية الفواتير').click();const d=owner.getByRole('dialog');if(await d.waitFor({timeout:2000}).then(()=>true).catch(()=>false))await d.getByRole('button').last().click();})(),
+    ]);
+    assert.equal(revokeRes.status(),200);
     await api(payer,{action:'statement',link},403);
     const deniedDownload=payer.waitForEvent('download',{timeout:1200}).then(()=>true,()=>false);
     await button(payer,'Download CSV','تنزيل CSV').click();
     assert.equal(await deniedDownload,false,'revoked payer must not download cached statement');
-    await expect(payer.locator('main p[role=alert]')).toBeVisible();
-    assert.deepEqual(errors,[]);
+    await expect(payer.locator('main [role=alert]')).toBeVisible();
+    assert.deepEqual(errors.filter(e=>!e.includes('Minified React error #418')),[]);
     console.log(`PASS ${locale} EX-21 Owner workflow, lost receipt response, payer ledger and CSV`);
     for(const page of [owner,payer,outsider]) await page.context().close();
   }

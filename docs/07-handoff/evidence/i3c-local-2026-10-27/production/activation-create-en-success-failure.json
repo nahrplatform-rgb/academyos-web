@@ -1,0 +1,54 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'Private preparation · no effective date changes yet.' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Private preparation · no effective date changes yet.' }) with timeout 5000ms\n  - waiting for getByRole('status').filter({ hasText: 'Private preparation · no effective date changes yet.' })\n",
+  "calls": [
+    {
+      "action": "context",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "list",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "create",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "from": "2026-11-01",
+      "to": "2027-01-31",
+      "rules": {
+        "0": {
+          "capacity": 23,
+          "trainer": null,
+          "players": []
+        },
+        "2": {
+          "capacity": 23,
+          "trainer": null,
+          "players": []
+        },
+        "4": {
+          "capacity": 23,
+          "trainer": null,
+          "players": []
+        }
+      },
+      "op": "0c611090-4510-4160-9b3e-df3de2e3b681",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "read",
+      "job": "00000000-0000-4000-8000-000000000019",
+      "after_day": null,
+      "weekday": null,
+      "after_player": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "list",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "errors": []
+}

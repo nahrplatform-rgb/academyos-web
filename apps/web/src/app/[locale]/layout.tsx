@@ -17,14 +17,10 @@ export default async function Layout({
   const { locale } = await params;
   if (!["en", "ar"].includes(locale)) notFound();
   const dir = locale === "ar" ? "rtl" : "ltr";
-  const localeSyncScript = `document.documentElement.lang=${JSON.stringify(locale)};document.documentElement.dir=${JSON.stringify(dir)};`;
   const content = (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: localeSyncScript }} />
-      <div lang={locale} dir={dir}>
-        {children}
-      </div>
-    </>
+    <div lang={locale} dir={dir}>
+      {children}
+    </div>
   );
   if (!authenticationConfigured(process.env)) return content;
   return (

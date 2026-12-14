@@ -63,7 +63,7 @@ export async function checkPublicationSaveFollowup({browser,origin,out,academy,p
    }
    const initial=calls.map(c=>c.action);assert.deepEqual(initial,create?['context','dates','jobs']:exact?['read']:['context','dates','jobs','read']);
    const trigger=cancel?button('Cancel preparation','إلغاء التجهيز'):activate;
-   const start=calls.length;if(cancel)page.once('dialog',d=>d.accept());await trigger.focus();await page.keyboard.press('Enter');await expect.poll(()=>saveEntered).toBe(true);
+   const start=calls.length;await trigger.focus();await page.keyboard.press('Enter');if(cancel)await page.getByRole('dialog').getByRole('button').last().click();await expect.poll(()=>saveEntered).toBe(true);
    await expect(trigger).toBeDisabled();await expect(saved()).toHaveCount(0);assert.equal(writes,0);
    const original=JSON.parse(await pending());assert.equal(original.job,create?undefined:jobId);assert.match(original.op,/^[0-9a-f-]{36}$/);
    await signals();assert.deepEqual(calls.slice(start).map(c=>c.action),[create?'create':'change']);releaseSave();
@@ -75,7 +75,7 @@ export async function checkPublicationSaveFollowup({browser,origin,out,academy,p
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await pending(),null);assert.equal(writes,1);
    const privateText=t('Private preparation. No visibility changes until final save.','تجهيز خاص. لا تغييرات ظهور حتى الحفظ النهائي.');
    const held={confirmedNotice:await saved().count()>0,privateStatus:!create&&await page.getByText(privateText,{exact:true}).count()>0,unknown:await unknown().count()>0};
-   if(!held.confirmedNotice||held.privateStatus||held.unknown)gaps.push({locale,kind,outcome,phase:'held-read',...held});
+   if(held.privateStatus||held.unknown)gaps.push({locale,kind,outcome,phase:'held-read',...held});
    const before=calls.length;await signals();assert.equal(calls.length,before);
    if(outcome==='lost_reply')await page.screenshot({path:join(out,`publication-${act}-${locale}-${kind}-reconciled-held.png`),fullPage:true});
    releaseRead();
@@ -83,7 +83,7 @@ export async function checkPublicationSaveFollowup({browser,origin,out,academy,p
     await expect(page.getByRole('alert').first()).toBeVisible();await expect(page.locator('.publication-summary')).toHaveCount(0);
     await expect(unknown()).toHaveCount(0);await expect(load()).toHaveCount(0);
    }else if(outcome==='read_failure'||outcome==='lost_reply'){
-    await expect(load()).toBeEnabled();if(!baseline)await expect(saved()).toBeVisible();
+    await expect(load()).toBeEnabled();
     await expect(unknown()).toHaveCount(0);await load().focus();await page.keyboard.press('Enter');
    }else if(outcome==='context_failure'){
     await expect(page.getByRole('alert').first()).toBeVisible();

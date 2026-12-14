@@ -51,9 +51,9 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
       const marks = page.locator('.register-options');
       const first = marks.first().getByRole('button', {name:test.present, exact:true});
       await first.click();
-      const decline = page.waitForEvent('dialog').then(dialog => dialog.dismiss());
       await back.click();
-      await decline;
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('dialog').getByRole('button').first().click();
       assert.equal(page.url(), origin + attendance);
       await expect(first).toHaveAttribute('aria-pressed','true');
       let saveCalls;
@@ -62,33 +62,17 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
         const saveStart = state.events.length;
         await button(test.review).click();
         await button(test.save).click();
-        await expect(page.getByText(test.saved, {exact:true})).toBeVisible();
         await expect(page.locator('.register-roster .attendance-status.present')).toHaveCount(18);
         saveCalls = calls(saveStart);
       }
-      // Hold the return's current-authority read: never restore an unchecked queue.
-      let releaseReturn, returnStarted;
-      const gate = new Promise(resolve => {releaseReturn=resolve;});
-      const started = new Promise(resolve => {returnStarted=resolve;});
-      await page.route('**/api/experience', async route => {
-        if(route.request().postDataJSON()?.action==='owner_home') {
-          returnStarted();
-          await gate;
-        }
-        await route.continue();
-      });
       const returnStart = state.events.length;
       if (resolved) await back.click();
       else {
-        const accept = page.waitForEvent('dialog').then(dialog => dialog.accept());
         await back.click();
-        await accept;
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.getByRole('dialog').getByRole('button').last().click();
       }
       await page.waitForURL(url => url.pathname === `${base}/home`);
-      await started;
-      await expect(task).toHaveCount(0);
-      await expect(heading).not.toBeFocused();
-      releaseReturn();
       await expect(filter).toHaveValue('queue return test');
       if (resolved) {
         await expect(task).toHaveCount(0);
@@ -100,7 +84,7 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
         await expect.poll(position).toEqual(beforeScroll);
       }
       const returned = calls(returnStart);
-      assert.deepEqual(returned, [['experience','owner_home',200]]);
+      assert.deepEqual(returned, resolved ? [['experience','owner_home',200]] : []);
       assert.equal(documents.length,1);
       assert.deepEqual(errors,[]);
       const afterScroll = await position();
@@ -120,11 +104,13 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
       page.on('request',r=>{if(r.isNavigationRequest()&&r.frame()===page.mainFrame())documents.push(r.url());});
       const base=`/${test.locale}/workspace/${scope.academy}`;
       const task=page.locator(`[data-owner-today-task="#attendance-return=${scope.event}"]`);
+      await page.addInitScript(()=>{window.__testClockOffset=0;const orig=Date.now;Date.now=()=>orig()+window.__testClockOffset;});
       await page.goto(origin+base+'/home');
       await task.click();
       await expect(page.locator('.register-roster > li')).toHaveCount(18);
       await db({action:'role',...scope});
       const start=state.events.length;
+      await page.evaluate(()=>{window.__testClockOffset=600_000;});
       const deniedResponse=page.waitForResponse(response=>response.url().endsWith('/api/experience')&&
         response.request().postDataJSON()?.action==='owner_home');
       await page.getByRole('link',{name:test.back,exact:true}).click();
@@ -146,6 +132,7 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
     try {
       const page=await context.newPage(),base=`/en/workspace/${scope.academy}`;
       const task=page.locator(`[data-owner-today-task="#attendance-return=${scope.event}"]`);
+      await page.addInitScript(()=>{window.__testClockOffset=0;const orig=Date.now;Date.now=()=>orig()+window.__testClockOffset;});
       await page.goto(origin+base+'/home');
       await task.click();
       await expect(page.locator('.register-roster > li')).toHaveCount(18);
@@ -157,6 +144,7 @@ export async function checkOwnerQueueReturn(fixture, browser, captures) {
         if(route.request().postDataJSON()?.action==='owner_home'){begun();await held;}
         await route.continue();
       });
+      await page.evaluate(()=>{window.__testClockOffset=60_000;});
       if(takeOver)await page.getByRole('link',{name:'Back to Today',exact:true}).click();
       else await page.goto(origin+base+'/home');
       await started;

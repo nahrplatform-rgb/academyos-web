@@ -1,0 +1,44 @@
+{
+  "error": "Error: expect(locator).toBeEnabled() failed\n\nLocator: getByRole('button', { name: 'Retry current view', exact: true }).last()\nExpected: enabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeEnabled\" getByRole('button', { name: 'Retry current view', exact: true }).last() with timeout 5000ms\n  - waiting for getByRole('button', { name: 'Retry current view', exact: true }).last()\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "context"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "sessions",
+      "from": "2026-12-01"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "roster",
+      "event": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "detail",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "action": "command",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004",
+      "operation": "f63675a3-d202-4be1-bf48-453b6f4d6012",
+      "command": "amend",
+      "version": 7,
+      "fields": {},
+      "language": "en",
+      "reason": "",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "detail",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004"
+    }
+  ],
+  "errors": []
+}

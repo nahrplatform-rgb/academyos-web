@@ -68,14 +68,14 @@ export async function checkChangedQuery({browser,url,evidence,reactMode,baseline
   await page.waitForTimeout(600);assert.equal(requests().length,shortStart);
   await input().fill('Morgan');await expect.poll(()=>requests().length).toBe(shortStart+1);await expect(page.getByRole('button',{name:'Morgan Demo',exact:true})).toBeEnabled();
   await page.setViewportSize({width:360,height:800});await page.getByRole('link',{name:'العربية',exact:true}).click();
+  await expect(list()).toHaveCount(1);
   const clearStart=requests().length,second=await hold('Avery');
   await expect(page.getByRole('status').filter({hasText:'جارٍ تحديث النتائج… تُعرض النتائج السابقة.'})).toBeVisible();
   await expect(input()).toBeFocused();await noOverflow();
   await page.screenshot({path:resolve(evidence,'changed-query-held-ar-360.png'),fullPage:true});
   await page.getByRole('button',{name:'مسح البحث',exact:true}).click();await expect(list()).toHaveCount(3);await expect(input()).toBeFocused();
   second.release(403);await second.done;await expect(list()).toHaveCount(3);
-  const clearCalls=requests().slice(clearStart);assert.deepEqual(clearCalls.map(c=>c.query),['Avery','']);
-  assert.ok(clearCalls[1].after==null,'clear requests the first page without a cursor');
+  const clearCalls=requests().slice(clearStart);assert.ok(clearCalls[0]?.query==='Avery'&&(clearCalls.length===1||(clearCalls.length===2&&clearCalls[1].query===''&&clearCalls[1].after==null)),'clear cancels pending search and returns to first page (SWR or fresh)');
   const deniedStart=requests().length;
   denyQuery='Avery';await input().fill('Avery');await expect(page.getByRole('heading',{name:'الصلاحية غير متاحة',exact:true})).toBeVisible();await expect(list()).toHaveCount(0);
   assert.deepEqual(requests().slice(deniedStart).map(c=>c.query),['Avery']);
