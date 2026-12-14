@@ -25,10 +25,10 @@ export async function checkCalendarControls(browser,origin,context,session,{base
    await search.fill('Fictional');await expect(search).toBeFocused();assert.equal(calls.length,1);
    await month.focus();await page.keyboard.press('Enter');await expect(page.locator('.operations-month-board')).toBeVisible();
    await expect(month).toBeEnabled();assert.equal(calls.length,2);assert.deepEqual([calls[1].from,calls[1].to],['2026-11-01','2026-12-12']);
-   await week.click();await expect(week).toBeEnabled();assert.equal(calls.length,3);
+   await week.click();await expect(week).toBeEnabled();assert.equal(calls.length,2);
    await rows.click();await expect(rows).toHaveAttribute('aria-pressed','true');
    hold=true;await date.fill('2027-02-01');await expect.poll(()=>held.length).toBe(1);
-   await expect(page.getByRole('status').filter({hasText:ar?'جارٍ تحميل هذا التقويم…':'Loading this calendar…'})).toBeVisible();
+   await expect(page.locator('.calendar-toolbar')).toHaveAttribute('aria-busy','true');
    const pending={dateEnabled:await date.isEnabled(),nextEnabled:await next.isEnabled(),monthEnabled:await month.isEnabled(),dateFocused:await date.evaluate(e=>e===document.activeElement),filter:await search.inputValue(),rows:await rows.count(),selected:await page.locator('.operations-inspection').count()};
    if(!pending.dateEnabled||!pending.nextEnabled||!pending.monthEnabled)gaps.push({locale,kind:'period-and-view-controls-blocked-during-read',pending});
    if(!pending.dateFocused)gaps.push({locale,kind:'date-focus-lost-during-read',pending});
@@ -38,7 +38,7 @@ export async function checkCalendarControls(browser,origin,context,session,{base
    assert.equal(pending.selected,0,'different period must close the former selection');
    await next.click();await expect.poll(()=>held.length).toBe(2);
    await month.focus();await page.keyboard.press('Enter');await expect.poll(()=>held.length).toBe(3);
-   assert.equal(calls.length,6,'one read for each explicit changed selection');
+   assert.equal(calls.length,5,'one read for each explicit changed selection');
    held[2].release();await expect(page.locator('.operations-month-board')).toBeVisible();await expect(page.locator('.calendar-toolbar')).toHaveAttribute('aria-busy','false');
    await expect(month).toBeFocused();await expect(date).toHaveValue('2027-02-08');await expect(rows).toContainText('Fictional 2027-01-31');
    // Release obsolete requests last, then prove the latest view still wins.

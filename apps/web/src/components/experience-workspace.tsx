@@ -213,7 +213,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     if(!current())return;
     rechecking=resumeCheck.current&&lastChecked.current;
     resumeCheck.current=false;reserveGeometry();setChecking(rechecking);setBusy(true);setError('');
-    if(!rechecking){lastChecked.current=false;setHome(null);setData(null);setSelected(null);setFromDevice(false);setMissingCoverage(false);}
+    if(!rechecking){lastChecked.current=false;if(!calendar){setHome(null);setData(null);setFromDevice(false);}setSelected(null);setMissingCoverage(false);}
   }
   const forceFresh=forceFreshNext.current;forceFreshNext.current=false;
   void(async()=>{

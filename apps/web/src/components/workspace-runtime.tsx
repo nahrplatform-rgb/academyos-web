@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { WorkspaceReadOwner } from '@/lib/workspace-read-owner';
 
@@ -45,49 +45,43 @@ export default function WorkspaceRuntime({
         : 'en';
   const ar = resolvedLocale === 'ar';
 
-  if (serverSubject) {
-    const accountMismatch =
-      session.isLoaded && (!session.user || session.user.id !== serverSubject);
-    if (accountMismatch) {
-      return (
-        <SubjectContext value={null}>
-          <RuntimeContext value={null}>
-            <div className="app-scene" lang={resolvedLocale} dir={ar ? 'rtl' : 'ltr'}>
-              <main id="main" className="public-task">
-                <section className="journey-card">
-                  <h1>{ar ? 'تغيّرت جلسة الحساب' : 'Account session changed'}</h1>
-                  <p role="alert">
-                    {ar
-                      ? 'تم تسجيل الخروج أو تبديل الحساب في نافذة أخرى. سجّل الدخول مجددًا للمتابعة بأمان.'
-                      : 'You signed out or switched accounts in another tab. Sign in again to continue safely.'}
-                  </p>
-                  <div className="journey-actions">
-                    <Link className="button primary" href={`/${resolvedLocale}/sign-in`}>
-                      {ar ? 'تسجيل الدخول' : 'Sign in'}
-                    </Link>
-                  </div>
-                </section>
-              </main>
-            </div>
-          </RuntimeContext>
-        </SubjectContext>
-      );
-    }
+  const sawLoaded = useRef(false);
+  if (session.isLoaded) {
+    sawLoaded.current = true;
+  }
+  const activeSubject = session.isLoaded
+    ? (session.user?.id ?? null)
+    : sawLoaded.current
+      ? null
+      : (serverSubject ?? null);
 
+  if (serverSubject && !activeSubject) {
     return (
-      <SubjectContext value={serverSubject}>
-        <ScopedRuntime
-          key={`${serverSubject}:${academy}`}
-          subject={serverSubject}
-          academy={academy}
-        >
-          {children}
-        </ScopedRuntime>
+      <SubjectContext value={null}>
+        <RuntimeContext value={null}>
+          <div className="app-scene" lang={resolvedLocale} dir={ar ? 'rtl' : 'ltr'}>
+            <main id="main" className="public-task">
+              <section className="journey-card">
+                <h1>{ar ? 'تغيّرت جلسة الحساب' : 'Account session changed'}</h1>
+                <p role="alert">
+                  {ar
+                    ? 'تم تسجيل الخروج أو تبديل الحساب في نافذة أخرى. سجّل الدخول مجددًا للمتابعة بأمان.'
+                    : 'You signed out or switched accounts in another tab. Sign in again to continue safely.'}
+                </p>
+                <div className="journey-actions">
+                  <Link className="button primary" href={`/${resolvedLocale}/sign-in`}>
+                    {ar ? 'تسجيل الدخول' : 'Sign in'}
+                  </Link>
+                </div>
+              </section>
+            </main>
+          </div>
+        </RuntimeContext>
       </SubjectContext>
     );
   }
 
-  if (!session.isLoaded || !session.user) {
+  if (!activeSubject) {
     return (
       <SubjectContext value={null}>
         <RuntimeContext value={null}>{children}</RuntimeContext>
@@ -96,10 +90,10 @@ export default function WorkspaceRuntime({
   }
 
   return (
-    <SubjectContext value={session.user.id}>
+    <SubjectContext value={activeSubject}>
       <ScopedRuntime
-        key={`${session.user.id}:${academy}`}
-        subject={session.user.id}
+        key={`${activeSubject}:${academy}`}
+        subject={activeSubject}
         academy={academy}
       >
         {children}

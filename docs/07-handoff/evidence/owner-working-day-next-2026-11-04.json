@@ -36,9 +36,9 @@
       "registers": 2,
       "roster": 18
     },
-    "homeMs": 286,
-    "calendarMs": 126,
-    "dateMs": 173,
+    "homeMs": 301,
+    "calendarMs": 134,
+    "dateMs": 175,
     "onlineEntry": [
       [
         "experience",
@@ -56,11 +56,11 @@
         200
       ]
     ],
-    "firstPrepareMs": 221,
-    "selectReviewSaveMs": 749,
+    "firstPrepareMs": 220,
+    "selectReviewSaveMs": 755,
     "offlinePostRequests": 0,
-    "offlineRestartMs": 217,
-    "originalReplayMs": 126,
+    "offlineRestartMs": 196,
+    "originalReplayMs": 125,
     "replay": {
       "exactWire": true,
       "marks": 18,
@@ -290,7 +290,7 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1995
+        "responseBytes": 1994
       },
       {
         "route": "planning",
@@ -332,7 +332,7 @@
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 5106
+        "responseBytes": 5105
       },
       {
         "route": "programs",
@@ -612,14 +612,14 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1397
+        "responseBytes": 1396
       }
     ],
     "rpcCount": 62,
     "logicalRateChecks": 65,
     "cacheEntries": 31,
     "requestBytes": 16545,
-    "responseBytes": 69356
+    "responseBytes": 69353
   },
   "hashes": {
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
@@ -634,9 +634,9 @@
     "apps/web/src/app/api/planning/route.ts": "a173b1a05ebe305ac0acf5536552bd148e74232b954ecca11a0ddcd3fe89b205",
     "apps/web/src/app/api/register-download/route.ts": "256284fb37f9bdd0c7ebf4348950c7d06a60fa7da3e59eba1bfeb3e653b4c546",
     "apps/web/src/app/api/register-dispatch/route.ts": "6f07ba272ab8f1b6ff575f8292569d8ca6bbd492f0720dc3890a5bd3d805d0b0",
-    "apps/web/src/components/workspace-runtime.tsx": "5b77389a686841188ba863fe018b72e725d4ebf429c71a63b494bd791d2662ab",
+    "apps/web/src/components/workspace-runtime.tsx": "983e3ec711b6c0731295aadd413c42b8e79828d6db6ba60ab8f5e24dd0cb91d3",
     "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
-    "apps/web/src/components/experience-workspace.tsx": "e0aa0d7141790cb744ec1ce272f47c89fdffd5b69c4d2b7ce2f5d26dceded7b7",
+    "apps/web/src/components/experience-workspace.tsx": "928ad2e50f62d9b743a3db95841595ec24d4f441cbc85689558d004c92578509",
     "apps/web/src/components/date-planning-workspace.tsx": "d4b01d331ab720f56b9907cabc56e8bd0a011556bc0ac71836c23468080a2cc2",
     "apps/web/src/app/api/programs/route.ts": "c6f7eda92eaa588042bb8a6db2543fe2956ea18c7d9a7e65e5079eaed90245b6",
     "apps/web/src/components/program-workspace.tsx": "46f36c07434bcbbbfeb06d1a65ce7845c0053cb0b0da444b0d84153e9d3626cd",

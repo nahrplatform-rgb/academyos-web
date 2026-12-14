@@ -75,10 +75,11 @@ export async function checkSetupShortcuts(browser, origin, context, session) {
           const branch = page.locator('#branch');
           await edit.click();
           await branch.fill('Fictional retained branch draft');
-          await Promise.all([shortcut.click(), page.waitForEvent('dialog').then(async dialog => {
-            record(dialog.type() === 'confirm', 'The shortcut relies on browser unload instead of the setup guard');
-            await dialog.dismiss();
-          })]);
+          await shortcut.click();
+          const dialog = page.getByRole('dialog');
+          await expect(dialog).toBeVisible();
+          await dialog.getByRole('button', {name: /Stay|Cancel|Keep|البقاء|إلغاء/i}).click();
+          await expect(dialog).toHaveCount(0);
           await expect(branch).toHaveValue('Fictional retained branch draft');
           assert.equal(page.url(), origin+setup);
           assert.deepEqual(calls, ['setup']);
@@ -118,7 +119,7 @@ export async function checkSetupShortcuts(browser, origin, context, session) {
         else {await shortcut.focus(); await expect(shortcut).toBeFocused(); await page.keyboard.press('Enter');}
         await page.waitForURL(origin+path);
         await firstRead;
-        await expect(heading(destination==='players'?t('Players','اللاعبون'):t('Academy operations','عمليات الأكاديمية'))).toBeVisible();
+        await expect(page.getByRole('main',{name:destination==='players'?t('Players','اللاعبون'):t('Academy operations','عمليات الأكاديمية')})).toBeVisible();
         await expect(page.getByRole('navigation',{name:t('Workspace navigation','التنقل في مساحة العمل'),exact:true})).toBeVisible();
         await expect(destinationContent).toHaveCount(0);
         record(docs.length === internalDocs, 'The shortcut starts a new browser document');
@@ -137,7 +138,7 @@ export async function checkSetupShortcuts(browser, origin, context, session) {
         assert.equal(page.url(),origin+path);
         assert.deepEqual(errors,[]);
         if (docs.length === internalDocs) {
-          assert.deepEqual(calls.slice(readStart),destination==='players'?[action,action,'setup',action]:[action,'setup',action]);
+          assert.deepEqual(calls.slice(readStart),destination==='players'?[action,action,'setup',action]:[action,'setup']);
         }
         results.push({locale,destination,calls,documents:docs.slice(internalDocs),prefetches,
           dirtyCancelled:destination==='players',originalReconciled:destination==='players',modifierDefaultAllowed});
