@@ -1,2 +1,3 @@
-import{auth}from'@clerk/nextjs/server';import{notFound}from'next/navigation';import QrWorkspace from'@/components/qr-workspace';
+import type{Metadata}from'next';import{auth}from'@clerk/nextjs/server';import{notFound}from'next/navigation';import QrWorkspace from'@/components/qr-workspace';
+export async function generateMetadata({params}:{params:Promise<{locale:string;academy:string}>}):Promise<Metadata>{const{locale}=await params;return{title:locale==='ar'?'إعدادات الحضور · AcademyOS':'Attendance Settings · AcademyOS'};}
 export default async function Page({params}:{params:Promise<{locale:string;academy:string}>}){await auth.protect();const p=await params;if(!/^[a-f0-9-]{36}$/i.test(p.academy))notFound();return <QrWorkspace {...p} view="settings"/>}

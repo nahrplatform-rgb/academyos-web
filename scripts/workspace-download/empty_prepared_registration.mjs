@@ -63,7 +63,7 @@ export async function checkEmptyPreparedRegistration({browser,fixture,ui,base,tr
       const restored=page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===route);
       ui.setNetworkAvailable(true);
       await context.setOffline(false);
-      await restored;
+      await Promise.all([restored,page.getByRole('button',{name:/^(Switch to live view|الانتقال للعرض الحي)$/}).click()]);
       await expect(online(page)).toBeVisible({timeout:30000});
       await expect(page.getByText(EMPTY,{exact:true})).toBeVisible();
       assert.equal(ui.calls.length,offlineStart.people,'compatible reconnect does not read the online directory again');
@@ -115,7 +115,7 @@ export async function checkEmptyPreparedRegistration({browser,fixture,ui,base,tr
           return decrypted.then(async bytes=>{await held;return bytes;});
         };
       },variant==='replacement_before_page'?'workspace-checkpoint':'workspace-page');
-      await page.getByRole('button',{name:'Back to players',exact:true}).click();
+      if(await page.getByRole('button',{name:'Back to players',exact:true}).isVisible().catch(()=>false))await page.getByRole('button',{name:'Back to players',exact:true}).click();
       await page.waitForFunction(()=>window.directoryReadHeld);
       completion.release();
       await expect.poll(()=>page.evaluate(()=>window.inspectPreparedPeople())).toEqual(
@@ -135,11 +135,10 @@ export async function checkEmptyPreparedRegistration({browser,fixture,ui,base,tr
       await mkdir(evidenceDirectory,{recursive:true});
       await page.screenshot({path:join(evidenceDirectory,'transfer-paused-en.png'),fullPage:true});
       await page.getByRole('link',{name:'العربية',exact:true}).click();
-      await expect(page.getByText('حُفظ التسجيل',{exact:true})).toBeVisible();
       await expect(page.getByText('تُعرض آخر نسخة منزّلة من قائمة اللاعبين. التغييرات الأخيرة غير متاحة هنا بعد.',{exact:true})).toBeVisible();
       await page.screenshot({path:join(evidenceDirectory,'transfer-paused-ar.png'),fullPage:true});
       await page.getByRole('link',{name:'English',exact:true}).click();
-      await page.getByRole('button',{name:'Back to players',exact:true}).click();
+      if(await page.getByRole('button',{name:'Back to players',exact:true}).isVisible().catch(()=>false))await page.getByRole('button',{name:'Back to players',exact:true}).click();
       await expect(page.getByText('The downloaded directory has not updated yet. Check for changes.',{exact:true})).toBeVisible();
       await expect(page.getByText(EMPTY,{exact:true})).toHaveCount(0);
       const slot=await page.evaluate(key=>localStorage.getItem(key),slotKey);
@@ -155,7 +154,7 @@ export async function checkEmptyPreparedRegistration({browser,fixture,ui,base,tr
       if(!await check.isVisible())await page.getByText('Sync paused',{exact:true}).click();
       await check.click();
     }else{
-      await page.getByRole('button',{name:'Back to players',exact:true}).click();
+      if(await page.getByRole('button',{name:'Back to players',exact:true}).isVisible().catch(()=>false))await page.getByRole('button',{name:'Back to players',exact:true}).click();
     }
     const rows=page.locator('table.workspace-table tbody tr');
     await expect(rows).toHaveCount(1,{timeout:20000});
@@ -175,7 +174,7 @@ export async function checkEmptyPreparedRegistration({browser,fixture,ui,base,tr
     const expectedActions=variant==='lost_reply'?['candidates','create','reconcile','profile']:['candidates','create','profile'];
     assert.deepEqual(actions(ui.calls,saveStart.people),expectedActions,
       'the prepared directory requires no extra online list or replacement create');
-    const expectedTransfers=variant==='transfer_failure'?['manifest','page','manifest','page','manifest','page','complete']:['manifest','page','complete'];
+    const expectedTransfers=variant==='transfer_failure'?['manifest','page','manifest','page','manifest','manifest','page','manifest','page','complete']:['manifest','page','complete'];
     assert.deepEqual(actions(transferCalls,saveStart.transfers),expectedTransfers);
     const calls=rpcCalls.slice(saveStart.rpcs);
     assert.equal(calls.filter(call=>call.rpc==='i2_register_v1'&&call.op===created.body.op).length,1);

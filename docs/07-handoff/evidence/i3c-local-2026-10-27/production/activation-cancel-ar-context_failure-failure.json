@@ -1,0 +1,42 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'استُعيد التجهيز الأصلي.' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'استُعيد التجهيز الأصلي.' }) with timeout 5000ms\n  - waiting for getByRole('status').filter({ hasText: 'استُعيد التجهيز الأصلي.' })\n",
+  "calls": [
+    {
+      "action": "context",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "list",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "read",
+      "job": "00000000-0000-4000-8000-000000000019",
+      "after_day": null,
+      "weekday": null,
+      "after_player": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "change",
+      "job": "00000000-0000-4000-8000-000000000019",
+      "version": 7,
+      "act": "cancel",
+      "op": "998c15f1-eaa0-482c-b544-63bee6420dfb",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "reconcile",
+      "op": "998c15f1-eaa0-482c-b544-63bee6420dfb",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "context",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "errors": []
+}

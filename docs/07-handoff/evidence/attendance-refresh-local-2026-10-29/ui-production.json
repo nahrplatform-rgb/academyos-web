@@ -1,7 +1,7 @@
 {
   "status": "passed",
   "reactMode": "production",
-  "saves": 4,
+  "saves": 6,
   "scope": "Actual product React, synthetic identity/HTTP adapters; not database or hosted proof",
   "cases": [
     "StrictMode one initial read",
@@ -17,7 +17,14 @@
     "unexpected receipt reconciliation",
     "closed window read only",
     "denial clears private state",
-    "account remount"
+    "account remount",
+    "held EN/AR history retains roster/search/selection/scroll/dirty choices with1history0roster reads",
+    "history unavailable retry retains task",
+    "history denial clears private task without a write",
+    "held EN/AR clean resume retains checked task and coalesces focus/online",
+    "dirty resume sends nothing;changed result applied",
+    "failed or denied resume retains existing mask/retry",
+    "canonical401write retains exact original reference and draft until reconciliation"
   ],
   "errors": []
 }

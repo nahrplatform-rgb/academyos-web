@@ -1,0 +1,33 @@
+{
+  "error": "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  getByText('Save confirmed; reading failed. Retry reading instead of saving again.', { exact: true })\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" getByText('Save confirmed; reading failed. Retry reading instead of saving again.', { exact: true }) with timeout 5000ms\n  - waiting for getByText('Save confirmed; reading failed. Retry reading instead of saving again.', { exact: true })\n    14 × locator resolved to 1 element\n       - unexpected value \"1\"\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_list",
+      "scope": "pending"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_context",
+      "player": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_submit",
+      "player": "00000000-0000-4000-8000-000000000004",
+      "version": 7,
+      "reason": "Fictional request",
+      "op": "01b2158f-4d44-495a-8fed-a7891f8264d9"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_detail",
+      "request": "01b2158f-4d44-495a-8fed-a7891f8264d9"
+    }
+  ],
+  "errors": []
+}

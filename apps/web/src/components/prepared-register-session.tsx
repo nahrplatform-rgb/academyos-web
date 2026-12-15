@@ -2,6 +2,7 @@
 
 import {ClerkProvider,useAuth} from '@clerk/nextjs';
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
+import { combineSignals, timeoutSignal } from '@/lib/abort-signal';
 import {clearRegisterAccount,readRegisterAccount,requireRegisterAccount} from '@/lib/register-device-account';
 import {RegisterSessionContext,type RegisterSessionCheck} from '@/lib/register-session';
 
@@ -49,7 +50,7 @@ export default function PreparedRegisterSession({subject,generation,children}:{
         // An explicit retry after initial SDK loading failed may recreate only
         // the sibling provider. The roster and its operation lifetime stay put.
         if(!latest.current?.isLoaded)setRequested(value=>value+1);
-        const bounded=AbortSignal.any([signal,AbortSignal.timeout(15000)]);
+        const bounded=combineSignals([signal, timeoutSignal(15000)]);
         const auth=latest.current?.isLoaded?latest.current:await new Promise<Auth>((resolve,reject)=>{
           const finish=(auth?:Auth)=>{
             waiters.current.delete(ready);bounded.removeEventListener('abort',aborted);

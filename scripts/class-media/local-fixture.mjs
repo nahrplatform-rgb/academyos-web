@@ -157,7 +157,7 @@ export async function startClassMediaFixture(temp, { hosted = false } = {}) {
         builder.onResolve({ filter: /^(@clerk\/nextjs|next\/link|next\/navigation)$/ }, item => ({ path: item.path, namespace: 'fixture' }));
         builder.onLoad({ filter: /.*/, namespace: 'fixture' }, item => ({ loader: 'tsx', resolveDir: root, contents:
           item.path === 'next/link' ? 'export default function Link(props) {return <a {...props}/>;}' :
-          item.path === 'next/navigation' ? 'export const useRouter=()=>({push:href=>location.assign(href),replace:href=>location.replace(href)});' :
+          item.path === 'next/navigation' ? 'export const usePathname=()=>location.pathname;export const useParams=()=>({locale:location.pathname.split(\'/\')[1]});export const useRouter=()=>({push:href=>location.assign(href),replace:href=>location.replace(href)});' :
           `const subject=()=>document.cookie.match(/media-actor=(user_[a-z_]+)/)?.[1];
             export const useUser=()=>({isLoaded:true,user:subject()?{id:subject()}:null});
             export const useAuth=()=>({isLoaded:true,userId:subject()});

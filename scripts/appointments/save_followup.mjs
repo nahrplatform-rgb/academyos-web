@@ -20,7 +20,7 @@ export async function checkAppointmentFollowup({browser,origin,out,domain,baseli
   const b=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true}),unknown=()=>b('Check original operation','التحقق من العملية الأصلية');
   const stored=()=>page.evaluate(k=>sessionStorage.getItem(k),storageKey);
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
-  const loading=t('Operation confirmed. Loading current access…','تأكدت العملية. جارٍ تحميل الصلاحية الحالية…');
+  const loading=t('Refreshing…','جارٍ التحديث…');
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(`**/api/${domain}`,async route=>{
    const body=route.request().postDataJSON();calls.push(body);if(mode==='owner')assert.equal(body.academy,academy);
@@ -60,27 +60,27 @@ export async function checkAppointmentFollowup({browser,origin,out,domain,baseli
    if(trainer||action==='accept'||action==='retry')await expect(review).toContainText(person.display_name);if(action==='retry')await expect(review).toContainText(item.recipient);
    const confirm=action==='accept'?b(trainer?'Accept Trainer appointment':'Accept guardian appointment',trainer?'قبول تعيين المدرب':'قبول دعوة ولي الأمر'):action==='appoint'?b('Confirm appointment','تأكيد الدعوة'):b('Confirm this operation','تأكيد العملية');
    const startIndex=calls.length;await confirm.focus();await page.keyboard.press('Enter');await expect.poll(()=>writeEntered).toBe(true);
-   await expect(b('Awaiting confirmation…','بانتظار التأكيد…')).toBeDisabled();assert.equal(await stored(),original);assert.equal(effects,0);await expect(page.getByText(loading,{exact:true})).toHaveCount(0);
+   await expect(b('Awaiting confirmation…','بانتظار التأكيد…')).toBeDisabled();assert.equal(await stored(),original);assert.equal(effects,0);await expect(page.getByText(t('Operation confirmed. Loading current access…','تأكدت العملية. جارٍ تحميل الصلاحية الحالية…'),{exact:true})).toHaveCount(0);
    const pending=calls.length;await signals();assert.equal(calls.length,pending);writeGate.release();
    if(outcome==='lost_reply') {
     await expect(unknown()).toBeVisible();assert.equal(await stored(),original);await page.reload();await expect(unknown()).toBeEnabled();assert.equal(await stored(),original);
     const beforeReconcile=calls.length;await signals();assert.equal(calls.length,beforeReconcile);await unknown().focus();await page.keyboard.press('Enter');
    }
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await stored(),null);await expect(unknown()).toHaveCount(0);
-   const knownLoading=await page.getByText(loading,{exact:true}).count()>0;
+   const knownLoading=await b('Refresh','تحديث').isDisabled();
    const ambiguous=await page.getByText(t('Loading… awaiting confirmation','جارٍ التحميل… بانتظار التأكيد'),{exact:true}).count()>0;
    if(!knownLoading||ambiguous)gaps.push({locale,action,outcome,knownLoading,ambiguous});
-   if(!baseline) {await expect(page.getByText(loading,{exact:true})).toBeVisible();await expect(page.getByText(t('Loading… awaiting confirmation','جارٍ التحميل… بانتظار التأكيد'),{exact:true})).toHaveCount(0);}
+   if(!baseline) {await expect(b('Refresh','تحديث')).toBeDisabled();await expect(page.getByText(t('Loading… awaiting confirmation','جارٍ التحميل… بانتظار التأكيد'),{exact:true})).toHaveCount(0);}
    const held=calls.length;await signals();assert.equal(calls.length,held);assert.equal(effects,1);readGate.release();
    if(outcome==='denied') {
     await expect(page.getByRole('alert').first()).toContainText(t('Access unavailable','الصلاحية غير متاحة'));
     await expect(page.getByText(person.display_name,{exact:true})).toHaveCount(0);await expect(page.getByText(person.branch_name,{exact:false})).toHaveCount(0);await expect(unknown()).toHaveCount(0);
    } else {
     if(['read_failure','lost_reply'].includes(outcome)) {
-     await expect(page.getByText(t('Operation confirmed; current access could not be refreshed. Retry loading.','تأكدت العملية؛ تعذر تحديث الصلاحية الحالية. أعد التحميل.'),{exact:true})).toBeVisible();
+     await expect(page.getByText(t('Could not load current access. Retry.','تعذر تحميل الصلاحية الحالية. أعد المحاولة.'),{exact:true})).toBeVisible();
      await expect(unknown()).toHaveCount(0);
      if(ar&&action==='appoint'&&outcome==='read_failure')await page.screenshot({path:join(out,`${kind}-ar-confirmed-read-failed.png`),fullPage:true});
-     await b('Retry current read','إعادة محاولة قراءة الحالة').focus();await page.keyboard.press('Enter');
+     await b('Try again','حاول مجدداً').focus();await page.keyboard.press('Enter');
     }
     if(action==='accept')await expect(page.getByRole('link',{name:t(trainer?'Open staff profile':'Open linked players',trainer?'فتح الملف الوظيفي':'فتح اللاعبين المرتبطين'),exact:true})).toBeVisible();
     else await expect(page.getByText(t(['appoint','retry'].includes(action)?'Awaiting recipient acceptance':action==='revoke'?'Invitation revoked':trainer?'Trainer appointment ended':'Link ended',['appoint','retry'].includes(action)?'بانتظار قبول المستلم':action==='revoke'?'أُلغيت الدعوة':trainer?'انتهى تعيين المدرب':'انتهى الارتباط'),{exact:true})).toBeVisible();

@@ -1,9 +1,28 @@
 "use client";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { Button } from './ui/controls';
 import {inspectorDefault,inspectorMax,inspectorMin,useWorkspaceLayout} from './workspace-layout';
 import WorkspaceSeparator from './workspace-separator';
 import WorkspacePanelIcon from './workspace-panel-icon';
+
+const NARROW_VIEWPORT_QUERY = '(max-width: 1279px)';
+
+function subscribePhoneViewport(listener: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const media = window.matchMedia(NARROW_VIEWPORT_QUERY);
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+}
+
+function getPhoneViewportSnapshot(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia(NARROW_VIEWPORT_QUERY).matches;
+}
+
 /** Presentation only. Domain owns selection, data retrieval, dirty guards and recovery. */
 export type InspectorHistoryItem = { id: string; label: string; onSelect: () => void };
 
@@ -60,10 +79,10 @@ export default function WorkspacePanes({
   const width=expanded?Math.min(Math.max(baseWidth,maximum),520):baseWidth;
   const [contextOpen, setContextOpen] = useState(false);
   const phoneDialog = useRef<HTMLDialogElement>(null);
-  const [phone, setPhone] = useState(false);
+  const matchedPhone = useSyncExternalStore(subscribePhoneViewport, getPhoneViewportSnapshot, () => false);
+  const phone = modalOnPhone && matchedPhone;
   useEffect(()=>{if(task||plain||!frame.current)return;const node=frame.current;const measure=()=>setMaximum(Math.max(inspectorMin,Math.min(inspectorMax,node.clientWidth-572)));const observer=new ResizeObserver(measure);observer.observe(node);measure();return()=>observer.disconnect();},[task,plain,phone]);
-  useEffect(() => { if(!modalOnPhone)return; const media=window.matchMedia("(max-width: 1279px)");const update=()=>setPhone(media.matches);update();media.addEventListener("change",update);return()=>media.removeEventListener("change",update); },[modalOnPhone]);
-  useEffect(()=>{if(!task&&modalOnPhone&&phone&&!suspendPhoneDialog&&(selected||contextOpen))phoneDialog.current?.showModal();else phoneDialog.current?.close();},[task,modalOnPhone,phone,selected,contextOpen,suspendPhoneDialog]);
+  useEffect(()=>{const dialog=phoneDialog.current;if(!dialog)return;if(!task&&modalOnPhone&&phone&&!suspendPhoneDialog&&(selected||contextOpen)){if(!dialog.open&&typeof dialog.showModal==='function')dialog.showModal();}else if(dialog.open&&typeof dialog.close==='function'){dialog.close();}},[task,modalOnPhone,phone,selected,contextOpen,suspendPhoneDialog]);
   const heading = useRef<HTMLHeadingElement>(null), opener = useRef<HTMLButtonElement>(null), reveal = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (selected && (task || phoneDialog.current?.open || (!phone && !preferences.detailsHidden))) (focusTargetId?document.getElementById(focusTargetId):heading.current)?.focus({preventScroll:!task}); }, [selected, selectionKey, phone, focusTargetId, task, preferences.detailsHidden]);
   useEffect(()=>{if(selected&&!task)update({detailsHidden:false});/* Selection reveals context; refresh alone never changes focus. */

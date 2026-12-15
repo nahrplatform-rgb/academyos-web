@@ -3,7 +3,7 @@
     {
       "locale": "en",
       "outcome": "success",
-      "original": "8f3929bf-8bc0-40b1-9dfc-1626173449d4",
+      "original": "c23915c8-e2a5-4789-9ac6-30172d4f4434",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,
@@ -19,7 +19,7 @@
     {
       "locale": "en",
       "outcome": "read_failure",
-      "original": "0ef5ddc0-85c4-47f0-b2ef-91e54a1b2545",
+      "original": "61065c23-0561-46b1-a0a0-34661ef2de87",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,
@@ -36,7 +36,7 @@
     {
       "locale": "en",
       "outcome": "lost_final",
-      "original": "046752dd-4242-4c8d-88d0-1081c2082a64",
+      "original": "36c0b38b-9da3-4008-9f46-7a080fced163",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,
@@ -53,7 +53,7 @@
     {
       "locale": "en",
       "outcome": "denied",
-      "original": "becc26f7-1a9c-4bf0-877d-3319a011bc4b",
+      "original": "4a0e9f1d-14b1-4462-82c6-88ec4313c9e8",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,
@@ -69,7 +69,7 @@
     {
       "locale": "ar",
       "outcome": "success",
-      "original": "ec322fbb-18e5-45c1-9706-5b410267a195",
+      "original": "c6b1d6bc-7c0f-4c65-9697-9d6b2560f23b",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,
@@ -85,7 +85,7 @@
     {
       "locale": "ar",
       "outcome": "read_failure",
-      "original": "eff40cbe-bfdb-4562-8f03-de1a66c4947f",
+      "original": "bffcbe8d-a23e-4653-b0cd-529c0f3c3110",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,
@@ -102,7 +102,7 @@
     {
       "locale": "ar",
       "outcome": "lost_final",
-      "original": "e9ff58a9-cb3b-4540-b088-e665feb49673",
+      "original": "875e3eba-21fa-4f3e-963d-401e9c8e3237",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,
@@ -119,7 +119,7 @@
     {
       "locale": "ar",
       "outcome": "denied",
-      "original": "7909db98-d1ed-4578-be89-836ff7ca03f9",
+      "original": "c3c737fe-37c7-423a-af81-96bdd57e3311",
       "program": "00000000-0000-4000-8000-000000000201",
       "creates": 1,
       "finalizes": 1,

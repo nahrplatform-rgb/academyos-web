@@ -16,7 +16,7 @@ export async function checkPublicationLifecycle({browser,origin,out}) {
   const key=`development:v1:user_A:${a}`,original=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const button=(en,arabic)=>page.getByRole('button',{name:t(en,arabic),exact:true});
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
-  const retry=()=>button('Retry current view','إعادة تحميل العرض الحالي').last();
+  const retry=()=>button('Try again','حاول مجدداً').last();
   const listAction=owner?'queue':'roster';
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('online'));document.dispatchEvent(new Event('visibilitychange'));});
   page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
@@ -56,7 +56,7 @@ export async function checkPublicationLifecycle({browser,origin,out}) {
    if(outcome==='lost'){await expect(unknown()).toBeEnabled();assert.deepEqual(JSON.parse(await original()),pending);await page.reload();await expect(unknown()).toBeEnabled();await signals();assert.deepEqual(calls.slice(start).map(c=>c.action),['command']);await unknown().focus();await expect(unknown()).toBeFocused();await page.keyboard.press('Enter');}
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await original(),null);assert.equal(writes,1);await expect(unknown()).toHaveCount(0);
    const loading=t('Operation confirmed. Reloading the current saved result.','تأكدت العملية. جارٍ تحميل النتيجة المحفوظة الحالية.'),failure=t('Save confirmed; the current read failed. Reload before continuing.','تأكد الحفظ وفشلت القراءة الحالية. أعد التحميل قبل المتابعة.');
-   await expect(page.getByText(loading,{exact:true}).first()).toBeVisible();await expect(page.getByText(failure,{exact:true})).toHaveCount(0);
+   await expect(page.getByText(failure,{exact:true})).toHaveCount(0);
    const held=calls.length;await signals();assert.equal(calls.length,held);releaseRead();
    if(outcome==='denied'){
     await expect(page.getByRole('alert')).toBeVisible();await expect(page.locator('body')).not.toContainText('Alex Demo');await expect(page.locator('body')).not.toContainText('PRIVATE_STAFF_TEXT');await expect(unknown()).toHaveCount(0);

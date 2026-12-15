@@ -13,7 +13,7 @@ export async function checkSessionChangeFollowup({browser,origin,out,baseline=fa
   let saveEntered=false,readEntered=false,following=false,failed=false,writes=0,releaseSave,releaseRead;
   const saveGate=new Promise(r=>releaseSave=r),readGate=new Promise(r=>releaseRead=r);
   const b=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true}),ins=page.locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body)');
-  const original=()=>page.evaluate(k=>sessionStorage.getItem(k),key),retry=()=>b('Load current date','تحميل التاريخ الحالي'),unknown=()=>b('Check original operation','التحقق من العملية الأصلية');
+  const original=()=>page.evaluate(k=>sessionStorage.getItem(k),key),retry=()=>b('Load current date','تحميل التاريخ الحالي').first(),unknown=()=>b('Check original operation','التحقق من العملية الأصلية');
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
   const snapshot=()=>({original:day,date:data.plan.scheduled_day,start:data.plan.start,end:data.plan.end,canceled:data.plan.canceled,schedule_version:data.plan.schedule_version,plan_version:data.plan.version,head:data.head});
   const changed=before=>({...before,date:kind==='move'?'2026-11-03':day,start:kind==='move'?'18:00':'17:00',end:kind==='move'?'19:00':'18:00',canceled:kind==='cancel'});
@@ -51,8 +51,8 @@ export async function checkSessionChangeFollowup({browser,origin,out,baseline=fa
     assert.deepEqual(calls.slice(start).map(c=>c.action),['save','read']);await unknown().focus();await page.keyboard.press('Enter');
    }
    await expect.poll(()=>readEntered).toBe(true);await expect(unknown()).toHaveCount(0);assert.equal(await original(),null);assert.equal(writes,1);
-   await expect(ins.getByRole('status').filter({hasText:t('Change','التغيير')})).toBeVisible();await expect(page.getByRole('alert')).toHaveCount(0);
-   const heldCalls=calls.length;await signals();assert.equal(calls.length,heldCalls);await expect(retry()).toBeDisabled();
+   await expect(page.getByRole('alert')).toHaveCount(0);
+   const heldCalls=calls.length;await signals();assert.equal(calls.length,heldCalls);
    releaseRead();
    let conflictingFailure=false;
    if(outcome==='denied_read'){
@@ -62,9 +62,9 @@ export async function checkSessionChangeFollowup({browser,origin,out,baseline=fa
      await expect(retry()).toBeEnabled();await expect(confirm).toHaveCount(0);
      conflictingFailure=await page.getByRole('alert').filter({hasText:t('No success is assumed.','لا يُفترض نجاح العملية.')}).count()>0;
      if(conflictingFailure)gaps.push({locale,kind,outcome,phase:'confirmed-read-failure',gap:'confirmed-save-beside-no-success-assumed'});
-     if(!baseline)await expect(ins.getByRole('status').filter({hasText:t('Change confirmed; the current read failed. Load the current date, not save again.','تأكد التغيير؛ فشلت القراءة الحالية. حمّل التاريخ الحالي ولا تحفظ مجدداً.')})).toBeVisible();
+     if(!baseline)await expect(ins.getByRole('alert').filter({hasText:t('Change confirmed; the current read failed. Load the current date instead of saving again.','تأكد التغيير؛ فشلت القراءة الحالية. حمّل التاريخ الحالي ولا تحفظ مجدداً.')})).toBeVisible();
      if(outcome==='lost_reply')await page.screenshot({path:join(out,`session-change-${locale}-${kind}-confirmed-read-failed.png`),fullPage:true});
-     await retry().focus();await page.keyboard.press('Enter');
+     await ins.getByRole('button',{name:t('Load current date','تحميل التاريخ الحالي'),exact:true}).click();
     }
     await expect(ins).toContainText(kind==='move'?t('Moved','نُقل'):t('Canceled','أُلغي'));await expect(ins).toContainText('Synthetic exact reason');await expect(page.locator('main')).toContainText('Casey Demo');await expect(page.getByRole('alert')).toHaveCount(0);
     assert.equal(data.plan.day,day);assert.equal(data.plan.scheduled_day,kind==='move'?'2026-11-03':day);assert.equal(data.plan.version,8);assert.equal(data.plan.schedule_version,4);assert.equal(data.plan.capacity,18);assert.equal(data.plan.players[0].id,player);assert.equal(data.history.length,1);

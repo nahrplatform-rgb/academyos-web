@@ -1,0 +1,137 @@
+{
+  "cases": [
+    {
+      "locale": "en",
+      "outcome": "success",
+      "original": "3279f451-c0c3-49da-8e50-3b733be97b70",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read"
+      ],
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "outcome": "read_failure",
+      "original": "cf06fc41-c0fe-483c-bee2-d15629ebdde0",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read",
+        "read"
+      ],
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "outcome": "lost_final",
+      "original": "6c526ba8-f2b4-4d2c-91ff-b63c9a637030",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read",
+        "read"
+      ],
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "outcome": "denied",
+      "original": "3a2378f5-1710-4e9d-bfcd-e783fc70f300",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read"
+      ],
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "outcome": "success",
+      "original": "5b5e1770-1343-4a77-961e-badf53b45a1f",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read"
+      ],
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "outcome": "read_failure",
+      "original": "fac5eeb4-61da-466e-96ee-ed574714b8ec",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read",
+        "read"
+      ],
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "outcome": "lost_final",
+      "original": "c16e269c-0ed4-47ca-811a-13144693870f",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read",
+        "read"
+      ],
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "outcome": "denied",
+      "original": "d6faf08d-030b-46c0-ba6b-af4a90835dbd",
+      "program": "00000000-0000-4000-8000-000000000201",
+      "creates": 1,
+      "finalizes": 1,
+      "dates": 4,
+      "sequence": [
+        "create",
+        "prepare",
+        "finalize",
+        "read"
+      ],
+      "errors": []
+    }
+  ],
+  "scope": "Real React; held fictional HTTP. Not SQL, routed-return, hosted or installed-device proof."
+}

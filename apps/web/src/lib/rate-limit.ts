@@ -17,13 +17,33 @@ export function stagingRedis() {
   });
 }
 
-export function stagingLimiter(redis: Redis, prefix: string, limit = 5) {
+const readCaches = new Map<string, Map<string, number>>();
+const MAX_READ_CACHE_KEYS = 5000;
+
+function readEphemeralCache(prefix: string): Map<string, number> {
+  let cache = readCaches.get(prefix);
+  if (!cache) {
+    cache = new Map<string, number>();
+    readCaches.set(prefix, cache);
+  }
+  if (cache.size > MAX_READ_CACHE_KEYS) {
+    cache.clear();
+  }
+  return cache;
+}
+
+export function stagingLimiter(
+  redis: Redis,
+  prefix: string,
+  limit = 5,
+  options?: { readCache?: boolean },
+) {
   return new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(limit, "60 s"),
     prefix: `academyos:staging:v1:${prefix}`,
     analytics: false,
-    ephemeralCache: false,
+    ephemeralCache: options?.readCache === true ? readEphemeralCache(prefix) : false,
     timeout: 2000,
   });
 }

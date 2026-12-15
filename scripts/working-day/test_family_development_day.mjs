@@ -204,13 +204,13 @@ try {
     await expect(pane(guardian)).toContainText(revised);
     await expect(pane(guardian)).not.toContainText(amended);
     await publish();
-    await button(guardian, 'Refresh view', 'تحديث العرض').click();
+    await button(guardian, 'Refresh', 'تحديث').click();
     await expect(pane(guardian)).toContainText(amended);
     await owner.goto(details);
     await button(owner, 'Withdraw publication', 'سحب المنشور').click();
     await owner.locator('.development-workspace textarea').fill(withdrawalReason);
     await command(owner, 'development', 'withdraw', button(owner, 'Confirm withdrawal', 'تأكيد السحب'));
-    await button(guardian, 'Refresh view', 'تحديث العرض').click();
+    await button(guardian, 'Refresh', 'تحديث').click();
     await expect(guardian.getByRole('heading', {name: t('Nothing to show in this selection', 'لا توجد نتائج ضمن هذا الاختيار')})).toBeVisible();
     await expect(body(guardian)).not.toContainText(amended);
     await expect(nav(guardian, 'Calendar', 'التقويم')).toHaveAttribute('href', new RegExp(`link=${link}$`));

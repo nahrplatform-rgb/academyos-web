@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { auth } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
 import ClassMediaWorkspace from '@/components/class-media-workspace';
@@ -5,6 +6,13 @@ import { localClassMediaEnabled, stagingClassMediaAcademy } from '@/lib/class-me
 import { uuidPattern } from '@/lib/onboarding';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ locale: string; academy: string; event: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { title: locale === 'ar' ? 'صور الحصة · AcademyOS' : 'Class Media · AcademyOS' };
+}
 
 export default async function Page({ params, searchParams }: {
   params: Promise<{ locale: string; academy: string; event: string }>;

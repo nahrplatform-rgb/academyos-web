@@ -1,0 +1,84 @@
+{
+  "scope": "Actual React with fictional held resume transport;not hosted or database evidence",
+  "resumeContinuity": [
+    {
+      "lang": "en",
+      "width": 1440,
+      "rows": 18,
+      "sameNode": true,
+      "beforeScroll": 420,
+      "heldScroll": 420,
+      "rosterRequests": 1,
+      "outcome": "passed"
+    },
+    {
+      "lang": "ar",
+      "width": 1440,
+      "rows": 18,
+      "sameNode": true,
+      "beforeScroll": 420,
+      "heldScroll": 420,
+      "rosterRequests": 1,
+      "outcome": "passed"
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "rows": 18,
+      "sameNode": true,
+      "beforeScroll": 0,
+      "heldScroll": 0,
+      "rosterRequests": 1,
+      "outcome": "passed"
+    },
+    {
+      "lang": "ar",
+      "width": 390,
+      "rows": 18,
+      "sameNode": true,
+      "beforeScroll": 0,
+      "heldScroll": 0,
+      "rosterRequests": 1,
+      "outcome": "passed"
+    }
+  ],
+  "unselectedResume": [
+    {
+      "lang": "en",
+      "width": 1440,
+      "beforeTop": 274,
+      "heldTop": 274,
+      "rosterReads": 0,
+      "rows": 18
+    },
+    {
+      "lang": "ar",
+      "width": 1440,
+      "beforeTop": 322.203125,
+      "heldTop": 322.203125,
+      "rosterReads": 0,
+      "rows": 18
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "beforeTop": 376,
+      "heldTop": 376,
+      "rosterReads": 0,
+      "rows": 18
+    },
+    {
+      "lang": "ar",
+      "width": 390,
+      "beforeTop": 430.953125,
+      "heldTop": 430.953125,
+      "rosterReads": 0,
+      "rows": 18
+    }
+  ],
+  "dirtyGuard": "passed;0calls",
+  "changedResult": "passed;Sam current mark appears",
+  "failedRead": "passed;existing mask and canonical retry",
+  "authentication": "passed;401isnotroleloss,maskeduntilsuccessfulread",
+  "denial": "passed;private roster cleared"
+}

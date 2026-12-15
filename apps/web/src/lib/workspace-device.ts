@@ -8,6 +8,7 @@ import {workspaceComplete, workspaceKey, workspaceManifest, workspacePage, works
 import {addCivilDays,monthGridStart,shiftMonth} from './experience-format';
 import type {CalendarCursor,CalendarProjection,CalendarSession} from './experience-projections';
 import {sameWorkspaceVersion, type Collection} from './local-workspace-codec';
+import {combineSignals} from './abort-signal';
 
 const PAGE_BUDGET = 12;
 const dataEvent = 'academyos:workspace-coverage';
@@ -76,7 +77,7 @@ export function workspaceDevice(input: WorkspaceDeviceContext, accountGeneration
     const slot = subscribeWorkspaceSlot(context, check);
     check();
     return {
-      signal: AbortSignal.any([lifetime, parent, revoked.signal]),
+      signal: combineSignals([lifetime, parent, revoked.signal]),
       dispose() { account(); slot(); },
     };
   }
@@ -205,7 +206,6 @@ export function workspaceDevice(input: WorkspaceDeviceContext, accountGeneration
           publishCoverage();
         }
         checked();
-        publishCoverage();
         return {kind: 'current' as const, manifest, completed, pages};
       } finally {
         repo?.close();
@@ -282,7 +282,7 @@ export function workspaceDevice(input: WorkspaceDeviceContext, accountGeneration
     async sync(month?: string, priority: 'people' | 'calendar' = 'people', request = lifetime,
       progress?: (ready: number, total: number) => void, onDenied?: () => void) {
       requireAccount();
-      const signal = AbortSignal.any([lifetime, request]);
+      const signal = combineSignals([lifetime, request]);
       signal.throwIfAborted();
       if (!navigator.locks) refuse('workspace_storage_unavailable');
       // Use a separate lock from cleanup. The account fence can cancel a held

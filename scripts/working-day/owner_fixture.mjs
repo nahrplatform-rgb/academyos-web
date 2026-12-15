@@ -213,6 +213,10 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     const apiOrigin = await listen(api);
     const client = await build({
       stdin:{contents:`export{default as Runtime}from'./apps/web/src/components/workspace-runtime.tsx';
+        export{PersistentWorkspaceShell}from'./apps/web/src/components/workspace-shell-context.tsx';
+        export{ToastProvider}from'./apps/web/src/components/ui/toast.tsx';
+        export{ConfirmDialogProvider}from'./apps/web/src/components/ui/confirm-dialog.tsx';
+        export{UserButton}from'@clerk/nextjs';
         export{default as Experience}from'./apps/web/src/components/experience-workspace.tsx';
         export{default as Planning}from'./apps/web/src/components/date-planning-workspace.tsx';
         ${datedPlan||commerce?`export{default as Program}from'./apps/web/src/components/program-workspace.tsx';
@@ -282,15 +286,24 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     await put('app/globals.css',await readFile(join(root,'apps/web/src/app/globals.css'),'utf8'));
     await put('app/layout.jsx',"import './globals.css';export default function Layout({children}){return <html lang='en'><body>{children}</body></html>}");
     await put('fixture-client.jsx',client.outputFiles[0].text);
+    const clientImports = (source, entry) => source.replace(
+      /from ['"](?:@clerk\/nextjs|@\/components\/(?:ui\/toast|ui\/confirm-dialog|workspace-shell-context))['"]/g,
+      `from '${entry}'`,
+    );
+    const serverIdentity = multiActor
+      ? "import {cookies} from 'next/headers'; const auth={protect:async()=>({userId:(await cookies()).get('family-day-actor')?.value??'user_owner'})};"
+      : "const auth={protect:async()=>({userId:'user_owner'})};";
     const workspace='app/[locale]/workspace/[academy]';
     async function page(subpath,content) {
       const path=join(workspace,subpath), entry='./'+relative(dirname(join(temp,path)),join(temp,'fixture-client.jsx'));
       await put(path,content.replaceAll('__CLIENT__',entry));
     }
     const workspaceLayout=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]/layout.tsx'),'utf8');
-    await page('layout.tsx',workspaceLayout
+    await page('layout.tsx',clientImports(workspaceLayout,'__CLIENT__')
       .replace("import WorkspaceRuntime from '@/components/workspace-runtime';","import {Runtime as WorkspaceRuntime} from '__CLIENT__';")
-      .replace("import { uuidPattern } from '@/lib/onboarding';","const uuidPattern=/^[a-f0-9-]{36}$/i;"));
+      .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
+      .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=(_env: NodeJS.ProcessEnv)=>true;")
+      .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
     for (const view of ['home','calendar']) await page(view+'/page.jsx',`import{Experience}from'__CLIENT__';
       export default async function Page({params,searchParams}){const p=await params,q=await searchParams;
       return <Experience {...p} role="owner" calendar={${view==='calendar'}} anchor={q.anchor}/>}`);
@@ -304,20 +317,25 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       return <Program locale={p.locale} academy={p.academy} initialProgram={p.program}/>}`);
     if (datedPlan) {
       const chooser = await readFile(join(root,'apps/web/src/app/[locale]/workspace/page.tsx'),'utf8');
-      await page('../page.tsx',chooser
-        .replace('import { auth } from "@clerk/nextjs/server";','const auth={protect:async()=>{}};')
+      await page('../page.tsx',clientImports(chooser,'__CLIENT__')
+        .replace('import { auth } from "@clerk/nextjs/server";',serverIdentity)
         .replace('"@/lib/class-media-store"',JSON.stringify(join(root,'apps/web/src/lib/class-media-store')))
         .replace('import OnboardingWorkspace from "@/components/onboarding-workspace";',
           "import {Onboarding as OnboardingWorkspace} from '__CLIENT__';"));
     }
     const params=['en','ar'].flatMap(locale=>data.events.map(({academy,event})=>({locale,academy,event})));
     if (commerce) {
+      const path='app/[locale]/platform/layout.tsx';
+      const platformLayout=await readFile(join(root,'apps/web/src',path),'utf8');
+      const entry='./'+relative(dirname(join(temp,path)),join(temp,'fixture-client.jsx'));
+      await put(path,clientImports(platformLayout,entry)
+        .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=(_env: NodeJS.ProcessEnv)=>true;"));
       for (const [suffix, name, exportName] of [['', 'OnboardingWorkspace', 'Onboarding'], ['commerce', 'PlatformCommerceWorkspace', 'Commerce']]) {
         const file = join('app/[locale]/platform', suffix, 'page.tsx');
         const route = await readFile(join(root, 'apps/web/src', file), 'utf8');
         const entry = './' + relative(dirname(join(temp, file)), join(temp, 'fixture-client.jsx'));
         await put(file, route
-          .replace(/import\s*\{\s*auth\s*\}\s*from ['"]@clerk\/nextjs\/server['"];/, 'const auth={protect:async()=>{}};')
+          .replace(/import\s*\{\s*auth\s*\}\s*from ['"]@clerk\/nextjs\/server['"];/, serverIdentity)
           .replace("import { uuidPattern } from '@/lib/onboarding';",
             'const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;')
           .replace(new RegExp(`import\\s*${name}\\s*from ['"]@/components/[^'"]+['"];`), `import {${exportName} as ${name}} from '${entry}';`));

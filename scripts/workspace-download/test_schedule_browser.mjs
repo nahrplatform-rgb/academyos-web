@@ -47,7 +47,7 @@ const bundle = await build({
         contents: path === '@clerk/nextjs'
           ? "export const useUser=()=>({isLoaded:true,user:{id:'user_owner'}});export const UserButton=()=>null;"
           : path === 'next/navigation'
-            ? 'export const useRouter=()=>({push:href=>location.assign(href)});'
+            ? 'export const usePathname=()=>location.pathname;export const useParams=()=>({locale:location.pathname.split(\'/\')[1]});export const useRouter=()=>({push:href=>location.assign(href)});'
             : path === 'next/dynamic' ? 'import {lazy} from "react"; export default lazy;'
             : 'export default function Link({children,prefetch,...props}){return <a {...props}>{children}</a>}',
       }));
@@ -209,7 +209,9 @@ try {
         await scan('aos:qr:1:' + 'x'.repeat(43));
         await expect(page.getByRole('alert')).toContainText(label('Card is not usable', 'البطاقة غير قابلة للاستخدام'));
         assert.equal(requests.filter(request => request.action === 'capture').length, 1);
-        await button('Reload current view', 'إعادة تحميل العرض الحالي').click();
+        await page.reload();
+        await session.selectOption(swimEvent);
+        await button('Open scanner', 'فتح الماسح').click();
         await scan(swimCode);
         const reconcile = button('Check original operation', 'تحقق من العملية الأصلية');
         await expect(reconcile).toBeVisible();
@@ -237,13 +239,13 @@ try {
       await page.getByRole('button', {name: new RegExp(proposal.slice(0, 8))}).click();
       await page.getByRole('checkbox', {name: label(/I reviewed the summary/, /راجعت الملخص/)}).check();
       await button('Save 39 dates together', 'حفظ 39 تاريخاً معاً').click();
-      await expect(page.getByText(label(/All reviewed date changes saved together/, /حُفظت كل تغييرات التواريخ المراجعة/))).toBeVisible();
+      await expect(page.getByText(label(/All included changes committed together/, /حُفظت كل التغييرات المشمولة معاً/))).toBeVisible();
       const publication = `${origin}${base}/programs/${program}/publish`;
       async function confirmVisibility(english, arabic) {
         await button('Check visibility changes', 'فحص تغييرات الظهور').click();
         await page.getByRole('checkbox', {name: label(/I reviewed the changes/, /راجعت التغييرات/)}).check();
         await button(english, arabic).click();
-        await expect(page.getByText(label(/All reviewed visibility changes committed together/, /حُفظت كل تغييرات الظهور المراجعة/))).toBeVisible();
+        await expect(page.getByText(label(/All included changes committed together/, /حُفظت كل التغييرات المشمولة معاً/))).toBeVisible();
       }
       await page.goto(publication);
       await button('Publish planned dates', 'نشر التواريخ المخططة').click();

@@ -1,8 +1,8 @@
 import { sealInvitation, openInvitation } from "@/lib/invitation-cookie";
 import { NextRequest, NextResponse } from "next/server";
-import { onboardingSession, recipientProof, rpc, JourneyError } from "@/lib/onboarding-server";
+import { onboardingSession, recipientProof, rpc, JourneyError, type SessionTiming } from "@/lib/onboarding-server";
 import { invitationToken, onboardingKey, tokenHash, uuidPattern } from "@/lib/onboarding";
-import { rateLimitAllowed, rateLimitSubject, stagingLimiter, stagingRedis } from "@/lib/rate-limit";
+import { rateLimitAllowed, stagingLimiter, stagingRedis } from "@/lib/rate-limit";
 import { dispatchInvitation } from "@/lib/onboarding-delivery";
 import { GatewayError, exchangeNetworkKey } from "@/lib/onboarding-gateway";
 import { STAGING_AUTH_ORIGINS } from "@/lib/config";
@@ -13,6 +13,7 @@ function text(x: unknown, max = 160) { if (typeof x !== "string" || !x.trim() ||
 export async function POST(req: NextRequest) {
   const started = performance.now();
   let phase = "request", phaseStarted = started;
+  let timing: SessionTiming | undefined;
   const timings: string[] = [];
   function enterPhase(next: string) {
     const now = performance.now();
@@ -21,7 +22,12 @@ export async function POST(req: NextRequest) {
   }
   function finish(data: unknown, status = 200) {
     const now = performance.now(), res = response(data, status);
-    res.headers.set("Server-Timing", [...timings, `${phase};dur=${(now - phaseStarted).toFixed(1)}`, `total;dur=${(now - started).toFixed(1)}`].join(", "));
+    res.headers.set(
+      "Server-Timing",
+      timing
+        ? timing.header(now - started)
+        : [...timings, `${phase};dur=${(now - phaseStarted).toFixed(1)}`, `total;dur=${(now - started).toFixed(1)}`].join(", "),
+    );
     return res;
   }
   try {
@@ -44,12 +50,9 @@ export async function POST(req: NextRequest) {
       return res;
     }
     enterPhase("session");
-    const { subject, client } = await onboardingSession();
-    // Bound provider lookups as well as database traffic. The separate transport
-    // budget also covers callers outside this route (legacy membership reads).
-    enterPhase("rate-limit");
-    const mutating = ["create", "accept", "save", "revoke", "reissue", "retry"].includes(b.action);
-    if (!rateLimitAllowed(await stagingLimiter(stagingRedis(), mutating ? "onboarding-entry-write" : "onboarding-entry-read", mutating ? 10 : 60).limit(rateLimitSubject(subject)))) throw new JourneyError("limited", 429);
+    const session = await onboardingSession();
+    const { subject, client } = session;
+    timing = session.timing;
     enterPhase("operation");
     let data: unknown;
     switch (b.action) {
@@ -72,7 +75,8 @@ export async function POST(req: NextRequest) {
         try { handoff = openInvitation(req.cookies.get("m1_invitation")?.value ?? "", key); } catch { throw new JourneyError("invalid", 422); }
         const { invitation, token } = handoff;
         if (!/^[a-f0-9]{64}$/.test(token)) throw new JourneyError("invalid", 422);
-        data = await rpc(client, "m1_invitation_v1", { invitation_id: invitation, token, proof: await recipientProof(subject, invitation, token), accept_op: b.action === "accept" ? id(b.op) : null }); break;
+        const acceptOp = b.action === "accept" ? id(b.op) : null;
+        data = await rpc(client, "m1_invitation_v1", { invitation_id: invitation, token, proof: await recipientProof(subject, invitation, token, acceptOp !== null), accept_op: acceptOp }); break;
       }
       case "save": {
         if (!Number.isSafeInteger(b.version) || b.version < 0 || !["branch", "sport", "complete", "enable_sport"].includes(b.step) || !b.fields || Array.isArray(b.fields) || typeof b.fields !== "object") throw new JourneyError("invalid", 422);

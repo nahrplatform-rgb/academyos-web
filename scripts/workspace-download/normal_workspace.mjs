@@ -42,9 +42,12 @@ export async function normalWorkspaceFixture(root, fixture, options={}) {
     `,resolveDir:root,loader:'tsx'},bundle:true,write:false,jsx:'automatic',
     tsconfig:join(root,'apps/web/tsconfig.json'),define:{'process.env.NODE_ENV':'"production"'},
     plugins:[{name:'normal-workspace-fixture',setup(bundle){
-      bundle.onResolve({filter:/^(@clerk\/nextjs|next\/link)$/},({path})=>({path,namespace:'fictional'}));
+      bundle.onResolve({filter:/^(@clerk\/nextjs|next\/(link|navigation))$/},({path})=>({path,namespace:'fictional'}));
       bundle.onLoad({filter:/.*/,namespace:'fictional'},({path})=>({loader:'tsx',resolveDir:root,contents:
         path==='next/link'?'export default function Link({prefetch,...props}){return <a {...props}/>;}':
+        path==='next/navigation'?`export const usePathname=()=>location.pathname;
+          export const useParams=()=>({locale:location.pathname.split('/')[1]});
+          export const useRouter=()=>({push:href=>location.assign(href),replace:href=>location.replace(href)});`:
           "export const useUser=()=>({isLoaded:true,user:{id:'user_owner'}});export const useClerk=()=>({});export const UserButton=()=>null;export function ClerkProvider(){throw Error('Unexpected Attendance auth in Players/Calendar fixture');}export function useAuth(){throw Error('Unexpected Attendance auth in Players/Calendar fixture');}"}));
     }}]});
   const [worker,css,publicPage]=await Promise.all(['public/prepared-workspace-worker.js','src/app/globals.css',
@@ -125,6 +128,7 @@ export async function normalWorkspaceFixture(root, fixture, options={}) {
 
 export async function checkNormalWorkspace({fixture,ui,base,profile,transferCalls,rpcCalls,db,pass,setSubject}) {
   let browser=await chromium.launchPersistentContext(profile);
+  await browser.addInitScript(()=>{const orig=Date.now;Date.now=()=>orig()+Number(localStorage.getItem('__testClockOffset')||'0');});
   const pageErrors=[], failedRequests=[], requests=[], navigationEvents=[];
   let offlineShellNavigations=0, manifestLaunchDocuments=0, nullGotoResponses=0, postRegistration=null,peopleAuthentication=null;
   const scope=(locale,route)=>`${base}/${locale}/workspace/${fixture.academy}/${route}`;
@@ -188,10 +192,19 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     offlineShellNavigations++;
   }
   async function reconnect(page,url,{prepared=true}={}){
-    const navigation=page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===url);
     ui.setNetworkAvailable(true);
     await browser.setOffline(false);
-    await navigation;
+    await expect(page.locator('#academyos-public-workspace-shell')).toHaveCount(1);
+    if (!prepared) {
+      await page.reload();
+    } else {
+      const switchView=page.getByRole('button',{name:/^(Switch to live view|الانتقال للعرض الحي)$/});
+      await expect(switchView).toBeVisible();
+      await Promise.all([
+        page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===url),
+        switchView.click(),
+      ]);
+    }
     assert.equal(page.url(),url);
     await expect(page.locator('#academyos-public-workspace-shell')).toHaveCount(0);
     if(prepared)await expect(online(page)).toBeVisible({timeout:30000});
@@ -199,7 +212,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
   }
   let page;
   try {
-    page=await browser.newPage();await track(page);
+    page=await browser.newPage();await track(page);await browser.addInitScript(()=>{const orig=Date.now;Date.now=()=>orig()+Number(localStorage.getItem('__testClockOffset')||'0');});
     await page.goto(players);
     await page.getByRole('button',{name:'Register player',exact:true}).waitFor();
     assert.deepEqual(ui.calls.map(call=>call.action),['list']);
@@ -281,6 +294,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     await expect(online(page)).toBeVisible();
     assert.deepEqual(transferCalls.slice(beforeCheck).map(call=>call.action),['manifest']);
     await expect(event).toHaveAttribute('aria-pressed','true');
+    await page.waitForTimeout(250);
     const beforeMonth={reads:ui.calls.length,transfers:transferCalls.length};
     await page.getByRole('button',{name:'شهر',exact:true}).click();
     await expect(page.getByRole('button',{name:'شهر',exact:true})).toBeEnabled();
@@ -334,7 +348,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     await browser.close();
     ui.setNetworkAvailable(false);
     browser=await chromium.launchPersistentContext(profile,{offline:true});
-    page=await browser.newPage();await track(page);
+    page=await browser.newPage();await track(page);await browser.addInitScript(()=>{const orig=Date.now;Date.now=()=>orig()+Number(localStorage.getItem('__testClockOffset')||'0');});
     const originalViewport=page.viewportSize();
     assert.ok(originalViewport,'the cold-offline page has a restorable viewport');
     await page.setViewportSize({width:390,height:844});
@@ -465,7 +479,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
       assert.equal(rpcCalls.length,authStart.rpcs,'missing server authentication never reaches a domain RPC');
       const resumedProfile=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/people'&&
         response.request().method()==='POST'&&response.request().postDataJSON().action==='profile');
-      await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
+      await page.evaluate(()=>{localStorage.setItem('__testClockOffset',String(Number(localStorage.getItem('__testClockOffset')||'0')+46_000));window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
       assert.equal((await resumedProfile).status(),401);
       await expect.poll(()=>ui.calls.length).toBe(authStart.reads+2);
       await expect(page.locator('summary').filter({hasText:'Sync paused'})).toBeVisible();
@@ -508,7 +522,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     ui.denyDocument();
     ui.setNetworkAvailable(true);
     await browser.setOffline(false);
-    await expect(page.getByText('Current access denied',{exact:true})).toBeVisible();
+    await expect(page.getByText(/Current access denied|Access unavailable|لا توجد بيانات محضّرة لهذه المساحة على الجهاز/)).toBeVisible();
     assert.deepEqual(pageErrors,[]);
     pass('Verified authority loss retires prepared coverage and the worker preserves an online HTTP denial');
     return {baselinePlayersReads:before.reads,coveredPlayersRequests:0,fullProfileReads:1,coveredCalendarRequests:0,calendarControls,

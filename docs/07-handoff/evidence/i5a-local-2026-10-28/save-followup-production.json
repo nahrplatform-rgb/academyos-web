@@ -6,7 +6,7 @@
       "locale": "en",
       "decision": "publish",
       "outcome": "success",
-      "original": "c6e64b66-7fa5-457b-b317-df73f48edd7a",
+      "original": "28b502d7-a301-47e8-a387-73c74a5a948a",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -21,7 +21,7 @@
       "locale": "en",
       "decision": "publish",
       "outcome": "read_failure",
-      "original": "5c1c2c67-c432-4445-a923-aedf3a628571",
+      "original": "eb5dddae-e2cb-4724-b41b-bab6f0ff1596",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -37,7 +37,7 @@
       "locale": "en",
       "decision": "publish",
       "outcome": "lost_reply",
-      "original": "e2c24158-ef0e-4404-bd29-0b4c3d0a1062",
+      "original": "b4d63985-957c-492c-87f6-53fdaff72889",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -54,7 +54,7 @@
       "locale": "en",
       "decision": "publish",
       "outcome": "denied_read",
-      "original": "87b63307-3065-443f-9162-5b11b35d17f6",
+      "original": "ffa26bd8-4be8-4808-9c1b-4dc2eb4c9275",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -69,7 +69,7 @@
       "locale": "en",
       "decision": "return",
       "outcome": "success",
-      "original": "c3d23d04-f9d6-4fe1-8c93-eb9db56eb961",
+      "original": "a2537d43-0033-4a8a-85a7-24f617dbc60d",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -84,7 +84,7 @@
       "locale": "en",
       "decision": "return",
       "outcome": "read_failure",
-      "original": "61d7fc17-951f-4b0b-9f51-522ecacb0176",
+      "original": "363f57ea-47ea-4741-8ee6-137638e029dc",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -100,7 +100,7 @@
       "locale": "en",
       "decision": "return",
       "outcome": "lost_reply",
-      "original": "08b0f533-a8d1-4f9b-9179-4f3f95d48c1c",
+      "original": "28830ef5-1de4-4408-acb7-cd67e0426c40",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -117,7 +117,7 @@
       "locale": "en",
       "decision": "return",
       "outcome": "denied_read",
-      "original": "704308e1-f20b-4647-a757-550375a3b6be",
+      "original": "c35d7444-4af7-429f-823a-c6dd36d33bbb",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -132,7 +132,7 @@
       "locale": "ar",
       "decision": "publish",
       "outcome": "success",
-      "original": "8fe77ecf-a903-49e8-a2a2-b9caa0431b20",
+      "original": "ee176b45-a171-4b90-adfb-f47e12db8bb9",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -147,7 +147,7 @@
       "locale": "ar",
       "decision": "publish",
       "outcome": "read_failure",
-      "original": "944193f0-729a-4245-a1eb-aa8929fd9590",
+      "original": "583339be-7451-453d-b838-4093614eb082",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -163,7 +163,7 @@
       "locale": "ar",
       "decision": "publish",
       "outcome": "lost_reply",
-      "original": "b2e7f6ab-00d4-4083-b058-0910c8018bfd",
+      "original": "b548a398-39cb-4ce7-b25b-081ec0c22749",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -180,7 +180,7 @@
       "locale": "ar",
       "decision": "publish",
       "outcome": "denied_read",
-      "original": "f5887262-6b5a-4c0a-9971-ff955fdf0065",
+      "original": "af904e2c-b16c-4e63-a00b-08f1c473be70",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -195,7 +195,7 @@
       "locale": "ar",
       "decision": "return",
       "outcome": "success",
-      "original": "0a47704d-0841-4d21-87fd-74d5a56b3c48",
+      "original": "e475900c-31b4-4244-acc1-a002ef6b6f93",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -210,7 +210,7 @@
       "locale": "ar",
       "decision": "return",
       "outcome": "read_failure",
-      "original": "333b2a53-664f-4b3c-9032-565803f89219",
+      "original": "1457135e-fb8d-474f-bef2-4244d6931c2a",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -226,7 +226,7 @@
       "locale": "ar",
       "decision": "return",
       "outcome": "lost_reply",
-      "original": "6b4fefae-9efe-4f93-af55-2a98dc9a2c54",
+      "original": "d42c653c-a124-408a-ba7d-4a60ac240760",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [
@@ -243,7 +243,7 @@
       "locale": "ar",
       "decision": "return",
       "outcome": "denied_read",
-      "original": "c69a1573-78d6-495d-889e-ce8abc64aa64",
+      "original": "b9c472b2-64b1-4b21-9c3b-25a80c685a96",
       "reviewedVersion": 7,
       "resultVersion": 8,
       "actions": [

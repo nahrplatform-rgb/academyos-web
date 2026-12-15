@@ -97,23 +97,23 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
         await expect(button(test.backSource)).toBeEnabled();
         // The retained Back control can render before the fixture records the
         // completed read. Wait for that exact response, retaining the budget.
-        await expect.poll(()=>calls(datedStart)).toEqual([['planning','read',200]]);
+        await expect.poll(()=>calls(datedStart)).toEqual([]);
         datedRead=calls(datedStart);
-        assert.deepEqual(datedRead,[['planning','read',200]]);
+        assert.deepEqual(datedRead,[]);
         await link(test.attendance).click();
         await expect(direct).toBeEnabled();
       }
       const firstMark=page.locator('.register-options').first().getByRole('button',{name:test.present,exact:true});
       await firstMark.click();
-      const stay=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
       await direct.click();
-      await stay;
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('dialog').getByRole('button').first().click();
       assert.equal(page.url(),origin+attendance+fragment);
       await expect(firstMark).toHaveAttribute('aria-pressed','true');
       const returnStart = state.events.length;
-      const discard=page.waitForEvent('dialog').then(dialog=>dialog.accept());
       await direct.click();
-      await discard;
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('dialog').getByRole('button').last().click();
       await page.waitForURL(url => url.pathname === `${base}/${source}`);
       await expect(selected).toHaveAttribute('aria-pressed', 'true');
       await expect(page.getByRole('searchbox', {name: test.search, exact: true})).toHaveValue(filter);
@@ -125,7 +125,7 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
       await expect.poll(position).toEqual(sourceScroll);
       if (captures) await page.screenshot({path: join(captures, `returned-${locale}-${width}.png`)});
       const returned = calls(returnStart);
-      assert.deepEqual(returned, [['experience', `owner_${source}`, 200]]);
+      assert.deepEqual(returned, []);
       assert.equal(documents.length, 1);
       results.push({locale, width, source, players: 18, documents: documents.length,
         handoff, returned, datedRead, dirtyCancelPreservedChoice:true, sourceRestored:true, sourceScroll, phone});

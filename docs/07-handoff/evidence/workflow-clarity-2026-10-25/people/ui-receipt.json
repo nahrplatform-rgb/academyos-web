@@ -1,8 +1,5 @@
 {
-  "reactMode": "production",
-  "directoryResumeReads": 1,
-  "profileResumeReads": 1,
-  "reviewResumeReads": 0,
+  "reactMode": "development",
   "cases": [
     "Extended private fields and paired contact, blocked archive, exact archive recovery after reload, archived lookup and Arabic restore",
     "EN review and AR same-original name correction recovery after reload, confirmed read failure, and read-only retry",

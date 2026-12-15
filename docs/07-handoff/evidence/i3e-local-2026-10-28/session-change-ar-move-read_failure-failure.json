@@ -1,0 +1,47 @@
+{
+  "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'تحميل التاريخ الحالي', exact: true }).first()\n    - locator resolved to <button class=\"ui-button btn\">تحميل التاريخ الحالي</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <dialog open=\"\" id=\"_r_b_\" aria-label=\"تغيير هذا التاريخ\" class=\"workspace-detail-dialog\">…</dialog> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <dialog open=\"\" id=\"_r_b_\" aria-label=\"تغيير هذا التاريخ\" class=\"workspace-detail-dialog\">…</dialog> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <dialog open=\"\" id=\"_r_b_\" aria-label=\"تغيير هذا التاريخ\" class=\"workspace-detail-dialog\">…</dialog> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "read",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "review",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01",
+      "schedule_version": 3,
+      "version": 7,
+      "head": "00000000-0000-4000-8000-000000000003",
+      "kind": "move",
+      "date": "2026-11-03",
+      "start": "18:00",
+      "end": "19:00",
+      "reason": "Synthetic exact reason"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "save",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01",
+      "schedule_version": 3,
+      "version": 7,
+      "head": "00000000-0000-4000-8000-000000000003",
+      "kind": "move",
+      "date": "2026-11-03",
+      "start": "18:00",
+      "end": "19:00",
+      "reason": "Synthetic exact reason",
+      "op": "7a796d65-cff2-4a80-83cb-62d153baee4f"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "read",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01"
+    }
+  ],
+  "errors": []
+}

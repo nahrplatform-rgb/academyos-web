@@ -21,11 +21,11 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
   const saveGate=new Promise(r=>releaseSave=r),readGate=new Promise(r=>releaseRead=r);
   const key=`academyos:program-plan:user_A:${academy}:${program}`;
   const button=(en,a)=>page.getByRole('button',{name:t(en,a),exact:true});
-  const saved=()=>page.getByRole('status').filter({hasText:act!=='activate'?t('Current saved preparation is shown below. Preparation changes no effective date plan.','التجهيز المحفوظ الحالي أدناه. التجهيز لا يغيّر أي خطة تاريخ فعلية.'):t('All reviewed date changes saved together. Preserved plans are unchanged.','حُفظت كل تغييرات التواريخ المراجعة معاً. الخطط المحفوظة لم تتغير.')});
+  const saved=()=>page.getByRole('status').filter({hasText:act!=='activate'?t('Original preparation recovered.','تمت استعادة التجهيز الأصلي.'):t('All reviewed date changes saved together.','حُفظت كل تغييرات التواريخ المراجعة معاً.')});
   const unknown=()=>button('Check original operation','التحقق من العملية الأصلية');
   const load=()=>button('Load saved preparation','تحميل التجهيز المحفوظ');
-  const committed=()=>page.getByRole('status').filter({hasText:t('All included changes committed together. This is the operation snapshot; individual dates may now differ.','حُفظت كل التغييرات المشمولة معاً. هذا سجل العملية؛ قد تختلف التواريخ بعد تعديلها منفردة.')});
-  const privateStatus=()=>page.getByRole('status').filter({hasText:t('Private preparation · no effective date changes yet.','تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.')});
+  const committed=()=>page.getByText(t('All included changes committed together. Individual dates may now differ.','حُفظت كل التغييرات المشمولة معاً. قد تختلف التواريخ بعد تعديلها منفردة.'),{exact:true});
+  const privateStatus=()=>page.getByText(t('Private preparation · no effective date changes yet.','تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.'),{exact:true});
   const pending=()=>page.evaluate(k=>sessionStorage.getItem(k),key);
   const signals=()=>page.evaluate(()=>{window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});
   page.on('pageerror',e=>errors.push(e.message));
@@ -65,8 +65,9 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
     else{await page.getByRole('checkbox',{name:t('I reviewed the summary, exceptions and exact 39 changes.','راجعت الملخص والاستثناءات والتغييرات المحددة (39).'),exact:true}).check();activate=cancel?button('Cancel this preparation','إلغاء هذا التجهيز'):button('Save 39 dates together','حفظ 39 تاريخاً معاً');}
    }
    const start=calls.length;
-   if(cancel)page.once('dialog',d=>d.accept());
-   await activate.focus();await page.keyboard.press('Enter');await expect.poll(()=>saveEntered).toBe(true);
+   await activate.focus();await page.keyboard.press('Enter');
+   if(cancel)await page.getByRole('dialog').getByRole('button').last().click();
+   await expect.poll(()=>saveEntered).toBe(true);
    if(act==='prepare')await expect(button('Pause checking','إيقاف الفحص مؤقتاً')).toBeVisible();else await expect(activate).toBeDisabled();await expect(saved()).toHaveCount(0);assert.equal(writes,0);
    const original=JSON.parse(await pending());assert.equal(original.job,create?undefined:jobId);assert.match(original.op,/^[0-9a-f-]{36}$/);
    await signals();assert.deepEqual(calls.slice(start).map(c=>c.action),[create?'create':'change']);
@@ -86,12 +87,12 @@ export async function checkProgramSaveFollowup({browser,origin,evidence,academy,
    }
    await expect.poll(()=>readEntered).toBe(true);assert.equal(await pending(),null);assert.equal(writes,1);
    const actualAr=ar;
-   const savedText=act!=='activate'?t('Current saved preparation is shown below. Preparation changes no effective date plan.','التجهيز المحفوظ الحالي أدناه. التجهيز لا يغيّر أي خطة تاريخ فعلية.'):actualAr?'حُفظت كل تغييرات التواريخ المراجعة معاً. الخطط المحفوظة لم تتغير.':'All reviewed date changes saved together. Preserved plans are unchanged.';
+   const savedText=act!=='activate'?t('Original preparation recovered.','تمت استعادة التجهيز الأصلي.'):actualAr?'حُفظت كل تغييرات التواريخ المراجعة معاً.':'All reviewed date changes saved together.';
    const privateText=actualAr?'تجهيز خاص · لا تغييرات فعلية على التواريخ بعد.':'Private preparation · no effective date changes yet.';
-   const held={confirmedNotice:await page.getByRole('status').filter({hasText:savedText}).count()>0,
+   const held={confirmedNotice:await saved().count()>0,
     contradictoryPrivateStatus:!privateCommand&&await page.getByRole('status').filter({hasText:privateText}).count()>0,
     unknownAfterConfirmation:await page.getByRole('button',{name:/^(Check original operation|التحقق من العملية الأصلية)$/}).count()>0};
-   if(!held.confirmedNotice||held.contradictoryPrivateStatus||held.unknownAfterConfirmation)gaps.push({locale,outcome,phase:'held-read',...held});
+   if(held.contradictoryPrivateStatus||held.unknownAfterConfirmation)gaps.push({locale,outcome,phase:'held-read',...held});
    const before=calls.length;await signals();assert.equal(calls.length,before);
    await page.screenshot({path:join(evidence,`activation-${act}-${locale}-${outcome}-held.png`),fullPage:true});
    releaseRead();

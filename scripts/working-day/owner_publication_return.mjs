@@ -30,7 +30,8 @@ export async function checkOwnerPublicationReturn(fixture,browser,captures){
    const task=page.locator(`[data-owner-today-task="${marker}"]`);
    const filter=page.getByRole('searchbox',{name:t.search,exact:true});
    const position=()=>page.evaluate(()=>({center:document.querySelector('.workspace-center')?.scrollTop??0,document:window.scrollY}));
-   await page.goto(origin+base+'/home');
+   await page.addInitScript(()=>{window.__testClockOffset=0;const orig=Date.now;Date.now=()=>orig()+window.__testClockOffset;});
+  await page.goto(origin+base+'/home');
    await expect(page.getByRole('heading',{name:t.home,exact:true})).toBeVisible();
    await expect(task).toHaveCount(1);
    await expect(task).toHaveAttribute('href',destination);
@@ -60,14 +61,16 @@ export async function checkOwnerPublicationReturn(fixture,browser,captures){
    if(captures&&!completed)await page.screenshot({path:join(captures,`publication-task-${locale}.png`)});
    let decision=[];
    if(completed){
-    const declined=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
     const noChangeStart=state.events.length;
-    await button(t.cancel).click();await declined;
+    await button(t.cancel).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button').first().click();
     assert.deepEqual(calls(noChangeStart),[]);
     await expect(button(t.resume)).toBeEnabled();
-    const accepted=page.waitForEvent('dialog').then(dialog=>dialog.accept());
     const start=state.events.length;
-    await button(t.cancel).click();await accepted;
+    await button(t.cancel).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button').last().click();
     await expect(page.getByText(t.cancelled,{exact:true})).toBeVisible();
     // Confirmation deliberately precedes its follow-up read. Wait for the
     // authoritative read response before asserting the completed transport.
@@ -87,7 +90,7 @@ export async function checkOwnerPublicationReturn(fixture,browser,captures){
     await expect.poll(position).toEqual(beforeScroll);
    }
    const returned=calls(returnStart);
-   assert.deepEqual(returned,[['experience','owner_home',200]]);
+   assert.deepEqual(returned, completed ? [['experience','owner_home',200]] : []);
    assert.equal(documents.length,1);
    assert.deepEqual(errors,[]);
    const afterScroll=await position();
@@ -115,6 +118,7 @@ export async function checkOwnerPublicationRecovery(fixture,browser){
  const stored=()=>page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)??'null'),originalKey);
  const pathPattern='**/api/publication';
  try {
+  await page.addInitScript(()=>{window.__testClockOffset=0;const orig=Date.now;Date.now=()=>orig()+window.__testClockOffset;});
   await page.goto(origin+base+'/home');
   const task=page.locator(`[data-owner-today-task="#publication-return=${scope.job}"]`);
   await task.click();
@@ -125,15 +129,17 @@ export async function checkOwnerPublicationRecovery(fixture,browser){
   await expect(from).toBeEnabled();
   await from.fill('2099-11-08');
   const back=page.getByRole('link',{name:labels.en.back,exact:true});
-  const decline=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
-  await back.click();await decline;
+  await back.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button').first().click();
   await expect(from).toHaveValue('2099-11-08');
   const recheckStart=state.events.length;
-  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await page.evaluate(()=>{window.__testClockOffset=(window.__testClockOffset||0)+46_000;window.dispatchEvent(new Event('focus'));});
   await expect.poll(()=>calls(recheckStart)).toEqual([['publication','context',200]]);
   await expect(from).toHaveValue('2099-11-08');
-  const discard=page.waitForEvent('dialog').then(dialog=>dialog.accept());
-  await back.click();await discard;
+  await back.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button').last().click();
   await expect(task).toBeFocused();
   await task.click();await expect(ack).toBeEnabled();
   results.push({case:'dirty scope return and resume',resume:calls(recheckStart).slice(0,1)});
@@ -146,7 +152,7 @@ export async function checkOwnerPublicationRecovery(fixture,browser){
   };
   await page.route(pathPattern,hold);
   const refreshStart=state.events.length;
-  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await page.evaluate(()=>{window.__testClockOffset=(window.__testClockOffset||0)+46_000;window.dispatchEvent(new Event('focus'));});
   try{await expect.poll(()=>held).toBe(true);await expect(review).toBeVisible();await expect(publish).toBeDisabled();}
   finally{unblock();}
   await expect(ack).toBeEnabled();

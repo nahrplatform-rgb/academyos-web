@@ -1,0 +1,44 @@
+{
+  "error": "Error: expect(locator).toBeDisabled() failed\n\nLocator: getByRole('button', { name: 'Load saved plan', exact: true })\nExpected: disabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeDisabled\" getByRole('button', { name: 'Load saved plan', exact: true }) with timeout 5000ms\n  - waiting for getByRole('button', { name: 'Load saved plan', exact: true })\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "read",
+      "day": "2026-11-01",
+      "program": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "action": "review",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01",
+      "schedule_version": 3,
+      "version": 7,
+      "capacity": 23,
+      "trainer": null,
+      "add": [],
+      "remove": [],
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "save",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "day": "2026-11-01",
+      "schedule_version": 3,
+      "version": 7,
+      "capacity": 23,
+      "trainer": null,
+      "add": [],
+      "remove": [],
+      "op": "7941852b-e216-4820-a190-4091d40f1876",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "read",
+      "day": "2026-11-01",
+      "program": "00000000-0000-4000-8000-000000000002"
+    }
+  ],
+  "errors": [],
+  "focus": []
+}

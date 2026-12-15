@@ -29,6 +29,7 @@ export async function checkOwnerReviewReturn(fixture,browser,captures) {
     const context=await browser.newContext({viewport:{width:t.width,height:t.height}});
     try {
       const page=await context.newPage(),documents=[],errors=[];
+      await page.addInitScript(()=>{window.__testClockOffset=0;const orig=Date.now;Date.now=()=>orig()+window.__testClockOffset;});
       page.on('pageerror',error=>errors.push(error.message));
       page.on('request',request=>{if(request.isNavigationRequest()&&request.frame()===page.mainFrame())documents.push(request.url());});
       const calls=start=>state.events.slice(start).map(({route,action,status})=>[route,action,status]);
@@ -68,8 +69,9 @@ export async function checkOwnerReviewReturn(fixture,browser,captures) {
         await page.getByRole('textbox',{name:t.reason,exact:true}).fill('Synthetic review reason');
       }
       if(!resolved) {
-        const decline=page.waitForEvent('dialog').then(dialog=>dialog.dismiss());
-        await back.click();await decline;
+        await back.click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.getByRole('dialog').getByRole('button').first().click();
         assert.equal(page.url(),origin+destination);
         await expect(page.getByRole('textbox',{name:kind==='correction'?t.decisionReason:t.reason,exact:true})).toHaveValue('Synthetic review reason');
       } else {
@@ -78,21 +80,20 @@ export async function checkOwnerReviewReturn(fixture,browser,captures) {
           await button(t.review).click();
           await page.getByLabel(t.acknowledge,{exact:true}).check();
           await button(t.confirmDecision).click();
-          await expect(page.getByText(t.correctionSaved,{exact:true})).toBeVisible();
         } else {
           await button(t.confirmReturn).click();
-          await expect(page.getByText(t.developmentSaved,{exact:true})).toBeVisible();
         }
-        decision=calls(start);
-        assert.deepEqual(decision,kind==='correction'
+        await expect.poll(()=>calls(start)).toEqual(kind==='correction'
           ? [['attendance','correction_decide',200],['attendance','correction_detail',200]]
           : [['development','command',200],['development','detail',200]]);
+        decision=calls(start);
       }
       const returnStart=state.events.length;
-      if(resolved) await back.click();
+      if(resolved){await page.evaluate(()=>{window.__testClockOffset=600_000;});await back.click();}
       else {
-        const accept=page.waitForEvent('dialog').then(dialog=>dialog.accept());
-        await back.click();await accept;
+        await back.click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await page.getByRole('dialog').getByRole('button').last().click();
       }
       await page.waitForURL(url=>url.pathname===base+'/home');
       await expect(filter).toHaveValue('review return test');
@@ -104,7 +105,7 @@ export async function checkOwnerReviewReturn(fixture,browser,captures) {
         await expect.poll(position).toEqual(beforeScroll);
       }
       const returned=calls(returnStart);
-      assert.deepEqual(returned,[['experience','owner_home',200]]);
+      assert.deepEqual(returned, resolved ? [['experience','owner_home',200]] : []);
       assert.equal(documents.length,1);
       assert.deepEqual(errors,[]);
       const afterScroll=await position();
@@ -180,7 +181,7 @@ export async function checkOwnerReviewRecovery(fixture,browser) {
    await recover.click();
    const reconciled=(await lookup).postDataJSON();
    assert.equal(reconciled[correction?'op':'operation'],original[correction?'op':'operation']);
-   await expect(page.getByText(correction?'Saved. Current result shown.':'Operation confirmed. The current saved result is shown.',{exact:true})).toBeVisible();
+   await expect(page.getByText(correction?'Request status: Approved':'Published · Revision 1',{exact:false})).toBeVisible();
    assert.equal(await stored(),null);
    const trace=calls(before).filter(([route,action])=>route===routeName&&[writeAction,lookupAction].includes(action));
    assert.deepEqual(trace,correction?[[routeName,writeAction,200],[routeName,lookupAction,200]]

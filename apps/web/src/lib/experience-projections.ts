@@ -11,7 +11,48 @@ function day(value: unknown): string {
   if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== value) throw new ExperienceInputError();
   return value;
 }
-export function experienceRequest(value: unknown) {
+
+export type ExperienceWeekStart = 'monday' | 'sunday';
+
+export type ExperienceAction =
+  | 'owner_current_calendar'
+  | 'owner_home'
+  | 'trainer_home'
+  | 'guardian_home'
+  | 'owner_calendar'
+  | 'trainer_calendar'
+  | 'guardian_calendar';
+
+export type ExperienceOperation = {
+  rpc: string;
+  args: Record<string, unknown>;
+  mutating: false;
+  weekStart?: ExperienceWeekStart;
+};
+
+function shiftCivilDay(civilDay: string, days: number): string {
+  const date = new Date(`${civilDay}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Pure civil-date Monday-aligned 7-day window containing `anchor`. */
+export function mondayWeekWindow(anchor: string): { first_date: string; last_date: string } {
+  const validAnchor = day(anchor);
+  const dow = new Date(`${validAnchor}T12:00:00Z`).getUTCDay();
+  const first_date = shiftCivilDay(validAnchor, -((dow + 6) % 7));
+  return { first_date, last_date: shiftCivilDay(first_date, 6) };
+}
+
+/** Pure civil-date Monday-aligned 42-day month grid containing `anchor`'s month. */
+export function mondayMonthWindow(anchor: string): { first_date: string; last_date: string } {
+  const monthStart = `${day(anchor).slice(0, 7)}-01`;
+  const dow = new Date(`${monthStart}T12:00:00Z`).getUTCDay();
+  const first_date = shiftCivilDay(monthStart, -((dow + 6) % 7));
+  return { first_date, last_date: shiftCivilDay(first_date, 41) };
+}
+
+export function experienceRequest(value: unknown): ExperienceOperation {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ExperienceInputError();
   const body = value as Record<string, unknown>;
   const a = id(body.academy);
@@ -24,13 +65,25 @@ export function experienceRequest(value: unknown) {
   const action = body.action as keyof typeof actions;
   const current = action === 'owner_current_calendar';
   const calendar = action.endsWith('_calendar') && !current, guardian = action.startsWith('guardian_');
-  const allowed = ['action', 'academy', ...(guardian ? ['link'] : []), ...(current ? ['view'] : []), ...(calendar ? ['from', 'to', 'cursor'] : [])];
+  const hasWeekStart = current && body.week_start !== undefined;
+  const allowed = [
+    'action',
+    'academy',
+    ...(guardian ? ['link'] : []),
+    ...(current ? ['view', ...(hasWeekStart ? ['week_start'] : [])] : []),
+    ...(calendar ? ['from', 'to', 'cursor'] : []),
+  ];
   if (Object.keys(body).some(key => !allowed.includes(key))) throw new ExperienceInputError();
   const args: Record<string, unknown> = { a };
   if (guardian) args.link = id(body.link);
+  let weekStart: ExperienceWeekStart | undefined;
   if (current) {
     if (body.view !== 'week' && body.view !== 'month') throw new ExperienceInputError();
     args.mode = body.view;
+    if (hasWeekStart) {
+      if (body.week_start !== 'monday' && body.week_start !== 'sunday') throw new ExperienceInputError();
+      weekStart = body.week_start;
+    }
   }
   if (calendar) {
     const from = day(body.from), to = day(body.to);
@@ -45,7 +98,12 @@ export function experienceRequest(value: unknown) {
       args.after_at = cursor.at; args.after_id = id(cursor.id); args.after_day = day(cursor.day);
     }
   }
-  return { rpc: actions[action], args, mutating: false as const };
+  return {
+    rpc: actions[action],
+    args,
+    mutating: false as const,
+    ...(weekStart ? { weekStart } : {}),
+  };
 }
 export type CalendarCursor = { at: string; id: string; day: string; from: string; to: string };
 export type ExperienceContext = { academy_id: string; academy_name: string; branch_id?: string; branch_name?: string; timezone: string; today: string };

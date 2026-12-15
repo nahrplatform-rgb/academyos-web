@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { workspaceNavigation } from '../components/workspace-navigation';
+import { academyNavigationRole, platformNavigation, workspaceNavigation } from '../components/workspace-navigation';
 import {ownerTodayReturnHint,ownerTodayTaskHint,ownerTodayTaskReturn,ownerSessionReturn,ownerSessionSourceSuffix} from './owner-session-navigation';
 const academy='00000000-0000-4000-8000-000000000001',path=`/en/workspace/${academy}/calendar`;
 test('canonical Owner menu preserves only a valid same-academy Calendar civil hint',()=>{
@@ -36,4 +36,40 @@ test('unfinished program return is a bounded one-use Today focus hint',()=>{
  assert.equal(ownerTodayTaskReturn('en',academy,'program',program)?.href,`/en/workspace/${academy}/home#program-return=${program}`);
  assert.equal(ownerTodayTaskHint('program','/platform'),null);
  assert.equal(ownerTodayReturnHint(`#program-return=${program}&extra=1`),null);
+});
+
+
+test('academy navigation stays scoped while a destination resolves its role', () => {
+  for (const locale of ['en', 'ar']) {
+    const base = `/${locale}/workspace/${academy}`;
+    const role = (leaf: string, reported: Parameters<typeof academyNavigationRole>[3],
+      previous: Parameters<typeof academyNavigationRole>[4]) =>
+      academyNavigationRole(base + leaf, locale, academy, reported, previous);
+
+    assert.equal(role('/trainer/calendar', 'owner', 'owner'), 'trainer');
+    assert.equal(role('/guardian/billing', 'trainer', 'trainer'), 'guardian');
+    assert.equal(role('/trainer-compensation', null, 'trainer'), 'owner');
+    assert.equal(role('/attendance/scan', null, 'trainer'), 'trainer');
+    assert.equal(role('/attendance/settings', null, 'trainer'), 'owner');
+    assert.equal(role('/development', null, 'trainer'), 'trainer');
+    assert.equal(role('/attendance/corrections', 'workspace', 'trainer'), 'workspace');
+    assert.equal(role('/gallery', null, null), 'workspace');
+    assert.equal(role('/class-media/event', null, 'owner'), 'owner');
+    assert.equal(role('/class-media/event', null, 'trainer'), 'workspace');
+    assert.equal(role('', 'owner', 'owner'), 'workspace');
+    assert.equal(academyNavigationRole(base + '2/trainer/calendar', locale, academy, null, 'owner'), 'workspace');
+  }
+});
+
+test('Platform admission and billing use the same bilingual navigation across routes', () => {
+  for (const locale of ['en', 'ar']) {
+    const base = `/${locale}/platform`;
+    const urls = [base, base + '/commerce'];
+    const menus = urls.map(href => platformNavigation(locale, href));
+    for (const [index, menu] of menus.entries()) {
+      assert.deepEqual(menu.map(item => item.href), urls);
+      assert.deepEqual(menu.filter(item => item.current).map(item => item.href), [urls[index]]);
+    }
+    assert.deepEqual(menus[0].map(item => item.label), menus[1].map(item => item.label));
+  }
 });

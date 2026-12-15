@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useSyncExternalStore} from 'react';
+import {useEffect,useState,useSyncExternalStore} from 'react';
 import {readRegisterAccount,subscribeRegisterAccount} from '@/lib/register-device-account';
 import {isCivilDay} from '@/lib/experience-format';
 import PreparedRegisterPanel from './prepared-register-panel';
@@ -44,23 +44,20 @@ export default function PreparedWorkspaceStartup() {
   const source=useSyncExternalStore(subscribe,snapshot,opening);
   const scope=source?JSON.parse(source) as {locale:string;launch?:boolean;academy?:string;view?:string;subject?:string;generation?:string;event?:string;anchor?:string;original?:boolean}:null;
   const locale=scope?.locale??'en',ar=locale==='ar';
+  const [liveReady,setLiveReady]=useState(false);
+  const [dismissedBanner,setDismissedBanner]=useState(false);
   useEffect(()=>{
     const match=pathPattern.exec(location.pathname);
     if(!match||match[4])return; // Attendance sync uses current signed API checks without reloading an open draft.
     const destination=location.pathname+location.search;
     let disposed=false,leaving=false,pending:AbortController|null=null;
     const cancel=()=>{pending?.abort();pending=null;};
-    const disconnected=()=>{cancel();try{sessionStorage.removeItem(reentryKey);}catch{}};
+    const disconnected=()=>{cancel();setLiveReady(false);try{sessionStorage.removeItem(reentryKey);}catch{}};
     const departing=()=>{leaving=true;cancel();};
     const reconnect=()=>{
       if(!navigator.onLine){disconnected();return;}
       if(disposed||leaving||pending)return;
-      // A connection can return before hydration attaches its listener. Try
-      // on mount too. The browser's online flag alone does not prove that the
-      // origin is reachable, and must not reload a usable offline document.
-      try {
-        if(sessionStorage.getItem(reentryKey)===destination)return;
-      } catch {return;}
+      // Verify real origin reachability without reloading mid-read; offer a calm switch control instead.
       const controller=new AbortController();pending=controller;
       const timer=setTimeout(()=>controller.abort(),3000);
       void fetch('/prepared-workspace',{method:'HEAD',credentials:'omit',cache:'no-store',
@@ -68,20 +65,22 @@ export default function PreparedWorkspaceStartup() {
         if(!response.ok||response.headers.get('x-academyos-public-shell')!=='workspace-v1'||
           controller.signal.aborted||disposed||leaving||!navigator.onLine||
           location.pathname+location.search!==destination)return;
-        try{sessionStorage.setItem(reentryKey,destination);}catch{return;}
-        location.reload();
+        setLiveReady(true);
+        setDismissedBanner(false);
       }).catch(()=>{}).finally(()=>{
         clearTimeout(timer);if(pending===controller)pending=null;
       });
     };
     window.addEventListener('online',reconnect);
     window.addEventListener('offline',disconnected);
+    window.addEventListener('pageshow',reconnect);
     window.addEventListener('beforeunload',departing);
     reconnect();
     return()=>{
       disposed=true;cancel();
       window.removeEventListener('online',reconnect);
       window.removeEventListener('offline',disconnected);
+      window.removeEventListener('pageshow',reconnect);
       window.removeEventListener('beforeunload',departing);
     };
   },[]);
@@ -109,6 +108,16 @@ export default function PreparedWorkspaceStartup() {
     subject={scope.subject} generation={scope.generation!}><PreparedRegisterPanel
       locale={locale} scope={{subject:scope.subject!,academy:scope.academy!,event:scope.event!}}
       normal offline offlineGeneration={scope.generation}/></PreparedRegisterSession>;
-  return scope.view==='players'?<PeopleJourney key={key} {...common}/>:
-    <ExperienceJourney key={key} {...common} role="owner" calendar anchor={scope.anchor}/>;
+  const reconnectBanner=liveReady&&!dismissedBanner?<div role="status" className="apex-focus-card" lang={locale} dir={ar?'rtl':'ltr'} style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'12px',marginBlock:'10px',marginInline:'16px'}}>
+    <span>{ar?'عاد الاتصال — يمكنك الانتقال للعرض الحي متى شئت.':'Back online — switch to live view when ready.'}</span>
+    <span style={{display:'inline-flex',gap:'8px',alignItems:'center'}}>
+      <button type="button" className="button primary" onClick={()=>{try{sessionStorage.setItem(reentryKey,location.pathname+location.search);}catch{}location.reload();}}>{ar?'الانتقال للعرض الحي':'Switch to live view'}</button>
+      <button type="button" className="button" onClick={()=>setDismissedBanner(true)}>{ar?'لاحقاً':'Stay offline'}</button>
+    </span>
+  </div>:null;
+  return <>
+    {reconnectBanner}
+    {scope.view==='players'?<PeopleJourney key={key} {...common}/>:
+      <ExperienceJourney key={key} {...common} role="owner" calendar anchor={scope.anchor}/>}
+  </>;
 }

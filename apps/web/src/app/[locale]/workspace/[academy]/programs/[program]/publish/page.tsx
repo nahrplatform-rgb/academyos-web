@@ -1,3 +1,4 @@
-import{auth}from'@clerk/nextjs/server';import{notFound}from'next/navigation';import PublicationWorkspace from'@/components/publication-workspace';import{uuidPattern}from'@/lib/onboarding';
+import type{Metadata}from'next';import{auth}from'@clerk/nextjs/server';import{notFound}from'next/navigation';import PublicationWorkspace from'@/components/publication-workspace';import{uuidPattern}from'@/lib/onboarding';
 export const dynamic='force-dynamic';
+export async function generateMetadata({params}:{params:Promise<{locale:string;academy:string;program:string}>}):Promise<Metadata>{const{locale}=await params;return{title:locale==='ar'?'نشر البرنامج · AcademyOS':'Program Publication · AcademyOS'};}
 export default async function Page({params,searchParams}:{params:Promise<{locale:string;academy:string;program:string}>;searchParams:Promise<{job?:string}>}){await auth.protect();const p=await params,q=await searchParams;if(!uuidPattern.test(p.academy)||!uuidPattern.test(p.program)||q.job!==undefined&&!uuidPattern.test(q.job))notFound();return <PublicationWorkspace {...p} initialJob={q.job?.toLowerCase()} mode="owner"/>;}

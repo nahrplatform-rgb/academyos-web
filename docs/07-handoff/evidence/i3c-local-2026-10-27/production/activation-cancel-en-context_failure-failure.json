@@ -1,0 +1,42 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('status').filter({ hasText: 'Current saved preparation is shown below. Preparation changes no effective date plan.' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Current saved preparation is shown below. Preparation changes no effective date plan.' }) with timeout 5000ms\n  - waiting for getByRole('status').filter({ hasText: 'Current saved preparation is shown below. Preparation changes no effective date plan.' })\n",
+  "calls": [
+    {
+      "action": "context",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "list",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "read",
+      "job": "00000000-0000-4000-8000-000000000019",
+      "after_day": null,
+      "weekday": null,
+      "after_player": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "change",
+      "job": "00000000-0000-4000-8000-000000000019",
+      "version": 7,
+      "act": "cancel",
+      "op": "c17c5e2f-6b0b-444e-a17b-c30e18011733",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "reconcile",
+      "op": "c17c5e2f-6b0b-444e-a17b-c30e18011733",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "action": "context",
+      "program": "00000000-0000-4000-8000-000000000002",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "errors": []
+}

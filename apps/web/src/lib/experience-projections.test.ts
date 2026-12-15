@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { experienceRequest } from './experience-projections';
+import { experienceRequest, mondayMonthWindow, mondayWeekWindow } from './experience-projections';
 const academy = '00000000-0000-4000-8000-000000000001', link = '00000000-0000-4000-8000-000000000002';
 test('home/calendar selectors carry no role authority or writes', () => {
   for (const actor of ['owner','trainer','guardian']) for (const kind of ['home','calendar']) {
@@ -37,6 +37,18 @@ test('cold Owner Calendar accepts only a mode and academy, not caller dates or s
   const result=experienceRequest({action:'owner_current_calendar',academy,view});
   assert.deepEqual(result,{rpc:'x16_owner_current_calendar_v1',args:{a:academy,mode:view},mutating:false});
  }
- for(const extra of [{view:'year'},{view:null},{from:'2026-11-01'},{cursor:{}},{role:'owner'},{link},{branch:link}])assert.throws(()=>experienceRequest({action:'owner_current_calendar',academy,view:'week',...extra}));
+ for(const week_start of ['monday','sunday'] as const){
+  const result=experienceRequest({action:'owner_current_calendar',academy,view:'week',week_start});
+  assert.deepEqual(result,{rpc:'x16_owner_current_calendar_v1',args:{a:academy,mode:'week'},mutating:false,weekStart:week_start});
+ }
+ for(const extra of [{view:'year'},{view:null},{week_start:'tuesday'},{week_start:null},{from:'2026-11-01'},{cursor:{}},{role:'owner'},{link},{branch:link}])assert.throws(()=>experienceRequest({action:'owner_current_calendar',academy,view:'week',...extra}));
+ assert.throws(()=>experienceRequest({action:'owner_calendar',academy,from:'2026-11-01',to:'2026-11-07',week_start:'monday'}));
  assert.throws(()=>experienceRequest({action:'trainer_current_calendar',academy,view:'week'}));
+});
+
+test('monday-aligned civil windows compute pure UTC-noon bounds',()=>{
+ // 2026-11-01 is Sunday -> Monday-aligned week starts 2026-10-26
+ assert.deepEqual(mondayWeekWindow('2026-11-01'),{first_date:'2026-10-26',last_date:'2026-11-01'});
+ // 2026-11-01 is Sunday -> Monday-aligned month grid starts 2026-10-26..2026-12-06
+ assert.deepEqual(mondayMonthWindow('2026-11-01'),{first_date:'2026-10-26',last_date:'2026-12-06'});
 });

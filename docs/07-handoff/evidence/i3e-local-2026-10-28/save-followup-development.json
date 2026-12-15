@@ -1,0 +1,295 @@
+{
+  "baseline": false,
+  "cases": [
+    {
+      "locale": "en",
+      "kind": "move",
+      "outcome": "success",
+      "original": "5b26da16-98b1-4b24-8315-1a3529eae166",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "kind": "move",
+      "outcome": "read_failure",
+      "original": "28142304-074c-47f5-a6e3-02f0d98c77c1",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "kind": "move",
+      "outcome": "lost_reply",
+      "original": "72e6f245-1292-4e87-ad95-860638f5b8c7",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "reconcile",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "kind": "move",
+      "outcome": "denied_read",
+      "original": "7d411da7-6acf-4eb8-91d4-524fc1bb8951",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "kind": "cancel",
+      "outcome": "success",
+      "original": "a2b53a75-6eef-4926-8942-790655315cc9",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "kind": "cancel",
+      "outcome": "read_failure",
+      "original": "024cf54f-9533-481c-8704-b24f4e872833",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "kind": "cancel",
+      "outcome": "lost_reply",
+      "original": "db18328d-63fd-4b9e-9242-814d511e4e06",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "reconcile",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "kind": "cancel",
+      "outcome": "denied_read",
+      "original": "13f04c2e-4026-4105-b0c8-0f10a401d8c8",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "move",
+      "outcome": "success",
+      "original": "313166f6-9114-437e-bc27-92183537c29c",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "move",
+      "outcome": "read_failure",
+      "original": "b2a9b28c-f489-431f-8008-774137a5f12f",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "move",
+      "outcome": "lost_reply",
+      "original": "79def5dd-9a1b-4fa9-a7ec-af5e78ac70d6",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "reconcile",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "move",
+      "outcome": "denied_read",
+      "original": "ff22228b-4cd8-4b2b-8340-d247e6e1dae9",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "cancel",
+      "outcome": "success",
+      "original": "884a9335-a4de-44dd-bdd6-8f2ec96a586c",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "cancel",
+      "outcome": "read_failure",
+      "original": "7900a25e-df56-4e7b-9911-f546b20dbbb8",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "cancel",
+      "outcome": "lost_reply",
+      "original": "f7d0314e-6ad9-4fd4-96cb-e4ff85a8185c",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read",
+        "reconcile",
+        "read",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "kind": "cancel",
+      "outcome": "denied_read",
+      "original": "4143474d-c2bf-4404-8c1c-232a6a9e4c0c",
+      "reviewedPlanVersion": 7,
+      "reviewedScheduleVersion": 3,
+      "resultPlanVersion": 8,
+      "resultScheduleVersion": 4,
+      "actions": [
+        "save",
+        "read"
+      ],
+      "writes": 1,
+      "conflictingFailure": false,
+      "errors": []
+    }
+  ],
+  "gaps": [],
+  "scope": "Actual product React; fictional Owner/HTTP, not routed return, live identity or database atomicity proof."
+}

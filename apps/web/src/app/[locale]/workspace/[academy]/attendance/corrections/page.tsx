@@ -1,8 +1,13 @@
+import type {Metadata} from 'next';
 import {auth}from'@clerk/nextjs/server';
 import {notFound}from'next/navigation';
 import CorrectionWorkspace from'@/components/correction-workspace';
 import {uuidPattern}from'@/lib/onboarding';
 export const dynamic='force-dynamic';
+export async function generateMetadata({params}:{params:Promise<{locale:string;academy:string}>}):Promise<Metadata>{
+ const {locale}=await params;
+ return {title:locale==='ar'?'تصحيحات الحضور · AcademyOS':'Attendance Corrections · AcademyOS'};
+}
 export default async function Page({params,searchParams}:{params:Promise<{locale:string;academy:string}>;searchParams:Promise<{event?:string;player?:string;request?:string}>}){
  await auth.protect();
  const p=await params,q=await searchParams;

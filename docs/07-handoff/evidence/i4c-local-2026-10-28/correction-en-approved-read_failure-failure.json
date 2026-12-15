@@ -1,0 +1,27 @@
+{
+  "error": "Error: expect(locator).toBeEnabled() failed\n\nLocator: getByRole('button', { name: 'Retry current view', exact: true })\nExpected: enabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeEnabled\" getByRole('button', { name: 'Retry current view', exact: true }) with timeout 5000ms\n  - waiting for getByRole('button', { name: 'Retry current view', exact: true })\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_detail",
+      "request": "00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_decide",
+      "request": "00000000-0000-4000-8000-000000000005",
+      "choice": "approved",
+      "reason": "Fictional decision",
+      "op": "341f1243-e0f9-4554-b6ed-a06c1465544f"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "correction_detail",
+      "request": "00000000-0000-4000-8000-000000000005"
+    }
+  ],
+  "errors": []
+}

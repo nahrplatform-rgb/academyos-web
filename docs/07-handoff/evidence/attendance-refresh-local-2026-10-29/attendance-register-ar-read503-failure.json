@@ -1,0 +1,37 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('تأكد الحفظ؛ تعذرت قراءة النتيجة. أعد القراءة بدلاً من الحفظ مجدداً.', { exact: true }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('تأكد الحفظ؛ تعذرت قراءة النتيجة. أعد القراءة بدلاً من الحفظ مجدداً.', { exact: true }).first() with timeout 5000ms\n  - waiting for getByText('تأكد الحفظ؛ تعذرت قراءة النتيجة. أعد القراءة بدلاً من الحفظ مجدداً.', { exact: true }).first()\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "roster",
+      "after": null
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "register",
+      "marks": [
+        {
+          "player": "00000000-0000-4000-8000-000000000004",
+          "status": "present",
+          "version": 0
+        },
+        {
+          "player": "00000000-0000-4000-8000-000000000005",
+          "status": "absent",
+          "version": 0
+        }
+      ],
+      "captured_at": "2026-12-14T04:11:54.434Z",
+      "op": "8e813834-7bd6-4fa8-afde-497b9de2d0a4"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "action": "roster",
+      "after": null
+    }
+  ],
+  "errors": []
+}

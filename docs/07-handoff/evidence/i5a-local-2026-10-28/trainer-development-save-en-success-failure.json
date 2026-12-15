@@ -1,0 +1,49 @@
+{
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Operation confirmed. Reloading the current saved result.', { exact: true }).first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Operation confirmed. Reloading the current saved result.', { exact: true }).first() with timeout 5000ms\n  - waiting for getByText('Operation confirmed. Reloading the current saved result.', { exact: true }).first()\n",
+  "calls": [
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "context"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "sessions",
+      "from": "2026-12-01"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "roster",
+      "event": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "detail",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "action": "command",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004",
+      "operation": "77dae3fc-c022-457b-8820-b665ca2d2da8",
+      "command": "save",
+      "version": 7,
+      "fields": {
+        "strengths": "Synthetic strength",
+        "focus": "Synthetic focus",
+        "next": "Synthetic practice",
+        "private": "PRIVATE_STAFF_TEXT"
+      },
+      "language": "en",
+      "reason": "",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "detail",
+      "event": "00000000-0000-4000-8000-000000000002",
+      "player": "00000000-0000-4000-8000-000000000004"
+    }
+  ],
+  "errors": []
+}

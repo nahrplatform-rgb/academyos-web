@@ -1,10 +1,17 @@
 'use client';
 
-import {useEffect,useRef,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
+import {useEffect,useEffectEvent,useRef,useState,useSyncExternalStore,type MouseEvent,type ReactNode} from 'react';
+import {listenForVisibleResume} from '@/lib/visible-resume';
 import {Button,Input,Select} from './ui/controls';
+import {useToast} from './ui/toast';
+import {useConfirmDialog} from './ui/confirm-dialog';
+import {SkeletonPage} from './ui/skeleton';
+import {useWorkspaceReadOwner} from './workspace-runtime';
+import {useRegisterAccount} from './register-account-context';
+import {ownerNavigation} from './owner-navigation';
 import WorkspaceShell from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
-import {useRouter} from 'next/navigation';
+import {usePathname,useRouter} from 'next/navigation';
 import {formatCount,formatQuantity} from '@/lib/experience-format';
 import {ownerSessionReturn,ownerSessionSourceSuffix,useOwnerSessionSource} from '@/lib/owner-session-navigation';
 import {prepareWorkspaceShell} from '@/lib/workspace-public-shell';
@@ -43,11 +50,19 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   const {subject,academy,event}=scope;
   const sessionSource=useOwnerSessionSource();
   const beforeOnline=useRegisterSession();
-  const [locale,setLocale]=useState(initialView?.locale??initialLocale),ar=locale==='ar',t=(en:string,arabic:string)=>ar?arabic:en;
+  const registerAccount=useRegisterAccount();
+  const readOwner=useWorkspaceReadOwner(subject,academy);
+  const {showToast}=useToast();
+  const confirm=useConfirmDialog();
+  const pathname=usePathname();
+  const locale=normal?initialLocale:(initialView?.locale??initialLocale),ar=locale==='ar',nextLocale=ar?'en':'ar',t=(en:string,arabic:string)=>ar?arabic:en;
+  const languageHref=pathname&&/^\/(en|ar)(?=\/|$)/.test(pathname)
+    ?pathname.replace(/^\/(en|ar)(?=\/|$)/,`/${nextLocale}`)
+    :`/${nextLocale}/workspace/${academy}/attendance/${event}`;
   const router=useRouter(),online=useSyncExternalStore(subscribeConnection,()=>navigator.onLine,()=>true);
   const [query,setQuery]=useState(initialView?.query??''),[filter,setFilter]=useState(initialView?.filter??'all'),[selected,setSelected]=useState<string|null>(initialView?.selected??null),[checking,setChecking]=useState(false);
   const region=useRef<HTMLElement>(null),restored=useRef(false);
-  const automatic=useRef<string|null>(null),checked=useRef(false),lastResume=useRef(-Infinity);
+  const automatic=useRef<string|null>(null),checked=useRef(false);
   const playerOpener=useRef<HTMLButtonElement|null>(null);
   const [snapshot,setSnapshot]=useState<{read:Read;owner:string;slot:number}|null>(null), [confirmed,setConfirmed]=useState(false);
   const [busy,setBusy]=useState(false), [notice,setNotice]=useState(''), [problem,setProblem]=useState('');
@@ -143,8 +158,19 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     if (!selections.length||!hasAccess) return;
     const before=(e:BeforeUnloadEvent)=>e.preventDefault();
     const exit=(e:Event)=>{
-      if(!window.confirm(locale==='ar'?'تجاهل اختيارات الحضور غير المحفوظة؟':'Discard unsaved attendance choices?'))
-        e.preventDefault();
+      e.preventDefault();
+      void confirm({
+        title:locale==='ar'?'تجاهل اختيارات الحضور غير المحفوظة؟':'Discard unsaved attendance choices?',
+        description:locale==='ar'?'ستُفقد اختيارات الحضور غير المحفوظة على هذا الجهاز.':'Your unsaved attendance marks on this device will be lost.',
+        confirmLabel:locale==='ar'?'تجاهل ومتابعة':'Discard & continue',
+        cancelLabel:locale==='ar'?'البقاء':'Stay',
+        tone:'destructive',
+      }).then(ok=>{
+        if(ok){
+          setDraft({});
+          registerAccount?.signOut(locale);
+        }
+      });
     };
     window.addEventListener('beforeunload',before);
     window.addEventListener(REGISTER_DRAFT_EXIT_EVENT,exit);
@@ -152,7 +178,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       window.removeEventListener('beforeunload',before);
       window.removeEventListener(REGISTER_DRAFT_EXIT_EVENT,exit);
     };
-  },[selections.length,hasAccess,locale]);
+  },[selections.length,hasAccess,locale,confirm,registerAccount]);
 
   function prepare(recover=false) {
     void perform(async()=>{
@@ -184,6 +210,10 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       const p=pilot(current), result=await p.sync();
       setConfirmed(result.kind==='confirmed');
       setNotice(result.kind==='unknown'?'unknown':result.kind==='needs_review'?'needs_review':'');
+      if(result.kind==='confirmed'){
+        readOwner.invalidatePath('/api/experience');
+        showToast(t('Synced · Server recorded the register.','تمت المزامنة · سجّل الخادم الحضور.'),'success');
+      }
       show(await p.read(),current);
       if(normal&&result.kind==='confirmed'){
         checked.current=true;
@@ -197,39 +227,40 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     window.addEventListener('online',sync);
     return ()=>window.removeEventListener('online',sync);
   });
+  const resumeWork=useEffectEvent(()=>{
+    if(!normal||!hasAccess||!current||busy||checking)return;
+    if(!navigator.onLine||locked.current)return;
+    const original=visible?.original;
+    if(original&&original.state!=='needs_review'){
+      if(automatic.current===original.wire)return;
+      automatic.current=original.wire;
+      sync();return;
+    }
+    if(original||!visible?.page||selections.length||problem||checked.current)return;
+    checked.current=true;
+    void perform(async()=>{
+      const p=pilot(current);await p.prepare();
+      // A background replacement must not collapse a previously loaded roster.
+      show(await readVisible(p,visible.page!.players.length),current);
+    },true);
+  });
+  const triggerReturn=useEffectEvent(()=>{
+    if(document.hidden)return;
+    automatic.current=null;checked.current=false;
+    resumeWork();
+  });
   useEffect(()=>{
     if(!normal||!hasAccess||!current||busy||checking)return;
     let disposed=false;
-    const resume=()=>{
-      if(disposed||!navigator.onLine||locked.current)return;
-      const original=visible?.original;
-      if(original&&original.state!=='needs_review'){
-        if(automatic.current===original.wire)return;
-        automatic.current=original.wire;
-        sync();return;
-      }
-      if(original||!visible?.page||selections.length||problem||checked.current)return;
-      checked.current=true;
-      void perform(async()=>{
-        const p=pilot(current);await p.prepare();
-        // A background replacement must not collapse a previously loaded roster.
-        show(await readVisible(p,visible.page!.players.length),current);
-      },true);
-    };
-    const returned=(event:Event)=>{
-      // A genuine connection return must not be swallowed by the focus/visible
-      // burst throttle. The operation lock still coalesces work already running.
-      if(document.hidden||event.type!=='online'&&performance.now()-lastResume.current<1000)return;
-      lastResume.current=performance.now();automatic.current=null;checked.current=false;
-      resume();
-    };
-    queueMicrotask(resume);
-    window.addEventListener('online',returned);window.addEventListener('focus',returned);
-    document.addEventListener('visibilitychange',returned);
-    return()=>{disposed=true;window.removeEventListener('online',returned);window.removeEventListener('focus',returned);document.removeEventListener('visibilitychange',returned);};
+    queueMicrotask(()=>{if(!disposed)resumeWork();});
+    return()=>{disposed=true;};
     // Current page and original drive the scoped auto attempt; no timer polling.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[normal,hasAccess,current,busy,checking,visible,selections.length,problem]);
+  useEffect(()=>{
+    const stopResume=listenForVisibleResume(()=>triggerReturn());
+    window.addEventListener('online',triggerReturn);
+    return()=>{stopResume();window.removeEventListener('online',triggerReturn);};
+  },[]);
   const nextWindowChange=visible?.page?.captureWindow.nextChangeAt;
   useEffect(()=>{
     if (!hasAccess||!current||nextWindowChange==null||visible?.original||busy||problem) return;
@@ -297,9 +328,9 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   const showSetupCard=(!reviewOpen&&Boolean(problem))||((!offline||normal)&&(!normal||!page||Boolean(problem)));
   const content=<section ref={region} className={normal?'attendance-theme':'attendance-theme apex-offline-card'} aria-label={t('Personal-device register','سجل الجهاز الشخصي')}>
     {!normal&&<header className="apex-offline-hero"><span className="badge apex-role-badge">{t('Offline device register','سجل الجهاز دون اتصال')}</span><h2>{t('Personal-device register','سجل الجهاز الشخصي')}</h2></header>}
-    {busy&&(!normal||!page||pending)&&<p role="status">{t('Checking saved work…','جارٍ التحقق من العمل المحفوظ…')}</p>}
+    {busy&&!normal&&<p role="status">{t('Checking saved work…','جارٍ التحقق من العمل المحفوظ…')}</p>}
     {notice==='shell_unavailable'&&<p role="status">{messages[notice]}</p>}{normal&&shellReady&&hasAccess&&page&&<p className="register-device-ready" role="status">{t('Ready for offline reopening','جاهز لإعادة الفتح دون اتصال')}</p>}
-    {confirmed&&hasAccess&&<p role="status">{notice==='confirmed_read_failed'?t('Save confirmed; latest register unavailable. Retry reading, not saving.','تأكد الحفظ؛ تعذّرت قراءة القائمة الأحدث. أعد القراءة وليس الحفظ.'):t('Synced · Server recorded the register.','تمت المزامنة · سجّل الخادم الحضور.')}</p>}
+    {confirmed&&hasAccess&&notice==='confirmed_read_failed'&&<p role="alert">{t('Save confirmed; latest register unavailable. Retry reading instead of saving.','تأكد الحفظ؛ تعذّرت قراءة القائمة الأحدث. أعد القراءة وليس الحفظ.')}</p>}
     {showSetupCard&&<div className="journey-card apex-recovery-panel">
       <span className="badge apex-role-badge">{problem?t('Recovery required','يتطلب استعادة'):page?t('Device check','التحقق من الجهاز'):t('Device setup','إعداد الجهاز')}</span>
       {!reviewOpen&&problemAlert}
@@ -358,13 +389,27 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   </section>;
   if(!normal)return content;
   function navigate(e:MouseEvent<HTMLAnchorElement>){
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
     e.preventDefault();const href=e.currentTarget.getAttribute('href');
-    if(href==='#language'){setLocale(ar?'en':'ar');return;}
-    if(!href||!window.dispatchEvent(new Event(REGISTER_DRAFT_EXIT_EVENT,{cancelable:true})))return;
-    if(offline||!online)location.assign(href);else router.push(href);
+    if(!href)return;
+    const isLang=e.currentTarget.hasAttribute('hreflang');
+    const dest=isLang&&typeof window!=='undefined'&&!href.includes('?')?href+window.location.search:href;
+    void(async()=>{
+      if(selections.length>0&&hasAccess){
+        const ok=await confirm({
+          title:t('Discard unsaved attendance choices?','تجاهل اختيارات الحضور غير المحفوظة؟'),
+          description:t('Your unsaved attendance marks on this device will be lost.','ستُفقد اختيارات الحضور غير المحفوظة على هذا الجهاز.'),
+          confirmLabel:t('Discard & leave','تجاهل ومغادرة'),
+          cancelLabel:t('Stay','البقاء'),
+          tone:'destructive',
+        });
+        if(!ok)return;
+        setDraft({});
+      }
+      if(offline||!online)location.assign(dest);else router.push(dest);
+    })();
   }
   const status=!online?t('Offline','غير متصل'):busy||checking?t('Online · Checking changes','متصل · التحقق من التغييرات'):t('Online','متصل');
-  const backHref=`/${locale}/workspace/${academy}/calendar`;
   const sessionHref=online&&hasAccess&&page&&sessionSource&&!problem
     ?`/${locale}/workspace/${academy}/programs/${page.header.program}/${page.header.day}${ownerSessionSourceSuffix('?',sessionSource)}`
     :null;
@@ -382,12 +427,14 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       {picked.version>0&&!onInspect&&<p>{t('Open this same session when signed in online for history and corrections.','افتح التدريب نفسه بعد تسجيل الدخول عبر الإنترنت للسجل والتصحيحات.')}</p>}</>:
       <p>{t('Choose Present or Absent in the register. Saved marks use the existing history and correction workflow.','اختر حاضر أو غائب في القائمة. التسجيلات المحفوظة لها السجل ومسار التصحيح الحالي.')}</p>}
   </section>;
+  const initialLoading=busy&&!page&&!problem&&!pending&&known!==false;
+  const base=`/${locale}/workspace/${academy}`;
   return <div className="attendance-theme"><WorkspaceShell role="owner" module="attendance" locale={locale}
     context={t('Academy Owner workspace','مساحة مالك الأكاديمية')} title={t('Session attendance','حضور التدريب')}
-    homeHref={`/${locale}/workspace/${academy}/home`} languageHref="#language" onNavigate={navigate}
+    homeHref={`${base}/home`} languageHref={languageHref} onNavigate={navigate}
     prefetch={false} account={account} tools={<span role="status">{status}{pending?' · '+(pending.state==='needs_review'?t('Needs review','تحتاج مراجعة'):pending.state==='unknown'?t('Server result unknown','نتيجة الخادم غير معروفة'):t('1 save pending','حفظ واحد معلّق')):''}</span>}
-    navigation={[{href:backHref,label:t('Calendar','التقويم')},{href:`/${locale}/workspace/${academy}/attendance/${event}`,label:t('Attendance','الحضور'),current:true}]}>
-    <WorkspacePanes modalOnPhone title={t('Player attendance','حضور اللاعب')} arabic={ar} selected={!!picked}
+    navigation={ownerNavigation(locale,academy,'scan')}>
+    {initialLoading?<SkeletonPage variant="table" delayMs={150} label={t('Session attendance','حضور التدريب')}/>:<WorkspacePanes modalOnPhone title={t('Player attendance','حضور اللاعب')} arabic={ar} selected={!!picked}
       selectionKey={selected??''} contextLabel={t('Details','التفاصيل')} inspector={details}
       paneActions={sourceReturn&&sessionHref&&<div className="register-controls">
         <a href={sourceReturn.href} aria-disabled={busy||checking} onClick={returnToSession}>{sourceReturn.label}</a>
@@ -395,7 +442,13 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       </div>}
       onBack={()=>{setSelected(null);requestAnimationFrame(()=>playerOpener.current?.focus());}}>
       <div className="register-heading"><h1>{t('Session attendance','حضور التدريب')}</h1><span className={`attendance-status apex-role-badge ${selections.length?'unsaved':pending?'':'register-idle'}`}>{selections.length?t('Unsaved choices','اختيارات غير محفوظة'):pending?pending.state==='needs_review'?t('Saved on this device · Needs review','محفوظ على هذا الجهاز · يحتاج مراجعة'):pending.state==='unknown'?t('Saved on this device · Server result unknown','محفوظ على هذا الجهاز · نتيجة الخادم غير معروفة'):t('Saved on this device','محفوظ على هذا الجهاز'):t('Current register','القائمة الحالية')}</span></div>
+      {online&&!offline&&<nav className="apex-tabs" aria-label={t('Attendance views','أقسام الحضور')}>
+        <a href={`${base}/attendance/${event}`} className="btn primary" aria-current="page" onClick={navigate}>{t('Register','السجل')}</a>
+        <a href={`${base}/attendance/scan?event=${event}`} onClick={navigate}>{t('Scan','الماسح')}</a>
+        <a href={`${base}/attendance/corrections?event=${event}`} onClick={navigate}>{t('Corrections','التصحيحات')}</a>
+        <a href={`${base}/attendance/settings`} onClick={navigate}>{t('Settings','الإعدادات')}</a>
+      </nav>}
       {content}
-    </WorkspacePanes>
+    </WorkspacePanes>}
   </WorkspaceShell></div>;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { combineSignals, timeoutSignal } from '@/lib/abort-signal';
 import { Button } from './ui/controls';
 
 type View = 'owner' | 'platform';
@@ -96,7 +97,7 @@ export function PrepaidDocuments({ t, view, academy, locale, invoice, receipt, a
       const response = await fetch('/api/platform-commerce', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
         body: JSON.stringify({ action: 'prepaid_document', kind, view, academy, locale, invoice }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        signal: combineSignals([controller.signal, timeoutSignal(15000)]),
       });
       if (!response.ok || response.headers.get('content-type') !== 'application/pdf') throw new Error('document_unavailable');
       const file = await response.blob();

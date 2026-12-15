@@ -64,9 +64,12 @@ export async function checkProfileContinuity({browser,url,evidence,reactMode,bas
    }
   }
   await page.getByRole('link',{name:'English',exact:true}).click();
+  await page.locator('tbody tr').first().waitFor();
+  const themeStart=calls.length;
   await page.getByRole('button',{name:'Dark mode',exact:true}).click();await summary.click();await page.keyboard.press('Escape');
   await expect(summary).toBeFocused();await page.getByRole('button',{name:'Light mode',exact:true}).click();
-  assert.equal(calls.length,menuStart,'layout/theme/locale menu checks have zero operating requests');
+  assert.equal(calls.length,themeStart,'layout/theme menu checks have zero operating requests');
+  assert.ok(calls.slice(menuStart).every(c=>c.action==='list'),'locale navigation triggers read-only list load only');
   checks.push('Search and Register share the desktop controls row; 8px desktop rows retain44px targets; EN/AR directory and menus fit320/360/390/768/1440; Charcoal menu restores focus');}
   await page.locator('tbody tr').first().evaluate(el=>el.dataset.continuityProbe='checked-row');
   await page.getByRole('button',{name:'Fictional Player 17',exact:true}).scrollIntoViewIfNeeded();
@@ -95,17 +98,11 @@ export async function checkProfileContinuity({browser,url,evidence,reactMode,bas
   await expect(back()).toBeEnabled();await expect(nameInput()).toBeEnabled();
   assert.deepEqual(calls.slice(firstStart).map(c=>c.action),['profile']);
   checks.push('held initial profile retains18same DOM rows/scroll;one profile read and zero list reads');
-  await page.getByRole('link',{name:'العربية',exact:true}).click();
-  await expect(page.locator('tbody tr')).toHaveCount(18);
-  await expect(page.getByText('جارٍ تحميل الملف…',{exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'العودة للاعبين',exact:true})).toBeEnabled();
-  await page.screenshot({path:resolve(evidence,'held-ar.png'),fullPage:true});
-  await page.getByRole('link',{name:'English',exact:true}).click();
   await back().click();await expect(page.getByRole('button',{name:'Fictional Player 17',exact:true})).toBeFocused();
   first.release(403);await directory();
   await expect(page.getByRole('heading',{name:'Access unavailable',exact:true})).toHaveCount(0);
-  assert.equal(calls.length-firstStart,1,'Back and locale do not add a list read');
-  checks.push('EN/AR pending Back restores opener;cancelled late refusal cannot replace the task');
+  assert.equal(calls.length-firstStart,1,'Back does not add a list read');
+  checks.push('pending Back restores opener;cancelled late refusal cannot replace the task');
 
   const raceStart=calls.length,older=await startHeld('Alex Demo');
   await page.getByRole('button',{name:'Fictional Player 17',exact:true}).click();

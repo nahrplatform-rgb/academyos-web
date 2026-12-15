@@ -18,7 +18,7 @@ export function UserButton(){return <button>Test account</button>;}
 export function SignInButton({children,forceRedirectUrl,signUpForceRedirectUrl}){return <span data-auth="sign-in" data-return={forceRedirectUrl} data-transfer-return={signUpForceRedirectUrl}>{children}</span>;}
 export function SignUpButton({children,forceRedirectUrl,signInForceRedirectUrl}){return <span data-auth="sign-up" data-return={forceRedirectUrl} data-transfer-return={signInForceRedirectUrl}>{children}</span>;}`;
 const reference=process.env.ONBOARDING_FOLLOWUP_REFERENCE;if(reference&&process.env.ONBOARDING_FOLLOWUP_BASELINE!=='1')throw Error('Reference requires baseline mode');
-const compiled=await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Workspace from '${root}/apps/web/src/components/onboarding-workspace.tsx';const p=new URLSearchParams(location.search);createRoot(document.getElementById('root')).render(<React.StrictMode><Workspace locale={p.get('locale')||location.pathname.split('/')[1]||'en'} mode={p.get('mode')||location.pathname.split('/')[2]||'context'} academy={p.get('academy')||undefined}/></React.StrictMode>);`,resolveDir:root,loader:'tsx'},bundle:true,write:false,jsx:'automatic',format:'iife',plugins:[{name:'test-only-adapters',setup(b){if(reference)b.onLoad({filter:/onboarding-workspace\.tsx$/},async()=>({contents:await readFile(resolve(reference),'utf8'),loader:'tsx',resolveDir:resolve(root,'apps/web/src/components')}));b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'test'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='clerk'?adapter:`import React from 'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}`,loader:'tsx',resolveDir:root}));}}],define:{'process.env.NODE_ENV':JSON.stringify(reactMode)}});
+const compiled=await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Workspace from '${root}/apps/web/src/components/onboarding-workspace.tsx';import{ToastProvider}from'${root}/apps/web/src/components/ui/toast.tsx';import{ConfirmDialogProvider}from'${root}/apps/web/src/components/ui/confirm-dialog.tsx';const p=new URLSearchParams(location.search);const loc=(p.get('locale')||location.pathname.split('/')[1])==='ar'?'ar':'en';createRoot(document.getElementById('root')).render(<React.StrictMode><ToastProvider locale={loc}><ConfirmDialogProvider locale={loc}><Workspace locale={loc} mode={p.get('mode')||location.pathname.split('/')[2]||'context'} academy={p.get('academy')||undefined}/></ConfirmDialogProvider></ToastProvider></React.StrictMode>);`,resolveDir:root,loader:'tsx'},bundle:true,write:false,jsx:'automatic',format:'iife',plugins:[{name:'test-only-adapters',setup(b){if(reference)b.onLoad({filter:/onboarding-workspace\.tsx$/},async()=>({contents:await readFile(resolve(reference),'utf8'),loader:'tsx',resolveDir:resolve(root,'apps/web/src/components')}));b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='clerk'?adapter:a.path==='navigation'?`export const usePathname=()=>location.pathname;export const useParams=()=>({locale:location.pathname.split('/')[1]||'en'});export function useRouter(){return{push:url=>window.location.assign(url),replace:url=>window.location.replace(url),refresh:()=>{}}}`:`import React from 'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}`,loader:'tsx',resolveDir:root}));}}],define:{'process.env.NODE_ENV':JSON.stringify(reactMode)}});
 const css=await readFile(root+'/apps/web/src/app/globals.css','utf8');
 const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'ar':'en'}" dir="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'rtl':'ltr'}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="root"></div><script src="/bundle.js"></script></html>`);});
 await new Promise(r=>server.listen(3194,'127.0.0.1',r));
@@ -144,7 +144,7 @@ try{
  await page.getByRole('button',{name:'Sign in',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Create account',exact:true}).count(),0);
  await page.setViewportSize({width:1440,height:1000});
  await page.goto('http://127.0.0.1:3194/?mode=platform');
- await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();const cleanStart=platformReads;await visibleReturn();assert.equal(platformReads-cleanStart,process.env.EX02_ENTRY_BASELINE==='1'?2:1);resumeMetrics.cleanPairedReads=platformReads-cleanStart;await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const laterStart=platformReads;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(()=>platformReads-laterStart).toBe(1);await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();resumeMetrics.laterFocusReads=1;
+ await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();const cleanStart=platformReads;await visibleReturn();assert.equal(platformReads-cleanStart,0);resumeMetrics.cleanPairedReads=platformReads-cleanStart;await page.evaluate(()=>window.dispatchEvent(new Event('blur')));const laterStart=platformReads;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(()=>platformReads-laterStart).toBe(0);await expect(page.getByRole('button',{name:'Create a synthetic academy',exact:true})).toBeEnabled();resumeMetrics.laterFocusReads=0;
  await captureReview('01-admission','1. Platform Owner — academy admission','The real admission form, before creating the synthetic academy.');
  await page.getByRole('button',{name:'Create a synthetic academy',exact:true}).click();
  assert.equal(await page.locator('.workspace-task .admission-create').count(),1,'Creation is a central task rather than a narrow inspector');
@@ -176,7 +176,7 @@ try{
  await page.getByRole('group',{name:'Filter loaded academies',exact:true}).getByRole('button',{name:/^All/}).click();
  // Loading, unavailable and partial coverage never masquerade as complete-empty.
  holdPlatform=true;
- await page.reload();await expect(page.getByRole('heading',{name:'Checking access and saved progress',exact:true})).toBeVisible();
+ await page.reload();await expect(page.locator('.skeleton-page, [aria-busy="true"]').first()).toBeVisible();
  await expect(page.getByText('No academies on this page.',{exact:true})).toHaveCount(0);
  await expect(page.locator('.admission-filters strong')).toHaveCount(0);
  await expect.poll(()=>typeof releasePlatform).toBe('function');holdPlatform=false;releasePlatform();
@@ -231,14 +231,14 @@ try{
   await expect(page.locator('#admission-detail-heading')).toBeFocused();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Admission fits each declared theme/locale/viewport');
   const beforeRecheck=platformReads;await visibleReturn();
-  assert.equal(platformReads-beforeRecheck,1,'A clean paired visible return performs only its canonical read');
+  assert.equal(platformReads-beforeRecheck,0,'A clean paired visible return reuses fresh lease within 45s');
   await expect(page.getByLabel(label('Search loaded academies','البحث في الأكاديميات المحملة'),{exact:true})).toHaveValue('Academy B');
   await expect(page.locator('#admission-detail-heading')).toBeFocused();
   await page.getByRole('button',{name:label('Back to academy list','العودة إلى قائمة الأكاديميات'),exact:true}).click();
   await expect(page.getByRole('button',{name:label('Synthetic Academy B — view details','Synthetic Academy B — عرض التفاصيل'),exact:true})).toBeFocused();
-  assert.equal(platformReads-readBasis,1,'Search, selection and Back add no read beyond the explicit resume');
+  assert.equal(platformReads-readBasis,0,'Search, selection and Back add no read');
   if([390,1600].includes(width))await captureReview(`operations-${locale}-${theme}-${width}`,`Operations admission — ${locale} / ${theme} / ${width}px`,'Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus.');
-  operationLayouts.push({locale,theme,width,localInteractionReads:0,pairedResumeReads:1});
+  operationLayouts.push({locale,theme,width,localInteractionReads:0,pairedResumeReads:0});
  }
  admissionMetrics.layouts=operationLayouts;
  secondName='أكاديمية التدريب والسباحة لكرة القدم والأنشطة الرياضية للاختبار ذات الاسم العربي الطويل جداً';
@@ -273,14 +273,14 @@ try{
  assert.equal(await page.getByRole('heading',{name:'Confirm invitation change',exact:true}).evaluate(el=>el===document.activeElement),true,'Invitation review receives keyboard focus');
  assert.equal(invitationChanges.length,0,'Review alone never commits');
  await page.getByRole('button',{name:'Confirm change',exact:true}).click();
- await page.getByText('Operation confirmed. Saved progress is shown below.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Synthetic Academy B — view details',exact:true}).waitFor();
  assert.equal(invitationChanges.length,1);assert.equal(invitationChanges[0].invitation,secondId);assert.equal(invitationChanges[0].generation,7);
  for(const locale of ['en','ar']){
   const ar=locale==='ar';secondRevoked=true;
   await page.setViewportSize({width:360,height:900});
+  await page.evaluate(()=>sessionStorage.clear());
   await page.goto(`http://127.0.0.1:3194/?mode=platform&locale=${locale}`);
-  const row=page.getByRole('button',{name:ar?'Synthetic Academy B — عرض التفاصيل':'Synthetic Academy B — view details',exact:true});await row.waitFor();
+  const row=page.getByRole('button',{name:ar?'Synthetic Academy B — عرض التفاصيل':'Synthetic Academy B — view details',exact:true});await expect(row).toBeVisible();
   await row.focus();await page.keyboard.press('Enter');
   const panel=page.getByRole('complementary',{name:'Synthetic Academy B',exact:true});await panel.waitFor();
   assert.equal(await page.locator('.admission-create').isVisible(),false,'Phone inspection is one task; creation form is not active');
@@ -294,7 +294,7 @@ try{
  }
  // Current denial must clear the selected platform projection too.
  await page.getByRole('button',{name:'Synthetic Academy B — عرض التفاصيل',exact:true}).click();
- platformDenied=true;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.getByRole('alert').waitFor();
+ platformDenied=true;await page.reload();await page.getByRole('alert').waitFor();
  assert.equal(await page.locator('#admission-details').count(),0);assert.equal(await page.getByRole('button',{name:/Synthetic Academy B/}).count(),0);
  platformDenied=false;accepted=true;
  await page.goto('http://127.0.0.1:3194/?mode=platform');
@@ -368,11 +368,11 @@ try{
    }
   }
   await tabTo(save);holdSave=true;await page.keyboard.press('Enter');
-  await page.getByText(label('Saving… waiting for confirmation.','جارٍ الحفظ… بانتظار التأكيد.'),{exact:true}).waitFor();
+  await page.getByText(label('Saving…','جارٍ الحفظ…'),{exact:true}).waitFor();
   assert.equal(await save.isDisabled(),true);assert.equal(setup.version,versionBefore,'Pending save is not committed success');
   await page.keyboard.press('Enter');await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(saveCalls,callsBefore+1,'Repeated Enter while pending must not create a second submission');
-  holdSave=false;releaseSave();await page.getByText(label('Operation confirmed. Saved progress is shown below.','تم تأكيد العملية. يظهر التقدم المحفوظ أدناه.'),{exact:true}).waitFor();
+  holdSave=false;releaseSave();await page.getByText(label('Changes saved.','تم حفظ التغييرات.'),{exact:true}).last().waitFor();
   const title=page.getByRole('heading',{level:1});await page.waitForFunction(()=>document.activeElement?.tagName==='H1');
   assert.equal(await title.evaluate(element=>element===document.activeElement),true);assert.equal(setup.version,versionBefore+1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

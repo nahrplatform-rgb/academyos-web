@@ -18,19 +18,13 @@
   ],
   "resumeMetrics": {
     "selected": {
-      "reads": 2,
-      "actions": [
-        "detail",
-        "roster"
-      ],
+      "reads": 0,
+      "actions": [],
       "writes": 0
     },
     "dirty": {
-      "reads": 2,
-      "actions": [
-        "detail",
-        "roster"
-      ],
+      "reads": 0,
+      "actions": [],
       "writes": 0
     },
     "unknown": {

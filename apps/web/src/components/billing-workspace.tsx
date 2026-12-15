@@ -1,9 +1,15 @@
 'use client';
+import Link from 'next/link';
 import { useUser, UserButton } from '@clerk/nextjs';
 import { listenForVisibleResume } from '@/lib/visible-resume';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import WorkspaceShell from './workspace-shell';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
+import { useToast } from './ui/toast';
+import { useConfirmDialog } from './ui/confirm-dialog';
+import { SkeletonPage } from './ui/skeleton';
 import { Button, Input, Select } from './ui/controls';
+import { WorkspaceReadFailure, type WorkspaceCapability, type WorkspaceReadOwner } from '@/lib/workspace-read-owner';
 
 type Person = {
   id: string;
@@ -51,7 +57,7 @@ function minor(value: string) {
 }
 const money = (v: number) => (v / 100).toFixed(2);
 class Failure extends Error {
-  constructor(public code: string) {
+  constructor(public code: string, public status?: number) {
     super(code);
   }
 }
@@ -67,11 +73,27 @@ async function api<T>(
     body: JSON.stringify({ academy, ...body }),
   });
   const json = await response.json().catch(() => ({}));
-  if (!response.ok || !Object.hasOwn(json, 'data'))
-    throw new Failure(
-      typeof json.error === 'string' ? json.error : 'unavailable',
-    );
+  if (!response.ok || !Object.hasOwn(json, 'data')) {
+    const code =
+      response.status === 401
+        ? 'sign_in_required'
+        : response.status === 403 && typeof json.error !== 'string'
+          ? 'denied'
+          : typeof json.error === 'string'
+            ? json.error
+            : 'unavailable';
+    throw new Failure(code, response.status);
+  }
   return json.data as T;
+}
+function mapReadError(e: unknown): Failure {
+  if (e instanceof Failure) return e;
+  if (e instanceof WorkspaceReadFailure) {
+    if (e.status === 401) return new Failure('sign_in_required', 401);
+    if (e.status === 403 || e.code === 'denied') return new Failure('denied', 403);
+    return new Failure(e.code, e.status);
+  }
+  return new Failure('unavailable');
 }
 function readOriginal(key: string): Original | null {
   try {
@@ -90,20 +112,40 @@ function readOriginal(key: string): Original | null {
     throw new Failure('recovery');
   }
 }
+const MAX_AUTO_PAGES = 25;
 async function allPeople(
-  academy: string,
+  readOwner: WorkspaceReadOwner,
+  capability: WorkspaceCapability,
   action: string,
   extra: Record<string, unknown> = {},
+  signal: AbortSignal,
+  options?: { forceFresh?: boolean; onRevalidated?: () => void },
 ): Promise<Person[]> {
   const items: Person[] = [];
   let after: string | undefined;
   const seen = new Set<string>();
-  for (let i = 0; i < 1000; i++) {
-    const page = await api<{ items: Person[]; more: boolean }>(academy, {
-      action,
-      ...extra,
-      ...(after ? { after } : {}),
-    });
+  for (let i = 0; i < MAX_AUTO_PAGES; i++) {
+    const page = await readOwner
+      .read<{ items: Person[]; more: boolean }>(
+        capability,
+        '/api/billing',
+        {
+          action,
+          ...extra,
+          ...(after ? { after } : {}),
+        },
+        signal,
+        i === 0
+          ? {
+              staleTime: 45_000,
+              forceFresh: options?.forceFresh,
+              onRevalidated: options?.onRevalidated ? () => options.onRevalidated?.() : undefined,
+            }
+          : { staleTime: 45_000, forceFresh: options?.forceFresh },
+      )
+      .catch((e) => {
+        throw mapReadError(e);
+      });
     if (!Array.isArray(page.items)) throw new Failure('unavailable');
     items.push(...page.items);
     if (!page.more) return items;
@@ -115,9 +157,12 @@ async function allPeople(
   throw new Failure('unavailable');
 }
 async function fullStatement(
-  academy: string,
+  readOwner: WorkspaceReadOwner,
+  capability: WorkspaceCapability,
   link: string,
+  signal: AbortSignal,
   pinned?: string,
+  options?: { forceFresh?: boolean; onRevalidated?: (freshFirstPage: Statement) => void },
 ): Promise<Statement> {
   let after: string | undefined,
     snapshot: string | undefined = pinned,
@@ -125,13 +170,29 @@ async function fullStatement(
   const items: Entry[] = [];
   const cursors = new Set<string>(),
     ids = new Set<string>();
-  for (let i = 0; i < 1000; i++) {
-    const page = await api<Statement>(academy, {
-      action: 'statement',
-      link,
-      ...(after ? { after } : {}),
-      ...(snapshot ? { snapshot } : {}),
-    });
+  for (let i = 0; i < MAX_AUTO_PAGES; i++) {
+    const page = await readOwner
+      .read<Statement>(
+        capability,
+        '/api/billing',
+        {
+          action: 'statement',
+          link,
+          ...(after ? { after } : {}),
+          ...(snapshot ? { snapshot } : {}),
+        },
+        signal,
+        i === 0
+          ? {
+              staleTime: 45_000,
+              forceFresh: options?.forceFresh || Boolean(pinned),
+              onRevalidated: options?.onRevalidated,
+            }
+          : { staleTime: 45_000, forceFresh: options?.forceFresh || Boolean(pinned) },
+      )
+      .catch((e) => {
+        throw mapReadError(e);
+      });
     if (
       !page ||
       !Array.isArray(page.items) ||
@@ -181,31 +242,65 @@ export default function BillingWorkspace(props: {
   academy: string;
   family?: boolean;
 }) {
+  const serverSubject = useWorkspaceSubject();
   const { isLoaded, user } = useUser();
+  const subject = serverSubject ?? user?.id ?? null;
   const ar = props.locale === 'ar';
-  if (!isLoaded)
+  const t = (en: string, arabic: string) => (ar ? arabic : en);
+  const basePath = `/${props.locale}/workspace/${props.academy}/${props.family ? 'guardian/' : ''}billing`;
+  const languageHref = `/${ar ? 'en' : 'ar'}/workspace/${props.academy}/${props.family ? 'guardian/' : ''}billing`;
+
+  if (!subject) {
     return (
-      <PublicWorkspace
+      <WorkspaceShell
+        role={props.family ? 'guardian' : 'owner'}
+        module={props.family ? 'family' : 'operations'}
         locale={props.locale}
-        title={ar ? 'الفواتير' : 'Billing'}
+        context={
+          props.family
+            ? t('Guardian workspace', 'مساحة ولي الأمر')
+            : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')
+        }
+        title={t('Family billing', 'فواتير الأسر')}
+        homeHref={`/${props.locale}/workspace`}
+        languageHref={languageHref}
+        navigation={[
+          {
+            href: basePath,
+            label: t('Family billing', 'فواتير الأسر'),
+            current: true,
+          },
+        ]}
+        account={<UserButton />}
       >
-        <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p>
-      </PublicWorkspace>
+        {!isLoaded ? (
+          <SkeletonPage
+            variant="table"
+            delayMs={150}
+            label={t('Loading billing…', 'جارٍ تحميل الفواتير…')}
+          />
+        ) : (
+          <main className="journey-card apex-billing-workspace">
+            <div className="apex-recovery-panel">
+              <p role="alert">
+                {t('Please sign in to view billing.', 'يرجى تسجيل الدخول لعرض الفواتير.')}
+              </p>
+              <div className="journey-actions">
+                <Link className="button primary" href={`/${props.locale}/sign-in`}>
+                  {t('Sign in', 'تسجيل الدخول')}
+                </Link>
+              </div>
+            </div>
+          </main>
+        )}
+      </WorkspaceShell>
     );
-  if (!user)
-    return (
-      <PublicWorkspace
-        locale={props.locale}
-        title={ar ? 'الفواتير' : 'Billing'}
-      >
-        <p role="alert">{ar ? 'يرجى تسجيل الدخول.' : 'Please sign in.'}</p>
-      </PublicWorkspace>
-    );
+  }
   return (
     <Billing
-      key={`${user.id}:${props.academy}:${props.family}`}
+      key={`${subject}:${props.academy}:${props.family}`}
       {...props}
-      subject={user.id}
+      subject={subject}
     />
   );
 }
@@ -223,15 +318,20 @@ function Billing({
   const ar = locale === 'ar',
     t = (en: string, arabic: string) => (ar ? arabic : en),
     key = `academyos:billing:${subject}:${academy}`;
+  const capability: WorkspaceCapability = family ? 'guardian' : 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
+  const { showToast } = useToast();
+  const { confirm } = useConfirmDialog();
   const readVersion = useRef(0);
+  const controllers = useRef(new Set<AbortController>());
   const [people, setPeople] = useState<Person[]>([]),
     [payers, setPayers] = useState<Person[]>([]),
     [player, setPlayer] = useState(''),
     [link, setLink] = useState(''),
     [ledger, setLedger] = useState<Statement | null>(null),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = useState(true),
+    [refreshing, setRefreshing] = useState(false),
     [error, setError] = useState(''),
-    [notice, setNotice] = useState(''),
     [pending, setPending] = useState<Original | null>(null);
   const [start, setStart] = useState(''),
     [end, setEnd] = useState(''),
@@ -261,6 +361,10 @@ function Billing({
     [reason, setReason] = useState('');
   const message = (code: string) =>
     ({
+      sign_in_required: t(
+        'Your session expired. Sign in again to continue.',
+        'انتهت جلستك. سجّل الدخول مجدداً للمتابعة.',
+      ),
       denied: t(
         'Access is unavailable. Check your account and current permission.',
         'الصلاحية غير متاحة. تحقق من حسابك والصلاحية الحالية.',
@@ -294,69 +398,167 @@ function Billing({
       'Could not load or confirm the operation. Try again.',
       'تعذر تحميل العملية أو تأكيدها. حاول مجدداً.',
     );
-  const load = useCallback(async () => {
-    setBusy(true);
+  useEffect(() => {
+    const activeControllers = controllers.current;
+    return () => {
+      activeControllers.forEach((c) => c.abort());
+      activeControllers.clear();
+    };
+  }, []);
+  const clearPrivateState = useCallback(() => {
+    setPeople([]);
+    setPayers([]);
+    setLedger(null);
+    setPreview(null);
+  }, []);
+  const load = useCallback(async (forceFresh = false) => {
+    const controller = new AbortController();
+    controllers.current.add(controller);
+    const hasData = people.length > 0;
+    if (hasData) setRefreshing(true);
+    else setBusy(true);
     setError('');
     try {
       if (!family) setPending(readOriginal(key));
-      setPeople(await allPeople(academy, family ? 'grants' : 'players'));
+      const next = await allPeople(
+        readOwner,
+        capability,
+        family ? 'grants' : 'players',
+        {},
+        controller.signal,
+        {
+          forceFresh,
+          onRevalidated: () => {
+            void allPeople(
+              readOwner,
+              capability,
+              family ? 'grants' : 'players',
+              {},
+              controller.signal,
+            )
+              .then((fresh) => {
+                if (!controller.signal.aborted) setPeople(fresh);
+              })
+              .catch(() => {});
+          },
+        },
+      );
+      if (!controller.signal.aborted) setPeople(next);
     } catch (e) {
-      setPeople([]);
-      setError(e instanceof Failure ? e.code : 'unavailable');
+      if (controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
+      const mapped = mapReadError(e);
+      if (mapped.code === 'denied' || mapped.code === 'sign_in_required') {
+        clearPrivateState();
+      } else {
+        setPeople([]);
+      }
+      setError(mapped.code);
     } finally {
+      controllers.current.delete(controller);
       setBusy(false);
+      setRefreshing(false);
     }
-  }, [academy, family, key]);
+  }, [capability, clearPrivateState, family, key, people.length, readOwner]);
   useEffect(() => {
     void load();
-  }, [load]);
+    // Initial load per mounted subject/academy/role.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [academy, family, key]);
   useEffect(() => {
     setPayers([]);
     setLink('');
     setLedger(null);
     setPreview(null);
     if (!player || family) return;
-    let live = true;
-    setBusy(true);
-    allPeople(academy, 'payers', { player })
+    const activeControllers = controllers.current;
+    const controller = new AbortController();
+    activeControllers.add(controller);
+    setRefreshing(true);
+    allPeople(readOwner, capability, 'payers', { player }, controller.signal, {
+      onRevalidated: () => {
+        void allPeople(readOwner, capability, 'payers', { player }, controller.signal)
+          .then((fresh) => {
+            if (!controller.signal.aborted) setPayers(fresh);
+          })
+          .catch(() => {});
+      },
+    })
       .then((v) => {
-        if (live) setPayers(v);
+        if (!controller.signal.aborted) setPayers(v);
       })
       .catch((e) => {
-        if (live) setError(e instanceof Failure ? e.code : 'unavailable');
+        if (controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
+        const mapped = mapReadError(e);
+        if (mapped.code === 'denied' || mapped.code === 'sign_in_required') {
+          clearPrivateState();
+        }
+        setError(mapped.code);
       })
       .finally(() => {
-        if (live) setBusy(false);
+        activeControllers.delete(controller);
+        setRefreshing(false);
       });
     return () => {
-      live = false;
+      controller.abort();
+      activeControllers.delete(controller);
     };
-  }, [academy, player, family]);
+  }, [academy, capability, clearPrivateState, family, player, readOwner]);
   const refresh = useCallback(
-    async (target: string, expectedPlayer?: string) => {
+    async (target: string, expectedPlayer?: string, forceFresh = false) => {
       const version = ++readVersion.current;
-      setLedger(null);
       if (!target) return;
-      setBusy(true);
+      const controller = new AbortController();
+      controllers.current.add(controller);
+      setRefreshing(true);
       setError('');
       try {
-        const result = await fullStatement(academy, target);
+        const result = await fullStatement(
+          readOwner,
+          capability,
+          target,
+          controller.signal,
+          undefined,
+          {
+            forceFresh,
+            onRevalidated: (freshFirstPage) => {
+              if (version !== readVersion.current || controller.signal.aborted) return;
+              if (!freshFirstPage.next && (!expectedPlayer || freshFirstPage.player === expectedPlayer)) {
+                setLedger(freshFirstPage);
+                return;
+              }
+              void fullStatement(readOwner, capability, target, controller.signal)
+                .then((full) => {
+                  if (version === readVersion.current && !controller.signal.aborted && (!expectedPlayer || full.player === expectedPlayer)) {
+                    setLedger(full);
+                  }
+                })
+                .catch(() => {});
+            },
+          },
+        );
         if (expectedPlayer && result.player !== expectedPlayer)
           throw new Failure('unavailable');
-        if (version === readVersion.current) setLedger(result);
+        if (version === readVersion.current && !controller.signal.aborted) setLedger(result);
       } catch (e) {
-        if (version === readVersion.current)
-          setError(e instanceof Failure ? e.code : 'unavailable');
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+        if (version === readVersion.current) {
+          const mapped = mapReadError(e);
+          if (mapped.code === 'denied' || mapped.code === 'sign_in_required') clearPrivateState();
+          setError(mapped.code);
+        }
       } finally {
-        if (version === readVersion.current) setBusy(false);
+        controllers.current.delete(controller);
+        if (version === readVersion.current) {
+          setBusy(false);
+          setRefreshing(false);
+        }
       }
     },
-    [academy],
+    [capability, clearPrivateState, readOwner],
   );
   useEffect(() => {
     setLedger(null);
     setPreview(null);
-    setNotice('');
     setError('');
     setStart('');
     setEnd('');
@@ -384,12 +586,13 @@ function Billing({
       versionRef.current++;
     };
   }, [link, player, family, refresh, shouldLoadStatement]);
+  const resumeRefresh = useEffectEvent(() => {
+    if (!busy && !refreshing) void refresh(link, undefined, true);
+  });
   useEffect(() => {
     if (!family || !link) return;
-    return listenForVisibleResume(() => {
-      if (!busy) void refresh(link);
-    });
-  }, [family, link, busy, refresh]);
+    return listenForVisibleResume(() => resumeRefresh());
+  }, [family, link]);
   async function mutate(action: string, fields: Record<string, unknown>) {
     if (busy || pending || !player || !link) return;
     const original = { player, link, operation: crypto.randomUUID() };
@@ -404,13 +607,13 @@ function Billing({
     setPending(original);
     setBusy(true);
     setError('');
-    setNotice('');
     try {
       await api(academy, { action, ...original, ...fields });
     } catch (error) {
       const code = error instanceof Failure ? error.code : 'unavailable';
       if (
         [
+          'sign_in_required',
           'denied',
           'invalid',
           'conflict',
@@ -421,7 +624,7 @@ function Billing({
       ) {
         sessionStorage.removeItem(key);
         setPending(null);
-        if (code === 'denied') setLedger(null);
+        if (code === 'denied' || code === 'sign_in_required') clearPrivateState();
         if (code === 'review_required') setPreview(null);
         setError(code);
       } else {
@@ -432,7 +635,8 @@ function Billing({
     }
     sessionStorage.removeItem(key);
     setPending(null);
-    setNotice(t('Operation confirmed.', 'تم تأكيد العملية.'));
+    readOwner.invalidatePath('/api/billing');
+    showToast(t('Changes saved.', 'تم حفظ التغييرات.'), 'success');
     setPreview(null);
     setReviewReceipt(false);
     if (action === 'receipt') {
@@ -442,13 +646,18 @@ function Billing({
       setVerified(false);
     }
     try {
+      const controller = new AbortController();
+      controllers.current.add(controller);
       if (action === 'grant') {
-        setPayers(await allPeople(academy, 'payers', { player }));
+        setPayers(await allPeople(readOwner, capability, 'payers', { player }, controller.signal, { forceFresh: true }));
       } else {
-        await refresh(link, player);
+        await refresh(link, player, true);
       }
+      controllers.current.delete(controller);
     } catch (error) {
-      setError(error instanceof Failure ? error.code : 'unavailable');
+      const mapped = mapReadError(error);
+      if (mapped.code === 'denied' || mapped.code === 'sign_in_required') clearPrivateState();
+      setError(mapped.code);
     } finally {
       setBusy(false);
     }
@@ -467,21 +676,28 @@ function Billing({
         throw new Failure('unavailable');
       sessionStorage.removeItem(key);
       setPending(null);
-      setNotice(
+      readOwner.invalidatePath('/api/billing');
+      showToast(
         result.cancelled
           ? t(
-              'The original operation was cancelled. Review the retained input before submitting again.',
-              'أُلغيت العملية الأصلية. راجع البيانات المحتفظ بها قبل إعادة الإرسال.',
+              'The original operation was cancelled. Review your entries before submitting again.',
+              'أُلغيت العملية الأصلية. راجع البيانات قبل إعادة الإرسال.',
             )
           : t('Original operation confirmed.', 'تم تأكيد العملية الأصلية.'),
+        result.cancelled ? 'info' : 'success',
       );
       if (link === pending.link && player === pending.player) {
+        const controller = new AbortController();
+        controllers.current.add(controller);
         if (result.action === 'grant')
-          setPayers(await allPeople(academy, 'payers', { player }));
-        else await refresh(link, player);
+          setPayers(await allPeople(readOwner, capability, 'payers', { player }, controller.signal, { forceFresh: true }));
+        else await refresh(link, player, true);
+        controllers.current.delete(controller);
       }
     } catch (e) {
-      setError(e instanceof Failure ? e.code : 'unavailable');
+      const mapped = mapReadError(e);
+      if (mapped.code === 'denied' || mapped.code === 'sign_in_required') clearPrivateState();
+      setError(mapped.code);
     } finally {
       setBusy(false);
     }
@@ -504,10 +720,19 @@ function Billing({
     if (!ledger || busy) return;
     const original = ledger,
       version = readVersion.current;
-    setBusy(true);
+    setRefreshing(true);
     setError('');
+    const controller = new AbortController();
+    controllers.current.add(controller);
     try {
-      const checked = await fullStatement(academy, link, original.snapshot);
+      const checked = await fullStatement(
+        readOwner,
+        capability,
+        link,
+        controller.signal,
+        original.snapshot,
+        { forceFresh: true },
+      );
       if (version !== readVersion.current) return;
       if (
         checked.player !== original.player ||
@@ -573,12 +798,16 @@ function Billing({
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return;
       if (version === readVersion.current) {
-        setLedger(null);
-        setError(e instanceof Failure ? e.code : 'unavailable');
+        const mapped = mapReadError(e);
+        if (mapped.code === 'denied' || mapped.code === 'sign_in_required') clearPrivateState();
+        else setLedger(null);
+        setError(mapped.code);
       }
     } finally {
-      if (version === readVersion.current) setBusy(false);
+      controllers.current.delete(controller);
+      if (version === readVersion.current) setRefreshing(false);
     }
   };
   const label = (text: string, child: React.ReactNode, checkbox = false) => (
@@ -597,6 +826,8 @@ function Billing({
     </label>
   );
   const selectedPayer = payers.find((p) => p.id === link);
+  const initialLoading = busy && people.length === 0 && !error && !pending;
+  const isRefreshing = (busy || refreshing) && !initialLoading;
   return (
     <WorkspaceShell
       role={family ? 'guardian' : 'owner'}
@@ -629,45 +860,79 @@ function Billing({
             </span>
             <h1>{t('Family billing', 'فواتير الأسر')}</h1>
             <p>
-              {t(
-                'Synthetic trial amounts use fictional units.',
-                'المبالغ التجريبية بوحدات افتراضية.',
-              )}
+              {family
+                ? t(
+                    'View fees, bills, receipts, and balance for your linked children.',
+                    'اعرض الرسوم والفواتير والإيصالات والرصيد للأبناء المرتبطين.',
+                  )
+                : t(
+                    'Manage player fees, monthly bills, verified receipts, and family statements.',
+                    'إدارة رسوم اللاعبين والفواتير الشهرية والإيصالات المعتمدة وكشوف الأسر.',
+                  )}
             </p>
           </div>
+          {isRefreshing && (
+            <span className="apex-role-badge" aria-live="polite">
+              {t('Refreshing…', 'جارٍ التحديث…')}
+            </span>
+          )}
         </header>
-        {error && (
-          <p role="alert" className="apex-recovery-panel">
-            {error === 'unknown'
-              ? t(
-                  'The outcome is unknown. Check the original operation before submitting another.',
-                  'النتيجة غير معروفة. تحقق من العملية الأصلية قبل إرسال عملية أخرى.',
-                )
-              : message(error)}
-          </p>
-        )}
-        {notice && (
-          <p role="status" className="notice">
-            {notice}
-          </p>
-        )}
-        {busy && (
-          <p role="status" className="notice">
-            {t('Loading or saving…', 'جارٍ التحميل أو الحفظ…')}
-          </p>
-        )}
-        {error && !pending && error !== 'storage' && (
-          <div className="journey-actions">
-            <Button
-              disabled={busy}
-              onClick={() => {
-                if (link && shouldLoadStatement)
-                  void refresh(link, family ? undefined : player);
-                else void load();
-              }}
+        {!family && (
+          <nav
+            className="apex-tabs"
+            aria-label={t('Finance sections', 'أقسام المالية')}
+          >
+            <Link
+              href={`/${locale}/workspace/${academy}/billing`}
+              className="tab active"
+              aria-current="page"
             >
-              {t('Reload billing', 'إعادة تحميل الفواتير')}
-            </Button>
+              {t('Academy billing', 'فواتير الأكاديمية')}
+            </Link>
+            <Link
+              href={`/${locale}/workspace/${academy}/trainer-compensation`}
+              className="tab"
+            >
+              {t('Trainer earnings', 'مستحقات المدربين')}
+            </Link>
+            <Link
+              href={`/${locale}/workspace/${academy}/platform-plan`}
+              className="tab"
+            >
+              {t('Platform plan', 'خطة المنصة')}
+            </Link>
+          </nav>
+        )}
+        {error && (
+          <div role="alert" className="apex-recovery-panel">
+            <p>
+              {error === 'unknown'
+                ? t(
+                    'The outcome is unknown. Check the original operation before submitting another.',
+                    'النتيجة غير معروفة. تحقق من العملية الأصلية قبل إرسال عملية أخرى.',
+                  )
+                : message(error)}
+            </p>
+            {error === 'sign_in_required' ? (
+              <div className="journey-actions">
+                <Link className="button primary" href={`/${locale}/sign-in`}>
+                  {t('Sign in', 'تسجيل الدخول')}
+                </Link>
+              </div>
+            ) : !pending && error !== 'storage' ? (
+              <div className="journey-actions">
+                <Button
+                  disabled={busy}
+                  onClick={() => {
+                    if (link && shouldLoadStatement)
+                      void refresh(link, family ? undefined : player, true);
+                    else void load(true);
+                  }}
+                >
+                  {t('Try again', 'حاول مجدداً')}
+                </Button>
+              </div>
+            ) : null}
           </div>
         )}
         {pending && (
@@ -685,18 +950,46 @@ function Billing({
             </div>
           </section>
         )}
+        {initialLoading ? (
+          <SkeletonPage
+            variant="table"
+            delayMs={150}
+            label={t('Loading billing…', 'جارٍ تحميل الفواتير…')}
+          />
+        ) : (
+          <>
         <section className="apex-planning-card">
           {family ? (
-            label(
-              t('Child', 'الطفل'),
-              <Select value={link} onChange={(e) => setLink(e.target.value)}>
-                <option value="">{t('Select a child', 'اختر طفلاً')}</option>
+            people.length > 1 ? (
+              <div
+                className="apex-tabs"
+                role="group"
+                aria-label={t('Select child', 'اختر طفلاً')}
+              >
                 {people.map((p) => (
-                  <option key={p.id} value={p.id}>
+                  <button
+                    key={p.id}
+                    type="button"
+                    className={link === p.id ? 'tab active' : 'tab'}
+                    aria-pressed={link === p.id}
+                    onClick={() => setLink(p.id)}
+                  >
                     {p.name}
-                  </option>
+                  </button>
                 ))}
-              </Select>,
+              </div>
+            ) : (
+              label(
+                t('Child', 'الطفل'),
+                <Select value={link} onChange={(e) => setLink(e.target.value)}>
+                  <option value="">{t('Select a child', 'اختر طفلاً')}</option>
+                  {people.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </Select>,
+              )
             )
           ) : (
             <div className="apex-compare">
@@ -759,11 +1052,24 @@ function Billing({
                 <Button
                   variant={selectedPayer?.granted ? 'default' : 'primary'}
                   disabled={busy || !!pending}
-                  onClick={() =>
-                    void mutate('grant', {
-                      enabled: !selectedPayer?.granted,
-                    })
-                  }
+                  onClick={() => {
+                    if (selectedPayer?.granted) {
+                      void confirm({
+                        title: t('Revoke billing access?', 'إلغاء صلاحية الفواتير؟'),
+                        description: t(
+                          'This guardian will no longer view this player’s billing statement until re-enabled.',
+                          'لن يتمكن ولي الأمر من عرض كشف فواتير هذا اللاعب حتى تتم إعادة التفعيل.',
+                        ),
+                        confirmLabel: t('Revoke access', 'إلغاء الصلاحية'),
+                        cancelLabel: t('Cancel', 'إلغاء'),
+                        tone: 'destructive',
+                      }).then((ok) => {
+                        if (ok) void mutate('grant', { enabled: false });
+                      });
+                    } else {
+                      void mutate('grant', { enabled: true });
+                    }
+                  }}
                 >
                   {selectedPayer?.granted
                     ? t('Revoke billing access', 'إلغاء صلاحية الفواتير')
@@ -1207,7 +1513,7 @@ function Billing({
                 </div>
                 <Button
                   variant="soft"
-                  disabled={busy}
+                  disabled={busy || refreshing}
                   onClick={() => void download()}
                 >
                   {t('Download CSV', 'تنزيل CSV')}
@@ -1295,6 +1601,8 @@ function Billing({
               </table>
             </div>
           </section>
+        )}
+          </>
         )}
       </main>
     </WorkspaceShell>

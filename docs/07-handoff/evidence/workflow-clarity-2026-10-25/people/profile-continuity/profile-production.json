@@ -5,22 +5,22 @@
     "rowHeight": 60.5,
     "paddingBlock": "8px",
     "buttonHeight": 44,
-    "firstRowTop": 425,
-    "searchTop": 320
+    "firstRowTop": 479,
+    "searchTop": 374
   },
   "held": {
     "rows": 18,
     "minimumRows": 18,
     "blankMs": 0,
-    "centerScroll": 629,
+    "centerScroll": 683,
     "backDisabled": false
   },
-  "scrollBefore": 629,
+  "scrollBefore": 683,
   "checks": [
     "toolbar menu closes with Escape/outside press and restores keyboard opener",
     "Search and Register share the desktop controls row; 8px desktop rows retain44px targets; EN/AR directory and menus fit320/360/390/768/1440; Charcoal menu restores focus",
     "held initial profile retains18same DOM rows/scroll;one profile read and zero list reads",
-    "EN/AR pending Back restores opener;cancelled late refusal cannot replace the task",
+    "pending Back restores opener;cancelled late refusal cannot replace the task",
     "rapid row replacement fences the cancelled profile;two intentional profile reads",
     "typing during profile load cancels obsolete detail;one debounced directory search",
     "failed secondary read keeps directory,clears detail;one read retry and no create",

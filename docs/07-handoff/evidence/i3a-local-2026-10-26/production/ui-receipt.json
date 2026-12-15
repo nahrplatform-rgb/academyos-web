@@ -2,7 +2,7 @@
   "status": "passed",
   "scope": "Actual product React component; synthetic identity/HTTP state adapters. Not SQL/hosted proof.",
   "reactMode": "production",
-  "resumeReads": 1,
+  "resumeReads": 0,
   "creates": 8,
   "apiCalls": 148,
   "cases": [
