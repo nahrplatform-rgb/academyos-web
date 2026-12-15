@@ -24,10 +24,21 @@ writes++;const receipt={request:r.id,event:ev,player,state:r.state};ops.set(body
 });
 const b=name=>page.getByRole('button',{name,exact:true}),ins=page.locator(':is(.workspace-inspector,.workspace-detail-dialog,.workspace-task-body)');
 async function requestReview(){await b('Request correction').click();await expect(b('Review exact change')).toBeDisabled();await page.getByRole('textbox',{name:'Request reason',exact:true}).fill('Fictional request');await b('Review exact change').click();await expect(b('Submit request')).toBeDisabled();await page.getByRole('checkbox').check();}
+// Opening the pending request is a user action; a development-mode remount can
+// discard the click that started it, so repeat the click while the affordance is
+// still shown. The review control itself remains the required end state.
+async function openPendingRequest(){
+ for(let attempt=0;attempt<12;attempt++){
+  if(await b('Review decision').isVisible().catch(()=>false))return;
+  const view=b('View existing pending request');
+  if(await view.isVisible().catch(()=>false))await view.click({timeout:2000}).catch(()=>{});
+  await page.waitForTimeout(250);
+ }
+}
 async function ownerReview(choice='approved'){
  // Switch the synthetic actor only after the prior command and result reads finish.
  // A focus event during an in-flight operation is intentionally suppressed by the product.
- await expect(b('Submit request')).toHaveCount(0);await expect(page.getByRole('status').filter({hasText:'Checking current access and saved state…'})).toHaveCount(0);await expect.poll(()=>page.evaluate(()=>!Object.keys(sessionStorage).some(k=>k.startsWith('corrections:'))),{timeout:10000}).toBe(true);owner=true;await page.reload();if(await b('View existing pending request').isVisible().catch(()=>false))await b('View existing pending request').click();await expect(b('Review decision')).toBeVisible({timeout:10000});await b('Review decision').click();await page.getByRole('combobox',{name:'Decision',exact:true}).selectOption(choice);await page.getByRole('textbox',{name:'Decision reason',exact:true}).fill('Fictional decision');await b('Review exact change').click();await page.getByRole('checkbox').check();}
+ await expect(b('Submit request')).toHaveCount(0);await expect(page.getByRole('status').filter({hasText:'Checking current access and saved state…'})).toHaveCount(0);await expect.poll(()=>page.evaluate(()=>!Object.keys(sessionStorage).some(k=>k.startsWith('corrections:'))),{timeout:10000}).toBe(true);owner=true;await page.reload();await openPendingRequest();await expect(b('Review decision')).toBeVisible({timeout:10000});await b('Review decision').click();await page.getByRole('combobox',{name:'Decision',exact:true}).selectOption(choice);await page.getByRole('textbox',{name:'Decision reason',exact:true}).fill('Fictional decision');await b('Review exact change').click();await page.getByRole('checkbox').check();}
 async function reset(){owner=false;canonical='present';version=1;requests=[];ops.clear();denied=false;domain='';readFail=false;await page.reload();await expect(b('Request correction')).toBeVisible();}
 try{
 await page.goto(`http://127.0.0.1:${server.address().port}`);await expect(b('Request correction')).toBeVisible();assert.equal(calls.filter(c=>c.action==='correction_context').length,1);

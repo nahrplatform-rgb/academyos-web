@@ -1,6 +1,6 @@
 {
-  "source": "606ea8726eaf33923796f9bc08a928844335a10c",
-  "generatedAt": "2026-12-15T02:58:01.642Z",
+  "source": "3dca9c06ff55d5d5d059148142483263f0ea3050",
+  "generatedAt": "2026-12-15T03:53:34.609Z",
   "inputs": {
     "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
     "apps/web/src/app/[locale]/invitation/page.tsx": "a186f1721ef83de6ae6af90496bf94341684b2aff204386a75aca9add3395f45",
@@ -166,7 +166,7 @@
     "scripts/class-media/local-db.py": "b8396dbbbc25e68fcaa3b79928d9950c78982731dcbd1fa33e70efaf62bf7e5b",
     "scripts/class-media/local-fixture.mjs": "3551ed27c2e83855e5eee037536a5f73ad319dc0fc0474b7ecd3797c41660fe5",
     "scripts/class-media/test_connected.mjs": "b84c4bf5c17284637b1c1ceb54579a3915f923b60174f33b331ffc714755886b",
-    "scripts/corrections/test_ui.mjs": "30cf9e0b6369393cfc1862d66c96523d1d73b5292804b3009be79e90ba39052a",
+    "scripts/corrections/test_ui.mjs": "5ad371e98d4b5bcb88ef3a622dda8d766da042a9ef65f0abb17e077b0a386a0a",
     "scripts/development/test_ui.mjs": "91ab324b9a75651ea3729f927d6d2e0d5a13d757e43623bf1d12b8138104da6f",
     "scripts/experience-projections/test_ui.mjs": "ee303d2add7fc9e739eef44099fdbe8c733d77fec84f13658b6d9b26b69cc721",
     "scripts/experience-review/build.mjs": "90a1f872cc257442e8a4c98656bcc08231733e7056f72c7869333c02ed0d286d",
@@ -221,9 +221,9 @@
     "supabase/migrations/20261208120000_ex30_prepaid_history_documents.sql": "c7564b38b35a15b69136a1ae96b466a33e71dc3aa0a8754b1992151e4a632a77",
     "supabase/migrations/20261209120000_ex30_owner_settings_and_demo_reactivation.sql": "a1ea7daeda45e231587ee9ac506197e7271a74a5478606e3f5a990f126bb23ec"
   },
-  "capturePackSha256": "c085dda64a424c938da36474ac92bfbb978ae7f6fcd0b3c29e5472b6a8ef4528",
-  "htmlSha256": "d6d61babf9bf8a37e939cd804510d974722b35a2ff62a31776bca3989c548bb9",
-  "frames": 2753,
+  "capturePackSha256": "6b91a406e3c3b098cfce94b9f76bd6999fb025f2f461389a86617bbd4b8512a8",
+  "htmlSha256": "d96c6295a8170cea9ec681be9b1de4885bcef3df6e1bfbc47201b97d2014df88",
+  "frames": 2759,
   "transitions": 3385,
   "sourceFiles": 127,
   "sourceLiterals": 17371,
@@ -298,15 +298,15 @@
     },
     {
       "id": "billing",
-      "frames": 117
+      "frames": 114
     },
     {
       "id": "trainer-compensation",
-      "frames": 116
+      "frames": 120
     },
     {
       "id": "platform-commerce",
-      "frames": 389
+      "frames": 394
     },
     {
       "id": "class-media",
