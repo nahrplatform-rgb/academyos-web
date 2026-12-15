@@ -1,11 +1,1157 @@
 {
   "status": "passed",
   "reactMode": "development",
+  "saveFollowup": {
+    "baseline": false,
+    "cases": [
+      {
+        "locale": "en",
+        "act": "activate",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "32677e2a-7bbc-4803-bbb5-49276ad687e5",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "activate",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "36d90fa2-9fb1-43c8-9eb2-ec817a97348f",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "activate",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "71cecc31-e1b4-4e34-8b27-05322fae87ea",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "activate",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "29d90d7f-dc4e-4095-b792-c3efe93dcfa7",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "activate",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "51ac4401-ddee-4646-a571-53663040a5ac",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "cancel",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "a353782d-66f3-4783-ae9b-6d3d1ce0579f",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "cancel",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "182b9ace-b0b9-48de-9abc-b44a610fc07c",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "cancel",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "e6396e20-d4d8-43ee-94dd-c743036ad8d6",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "cancel",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "dff4d696-092d-4f18-869b-ac7f18a27fa8",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "cancel",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "a13d62f8-01d4-4cf8-94d2-960aa7cbb135",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "create",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "3cd0cd95-c791-4ccd-94a0-34f224fa659c",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "create",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "dea56f7d-623d-4e9f-9d88-2f49fceb244e",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "create",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "adb5409e-1b41-4786-85cb-e5480c3fc177",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "create",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "5a2c0e3d-3381-4b5b-9506-0e0daa1e47ad",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "create",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "048e80d1-e5a0-41c2-8589-7d66a699f88b",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "prepare",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "26027370-a4ce-419e-ba6b-a8e42e13964f",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "prepare",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "c75b1519-fd0a-4f04-867f-389ae86e9977",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "prepare",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "ec9e244f-3dd8-4926-aaa0-8338d6fc91a6",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "prepare",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "36978889-c5bf-4f57-a45d-0f50cf30d643",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "prepare",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "8d8c32fe-733e-440b-bc21-4fa64163c094",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "players",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "92a041cf-8e5f-4e3a-8c90-263a57f22630",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "players",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "4517c017-0ef6-482c-91ed-db5ccfe8f69d",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "players",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "22705469-bd05-4630-b921-14b43ad83b91",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "players",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "cba98fb2-dae2-4a3f-a9d9-9d4935c4ef0f",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "en",
+        "act": "players",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "3b89e824-e575-4407-a170-c8ce226b6a39",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "activate",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "9c62130e-5667-44ba-a679-f3b233d8da92",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "activate",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "39166102-426d-4c05-8b5b-3469b190a701",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "activate",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "d3f26146-4a16-4b3f-8155-370f8f6343a9",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "activate",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "155c26dc-bfbe-4a85-afb8-df8849a38d14",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "activate",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "6160fc04-071c-415c-a9d7-316c26023c1c",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "cancel",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "1be64739-c9e6-4fcc-bb88-dcd822b04b0e",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "cancel",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "08001837-73b9-41c5-8c8d-f128a574843b",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "cancel",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "153c731f-cad1-41ea-a823-c11263e7332a",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "cancel",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "8fb50116-aa1b-4684-aa85-b7a6fa70fe03",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "cancel",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "c5dc082a-9010-4c7f-aaa2-def75c060fef",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "create",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "fae0fb10-8ee5-43e3-b1d6-309458f45c61",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "create",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "5b1b9440-84d5-464d-b601-bcc0968b4a67",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "create",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "ec93b542-29d6-46ad-ac8f-4578fc1659f3",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "create",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "512e5b5c-cab0-42e7-ba9e-9df2f1c666bd",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "create",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "create",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "5cd634e3-9a23-47f4-9ccd-8f9a4719f92e",
+        "reviewedVersion": null,
+        "savedVersion": 1,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "prepare",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "21b62ee7-dcdc-462f-9342-b0e835c274dd",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "prepare",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "3ab759cb-9025-43aa-beb3-5a706b79e487",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "prepare",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "9e05358b-84d5-4782-8f31-ff37a2f0cd25",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "prepare",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "e7e331c4-a4a5-4c4f-af07-533d49959f5c",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "prepare",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "44e52759-6b19-40b6-8326-b77b5a95b8df",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "players",
+        "outcome": "success",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "list"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "7aacefcf-3967-4da9-856e-05e8d2584121",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "players",
+        "outcome": "read_failure",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "dc96aa84-bad0-4c71-8b4f-0d5f71c38d79",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "players",
+        "outcome": "lost_reply",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "read",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "21012ab3-9817-4106-ad11-2a09043517c3",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "players",
+        "outcome": "denied_read",
+        "held": {
+          "confirmedNotice": false,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "d0abc954-65ad-4dab-8495-fc429abef836",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 1,
+        "errors": []
+      },
+      {
+        "locale": "ar",
+        "act": "players",
+        "outcome": "context_failure",
+        "held": {
+          "confirmedNotice": true,
+          "contradictoryPrivateStatus": false,
+          "unknownAfterConfirmation": false
+        },
+        "actions": [
+          "change",
+          "reconcile",
+          "context",
+          "context",
+          "read"
+        ],
+        "job": "00000000-0000-4000-8000-000000000019",
+        "original": "729576b3-91da-4767-b1fe-83b2ea98cce6",
+        "reviewedVersion": 7,
+        "savedVersion": 8,
+        "writes": 1,
+        "documents": 2,
+        "errors": []
+      }
+    ],
+    "gaps": [],
+    "scope": "actual React component; fictional 40-date reviewed job and HTTP responses; no hosted/SQL activation proof"
+  },
+  "visibleOnlyReads": 0,
+  "pairedResumeReads": 1,
+  "dirtyResumeReads": 0,
   "scope": "Actual product React; synthetic identity/HTTP adapters, not SQL or hosted proof",
   "cases": [
     "StrictMode coalesced bootstrap",
     "directory failure does not hide new proposal",
     "preserved plan current capacity",
+    "shared and weekday capacity/Trainer choices retained",
+    "40 distinct dates with bounded25/15 inspection",
+    "central task and authoritative sequential checks",
+    "pause after current check and resume",
+    "lost preparation reply stops until reconciliation",
+    "stale and blocked checks never activate",
     "private roster edits invalidate preparation",
     "all-or-none overlap denial",
     "committed lost reply/reload recovery",

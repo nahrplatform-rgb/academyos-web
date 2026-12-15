@@ -289,6 +289,8 @@ try{
  authMissing=false;
  await page.getByRole('link',{name:'English',exact:true}).click();
  await page.getByRole('button',{name:'Retry loading profile',exact:true}).click();
+ await visible('Player profile');
+ await expect(page.getByText('Sign in again to check these players. Saved work stays protected.',{exact:true})).toHaveCount(0);
  assert.deepEqual(calls.slice(beforeAuth).map(c=>c.action),['profile','profile']);
  assert.equal(creates,afterConfirmed);
  // Keep draft intent in the same actor's memory behind an authentication mask.

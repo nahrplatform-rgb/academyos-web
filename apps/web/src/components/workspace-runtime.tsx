@@ -2,11 +2,20 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { useUser } from '@clerk/nextjs';
 import { WorkspaceReadOwner } from '@/lib/workspace-read-owner';
 
 const RuntimeContext = createContext<WorkspaceReadOwner | null>(null);
+const subscribeToNothing = () => () => {};
 const SubjectContext = createContext<string | null>(null);
 
 function ScopedRuntime({
@@ -55,7 +64,20 @@ export default function WorkspaceRuntime({
       ? null
       : (serverSubject ?? null);
 
-  if (serverSubject && !activeSubject) {
+  // Server output belongs to the principal that requested it. Compare only once
+  // this document is interactive: before hydration the client identity store
+  // may still report the provider's initial value, and re-deciding the first
+  // paint from it would replace the server's authorised output mid-hydration.
+  // The store never changes; React re-reads the client snapshot after hydration.
+  const interactive = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  const sessionChanged =
+    Boolean(serverSubject) && interactive && activeSubject !== serverSubject;
+
+  if (sessionChanged) {
     return (
       <SubjectContext value={null}>
         <RuntimeContext value={null}>
@@ -69,9 +91,22 @@ export default function WorkspaceRuntime({
                     : 'You signed out or switched accounts in another tab. Sign in again to continue safely.'}
                 </p>
                 <div className="journey-actions">
-                  <Link className="button primary" href={`/${resolvedLocale}/sign-in`}>
-                    {ar ? 'تسجيل الدخول' : 'Sign in'}
-                  </Link>
+                  {activeSubject ? (
+                    // A known different account is signed in here. Re-render the
+                    // document for that session instead of reusing another
+                    // principal's server output; the server still decides access.
+                    <button
+                      className="button primary"
+                      type="button"
+                      onClick={() => window.location.reload()}
+                    >
+                      {ar ? 'إعادة تحميل مساحة العمل' : 'Reload workspace'}
+                    </button>
+                  ) : (
+                    <Link className="button primary" href={`/${resolvedLocale}/sign-in`}>
+                      {ar ? 'تسجيل الدخول' : 'Sign in'}
+                    </Link>
+                  )}
                 </div>
               </section>
             </main>

@@ -74,7 +74,8 @@ try {
   ]);
   assert.equal(capture.status(), 200);
   const scan = (await capture.json()).data;
-  await expect(panel.getByText('Trainer operation confirmed.')).toBeVisible();
+  // Confirmation moved to the shared toast primitive (announced globally, not inside the region).
+  await expect(page.locator('.apex-toast').filter({ hasText: 'Trainer operation confirmed.' })).toBeVisible();
   const phone = await context.newPage();
   await phone.setViewportSize({ width: 390, height: 844 });
   await phone.goto(`${fixture.origin}/ar/workspace/${academy}/attendance/scan?day=2026-11-15`);

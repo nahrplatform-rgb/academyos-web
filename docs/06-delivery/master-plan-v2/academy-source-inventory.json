@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "06a12ceae920a2e8096ec223505e3095c6321043",
+  "source_anchor": "606ea8726eaf33923796f9bc08a928844335a10c",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -650,8 +650,8 @@
     },
     {
       "path": "apps/web/src/components/people-workspace.tsx",
-      "sha256": "7ee930ae193e083fbb6ccc9de484837b2457931b4d9e52533b960174e9da9ce9",
-      "bytes": 69800
+      "sha256": "3c685d262a5cd509a8521b0d83dbc2a8d929633a7e70b80cb432e179aae49c4c",
+      "bytes": 70182
     },
     {
       "path": "apps/web/src/components/plan-change-acceptance.tsx",
@@ -805,8 +805,8 @@
     },
     {
       "path": "apps/web/src/components/trainer-compensation-workspace.tsx",
-      "sha256": "eed59c90cbf7ea41e61f702c8661f36997766c32bdbd97f02a29b990cb7c70c4",
-      "bytes": 40737
+      "sha256": "e8845f70b9d3a15abf9bb4e79af52cff59020e2e2c8c7738eeec53b6d19103a6",
+      "bytes": 41142
     },
     {
       "path": "apps/web/src/components/trainer-workspace.tsx",
@@ -870,8 +870,8 @@
     },
     {
       "path": "apps/web/src/components/workspace-runtime.tsx",
-      "sha256": "04245ed1daafccfab863bc83e774211908bc8429c58a5dbd4bec5de1caeb7de2",
-      "bytes": 3776
+      "sha256": "01edd1f7c6098e54e1c93d791e52444d37a43cd0e021f4a2306f128d35532ce5",
+      "bytes": 5100
     },
     {
       "path": "apps/web/src/components/workspace-separator.tsx",

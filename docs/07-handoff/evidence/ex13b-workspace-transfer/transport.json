@@ -52,7 +52,7 @@
     "apps/web/src/lib/workspace-launch.ts": "cfcdf09033bba47a75a20b78c8834def92b7e7bc23e31c5f32f80e7d88674c73",
     "apps/web/src/components/prepared-register-session.tsx": "6749e66ea7c0f7e562e586abd910e1eab8f171ca97a841204998f428e49c56a6",
     "apps/web/src/lib/register-session.ts": "b03b3136e633bebf75e746245f84f306812e3ec62591e4a7cd2a7a9717bcef32",
-    "apps/web/src/components/people-workspace.tsx": "7ee930ae193e083fbb6ccc9de484837b2457931b4d9e52533b960174e9da9ce9",
+    "apps/web/src/components/people-workspace.tsx": "3c685d262a5cd509a8521b0d83dbc2a8d929633a7e70b80cb432e179aae49c4c",
     "apps/web/src/components/experience-workspace.tsx": "928ad2e50f62d9b743a3db95841595ec24d4f441cbc85689558d004c92578509",
     "apps/web/src/app/prepared-workspace/page.tsx": "07adeda8bf4da5cd0b6c0f6d2edbce9c3d68e4a2c222d75c12fbc8e07d609924",
     "apps/web/src/app/layout.tsx": "051f52b664deb37788c7092baa54a46e20314436be695c5f20823b3d453eb798",
@@ -152,7 +152,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 18.847624999998516,
+      "elapsedMs": 13.828041000000667,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -262,8 +262,8 @@
       },
       "compiledBuild": {
         "node": "v24.14.0",
-        "sourceHash": "f277d43ed5a5f3e02e788aa595ce1fb6b3c7f6314eff7c62e55365cb30976986",
-        "artifactHash": "af47a8ac65e02b82be22a4a2256238b7a0b2dc3132c5c1a5730e6fca04bb19aa"
+        "sourceHash": "1a3edb22ec643fc3d4e842daf1db464b48a8f992318c94ff93abf6cd82e26813",
+        "artifactHash": "eab0c7f733a2624b99d6ac1beea0bf68a23d5089cad3ef02679206627e5c0749"
       }
     },
     "emptyOnlineRegistration": {
@@ -297,7 +297,7 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "c36a318c-794c-4cbd-a5d3-bd3b37b04dc5"
+          "player_id": "23fb327b-7b0f-4dac-a6c0-534ced718132"
         }
       }
     },
@@ -370,7 +370,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "c9194357-438a-43dd-8c80-902d560108be"
+              "player_id": "94b8d2c3-4eb5-4b21-8200-279769202dce"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +412,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "ab04d8a3-ac4e-4a96-b721-a8f2f68cf568"
+              "player_id": "ebf7a27a-d091-4196-bead-661a48a099f3"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +449,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "55de67db-a377-4038-a54b-ba0dc767fcaf"
+              "player_id": "1fe814a9-f8c1-4fba-959e-df72a9d367ed"
             },
             "players": 1,
             "operations": 1
@@ -492,7 +492,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "9abf6ddc-e167-45c2-bd4d-ada0cefd116f"
+              "player_id": "743dea4f-fb6c-47bd-a80c-00de2b5d2e95"
             },
             "players": 1,
             "operations": 1
@@ -528,7 +528,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "5a3de704-6623-49b5-ad25-f3af68389fb9"
+              "player_id": "729dcc04-21d9-499e-87f7-1f80f9c9c730"
             },
             "players": 1,
             "operations": 1

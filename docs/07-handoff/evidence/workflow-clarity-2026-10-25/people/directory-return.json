@@ -1,14 +1,12 @@
 {
   "confirmedDuringReturn": true,
   "confirmedBehindSignIn": true,
-  "arabicConfirmation": false,
-  "focusAfterRetry": false,
+  "arabicConfirmation": true,
+  "focusAfterRetry": true,
   "saveActions": [
     "candidates",
     "create",
     "profile",
-    "list",
-    "list",
     "list",
     "list"
   ],

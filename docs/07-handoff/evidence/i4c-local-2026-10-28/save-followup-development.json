@@ -1,0 +1,260 @@
+{
+  "kind": "correction",
+  "baseline": false,
+  "cases": [
+    {
+      "locale": "en",
+      "decision": "approved",
+      "outcome": "success",
+      "original": "5dff9ff6-aa62-48a9-bc0e-1bedba2c05ee",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "approved",
+      "outcome": "read_failure",
+      "original": "d1f98f22-a461-4c82-9ca9-741869507791",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "approved",
+      "outcome": "lost_reply",
+      "original": "a0c63eb0-7153-4619-a33f-c9b6cafc34a3",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_reconcile",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "approved",
+      "outcome": "denied_read",
+      "original": "c1df584c-8ad8-4552-a2dd-8868d40e8e19",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "rejected",
+      "outcome": "success",
+      "original": "5f768b41-2ddc-4a85-b147-43a5fb3fd218",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "rejected",
+      "outcome": "read_failure",
+      "original": "0b252924-868a-4f89-88c7-52093d43ae85",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "rejected",
+      "outcome": "lost_reply",
+      "original": "3d72c538-020c-48b0-a65e-15f0b36152b0",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_reconcile",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "rejected",
+      "outcome": "denied_read",
+      "original": "ab3ac6d5-1861-46ec-ae56-503dd70a7036",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "approved",
+      "outcome": "success",
+      "original": "01433baa-ebbf-4824-b7d5-c8a9eeb49a0a",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "approved",
+      "outcome": "read_failure",
+      "original": "d9e41d68-f61d-422b-95e5-0dc75e5ae193",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "approved",
+      "outcome": "lost_reply",
+      "original": "49e03616-fdb4-4082-a3d7-9485cdda8965",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_reconcile",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "approved",
+      "outcome": "denied_read",
+      "original": "b95c324f-77d8-4f30-b97b-8443dbce1e0d",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "rejected",
+      "outcome": "success",
+      "original": "5192261a-d946-428f-9d3d-63e1298b93ab",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "rejected",
+      "outcome": "read_failure",
+      "original": "79046965-68ab-4198-827d-b8e0caa8bed5",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "rejected",
+      "outcome": "lost_reply",
+      "original": "871a0a24-98b6-46e0-9f90-2a2a721460f1",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_reconcile",
+        "correction_detail",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "rejected",
+      "outcome": "denied_read",
+      "original": "155268c5-28d4-4fc7-add4-c418b932b43e",
+      "reviewedVersion": 7,
+      "resultVersion": 7,
+      "actions": [
+        "correction_decide",
+        "correction_detail"
+      ],
+      "writes": 1,
+      "prematureFailure": true,
+      "errors": []
+    }
+  ],
+  "gaps": [],
+  "scope": "Actual product React; fictional current-owner/different-author HTTP. Not hosted identity, SQL effects or route-return proof."
+}

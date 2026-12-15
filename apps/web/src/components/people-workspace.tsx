@@ -139,6 +139,8 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
     const viewKey = `academyos:people-view:${subject}:${academy}:owner:v1`;
     const pendingView=useRef<PeopleViewContext|null>(null);
     const authenticationRequired=useRef(false);
+    // A superseded read must never resurrect a mask that a newer authenticated read cleared.
+    const authenticationEpoch=useRef(0);
     const accessDenied=useRef(false);
     const namesChanged=useRef(false);
     const [viewRestored,setViewRestored]=useState(false);
@@ -155,8 +157,9 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         sessionStorage.removeItem(storageKey);
     }
     catch { } operation.current = null; }
-    function failure(e: unknown) { if (!active.current)
-        return; const code = e instanceof RequestFailure ? e.code : 'unavailable'; setError(code);
+    function failure(e: unknown, epoch?: number) { if (!active.current)
+        return; const code = e instanceof RequestFailure ? e.code : 'unavailable';
+        if(code==='authentication_required'&&epoch!==undefined&&epoch!==authenticationEpoch.current)return; setError(code);
         if(code==='authentication_required') {
             authenticationRequired.current=true;
             setBlocked(true);setContext(null);setPlayers([]);setCandidates([]);setSelected(null);
@@ -276,7 +279,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             const result=await request<Page>({action:archived?'archivedList':'list',query:q.length===1?'':q,...(cursor?{after:cursor}:{})});
             if(ticket!==directoryTicket.current)return;
             setOnlinePage({query:q,after:cursor});
-            authenticationRequired.current=false;setError('');
+            authenticationRequired.current=false;authenticationEpoch.current++;setError('');
             namesChanged.current=false;
             setContext(result);setPlayers(q.length===1?[]:result.items.map(playerRow));setMore(q.length!==1&&result.more);
             setMissing(false);setLocalRows(false);setLocalUpdating(false);setBlocked(false);
@@ -343,6 +346,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             setCorrectingNames(recoverNames&&!recoverLifecycle);
         }
         const keep=resume&&stage==='profile'&&selected?.id===id&&!blocked&&!error;
+        const authEpoch=authenticationEpoch.current;
         profileController.current?.abort();
         const ticket = ++profileTicket.current;
         setProfileChecking(keep);setProfileBusy(true);setSaved(wasSaved);setProfileId(id);
@@ -352,12 +356,12 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         const p = await request<Row>({ action: 'profile', player: id },true);
         if (ticket !== profileTicket.current)
             return;
-        authenticationRequired.current=false;setBlocked(false);setError('');
+        authenticationRequired.current=false;authenticationEpoch.current++;setBlocked(false);setError('');
         setSelected(playerRow(p));
         setStage('profile');
     }
     catch (e) {
-        if(active.current&&ticket===profileTicket.current){setSelected(null);failure(e);}
+        if(active.current&&ticket===profileTicket.current){setSelected(null);failure(e,authEpoch);}
     }
     finally {
         if (active.current&&ticket===profileTicket.current){setProfileBusy(false);setProfileChecking(false);}

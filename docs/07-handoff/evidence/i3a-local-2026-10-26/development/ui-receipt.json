@@ -2,9 +2,9 @@
   "status": "passed",
   "scope": "Actual product React component; synthetic identity/HTTP state adapters. Not SQL/hosted proof.",
   "reactMode": "development",
-  "resumeReads": 1,
-  "creates": 6,
-  "apiCalls": 126,
+  "resumeReads": 0,
+  "creates": 8,
+  "apiCalls": 148,
   "cases": [
     "StrictMode one initial read",
     "failed directory is not empty and offers retry",

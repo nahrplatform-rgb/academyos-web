@@ -134,7 +134,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   const [approvalReason, setApprovalReason] = useState('');
   const [line, setLine] = useState(''), [correction, setCorrection] = useState(''), [correctionReason, setCorrectionReason] = useState(''), [requestId, setRequestId] = useState('');
   const [payout, setPayout] = useState(''), [method, setMethod] = useState<'cash' | 'bank'>('cash'), [date, setDate] = useState(''), [reference, setReference] = useState(''), [payoutVerified, setPayoutVerified] = useState(false);
-  const readVersion = useRef(0), mutation = useRef(false), monthEdited = useRef(false);
+  const readVersion = useRef(0), mutation = useRef(false), monthEdited = useRef(false), coverageScope = useRef('');
   const errorMessage = (code: string) => ({
     sign_in_required: t('Your session expired. Sign in again to continue.', 'انتهت جلستك. سجّل الدخول مجدداً للمتابعة.'),
     denied: t('Access is unavailable. Check your account and current permission.', 'الصلاحية غير متاحة. تحقق من الحساب والصلاحية الحالية.'),
@@ -162,7 +162,14 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
         return;
       }
       setContext(previous => append && previous ? { ...result, events: [...previous.events, ...result.events] } : result);
-      if (!append) setCoverage({});
+      // A revalidation (including the read after a save) must keep unsaved attendance
+      // choices for the days the Owner is still editing. Only a different month,
+      // period or Trainer selection starts a new set of drafts.
+      const scope = `${month}:${period}:${staff}`;
+      if (!append && coverageScope.current !== scope) {
+        coverageScope.current = scope;
+        setCoverage({});
+      }
     } catch (cause) {
       if (version !== readVersion.current) return;
       const code = cause instanceof Failure ? cause.code : 'unavailable';
