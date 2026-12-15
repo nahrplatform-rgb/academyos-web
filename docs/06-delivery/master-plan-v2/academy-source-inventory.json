@@ -1,12 +1,12 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "606ea8726eaf33923796f9bc08a928844335a10c",
+  "source_anchor": "8df1267861071b2e1f64d2d1ec7df61ef957ff94",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
       "path": "apps/web/package.json",
-      "sha256": "9dbfe68a164db2d70c7753a56b59425fd3ef76b3c508bbabb927d0ce2bf87ec9",
-      "bytes": 999
+      "sha256": "1e71e7b36cbf25c9fc7bc73bc7169f05e5ff566617b555dc4d902b912273e4eb",
+      "bytes": 1000
     },
     {
       "path": "apps/web/public/prepared-register-worker.js",
@@ -1560,8 +1560,8 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "861c5e9cf5e892a710ed20c7997bd7a9a9559b3b048cde760823979145d89cb2",
-      "bytes": 321783
+      "sha256": "ed309a8bd3dcda9eb61f8e9edc45ca5decc7d054809c2e969b6b74f5671f31bb",
+      "bytes": 322128
     },
     {
       "path": "supabase/migrations/20261021165259_identity_baseline.sql",
