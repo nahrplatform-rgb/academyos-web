@@ -8,12 +8,13 @@ import { platformApi, type DemoItem, type PlatformOverviewData } from './types';
 
 type DemoPreviewPayload = {
   academyName?: string;
-  programCount?: number;
-  playerCount?: number;
-  sessionCount?: number;
-  branchName?: string | null;
-  sportLabel?: string | null;
-  seedItems?: { type: string; quantity: number; labelEn: string; labelAr: string }[];
+  branch?: { en: string; ar: string };
+  players?: { id: number; en: string; ar: string; status: string }[];
+  classes?: { id: number; en: string; ar: string; startTime: string }[];
+  sessions?: { id: number; date: string; startTime: string }[];
+  staff?: { id: number; en: string; ar: string; role: string }[];
+  invoices?: { id: number; date: string; amount: number; state: string }[];
+  reports?: { roster: number; present: number; absent: number; late: number };
 };
 
 type DemosAuditViewProps = {
@@ -250,16 +251,33 @@ export default function DemosAuditView({
         {previewState === 'ready' && previewData && (
           <div style={{ display: 'grid', gap: 14 }}>
             <div className="po-kv-grid">
-              {previewData.programCount != null && <div className="po-kv"><div className="po-kv-label">{t('Programs', 'البرامج')}</div><div className="po-kv-value"><bdi>{previewData.programCount}</bdi></div></div>}
-              {previewData.playerCount != null && <div className="po-kv"><div className="po-kv-label">{t('Players', 'اللاعبون')}</div><div className="po-kv-value"><bdi>{previewData.playerCount}</bdi></div></div>}
-              {previewData.sessionCount != null && <div className="po-kv"><div className="po-kv-label">{t('Sessions', 'الحصص')}</div><div className="po-kv-value"><bdi>{previewData.sessionCount}</bdi></div></div>}
-              {previewData.branchName && <div className="po-kv"><div className="po-kv-label">{t('Branch', 'الفرع')}</div><div className="po-kv-value">{previewData.branchName}</div></div>}
+              <div className="po-kv"><div className="po-kv-label">{t('Players', 'اللاعبون')}</div><div className="po-kv-value"><bdi>{previewData.players?.length ?? 0}</bdi></div></div>
+              <div className="po-kv"><div className="po-kv-label">{t('Classes', 'الحصص التدريبية')}</div><div className="po-kv-value"><bdi>{previewData.classes?.length ?? 0}</bdi></div></div>
+              <div className="po-kv"><div className="po-kv-label">{t('Sessions', 'الجلسات')}</div><div className="po-kv-value"><bdi>{previewData.sessions?.length ?? 0}</bdi></div></div>
+              <div className="po-kv"><div className="po-kv-label">{t('Staff', 'الموظفون')}</div><div className="po-kv-value"><bdi>{previewData.staff?.length ?? 0}</bdi></div></div>
             </div>
-            {(previewData.seedItems ?? previewDemo?.seedItems) && (
+            {previewData.branch && (
+              <div className="po-kv">
+                <div className="po-kv-label">{t('Branch', 'الفرع')}</div>
+                <div className="po-kv-value">{ar ? previewData.branch.ar : previewData.branch.en}</div>
+              </div>
+            )}
+            {previewData.reports && (
+              <div className="po-kv">
+                <div className="po-kv-label">{t('Attendance snapshot', 'لقطة الحضور')}</div>
+                <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6, fontSize: 12.5 }}>
+                  <span>{t('Roster', 'القائمة')}: <strong><bdi>{previewData.reports.roster}</bdi></strong></span>
+                  <span>{t('Present', 'حاضر')}: <strong><bdi>{previewData.reports.present}</bdi></strong></span>
+                  <span>{t('Absent', 'غائب')}: <strong><bdi>{previewData.reports.absent}</bdi></strong></span>
+                  <span>{t('Late', 'متأخر')}: <strong><bdi>{previewData.reports.late}</bdi></strong></span>
+                </div>
+              </div>
+            )}
+            {previewDemo?.seedItems && previewDemo.seedItems.length > 0 && (
               <div className="po-kv">
                 <div className="po-kv-label">{t('Seeded items', 'البيانات المزروعة')}</div>
                 <div style={{ display: 'grid', gap: 6, marginTop: 8, fontSize: 12.5 }}>
-                  {(previewData.seedItems ?? previewDemo?.seedItems ?? []).map(item => (
+                  {previewDemo.seedItems.map(item => (
                     <div key={item.type} style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>{ar ? item.labelAr : item.labelEn}</span>
                       <strong><bdi>{item.quantity}</bdi></strong>

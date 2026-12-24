@@ -48,10 +48,21 @@ type PrepaidData = {
   claims: PrepaidClaim[];
 };
 
-type ReceivablesData = {
-  credits?: { id: string; settlementId?: string; remaining: number; reason?: string | null; createdAt?: string }[];
-  refunds?: { id: string; amount: number; reason?: string | null; recordedAt?: string }[];
-  retention?: { state?: string; nextStates?: string[] } | null;
+type AcademyFinanceData = {
+  unappliedCreditRemaining: number;
+  refundedTotal: number;
+  unpaidOutstandingTotal: number;
+  availableCredits: { settlementId: string; originalAmount: number; remainingAmount: number; createdAt: string }[];
+  refunds: { id: string; sourceType: string; amount: number; method: string; reference: string; reason: string; status: string; createdAt: string }[];
+};
+
+type RetentionInfo = {
+  state: string;
+  readOnlyStartsOn: string | null;
+  retentionStartsOn: string | null;
+  archiveStartsOn: string | null;
+  deleteEligibleOn: string | null;
+  financialRetainUntil: string | null;
 };
 
 type SettingsData = {
@@ -64,6 +75,7 @@ type SettingsData = {
 };
 
 type ExportStatusData = {
+  retention?: RetentionInfo | null;
   exports?: { id: string; status: string; createdAt?: string; scopes?: string[] }[];
 };
 
@@ -131,7 +143,7 @@ export default function AcademyBillingView({
   const [verified, setVerified] = useState(false);
 
   // Payments & Credits forms
-  const [receivables, setReceivables] = useState<ReceivablesData | null>(null);
+  const [academyFinance, setAcademyFinance] = useState<AcademyFinanceData | null>(null);
   const [applyCreditId, setApplyCreditId] = useState('');
   const [applyInvoiceId, setApplyInvoiceId] = useState('');
   const [applyAmount, setApplyAmount] = useState('');
@@ -169,15 +181,15 @@ export default function AcademyBillingView({
       context.prepaidAvailable
         ? platformApi<PrepaidData>({ action: 'prepaid_context', view: 'platform', academy: academyId, ...(initialInvoice ? { invoice: initialInvoice } : {}) }).catch(() => null)
         : Promise.resolve(null),
-      platformApi<ReceivablesData>({ action: 'platform_receivables', academy: academyId }).catch(() => null),
+      platformApi<AcademyFinanceData>({ action: 'platform_finance_summary', academy: academyId }).catch(() => null),
       context.launchSettingsAvailable
         ? platformApi<SettingsData>({ action: 'owner_settings_context', academy: academyId }).catch(() => null)
         : Promise.resolve(null),
       platformApi<ExportStatusData>({ action: 'owner_export_status', academy: academyId }).catch(() => null),
-    ]).then(([p, r, s, e]) => {
+    ]).then(([p, f, s, e]) => {
       if (!live) return;
       setPrepaid(p);
-      setReceivables(r);
+      setAcademyFinance(f);
       setSettings(s);
       if (s) {
         setBillingEmail(s.profile?.billingEmail ?? s.billingEmail ?? '');
@@ -649,14 +661,50 @@ export default function AcademyBillingView({
               <div className="po-panel-body">
                 <div className="po-kv-grid">
                   <div className="po-kv">
-                    <div className="po-kv-label">{t('Available credits', 'الأرصدة المتاحة')}</div>
-                    <div className="po-kv-value"><bdi>{receivables?.credits?.length ?? 0}</bdi></div>
+                    <div className="po-kv-label">{t('Unapplied credit', 'الرصيد غير المخصص')}</div>
+                    <div className="po-kv-value"><bdi>{formatMoney(academyFinance?.unappliedCreditRemaining ?? 0)}</bdi> {unit}</div>
                   </div>
                   <div className="po-kv">
-                    <div className="po-kv-label">{t('Recorded refunds', 'الاستردادات المسجلة')}</div>
-                    <div className="po-kv-value"><bdi>{receivables?.refunds?.length ?? 0}</bdi></div>
+                    <div className="po-kv-label">{t('Refunded total', 'إجمالي الاستردادات')}</div>
+                    <div className="po-kv-value"><bdi>{formatMoney(academyFinance?.refundedTotal ?? 0)}</bdi> {unit}</div>
                   </div>
                 </div>
+                {academyFinance?.availableCredits && academyFinance.availableCredits.length > 0 && (
+                  <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
+                    {academyFinance.availableCredits.map(cr => (
+                      <div key={cr.settlementId} className="po-list-row" style={{ paddingInline: 0 }}>
+                        <div>
+                          <div className="po-row-title"><bdi>{formatMoney(cr.remainingAmount)}</bdi> {unit}</div>
+                          <div className="po-row-sub"><bdi>{cr.settlementId}</bdi></div>
+                        </div>
+                        <button
+                          type="button"
+                          className="po-btn po-btn--sm"
+                          onClick={() => {
+                            setApplyCreditId(cr.settlementId);
+                            setApplyAmount((cr.remainingAmount / 100).toFixed(2));
+                            if (inv?.id) setApplyInvoiceId(inv.id);
+                          }}
+                        >
+                          {t('Use credit', 'استخدام')}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {academyFinance?.refunds && academyFinance.refunds.length > 0 && (
+                  <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
+                    {academyFinance.refunds.map(rf => (
+                      <div key={rf.id} className="po-list-row" style={{ paddingInline: 0 }}>
+                        <div>
+                          <div className="po-row-title"><bdi>{formatMoney(rf.amount)}</bdi> {unit} · <bdi>{rf.reference}</bdi></div>
+                          <div className="po-row-sub">{rf.sourceType} · {rf.method} · {rf.reason}</div>
+                        </div>
+                        <span className="po-status-pill po-status-pill--neutral">{rf.status}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="po-form-grid" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 12 }}>
                   <label>
                     {t('Apply credit (Settlement ID)', 'تطبيق رصيد (معرّف التسوية)')}
@@ -982,12 +1030,24 @@ export default function AcademyBillingView({
               </button>
             </div>
             <div className="po-panel-body">
+              {exportsData?.retention && (
+                <div className="po-kv-grid">
+                  <div className="po-kv">
+                    <div className="po-kv-label">{t('Retention state', 'حالة الاحتفاظ')}</div>
+                    <div className="po-kv-value">{exportsData.retention.state}</div>
+                  </div>
+                  <div className="po-kv">
+                    <div className="po-kv-label">{t('Financial retain until', 'الاحتفاظ المالي حتى')}</div>
+                    <div className="po-kv-value"><bdi>{exportsData.retention.financialRetainUntil ?? '—'}</bdi></div>
+                  </div>
+                </div>
+              )}
               <div className="po-form-grid">
                 <label>
                   {t('Advance retention state', 'تحديث حالة الاحتفاظ')}
                   <select className="po-select" value={retentionState} disabled={!allowed} onChange={e => setRetentionState(e.target.value)}>
                     <option value="">{t('Select next state', 'اختر الحالة التالية')}</option>
-                    {(receivables?.retention?.nextStates ?? ['read_only', 'retention_window', 'archived']).map(st => (
+                    {(['active', 'read_only', 'retention_window', 'archived', 'deleted'] as const).map(st => (
                       <option key={st} value={st}>{st}</option>
                     ))}
                   </select>
