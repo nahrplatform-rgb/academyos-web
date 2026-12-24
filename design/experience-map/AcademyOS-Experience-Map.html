@@ -6,13 +6,17 @@ nav{position:sticky;top:0;padding:1rem 0;background:#f2f4f9}input,select{padding
 details{background:white;margin:.5rem 0;padding:1rem;border-radius:12px;overflow-wrap:anywhere}
 summary{font-weight:650;cursor:pointer;color:#203b92}article{white-space:pre-wrap}
 </style><header><h1>AcademyOS · Experience map</h1><article>
-Source HEAD 894c43bc483e1b9708fdac6e15a06ee09e8d2eb2 · working product SHA256 54bf0ed9a8f04ba10639f3c459e1e4c689ee702c9329da41e297dd58a014bcf1
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 10. Treat prior captures as historical until freshness checks pass.
+Source HEAD 9b74c5935d89028bef134b56b182e952e4d8c20c · working product SHA256 ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c
+Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 14. Treat prior captures as historical until freshness checks pass.
 - apps/web/src/app/globals.css
 - apps/web/src/components/attendance-workspace.tsx
+- apps/web/src/components/experience-workspace.tsx
+- apps/web/src/components/guardian-workspace.tsx
+- apps/web/src/components/schedule-briefing.tsx
 - apps/web/src/components/ui/toast.tsx
 - apps/web/src/components/workspace-panes.tsx
 - apps/web/src/components/workspace-shell-context.tsx
+- apps/web/src/lib/onboarding-gateway.ts
 - apps/web/src/lib/owner-session-navigation.ts
 - scripts/attendance/save_followup.mjs
 - scripts/working-day/owner_db.py
@@ -21,7 +25,7 @@ Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since 
 
 Use screen IDs for coverage. Review real journeys in checkpoint order. Return the observed gap, target composition, interactions, role constraints, failure and return paths, and verification needed. Keep recommendations separate from observed facts. No authority to change permissions or approve release. This is a text inventory. Original HTML, screenshots, account data and runtime traces are excluded. Historical source links can differ from current routes. Source candidates do not prove visibility or execution. Register notes are scoped observations from earlier reviews.
 
-50 page templates · 39 endpoints · 68 screen definitions · 30 action groups · 2655 JSX candidates. Pages and screens overlap.
+50 page templates · 39 endpoints · 68 screen definitions · 30 action groups · 2666 JSX candidates. Pages and screens overlap.
 
 The shared design system and real tasks govern. November and December examples are optional historical context. Use the live checkpoint for priority, beginning with the Academy Owner working day while open. Boundary examples and representative previews cannot certify a screen. Keep real role grants, authorized data and working flows. Exclude simulator links, placeholder records and implementation commentary from customer UI.
 </article></header>
@@ -3257,113 +3261,116 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 47 525 Link href
 - 48 9 ExperienceJourney
 - 448 4 Button onClick
-- 550 98 input onChange
-- 556 55 p
-- 568 34 section
-- 571 5 h3
-- 576 4 Button onClick
-- 582 3 ScheduleBriefing onSelect
-- 611 4 h3
-- 621 5 CalendarRosterDisclosure
-- 625 144 Link href onClick
-- 633 4 h3
-- 644 6 Link href onClick
-- 647 9 div onClickCapture
-- 647 730 WorkspaceShell onNavigate
-- 665 30 UserButton
-- 665 52 WorkspaceDeviceTools
-- 666 18 SkeletonPage
-- 666 100 WorkspacePanes onBack
-- 669 110 p
-- 669 233 h3
-- 670 378 h1
-- 672 5 Link href
-- 674 34 Link href
-- 675 52 CalendarOptions
-- 682 2 Button onClick
-- 684 34 nav
-- 685 3 Link href
-- 686 3 Link href
-- 688 22 section
-- 688 97 Select onChange
-- 688 219 option
-- 688 317 option
-- 688 423 Button onClick
-- 688 595 Button onClick
-- 689 27 p
-- 689 453 Button onClick
-- 690 40 section
-- 690 74 h2
-- 690 217 Link href
-- 691 52 section
-- 691 86 h2
-- 693 28 section
-- 694 3 div
-- 695 4 Button onClick
-- 696 4 h2
-- 697 4 Button onClick
-- 699 3 div
-- 700 4 Button onClick
-- 701 4 Button onClick
-- 702 4 Button onClick
-- 703 4 Button onClick
-- 706 4 Button onClick
-- 707 59 input onChange
-- 709 13 section
-- 709 101 Button onClick
-- 709 264 Button onClick
-- 709 428 Button onClick
-- 709 617 Button onClick
-- 709 734 Button onClick
-- 709 965 input onChange
-- 710 21 nav
-- 721 4 a href
-- 729 4 a href
-- 751 3 nav
-- 753 2 section
-- 756 4 Select onChange
-- 757 5 option
-- 758 5 option
-- 759 5 option
-- 760 5 option
-- 763 17 div
-- 764 4 Button onClick
-- 765 4 Button onClick
-- 768 16 h2
-- 768 521 Link href
-- 771 20 p
-- 772 725 Button onClick
-- 777 22 Button onClick
-- 783 111 MonthWorkload
-- 787 64 section
-- 788 5 h3
-- 796 5 div
-- 797 6 Button onClick
-- 799 6 Button onClick
-- 802 16 ResourceSchedule
-- 808 15 ScheduleAxis
-- 813 13 section
-- 814 15 h3
-- 815 89 button onClick
-- 821 35 button onClick
-- 835 203 section
-- 835 247 h3
-- 836 52 Button onClick
-- 836 249 Button onClick
-- 837 30 Link href
-- 839 14 section
-- 840 3 h2
-- 845 11 section
-- 847 48 h3
-- 848 11 h3
-- 849 35 Link href
-- 851 6 Link href
-- 855 19 Link href
-- 860 30 section
-- 860 246 section
-- 860 380 h2
-- 860 670 h3
-- 860 1139 Link href</article></details><details data-group="components"><summary>apps/web/src/components/guardian-training-workspace.tsx</summary><article>
+- 552 98 input onChange
+- 558 55 p
+- 570 34 section
+- 573 5 h3
+- 578 4 Button onClick
+- 584 3 ScheduleBriefing onSelect
+- 613 4 h3
+- 623 5 CalendarRosterDisclosure
+- 626 5 div
+- 628 9 Link href
+- 631 9 Link href
+- 637 144 Link href onClick
+- 645 4 h3
+- 656 6 Link href onClick
+- 659 9 div onClickCapture
+- 659 730 WorkspaceShell onNavigate
+- 677 30 UserButton
+- 677 52 WorkspaceDeviceTools
+- 678 18 SkeletonPage
+- 678 100 WorkspacePanes onBack
+- 681 110 p
+- 681 233 h3
+- 682 378 h1
+- 684 5 Link href
+- 686 34 Link href
+- 687 52 CalendarOptions
+- 694 2 Button onClick
+- 696 34 nav
+- 697 3 Link href
+- 698 3 Link href
+- 700 22 section
+- 700 97 Select onChange
+- 700 219 option
+- 700 317 option
+- 700 423 Button onClick
+- 700 595 Button onClick
+- 701 27 p
+- 701 453 Button onClick
+- 702 40 section
+- 702 74 h2
+- 702 217 Link href
+- 703 52 section
+- 703 86 h2
+- 705 28 section
+- 706 3 div
+- 707 4 Button onClick
+- 708 4 h2
+- 709 4 Button onClick
+- 711 3 div
+- 712 4 Button onClick
+- 713 4 Button onClick
+- 714 4 Button onClick
+- 715 4 Button onClick
+- 718 4 Button onClick
+- 719 59 input onChange
+- 721 13 section
+- 721 101 Button onClick
+- 721 264 Button onClick
+- 721 428 Button onClick
+- 721 617 Button onClick
+- 721 734 Button onClick
+- 721 965 input onChange
+- 722 21 nav
+- 733 4 a href
+- 741 4 a href
+- 763 3 nav
+- 765 2 section
+- 768 4 Select onChange
+- 769 5 option
+- 770 5 option
+- 771 5 option
+- 772 5 option
+- 775 17 div
+- 776 4 Button onClick
+- 777 4 Button onClick
+- 780 16 h2
+- 780 521 Link href
+- 783 20 p
+- 784 725 Button onClick
+- 789 22 Button onClick
+- 795 111 MonthWorkload
+- 799 64 section
+- 800 5 h3
+- 808 5 div
+- 809 6 Button onClick
+- 811 6 Button onClick
+- 814 16 ResourceSchedule
+- 820 15 ScheduleAxis
+- 825 13 section
+- 826 15 h3
+- 827 89 button onClick
+- 833 35 button onClick
+- 847 203 section
+- 847 247 h3
+- 848 52 Button onClick
+- 848 249 Button onClick
+- 849 30 Link href
+- 851 14 section
+- 852 3 h2
+- 857 11 section
+- 859 48 h3
+- 860 11 h3
+- 861 35 Link href
+- 863 6 Link href
+- 867 19 Link href
+- 872 30 section
+- 872 246 section
+- 872 380 h2
+- 872 670 h3
+- 872 1139 Link href</article></details><details data-group="components"><summary>apps/web/src/components/guardian-training-workspace.tsx</summary><article>
 - 34 13 WorkspaceShell
 - 34 269 UserButton
 - 36 23 SkeletonPage
@@ -3415,85 +3422,93 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 136 2250 Button onClick
 - 137 396 Button onClick
 - 137 606 Button onClick</article></details><details data-group="components"><summary>apps/web/src/components/guardian-workspace.tsx</summary><article>
-- 79 20 PublicWorkspace
-- 79 117 p
-- 81 20 PublicWorkspace
-- 81 117 SkeletonPage
-- 81 271 Button onClick
-- 83 20 PublicWorkspace
-- 85 21 aside
-- 91 21 section
-- 93 25 h1
-- 96 29 SignInButton
-- 96 101 Button
-- 97 29 SignUpButton
-- 97 101 Button
-- 106 16 WorkspaceShell
-- 106 494 UserButton
-- 107 34 SkeletonPage
-- 107 126 section
-- 107 197 p
-- 107 315 Link href
-- 110 12 GuardianJourney
-- 394 86 section
-- 394 217 h2
-- 394 404 form onSubmit
-- 394 636 Input onChange
-- 394 813 input onChange
-- 394 1269 Button
-- 395 69 section
-- 395 201 h3
-- 399 65 p
-- 401 26 p
-- 403 13 section
-- 403 143 h2
-- 403 214 Button onClick
-- 406 38 section
-- 406 166 h2
-- 406 362 form onSubmit
-- 407 223 Input onChange
-- 407 354 Button
-- 409 37 section
-- 409 170 h2
-- 409 996 Button onClick
-- 409 1341 Button onClick
-- 413 12 WorkspaceShell onNavigate
-- 413 405 UserButton
-- 414 2 WorkspacePanes onBack
-- 418 7 h1
-- 422 37 Link onClick href
-- 427 7 Button onClick
-- 436 55 p
-- 436 165 SkeletonPage
-- 436 346 section
-- 436 495 h2
-- 436 597 Link href
-- 436 744 Button onClick
-- 437 90 section
-- 440 6 div
-- 442 10 button onClick
-- 455 6 article
-- 457 8 h2
-- 459 8 Link href
-- 461 6 article
-- 463 8 h2
-- 465 8 Link href
-- 467 6 article
-- 469 8 h2
-- 471 8 Link href
-- 473 6 article
-- 475 8 h2
-- 477 8 Link href
-- 481 95 h2
-- 481 142 Button onClick
-- 482 13 Button onClick
-- 484 82 p
-- 488 2 AppointmentDirectory onFilter
-- 491 13 Button onClick
-- 494 10 Button onClick
-- 499 10 Button onClick
-- 500 10 Button onClick
-- 501 10 Button onClick</article></details><details data-group="components"><summary>apps/web/src/components/locale-context.tsx</summary><article>
+- 82 20 PublicWorkspace
+- 82 117 p
+- 84 20 PublicWorkspace
+- 84 117 SkeletonPage
+- 84 271 Button onClick
+- 86 20 PublicWorkspace
+- 88 21 aside
+- 94 21 section
+- 96 25 h1
+- 99 29 SignInButton
+- 99 101 Button
+- 100 29 SignUpButton
+- 100 101 Button
+- 109 16 WorkspaceShell
+- 109 494 UserButton
+- 110 34 SkeletonPage
+- 110 126 section
+- 110 197 p
+- 110 315 Link href
+- 113 12 GuardianJourney
+- 399 86 section
+- 399 217 h2
+- 399 404 form onSubmit
+- 399 636 Input onChange
+- 399 813 input onChange
+- 399 1269 Button
+- 400 69 section
+- 400 201 h3
+- 404 65 p
+- 406 26 p
+- 408 13 section
+- 408 143 h2
+- 408 214 Button onClick
+- 411 59 section
+- 411 187 h2
+- 411 383 form onSubmit
+- 412 223 Input onChange
+- 412 354 Button
+- 414 74 section
+- 416 3 h2
+- 418 3 form onSubmit
+- 425 9 input onChange
+- 429 9 input onChange
+- 434 9 Button
+- 435 9 Button onClick
+- 441 37 section
+- 441 170 h2
+- 441 1590 Button onClick
+- 441 2030 Button onClick
+- 445 12 WorkspaceShell onNavigate
+- 445 405 UserButton
+- 446 2 WorkspacePanes onBack
+- 450 7 h1
+- 454 37 Link onClick href
+- 459 7 Button onClick
+- 468 55 p
+- 468 165 SkeletonPage
+- 468 346 section
+- 468 495 h2
+- 468 597 Link href
+- 468 744 Button onClick
+- 469 90 section
+- 472 6 div
+- 474 10 button onClick
+- 487 6 article
+- 489 8 h2
+- 491 8 Link href
+- 493 6 article
+- 495 8 h2
+- 497 8 Link href
+- 499 6 article
+- 501 8 h2
+- 503 8 Link href
+- 505 6 article
+- 507 8 h2
+- 509 8 Link href
+- 513 95 h2
+- 513 142 Button onClick
+- 514 13 Button onClick
+- 516 82 p
+- 520 2 AppointmentDirectory onFilter
+- 523 13 Button onClick
+- 526 10 Button onClick
+- 539 10 Button onClick
+- 540 50 Button onClick
+- 542 10 Button onClick
+- 543 10 Button onClick</article></details><details data-group="components"><summary>apps/web/src/components/locale-context.tsx</summary><article>
 - 16 10 LocaleContext.Provider</article></details><details data-group="components"><summary>apps/web/src/components/mrr-dashboard.tsx</summary><article>
 - 50 21 p
 - 57 11 h2
@@ -4709,10 +4724,10 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 21 5 summary
 - 23 7 Button onClick
 - 24 7 Button onClick</article></details><details data-group="components"><summary>apps/web/src/components/schedule-briefing.tsx</summary><article>
-- 54 10 section
-- 57 7 h3
-- 76 24 button onClick
-- 79 24 button onClick</article></details><details data-group="components"><summary>apps/web/src/components/schedule-views.tsx</summary><article>
+- 57 10 section
+- 60 7 h3
+- 81 24 button onClick
+- 84 24 button onClick</article></details><details data-group="components"><summary>apps/web/src/components/schedule-views.tsx</summary><article>
 - 61 14 button onClick
 - 100 11 button onClick
 - 106 14 section

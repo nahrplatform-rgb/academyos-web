@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "source_anchor": "9b74c5935d89028bef134b56b182e952e4d8c20c",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -645,8 +645,8 @@
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
-      "sha256": "a19942fc74797e56c6cec61e7a7a2772ee8557655eeecc421fee7fedd398a394",
-      "bytes": 79393
+      "sha256": "063b5ee76fbdb62d5077e01ab427e414bbc1e6c74f0eb139a65a43cc300223e5",
+      "bytes": 80638
     },
     {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
@@ -655,8 +655,8 @@
     },
     {
       "path": "apps/web/src/components/guardian-workspace.tsx",
-      "sha256": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
-      "bytes": 43532
+      "sha256": "bf78980bfbcfc1b896c233c06ccd43e1e7fe5cef8f6463ed0cab5377d0bb069e",
+      "bytes": 48469
     },
     {
       "path": "apps/web/src/components/locale-context.tsx",
@@ -815,8 +815,8 @@
     },
     {
       "path": "apps/web/src/components/schedule-briefing.tsx",
-      "sha256": "7db6d9528a0cc7b1f8844b5ffcf5859de3f159be6c8ca87b1c28dacab10e0373",
-      "bytes": 5334
+      "sha256": "a0d18c78482962af8dfca7ba41cf08163ee5b19a8f3b5d655295123a6efd0ab9",
+      "bytes": 6269
     },
     {
       "path": "apps/web/src/components/schedule-clock.tsx",
@@ -1130,8 +1130,8 @@
     },
     {
       "path": "apps/web/src/lib/experience-projections.ts",
-      "sha256": "1d08ae42afdd76eeb426a5dc22b2d5c26e4b68a482c477b2763c019bf6b1e888",
-      "bytes": 6029
+      "sha256": "465725c33cd23dfb233dfb54e1e146b0fb35926f43abe2dad85a19a70d806ae9",
+      "bytes": 6059
     },
     {
       "path": "apps/web/src/lib/guardian-delivery.ts",
@@ -1150,13 +1150,13 @@
     },
     {
       "path": "apps/web/src/lib/guardians.test.ts",
-      "sha256": "a9aeabe667e4b6deedbe6ee74f62142610d6c6e0513fa7013720932a996c375a",
-      "bytes": 2916
+      "sha256": "5dd68e2e769d71f59d89cce65c552210ca7376d1230481a139f7bcc56088e19e",
+      "bytes": 3900
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "sha256": "9190fee64d328eaaa61accf23be6abf6bac47c53205d17d659a47ea431d346fb",
-      "bytes": 4214
+      "sha256": "6e60b708aa1a77db0bc41b8f819af20f5151407bc75214f59ed0eac5aa841717",
+      "bytes": 4752
     },
     {
       "path": "apps/web/src/lib/invitation-cookie.ts",
@@ -1235,8 +1235,8 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-gateway.ts",
-      "sha256": "7324d060449cc794f64fe2f3af79545a6a6e27df27e08973d48b46bf70a70bdb",
-      "bytes": 6629
+      "sha256": "cef7b2fe145e6f1415405ab90e90c05998731814951e30c5a3a74bdbbaf5f4d8",
+      "bytes": 6653
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
@@ -2022,6 +2022,16 @@
       "path": "supabase/migrations/20261221180000_ex21_family_bill_generation.sql",
       "sha256": "e8124f442629298e5b46b4eceef733268009624e236a9429d4afd3c6b0d701e9",
       "bytes": 14135
+    },
+    {
+      "path": "supabase/migrations/20261224093000_guardian_visibility_grants.sql",
+      "sha256": "dc89c2365591029061a7cf2061fd7d3b0fd4d4f08f0cc65f0e184411ca21b110",
+      "bytes": 4783
+    },
+    {
+      "path": "supabase/migrations/20261224093500_s23_calendar_exception_indicators.sql",
+      "sha256": "62388756fab253d5e72e724c786cdc8bd740372d8e4d91de5fbc2ffa6337f1e4",
+      "bytes": 4030
     }
   ],
   "page_paths": [
@@ -2339,40 +2349,47 @@
       "path": "apps/web/src/lib/guardians.ts",
       "line": 58,
       "case_labels": [
+        "set-visibility"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/guardians.ts",
+      "line": 67,
+      "case_labels": [
         "end"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 59,
+      "line": 68,
       "case_labels": [
         "revoke"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 60,
+      "line": 69,
       "case_labels": [
         "retry"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 70,
+      "line": 79,
       "case_labels": [
         "review"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 71,
+      "line": 80,
       "case_labels": [
         "accept"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 72,
+      "line": 81,
       "case_labels": [
         "reconcile-accept"
       ]
@@ -3101,10 +3118,10 @@
     }
   ],
   "counts": {
-    "source_files": 404,
+    "source_files": 406,
     "page_paths": 50,
     "api_routes": 39,
-    "migrations": 81
+    "migrations": 83
   },
   "pwa_metadata": {
     "public_manifest_present": false,

@@ -34,13 +34,16 @@ type Props = {
   openDay?: (day: string) => void;
   onSelect: (row: CalendarSession, opener: HTMLButtonElement) => void;
   status: (row: CalendarSession) => string;
+  showExceptions?: boolean;
 };
 
-export default function ScheduleBriefing({rows, locale, period, firstDate, month, partial, filtered, day, openDay, onSelect, status}: Props) {
+export default function ScheduleBriefing({rows, locale, period, firstDate, month, partial, filtered, day, openDay, onSelect, status, showExceptions = false}: Props) {
   const ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
   const language = ar ? 'ar-EG' : 'en-GB';
   const scope = day ? rows.filter(row => row.date === day) : month ? rows.filter(row => row.date.startsWith(month)) : rows;
   const {places, capacity, hours} = scheduledLoad(scope);
+  const unpublishedCount = scope.filter(item => item.state !== 'cancelled' && !item.published).length;
+  const missingRegisterCount = scope.filter(item => item.state !== 'cancelled' && item.missing_register === true).length;
   const count = (n: number | null) => n === null ? '—' : formatCount(locale, n);
   const dates = new Intl.DateTimeFormat(language,{day:'numeric',month:'short',timeZone:'UTC'});
   const label = (date: string) => dates.format(new Date(date+'T12:00:00Z'));
@@ -71,8 +74,10 @@ export default function ScheduleBriefing({rows, locale, period, firstDate, month
       <div><dt>{t('Scheduled hours','الساعات المجدولة')}</dt><dd data-brief-hours="">{hours===null?'—':new Intl.NumberFormat(language,{maximumFractionDigits:2}).format(hours)}</dd></div>
       <div><dt>{t('Roster / capacity','القائمة / السعة')}</dt><dd><bdi>{count(places)} / {count(capacity)}</bdi></dd></div>
       <div><dt>{t('Cancelled sessions','التدريبات الملغاة')}</dt><dd>{count(scope.filter(item=>item.state==='cancelled').length)}</dd></div>
+      {showExceptions && <div><dt>{t('Unpublished / draft','مسودة / غير منشور')}</dt><dd data-brief-unpublished="">{count(unpublishedCount)}</dd></div>}
+      {showExceptions && <div><dt>{t('Missing register','سجل حضور مفقود')}</dt><dd data-brief-missing-register="">{count(missingRegisterCount)}</dd></div>}
     </dl>
-    <p className="schedule-caption">{t('Hours and places exclude cancellations.','لا تشمل الساعات والمقاعد التدريبات الملغاة.')}</p>
+    <p className="schedule-caption">{showExceptions ? t('Hours and places exclude cancellations. Exception indicators reflect the loaded page only and are read-only.','لا تشمل الساعات والمقاعد التدريبات الملغاة. مؤشرات الاستثناءات تعكس الصفحة المحمّلة فقط وهي للعرض فقط.') : t('Hours and places exclude cancellations.','لا تشمل الساعات والمقاعد التدريبات الملغاة.')}</p>
     {day && openDay && <button type="button" className="btn" onClick={()=>openDay(day)}>{t('Open day','فتح اليوم')}</button>}
     {day && openDay && <div className="schedule-agenda">
       {!scope.length && <p>{t('No sessions in these results.','لا توجد تدريبات ضمن هذه النتائج.')}</p>}

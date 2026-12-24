@@ -457,6 +457,8 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     {clock && dayView && !resource && <span className="slot-context">{item.branch} · <bdi>{item.roster_count??'—'} / {item.capacity??'—'}</bdi></span>}
     {ownerToday&&<span className="operations-roster"><span className="visually-hidden">{t('Roster','قائمة اللاعبين')}: </span><bdi>{item.roster_count??'—'}</bdi></span>}
     <span className={`session-state state-${item.state}`}>{stateLabel}{item.published&&item.state!=='cancelled'&&Date.parse(item.starts_at)>Date.parse(home?.as_of??'')&&<span className="session-upcoming">{!ownerOperations&&' · '}{t('Scheduled','مجدول')}</span>}</span>
+    {ownerCalendar && item.state !== 'cancelled' && item.missing_register === true && <span className="session-state state-draft" data-exception="missing-register">{t('Missing register','سجل مفقود')}</span>}
+    {ownerCalendar && item.state !== 'cancelled' && !item.published && item.state !== 'draft' && <span className="session-state state-draft" data-exception="unpublished">{t('Unpublished','غير منشور')}</span>}
    </Button>
   </li>;
  }
@@ -581,7 +583,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
  const briefing=ownerCalendar && !error && !protectedViewGone && !missingCoverage && data && (!busy || checking) &&
   <ScheduleBriefing locale={locale} rows={visible??[]} period={periodLabel} firstDate={data.from} month={month}
    day={agenda??(dayView?dayAnchor:null)} openDay={agenda?showDay:undefined} partial={partial} filtered={Boolean(filter)}
-   onSelect={openSession} status={sessionStatus}/>;
+   onSelect={openSession} status={sessionStatus} showExceptions={true}/>;
  function backFromSession(){
   const key=selectionRef.current;
   const opener=rowOpener.current;
@@ -620,6 +622,16 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   {ownerCalendar && !offline && !fromDevice && !busy && !error && !protectedViewGone &&
     <CalendarRosterDisclosure key={`${subject}:${academy}:${selected.program}:${selected.day}`}
       locale={locale} program={selected.program} day={selected.day} reader={readOwner}/>}
+  {ownerCalendar && selected.state !== 'cancelled' && (selected.missing_register === true || !selected.published) && (
+    <div className="journey-actions" role="region" aria-label={t('Read-only operational exceptions','مؤشرات استثناءات تشغيلية')}>
+      {selected.missing_register === true && !offline && (
+        <Link prefetch={false} className="button" href={`${base}/attendance/${selected.id}`}>{t('Open attendance register','فتح سجل الحضور')}</Link>
+      )}
+      {!selected.published && !offline && (
+        <Link prefetch={false} className="button" href={`${base}/programs/${selected.program}/${selected.day}?from=${selected.date}&return=calendar`}>{t('Open program workflow','فتح مسار البرنامج')}</Link>
+      )}
+    </div>
+  )}
   {selected.state==='cancelled'
    ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
    : offline?<p className="apex-inspector-note">{t('Connect to open planning for this date.','اتصل بالإنترنت لفتح التخطيط لهذا التاريخ.')}</p>:<Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy&&!checking} onClick={e=>{if(busy&&!checking)e.preventDefault();}}>{t('Open this date','فتح هذا التاريخ')}</Link>}

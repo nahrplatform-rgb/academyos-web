@@ -31,6 +31,9 @@ type Appointment = {
     delivery: string;
     version: number;
     expires_at: string;
+    link_id?: string | null;
+    training_enabled?: boolean;
+    development_enabled?: boolean;
 };
 type Result<T = Appointment> = {
     items?: T[];
@@ -120,6 +123,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     const ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
     const [person, setPerson] = useState<Person | null>(null), [appointments, setAppointments] = useState<Appointment[]>([]), [children, setChildren] = useState<Person[]>([]), [selectedChild, setSelectedChild] = useState(''), [more, setMore] = useState(false), [invite, setInvite] = useState<Result | null>(null);
     const [email, setEmail] = useState(''), [confirmed, setConfirmed] = useState(false), [reason, setReason] = useState(''), [inspected, setInspected] = useState<Appointment | null>(null), [selected, setSelected] = useState<Appointment | null>(null), [review, setReview] = useState<Command | null>(null);
+    const [visibilityTarget, setVisibilityTarget] = useState<Appointment | null>(null), [trainingGrant, setTrainingGrant] = useState(false), [developmentGrant, setDevelopmentGrant] = useState(false);
     const [busy, setBusy] = useState(true), [refreshing, setRefreshing] = useState(false), [error, setError] = useState(''), [unknown, setUnknown] = useState(false), [blocked, setBlocked] = useState(false);
     const readInFlight = useRef(false);
     const [pageAfter, setPageAfter] = useState<string>();
@@ -127,7 +131,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     const creationOpener = useRef<HTMLButtonElement>(null);
     const active = useRef(true), locked = useRef(false), generation = useRef(0), controllers = useRef(new Set<AbortController>()), operation = useRef<string | null>(null), heading = useRef<HTMLHeadingElement>(null);
     const storageKey = `academyos:guardian:${subject}:${mode}:${academy ?? 'invitation'}`;
-    function wipe() { setPageAfter(undefined); setDraftOpen(false); setPerson(null); setAppointments([]); setChildren([]); setInvite(null); setSelected(null); setInspected(null); setEmail(''); setReason(''); setReview(null); setConfirmed(false); }
+    function wipe() { setPageAfter(undefined); setDraftOpen(false); setPerson(null); setAppointments([]); setChildren([]); setInvite(null); setSelected(null); setVisibilityTarget(null); setInspected(null); setEmail(''); setReason(''); setReview(null); setConfirmed(false); }
     function fail(e: unknown) { if (!active.current)
         return; const code = e instanceof Failure ? e.code : 'unavailable'; setError(code); if (code === 'denied' || code === 'setup_required') {
         wipe();
@@ -310,6 +314,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
             readOwner.invalidatePath('/api/guardians');
             setReview(null);
             setSelected(null);
+            setVisibilityTarget(null);
             setEmail('');
             setDraftOpen(false);
             setReason('');
@@ -385,7 +390,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     const path = mode === 'invitation' ? 'guardian-invitation' : `workspace/${academy}/${mode === 'guardian' ? 'guardian' : `players/${playerId}/guardians`}`;
 
     function returnFromReview() { setReview(null); requestAnimationFrame(() => appointmentOpener.current?.focus()); }
-    function closeInspector() { if (busy || unknown) return; if (review) { returnFromReview(); return; } if (draftOpen && !review) { setDraftOpen(false); requestAnimationFrame(() => creationOpener.current?.focus()); return; } if (mode !== 'owner' && !review) { router.push(`/${locale}/workspace`); return; } setReview(null); setSelected(null); setInspected(null); requestAnimationFrame(() => appointmentOpener.current?.focus()); }
+    function closeInspector() { if (busy || unknown) return; if (review) { returnFromReview(); return; } if (draftOpen && !review) { setDraftOpen(false); requestAnimationFrame(() => creationOpener.current?.focus()); return; } if (mode !== 'owner' && !review) { router.push(`/${locale}/workspace`); return; } setReview(null); setSelected(null); setVisibilityTarget(null); setInspected(null); requestAnimationFrame(() => appointmentOpener.current?.focus()); }
     const initialLoading = busy && !appointments.length && !children.length && !invite && !error && !unknown && !blocked;
     const isRefreshing = (busy || refreshing) && !initialLoading;
     const activeChild = children.find(c => c.id === selectedChild) ?? children[0] ?? null;
@@ -403,15 +408,42 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
  {unknown ? <section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Recovery required','يتطلب التحقق')}</span><h2>{t('Check the original operation', 'تحقق من العملية الأصلية')}</h2><Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'التحقق من العملية الأصلية')}</Button><p>{t('If the invitation handoff expired, reopen the original email link in this browser and check again.', 'إذا انتهت جلسة الدعوة، افتح رابط البريد الأصلي في هذا المتصفح وتحقق مجدداً.')}</p></section> : null}
 
       {unknown && <p>{t('Keep the original operation reference. Use Check original operation before any replacement.', 'احتفظ بمرجع العملية الأصلي. تحقق منه قبل أي طلب بديل.')}</p>}
- {selected && !review && !unknown && <section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Access action','إجراء الصلاحية')}</span><h2>{selected.state === 'accepted' ? t('End this link', 'إنهاء هذا الارتباط') : t('Revoke this invitation', 'إلغاء هذه الدعوة')}</h2><p>{person?.display_name} · <bdi>{selected.recipient}</bdi></p><form onSubmit={e => { e.preventDefault(); if (reason.trim())
+ {selected && !visibilityTarget && !review && !unknown && <section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Access action','إجراء الصلاحية')}</span><h2>{selected.state === 'accepted' ? t('End this link', 'إنهاء هذا الارتباط') : t('Revoke this invitation', 'إلغاء هذه الدعوة')}</h2><p>{person?.display_name} · <bdi>{selected.recipient}</bdi></p><form onSubmit={e => { e.preventDefault(); if (reason.trim())
             setReview({ action: selected.state === 'accepted' ? 'end' : 'revoke', invitation: selected.id, version: selected.version, reason: reason.trim() }); }}><label>{t('Fictional test reason', 'سبب الاختبار الخيالي')}<Input required maxLength={240} value={reason} onChange={e => setReason(e.target.value)}/></label><div className="journey-actions"><Button type="submit">{t('Review ending access', 'مراجعة إنهاء الصلاحية')}</Button></div></form></section>}
 
- {review && !unknown && !blocked && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Final review','المراجعة النهائية')}</span><h2>{t('Review the exact access', 'مراجعة الصلاحية المحددة')}</h2><p>{person?.display_name ?? invite?.display_name} · {person?.branch_name ?? invite?.branch_name}</p>{review.action === 'appoint' && <p><bdi dir="ltr">{String(review.email)}</bdi></p>}{selected && <p><bdi dir="ltr">{selected.recipient}</bdi></p>}<p>{review.action === 'end' ? t('All access through this player link will end, including any separately approved training and attendance view.', 'ستُنهى كل صلاحية عبر ارتباط هذا اللاعب، بما فيها أي عرض للتدريبات والحضور معتمد بشكل منفصل.') : scope}</p>{['end', 'revoke'].includes(String(review.action)) && <p>{t('The next server request will lose this link’s access. History is preserved.', 'يفقد الطلب التالي للخادم صلاحية هذا الارتباط. يُحفظ السجل.')} {String(review.reason)}</p>}<div className="journey-actions"><Button className="button" disabled={busy} onClick={() => void commit()}>{busy ? t('Awaiting confirmation…', 'بانتظار التأكيد…') : review.action === 'accept' ? t('Accept guardian appointment', 'قبول دعوة ولي الأمر') : review.action === 'appoint' ? t('Confirm appointment', 'تأكيد الدعوة') : t('Confirm this operation', 'تأكيد العملية')}</Button><Button disabled={busy} onClick={returnFromReview}>{t('Back to review', 'العودة للمراجعة')}</Button></div></section>}
-      {!unknown && !selected && !inspected && !review && !draftOpen && mode === 'owner' && <div className="apex-focus-card"><span className="apex-role-badge">{t('Appointment guide','دليل التعيينات')}</span><p>{t('Select an appointment to review its scope or end access. Exact recipient details load only when explicitly inspected.', 'اختر تعييناً لمراجعة نطاقه أو إنهاء الصلاحية. يُحمّل البريد المحدد عند طلب فحصه فقط.')}</p></div>}
+ {visibilityTarget && visibilityTarget.link_id && !review && !unknown && <section className="journey-card apex-focus-card" aria-label={t('Per-child visibility grants', 'صلاحيات العرض لكل لاعب')}>
+  <span className="apex-role-badge">{t('Training & progress visibility','صلاحية عرض التدريبات والتطور')}</span>
+  <h2>{person?.display_name}</h2>
+  <p><bdi dir="ltr">{visibilityTarget.recipient}</bdi></p>
+  <form onSubmit={e => {
+    e.preventDefault();
+    setReview({ action: 'set-visibility', link: visibilityTarget.link_id, training_enabled: trainingGrant, development_enabled: developmentGrant });
+  }}>
+    <fieldset disabled={busy} style={{ display: 'grid', gap: 10 }}>
+      <legend className="visually-hidden">{t('Visibility permissions','صلاحيات العرض')}</legend>
+      <label className="checkbox-row">
+        <input type="checkbox" checked={trainingGrant} onChange={e => setTrainingGrant(e.target.checked)} />
+        <span><strong>{t('Training schedule & attendance', 'جدول التدريبات والحضور')}</strong><br/><small>{t('Allows this guardian to view published sessions and attendance marks for this player.', 'يتيح لولي الأمر عرض التدريبات المنشورة وسجل الحضور لهذا اللاعب.')}</small></span>
+      </label>
+      <label className="checkbox-row">
+        <input type="checkbox" checked={developmentGrant} onChange={e => setDevelopmentGrant(e.target.checked)} />
+        <span><strong>{t('Published progress & feedback', 'التطور والملاحظات المنشورة')}</strong><br/><small>{t('Allows this guardian to view coach-published development feedback for this player.', 'يتيح لولي الأمر عرض ملاحظات التطور المنشورة لهذا اللاعب.')}</small></span>
+      </label>
+      <p className="muted" style={{ margin: 0 }}>{t('Payer / billing authority is managed separately in Family Billing and is unaffected by these toggles.', 'صلاحية الدفع والفوترة تُدار بشكل منفصل في فواتير الأسر ولا تتأثر بهذه الخيارات.')}</p>
+      <div className="journey-actions">
+        <Button className="button" type="submit">{t('Review visibility change', 'مراجعة تغيير الصلاحيات')}</Button>
+        <Button type="button" onClick={() => setVisibilityTarget(null)}>{t('Cancel', 'إلغاء')}</Button>
+      </div>
+    </fieldset>
+  </form>
+ </section>}
+
+ {review && !unknown && !blocked && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Final review','المراجعة النهائية')}</span><h2>{t('Review the exact access', 'مراجعة الصلاحية المحددة')}</h2><p>{person?.display_name ?? invite?.display_name} · {person?.branch_name ?? invite?.branch_name}</p>{review.action === 'appoint' && <p><bdi dir="ltr">{String(review.email)}</bdi></p>}{selected && <p><bdi dir="ltr">{selected.recipient}</bdi></p>}{visibilityTarget && review.action === 'set-visibility' && <><p><bdi dir="ltr">{visibilityTarget.recipient}</bdi></p><p>{t('Training schedule & attendance', 'جدول التدريبات والحضور')}: <strong>{review.training_enabled ? t('Enabled', 'مفعّل') : t('Off', 'متوقف')}</strong> · {t('Published progress', 'التطور المنشور')}: <strong>{review.development_enabled ? t('Enabled', 'مفعّل') : t('Off', 'متوقف')}</strong></p><p className="muted">{t('Payer / billing authority remains separate and unchanged.', 'صلاحية الدفع والفوترة تبقى منفصلة ودون تغيير.')}</p></>}{review.action !== 'set-visibility' && <p>{review.action === 'end' ? t('All access through this player link will end, including any separately approved training and attendance view.', 'ستُنهى كل صلاحية عبر ارتباط هذا اللاعب، بما فيها أي عرض للتدريبات والحضور معتمد بشكل منفصل.') : scope}</p>}{['end', 'revoke'].includes(String(review.action)) && <p>{t('The next server request will lose this link’s access. History is preserved.', 'يفقد الطلب التالي للخادم صلاحية هذا الارتباط. يُحفظ السجل.')} {String(review.reason)}</p>}<div className="journey-actions"><Button className="button" disabled={busy} onClick={() => void commit()}>{busy ? t('Awaiting confirmation…', 'بانتظار التأكيد…') : review.action === 'accept' ? t('Accept guardian appointment', 'قبول دعوة ولي الأمر') : review.action === 'appoint' ? t('Confirm appointment', 'تأكيد الدعوة') : review.action === 'set-visibility' ? t('Confirm visibility update', 'تأكيد تحديث الصلاحيات') : t('Confirm this operation', 'تأكيد العملية')}</Button><Button disabled={busy} onClick={returnFromReview}>{t('Back to review', 'العودة للمراجعة')}</Button></div></section>}
+      {!unknown && !selected && !visibilityTarget && !inspected && !review && !draftOpen && mode === 'owner' && <div className="apex-focus-card"><span className="apex-role-badge">{t('Appointment guide','دليل التعيينات')}</span><p>{t('Select an appointment to review its scope or end access. Exact recipient details load only when explicitly inspected.', 'اختر تعييناً لمراجعة نطاقه أو إنهاء الصلاحية. يُحمّل البريد المحدد عند طلب فحصه فقط.')}</p></div>}
       {mode !== 'owner' && !review && !unknown && <p>{scope}</p>}
     </>;
     return <WorkspaceShell role={mode==='guardian'?'guardian':mode==='owner'?'owner':'workspace'} module={mode==='guardian'?'family':'people'} locale={locale} context={mode === 'guardian' ? t('Guardian workspace', 'مساحة ولي الأمر') : t('Academy workspace', 'مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref={`/${ar ? 'en' : 'ar'}/${path}`} onNavigate={navigate} account={<UserButton />} guardianLink={activeChild?.id} navigation={[...(mode === 'guardian' ? [{href:`/${locale}/workspace/${academy}/guardian/home`,label:t('Home','الرئيسية')},{href:`/${locale}/workspace/${academy}/guardian/calendar`,label:t('Calendar','التقويم')}] : []), { href: `/${locale}/workspace`, label: t('Your workspaces', 'مساحات العمل') }, ...(mode === 'owner' ? [{ href: `/${locale}/workspace/${academy}/players/${playerId}/guardians`, label: title, current: true }, { href: `/${locale}/workspace/${academy}/players`, label: t('Players', 'اللاعبون') }] : [])]}>
- <WorkspacePanes arabic={ar} title={draftOpen && !review ? t('New appointment','دعوة جديدة') : review ? t('Confirm appointment','تأكيد الدعوة') : t('Appointment details','تفاصيل الدعوة')} inspector={inspector} selected={Boolean(unknown || review || selected || inspected || draftOpen)} onBack={closeInspector} selectionKey={review ? 'review' : selected?.id ?? inspected?.id ?? (draftOpen ? 'draft' : '')} blocked={busy || unknown}>
+ <WorkspacePanes arabic={ar} title={draftOpen && !review ? t('New appointment','دعوة جديدة') : review ? t('Confirm appointment','تأكيد الدعوة') : visibilityTarget ? t('Visibility grants','صلاحيات العرض') : t('Appointment details','تفاصيل الدعوة')} inspector={inspector} selected={Boolean(unknown || review || selected || visibilityTarget || inspected || draftOpen)} onBack={closeInspector} selectionKey={review ? 'review' : visibilityTarget?.id ?? selected?.id ?? inspected?.id ?? (draftOpen ? 'draft' : '')} blocked={busy || unknown}>
  <header className={mode === 'owner' ? 'task-header people-directory-header guardian-owner-head' : 'task-header apex-studio-head'}>
     <div>
       <span className={mode === 'owner' ? 'eyebrow' : 'apex-role-badge'}>{mode === 'owner' ? t('Guardian access', 'صلاحية ولي الأمر') : mode === 'invitation' ? t('Invitation review', 'مراجعة الدعوة') : t('Family access', 'الوصول الأسري')}</span>
@@ -490,15 +522,25 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     onFilter={() => setInspected(null)} page={after => {setInspected(null); void load(after);}}
     invite={<Button ref={creationOpener} className="button" disabled={busy || refreshing || unknown || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setSelected(null);setInspected(null);setDraftOpen(true);}}>{t('Invite guardian','دعوة ولي أمر')}</Button>}
     row={v => (
-       <tr key={v.id} className={inspected?.id===v.id||selected?.id===v.id?'selected':undefined}><th scope="row">
-         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setInspected(v);setSelected(null);}}><bdi dir="ltr">{v.recipient.replace(/^(.).*@/,'$1***@')}</bdi></Button></th>
+       <tr key={v.id} className={inspected?.id===v.id||selected?.id===v.id||visibilityTarget?.id===v.id?'selected':undefined}><th scope="row">
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setVisibilityTarget(null);setInspected(v);setSelected(null);}}><bdi dir="ltr">{v.recipient.replace(/^(.).*@/,'$1***@')}</bdi></Button></th>
 
        <td>
-         <p className="appointment-state">{state(v.state)}</p><p>{delivery(v.delivery)}</p><p>{t('Invitation expiry','انتهاء الدعوة')} · <bdi>{new Date(v.expires_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'UTC'})} UTC</bdi></p></td>
+         <p className="appointment-state">{state(v.state)}</p>
+         {v.state === 'accepted' && v.link_id && (
+           <p className="muted" style={{ fontSize: '0.8125rem' }}>
+             {t('Training & attendance', 'التدريبات والحضور')}: <strong>{v.training_enabled ? t('On', 'مفعّل') : t('Off', 'متوقف')}</strong>
+             {' · '}
+             {t('Published progress', 'التطور المنشور')}: <strong>{v.development_enabled ? t('On', 'مفعّل') : t('Off', 'متوقف')}</strong>
+           </p>
+         )}
+         <p>{delivery(v.delivery)}</p><p>{t('Invitation expiry','انتهاء الدعوة')} · <bdi>{new Date(v.expires_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'UTC'})} UTC</bdi></p></td>
        <td><div className="journey-actions">
-         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setSelected(null);setInspected(null);void load(undefined,v.id);}}>{t('Inspect exact recipient', 'فحص المستلم المحدد')}</Button>{['pending', 'accepted'].includes(v.state) &&
-         <Button disabled={busy || refreshing || Boolean(review)} onClick={event => { appointmentOpener.current = event.currentTarget; setDraftOpen(false);setInspected(null);setSelected(v); setReason(''); setReview(null); }}>{v.state === 'accepted' ? t('End link', 'إنهاء الارتباط') : t('Revoke invitation', 'إلغاء الدعوة')}</Button>}{v.state === 'pending' && ['queued', 'failed'].includes(v.delivery) &&
-         <Button disabled={busy || refreshing || Boolean(review)} onClick={event => { appointmentOpener.current=event.currentTarget; setDraftOpen(false); setInspected(null); setSelected(v); setReview({ action: 'retry', invitation: v.id, version: v.version }); }}>{t('Review delivery retry', 'مراجعة إعادة الإرسال')}</Button>}</div></td></tr>
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setVisibilityTarget(null);setSelected(null);setInspected(null);void load(undefined,v.id);}}>{t('Inspect exact recipient', 'فحص المستلم المحدد')}</Button>
+         {v.state === 'accepted' && v.link_id && <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setSelected(null);setInspected(null);setTrainingGrant(Boolean(v.training_enabled));setDevelopmentGrant(Boolean(v.development_enabled));setVisibilityTarget(v);setReview(null);}}>{t('Manage visibility', 'إدارة الصلاحيات')}</Button>}
+         {['pending', 'accepted'].includes(v.state) &&
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event => { appointmentOpener.current = event.currentTarget; setDraftOpen(false);setVisibilityTarget(null);setInspected(null);setSelected(v); setReason(''); setReview(null); }}>{v.state === 'accepted' ? t('End link', 'إنهاء الارتباط') : t('Revoke invitation', 'إلغاء الدعوة')}</Button>}{v.state === 'pending' && ['queued', 'failed'].includes(v.delivery) &&
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event => { appointmentOpener.current=event.currentTarget; setDraftOpen(false); setVisibilityTarget(null); setInspected(null); setSelected(v); setReview({ action: 'retry', invitation: v.id, version: v.version }); }}>{t('Review delivery retry', 'مراجعة إعادة الإرسال')}</Button>}</div></td></tr>
     )}/>
 
 

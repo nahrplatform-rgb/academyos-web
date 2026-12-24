@@ -25,8 +25,21 @@ test('guardian gateway charges recovery/accept as writes and review as read', ()
     assert.equal(call('g3_links_v1'), false);
     assert.equal(call('g3_command_v1'), true);
     assert.equal(call('g3_operation_v1'), true);
+    assert.equal(call('g3_set_visibility_v1'), true);
     assert.equal(call('g3_invitation_v1', { act: 'review' }), false);
     for (const act of ['accept', 'reconcile', null])
         assert.equal(call('g3_invitation_v1', { act }), true);
     assert.throws(() => call('g3_delivery_v1'));
+});
+test('guardian set-visibility validates booleans and stays separate from payer fields', () => {
+    const valid = guardianRequest({ action: 'set-visibility', academy: a, link: id, op: id, training_enabled: true, development_enabled: false });
+    assert.equal(valid.rpc, 'g3_set_visibility_v1');
+    assert.equal(valid.mutating, true);
+    assert.deepEqual(valid.args, { a, op: id, link: id, training_enabled: true, development_enabled: false });
+    for (const bad of [
+        { action: 'set-visibility', academy: a, link: id, op: id, training_enabled: 'yes', development_enabled: false },
+        { action: 'set-visibility', academy: a, link: id, op: id, training_enabled: true, development_enabled: false, payer: true },
+        { action: 'set-visibility', academy: a, link: 'bad', op: id, training_enabled: true, development_enabled: false },
+    ])
+        assert.throws(() => guardianRequest(bad), GuardianInputError);
 });

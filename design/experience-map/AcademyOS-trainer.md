@@ -1,12 +1,16 @@
 # AcademyOS experience handoff
 
-Source HEAD 894c43bc483e1b9708fdac6e15a06ee09e8d2eb2 · working product SHA256 54bf0ed9a8f04ba10639f3c459e1e4c689ee702c9329da41e297dd58a014bcf1
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 10. Treat prior captures as historical until freshness checks pass.
+Source HEAD 9b74c5935d89028bef134b56b182e952e4d8c20c · working product SHA256 ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c
+Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 14. Treat prior captures as historical until freshness checks pass.
 - apps/web/src/app/globals.css
 - apps/web/src/components/attendance-workspace.tsx
+- apps/web/src/components/experience-workspace.tsx
+- apps/web/src/components/guardian-workspace.tsx
+- apps/web/src/components/schedule-briefing.tsx
 - apps/web/src/components/ui/toast.tsx
 - apps/web/src/components/workspace-panes.tsx
 - apps/web/src/components/workspace-shell-context.tsx
+- apps/web/src/lib/onboarding-gateway.ts
 - apps/web/src/lib/owner-session-navigation.ts
 - scripts/attendance/save_followup.mjs
 - scripts/working-day/owner_db.py
@@ -15,7 +19,7 @@ Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since 
 
 Use screen IDs for coverage. Review real journeys in checkpoint order. Return the observed gap, target composition, interactions, role constraints, failure and return paths, and verification needed. Keep recommendations separate from observed facts. No authority to change permissions or approve release. This is a text inventory. Original HTML, screenshots, account data and runtime traces are excluded. Historical source links can differ from current routes. Source candidates do not prove visibility or execution. Register notes are scoped observations from earlier reviews.
 
-50 page templates · 39 endpoints · 68 screen definitions · 30 action groups · 2655 JSX candidates. Pages and screens overlap.
+50 page templates · 39 endpoints · 68 screen definitions · 30 action groups · 2666 JSX candidates. Pages and screens overlap.
 
 The shared design system and real tasks govern. November and December examples are optional historical context. Use the live checkpoint for priority, beginning with the Academy Owner working day while open. Boundary examples and representative previews cannot certify a screen. Keep real role grants, authorized data and working flows. Exclude simulator links, placeholder records and implementation commentary from customer UI.
 

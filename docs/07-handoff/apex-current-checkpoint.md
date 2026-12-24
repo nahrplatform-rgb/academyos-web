@@ -8,13 +8,25 @@
 | State | in progress |
 | S23 | deferred |
 | Step | 11.7 · Integrated verification |
-| Next action | Continue Academy Owner Step 3 per UIUX-REFINEMENT.md (Guardian per-child training/progress visibility grant separate from Payer authority, S23 read-only derived Calendar exception indicators, then remaining Owner workflows), reusing verified working-day proof. |
+| Next action | Run focused live DB/UI replay of Guardian per-child visibility grants (`g3_set_visibility_v1`) and S23 read-only Calendar exception indicators (`missing_register` + draft/unpublished links) in EN/AR RTL phone/desktop, then finish remaining Academy Owner Step 3 workflows before Platform Owner 6-workspace polish. |
 | Branch | main |
-| Base HEAD | 894c43bc483e1b9708fdac6e15a06ee09e8d2eb2 |
+| Base HEAD | 9b74c5935d89028bef134b56b182e952e4d8c20c |
 | EX context | EX-26 / MP-B11 |
-| Product SHA256 | 54bf0ed9a8f04ba10639f3c459e1e4c689ee702c9329da41e297dd58a014bcf1 |
+| Product SHA256 | ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c |
 | Manifest SHA256 | b2f2b48247e3244f11f8d2184b81f05921c0ce53d39914b76906114ebf44d195 |
 | Experience-review manifest SHA256 | 8e5ec9a6a36a69c6f68a29709f14e38271427f04ec1becc68e77693155034b7b |
+
+## 24 December 2026 · Step 3: Guardian visibility grants (`C2/C4`) & S23 Calendar exception indicators
+
+- **Guardian per-child visibility grants (`supabase/migrations/20261224093000_guardian_visibility_grants.sql`, `apps/web/src/lib/guardians.ts`, `apps/web/src/lib/onboarding-gateway.ts`, `apps/web/src/components/guardian-workspace.tsx`):**
+  - Extended `public.g3_owner_list_v1` (additive, backward-compatible) with `training_enabled` and `development_enabled` booleans from `academy.guardian_training_access` and `academy.development_access` for active links.
+  - Added idempotent `public.g3_set_visibility_v1` (gateway allowlisted as write, registered in `academy.verified_subject()`, guarded by `academy.g3_lock` + `academy.i2_owner` + `academy.guardian_operations` fingerprint + audit event `guardian.visibility_update`). Strictly separate from `academy.billing_accounts` (Payer / billing authority).
+  - Exposed compact status indicators (`On`/`Off` for Training & attendance and Published progress) and a **Manage visibility** inspector panel with separate toggles, explicit Payer-separation note, and full original-operation (`op`) review/commit/reconcile recovery.
+- **S23 read-only derived Calendar exception indicators (`supabase/migrations/20261224093500_s23_calendar_exception_indicators.sql`, `apps/web/src/lib/experience-projections.ts`, `apps/web/src/components/experience-workspace.tsx`, `apps/web/src/components/schedule-briefing.tsx`):**
+  - Extended `academy.x15_calendar` (additive, backward-compatible, read-only) with `missing_register` boolean for `actor = 'owner'` on published non-cancelled started sessions where any rostered player lacks an attendance mark.
+  - Rendered read-only exception badges (`Missing register` / `Unpublished`) on Owner Calendar rows, added direct authoritative links in the Owner session inspector (`Open attendance register` and `Open program workflow`), and added loaded-page `Unpublished / draft` and `Missing register` counts in `ScheduleBriefing` with explicit loaded-page scope labeling. No mutations to attendance or trainer compensation.
+- **Verification on `ec284714`:** `npm run typecheck` passed; `19/19` focused unit tests (`guardians.test.ts`, `experience-projections.test.ts`, `onboarding-gateway.test.ts`) passed via `tsx --test`; `build_master_plan.py`, `validate_master_plan.py`, `build_continuation_prompt.py`, `validate_experience_execution.py`, `test_continuation.py` (`8/8`), `experience_map.py --check`, and `git diff --check` passed.
+- **Remaining / open:** Live PostgreSQL migration apply rehearsal and rendered browser visual/motion replay (EN/AR RTL, phone/desktop, themes, reduced motion) of both new Step 3 flows; remaining Academy Owner workflows; Platform Owner 6-workspace commercial/admission polish (ops telemetry in EX-28); Trainer, Guardian, public entry; scoped reconciliation packets; and Owner-only staging/production acceptance. EX-26 remains held until Apex 11.8.
 
 ## 24 December 2026 · Traps resolved & Academy Owner Working Day verified
 
