@@ -1,6 +1,6 @@
 # AcademyOS experience handoff
 
-Source HEAD 9b74c5935d89028bef134b56b182e952e4d8c20c · working product SHA256 ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c
+Source HEAD d669cdd7349d3382d0d1e56530a2542f191a6fd8 · working product SHA256 ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c
 Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 14. Treat prior captures as historical until freshness checks pass.
 - apps/web/src/app/globals.css
 - apps/web/src/components/attendance-workspace.tsx

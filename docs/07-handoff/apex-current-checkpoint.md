@@ -8,9 +8,9 @@
 | State | in progress |
 | S23 | deferred |
 | Step | 11.7 · Integrated verification |
-| Next action | Run focused live DB/UI replay of Guardian per-child visibility grants (`g3_set_visibility_v1`) and S23 read-only Calendar exception indicators (`missing_register` + draft/unpublished links) in EN/AR RTL phone/desktop, then finish remaining Academy Owner Step 3 workflows before Platform Owner 6-workspace polish. |
+| Next action | Continue remaining Academy Owner Step 3 workflows (registration, enrollment, programs/scheduling, family billing/receipts, compensation, staff, setup, subscription & support) reusing verified Step 3 grants/S23/working-day proof, then proceed to Platform Owner 6-workspace commercial/admission polish (ops telemetry stays in EX-28). |
 | Branch | main |
-| Base HEAD | 9b74c5935d89028bef134b56b182e952e4d8c20c |
+| Base HEAD | d669cdd7349d3382d0d1e56530a2542f191a6fd8 |
 | EX context | EX-26 / MP-B11 |
 | Product SHA256 | ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c |
 | Manifest SHA256 | b2f2b48247e3244f11f8d2184b81f05921c0ce53d39914b76906114ebf44d195 |
@@ -26,7 +26,8 @@
   - Extended `academy.x15_calendar` (additive, backward-compatible, read-only) with `missing_register` boolean for `actor = 'owner'` on published non-cancelled started sessions where any rostered player lacks an attendance mark.
   - Rendered read-only exception badges (`Missing register` / `Unpublished`) on Owner Calendar rows, added direct authoritative links in the Owner session inspector (`Open attendance register` and `Open program workflow`), and added loaded-page `Unpublished / draft` and `Missing register` counts in `ScheduleBriefing` with explicit loaded-page scope labeling. No mutations to attendance or trainer compensation.
 - **Verification on `ec284714`:** `npm run typecheck` passed; `19/19` focused unit tests (`guardians.test.ts`, `experience-projections.test.ts`, `onboarding-gateway.test.ts`) passed via `tsx --test`; `build_master_plan.py`, `validate_master_plan.py`, `build_continuation_prompt.py`, `validate_experience_execution.py`, `test_continuation.py` (`8/8`), `experience_map.py --check`, and `git diff --check` passed.
-- **Remaining / open:** Live PostgreSQL migration apply rehearsal and rendered browser visual/motion replay (EN/AR RTL, phone/desktop, themes, reduced motion) of both new Step 3 flows; remaining Academy Owner workflows; Platform Owner 6-workspace commercial/admission polish (ops telemetry in EX-28); Trainer, Guardian, public entry; scoped reconciliation packets; and Owner-only staging/production acceptance. EX-26 remains held until Apex 11.8.
+- **Live PG17 & UI regression replay (Node `v24.14.0`, [receipt](evidence/apex-phase11-step3-grants-s23-2026-12-24/receipt.json)):** Both migrations passed disposable PG17 replay (`g3_owner_list_v1`, `g3_set_visibility_v1` idempotency/conflict/RBAC/audit, `x15_owner_calendar_v1` `missing_register` `true→false` flip, draft/unpublished=`false`, guardian exclusion). `scripts/experience-projections/test_operations_calendar.mjs` passed **32/32** layout cases (`EN/AR × Light/Dark × 320–1600px`, `errors: 0`). `scripts/guardians/test_ui.mjs` passed **40/40** held-save cases (`reactMode: production`, `gaps: 0`, `errors: []`).
+- **Remaining / open:** Hosted staging migration rehearsal, physical-device/human/Owner acceptance, remaining Academy Owner Step 3 workflows, Platform Owner 6-workspace commercial/admission polish (ops telemetry in EX-28), Trainer, Guardian, public entry, and scoped reconciliation packets. EX-26 remains held until Apex 11.8.
 
 ## 24 December 2026 · Traps resolved & Academy Owner Working Day verified
 
