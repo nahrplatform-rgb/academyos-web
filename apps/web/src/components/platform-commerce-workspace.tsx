@@ -934,48 +934,76 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             </>}
           </section>}
           {!academy && <section hidden={destination !== 'demos-audit'} id="commercial-demos-audit" className="apex-planning-card">
-            <h2 id="commercial-demos">{t('Synthetic demo management', 'إدارة العروض التجريبية الافتراضية')}</h2>
-            <p>{t('Delivery is synthetic. No real email is sent.', 'التسليم افتراضي. لا يتم إرسال بريد حقيقي.')}</p>
-            <div className="apex-focus-card" style={{ display: 'grid', gap: '0.65rem', maxWidth: '32rem', width: '100%' }}>
-              <label style={{ display: 'grid', gap: '0.25rem' }}>{t('Prospect name', 'اسم المهتم')} <Input value={demoName} maxLength={120} disabled={!allowed} onChange={event => setDemoName(event.target.value)} /></label>
-              <label style={{ display: 'grid', gap: '0.25rem' }}>{t('Prospect email', 'بريد المهتم')} <Input type="email" value={demoEmail} maxLength={200} disabled={!allowed} onChange={event => setDemoEmail(event.target.value)} /></label>
-              <label style={{ display: 'grid', gap: '0.25rem' }}>{t('Prospect phone', 'هاتف المهتم')} <Input value={demoPhone} maxLength={40} disabled={!allowed} onChange={event => setDemoPhone(event.target.value)} /></label>
-              <Button disabled={!allowed || !demoName.trim()} onClick={() => void command('create_demo', { name: demoName.trim(), email: demoEmail.trim() || undefined, phone: demoPhone.trim() || undefined }, '')}>
-                {t('Create synthetic demo', 'إنشاء عرض تجريبي افتراضي')}
-              </Button>
-            </div>
-            {demos.map(demo => <article key={demo.academyId} className="apex-settlement-card" style={{ marginTop: '0.75rem', display: 'grid', gap: '0.5rem' }}>
-              <p style={{ margin: 0 }}><strong>{demo.name}</strong> · {t('Status', 'الحالة')}: {demo.status}</p>
-              <p style={{ margin: 0 }}>{t('Delivery', 'التسليم')}: {demo.deliveryStatus ?? t('Queued', 'في الانتظار')} · {t('Attempts', 'المحاولات')}: {demo.deliveryAttempts ?? 0}</p>
-              {demo.seedItems && demo.seedItems.length > 0 && <p style={{ margin: 0 }}>{t('Seeded data', 'البيانات المزروعة')}: {demo.seedItems.map(item => `${ar ? item.labelAr : item.labelEn} ${item.quantity}`).join(' · ')}</p>}
-              {demo.status === 'active' && <PlatformDemoPreview academy={demo.academyId} t={t} read={api} />}
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
-                <PlatformDemoLifecycleActions demo={demo} allowed={allowed} t={t} canReactivate={Boolean(context.launchSettingsAvailable)}
-                  run={(action, operation, scope) => command(action, {}, scope, operation, true)} />
-                {demo.status === 'active' && (
-                  <Button
-                    type="button"
-                    disabled={!allowed}
-                    aria-expanded={convertingDemoId === demo.academyId}
-                    onClick={() => setConvertingDemoId(current => current === demo.academyId ? null : demo.academyId)}
-                  >
-                    {t('Convert demo to real academy', 'تحويل العرض إلى أكاديمية حقيقية')}
-                  </Button>
-                )}
+            <div className="po-card-header">
+              <div>
+                <h2 id="commercial-demos">{t('Synthetic demo management', 'إدارة العروض التجريبية الافتراضية')}</h2>
+                <p className="po-card-subtitle">{t('Delivery is synthetic. No real email is sent.', 'التسليم افتراضي. لا يتم إرسال بريد حقيقي.')}</p>
               </div>
-              {demo.status === 'active' && convertingDemoId === demo.academyId && (
-                <DemoConversionFlow
-                  locale={ar ? 'ar' : 'en'}
-                  demoAcademyId={demo.academyId}
-                  onConverted={newAcademyId => {
-                    setConvertingDemoId(null);
-                    showToast(t('Demo converted to a real academy.', 'تم تحويل العرض التجريبي إلى أكاديمية حقيقية.'), 'success');
-                    setAcademy(newAcademyId);
-                  }}
-                />
-              )}
-            </article>)}
+              <span className="po-pill" data-tone="info"><bdi>{demos.length}</bdi></span>
+            </div>
+            <div className="apex-focus-card" style={{ marginBlockStart: '0.85rem' }}>
+              <div className="po-form-grid">
+                <label>{t('Prospect name', 'اسم المهتم')} <Input value={demoName} maxLength={120} disabled={!allowed} onChange={event => setDemoName(event.target.value)} /></label>
+                <label>{t('Prospect email', 'بريد المهتم')} <Input type="email" value={demoEmail} maxLength={200} disabled={!allowed} onChange={event => setDemoEmail(event.target.value)} /></label>
+                <label>{t('Prospect phone', 'هاتف المهتم')} <Input value={demoPhone} maxLength={40} disabled={!allowed} onChange={event => setDemoPhone(event.target.value)} /></label>
+                <div className="po-form-actions">
+                  <Button variant="primary" disabled={!allowed || !demoName.trim()} onClick={() => void command('create_demo', { name: demoName.trim(), email: demoEmail.trim() || undefined, phone: demoPhone.trim() || undefined }, '')}>
+                    {t('Create synthetic demo', 'إنشاء عرض تجريبي افتراضي')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+            {demos.length === 0 ? (
+              <div className="po-empty-state" style={{ marginBlockStart: '0.75rem' }}>
+                <p>{t('No synthetic demos created yet.', 'لا توجد عروض تجريبية افتراضية بعد.')}</p>
+              </div>
+            ) : (
+              <div className="po-demo-list">
+                {demos.map(demo => <article key={demo.academyId} className="apex-settlement-card po-demo-card">
+                  <div className="po-card-header">
+                    <div>
+                      <h3 style={{ margin: 0 }}><bdi>{demo.name}</bdi></h3>
+                      <div className="po-meta-strip" style={{ marginBlockStart: '0.25rem' }}>
+                        <span>{t('Delivery', 'التسليم')}: <strong>{demo.deliveryStatus ?? t('Queued', 'في الانتظار')}</strong></span>
+                        <span aria-hidden="true">·</span>
+                        <span>{t('Attempts', 'المحاولات')}: <strong><bdi>{demo.deliveryAttempts ?? 0}</bdi></strong></span>
+                      </div>
+                    </div>
+                    <span className="po-pill" data-tone={demo.status === 'active' ? 'success' : demo.status === 'held' ? 'warning' : 'neutral'}>
+                      {demo.status}
+                    </span>
+                  </div>
+                  {demo.seedItems && demo.seedItems.length > 0 && <p className="po-note">{t('Seeded data', 'البيانات المزروعة')}: {demo.seedItems.map(item => `${ar ? item.labelAr : item.labelEn} ${item.quantity}`).join(' · ')}</p>}
+                  {demo.status === 'active' && <PlatformDemoPreview academy={demo.academyId} t={t} read={api} />}
+                  <div className="po-action-row">
+                    {demo.invitationId && !['sent', 'recovered'].includes(demo.deliveryStatus ?? '') && <Button disabled={!allowed} onClick={() => void command('set_demo_delivery', { invitation: demo.invitationId, status: 'sent', providerMessageId: `synthetic-${demo.invitationId}` }, '')}>{t('Mark synthetic delivery sent', 'تسجيل التسليم الافتراضي')}</Button>}
+                    <PlatformDemoLifecycleActions demo={demo} allowed={allowed} t={t} canReactivate={Boolean(context.launchSettingsAvailable)}
+                      run={(action, operation, scope) => command(action, {}, scope, operation, true)} />
+                    {demo.status === 'active' && (
+                      <Button
+                        type="button"
+                        disabled={!allowed}
+                        aria-expanded={convertingDemoId === demo.academyId}
+                        onClick={() => setConvertingDemoId(current => current === demo.academyId ? null : demo.academyId)}
+                      >
+                        {t('Convert demo to real academy', 'تحويل العرض إلى أكاديمية حقيقية')}
+                      </Button>
+                    )}
+                  </div>
+                  {demo.status === 'active' && convertingDemoId === demo.academyId && (
+                    <DemoConversionFlow
+                      locale={ar ? 'ar' : 'en'}
+                      demoAcademyId={demo.academyId}
+                      onConverted={newAcademyId => {
+                        setConvertingDemoId(null);
+                        showToast(t('Demo converted to a real academy.', 'تم تحويل العرض التجريبي إلى أكاديمية حقيقية.'), 'success');
+                        setAcademy(newAcademyId);
+                      }}
+                    />
+                  )}
+                </article>)}
+              </div>
+            )}
           </section>}
           {academy && !context.subscription && <section className="apex-plan-card" style={{ display: 'grid', gap: '0.5rem' }}><h2>{t('Assign a plan', 'تعيين خطة')}</h2>
             <label>{t('Plan version', 'إصدار الخطة')} <Select value={plan} disabled={!allowed} onChange={event => setPlan(event.target.value)}>
@@ -988,7 +1016,13 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
         </>}
         {!platform && !context.subscription && <p className="apex-plan-card">{t('No plan has been assigned to this academy yet.', 'لم تُعيَّن خطة لهذه الأكاديمية بعد.')}</p>}
         {context.subscription && (!platform || academyDetailSection === 'plan') && <>
-          {platform && <section className="apex-plan-card platform-owner-plan-summary" style={{ display: 'grid', gap: '0.4rem' }}><h2>{t('Current plan', 'الخطة الحالية')}</h2>
+          {platform && <section className="apex-plan-card platform-owner-plan-summary" style={{ display: 'grid', gap: '0.65rem' }}>
+          <div className="po-card-header">
+            <h2>{t('Current plan', 'الخطة الحالية')}</h2>
+            <span className="po-pill" data-tone={context.subscription.status === 'active' ? 'success' : context.subscription.status === 'restricted' ? 'error' : ['due', 'grace'].includes(context.subscription.status) ? 'warning' : 'info'}>
+              {labels[context.subscription.status] ?? context.subscription.status}
+            </span>
+          </div>
           <div className="apex-kpi-strip">
             <div><small>{t('Status', 'الحالة')}</small><strong>{labels[context.subscription.status] ?? context.subscription.status}</strong></div>
             <div><small>{t('Monthly price', 'السعر الشهري')}</small><strong><bdi>{formatMoney(context.subscription.price)}</bdi></strong><small>{t('fictional units', 'وحدة افتراضية')}</small></div>
@@ -997,25 +1031,28 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
               ? <div><small>{t('Balance due', 'الرصيد المستحق')}</small><strong><bdi>{formatMoney(context.invoice.balance)}</bdi></strong><small>{t('fictional units', 'وحدة افتراضية')}</small></div>
               : <div><small>{t('Training programs', 'برامج التدريب')}</small><strong><bdi>{context.subscription.programCount} / {context.subscription.programLimit}</bdi></strong></div>}
           </div>
-          {!context.prepaidCurrent && <>
-            <p style={{ margin: 0 }}>{t('Coverage', 'فترة التغطية')}: <bdi>{context.subscription.periodStart} – {context.subscription.periodEnd}</bdi></p>
-            <p style={{ margin: 0 }}>{t('Due', 'الاستحقاق')}: <bdi>{context.subscription.due}</bdi> · {t('Grace ends', 'نهاية السماح')}: <bdi>{context.subscription.graceEnd}</bdi></p>
-          </>}
-          {platform && context.commercialStatus && <div id="commercial-next-step">
-            {claimPending && !context.prepaidCurrent
-              ? <a className="btn primary" href="#academy-payment-claims" onClick={event => {
-                event.preventDefault();
-                selectAcademyDetailSection('billing', 'academy-payment-claims');
-              }}>{t('Review pending payment claim', 'مراجعة طلب الدفع المعلّق')}</a>
-              : <p style={{ margin: 0 }}>{t('Next step', 'الخطوة التالية')}: {claimPending
-                ? t('Payment claim is awaiting review.', 'طلب الدفع بانتظار المراجعة.')
-                : context.commercialStatus.nextAction === 'submit_payment'
-                  ? t('Await a payment claim from the Academy Owner.', 'بانتظار طلب الدفع من مالك الأكاديمية.')
-                  : nextActionLabels[context.commercialStatus.nextAction] ?? context.commercialStatus.nextAction}
-                {context.commercialStatus.paidThrough && !context.prepaidAvailable && <> · {t('Paid through', 'مدفوع حتى')}: <bdi>{context.commercialStatus.paidThrough}</bdi></>}
-              </p>}
-          </div>}
-          {platform && !context.prepaidAvailable && !context.invoice && <Button disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
+          {!context.prepaidCurrent && <dl className="po-kv-grid">
+            <div><dt>{t('Coverage', 'فترة التغطية')}</dt><dd><bdi>{context.subscription.periodStart} – {context.subscription.periodEnd}</bdi></dd></div>
+            <div><dt>{t('Due', 'الاستحقاق')}</dt><dd><bdi>{context.subscription.due}</bdi></dd></div>
+            <div><dt>{t('Grace ends', 'نهاية السماح')}</dt><dd><bdi>{context.subscription.graceEnd}</bdi></dd></div>
+          </dl>}
+          <div className="po-plan-summary-actions">
+            {platform && context.commercialStatus && <div id="commercial-next-step">
+              {claimPending && !context.prepaidCurrent
+                ? <a className="btn primary" href="#academy-payment-claims" onClick={event => {
+                  event.preventDefault();
+                  selectAcademyDetailSection('billing', 'academy-payment-claims');
+                }}>{t('Review pending payment claim', 'مراجعة طلب الدفع المعلّق')}</a>
+                : <p className="po-note">{t('Next step', 'الخطوة التالية')}: {claimPending
+                  ? t('Payment claim is awaiting review.', 'طلب الدفع بانتظار المراجعة.')
+                  : context.commercialStatus.nextAction === 'submit_payment'
+                    ? t('Await a payment claim from the Academy Owner.', 'بانتظار طلب الدفع من مالك الأكاديمية.')
+                    : nextActionLabels[context.commercialStatus.nextAction] ?? context.commercialStatus.nextAction}
+                  {context.commercialStatus.paidThrough && !context.prepaidAvailable && <> · {t('Paid through', 'مدفوع حتى')}: <bdi>{context.commercialStatus.paidThrough}</bdi></>}
+                </p>}
+            </div>}
+            {platform && !context.prepaidAvailable && !context.invoice && <Button variant="primary" disabled={!allowed} onClick={() => void command('issue', { subscription: context.subscription?.id })}>{t('Issue invoice', 'إصدار الفاتورة')}</Button>}
+          </div>
           </section>}
           {context.subscription.dunningState && context.subscription.dunningState !== 'none' && <p style={{ margin: 0 }}>{t('Dunning state', 'حالة المتابعة')}: {labels[context.subscription.dunningState] ?? context.subscription.dunningState}{context.subscription.dunningStarted && <> · {t('Started', 'بدأت')}: <bdi>{context.subscription.dunningStarted}</bdi></>}{context.subscription.retryCount > 0 && <> · {t('Retries', 'المحاولات')}: {context.subscription.retryCount}</>}</p>}
           {context.subscription.status === 'restricted' && <p className="apex-recovery-panel" style={{ margin: 0 }}>{t('New registrations, programs and publications are paused. Existing attendance, billing and recovery remain available.', 'توقفت التسجيلات والبرامج والمنشورات الجديدة مؤقتاً. يظل الحضور الحالي والفوترة والاستعادة متاحين.')}</p>}
@@ -1040,19 +1077,32 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
         {platform && academy && academyDetailSection === 'usage' && context.launchSettingsAvailable && context.subscription &&
           context.capacity && <CapacityException key={`exception:${academy}`} t={t}
             resources={context.capacity.resources} allowed={allowed} command={command} />}
-        {completion?.subscription && (!platform || !academy || academyDetailSection === 'usage') && <section className="apex-planning-card" style={{ display: 'grid', gap: '0.75rem' }}>
-          <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
-          <p style={{ margin: 0 }}>{t('Storage usage', 'استخدام التخزين')}: {completion.storage.measuredOn
-            ? <>{Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn}</bdi></>
-            : <>{t('Measurement unavailable', 'بيانات القياس غير متاحة')} / {Math.round(completion.storage.limitBytes / 1000000)} MB</>}</p>
-          {platform && <div className="apex-focus-card" style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem', width: '100%' }}>
-            <label>{t('Measured storage bytes', 'بايتات التخزين المقاسة')} <Input type="number" min="0" value={storageBytes} disabled={!allowed} onChange={event => setStorageBytes(Number(event.target.value))} /></label>
-            <label>{t('Measured on', 'تاريخ القياس')} <Input type="date" value={storageMeasuredOn} disabled={!allowed} onChange={event => setStorageMeasuredOn(event.target.value)} /></label>
-            <Button disabled={!allowed || !storageMeasuredOn || storageBytes < 0} onClick={() => void command('storage_usage_record', { storageBytes, measuredOn: storageMeasuredOn, source: 'synthetic_measurement' })}>{t('Record usage snapshot', 'تسجيل لقطة الاستخدام')}</Button>
+        {completion?.subscription && (!platform || !academy || academyDetailSection === 'usage') && <section className="apex-planning-card" style={{ display: 'grid', gap: '0.85rem' }}>
+          <div className="po-card-header">
+            <h2>{t('Commercial operations', 'العمليات التجارية')}</h2>
+            <span className="po-pill" data-tone={completion.renewal.ready ? 'warning' : 'neutral'}>
+              {completion.renewal.ready ? t('Ready for renewal', 'جاهز للتجديد') : t('Not due yet', 'لم يحل موعده')}
+            </span>
+          </div>
+          <dl className="po-kv-grid">
+            <div><dt>{t('Storage usage', 'استخدام التخزين')}</dt><dd>{completion.storage.measuredOn
+              ? <>{Math.round(completion.storage.bytes / 1000000)} MB / {Math.round(completion.storage.limitBytes / 1000000)} MB · <bdi>{completion.storage.measuredOn}</bdi></>
+              : <>{t('Measurement unavailable', 'بيانات القياس غير متاحة')} / {Math.round(completion.storage.limitBytes / 1000000)} MB</>}</dd></div>
+            <div><dt>{t('Renewal', 'التجديد')}</dt><dd><bdi>{completion.renewal.nextPeriodStart}</bdi></dd></div>
+            {completion.renewal.acceptedChange && <div><dt>{t('Accepted change', 'التغيير المقبول')}</dt><dd>{completion.renewal.acceptedChange.changeType} → {t('version', 'الإصدار')} <bdi>{completion.renewal.acceptedChange.toVersion}</bdi></dd></div>}
+          </dl>
+          {platform && <div className="apex-focus-card">
+            <div className="po-form-grid">
+              <label>{t('Measured storage bytes', 'بايتات التخزين المقاسة')} <Input type="number" min="0" value={storageBytes} disabled={!allowed} onChange={event => setStorageBytes(Number(event.target.value))} /></label>
+              <label>{t('Measured on', 'تاريخ القياس')} <Input type="date" value={storageMeasuredOn} disabled={!allowed} onChange={event => setStorageMeasuredOn(event.target.value)} /></label>
+              <div className="po-form-actions">
+                <Button disabled={!allowed || !storageMeasuredOn || storageBytes < 0} onClick={() => void command('storage_usage_record', { storageBytes, measuredOn: storageMeasuredOn, source: 'synthetic_measurement' })}>{t('Record usage snapshot', 'تسجيل لقطة الاستخدام')}</Button>
+              </div>
+            </div>
           </div>}
-          <p style={{ margin: 0 }}>{t('Renewal', 'التجديد')}: <bdi>{completion.renewal.nextPeriodStart}</bdi> · {completion.renewal.ready ? t('Ready for renewal', 'جاهز للتجديد') : t('Not due yet', 'لم يحل موعده')}</p>
-          {completion.renewal.acceptedChange && <p style={{ margin: 0 }}>{t('Accepted change', 'التغيير المقبول')}: {completion.renewal.acceptedChange.changeType} → {t('version', 'الإصدار')} {completion.renewal.acceptedChange.toVersion}</p>}
-          {platform && !context.prepaidAvailable && <Button disabled={!allowed || !completion.renewal.ready || Boolean(completion.invoice && completion.invoice.balance > 0)} onClick={() => void command('renew', {})}>{t('Apply renewal', 'تطبيق التجديد')}</Button>}
+          {platform && !context.prepaidAvailable && <div className="po-action-row">
+            <Button variant="primary" disabled={!allowed || !completion.renewal.ready || Boolean(completion.invoice && completion.invoice.balance > 0)} onClick={() => void command('renew', {})}>{t('Apply renewal', 'تطبيق التجديد')}</Button>
+          </div>}
           <div className="apex-commercial-grid apex-compare">
           <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
           <h3 id="commercial-addons" tabIndex={-1}>{t('Add-ons', 'الإضافات')}</h3>

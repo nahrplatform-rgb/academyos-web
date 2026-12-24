@@ -134,10 +134,10 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
     <details className="apex-settlement-card" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>{t('Commercial reconciliation', 'تسوية الحسابات التجارية')}</summary>
       {open && (snapshot.refresh !== refresh
-        ? <p role="status">{t('Loading reconciliation…', 'جارٍ تحميل التسوية…')}</p>
+        ? <p className="po-note" role="status">{t('Loading reconciliation…', 'جارٍ تحميل التسوية…')}</p>
         : snapshot.totals
-          ? <dl className="apex-kpi-strip" style={{ marginBlockStart: '0.75rem', marginBlockEnd: 0 }}>{rows.map(([key, label]) => <div key={key}><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{label}</dt>
-            <dd style={{ margin: '0.25rem 0 0', fontWeight: 650 }}><bdi>{key === 'pendingClaims' ? snapshot.totals![key] : (snapshot.totals![key] / 100).toFixed(2)}</bdi></dd></div>)}</dl>
+          ? <dl className="po-inline-kpi" style={{ marginBlockStart: '0.75rem' }}>{rows.map(([key, label]) => <div key={key}><dt>{label}</dt>
+            <dd><bdi>{key === 'pendingClaims' ? snapshot.totals![key] : (snapshot.totals![key] / 100).toFixed(2)}</bdi></dd></div>)}</dl>
           : <p role="alert" className="apex-recovery-panel">{t('Reconciliation is unavailable.', 'التسوية غير متاحة.')}</p>)}
     </details>
     <details id="commercial-credits-refunds" className="apex-settlement-card" onToggle={event => setCreditsOpen(event.currentTarget.open)}>
@@ -296,10 +296,10 @@ function CreditsAndRefunds({ t, summary, allowed, command, onUpdated }: {
   };
 
   return <div style={{ display: 'grid', gap: '1rem', paddingBlockStart: '0.5rem' }}>
-    <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>
-      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Unapplied credit', 'الرصيد غير المخصص')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}><bdi>{(summary.unappliedCreditRemaining / 100).toFixed(2)}</bdi></dd></div>
-      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Refunded', 'المسترد')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}><bdi>{(summary.refundedTotal / 100).toFixed(2)}</bdi></dd></div>
-      <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Unpaid outstanding', 'المتبقي غير المدفوع')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 650 }}><bdi>{(summary.unpaidOutstandingTotal / 100).toFixed(2)}</bdi></dd></div>
+    <dl className="po-inline-kpi">
+      <div><dt>{t('Unapplied credit', 'الرصيد غير المخصص')}</dt><dd><bdi>{(summary.unappliedCreditRemaining / 100).toFixed(2)}</bdi></dd></div>
+      <div><dt>{t('Refunded', 'المسترد')}</dt><dd><bdi>{(summary.refundedTotal / 100).toFixed(2)}</bdi></dd></div>
+      <div><dt>{t('Unpaid outstanding', 'المتبقي غير المدفوع')}</dt><dd><bdi>{(summary.unpaidOutstandingTotal / 100).toFixed(2)}</bdi></dd></div>
     </dl>
 
     <section className="apex-plan-card" aria-labelledby="available-credits-title">

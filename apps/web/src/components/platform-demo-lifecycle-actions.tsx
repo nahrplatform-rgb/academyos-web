@@ -29,8 +29,8 @@ export default function PlatformDemoLifecycleActions({ demo, allowed, canReactiv
     void run(action, crypto.randomUUID(), demo.academyId);
   };
 
-  return <div className="apex-settlement-card" style={{ minWidth: 0, display: 'grid', gap: '0.65rem' }}>
-    <p id={descriptionId} style={{ margin: 0, color: 'var(--muted)' }}>
+  return <div style={{ minWidth: 0, display: 'grid', gap: '0.5rem' }}>
+    <p id={descriptionId} className="po-note">
       {demo.status === 'active' && t(
         'Holding pauses the preview and preserves the fictional snapshot.',
         'يوقف التعليق المعاينة ويحفظ البيانات الافتراضية.',

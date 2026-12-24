@@ -290,13 +290,20 @@ export default function PlatformOwnerCommercialOverview({ data, base, locale, t,
           </table></div>}
       </section>
       <section className="apex-planning-card portfolio-overview-card portfolio-attention-summary" aria-labelledby="commercial-attention-title">
-        <h2 id="commercial-attention-title">{t('Needs attention', 'يتطلب الانتباه')}</h2>
+        <div className="po-card-header">
+          <h2 id="commercial-attention-title">{t('Needs attention', 'يتطلب الانتباه')}</h2>
+          {(data.pendingCount > 0 || data.outstandingCount > 0) && (
+            <span className="po-pill" data-tone={data.pendingCount > 0 ? 'warning' : 'neutral'}>
+              <bdi>{data.pendingCount + data.outstandingCount}</bdi>
+            </span>
+          )}
+        </div>
         {data.pendingCount === 0 && data.outstandingCount === 0
-          ? <p>{t('No payment claims or outstanding invoices.', 'لا توجد طلبات دفع أو فواتير غير مسددة.')}</p>
+          ? <div className="po-empty-state"><p>{t('No payment claims or outstanding invoices.', 'لا توجد طلبات دفع أو فواتير غير مسددة.')}</p></div>
           : <>
-            {attentionRows.length > 0 && <ul style={rowsStyle} aria-label={t('Payment and invoice details', 'تفاصيل الدفع والفواتير')}>
-              {attentionRows.map(item => <li key={item.id} className="portfolio-attention-row">
-                <span style={{ display: 'grid', gap: '0.15rem', minInlineSize: 0 }}>
+            {attentionRows.length > 0 && <ul className="po-queue-list" aria-label={t('Payment and invoice details', 'تفاصيل الدفع والفواتير')}>
+              {attentionRows.map(item => <li key={item.id} className="po-queue-row portfolio-attention-row">
+                <span className="po-queue-row-main">
                   <a href={open(item.academy, item.prepaid ? item.invoiceId : undefined)} data-attention-key={item.id}
                     aria-label={item.hasClaim
                       ? t(`Review payment for ${item.name}`, `مراجعة دفعة ${item.name}`)
@@ -305,20 +312,22 @@ export default function PlatformOwnerCommercialOverview({ data, base, locale, t,
                         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                         onAcademyOpen?.(item.academy, event, undefined, item.prepaid ? item.invoiceId : undefined);
                       }}><bdi>{item.name}</bdi></a>
-                  {item.hasClaim
-                    ? <span className="portfolio-status-pill" data-tone="warning">{t('Claim pending', 'طلب معلّق')}</span>
-                    : <span className="portfolio-status-pill" data-tone="neutral">{t('Invoice due', 'فاتورة مستحقة')}</span>}
-                  {item.due && <small>{t('Due', 'استحقاق')} · <bdi>{item.due}</bdi></small>}
-                  {item.submitted && <small>{t('Submitted', 'قُدّم')} · <bdi>{item.submitted}</bdi></small>}
-                  {item.hasClaim && item.claimAmount !== item.amount && <small>
+                  <span className="po-queue-row-meta">
+                    {item.hasClaim
+                      ? <span className="portfolio-status-pill" data-tone="warning">{t('Claim pending', 'طلب معلّق')}</span>
+                      : <span className="portfolio-status-pill" data-tone="neutral">{t('Invoice due', 'فاتورة مستحقة')}</span>}
+                    {item.due && <small>{t('Due', 'استحقاق')} · <bdi>{item.due}</bdi></small>}
+                    {item.submitted && <small>{t('Submitted', 'قُدّم')} · <bdi>{item.submitted}</bdi></small>}
+                  </span>
+                  {item.hasClaim && item.claimAmount !== item.amount && <small className="po-note">
                     {t('Claim amount', 'مبلغ الطلب')} · <bdi>{amount(item.claimAmount!)}</bdi>
                   </small>}
                 </span>
-                <strong className="portfolio-attention-amount"><bdi>{amount(item.amount)}</bdi></strong>
+                <strong className="po-queue-row-end portfolio-attention-amount"><bdi>{amount(item.amount)}</bdi></strong>
               </li>)}
             </ul>}
             {(data.pendingCount > attentionRows.filter(item => item.hasClaim).length ||
-              data.outstandingCount > attentionRows.filter(item => item.hasInvoice).length) && <p role="status">
+              data.outstandingCount > attentionRows.filter(item => item.hasInvoice).length) && <p className="po-note" role="status">
               {t('More items are available in payment review.', 'تتوفر عناصر إضافية في مراجعة الدفع.')}
             </p>}
           </>}
@@ -426,39 +435,61 @@ export default function PlatformOwnerCommercialOverview({ data, base, locale, t,
         </div>
         <a href="#commercial-overview">{t('Back to business overview', 'العودة إلى نظرة الأعمال')}</a>
       </div>
-      <section hidden={!showClaims} id="commercial-claims" aria-labelledby="commercial-claims-title" className="apex-settlement-card" style={sectionStyle}>
-        <h2 id="commercial-claims-title">{t('Payment review', 'مراجعة الدفع')}</h2>
+      <section hidden={!showClaims} id="commercial-claims" aria-labelledby="commercial-claims-title" className="apex-settlement-card po-queue-card" style={sectionStyle}>
+        <div className="po-card-header">
+          <h2 id="commercial-claims-title">{t('Payment review', 'مراجعة الدفع')}</h2>
+          <span className="po-pill" data-tone={data.pendingCount > 0 ? 'warning' : 'success'}><bdi>{data.pendingCount}</bdi></span>
+        </div>
         {data.claims.length === 0
-          ? <p>{t('No claims awaiting review.', 'لا توجد طلبات تنتظر المراجعة.')}</p>
-          : <ul style={rowsStyle}>{data.claims.map(item => <li key={item.id} className="portfolio-attention-row">
-            <a href={open(item.academy, item.prepaid ? item.invoice : undefined, queueOrigin)}
-              data-queue-key={`claim:${item.id}`}
-              aria-label={t(`Review payment for ${item.name}`, `مراجعة دفعة ${item.name}`)}
-              onClick={event => {
-                if (!canOpenAcademy) { event.preventDefault(); return; }
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                onAcademyOpen?.(item.academy, event, queueOrigin, item.prepaid ? item.invoice : undefined);
-              }}><bdi>{item.name}</bdi></a>
-            <span className="portfolio-attention-amount"><bdi>{amount(item.amount)}</bdi> · <bdi>{item.submitted}</bdi></span>
+          ? <div className="po-empty-state"><p>{t('No claims awaiting review.', 'لا توجد طلبات تنتظر المراجعة.')}</p></div>
+          : <ul className="po-queue-list" style={rowsStyle}>{data.claims.map(item => <li key={item.id} className="po-queue-row portfolio-attention-row">
+            <span className="po-queue-row-main">
+              <a href={open(item.academy, item.prepaid ? item.invoice : undefined, queueOrigin)}
+                data-queue-key={`claim:${item.id}`}
+                aria-label={t(`Review payment for ${item.name}`, `مراجعة دفعة ${item.name}`)}
+                onClick={event => {
+                  if (!canOpenAcademy) { event.preventDefault(); return; }
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  onAcademyOpen?.(item.academy, event, queueOrigin, item.prepaid ? item.invoice : undefined);
+                }}><bdi>{item.name}</bdi></a>
+              <span className="po-queue-row-meta">
+                <span className="po-pill" data-tone="warning">{t('Claim pending', 'طلب معلّق')}</span>
+                <small>{t('Submitted', 'قُدّم')} · <bdi>{item.submitted}</bdi></small>
+              </span>
+            </span>
+            <span className="po-queue-row-end portfolio-attention-amount">
+              <strong><bdi>{amount(item.amount)}</bdi></strong>
+            </span>
           </li>)}</ul>}
-        {data.pendingCount > data.claims.length && <p>{t(`Showing ${data.claims.length} of ${data.pendingCount} claims.`, `عرض ${data.claims.length} من ${data.pendingCount} طلباً.`)}</p>}
+        {data.pendingCount > data.claims.length && <p className="po-note">{t(`Showing ${data.claims.length} of ${data.pendingCount} claims.`, `عرض ${data.claims.length} من ${data.pendingCount} طلباً.`)}</p>}
       </section>
-      <section hidden={!showInvoices} id="commercial-invoices" aria-labelledby="commercial-invoices-title" className="apex-settlement-card" style={sectionStyle}>
-        <h2 id="commercial-invoices-title">{t('Outstanding invoices', 'الفواتير غير المسددة')}</h2>
+      <section hidden={!showInvoices} id="commercial-invoices" aria-labelledby="commercial-invoices-title" className="apex-settlement-card po-queue-card" style={sectionStyle}>
+        <div className="po-card-header">
+          <h2 id="commercial-invoices-title">{t('Outstanding invoices', 'الفواتير غير المسددة')}</h2>
+          <span className="po-pill" data-tone={data.outstandingCount > 0 ? 'neutral' : 'success'}><bdi>{data.outstandingCount}</bdi></span>
+        </div>
         {data.outstanding.length === 0
-          ? <p>{t('No outstanding invoices.', 'لا توجد فواتير غير مسددة.')}</p>
-          : <ul style={rowsStyle}>{data.outstanding.map(item => <li key={item.id} className="portfolio-attention-row">
-            <a href={open(item.academy, item.prepaid ? item.id : undefined, queueOrigin)}
-              data-queue-key={`invoice:${item.id}`}
-              aria-label={t(`Open invoice for ${item.name}`, `فتح فاتورة ${item.name}`)}
-              onClick={event => {
-                if (!canOpenAcademy) { event.preventDefault(); return; }
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                onAcademyOpen?.(item.academy, event, queueOrigin, item.prepaid ? item.id : undefined);
-              }}><bdi>{item.name}</bdi></a>
-            <span className="portfolio-attention-amount"><bdi>{amount(item.amount)}</bdi> · <bdi>{item.due}</bdi></span>
+          ? <div className="po-empty-state"><p>{t('No outstanding invoices.', 'لا توجد فواتير غير مسددة.')}</p></div>
+          : <ul className="po-queue-list" style={rowsStyle}>{data.outstanding.map(item => <li key={item.id} className="po-queue-row portfolio-attention-row">
+            <span className="po-queue-row-main">
+              <a href={open(item.academy, item.prepaid ? item.id : undefined, queueOrigin)}
+                data-queue-key={`invoice:${item.id}`}
+                aria-label={t(`Open invoice for ${item.name}`, `فتح فاتورة ${item.name}`)}
+                onClick={event => {
+                  if (!canOpenAcademy) { event.preventDefault(); return; }
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  onAcademyOpen?.(item.academy, event, queueOrigin, item.prepaid ? item.id : undefined);
+                }}><bdi>{item.name}</bdi></a>
+              <span className="po-queue-row-meta">
+                <span className="po-pill" data-tone="neutral">{t('Invoice due', 'فاتورة مستحقة')}</span>
+                <small>{t('Due', 'استحقاق')} · <bdi>{item.due}</bdi></small>
+              </span>
+            </span>
+            <span className="po-queue-row-end portfolio-attention-amount">
+              <strong><bdi>{amount(item.amount)}</bdi></strong>
+            </span>
           </li>)}</ul>}
-        {data.outstandingCount > data.outstanding.length && <p>{t(`Showing ${data.outstanding.length} of ${data.outstandingCount} invoices.`, `عرض ${data.outstanding.length} من ${data.outstandingCount} فاتورة.`)}</p>}
+        {data.outstandingCount > data.outstanding.length && <p className="po-note">{t(`Showing ${data.outstanding.length} of ${data.outstandingCount} invoices.`, `عرض ${data.outstanding.length} من ${data.outstandingCount} فاتورة.`)}</p>}
       </section>
     </div>
     {destination === 'finance' && <section id="commercial-finance" className="apex-settlement-card commercial-panel">
@@ -514,11 +545,11 @@ function CommercialFinance({ amount, t, read }: {
   ];
 
   return <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
-    <p style={{ margin: 0 }}>{t('Totals are separated and do not mix invoiced amounts, confirmed cash, unapplied credits, or refunds.', 'المجاميع مفصولة بدقة ولا تخلط بين المفوتر والنقد المؤكد والأرصدة غير المخصصة والاستردادات.')}</p>
+    <p className="po-note">{t('Totals are separated and do not mix invoiced amounts, confirmed cash, unapplied credits, or refunds.', 'المجاميع مفصولة بدقة ولا تخلط بين المفوتر والنقد المؤكد والأرصدة غير المخصصة والاستردادات.')}</p>
     <dl className="apex-mrr-strip apex-kpi-strip" style={{ marginBlock: 0 }}>
       {metrics.map(([label, value]) => <div key={label}>
         <dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{label}</dt>
-        <dd style={{ margin: '0.25rem 0 0', fontSize: '1.1rem', fontWeight: 650 }}><bdi>{value}</bdi></dd>
+        <dd style={{ margin: '0.2rem 0 0', fontSize: '1.08rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}><bdi>{value}</bdi></dd>
       </div>)}
     </dl>
   </div>;
@@ -610,14 +641,12 @@ function CommercialAudit({ base, labels, t, read, academyId }: {
       setCopyStatus(t('Could not copy the operation reference.', 'تعذر نسخ مرجع العملية.'));
     }
   }, [t]);
-  const rowsStyle = { listStyle: 'none', margin: 0, padding: 0 };
-  const rowStyle = { display: 'flex', flexWrap: 'wrap' as const, alignItems: 'baseline', justifyContent: 'space-between', gap: '0.25rem 1rem', paddingBlock: '0.5rem', borderBlockEnd: '1px solid var(--line)', overflowWrap: 'anywhere' as const };
   return <>
-    {state === 'loading' && <p role="status">{t('Loading audit history…', 'جارٍ تحميل سجل التدقيق…')}</p>}
-    {state === 'failed' && <div><p role="alert">{t('Audit history is unavailable.', 'سجل التدقيق غير متاح.')}</p>
+    {state === 'loading' && <p className="po-note" role="status">{t('Loading audit history…', 'جارٍ تحميل سجل التدقيق…')}</p>}
+    {state === 'failed' && <div className="apex-recovery-panel"><p role="alert">{t('Audit history is unavailable.', 'سجل التدقيق غير متاح.')}</p>
       <Button onClick={() => load(retryContext.before, retryContext.filter)}>{t('Try again', 'حاول مجدداً')}</Button></div>}
     {state === 'ready' && <>
-      <div className="commercial-audit-tools">
+      <div className="commercial-audit-tools po-audit-tools">
         <label>
           <span>{t('Event type', 'نوع الحدث')}</span>
           <Select aria-label={t('Filter commercial events by type', 'تصفية الأحداث التجارية حسب النوع')}
@@ -630,16 +659,16 @@ function CommercialAudit({ base, labels, t, read, academyId }: {
             {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </Select>
         </label>
-        <p>{t('Commercial events', 'الأحداث التجارية')}: <bdi>{page.total}</bdi></p>
+        <p>{t('Commercial events', 'الأحداث التجارية')}: <strong><bdi>{page.total}</bdi></strong></p>
       </div>
       {page.items.length === 0
-        ? <p>{t('No commercial events yet.', 'لا توجد أحداث تجارية بعد.')}</p>
-        : <ul style={rowsStyle}>{page.items.map(item => <li key={item.id} style={rowStyle}>
+        ? <div className="po-empty-state"><p>{t('No commercial events yet.', 'لا توجد أحداث تجارية بعد.')}</p></div>
+        : <ul className="po-audit-list">{page.items.map(item => <li key={item.id} className="po-audit-row">
           <details>
             <summary>{labels[item.event] ?? t('Commercial event', 'حدث تجاري')}</summary>
-            <div className="commercial-audit-event-detail">
+            <div className="commercial-audit-event-detail po-audit-detail">
               <bdi>{item.event}</bdi>
-              {item.operation && <div className="commercial-audit-operation">
+              {item.operation && <div className="commercial-audit-operation po-audit-operation">
                 <span>{t('Operation reference', 'مرجع العملية')}</span>
                 <bdi dir="ltr"><code>{item.operation}</code></bdi>
                 <Button type="button" onClick={() => { if (item.operation) void copyOperation(item.operation); }}>
@@ -651,8 +680,8 @@ function CommercialAudit({ base, labels, t, read, academyId }: {
           <time dateTime={item.at}>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.at))}</time>
           {item.academy && <a href={`${base}?academy=${item.academy}&from=audit#academy-billing`}>{item.academyName ?? t('Open academy', 'فتح الأكاديمية')}</a>}
         </li>)}</ul>}
-      {copyStatus && <p className="commercial-audit-copy-status" role="status" aria-live="polite">{copyStatus}</p>}
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      {copyStatus && <p className="commercial-audit-copy-status po-note" role="status" aria-live="polite">{copyStatus}</p>}
+      <div className="po-action-row" style={{ marginBlockStart: '0.65rem' }}>
         {page.before !== null && <Button type="button" onClick={() => load(null, eventFilter)}>{t('First page', 'الصفحة الأولى')}</Button>}
         {page.nextBefore !== null && page.items.length > 0 &&
           <Button type="button" onClick={() => load(page.nextBefore, eventFilter)}>{t('Older events', 'أحداث أقدم')}</Button>}

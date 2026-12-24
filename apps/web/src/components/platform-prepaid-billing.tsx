@@ -186,34 +186,50 @@ function ClaimReview({ claim, view, methods, t, allowed, read, command }: {
       decision, credited: decision === 'accepted' && credited });
   }
 
-  return <article className="apex-plan-card" style={{ display: 'grid', gap: '0.5rem' }}>
-    <h4>{t('Payment claim', 'طلب الدفع')} <bdi>{claim.reference}</bdi></h4>
-    <p>{method ? t(method.en, method.ar) : claim.method} · <bdi>{money(claim.amount)}</bdi> · <bdi>{claim.transferredOn}</bdi></p>
-    <p>{t('Sender', 'المرسل')} <bdi>{claim.sender}</bdi></p>
-    <p role={pending ? 'status' : undefined}>{pending ? t('Payment pending review', 'الدفع قيد المراجعة')
-      : claim.state === 'accepted' ? t('Payment approved', 'تم اعتماد الدفع') : t('Payment rejected', 'رُفض الدفع')}</p>
-    {claim.reason && <p>{t('Review reason', 'سبب المراجعة')} <bdi>{claim.reason}</bdi></p>}
-    {claim.outcome === 'underpayment' && <p>{t('Underpayment. Keep the invoice due and record a reason when rejecting.', 'المبلغ ناقص. أبقِ الفاتورة مستحقة وسجّل السبب عند الرفض.')}</p>}
-    {claim.outcome === 'overpayment' && <p>{t('The confirmed excess is held as unapplied credit.', 'يُحفظ المبلغ الزائد المؤكد كرصيد دائن غير مستخدم.')}</p>}
-    {claim.proofStatus === 'available' ? <>
-      <Button disabled={blocked} onClick={() => void openProof()}>{t('View private proof', 'عرض إثبات الدفع الخاص')}</Button>
-      {error && <p role="alert">{t('The private proof could not be opened.', 'تعذر فتح إثبات الدفع الخاص.')}</p>}
-      {image && <div>
-        <picture><img src={image} alt={t('Private payment proof', 'إثبات الدفع الخاص')} width={520}
-          style={{ maxWidth: '100%', height: 'auto', display: 'block' }} /></picture>
-        <Button onClick={closeProof}>{t('Close proof', 'إغلاق الإثبات')}</Button>
-      </div>}
-    </> : <p>{claim.proofStatus === 'expired' ? t('Proof retention has expired.', 'انتهت مدة الاحتفاظ بالإثبات.')
-      : t('The expired proof was deleted.', 'حُذف الإثبات بعد انتهاء مدة الاحتفاظ.')}</p>}
-    {platform && claim.proofStatus === 'expired' && <Button disabled={blocked}
-      onClick={() => void command('prepaid_purge_proof', { claim: claim.id })}>{t('Delete expired proof', 'حذف الإثبات منتهي الصلاحية')}</Button>}
-    {platform && pending && <div style={fieldsStyle}>
+  return <article className="apex-plan-card po-claim-card">
+    <div className="po-card-header">
+      <div>
+        <h4 style={{ margin: 0 }}>{t('Payment claim', 'طلب الدفع')} <bdi>{claim.reference}</bdi></h4>
+        <div className="po-meta-strip" style={{ marginBlockStart: '0.2rem' }}>
+          <span>{method ? t(method.en, method.ar) : claim.method}</span>
+          <span aria-hidden="true">·</span>
+          <strong><bdi>{money(claim.amount)}</bdi></strong>
+          <span aria-hidden="true">·</span>
+          <span><bdi>{claim.transferredOn}</bdi></span>
+          <span aria-hidden="true">·</span>
+          <span>{t('Sender', 'المرسل')} <strong><bdi>{claim.sender}</bdi></strong></span>
+        </div>
+      </div>
+      <span role={pending ? 'status' : undefined} className="po-pill" data-tone={pending ? 'warning' : claim.state === 'accepted' ? 'success' : 'error'}>
+        {pending ? t('Payment pending review', 'الدفع قيد المراجعة')
+          : claim.state === 'accepted' ? t('Payment approved', 'تم اعتماد الدفع') : t('Payment rejected', 'رُفض الدفع')}
+      </span>
+    </div>
+    {claim.reason && <p className="po-note"><strong>{t('Review reason', 'سبب المراجعة')}:</strong> <bdi>{claim.reason}</bdi></p>}
+    {claim.outcome === 'underpayment' && <p className="po-note">{t('Underpayment. Keep the invoice due and record a reason when rejecting.', 'المبلغ ناقص. أبقِ الفاتورة مستحقة وسجّل السبب عند الرفض.')}</p>}
+    {claim.outcome === 'overpayment' && <p className="po-note">{t('The confirmed excess is held as unapplied credit.', 'يُحفظ المبلغ الزائد المؤكد كرصيد دائن غير مستخدم.')}</p>}
+    <div className="po-action-row">
+      {claim.proofStatus === 'available' ? (
+        <Button disabled={blocked} onClick={() => void openProof()}>{t('View private proof', 'عرض إثبات الدفع الخاص')}</Button>
+      ) : (
+        <span className="po-note">{claim.proofStatus === 'expired' ? t('Proof retention has expired.', 'انتهت مدة الاحتفاظ بالإثبات.')
+          : t('The expired proof was deleted.', 'حُذف الإثبات بعد انتهاء مدة الاحتفاظ.')}</span>
+      )}
+      {platform && claim.proofStatus === 'expired' && <Button disabled={blocked}
+        onClick={() => void command('prepaid_purge_proof', { claim: claim.id })}>{t('Delete expired proof', 'حذف الإثبات منتهي الصلاحية')}</Button>}
+    </div>
+    {error && <p role="alert" className="po-note">{t('The private proof could not be opened.', 'تعذر فتح إثبات الدفع الخاص.')}</p>}
+    {image && <div className="po-prepaid-proof-frame">
+      <picture><img src={image} alt={t('Private payment proof', 'إثبات الدفع الخاص')} width={520} /></picture>
+      <Button onClick={closeProof}>{t('Close proof', 'إغلاق الإثبات')}</Button>
+    </div>}
+    {platform && pending && <div className="po-claim-review-box">
       <label>{t('Review reason', 'سبب المراجعة')} <Input required value={reason} maxLength={300} disabled={blocked}
         onChange={event => setReason(event.target.value)} /></label>
       <label><input type="checkbox" checked={credited} disabled={blocked || !proofChecked || claim.outcome === 'underpayment'}
         onChange={event => setCredited(event.target.checked)} /> {t('I confirmed the stated amount was credited to the account.', 'أؤكد قيد المبلغ المذكور فعلياً في الحساب.')}</label>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <Button disabled={blocked || !proofChecked || !credited || !reason.trim() || claim.outcome === 'underpayment'}
+      <div className="po-action-row">
+        <Button variant="primary" disabled={blocked || !proofChecked || !credited || !reason.trim() || claim.outcome === 'underpayment'}
           onClick={() => void review('accepted')}>{t('Approve payment', 'اعتماد الدفع')}</Button>
         <Button disabled={blocked || !reason.trim()} onClick={() => void review('rejected')}>{t('Reject payment', 'رفض الدفع')}</Button>
       </div>
@@ -292,16 +308,25 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
     expired: t('Expired invoice', 'فاتورة منتهية'), superseded: t('Replaced invoice', 'فاتورة مستبدلة'),
   };
   return <section className="apex-planning-card" style={{ display: 'grid', gap: '1rem' }}>
-    <div className="apex-studio-title">
-      <span className="apex-role-badge">{t('Prepaid cycle', 'الدفع المسبق')}</span>
-      <h2 style={{ margin: 0 }}>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
+    <div className="po-card-header">
+      <div className="apex-studio-title">
+        <span className="apex-role-badge">{t('Prepaid cycle', 'الدفع المسبق')}</span>
+        <h2 style={{ margin: 0 }}>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
+      </div>
+      {(platform || data.creditBalance > 0) && (
+        <span className="po-pill" data-tone={data.creditBalance > 0 ? 'info' : 'neutral'}>
+          {t('Unapplied payment credit', 'رصيد الدفع الدائن غير المستخدم')} <bdi>{money(data.creditBalance)}</bdi>
+        </span>
+      )}
     </div>
-    <div className="apex-kpi-strip">
-      <div><p style={{ margin: 0 }}>{t('Paid through', 'مدفوع حتى')} <bdi>{data.paidThrough ?? '—'}</bdi> · {t('Coverage days remaining', 'أيام التغطية المتبقية')} {data.daysRemaining}</p></div>
-      <div><p style={{ margin: 0 }}>{t('Automatic renewal is off. Each invoice requires a separate manual payment.', 'التجديد التلقائي متوقف. تتطلب كل فاتورة دفعة يدوية منفصلة.')}</p></div>
-    </div>
-    {platform && data.needsCycleInvoice && <Button disabled={!canAct} onClick={() => void command('prepaid_cycle', { view })}>
-      {t('Issue next invoice', 'إصدار الفاتورة التالية')}</Button>}
+    <dl className="po-inline-kpi">
+      <div><dt>{t('Paid through', 'مدفوع حتى')}</dt><dd><bdi>{data.paidThrough ?? '—'}</bdi></dd></div>
+      <div><dt>{t('Coverage days remaining', 'أيام التغطية المتبقية')}</dt><dd><bdi>{data.daysRemaining}</bdi></dd></div>
+      <div><dt>{t('Renewal mode', 'وضع التجديد')}</dt><dd style={{ fontSize: '0.84rem', fontWeight: 600 }}>{t('Manual payment per invoice', 'دفع يدوي لكل فاتورة')}</dd></div>
+    </dl>
+    <p className="po-note">{t('Automatic renewal is off. Each invoice requires a separate manual payment.', 'التجديد التلقائي متوقف. تتطلب كل فاتورة دفعة يدوية منفصلة.')}</p>
+    {platform && data.needsCycleInvoice && <div className="po-action-row"><Button variant="primary" disabled={!canAct} onClick={() => void command('prepaid_cycle', { view })}>
+      {t('Issue next invoice', 'إصدار الفاتورة التالية')}</Button></div>}
     {canChoose && <div className="apex-plan-card" style={{ display: 'grid', gap: '0.75rem' }}>
       <label>{t('Prepaid term', 'مدة الدفع المسبق')} <Select value={term} disabled={!canAct}
         onChange={event => setTerm(event.target.value ? Number(event.target.value) as PrepaidMonths : '')}>
@@ -333,22 +358,39 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
       {data.invoices.map(item => <option key={item.id} value={item.id}>{item.start} – {item.end} · {state[item.state]}</option>)}
     </Select></label>}
     <PrepaidHistory {...{ t, read, view, refresh }} section="invoices" allowed={canAct} stateLabels={state} onInvoice={selectInvoice} />
-    {invoice && <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.75rem' }}>
-      <h3 ref={invoiceHeading} tabIndex={-1} style={{ margin: 0 }}>{t('Prepaid invoice', 'فاتورة الدفع المسبق')}</h3>
-      {invoiceId && <Button disabled={!canAct} onClick={() => {
-        moveFocus.current = 'archive';
-        setInvoiceId('');
-      }}>{t('Back to current invoice', 'العودة إلى الفاتورة الحالية')}</Button>}
-      <p><bdi>{invoice.id}</bdi> · {t('Amounts in fictional units', 'المبالغ بوحدات افتراضية')}</p>
-      <p>{t('Plan version', 'إصدار الخطة')} {invoice.planVersion} · {t('Covered months', 'الأشهر المشمولة')} {invoice.months} ·
-        {' '}{t('Monthly plan price', 'سعر الخطة شهرياً')} <bdi>{money(invoice.monthlyPrice)}</bdi></p>
-      <p>{t('Covered dates', 'تواريخ التغطية')} <bdi>{invoice.start} – {invoice.end}</bdi></p>
-      <p>{t('Total', 'الإجمالي')} <bdi>{money(invoice.amount)}</bdi> · {t('Balance due', 'الرصيد المستحق')} <bdi>{money(invoice.state === 'superseded' ? 0 : invoice.amount - invoice.paid)}</bdi></p>
-      <p>{state[invoice.state]} · {t('Due date', 'تاريخ الاستحقاق')} <bdi>{invoice.due}</bdi> · {t('Payment claim deadline', 'آخر موعد لتقديم طلب الدفع')} <bdi>{invoice.expiresOn}</bdi></p>
-      <p>{policyLabel(invoice.cancellationPolicy, t)}</p>
-      {invoice.unusedFullMonths !== null && <p>{t('Unused full months eligible for refund review', 'قيمة الأشهر الكاملة المتبقية لمراجعة الاسترداد')} <bdi>{money(invoice.unusedFullMonths)}</bdi></p>}
+    {invoice && <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.85rem' }}>
+      <div className="po-invoice-header">
+        <div>
+          <h3 ref={invoiceHeading} tabIndex={-1} style={{ margin: 0 }}>{t('Prepaid invoice', 'فاتورة الدفع المسبق')}</h3>
+          <p className="po-invoice-id" style={{ margin: '0.2rem 0 0' }}><bdi>{invoice.id}</bdi> · {t('Amounts in fictional units', 'المبالغ بوحدات افتراضية')}</p>
+        </div>
+        <div className="po-action-row">
+          <span className="po-pill" data-tone={invoice.state === 'paid' ? 'success' : invoice.state === 'pending' ? 'warning' : invoice.state === 'due' ? 'info' : 'neutral'}>
+            {state[invoice.state]}
+          </span>
+          {invoiceId && <Button disabled={!canAct} onClick={() => {
+            moveFocus.current = 'archive';
+            setInvoiceId('');
+          }}>{t('Back to current invoice', 'العودة إلى الفاتورة الحالية')}</Button>}
+        </div>
+      </div>
+      <dl className="po-inline-kpi">
+        <div><dt>{t('Total', 'الإجمالي')}</dt><dd><bdi>{money(invoice.amount)}</bdi></dd></div>
+        <div><dt>{t('Balance due', 'الرصيد المستحق')}</dt><dd><bdi>{money(invoice.state === 'superseded' ? 0 : invoice.amount - invoice.paid)}</bdi></dd></div>
+        <div><dt>{t('Monthly plan price', 'سعر الخطة شهرياً')}</dt><dd><bdi>{money(invoice.monthlyPrice)}</bdi></dd></div>
+        <div><dt>{t('Covered months', 'الأشهر المشمولة')}</dt><dd><bdi>{invoice.months}</bdi></dd></div>
+      </dl>
+      <dl className="po-kv-grid">
+        <div><dt>{t('Plan version', 'إصدار الخطة')}</dt><dd><bdi>{invoice.planVersion}</bdi></dd></div>
+        <div><dt>{t('Covered dates', 'تواريخ التغطية')}</dt><dd><bdi>{invoice.start} – {invoice.end}</bdi></dd></div>
+        <div><dt>{t('Due date', 'تاريخ الاستحقاق')}</dt><dd><bdi>{invoice.due}</bdi></dd></div>
+        <div><dt>{t('Payment claim deadline', 'آخر موعد لتقديم طلب الدفع')}</dt><dd><bdi>{invoice.expiresOn}</bdi></dd></div>
+        {invoice.settlementId && <div><dt>{t('Settlement', 'التسوية')}</dt><dd><bdi>{invoice.settlementId}</bdi></dd></div>}
+        {invoice.settlementId && <div><dt>{t('Applied to invoice', 'المبلغ المخصص للفاتورة')}</dt><dd><bdi>{money(invoice.paid)}</bdi></dd></div>}
+      </dl>
+      <p className="po-note">{policyLabel(invoice.cancellationPolicy, t)}</p>
+      {invoice.unusedFullMonths !== null && <p className="po-note">{t('Unused full months eligible for refund review', 'قيمة الأشهر الكاملة المتبقية لمراجعة الاسترداد')} <strong><bdi>{money(invoice.unusedFullMonths)}</bdi></strong></p>}
       <details><summary>{t('Invoice lines', 'بنود الفاتورة')}</summary><Lines lines={data.lines} t={t} /></details>
-      {invoice.settlementId && <p>{t('Settlement', 'التسوية')} <bdi>{invoice.settlementId}</bdi> · {t('Applied to invoice', 'المبلغ المخصص للفاتورة')} <bdi>{money(invoice.paid)}</bdi></p>}
       <PrepaidDocuments key={invoice.id} {...{ t, view, academy, locale }} invoice={invoice.id}
         receipt={invoice.state === 'paid' && Boolean(invoice.settlementId)} allowed={canAct} />
       {data.claims.map(claim => <ClaimReview key={`${claim.id}:${claim.version}:${claim.proofStatus}`}
@@ -356,13 +398,16 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
       {!platform && invoice.state === 'due' && !invoiceId &&
         <ClaimForm key={invoice.id} {...{ invoice, methods: data.methods, today: data.today, command, t }} allowed={canAct} />}
     </div>}
-    {(platform || data.creditBalance > 0) && <p className="apex-role-badge">{t('Unapplied payment credit', 'رصيد الدفع الدائن غير المستخدم')} <bdi>{money(data.creditBalance)}</bdi></p>}
-    {platform && financeInvoice && <section className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
-      <h3>{t('Prepaid finance', 'مالية الدفع المسبق')}</h3>
-      <p>{t('Covered dates', 'تواريخ التغطية')} <bdi>{financeInvoice.start} – {financeInvoice.end}</bdi></p>
-      <p>{t('Cash collected upfront', 'النقد المحصّل مقدماً')} <bdi>{money(financeInvoice.cash)}</bdi> · <bdi>{financeInvoice.transferredOn}</bdi></p>
-      <p>{t('Revenue recognized to date', 'الإيراد المعترف به حتى اليوم')} <bdi>{money(recognized)}</bdi> ·
-        {' '}{t('Remaining prepaid revenue', 'الإيراد المدفوع مقدماً المتبقي')} <bdi>{money(financeInvoice.paid - recognized)}</bdi></p>
+    {platform && financeInvoice && <section className="apex-settlement-card" style={{ display: 'grid', gap: '0.75rem' }}>
+      <div className="po-card-header">
+        <h3>{t('Prepaid finance', 'مالية الدفع المسبق')}</h3>
+        <span className="po-note"><bdi>{financeInvoice.start} – {financeInvoice.end}</bdi></span>
+      </div>
+      <dl className="po-inline-kpi">
+        <div><dt>{t('Cash collected upfront', 'النقد المحصّل مقدماً')}</dt><dd><bdi>{money(financeInvoice.cash)}</bdi></dd></div>
+        <div><dt>{t('Revenue recognized to date', 'الإيراد المعترف به حتى اليوم')}</dt><dd><bdi>{money(recognized)}</bdi></dd></div>
+        <div><dt>{t('Remaining prepaid revenue', 'الإيراد المدفوع مقدماً المتبقي')}</dt><dd><bdi>{money(financeInvoice.paid - recognized)}</bdi></dd></div>
+      </dl>
       <div style={{ overflowX: 'auto' }}><table className="workspace-table"><caption>{t('Revenue by service month', 'الإيراد حسب شهر الخدمة')}</caption>
         <thead><tr><th scope="col">{t('Service month start', 'بداية شهر الخدمة')}</th><th scope="col">{t('Allocated', 'المخصص')}</th>
           <th scope="col">{t('Recognized', 'المعترف به')}</th></tr></thead>

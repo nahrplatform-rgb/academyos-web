@@ -164,27 +164,27 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run, initi
     return terms.join(' · ');
   }
   return <section id="commercial-catalog" aria-label={t('Product catalog', 'كتالوج المنتجات')} className="apex-planning-card">
-      <div className="catalog-intro">
-        <div>
+      <div className="catalog-toolbar">
+        <div className="catalog-intro">
           <h2>{t('Offer versions', 'إصدارات العروض')}</h2>
           <p>{t('Versioned offers. Publish new terms without rewriting accepted agreements.', 'عروض بإصدارات. انشر شروطاً جديدة دون تغيير الاتفاقيات المقبولة.')}</p>
         </div>
-      </div>
-      <div className="catalog-header-actions">
-        <div className="apex-tabs catalog-kind-switch" role="group" aria-label={t('Catalog type', 'نوع الكتالوج')}>
-          <Button type="button" variant={catalogKind === 'plan' ? 'primary' : 'default'} disabled={Boolean(draft) || Boolean(confirmation)}
-            aria-pressed={catalogKind === 'plan'} onClick={() => { setCatalogKind('plan'); onKindChange('plan'); setConfirmation(null); }}>
-            {t('Plans', 'الخطط')}
-          </Button>
-          <Button type="button" variant={catalogKind === 'addon' ? 'primary' : 'default'} disabled={Boolean(draft) || Boolean(confirmation)}
-            aria-pressed={catalogKind === 'addon'} onClick={() => { setCatalogKind('addon'); onKindChange('addon'); setConfirmation(null); }}>
-            {t('Add-ons', 'الإضافات')}
-          </Button>
+        <div className="catalog-header-actions">
+          <div className="apex-tabs catalog-kind-switch" role="group" aria-label={t('Catalog type', 'نوع الكتالوج')}>
+            <Button type="button" variant={catalogKind === 'plan' ? 'primary' : 'default'} disabled={Boolean(draft) || Boolean(confirmation)}
+              aria-pressed={catalogKind === 'plan'} onClick={() => { setCatalogKind('plan'); onKindChange('plan'); setConfirmation(null); }}>
+              {t('Plans', 'الخطط')}
+            </Button>
+            <Button type="button" variant={catalogKind === 'addon' ? 'primary' : 'default'} disabled={Boolean(draft) || Boolean(confirmation)}
+              aria-pressed={catalogKind === 'addon'} onClick={() => { setCatalogKind('addon'); onKindChange('addon'); setConfirmation(null); }}>
+              {t('Add-ons', 'الإضافات')}
+            </Button>
+          </div>
+          <Button variant="primary" disabled={!allowed || Boolean(draft) || Boolean(confirmation)} onClick={event => {
+            setConfirmation(null);
+            openDraft(catalogKind, undefined, event.currentTarget);
+          }}>{catalogKind === 'plan' ? t('New plan draft', 'مسودة خطة جديدة') : t('New add-on draft', 'مسودة إضافة جديدة')}</Button>
         </div>
-        <Button disabled={!allowed || Boolean(draft) || Boolean(confirmation)} onClick={event => {
-          setConfirmation(null);
-          openDraft(catalogKind, undefined, event.currentTarget);
-        }}>{catalogKind === 'plan' ? t('New plan draft', 'مسودة خطة جديدة') : t('New add-on draft', 'مسودة إضافة جديدة')}</Button>
       </div>
     <dialog ref={draftDialog} className="apex-catalog-dialog" aria-labelledby="catalog-draft-title" dir={t('ltr', 'rtl')}
       onCancel={event => { event.preventDefault(); setDraft(null); }}>
@@ -389,9 +389,7 @@ function CatalogProviderIdsForm({ item, allowed, t, run }: {
   const normalizedWhop = trimmedWhop === '' ? null : trimmedWhop;
   const whopValid = normalizedWhop === null || (normalizedWhop.length >= 3 && normalizedWhop.length <= 120);
 
-  return <details style={{ marginBlockStart: '0.5rem' }}>
-    <summary>{t('Link Paymob / Whop plan IDs', 'ربط معرفات Paymob / Whop')}</summary>
-    <form onSubmit={async event => {
+  return <form className="catalog-provider-form" onSubmit={async event => {
       event.preventDefault();
       if (!allowed || saving || !paymobValid || !whopValid) return;
       setSaving(true);
@@ -402,7 +400,7 @@ function CatalogProviderIdsForm({ item, allowed, t, run }: {
           whopPlanId: normalizedWhop,
         });
       } finally { setSaving(false); }
-    }} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'end', marginBlockStart: '0.5rem' }}>
+    }}>
       <label>{t('Paymob plan ID', 'معرّف خطة Paymob')} <Input type="number" name="paymobPlanId" min="1" max="2147483647" step="1"
         inputMode="numeric" value={paymobPlanId} disabled={!allowed || saving} placeholder="12345"
         onChange={event => setPaymobPlanId(event.target.value)} /></label>
@@ -412,6 +410,5 @@ function CatalogProviderIdsForm({ item, allowed, t, run }: {
       <Button type="submit" disabled={!allowed || saving || !paymobValid || !whopValid}>
         {saving ? t('Saving…', 'جارٍ الحفظ…') : t('Save provider IDs', 'حفظ معرفات المزودين')}
       </Button>
-    </form>
-  </details>;
+    </form>;
 }
