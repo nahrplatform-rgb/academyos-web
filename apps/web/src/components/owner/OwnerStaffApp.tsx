@@ -1,0 +1,430 @@
+'use client';
+
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useWorkspaceSubject } from '../workspace-runtime';
+import { useToast } from '../ui/toast';
+import { SkeletonPage } from '../ui/skeleton';
+import OwnerDrawer from './OwnerDrawer';
+
+type Appointment = {
+  id: string;
+  recipient: string;
+  state: string;
+  delivery: string;
+  version: number;
+  expires_at: string;
+  display_name: string;
+  branch_name: string;
+};
+
+type OwnerListPayload = {
+  items?: Appointment[];
+  more?: boolean;
+  branch?: { branch_id: string; branch_name: string };
+};
+
+type FilterKey = 'all' | 'active' | 'pending' | 'delivery';
+
+type Props = {
+  locale: string;
+  academy: string;
+};
+
+async function trainersApi<T>(body: Record<string, unknown>): Promise<T> {
+  const res = await fetch('/api/trainers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json || typeof json !== 'object' || !('data' in json)) {
+    throw new Error(res.status === 403 ? 'denied' : typeof json?.error === 'string' ? json.error : 'unavailable');
+  }
+  return json.data as T;
+}
+
+export default function OwnerStaffApp({ locale, academy }: Props) {
+  const ar = locale === 'ar';
+  const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
+  const subject = useWorkspaceSubject() ?? 'owner';
+  const { showToast } = useToast();
+  const storageKey = `academyos:owner-staff:${subject}:${academy}`;
+
+  const [items, setItems] = useState<Appointment[]>([]);
+  const [branch, setBranch] = useState<{ branch_id: string; branch_name: string } | null>(null);
+  const [more, setMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [filter, setFilter] = useState<FilterKey>('all');
+  const [query, setQuery] = useState('');
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [appointOpen, setAppointOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+
+  const [reason, setReason] = useState('');
+  const [confirmKind, setConfirmKind] = useState<'end' | 'revoke' | null>(null);
+  const [pendingOp, setPendingOp] = useState<string | null>(null);
+
+  const load = useCallback(async (append = false) => {
+    setLoading(true);
+    setError('');
+    try {
+      const after = append ? items.at(-1)?.id : undefined;
+      const data = await trainersApi<OwnerListPayload>({
+        action: 'owner-list',
+        academy,
+        ...(after ? { after } : {}),
+      });
+      const next = Array.isArray(data.items) ? data.items : [];
+      setItems(prev => (append ? [...prev, ...next] : next));
+      setMore(Boolean(data.more));
+      if (data.branch) setBranch(data.branch);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setLoading(false);
+    }
+  }, [academy, items]);
+
+  useEffect(() => {
+    void load(false);
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+      if (stored && typeof stored.op === 'string') setPendingOp(stored.op);
+    } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [academy, storageKey]);
+
+  const reconcile = async () => {
+    if (!pendingOp) return;
+    setBusy(true);
+    try {
+      await trainersApi({ action: 'operation', academy, op: pendingOp });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
+      showToast(t('Original operation reconciled.', 'تم التحقق من العملية الأصلية.'), 'success');
+      await load(false);
+    } catch {
+      showToast(t('Could not reconcile yet — do not submit a duplicate.', 'تعذر التحقق الآن — لا ترسل طلباً مكرراً.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitAppoint = async () => {
+    if (!branch) return;
+    setBusy(true);
+    const op = crypto.randomUUID();
+    const invitation = crypto.randomUUID();
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ op }));
+      setPendingOp(op);
+      await trainersApi({
+        action: 'appoint',
+        academy,
+        branch: branch.branch_id,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        invitation,
+        op,
+        confirmed: true,
+      });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
+      setAppointOpen(false);
+      setStep(1);
+      setName('');
+      setEmail('');
+      showToast(t('Trainer appointed and invitation queued.', 'تم تعيين المدرب وجدولة الدعوة.'), 'success');
+      await load(false);
+    } catch {
+      showToast(t('Outcome uncertain — check original operation before retrying.', 'النتيجة غير مؤكدة — تحقق من العملية الأصلية قبل إعادة المحاولة.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runLifecycle = async (kind: 'retry' | 'revoke' | 'end', item: Appointment) => {
+    setBusy(true);
+    const op = crypto.randomUUID();
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ op }));
+      setPendingOp(op);
+      await trainersApi({
+        action: kind,
+        academy,
+        invitation: item.id,
+        op,
+        version: item.version,
+        ...(kind === 'retry' ? {} : { reason: reason.trim() }),
+      });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
+      setConfirmKind(null);
+      setReason('');
+      showToast(t('Trainer status updated.', 'تم تحديث حالة المدرب.'), 'success');
+      await load(false);
+    } catch {
+      showToast(t('Action did not confirm — check original operation.', 'لم يتأكد الإجراء — تحقق من العملية الأصلية.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const activeCount = items.filter(i => i.state === 'active' || i.state === 'accepted').length;
+  const pendingCount = items.filter(i => i.state === 'pending' || i.state === 'invited').length;
+  const deliveryCount = items.filter(i => ['queued', 'failed', 'blocked', 'sending'].includes(i.delivery)).length;
+
+  const q = query.trim().toLowerCase();
+  const visible = items.filter(i => {
+    if (q && !`${i.display_name} ${i.recipient} ${i.branch_name}`.toLowerCase().includes(q)) return false;
+    if (filter === 'active') return i.state === 'active' || i.state === 'accepted';
+    if (filter === 'pending') return i.state === 'pending' || i.state === 'invited';
+    if (filter === 'delivery') return ['queued', 'failed', 'blocked', 'sending'].includes(i.delivery);
+    return true;
+  });
+
+  const selected = selectedId ? items.find(i => i.id === selectedId) ?? null : null;
+
+  const onStep1 = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+    setStep(2);
+  };
+
+  return (
+    <div className="ao-app">
+      <header className="ao-header">
+        <div>
+          <span className="ao-eyebrow">{branch?.branch_name ?? t('Academy staff', 'فريق الأكاديمية')}</span>
+          <h1 className="ao-title">{t('Staff & trainers', 'الموظفون والمدربون')}</h1>
+          <p className="ao-subtitle">
+            {t('Appoint trainers, monitor invitation delivery and manage active coaching access.', 'عيّن المدربين، راقب تسليم الدعوات وأدِر صلاحيات التدريب النشطة.')}
+          </p>
+        </div>
+        <div className="ao-actions">
+          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(false)}>
+            {t('Refresh', 'تحديث')}
+          </button>
+          <button
+            type="button"
+            className="ao-btn ao-btn--primary"
+            disabled={busy || Boolean(pendingOp) || !branch}
+            onClick={() => { setStep(1); setAppointOpen(true); }}
+          >
+            {t('+ Appoint trainer', '+ تعيين مدرب')}
+          </button>
+        </div>
+      </header>
+
+      {pendingOp && (
+        <div className="ao-alert" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <strong>{t('Check the original operation', 'التحقق من العملية الأصلية')}</strong>
+            <div style={{ fontSize: 12 }}>{t('Reference:', 'المرجع:')} <bdi>{pendingOp}</bdi></div>
+          </div>
+          <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy} onClick={() => void reconcile()}>
+            {t('Check original operation', 'التحقق من العملية الأصلية')}
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <div className="ao-alert" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <span>{error === 'denied' ? t('You do not have permission to manage staff.', 'ليس لديك صلاحية لإدارة الموظفين.') : t('Could not load staff directory.', 'تعذر تحميل دليل المدربين.')}</span>
+          {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load(false)}>{t('Try again', 'حاول مجدداً')}</button>}
+        </div>
+      )}
+
+      <div className="ao-hero-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+        <div className="ao-kpi ao-kpi--lilac">
+          <span className="ao-kpi-lbl">{t('Loaded staff', 'الموظفون المحمّلون')}</span>
+          <div className="ao-kpi-val"><bdi>{items.length}</bdi></div>
+          <span className="ao-kpi-sub">{branch?.branch_name ?? '—'}</span>
+        </div>
+        <div className="ao-kpi ao-kpi--mint">
+          <span className="ao-kpi-lbl">{t('Active trainers', 'المدربون النشطون')}</span>
+          <div className="ao-kpi-val"><bdi>{activeCount}</bdi></div>
+          <span className="ao-kpi-sub">{t('Verified access', 'صلاحية مفعّلة')}</span>
+        </div>
+        <div className="ao-kpi ao-kpi--champagne">
+          <span className="ao-kpi-lbl">{t('Awaiting acceptance', 'بانتظار القبول')}</span>
+          <div className="ao-kpi-val"><bdi>{pendingCount}</bdi></div>
+          <span className="ao-kpi-sub">{t('Open invitations', 'دعوات مفتوحة')}</span>
+        </div>
+        <div className="ao-kpi ao-kpi--glacier">
+          <span className="ao-kpi-lbl">{t('Delivery to review', 'تسليم للمراجعة')}</span>
+          <div className="ao-kpi-val"><bdi>{deliveryCount}</bdi></div>
+          <span className="ao-kpi-sub">{deliveryCount === 0 ? t('All clear', 'مستقر') : t('Retry available', 'إعادة الإرسال متاحة')}</span>
+        </div>
+      </div>
+
+      {loading && items.length === 0 ? (
+        <SkeletonPage variant="directory" delayMs={100} label={t('Loading staff directory…', 'جارٍ تحميل دليل المدربين…')} />
+      ) : (
+        <section className="ao-panel">
+          <div className="ao-toolbar">
+            <div className="ao-filters" role="group" aria-label={t('Filter staff', 'تصفية المدربين')}>
+              {([
+                ['all', `${t('All', 'الكل')} (${items.length})`],
+                ['active', `${t('Active', 'نشط')} (${activeCount})`],
+                ['pending', `${t('Pending', 'معلّق')} (${pendingCount})`],
+                ['delivery', `${t('Delivery', 'التسليم')} (${deliveryCount})`],
+              ] as [FilterKey, string][]).map(([k, lbl]) => (
+                <button key={k} type="button" className="ao-fpill" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            <input
+              type="search"
+              className="ao-input"
+              style={{ width: 230 }}
+              placeholder={t('Search trainer or email…', 'بحث بالاسم أو البريد…')}
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+            />
+          </div>
+
+          {visible.length === 0 ? (
+            <div className="ao-empty">{t('No trainers match this filter.', 'لا يوجد مدربون مطابقون للتصفية.')}</div>
+          ) : (
+            <div className="ao-list">
+              {visible.map(item => (
+                <button key={item.id} type="button" className="ao-row" onClick={() => { setConfirmKind(null); setReason(''); setSelectedId(item.id); }}>
+                  <div>
+                    <div className="ao-row-title"><bdi>{item.display_name}</bdi></div>
+                    <div className="ao-row-sub"><bdi>{item.recipient}</bdi> · {item.branch_name}</div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <span className={`ao-pill ao-pill--${item.state === 'active' || item.state === 'accepted' ? 'ok' : item.state === 'revoked' || item.state === 'ended' ? 'bad' : 'warn'}`}>
+                      {item.state}
+                    </span>
+                    <span className="ao-pill ao-pill--neutral">{item.delivery}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {more && (
+            <div style={{ padding: '12px 18px', borderTop: '1px solid var(--ao-border)', display: 'flex', justifyContent: 'center' }}>
+              <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => void load(true)}>
+                {t('Load more staff', 'تحميل المزيد')}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* RIGHT DRAWER: INSPECT TRAINER */}
+      <OwnerDrawer
+        open={Boolean(selected)}
+        onClose={() => { setConfirmKind(null); setSelectedId(null); }}
+        eyebrow={t('Trainer appointment', 'تعيين المدرب')}
+        title={selected?.display_name ?? ''}
+        subtitle={selected?.recipient}
+        dir={ar ? 'rtl' : 'ltr'}
+        closeLabel={t('Close', 'إغلاق')}
+      >
+        {selected && (
+          <>
+            <div className="ao-kv-grid">
+              <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{selected.state}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Delivery', 'التسليم')}</div><div className="ao-kv-v">{selected.delivery}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Branch', 'الفرع')}</div><div className="ao-kv-v">{selected.branch_name}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Expires', 'ينتهي في')}</div><div className="ao-kv-v"><bdi>{selected.expires_at ? new Date(selected.expires_at).toLocaleDateString() : '—'}</bdi></div></div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {['queued', 'failed', 'blocked', 'sending'].includes(selected.delivery) && (
+                <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void runLifecycle('retry', selected)}>
+                  {t('Retry delivery', 'إعادة الإرسال')}
+                </button>
+              )}
+              {(selected.state === 'pending' || selected.state === 'invited') && (
+                <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => setConfirmKind('revoke')}>
+                  {t('Revoke invitation', 'إلغاء الدعوة')}
+                </button>
+              )}
+              {(selected.state === 'active' || selected.state === 'accepted') && (
+                <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => setConfirmKind('end')}>
+                  {t('End appointment', 'إنهاء التعيين')}
+                </button>
+              )}
+            </div>
+
+            {confirmKind && (
+              <div className="ao-alert" style={{ display: 'grid', gap: 10 }}>
+                <strong>{confirmKind === 'revoke' ? t('Confirm invitation revocation', 'تأكيد إلغاء الدعوة') : t('Confirm ending appointment', 'تأكيد إنهاء التعيين')}</strong>
+                <input
+                  className="ao-input"
+                  value={reason}
+                  maxLength={240}
+                  onChange={e => setReason(e.target.value)}
+                  placeholder={t('Reason (required)', 'السبب (مطلوب)')}
+                />
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || !reason.trim()} onClick={() => void runLifecycle(confirmKind, selected)}>
+                    {t('Confirm', 'تأكيد')}
+                  </button>
+                  <button type="button" className="ao-btn ao-btn--sm" onClick={() => setConfirmKind(null)}>
+                    {t('Cancel', 'إلغاء')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </OwnerDrawer>
+
+      {/* RIGHT DRAWER: 2-STEP APPOINT TRAINER */}
+      <OwnerDrawer
+        open={appointOpen}
+        onClose={() => { if (!busy) setAppointOpen(false); }}
+        eyebrow={step === 1 ? t('Step 1 of 2 · Trainer details', 'الخطوة 1 من 2 · بيانات المدرب') : t('Step 2 of 2 · Confirm appointment', 'الخطوة 2 من 2 · تأكيد التعيين')}
+        title={t('Appoint a trainer', 'تعيين مدرب')}
+        dir={ar ? 'rtl' : 'ltr'}
+        closeLabel={t('Close', 'إغلاق')}
+        footer={
+          step === 1 ? (
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button type="button" className="ao-btn" onClick={() => setAppointOpen(false)}>{t('Cancel', 'إلغاء')}</button>
+              <button type="submit" form="ao-appoint-form" className="ao-btn ao-btn--primary">{t('Review appointment →', 'مراجعة التعيين ←')}</button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button type="button" className="ao-btn" disabled={busy} onClick={() => setStep(1)}>{t('← Edit', '→ تعديل')}</button>
+              <button type="button" className="ao-btn ao-btn--primary" disabled={busy} onClick={() => void submitAppoint()}>{t('Confirm appointment', 'تأكيد التعيين')}</button>
+            </div>
+          )
+        }
+      >
+        {step === 1 ? (
+          <form id="ao-appoint-form" onSubmit={onStep1} style={{ display: 'grid', gap: 12 }}>
+            <label style={{ display: 'grid', gap: 5, fontSize: 12, fontWeight: 600 }}>
+              {t('Trainer display name', 'اسم المدرب')}
+              <input className="ao-input" required maxLength={160} value={name} onChange={e => setName(e.target.value)} />
+            </label>
+            <label style={{ display: 'grid', gap: 5, fontSize: 12, fontWeight: 600 }}>
+              {t('Trainer email', 'البريد الإلكتروني للمدرب')}
+              <input className="ao-input" type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
+            </label>
+          </form>
+        ) : (
+          <div className="ao-kv-grid">
+            <div className="ao-kv"><div className="ao-kv-k">{t('Name', 'الاسم')}</div><div className="ao-kv-v"><bdi>{name.trim()}</bdi></div></div>
+            <div className="ao-kv"><div className="ao-kv-k">{t('Email', 'البريد')}</div><div className="ao-kv-v"><bdi>{email.trim().toLowerCase()}</bdi></div></div>
+            <div className="ao-kv"><div className="ao-kv-k">{t('Branch', 'الفرع')}</div><div className="ao-kv-v">{branch?.branch_name ?? '—'}</div></div>
+          </div>
+        )}
+      </OwnerDrawer>
+    </div>
+  );
+}

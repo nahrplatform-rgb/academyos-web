@@ -69,7 +69,7 @@ const OWNER_NAV: OwnerNavItem[] = [
   },
 ];
 
-const REBUILT_OWNER_ROUTES = ['home', 'calendar'];
+const REBUILT_OWNER_ROUTES = ['home', 'calendar', 'staff'];
 
 /**
  * Clean role- & wave-aware shell router for /workspace/[academy]/*:
