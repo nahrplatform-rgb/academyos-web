@@ -229,7 +229,19 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
     languageHref={`/${ar ? 'en' : 'ar'}/${mode === 'platform' ? 'platform' : mode === 'invitation' ? 'invitation' : mode === 'setup' ? `workspace/${academy}` : 'workspace'}`}
     onNavigate={guardNavigation}
     prefetch={mode === 'context' || mode === 'setup' ? false : undefined}
-    navigation={[{ href: `/${locale}/workspace`, label: t('Your workspaces', 'مساحاتك'), current: mode === 'context' }, ...(mode === 'platform' ? [{ href: `/${locale}/platform`, label: t('Academy admission', 'قبول الأكاديمية'), current: true }, { href: `/${locale}/platform/commerce`, label: t('Platform billing', 'فوترة المنصة') }] : []), ...(mode === 'setup' && setup ? [{href:`/${locale}/workspace/${academy}`,label:t('Initial setup','الإعداد الأولي'),current:true}, ...(setup.complete ? [{href:`/${locale}/workspace/${academy}/players`,label:t('Players','اللاعبون')},{href:`/${locale}/workspace/${academy}/staff`,label:t('Trainer appointments','تعيينات المدربين')},{href:`/${locale}/workspace/${academy}/programs`,label:t('Training','التدريب')},{href:`/${locale}/workspace/${academy}/development`,label:t('Development','التطور')}] : [])] : [])]}
+    navigation={[
+      { href: `/${locale}/workspace`, label: t('Your workspaces', 'مساحاتك'), current: mode === 'context' },
+      ...(mode === 'platform' ? [
+        { href: `/${locale}/platform`, label: t('Academy admission', 'قبول الأكاديمية'), group: t('Workspace', 'مساحة العمل'), current: true },
+        { href: `/${locale}/platform/commerce#commercial-overview`, label: t('Business overview', 'نظرة عامة على الأعمال'), group: t('Business', 'الأعمال') },
+        { href: `/${locale}/platform/commerce#commercial-academies`, label: t('Academies', 'الأكاديميات'), group: t('Business', 'الأعمال') },
+        { href: `/${locale}/platform/commerce#commercial-payment-review`, label: t('Payment review', 'مراجعة الدفع'), group: t('Business', 'الأعمال') },
+        { href: `/${locale}/platform/commerce#commercial-finance`, label: t('Finance', 'المالية'), group: t('Business', 'الأعمال') },
+        { href: `/${locale}/platform/commerce#commercial-catalog`, label: t('Product catalog', 'كتالوج المنتجات'), group: t('Business', 'الأعمال') },
+        { href: `/${locale}/platform/commerce#commercial-demos-audit`, label: t('Demos and audit', 'العروض والتدقيق'), group: t('Business', 'الأعمال') },
+      ] : []),
+      ...(mode === 'setup' && setup ? [{href:`/${locale}/workspace/${academy}`,label:t('Initial setup','الإعداد الأولي'),current:true}, ...(setup.complete ? [{href:`/${locale}/workspace/${academy}/players`,label:t('Players','اللاعبون')},{href:`/${locale}/workspace/${academy}/staff`,label:t('Trainer appointments','تعيينات المدربين')},{href:`/${locale}/workspace/${academy}/programs`,label:t('Training','التدريب')},{href:`/${locale}/workspace/${academy}/development`,label:t('Development','التطور')}] : [])] : []),
+    ]}
     account={isSignedIn ? <UserButton /> : null}>
         <WorkspacePanes focusTargetId={mode==='platform'?'admission-detail-heading':undefined} arabic={ar} title={t('Workspace context','سياق مساحة العمل')} inspector={contextPanel} contextLabel={mode === 'setup' ? t('Saved setup summary','ملخص الإعداد المحفوظ') : undefined} plain={mode === 'platform'} collapseEmptyInspector={mode === 'context'}>
         {mode !== 'context' && (mode !== 'platform' || loading || !isSignedIn || uncertain || error === 'denied') && <h1 tabIndex={-1} ref={heading}>{mode === 'platform' ? t('Academy admission', 'قبول الأكاديمية') : mode === 'invitation' ? t('Your owner invitation', 'دعوتك بصفة مالك الأكاديمية') : t('Initial academy setup', 'الإعداد الأولي للأكاديمية')}</h1>}
