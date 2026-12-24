@@ -534,7 +534,7 @@ function CommercialFinance({ amount, t, read }: {
 
   const unitLabel = t('fictional units', 'وحدة افتراضية');
   const formatNum = (minor: number) => (minor / 100).toFixed(2);
-  const metrics: [string, string, string][] = [
+  const primaryMetrics: [string, string, string][] = [
     [
       t('Net MRR', 'صافي الإيراد الشهري المتكرر'),
       formatNum(summary.mrr.netMrr),
@@ -542,22 +542,32 @@ function CommercialFinance({ amount, t, read }: {
     ],
     [t('Confirmed cash', 'النقد المؤكد'), formatNum(summary.confirmedCashTotal), unitLabel],
     [t('Unpaid outstanding', 'المتبقي غير المدفوع'), formatNum(summary.unpaidOutstandingTotal), unitLabel],
-    [t('Financial retention', 'مدة الاحتفاظ المالي'), String(summary.financialRetentionYears), t('years', 'سنوات')],
     [t('Invoiced', 'المفوتر'), formatNum(summary.invoicedTotal), unitLabel],
+  ];
+  const supportingMetrics: [string, string, string][] = [
     [t('Applied to invoices', 'المخصص للفواتير'), formatNum(summary.appliedToInvoicesTotal), unitLabel],
     [t('Unapplied credit', 'الرصيد غير المخصص'), formatNum(summary.unappliedCreditRemaining), unitLabel],
     [t('Refunded', 'المسترد'), formatNum(summary.refundedTotal), unitLabel],
+    [t('Financial retention', 'مدة الاحتفاظ المالي'), String(summary.financialRetentionYears), t('years', 'سنوات')],
   ];
+  const financeMetric = ([label, value, caption]: [string, string, string], tone?: 'hero') =>
+    <div key={label} data-tone={tone}>
+      <dt>{label}</dt>
+      <dd className="commercial-finance-value"><bdi>{value}</bdi></dd>
+      <dd className="commercial-finance-note"><bdi>{caption}</bdi></dd>
+    </div>;
 
-  return <div style={{ display: 'grid', gap: '0.85rem', paddingBlockStart: '0.35rem' }}>
+  return <div className="commercial-finance">
     <p className="po-note">{t('Totals are separated and do not mix invoiced amounts, confirmed cash, unapplied credits, or refunds.', 'المجاميع مفصولة بدقة ولا تخلط بين المفوتر والنقد المؤكد والأرصدة غير المخصصة والاستردادات.')}</p>
-    <dl className="apex-mrr-strip apex-kpi-strip" style={{ marginBlock: 0 }}>
-      {metrics.map(([label, value, caption]) => <div key={label}>
-        <dt style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--muted)' }}>{label}</dt>
-        <dd style={{ margin: '0.2rem 0 0', fontSize: '1.45rem', lineHeight: 1.15, fontWeight: 750, fontVariantNumeric: 'tabular-nums' }}><bdi>{value}</bdi></dd>
-        <dd style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', opacity: 0.78 }}><bdi>{caption}</bdi></dd>
-      </div>)}
+    <dl className="commercial-finance-strip commercial-finance-primary">
+      {primaryMetrics.map((metric, index) => financeMetric(metric, index === 0 ? 'hero' : undefined))}
     </dl>
+    <div className="commercial-finance-supporting">
+      <h3>{t('Supporting totals', 'المجاميع المساندة')}</h3>
+      <dl className="commercial-finance-strip commercial-finance-secondary">
+        {supportingMetrics.map(metric => financeMetric(metric))}
+      </dl>
+    </div>
   </div>;
 }
 

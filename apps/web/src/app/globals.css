@@ -6643,3 +6643,462 @@ body.dark { color-scheme: dark; }
   .commercial-audit-tools label { min-inline-size: 100%; }
   .commercial-audit-operation { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ==========================================================================
+   Platform Owner console — final visual pass (24 December 2026)
+   Scoped to `.commercial-canvas` and `.platform-admission`; no behavior or
+   authority changes. Overrides the earlier commercial/admission layers.
+   ========================================================================== */
+
+/* 1 · Console frame & compact heading */
+.app-scene .commercial-canvas {
+  gap: 14px;
+  padding: clamp(16px, 2vw, 26px);
+}
+.commercial-canvas .commercial-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--line);
+}
+.commercial-canvas .commercial-heading-copy { flex: 1 1 22rem; min-inline-size: 0; }
+.commercial-canvas .commercial-heading > div > .eyebrow { display: none; }
+.commercial-canvas .commercial-heading-aside {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
+  flex: 0 0 auto;
+}
+.commercial-canvas .commercial-heading h1 {
+  margin: 0;
+  font-size: clamp(23px, 2.3vw, 28px);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+[dir="rtl"] .commercial-canvas .commercial-heading h1 { letter-spacing: 0; }
+.commercial-canvas .commercial-heading-sub {
+  margin: 5px 0 0;
+  max-inline-size: 68ch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.commercial-canvas .commercial-heading-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin-block-start: 10px;
+  padding: 5px 11px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface, var(--paper)));
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.commercial-canvas .commercial-heading-meta::before {
+  content: "";
+  inline-size: 6px; block-size: 6px; flex: none;
+  border-radius: 999px;
+  background: #22a06b;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #22a06b 18%, transparent);
+}
+.commercial-canvas .commercial-heading-meta time { color: var(--ink); font-weight: 700; }
+
+/* Selected-academy breadcrumb context: eyebrow returns as a quiet locator */
+.commercial-canvas.commercial-academy-detail .commercial-heading > div > .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; letter-spacing: 0.09em; color: var(--muted);
+}
+.commercial-canvas.commercial-academy-detail .commercial-heading > div > .eyebrow::before {
+  content: "";
+  inline-size: 14px; block-size: 2px; border-radius: 2px;
+  background: var(--accent);
+}
+.commercial-canvas.commercial-academy-detail .commercial-heading h1 { margin-block-start: 5px; }
+.commercial-canvas .commercial-heading-status { padding: 5px 11px; font-size: 12px; }
+
+/* 2 · Selected-academy context bar & compact section switcher */
+.commercial-canvas .commercial-detail-controls {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-block: 0;
+  padding: 7px 10px 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 2.5%, var(--surface, var(--paper)));
+}
+.commercial-canvas .commercial-detail-controls p { display: flex; align-items: center; margin: 0; min-inline-size: 0; }
+.commercial-canvas .commercial-detail-controls p a {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-block-size: 36px; padding: 4px 10px 4px 6px;
+  border-radius: 8px;
+  font-size: 12.5px; font-weight: 650; text-decoration: none;
+  color: var(--accent);
+}
+.commercial-canvas .commercial-detail-controls p a::before { content: "←"; font-size: 14px; line-height: 1; }
+[dir="rtl"] .commercial-canvas .commercial-detail-controls p a::before { content: "→"; }
+.commercial-canvas .commercial-detail-controls p a:hover,
+.commercial-canvas .commercial-detail-controls p a:focus-visible {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.commercial-canvas .commercial-detail-controls .commercial-academy-picker {
+  display: flex; align-items: center; gap: 8px;
+  inline-size: min(25rem, 100%); min-inline-size: 0;
+  margin: 0; font-size: 11.5px; color: var(--muted);
+}
+.commercial-canvas .commercial-detail-controls .commercial-academy-picker > span { white-space: nowrap; font-weight: 600; }
+.commercial-canvas .commercial-detail-controls .commercial-academy-picker select {
+  flex: 1 1 11rem; inline-size: auto; min-inline-size: 0; max-inline-size: 100%;
+  min-block-size: 36px; padding-block: 4px;
+}
+.commercial-canvas .apex-tabs.commercial-academy-sections {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  justify-self: start;
+  max-inline-size: 100%;
+  gap: 3px;
+  margin-block: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface, var(--paper)));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.commercial-canvas .apex-tabs.commercial-academy-sections::-webkit-scrollbar { display: none; }
+.commercial-canvas .apex-tabs.commercial-academy-sections button.tab {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-block-size: 36px; padding: 6px 13px;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px; font-weight: 620; white-space: nowrap;
+  filter: none;
+}
+.commercial-canvas .apex-tabs.commercial-academy-sections button.tab:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.commercial-canvas .apex-tabs.commercial-academy-sections button.tab.active,
+.commercial-canvas .apex-tabs.commercial-academy-sections button.tab[aria-pressed="true"] {
+  background: var(--surface, #fff);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
+  font-weight: 720;
+}
+.dark .commercial-canvas .apex-tabs.commercial-academy-sections button.tab.active,
+.dark .commercial-canvas .apex-tabs.commercial-academy-sections button.tab[aria-pressed="true"] {
+  background: color-mix(in srgb, #ffffff 9%, var(--surface, var(--paper)));
+}
+
+/* 3 · Elevate the overview KPI strip */
+.commercial-canvas .portfolio-counts {
+  grid-template-columns: 1.22fr repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.commercial-canvas .portfolio-counts > div {
+  position: relative;
+  overflow: hidden;
+  gap: 2px;
+  padding: 15px 17px 16px;
+  border-radius: 15px;
+  box-shadow: none;
+}
+.commercial-canvas .portfolio-counts > div:not(:first-child) {
+  border-color: color-mix(in srgb, var(--ink) 9%, var(--line));
+}
+.commercial-canvas .portfolio-counts > div:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
+.commercial-canvas .portfolio-counts dt { font-size: 10.5px; letter-spacing: 0.055em; }
+[dir="rtl"] .commercial-canvas .portfolio-counts dt { font-size: 11.5px; }
+.commercial-canvas .portfolio-counts dd.portfolio-kpi-value {
+  margin-block-start: 4px;
+  font-size: clamp(23px, 2.3vw, 29px);
+  letter-spacing: -0.03em;
+  font-weight: 760;
+}
+.commercial-canvas .portfolio-counts dd.portfolio-kpi-note { margin-block-start: 4px; font-size: 11.5px; line-height: 1.4; }
+.commercial-canvas .portfolio-counts > div:first-child {
+  background: linear-gradient(150deg, #262d42 0%, #191f31 100%);
+  border-color: #1d2335;
+}
+.commercial-canvas .portfolio-counts > div:first-child::after {
+  content: "";
+  position: absolute; inset-block-start: -55%; inset-inline-end: -18%;
+  inline-size: 68%; aspect-ratio: 1; border-radius: 999px;
+  background: radial-gradient(circle, rgba(217, 236, 157, 0.22), transparent 68%);
+  pointer-events: none;
+}
+.commercial-canvas .portfolio-counts a { text-decoration: none; }
+.commercial-canvas .portfolio-counts a:hover,
+.commercial-canvas .portfolio-counts a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 4 · Panels, overview & scannable payment queues */
+.commercial-canvas .apex-planning-card,
+.commercial-canvas .apex-settlement-card {
+  border-radius: 16px;
+}
+.commercial-canvas .portfolio-overview-card { padding: 16px 18px 18px; }
+.commercial-canvas .portfolio-overview-card h2,
+.commercial-canvas .po-card-header h2 { font-size: 15.5px; font-weight: 720; letter-spacing: -0.012em; }
+.commercial-canvas .portfolio-attention-summary {
+  border-color: color-mix(in srgb, #d97706 18%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, #f59e0b 4%, var(--surface, var(--paper))), var(--surface, var(--paper)) 46%);
+}
+.dark .commercial-canvas .portfolio-attention-summary {
+  border-color: color-mix(in srgb, #f59e0b 22%, var(--line));
+  background: var(--surface, var(--paper));
+}
+.commercial-canvas .portfolio-attention-summary .po-card-header { border-block-end-color: color-mix(in srgb, #d97706 22%, var(--line)); }
+.commercial-canvas .portfolio-attention-row { padding-block: 10px; }
+.commercial-canvas .portfolio-attention-summary .po-queue-list > .portfolio-attention-row:last-child { border-block-end: 0; }
+.commercial-canvas .portfolio-attention-row .po-queue-row-main > a { font-size: 13px; }
+/* Hide the visible picker caption only inside tight filter toolbars so inputs align */
+.commercial-canvas .portfolio-overview-tools .commercial-academy-picker { display: flex; align-items: center; }
+.commercial-canvas .portfolio-overview-tools .commercial-academy-picker > span {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.commercial-canvas .portfolio-overview-tools select,
+.commercial-canvas .portfolio-overview-tools input { min-block-size: 38px; }
+.commercial-canvas .portfolio-overview-tools .commercial-academy-picker select { inline-size: min(15rem, 100%); }
+
+/* Payment review: flat priority-rail panels with roomy, scannable rows */
+.commercial-canvas #commercial-claims,
+.commercial-canvas #commercial-invoices {
+  gap: 2px;
+  padding: 16px 18px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-inline-start-width: 3px;
+  border-inline-start-color: #d97706;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.commercial-canvas #commercial-invoices { border-inline-start-color: color-mix(in srgb, var(--muted) 52%, var(--line)); }
+.commercial-canvas #commercial-claims .po-card-header,
+.commercial-canvas #commercial-invoices .po-card-header { padding-block-end: 10px; }
+.commercial-canvas .po-queue-card .po-queue-row {
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 4px;
+}
+.commercial-canvas .po-queue-card .po-queue-row:hover > * { }
+.commercial-canvas .po-queue-card .po-queue-row:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); border-radius: 8px; }
+.commercial-canvas .po-queue-card .po-queue-row-main { gap: 4px; }
+.commercial-canvas .po-queue-card .po-queue-row-main > a { font-size: 13.5px; font-weight: 680; text-decoration: none; }
+.commercial-canvas .po-queue-card .po-queue-row-main > a:hover,
+.commercial-canvas .po-queue-card .po-queue-row-main > a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.commercial-canvas .po-queue-card .po-queue-row-end strong { font-size: 14px; font-weight: 730; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.commercial-canvas .po-queue-card .po-empty-state { margin-block: 8px 6px; }
+
+/* Overview table rhythm */
+.commercial-canvas .portfolio-overview-table thead th { padding: 9px 14px; font-size: 10.5px; letter-spacing: 0.05em; }
+.commercial-canvas .portfolio-overview-table tbody td { padding: 9px 14px; }
+.commercial-canvas .portfolio-avatar { inline-size: 32px; block-size: 32px; border-radius: 10px; font-size: 11px; font-weight: 720; }
+.commercial-canvas .portfolio-brand-avatar { }
+.commercial-canvas .portfolio-overview-table tbody tr:hover > * { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+
+/* 5 · Platform finance: primary strip + supporting totals */
+.commercial-canvas .commercial-finance { display: grid; gap: 14px; padding-block-start: 2px; }
+.commercial-canvas .commercial-finance .po-note { margin: 0; }
+.commercial-canvas .commercial-finance-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.commercial-canvas .commercial-finance-strip > div {
+  display: grid; align-content: start; gap: 3px;
+  min-inline-size: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface, var(--paper));
+  box-shadow: none;
+}
+.commercial-canvas .commercial-finance-strip dt {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+}
+[dir="rtl"] .commercial-canvas .commercial-finance-strip dt { font-size: 11.5px; letter-spacing: 0; text-transform: none; }
+.commercial-canvas .commercial-finance-strip .commercial-finance-value {
+  margin: 3px 0 0;
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+[dir="rtl"] .commercial-canvas .commercial-finance-strip .commercial-finance-value { letter-spacing: 0; }
+.commercial-canvas .commercial-finance-strip .commercial-finance-note {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.commercial-canvas .commercial-finance-primary > div[data-tone="hero"] {
+  background: linear-gradient(150deg, #262d42 0%, #191f31 100%);
+  border-color: #1d2335;
+  color: #ffffff;
+}
+.commercial-canvas .commercial-finance-primary > div[data-tone="hero"] dt,
+.commercial-canvas .commercial-finance-primary > div[data-tone="hero"] .commercial-finance-note { color: rgba(255, 255, 255, 0.8); }
+.commercial-canvas .commercial-finance-supporting {
+  display: grid;
+  gap: 8px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.commercial-canvas .commercial-finance-supporting > h3 {
+  margin: 0;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.055em; text-transform: uppercase; color: var(--muted);
+}
+[dir="rtl"] .commercial-canvas .commercial-finance-supporting > h3 { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.commercial-canvas .commercial-finance-secondary > div {
+  background: color-mix(in srgb, var(--ink) 2%, var(--surface, var(--paper)));
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+.commercial-canvas .commercial-finance-secondary .commercial-finance-value { font-size: clamp(18px, 1.7vw, 22px); font-weight: 720; }
+
+/* 6 · Product catalog toolbar, empty states and compact row actions */
+.commercial-canvas .catalog-toolbar { align-items: center; gap: 12px 18px; }
+.commercial-canvas .catalog-toolbar .catalog-intro h2 { font-size: 15.5px; font-weight: 720; letter-spacing: -0.012em; }
+.commercial-canvas .catalog-toolbar .catalog-intro p { font-size: 12.5px; line-height: 1.45; }
+.commercial-canvas .catalog-toolbar .catalog-header-actions { flex-wrap: wrap; gap: 6px; }
+.commercial-canvas .catalog-kind-switch {
+  display: inline-flex; gap: 3px; padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface, var(--paper)));
+  box-shadow: none;
+}
+.commercial-canvas .catalog-kind-switch button.btn {
+  min-block-size: 36px; padding: 6px 14px;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--muted);
+  font-size: 12.5px; font-weight: 620;
+  box-shadow: none; filter: none;
+}
+.commercial-canvas .catalog-kind-switch button.btn:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.commercial-canvas .catalog-kind-switch button.btn.primary,
+.commercial-canvas .catalog-kind-switch button.btn[aria-pressed="true"] {
+  background: var(--surface, #fff); color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
+  font-weight: 720;
+}
+.dark .commercial-canvas .catalog-kind-switch button.btn.primary,
+.dark .commercial-canvas .catalog-kind-switch button.btn[aria-pressed="true"] {
+  background: color-mix(in srgb, #ffffff 9%, var(--surface, var(--paper)));
+}
+.commercial-canvas .catalog-empty-state { margin-block-start: 12px; }
+.commercial-canvas .catalog-row-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.commercial-canvas .platform-catalog-table .btn { min-block-size: 34px; padding: 5px 10px; font-size: 12px; }
+
+/* 7 · Demos & audit: edge-to-edge inline form instead of a nested narrow card */
+.commercial-canvas #commercial-demos-audit .apex-focus-card {
+  inline-size: 100%;
+  max-inline-size: none;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 2%, var(--surface, var(--paper)));
+  box-shadow: none;
+  align-content: start;
+  justify-items: stretch;
+  gap: 0;
+}
+.dark .commercial-canvas #commercial-demos-audit .apex-focus-card { background: color-mix(in srgb, #ffffff 3%, var(--surface, var(--paper))); }
+.commercial-canvas #commercial-demos-audit .po-form-grid { gap: 10px 12px; }
+.commercial-canvas #commercial-demos-audit .po-form-actions .btn { white-space: nowrap; }
+.commercial-canvas #commercial-demos-audit .po-empty-state { margin-block-start: 12px; }
+
+/* 8 · Enrollment/admission header aligns with the commercial console */
+.app-scene .platform-admission .admission-page-header { align-items: flex-end; padding-block-end: 12px; border-block-end: 1px solid var(--line); gap: 10px 18px; }
+.app-scene .platform-admission .admission-page-header > div > .eyebrow { display: none; }
+.app-scene .platform-admission .admission-page-header h1 {
+  margin: 0; font-size: clamp(23px, 2.3vw, 28px); font-weight: 760; letter-spacing: -0.025em; line-height: 1.1;
+}
+[dir="rtl"] .app-scene .platform-admission .admission-page-header h1 { letter-spacing: 0; }
+.app-scene .platform-admission .admission-header-sub { margin: 5px 0 0; max-inline-size: 68ch; line-height: 1.45; }
+.app-scene .platform-admission .admission-kpi-strip > div { border-radius: 15px; padding: 15px 17px 16px; gap: 2px; }
+.app-scene .platform-admission .admission-kpi-strip > div:not(.admission-kpi-hero) { border-color: color-mix(in srgb, var(--ink) 9%, var(--line)); }
+.app-scene .platform-admission .admission-kpi-strip > div.admission-kpi-hero { background: linear-gradient(150deg, #262d42 0%, #191f31 100%); border-color: #1d2335; }
+.app-scene .platform-admission .admission-directory { border-radius: 16px; padding: 16px 18px 18px; }
+
+/* 9 · Phone & narrow-container adjustments */
+@container commerce (max-width: 900px) {
+  .commercial-canvas .commercial-finance-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .commercial-canvas .commercial-finance-strip > div { padding: 12px 13px; }
+}
+@container commerce (max-width: 780px) {
+  .commercial-canvas .portfolio-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .commercial-canvas .portfolio-counts > div { padding: 13px 14px 14px; border-radius: 13px; }
+  .commercial-canvas .portfolio-counts dd.portfolio-kpi-value { font-size: clamp(20px, 6vw, 25px); }
+  .commercial-canvas .portfolio-overview-card { padding: 14px; }
+  .commercial-canvas #commercial-claims,
+  .commercial-canvas #commercial-invoices { padding: 14px 14px 8px; }
+  .commercial-canvas .catalog-toolbar { align-items: flex-start; }
+  .commercial-canvas .catalog-toolbar .catalog-header-actions { justify-content: flex-start; }
+}
+@media (max-width: 650px) {
+  /* Selected academy sections: two readable columns on phones (tested contract) */
+  .commercial-canvas .apex-tabs.commercial-academy-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    inline-size: 100%;
+    padding: 4px;
+    overflow: visible;
+  }
+  .commercial-canvas .apex-tabs.commercial-academy-sections button.tab {
+    min-block-size: 40px;
+    padding: 6px 8px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .commercial-canvas.commercial-academy-detail .commercial-heading > div > .eyebrow,
+  .commercial-canvas.commercial-academy-detail .commercial-heading-sub { display: none; }
+  .commercial-canvas .commercial-detail-controls { padding: 6px 8px; gap: 4px 8px; }
+  .commercial-canvas .commercial-detail-controls .commercial-academy-picker { flex: 1 1 12rem; }
+  .commercial-canvas .commercial-heading-meta { font-size: 11px; padding: 4px 9px; }
+  .commercial-canvas .catalog-kind-switch { inline-size: 100%; }
+  .commercial-canvas .catalog-kind-switch button.btn { flex: 1 1 0; }
+  .commercial-canvas #commercial-demos-audit .apex-focus-card { padding: 12px; }
+  .commercial-canvas #commercial-demos-audit .po-form-actions .btn { white-space: normal; inline-size: 100%; }
+}
+@media (max-width: 767px) {
+  .app-scene .platform-admission .admission-page-header { padding-block-end: 10px; }
+  .app-scene .platform-admission .admission-kpi-strip { gap: 8px; }
+}
+
+/* 10 · Inspector refinement (24 December 2026 follow-up) */
+.commercial-canvas.commercial-academy-detail:not(.commercial-academy-full) .commercial-heading > div > .eyebrow {
+  display: none;
+}
+.commercial-canvas .workspace-inspector > .inspector-heading h2:focus,
+.commercial-canvas .workspace-detail-dialog > .inspector-heading h2:focus {
+  outline: none;
+}
+.commercial-canvas .workspace-inspector > .inspector-heading .inspector-actions {
+  grid-template-columns: minmax(0, 1fr) repeat(3, 36px);
+  gap: 4px;
+}
+.commercial-canvas .workspace-inspector > .inspector-heading .inspector-actions > button:first-child {
+  grid-column: 1; grid-row: 1; justify-self: start; white-space: nowrap;
+}
+.commercial-canvas .workspace-inspector > .inspector-heading .inspector-actions > button:nth-child(2) { grid-column: 2; grid-row: 1; }
+.commercial-canvas .workspace-inspector > .inspector-heading .inspector-actions > button:nth-child(3) { grid-column: 3; grid-row: 1; }
+.commercial-canvas .workspace-inspector > .inspector-heading .inspector-actions > button:nth-child(4) { grid-column: 4; grid-row: 1; }
+.commercial-canvas .workspace-detail-dialog .inspector-heading h2 { max-inline-size: 100%; }

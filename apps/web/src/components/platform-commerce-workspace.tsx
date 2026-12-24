@@ -243,8 +243,17 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     catalog: t('Product catalog', 'كتالوج المنتجات'),
     'demos-audit': t('Demos and audit', 'العروض والتدقيق'),
   };
+  const destinationDescriptions: Record<CommercialDestination, string> = {
+    overview: t('Subscriptions, balances and payment exceptions across every academy.', 'الاشتراكات والأرصدة واستثناءات الدفع لكل الأكاديميات.'),
+    academies: t('Every academy, its commercial status and how to open its billing record.', 'كل أكاديمية وحالتها التجارية وطريقة فتح سجل فوترتها.'),
+    'payment-review': t('Payment claims and outstanding invoices that need a decision.', 'طلبات الدفع والفواتير غير المسددة التي تحتاج إلى قرار.'),
+    finance: t('Platform totals, kept separate between invoiced, cash and credit.', 'مجاميع المنصة، مفصولة بين المفوتر والنقد والرصيد.'),
+    catalog: t('Versioned plans and add-ons you can publish without rewriting agreements.', 'خطط وإضافات بإصدارات يمكن نشرها دون تغيير الاتفاقيات.'),
+    'demos-audit': t('Synthetic demo accounts and the commercial audit trail.', 'حسابات تجريبية افتراضية وسجل التدقيق التجاري.'),
+  };
   const pageTitle = platform
-    ? academyDirectoryInspector ? destinationTitle[returnDestination] : !academy ? destinationTitle[destination] : title
+    ? academyDirectoryInspector ? destinationTitle[returnDestination] : !academy ? destinationTitle[destination]
+      : showSelectedBilling ? selectedAcademyName : title
     : title;
   const platformNavigation = platform && context?.role === 'platform'
     ? [
@@ -697,6 +706,14 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     />}
   </>;
 
+  const selectedStatusValue = status?.state ?? agreement?.status ?? '';
+  const selectedStatusLabel = status
+    ? statusLabels[status.state] ?? status.state
+    : agreement ? statusLabels[agreement.status] ?? labels[agreement.status] ?? agreement.status : '';
+  const selectedStatusTone = ['active', 'cancelled_paid', 'free'].includes(selectedStatusValue) ? 'success'
+    : ['due', 'grace', 'trial', 'scheduled'].includes(selectedStatusValue) ? 'warning'
+      : selectedStatusValue === 'restricted' ? 'error' : 'neutral';
+
   return <WorkspaceShell navigationPending={initialLoading} role={context ? view : 'workspace'} module="operations" locale={locale}
     context={context ? (platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy Owner workspace', 'مساحة مالك الأكاديمية')) : t('Academy workspace', 'مساحة الأكاديمية')}
     title={title} homeHref={platform ? `/${locale}/platform` : `/${locale}/workspace`} languageHref={other}
@@ -705,30 +722,39 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
       { href: `/${locale}/platform`, label: t('Academy admission', 'قبول الأكاديمية') },
       { href: base, label: title, current: true },
     ] : [{ href: base, label: title, current: true }])} account={<UserButton />}>
-    <main id={academy ? 'academy-billing' : undefined} className={`journey-card commercial-canvas${platform && !academy && destination === 'demos-audit' ? ' commercial-demos-audit' : ''}${platform && academy ? ' commercial-academy-detail' : ''}`}>
+    <main id={academy ? 'academy-billing' : undefined} className={`journey-card commercial-canvas${platform && !academy && destination === 'demos-audit' ? ' commercial-demos-audit' : ''}${platform && academy ? ` commercial-academy-detail${showSelectedBilling ? ' commercial-academy-full' : ''}` : ''}`}>
       <header className="commercial-heading">
-        <div>
-          <span className="eyebrow">{platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy workspace', 'مساحة الأكاديمية')}</span>
+        <div className="commercial-heading-copy">
+          <span className="eyebrow">{platform && academy && showSelectedBilling
+            ? t('Selected academy', 'الأكاديمية المحددة')
+            : platform ? t('Platform workspace', 'مساحة المنصة') : t('Academy workspace', 'مساحة الأكاديمية')}</span>
           <h1 id={academy ? 'academy-billing-title' : undefined} tabIndex={academy && showSelectedBilling ? -1 : undefined}>{pageTitle}</h1>
-          {platform && (!academy || academyDirectoryInspector) && visibleCommercialDestination === 'overview' && (
-            <>
-              <p className="commercial-heading-sub">{t('Manage academy subscriptions, balances, and payment exceptions.', 'أدِر اشتراكات الأكاديميات والأرصدة واستثناءات الدفع.')}</p>
-              {overviewResponseReceivedAt !== null && <p className="commercial-heading-meta" role="status">
-                <span>{t('Current snapshot', 'البيانات الحالية')}</span>
-                <span aria-hidden="true">·</span>
-                <span>{t('Response received at', 'استُلم الرد الساعة')}</span>
-                <time dateTime={new Date(overviewResponseReceivedAt).toISOString()}>
-                  {new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en', { hour: 'numeric', minute: '2-digit' })
-                    .format(new Date(overviewResponseReceivedAt))}
-                </time>
-                <span>{t('local time', 'بالتوقيت المحلي')}</span>
-              </p>}
-            </>
+          {platform && academy && showSelectedBilling && context
+            ? <p className="commercial-heading-sub">{t('Plan, invoices, usage and finance records for this academy.', 'الخطة والفواتير والاستخدام والسجلات المالية لهذه الأكاديمية.')}</p>
+            : platform && (!academy || academyDirectoryInspector)
+              ? <p className="commercial-heading-sub">{destinationDescriptions[visibleCommercialDestination]}</p>
+              : null}
+          {platform && (!academy || academyDirectoryInspector) && visibleCommercialDestination === 'overview' && overviewResponseReceivedAt !== null && (
+            <p className="commercial-heading-meta" role="status">
+              <span>{t('Current snapshot', 'البيانات الحالية')}</span>
+              <span aria-hidden="true">·</span>
+              <span>{t('Response received at', 'استُلم الرد الساعة')}</span>
+              <time dateTime={new Date(overviewResponseReceivedAt).toISOString()}>
+                {new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en', { hour: 'numeric', minute: '2-digit' })
+                  .format(new Date(overviewResponseReceivedAt))}
+              </time>
+              <span>{t('local time', 'بالتوقيت المحلي')}</span>
+            </p>
           )}
         </div>
-        {isRefreshing && <span role="status">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
-        {!platform && context?.launchSettingsAvailable && <a className="btn primary" href="#academy-billing-settings-title">
-          {t('Manage subscription', 'إدارة الاشتراك')}</a>}
+        <div className="commercial-heading-aside">
+          {platform && academy && showSelectedBilling && context && selectedStatusLabel && (
+            <span className="portfolio-status-pill commercial-heading-status" data-tone={selectedStatusTone}>{selectedStatusLabel}</span>
+          )}
+          {isRefreshing && <span role="status">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
+          {!platform && context?.launchSettingsAvailable && <a className="btn primary" href="#academy-billing-settings-title">
+            {t('Manage subscription', 'إدارة الاشتراك')}</a>}
+        </div>
       </header>
       {platform && academy && !academyDirectoryInspector && <div className="commercial-detail-controls"><p>{returnToAdmission
         ? <a href={`/${locale}/platform`}>{t('Back to academy admission', 'العودة إلى قبول الأكاديمية')}</a>

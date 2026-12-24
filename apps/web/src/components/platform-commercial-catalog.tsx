@@ -247,7 +247,10 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run, initi
       </div>
     </form>}
     </dialog>
-    {data.items.length === 0 && <p>{t('No catalog versions yet.', 'لا توجد إصدارات في الكتالوج بعد.')}</p>}
+    {data.items.length === 0 && <div className="po-empty-state catalog-empty-state">
+      <strong>{t('No catalog versions yet', 'لا توجد إصدارات في الكتالوج بعد')}</strong>
+      <p>{t('No catalog versions yet.', 'لا توجد إصدارات في الكتالوج بعد.')}</p>
+    </div>}
     {kindItems.length > 0 && <div className="portfolio-overview-tools" style={{ marginBlockStart: '0.75rem' }}>
       <label className="portfolio-overview-search">
         <span className="visually-hidden">{t('Search catalog versions', 'البحث في إصدارات الكتالوج')}</span>
@@ -264,10 +267,13 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run, initi
         </Select>
       </label>
     </div>}
-    {data.items.length > 0 && kindItems.length === 0 && <p>{t(
-      `No ${catalogKind === 'plan' ? 'plan' : 'add-on'} versions are present in the loaded catalog results.`,
-      `لا توجد إصدارات ${catalogKind === 'plan' ? 'للخطط' : 'للإضافات'} ضمن نتائج الكتالوج المحمّلة.`,
-    )}</p>}
+    {data.items.length > 0 && kindItems.length === 0 && <div className="po-empty-state catalog-empty-state">
+      <strong>{catalogKind === 'plan' ? t('No plan versions loaded', 'لا توجد إصدارات خطط محمّلة') : t('No add-on versions loaded', 'لا توجد إصدارات إضافات محمّلة')}</strong>
+      <p>{t(
+        `No ${catalogKind === 'plan' ? 'plan' : 'add-on'} versions are present in the loaded catalog results.`,
+        `لا توجد إصدارات ${catalogKind === 'plan' ? 'للخطط' : 'للإضافات'} ضمن نتائج الكتالوج المحمّلة.`,
+      )}</p>
+    </div>}
     {kindItems.length > 0 && visibleItems.length === 0 && <p><Button type="button" onClick={() => { setCatalogSearch(''); setCatalogStatus('all'); }}>{t('No matches · Clear filters', 'لا توجد نتائج · مسح التصفية')}</Button></p>}
     {data.total > data.items.length && <p>{t(`Showing ${data.items.length} of ${data.total} catalog versions.`,
       `عرض ${data.items.length} من ${data.total} إصداراً في الكتالوج.`)}</p>}
