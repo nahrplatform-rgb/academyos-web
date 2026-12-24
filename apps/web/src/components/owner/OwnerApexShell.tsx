@@ -69,7 +69,14 @@ const OWNER_NAV: OwnerNavItem[] = [
   },
 ];
 
-const REBUILT_OWNER_ROUTES = ['home', 'calendar', 'staff'];
+function isRebuiltOwnerPath(rest: string): boolean {
+  if (rest === 'home' || rest.startsWith('home/')) return true;
+  if (rest === 'calendar' || rest.startsWith('calendar/')) return true;
+  if (rest === 'staff' || rest.startsWith('staff/')) return true;
+  if (rest === 'players') return true;
+  if (/^players\/[^/]+\/guardians$/.test(rest)) return true;
+  return false;
+}
 
 /**
  * Clean role- & wave-aware shell router for /workspace/[academy]/*:
@@ -81,7 +88,7 @@ export default function OwnerApexShell({ locale, academy, account, children }: P
   const pathname = usePathname() ?? `/${locale}/workspace/${academy}/home`;
   const base = `/${locale}/workspace/${academy}`;
   const rest = pathname.slice(base.length).replace(/^\//, '');
-  const isRebuiltOwnerRoute = REBUILT_OWNER_ROUTES.some(seg => rest === seg || rest.startsWith(`${seg}/`));
+  const isRebuiltOwnerRoute = isRebuiltOwnerPath(rest);
 
   if (!isRebuiltOwnerRoute) {
     return (
