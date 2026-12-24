@@ -1,0 +1,282 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { PersistentWorkspaceShell } from '../workspace-shell-context';
+import './owner-portal.css';
+
+type Props = {
+  locale: string;
+  academy: string;
+  account: ReactNode;
+  children: ReactNode;
+};
+
+type OwnerNavItem = {
+  key: string;
+  seg: string;
+  labelEn: string;
+  labelAr: string;
+  group: 'day' | 'people' | 'money' | 'more';
+  icon: ReactNode;
+};
+
+const OWNER_NAV: OwnerNavItem[] = [
+  {
+    key: 'home', seg: 'home', labelEn: 'Home', labelAr: 'الرئيسية', group: 'day',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>,
+  },
+  {
+    key: 'calendar', seg: 'calendar', labelEn: 'Calendar', labelAr: 'التقويم', group: 'day',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>,
+  },
+  {
+    key: 'programs', seg: 'programs', labelEn: 'Programs', labelAr: 'البرامج', group: 'day',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>,
+  },
+  {
+    key: 'players', seg: 'players', labelEn: 'Players', labelAr: 'اللاعبون', group: 'people',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>,
+  },
+  {
+    key: 'staff', seg: 'staff', labelEn: 'Staff & Trainers', labelAr: 'الموظفون والمدربون', group: 'people',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>,
+  },
+  {
+    key: 'development', seg: 'development', labelEn: 'Development', labelAr: 'التطوير', group: 'people',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 17l6-6 4 4 8-8" /><path d="M17 7h4v4" /></svg>,
+  },
+  {
+    key: 'billing', seg: 'billing', labelEn: 'Family billing', labelAr: 'فوترة الأسر', group: 'money',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg>,
+  },
+  {
+    key: 'trainer-compensation', seg: 'trainer-compensation', labelEn: 'Trainer pay', labelAr: 'مستحقات المدربين', group: 'money',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v10M9 10h6M9 14h6" /></svg>,
+  },
+  {
+    key: 'platform-plan', seg: 'platform-plan', labelEn: 'Academy plan', labelAr: 'خطة الأكاديمية', group: 'money',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" /><circle cx="7" cy="7" r="1" /></svg>,
+  },
+  {
+    key: 'gallery', seg: 'gallery', labelEn: 'Gallery', labelAr: 'المعرض', group: 'more',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>,
+  },
+  {
+    key: 'support', seg: 'support', labelEn: 'Support', labelAr: 'الدعم', group: 'more',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" /></svg>,
+  },
+];
+
+const REBUILT_OWNER_ROUTES = ['home', 'calendar'];
+
+/**
+ * Clean role- & wave-aware shell router for /workspace/[academy]/*:
+ * - Rebuilt Academy Owner routes mount OwnerApexShell (216px / 64px carbon rail).
+ * - Trainer, Guardian, and not-yet-rebuilt routes keep PersistentWorkspaceShell
+ *   so zero routes ever render a double sidebar.
+ */
+export default function OwnerApexShell({ locale, academy, account, children }: Props) {
+  const pathname = usePathname() ?? `/${locale}/workspace/${academy}/home`;
+  const base = `/${locale}/workspace/${academy}`;
+  const rest = pathname.slice(base.length).replace(/^\//, '');
+  const isRebuiltOwnerRoute = REBUILT_OWNER_ROUTES.some(seg => rest === seg || rest.startsWith(`${seg}/`));
+
+  if (!isRebuiltOwnerRoute) {
+    return (
+      <PersistentWorkspaceShell locale={locale} academy={academy} account={account}>
+        {children}
+      </PersistentWorkspaceShell>
+    );
+  }
+
+  return (
+    <OwnerShellChrome locale={locale} academy={academy} pathname={pathname} account={account}>
+      {children}
+    </OwnerShellChrome>
+  );
+}
+
+function OwnerShellChrome({ locale, academy, pathname, account, children }: Props & { pathname: string }) {
+  const ar = locale === 'ar';
+  const t = (en: string, arabic: string) => (ar ? arabic : en);
+  const base = `/${locale}/workspace/${academy}`;
+
+  const [academyName, setAcademyName] = useState(t('Academy workspace', 'مساحة الأكاديمية'));
+  const [search, setSearch] = useState('');
+  const [dark, setDark] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    setSearch(window.location.search || '');
+    const onName = (e: Event) => {
+      const name = (e as CustomEvent<string>).detail;
+      if (typeof name === 'string' && name.trim()) setAcademyName(name.trim());
+    };
+    window.addEventListener('academyos:ao-name', onName);
+    try {
+      const saved = localStorage.getItem('academyos:po-theme');
+      const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      document.body.classList.toggle('dark', isDark);
+      setDark(isDark);
+      setCollapsed(localStorage.getItem('academyos:po-rail-collapsed') === '1');
+    } catch {
+      setDark(document.documentElement.dataset.theme === 'dark');
+    }
+    return () => window.removeEventListener('academyos:ao-name', onName);
+  }, [pathname]);
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    const val = next ? 'dark' : 'light';
+    document.documentElement.dataset.theme = val;
+    document.body.classList.toggle('dark', next);
+    try { localStorage.setItem('academyos:po-theme', val); } catch { /* ignore */ }
+  };
+
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem('academyos:po-rail-collapsed', next ? '1' : '0'); } catch { /* ignore */ }
+  };
+
+  const rest = pathname.slice(base.length).replace(/^\//, '');
+  const activeKey = OWNER_NAV.find(i => rest === i.seg || rest.startsWith(`${i.seg}/`))?.key ?? 'home';
+  const activeItem = OWNER_NAV.find(i => i.key === activeKey) ?? OWNER_NAV[0];
+  const otherLocale = ar ? 'en' : 'ar';
+  const languageHref = `${pathname.replace(new RegExp(`^/${locale}`), `/${otherLocale}`)}${search}`;
+
+  const renderItem = (item: OwnerNavItem) => (
+    <Link
+      key={item.key}
+      href={`${base}/${item.seg}`}
+      className="ao-nav-item"
+      title={collapsed ? t(item.labelEn, item.labelAr) : undefined}
+      aria-current={activeKey === item.key ? 'page' : undefined}
+      onClick={() => setMoreOpen(false)}
+    >
+      {item.icon}
+      <span className="ao-nav-label">{t(item.labelEn, item.labelAr)}</span>
+    </Link>
+  );
+
+  return (
+    <div className={`ao-shell${collapsed ? ' ao-shell--collapsed' : ''}`}>
+      <aside className="ao-sidebar" aria-label={t('Academy navigation', 'تنقل الأكاديمية')}>
+        <div className="ao-brand">
+          <div className="ao-brand-mark" aria-hidden="true">A</div>
+          <div className="ao-brand-copy">
+            <div className="ao-brand-name">AcademyOS</div>
+            <div className="ao-brand-sub">{t('Academy Owner', 'مالك الأكاديمية')}</div>
+          </div>
+          <button
+            type="button"
+            className="ao-collapse-btn"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? t('Expand sidebar', 'توسيع القائمة') : t('Collapse sidebar', 'طي القائمة')}
+          >
+            {collapsed ? '»' : '«'}
+          </button>
+        </div>
+
+        <div className="ao-scope-card">
+          <div className="ao-scope-top">
+            <span>{t('Active academy', 'الأكاديمية')}</span>
+            <span className="ao-scope-live"><span className="ao-scope-dot" aria-hidden="true" />{t('Live', 'متصل')}</span>
+          </div>
+          <strong><bdi>{academyName}</bdi></strong>
+          <Link href={`/${locale}/workspace`} className="ao-scope-switch">
+            {t('Switch workspace →', 'تبديل المساحة ←')}
+          </Link>
+        </div>
+
+        <nav className="ao-nav-scroll">
+          <div>
+            <div className="ao-nav-group">{t('Working day', 'يوم العمل')}</div>
+            <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'day').map(renderItem)}</div>
+          </div>
+          <div>
+            <div className="ao-nav-group">{t('People', 'الأفراد')}</div>
+            <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'people').map(renderItem)}</div>
+          </div>
+          <div>
+            <div className="ao-nav-group">{t('Money', 'المالية')}</div>
+            <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'money').map(renderItem)}</div>
+          </div>
+          <div>
+            <div className="ao-nav-group">{t('Operations', 'العمليات')}</div>
+            <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'more').map(renderItem)}</div>
+          </div>
+        </nav>
+
+        <div className="ao-rail-footer">
+          <div className="ao-rail-utils">
+            <button type="button" className="ao-rail-btn" onClick={toggleTheme}>
+              {dark ? '☀' : '◐'} {t('Theme', 'المظهر')}
+            </button>
+            <a className="ao-rail-btn" href={languageHref}>
+              🌐 {ar ? 'EN' : 'عربي'}
+            </a>
+          </div>
+          {account && <div className="ao-rail-account">{account}</div>}
+        </div>
+      </aside>
+
+      <div className="ao-main">
+        <header className="ao-topbar">
+          <div className="ao-topbar-left">
+            <span className="ao-crumb"><bdi>{academyName}</bdi> /</span>
+            <span className="ao-topbar-title">{t(activeItem.labelEn, activeItem.labelAr)}</span>
+          </div>
+          <div className="ao-topbar-right">
+            <button type="button" className="ao-top-pill" onClick={toggleTheme} aria-label={t('Toggle theme', 'تبديل المظهر')}>
+              {dark ? '☀' : '◐'}
+            </button>
+            <a className="ao-top-pill" href={languageHref}>{ar ? 'EN' : 'عربي'}</a>
+            <div className="ao-mobile-account">{account}</div>
+          </div>
+        </header>
+
+        <main className="ao-canvas">{children}</main>
+      </div>
+
+      {/* SINGLE-ROW MOBILE BOTTOM DOCK (<=64px) */}
+      <nav className="ao-mobile-dock workspace-dock" aria-label={t('Mobile navigation', 'تنقل الجوال')}>
+        {OWNER_NAV.filter(i => ['home', 'calendar', 'players', 'billing'].includes(i.key)).map(item => (
+          <Link
+            key={item.key}
+            href={`${base}/${item.seg}`}
+            className="ao-dock-btn"
+            aria-current={activeKey === item.key ? 'page' : undefined}
+          >
+            {item.icon}
+            <span>{t(item.labelEn.split(' ')[0], item.labelAr.split(' ')[0])}</span>
+          </Link>
+        ))}
+        <button type="button" className="ao-dock-btn" onClick={() => setMoreOpen(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="12" cy="12" r="1.4" /><circle cx="5" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg>
+          <span>{t('More', 'المزيد')}</span>
+        </button>
+      </nav>
+
+      {moreOpen && (
+        <div className="ao-mobile-drawer-backdrop" onClick={e => { if (e.target === e.currentTarget) setMoreOpen(false); }}>
+          <div className="ao-mobile-drawer">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong>{t('More workspaces', 'أقسام أخرى')}</strong>
+              <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" onClick={() => setMoreOpen(false)}>×</button>
+            </div>
+            {OWNER_NAV.filter(i => !['home', 'calendar', 'players', 'billing'].includes(i.key)).map(renderItem)}
+            <Link href={`/${locale}/workspace`} className="ao-btn" onClick={() => setMoreOpen(false)}>
+              {t('Switch workspace', 'تبديل المساحة')}
+            </Link>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+'use client';
+
+import { useEffect, useRef, type ReactNode } from 'react';
+
+type OwnerDrawerProps = {
+  open: boolean;
+  onClose: () => void;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  dir?: 'ltr' | 'rtl';
+  closeLabel: string;
+  children: ReactNode;
+  footer?: ReactNode;
+};
+
+export default function OwnerDrawer({
+  open,
+  onClose,
+  eyebrow,
+  title,
+  subtitle,
+  dir = 'ltr',
+  closeLabel,
+  children,
+  footer,
+}: OwnerDrawerProps) {
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const prevFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    prevFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prevFocus.current?.focus();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <>
+      <div className="ao-drawer-backdrop" aria-hidden="true" onClick={onClose} />
+      <aside className="ao-drawer" role="dialog" aria-modal="true" aria-label={title} dir={dir}>
+        <header className="ao-drawer-head">
+          <div style={{ minInlineSize: 0 }}>
+            {eyebrow && <span className="ao-eyebrow">{eyebrow}</span>}
+            <h2>{title}</h2>
+            {subtitle && <div className="ao-row-sub">{subtitle}</div>}
+          </div>
+          <button ref={closeRef} type="button" className="ao-btn ao-btn--ghost ao-btn--sm" aria-label={closeLabel} onClick={onClose}>×</button>
+        </header>
+        <div className="ao-drawer-body">{children}</div>
+        {footer && <footer className="ao-drawer-foot">{footer}</footer>}
+      </aside>
+    </>
+  );
+}

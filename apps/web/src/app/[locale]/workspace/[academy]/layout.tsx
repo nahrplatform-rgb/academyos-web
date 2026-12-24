@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import WorkspaceRuntime from '@/components/workspace-runtime';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog';
-import { PersistentWorkspaceShell } from '@/components/workspace-shell-context';
+import OwnerApexShell from '@/components/owner/OwnerApexShell';
 import { authenticationConfigured } from '@/lib/config';
 import { uuidPattern } from '@/lib/onboarding';
 
@@ -25,13 +25,13 @@ export default async function Layout({
     <WorkspaceRuntime academy={academy} serverSubject={userId} locale={locale}>
       <ToastProvider locale={locale}>
         <ConfirmDialogProvider locale={locale}>
-          <PersistentWorkspaceShell
+          <OwnerApexShell
             locale={locale}
             academy={academy}
             account={hasAuth ? <UserButton /> : null}
           >
             {children}
-          </PersistentWorkspaceShell>
+          </OwnerApexShell>
         </ConfirmDialogProvider>
       </ToastProvider>
     </WorkspaceRuntime>
