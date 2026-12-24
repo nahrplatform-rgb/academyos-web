@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "be08e96cc7b286c457d5e028276a000e420c8780",
+  "source_anchor": "6e3ee70c1539971d86c445fa24fc801a0c3ba35e",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -930,8 +930,8 @@
     },
     {
       "path": "apps/web/src/components/workspace-shell-context.tsx",
-      "sha256": "a21065e9ab4470377a2a3238283cef95984ea63d02638a6d2b20a20fc106220f",
-      "bytes": 43893
+      "sha256": "83f9ffe62a7fe3029af7bc9cd511edc330c6e89e47f10e29237ab8b8f35274c0",
+      "bytes": 43961
     },
     {
       "path": "apps/web/src/components/workspace-shell.tsx",

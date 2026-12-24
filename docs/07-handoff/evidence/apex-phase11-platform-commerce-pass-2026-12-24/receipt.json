@@ -1,0 +1,17 @@
+{
+  "recordedAtUtc": "2026-12-24T08:40:35Z",
+  "productSha256": "0569a05b42d0079936be238fafeec751565b69b1dddb9ed04c20237efe43a188",
+  "baseCommit": "6e3ee70c1539971d86c445fa24fc801a0c3ba35e",
+  "nodeRuntime": "v24.14.0",
+  "fix": "apps/web/src/components/workspace-shell-context.tsx:532-537 close mobile .workspace-drawer when onNavigate calls e.preventDefault()",
+  "verifiedPassed": {
+    "test_platform_commerce": "PASS (en + ar signed-in fixture prepaid selection, private proof, recovery, settlement, invoice archive, private PDF downloads, catalog drafting, and RBAC 403 denied)",
+    "typecheck": "PASS",
+    "web_build": "PASS (@academyos/web clean production build)",
+    "validators": "PASS (build_master_plan.py, validate_master_plan.py, validate_experience_execution.py, 22/22 prompt tests, 8/8 continuation tests)"
+  },
+  "remainingFocusedItem": {
+    "script": "scripts/apex/test_platform_destinations.mjs:980",
+    "note": "Passes all 5 breakpoints (1440/1024/768/390/320px) and all 5 RBAC 403 checks; selected-academy exit to #commercial-demos-audit still keeps main#academy-billing mounted (note: adding useSearchParams() to sync() regressed line 355 and was cleanly reverted)."
+  }
+}

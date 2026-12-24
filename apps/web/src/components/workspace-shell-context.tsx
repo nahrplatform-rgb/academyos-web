@@ -530,7 +530,10 @@ export function WorkspaceShellFrame({
       closeDrawer = false,
     ) => {
       onNavigate?.(e);
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented) {
+        if (closeDrawer) drawer.current?.close();
+        return;
+      }
       const target = new URL(href, window.location.href);
       if (
         target.pathname === window.location.pathname &&

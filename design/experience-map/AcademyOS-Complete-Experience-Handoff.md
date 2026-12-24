@@ -1,6 +1,6 @@
 # AcademyOS experience handoff
 
-Source HEAD be08e96cc7b286c457d5e028276a000e420c8780 · working product SHA256 2a4c69db201ed9c4c5b2d699df04821159f394c22ab8a74148de9943a4de4eec
+Source HEAD 6e3ee70c1539971d86c445fa24fc801a0c3ba35e · working product SHA256 0569a05b42d0079936be238fafeec751565b69b1dddb9ed04c20237efe43a188
 Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 17. Treat prior captures as historical until freshness checks pass.
 - apps/web/src/app/globals.css
 - apps/web/src/components/attendance-workspace.tsx
@@ -6252,38 +6252,38 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/workspace-shell-context.tsx
 
-- 595 5 Link href onClick
-- 606 5 Link onClick href
-- 758 5 nav
-- 767 11 Link href onClick
-- 776 13 NavIcon href
-- 782 9 button onClick
-- 804 5 Link onClick href
-- 818 5 ThemeToggle onToggle
-- 827 5 details
-- 828 7 summary
-- 847 9 button onClick
-- 862 9 button onClick
-- 870 5 RegisterAccountControl
-- 874 5 WorkspaceConnection
-- 907 7 a href
-- 916 13 button onClick
-- 954 11 aside
-- 957 15 button onClick
-- 968 17 WorkspacePanelIcon
-- 993 11 WorkspaceSeparator onResize
-- 1006 15 ApexTabs onSelect onCloseTab
-- 1013 15 ApexCommandSearch onNavigate
-- 1020 15 button onClick
-- 1038 9 dialog onClose onCancel
-- 1050 13 h2
-- 1051 13 button onClick
-- 1057 23 section
-- 1058 15 h3
-- 1069 9 ApexAppearanceStudio onClose
-- 1231 5 WorkspaceShellBridgeContext
-- 1232 7 WorkspaceLayoutProvider
-- 1233 9 WorkspaceShellFrame onNavigate
+- 598 5 Link href onClick
+- 609 5 Link onClick href
+- 761 5 nav
+- 770 11 Link href onClick
+- 779 13 NavIcon href
+- 785 9 button onClick
+- 807 5 Link onClick href
+- 821 5 ThemeToggle onToggle
+- 830 5 details
+- 831 7 summary
+- 850 9 button onClick
+- 865 9 button onClick
+- 873 5 RegisterAccountControl
+- 877 5 WorkspaceConnection
+- 910 7 a href
+- 919 13 button onClick
+- 957 11 aside
+- 960 15 button onClick
+- 971 17 WorkspacePanelIcon
+- 996 11 WorkspaceSeparator onResize
+- 1009 15 ApexTabs onSelect onCloseTab
+- 1016 15 ApexCommandSearch onNavigate
+- 1023 15 button onClick
+- 1041 9 dialog onClose onCancel
+- 1053 13 h2
+- 1054 13 button onClick
+- 1060 23 section
+- 1061 15 h3
+- 1072 9 ApexAppearanceStudio onClose
+- 1234 5 WorkspaceShellBridgeContext
+- 1235 7 WorkspaceLayoutProvider
+- 1236 9 WorkspaceShellFrame onNavigate
 
 ### apps/web/src/components/workspace-shell.tsx
 
