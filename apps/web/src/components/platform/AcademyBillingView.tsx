@@ -47,6 +47,8 @@ type ReceivablesData = {
 
 type SettingsData = {
   revision?: number;
+  profile?: { billingName?: string | null; billingEmail?: string | null } | null;
+  preferences?: { billingReminders?: boolean } | null;
   billingEmail?: string | null;
   companyName?: string | null;
   cancellation?: { canCancel?: boolean; cancelledAt?: string | null } | null;
@@ -123,6 +125,10 @@ export default function AcademyBillingView({
   const [applyCreditId, setApplyCreditId] = useState('');
   const [applyInvoiceId, setApplyInvoiceId] = useState('');
   const [applyAmount, setApplyAmount] = useState('');
+  const [refundSourceType, setRefundSourceType] = useState<'goodwill' | 'annual_cancellation' | 'overpayment_credit'>('goodwill');
+  const [refundTargetId, setRefundTargetId] = useState('');
+  const [refundMethod, setRefundMethod] = useState<'bank_transfer' | 'instapay' | 'wallet'>('bank_transfer');
+  const [refundRef, setRefundRef] = useState('');
   const [refundAmount, setRefundAmount] = useState('');
   const [refundReason, setRefundReason] = useState('');
   const [methodType, setMethodType] = useState('bank_transfer');
@@ -140,7 +146,8 @@ export default function AcademyBillingView({
   // Settings & Data
   const [settings, setSettings] = useState<SettingsData | null>(null);
   const [billingEmail, setBillingEmail] = useState('');
-  const [companyName, setCompanyName] = useState('');
+  const [billingName, setBillingName] = useState('');
+  const [billingReminders, setBillingReminders] = useState(true);
   const [retentionState, setRetentionState] = useState('');
   const [retentionDate, setRetentionDate] = useState('');
   const [exportsData, setExportsData] = useState<ExportStatusData | null>(null);
@@ -163,8 +170,9 @@ export default function AcademyBillingView({
       setReceivables(r);
       setSettings(s);
       if (s) {
-        setBillingEmail(s.billingEmail ?? '');
-        setCompanyName(s.companyName ?? '');
+        setBillingEmail(s.profile?.billingEmail ?? s.billingEmail ?? '');
+        setBillingName(s.profile?.billingName ?? s.companyName ?? '');
+        setBillingReminders(s.preferences?.billingReminders ?? true);
       }
       setExportsData(e);
     });
@@ -291,7 +299,7 @@ export default function AcademyBillingView({
                   <span>{t('Next step', 'الخطوة التالية')}: {context.commercialStatus.nextAction}</span>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {!context.prepaidAvailable && (
-                      <button type="button" className="po-btn po-btn--sm" disabled={!allowed} onClick={() => void onCommand('issue', {})}>
+                      <button type="button" className="po-btn po-btn--sm" disabled={!allowed} onClick={() => void onCommand('issue', { subscription: sub.id })}>
                         {t('Issue invoice', 'إصدار فاتورة')}
                       </button>
                     )}
@@ -666,6 +674,30 @@ export default function AcademyBillingView({
 
                 <div className="po-form-grid" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 12 }}>
                   <label>
+                    {t('Refund source', 'مصدر الاسترداد')}
+                    <select className="po-select" value={refundSourceType} disabled={!allowed} onChange={e => setRefundSourceType(e.target.value as typeof refundSourceType)}>
+                      <option value="goodwill">{t('Goodwill', 'تسوية تقديرية')}</option>
+                      <option value="annual_cancellation">{t('Annual cancellation', 'إلغاء سنوي')}</option>
+                      <option value="overpayment_credit">{t('Overpayment credit', 'رصيد دفع زائد')}</option>
+                    </select>
+                  </label>
+                  <label>
+                    {refundSourceType === 'overpayment_credit' ? t('Credit settlement ID', 'معرّف تسوية الرصيد') : t('Invoice ID', 'معرّف الفاتورة')}
+                    <input className="po-input" value={refundTargetId} disabled={!allowed} onChange={e => setRefundTargetId(e.target.value)} placeholder={refundSourceType === 'overpayment_credit' ? 'UUID' : (inv?.id ?? 'UUID')} />
+                  </label>
+                  <label>
+                    {t('Refund method', 'طريقة الاسترداد')}
+                    <select className="po-select" value={refundMethod} disabled={!allowed} onChange={e => setRefundMethod(e.target.value as typeof refundMethod)}>
+                      <option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option>
+                      <option value="instapay">InstaPay</option>
+                      <option value="wallet">{t('Wallet', 'محفظة')}</option>
+                    </select>
+                  </label>
+                  <label>
+                    {t('Reference', 'المرجع')}
+                    <input className="po-input" value={refundRef} maxLength={120} disabled={!allowed} onChange={e => setRefundRef(e.target.value)} placeholder="REF-..." />
+                  </label>
+                  <label>
                     {t('Refund amount', 'مبلغ الاسترداد')}
                     <input className="po-input" type="number" min="0.01" step="0.01" value={refundAmount} disabled={!allowed} onChange={e => setRefundAmount(e.target.value)} />
                   </label>
@@ -676,10 +708,18 @@ export default function AcademyBillingView({
                   <button
                     type="button"
                     className="po-btn po-btn--primary"
-                    disabled={!allowed || !refundAmount || !refundReason.trim()}
+                    disabled={!allowed || !refundTargetId.trim() || !refundRef.trim() || !refundAmount || !refundReason.trim()}
                     onClick={async () => {
-                      const ok = await onCommand('prepaid_record_refund', { amount: Math.round(Number(refundAmount) * 100), reason: refundReason.trim() });
-                      if (ok) { setRefundAmount(''); setRefundReason(''); }
+                      const ok = await onCommand('prepaid_record_refund', {
+                        sourceType: refundSourceType,
+                        creditSettlementId: refundSourceType === 'overpayment_credit' ? refundTargetId.trim() : null,
+                        invoiceId: refundSourceType === 'overpayment_credit' ? null : refundTargetId.trim(),
+                        method: refundMethod,
+                        reference: refundRef.trim(),
+                        amount: Math.round(Number(refundAmount) * 100),
+                        reason: refundReason.trim(),
+                      });
+                      if (ok) { setRefundTargetId(''); setRefundRef(''); setRefundAmount(''); setRefundReason(''); }
                     }}
                   >
                     {t('Record manual refund', 'تسجيل استرداد يدوي')}
@@ -864,17 +904,21 @@ export default function AcademyBillingView({
                   <input className="po-input" type="email" value={billingEmail} disabled={!allowed} onChange={e => setBillingEmail(e.target.value)} />
                 </label>
                 <label>
-                  {t('Legal entity name', 'اسم الكيان')}
-                  <input className="po-input" value={companyName} disabled={!allowed} onChange={e => setCompanyName(e.target.value)} />
+                  {t('Billing contact name', 'اسم جهة الفوترة')}
+                  <input className="po-input" value={billingName} maxLength={120} disabled={!allowed} onChange={e => setBillingName(e.target.value)} />
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input type="checkbox" checked={billingReminders} disabled={!allowed} onChange={e => setBillingReminders(e.target.checked)} />
+                  {t('Billing reminders', 'تذكيرات الفوترة')}
                 </label>
                 <button
                   type="button"
                   className="po-btn po-btn--primary"
-                  disabled={!allowed || settings?.revision == null}
+                  disabled={!allowed || settings?.revision == null || !billingEmail.trim() || !billingName.trim()}
                   onClick={() => void onCommand('owner_settings_save', {
                     revision: settings?.revision,
-                    billingEmail: billingEmail.trim() || null,
-                    companyName: companyName.trim() || null,
+                    profile: { billingName: billingName.trim(), billingEmail: billingEmail.trim() },
+                    preferences: { billingReminders },
                   })}
                 >
                   {t('Save billing profile', 'حفظ ملف الفوترة')}
@@ -917,7 +961,7 @@ export default function AcademyBillingView({
                 type="button"
                 className="po-btn po-btn--sm"
                 disabled={!allowed}
-                onClick={() => void onCommand('owner_request_export', { scopes: ['commercial', 'roster'] })}
+                onClick={() => void onCommand('owner_request_export', { scopes: ['billing', 'players', 'guardians', 'attendance', 'schedules', 'staff'] })}
               >
                 {t('Request export', 'طلب تصدير')}
               </button>
@@ -928,7 +972,7 @@ export default function AcademyBillingView({
                   {t('Advance retention state', 'تحديث حالة الاحتفاظ')}
                   <select className="po-select" value={retentionState} disabled={!allowed} onChange={e => setRetentionState(e.target.value)}>
                     <option value="">{t('Select next state', 'اختر الحالة التالية')}</option>
-                    {(receivables?.retention?.nextStates ?? ['grace_hold', 'archived']).map(st => (
+                    {(receivables?.retention?.nextStates ?? ['read_only', 'retention_window', 'archived']).map(st => (
                       <option key={st} value={st}>{st}</option>
                     ))}
                   </select>
@@ -989,6 +1033,7 @@ export default function AcademyBillingView({
                   version: proofDrawer.claim.version,
                   decision: 'rejected',
                   reason: prepaidReason.trim(),
+                  credited: false,
                 });
                 if (ok) setProofDrawer(null);
               }}
@@ -1005,6 +1050,7 @@ export default function AcademyBillingView({
                   version: proofDrawer.claim.version,
                   decision: 'accepted',
                   reason: prepaidReason.trim(),
+                  credited: true,
                 });
                 if (ok) setProofDrawer(null);
               }}
