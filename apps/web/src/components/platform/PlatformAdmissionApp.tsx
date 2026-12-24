@@ -11,12 +11,13 @@ type AdmittedAcademy = {
   id: string;
   name: string;
   setup_complete: boolean;
-  invitation_id: string | null;
-  invitation_status: string | null;
-  invitation_expires_at: string | null;
-  delivery_status: string | null;
-  delivery_attempts: number | null;
-  owner_email?: string | null;
+  invitation_id: string;
+  generation: number;
+  expires_at: string;
+  revoked: boolean;
+  redeemed_at: string | null;
+  delivery: string;
+  attempts: number;
 };
 
 type Props = {
@@ -62,7 +63,7 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
   const [busy, setBusy] = useState(false);
 
   const [pendingOp, setPendingOp] = useState<string | null>(null);
-  const [confirmAction, setConfirmAction] = useState<{ kind: 'resend' | 'revoke'; academy: AdmittedAcademy } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{ kind: 'reissue' | 'revoke' | 'retry'; academy: AdmittedAcademy } | null>(null);
 
   const load = useCallback(async (append = false) => {
     setLoading(true);
@@ -149,8 +150,8 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
       setPendingOp(op);
       await onboardingApi({
         action: confirmAction.kind,
-        academy: confirmAction.academy.id,
         invitation: confirmAction.academy.invitation_id,
+        generation: confirmAction.academy.generation,
         op,
       });
       sessionStorage.removeItem(storageKey);
@@ -165,16 +166,20 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
     }
   };
 
-  const acceptedCount = items.filter(i => i.invitation_status === 'accepted').length;
-  const awaitingCount = items.filter(i => i.invitation_status === 'pending' || i.invitation_status === 'sent').length;
-  const deliveryIssueCount = items.filter(i => i.delivery_status && !['accepted', 'sent', 'delivered'].includes(i.delivery_status)).length;
+  const isAccepted = (i: AdmittedAcademy) => Boolean(i.redeemed_at);
+  const isAwaiting = (i: AdmittedAcademy) => !i.redeemed_at && !i.revoked;
+  const hasDeliveryIssue = (i: AdmittedAcademy) => !i.revoked && ['queued', 'failed', 'blocked', 'sending'].includes(i.delivery);
+
+  const acceptedCount = items.filter(isAccepted).length;
+  const awaitingCount = items.filter(isAwaiting).length;
+  const deliveryIssueCount = items.filter(hasDeliveryIssue).length;
 
   const q = query.trim().toLowerCase();
   const visible = items.filter(i => {
     if (q && !i.name.toLowerCase().includes(q)) return false;
-    if (filter === 'accepted') return i.invitation_status === 'accepted';
-    if (filter === 'awaiting') return i.invitation_status === 'pending' || i.invitation_status === 'sent';
-    if (filter === 'delivery') return Boolean(i.delivery_status && !['accepted', 'sent', 'delivered'].includes(i.delivery_status));
+    if (filter === 'accepted') return isAccepted(i);
+    if (filter === 'awaiting') return isAwaiting(i);
+    if (filter === 'delivery') return hasDeliveryIssue(i);
     return true;
   });
 
@@ -321,13 +326,17 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
                         </div>
                       </td>
                       <td>
-                        <span className={`po-status-pill po-status-pill--${item.invitation_status === 'accepted' ? 'ok' : 'warn'}`}>
-                          {item.invitation_status === 'accepted' ? t('Owner accepted', 'قبل المالك') : (item.invitation_status ?? t('Pending', 'معلّق'))}
+                        <span className={`po-status-pill po-status-pill--${item.redeemed_at ? 'ok' : item.revoked ? 'bad' : 'warn'}`}>
+                          {item.redeemed_at
+                            ? t('Owner accepted', 'قبل المالك')
+                            : item.revoked
+                              ? t('Revoked', 'ملغاة')
+                              : t('Awaiting acceptance', 'بانتظار القبول')}
                         </span>
                       </td>
                       <td>
-                        <span className="po-status-pill po-status-pill--neutral">
-                          {item.delivery_status ? `${t('Provider', 'المزوّد')}: ${item.delivery_status}` : t('Queued', 'في الانتظار')}
+                        <span className={`po-status-pill po-status-pill--${hasDeliveryIssue(item) ? 'warn' : 'neutral'}`}>
+                          {item.delivery ? `${t('Provider', 'المزوّد')}: ${item.delivery}` : t('Queued', 'في الانتظار')}
                         </span>
                       </td>
                       <td>
@@ -370,15 +379,21 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
             <div className="po-kv-grid">
               <div className="po-kv">
                 <div className="po-kv-label">{t('Owner invitation', 'دعوة المالك')}</div>
-                <div className="po-kv-value">{selected.invitation_status === 'accepted' ? t('Owner accepted', 'قبل المالك') : (selected.invitation_status ?? '—')}</div>
+                <div className="po-kv-value">
+                  {selected.redeemed_at
+                    ? t('Owner accepted', 'قبل المالك')
+                    : selected.revoked
+                      ? t('Revoked', 'ملغاة')
+                      : t('Awaiting acceptance', 'بانتظار القبول')}
+                </div>
               </div>
               <div className="po-kv">
                 <div className="po-kv-label">{t('Email delivery', 'تسليم البريد')}</div>
-                <div className="po-kv-value">{selected.delivery_status ?? t('Queued', 'في الانتظار')}</div>
+                <div className="po-kv-value">{selected.delivery} ({selected.attempts})</div>
               </div>
               <div className="po-kv">
                 <div className="po-kv-label">{t('Invitation expiry', 'انتهاء الدعوة')}</div>
-                <div className="po-kv-value"><bdi>{selected.invitation_expires_at ? new Date(selected.invitation_expires_at).toLocaleDateString() : '—'}</bdi></div>
+                <div className="po-kv-value"><bdi>{selected.expires_at ? new Date(selected.expires_at).toLocaleDateString() : '—'}</bdi></div>
               </div>
               <div className="po-kv">
                 <div className="po-kv-label">{t('Initial setup', 'الإعداد الأولي')}</div>
@@ -393,14 +408,21 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
               </div>
             </div>
 
-            {selected.invitation_id && selected.invitation_status !== 'accepted' && (
+            {selected.invitation_id && !selected.redeemed_at && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="po-btn po-btn--sm" disabled={busy} onClick={() => setConfirmAction({ kind: 'resend', academy: selected })}>
-                  {t('Resend invitation', 'إعادة إرسال الدعوة')}
+                <button type="button" className="po-btn po-btn--sm" disabled={busy} onClick={() => setConfirmAction({ kind: 'reissue', academy: selected })}>
+                  {t('Reissue invitation', 'إعادة إصدار الدعوة')}
                 </button>
-                <button type="button" className="po-btn po-btn--danger po-btn--sm" disabled={busy} onClick={() => setConfirmAction({ kind: 'revoke', academy: selected })}>
-                  {t('Revoke invitation', 'إلغاء الدعوة')}
-                </button>
+                {hasDeliveryIssue(selected) && (
+                  <button type="button" className="po-btn po-btn--sm" disabled={busy} onClick={() => setConfirmAction({ kind: 'retry', academy: selected })}>
+                    {t('Retry delivery', 'إعادة الإرسال')}
+                  </button>
+                )}
+                {!selected.revoked && (
+                  <button type="button" className="po-btn po-btn--danger po-btn--sm" disabled={busy} onClick={() => setConfirmAction({ kind: 'revoke', academy: selected })}>
+                    {t('Revoke invitation', 'إلغاء الدعوة')}
+                  </button>
+                )}
               </div>
             )}
 
@@ -408,9 +430,11 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
               <div className="po-recovery" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
                 <strong>{t('Confirm invitation change', 'تأكيد تغيير الدعوة')}</strong>
                 <span style={{ fontSize: 12.5 }}>
-                  {confirmAction.kind === 'resend'
-                    ? t(`Resend Owner invitation for ${confirmAction.academy.name}?`, `إعادة إرسال دعوة المالك لأكاديمية ${confirmAction.academy.name}؟`)
-                    : t(`Revoke Owner invitation for ${confirmAction.academy.name}?`, `إلغاء دعوة المالك لأكاديمية ${confirmAction.academy.name}؟`)}
+                  {confirmAction.kind === 'reissue'
+                    ? t(`Issue a new Owner invitation for ${confirmAction.academy.name}?`, `إصدار دعوة مالك جديدة لأكاديمية ${confirmAction.academy.name}؟`)
+                    : confirmAction.kind === 'retry'
+                      ? t(`Retry pending delivery for ${confirmAction.academy.name}?`, `إعادة محاولة الإرسال المعلق لأكاديمية ${confirmAction.academy.name}؟`)
+                      : t(`Revoke Owner invitation for ${confirmAction.academy.name}?`, `إلغاء دعوة المالك لأكاديمية ${confirmAction.academy.name}؟`)}
                 </span>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button type="button" className="po-btn po-btn--primary po-btn--sm" disabled={busy} onClick={() => void runInviteAction()}>

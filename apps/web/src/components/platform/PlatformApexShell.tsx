@@ -84,18 +84,23 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
   const t = (en: string, arabic: string) => (ar ? arabic : en);
 
   const [hash, setHash] = useState('');
+  const [hasAcademyQuery, setHasAcademyQuery] = useState(false);
   const [dark, setDark] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [pendingBadge, setPendingBadge] = useState(0);
 
   useEffect(() => {
-    const syncHash = () => setHash(window.location.hash || '');
+    const syncHash = () => {
+      setHash(window.location.hash || '');
+      setHasAcademyQuery(new URLSearchParams(window.location.search).has('academy'));
+    };
     const onBadge = (e: Event) => {
       const count = (e as CustomEvent<number>).detail;
       if (typeof count === 'number' && Number.isFinite(count)) setPendingBadge(Math.max(0, count));
     };
     syncHash();
     window.addEventListener('hashchange', syncHash);
+    window.addEventListener('popstate', syncHash);
     window.addEventListener('academyos:po-badge', onBadge);
     try {
       const saved = localStorage.getItem('academyos:po-theme');
@@ -107,6 +112,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
     }
     return () => {
       window.removeEventListener('hashchange', syncHash);
+      window.removeEventListener('popstate', syncHash);
       window.removeEventListener('academyos:po-badge', onBadge);
     };
   }, [pathname]);
@@ -122,8 +128,10 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
   const isAdmission = pathname === `/${locale}/platform` || pathname === `/${locale}/platform/`;
   const activeKey = isAdmission
     ? 'admission'
-    : hash === '#commercial-academies' || hash === '#commercial-customers'
+    : hasAcademyQuery
       ? 'academies'
+      : hash === '#commercial-academies' || hash === '#commercial-customers'
+        ? 'academies'
       : hash === '#commercial-payment-review' || hash === '#commercial-claims' || hash === '#commercial-invoices'
         ? 'payment-review'
         : hash === '#commercial-finance'

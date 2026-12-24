@@ -274,6 +274,7 @@ function SignedInPlatformPortal(props: Props & { subject: string }) {
     const params = new URLSearchParams({ academy: id, view: 'billing' });
     if (invoiceId) params.set('invoice', invoiceId);
     window.history.pushState(null, '', `${base}?${params.toString()}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
   }, [base]);
 
   const command = useCallback(async (

@@ -18,25 +18,34 @@ type PrepaidClaim = {
   id: string;
   amount: number;
   reference: string;
-  state: string;
+  state: 'pending' | 'rejected' | 'accepted';
   version: number;
-  submittedOn: string;
+  transferredOn: string;
   reason: string | null;
-  proofAvailable?: boolean;
-  proofExpired?: boolean;
+  proofStatus: 'available' | 'expired' | 'deleted';
 };
 
 type PrepaidQuote = {
   months: number;
-  total: number;
-  revision: number;
+  amount: number;
+  revision: string;
+};
+
+type PrepaidInvoice = {
+  id: string;
+  amount: number;
+  paid: number;
+  due: string;
+  state: 'due' | 'pending' | 'paid' | 'expired' | 'superseded';
 };
 
 type PrepaidData = {
-  needsCycleInvoice?: boolean;
-  invoice?: { id: string; amount: number; balance: number; due: string; state?: string } | null;
-  claims?: PrepaidClaim[];
-  balance?: number;
+  current: string | null;
+  paidThrough: string | null;
+  creditBalance: number;
+  needsCycleInvoice: boolean;
+  invoices: PrepaidInvoice[];
+  claims: PrepaidClaim[];
 };
 
 type ReceivablesData = {
@@ -79,6 +88,7 @@ type AcademyBillingViewProps = {
 };
 
 export default function AcademyBillingView({
+  locale,
   t,
   labels,
   academyId,
@@ -482,7 +492,7 @@ export default function AcademyBillingView({
                   {quote && (
                     <div className="po-kv">
                       <div className="po-kv-label">{t('Quoted total', 'إجمالي العرض')}</div>
-                      <div className="po-kv-value"><bdi>{formatMoney(quote.total)}</bdi> {unit}</div>
+                      <div className="po-kv-value"><bdi>{formatMoney(quote.amount)}</bdi> {unit}</div>
                     </div>
                   )}
                   {quote && (
@@ -500,16 +510,21 @@ export default function AcademyBillingView({
                   )}
                 </div>
 
-                {prepaid?.invoice ? (
-                  <div className="po-kv-grid">
-                    <div className="po-kv"><div className="po-kv-label">{t('Prepaid invoice', 'فاتورة مسبقة')}</div><div className="po-kv-value"><bdi>{formatMoney(prepaid.invoice.amount)}</bdi> {unit}</div></div>
-                    <div className="po-kv"><div className="po-kv-label">{t('Balance', 'المتبقي')}</div><div className="po-kv-value"><bdi>{formatMoney(prepaid.invoice.balance)}</bdi> {unit}</div></div>
-                    <div className="po-kv"><div className="po-kv-label">{t('Due', 'الاستحقاق')}</div><div className="po-kv-value"><bdi>{prepaid.invoice.due}</bdi></div></div>
-                    <div className="po-kv"><div className="po-kv-label">{t('Claims', 'الطلبات')}</div><div className="po-kv-value"><bdi>{prepaid.claims?.length ?? 0}</bdi></div></div>
-                  </div>
-                ) : (
-                  <div className="po-row-sub">{t('No open prepaid invoice right now.', 'لا توجد فاتورة دفع مسبق مفتوحة حالياً.')}</div>
-                )}
+                {(() => {
+                  const activePrepaidInv = prepaid?.invoices?.find(i => i.id === prepaid.current) ?? prepaid?.invoices?.[0] ?? null;
+                  if (!activePrepaidInv) {
+                    return <div className="po-row-sub">{t('No open prepaid invoice right now.', 'لا توجد فاتورة دفع مسبق مفتوحة حالياً.')}</div>;
+                  }
+                  const bal = Math.max(0, activePrepaidInv.amount - activePrepaidInv.paid);
+                  return (
+                    <div className="po-kv-grid">
+                      <div className="po-kv"><div className="po-kv-label">{t('Prepaid invoice', 'فاتورة مسبقة')}</div><div className="po-kv-value"><bdi>{formatMoney(activePrepaidInv.amount)}</bdi> {unit}</div></div>
+                      <div className="po-kv"><div className="po-kv-label">{t('Balance', 'المتبقي')}</div><div className="po-kv-value"><bdi>{formatMoney(bal)}</bdi> {unit}</div></div>
+                      <div className="po-kv"><div className="po-kv-label">{t('Due', 'الاستحقاق')}</div><div className="po-kv-value"><bdi>{activePrepaidInv.due}</bdi></div></div>
+                      <div className="po-kv"><div className="po-kv-label">{t('Credit balance', 'رصيد الائتمان')}</div><div className="po-kv-value"><bdi>{formatMoney(prepaid?.creditBalance ?? 0)}</bdi> {unit}</div></div>
+                    </div>
+                  );
+                })()}
 
                 {prepaid?.claims && prepaid.claims.length > 0 && (
                   <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
@@ -517,7 +532,7 @@ export default function AcademyBillingView({
                       <div key={c.id} className="po-list-row" style={{ paddingInline: 0 }}>
                         <div>
                           <div className="po-row-title"><bdi>{formatMoney(c.amount)}</bdi> {unit} · <bdi>{c.reference}</bdi></div>
-                          <div className="po-row-sub">{t('Submitted', 'قُدّم')}: <bdi>{c.submittedOn}</bdi></div>
+                          <div className="po-row-sub">{t('Transferred', 'تاريخ التحويل')}: <bdi>{c.transferredOn}</bdi></div>
                         </div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                           <span className={`po-status-pill po-status-pill--${statusTone(c.state)}`}>{labels[c.state] ?? c.state}</span>
@@ -537,7 +552,7 @@ export default function AcademyBillingView({
                           >
                             {t('Inspect / Review', 'معاينة ومراجعة')}
                           </button>
-                          {c.proofExpired && (
+                          {c.proofStatus === 'expired' && (
                             <button type="button" className="po-btn po-btn--danger po-btn--sm" disabled={!allowed} onClick={() => void onCommand('prepaid_purge_proof', { claim: c.id })}>
                               {t('Purge proof', 'حذف الإثبات')}
                             </button>
@@ -1020,6 +1035,7 @@ export default function AcademyBillingView({
         onClose={() => setProofDrawer(null)}
         eyebrow={t('Prepaid claim review', 'مراجعة طلب الدفع المسبق')}
         title={proofDrawer ? `${formatMoney(proofDrawer.claim.amount)} ${unit} · ${proofDrawer.claim.reference}` : ''}
+        dir={locale === 'ar' ? 'rtl' : 'ltr'}
         closeLabel={t('Close', 'إغلاق')}
         footer={proofDrawer && proofDrawer.claim.state === 'pending' ? (
           <>
