@@ -84,6 +84,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
   const t = (en: string, arabic: string) => (ar ? arabic : en);
 
   const [hash, setHash] = useState('');
+  const [search, setSearch] = useState('');
   const [hasAcademyQuery, setHasAcademyQuery] = useState(false);
   const [dark, setDark] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -92,6 +93,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
   useEffect(() => {
     const syncHash = () => {
       setHash(window.location.hash || '');
+      setSearch(window.location.search || '');
       setHasAcademyQuery(new URLSearchParams(window.location.search).has('academy'));
     };
     const onBadge = (e: Event) => {
@@ -106,6 +108,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
       const saved = localStorage.getItem('academyos:po-theme');
       const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
       document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      document.body.classList.toggle('dark', isDark);
       setDark(isDark);
     } catch {
       setDark(document.documentElement.dataset.theme === 'dark');
@@ -122,6 +125,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
     setDark(next);
     const val = next ? 'dark' : 'light';
     document.documentElement.dataset.theme = val;
+    document.body.classList.toggle('dark', next);
     try { localStorage.setItem('academyos:po-theme', val); } catch { /* ignore */ }
   };
 
@@ -144,7 +148,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
 
   const activeItem = NAV_ITEMS.find(i => i.key === activeKey) ?? NAV_ITEMS[0];
   const otherLocale = ar ? 'en' : 'ar';
-  const languageHref = `${pathname.replace(new RegExp(`^/${locale}`), `/${otherLocale}`)}${hash}`;
+  const languageHref = `${pathname.replace(new RegExp(`^/${locale}`), `/${otherLocale}`)}${search}${hash}`;
 
   const renderLink = (item: NavItem) => {
     const fullHref = `/${locale}${item.href}`;

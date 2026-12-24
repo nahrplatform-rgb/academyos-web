@@ -39,6 +39,7 @@ export default function WorkspaceChooserApp({ locale, serverSubject, galleryAcad
       const saved = localStorage.getItem('academyos:po-theme');
       const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
       document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      document.body.classList.toggle('dark', isDark);
       setDark(isDark);
     } catch {
       setDark(document.documentElement.dataset.theme === 'dark');
@@ -50,6 +51,7 @@ export default function WorkspaceChooserApp({ locale, serverSubject, galleryAcad
     setDark(next);
     const val = next ? 'dark' : 'light';
     document.documentElement.dataset.theme = val;
+    document.body.classList.toggle('dark', next);
     try { localStorage.setItem('academyos:po-theme', val); } catch { /* ignore */ }
   };
 
