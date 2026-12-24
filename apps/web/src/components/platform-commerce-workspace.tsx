@@ -546,9 +546,12 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
   };
   const handlePlatformNavigation = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
     if (!platform) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = new URL(event.currentTarget.href);
     if (target.pathname !== window.location.pathname || target.search || !target.hash.startsWith('#commercial-')) return;
     if (academy) {
+      event.preventDefault();
+      window.history.pushState(null, '', `${target.pathname}${target.hash}`);
       setContext(null);
       academyRef.current = '';
       setAcademy('');

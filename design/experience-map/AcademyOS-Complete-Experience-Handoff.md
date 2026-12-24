@@ -1,7 +1,7 @@
 # AcademyOS experience handoff
 
-Source HEAD e5715a5c622c2a59eb7fd91faf3eb4f4ad2c95b4 · working product SHA256 86b8fa84d18728ceac4b846e00e2813798bea261da380b7a2bfe97320caa04e7
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 16. Treat prior captures as historical until freshness checks pass.
+Source HEAD be08e96cc7b286c457d5e028276a000e420c8780 · working product SHA256 2a4c69db201ed9c4c5b2d699df04821159f394c22ab8a74148de9943a4de4eec
+Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 17. Treat prior captures as historical until freshness checks pass.
 - apps/web/src/app/globals.css
 - apps/web/src/components/attendance-workspace.tsx
 - apps/web/src/components/experience-workspace.tsx
@@ -15,6 +15,7 @@ Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since 
 - apps/web/src/lib/owner-session-navigation.ts
 - scripts/attendance/save_followup.mjs
 - scripts/people/profile_continuity.mjs
+- scripts/platform-commerce/test_prepaid_workspace.mjs
 - scripts/working-day/owner_db.py
 - scripts/working-day/owner_fixture.mjs
 - scripts/workspace-layout/test_ui.mjs
@@ -4761,164 +4762,164 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 118 15 p
 - 120 17 Link href
 - 134 10 Commerce
-- 602 7 Select onChange
-- 603 9 option
-- 604 40 option
-- 611 7 Select onChange
-- 612 40 option
-- 643 37 PlatformOwnerCommercialOverview onQueryChange onStatusFilterChange onQueueFilterChange onAcademyOpen
-- 673 13 p
-- 675 7 Button onClick
-- 685 17 CommercialAuditDisclosure
-- 697 10 WorkspaceShell onNavigate
-- 704 66 UserButton
-- 709 11 h1
-- 713 55 p
-- 726 26 span
-- 727 59 a href
-- 731 11 a href
-- 732 11 a href onClick
-- 748 9 nav
-- 749 11 Link href
+- 605 7 Select onChange
+- 606 9 option
+- 607 40 option
+- 614 7 Select onChange
+- 615 40 option
+- 646 37 PlatformOwnerCommercialOverview onQueryChange onStatusFilterChange onQueueFilterChange onAcademyOpen
+- 676 13 p
+- 678 7 Button onClick
+- 688 17 CommercialAuditDisclosure
+- 700 10 WorkspaceShell onNavigate
+- 707 66 UserButton
+- 712 11 h1
+- 716 55 p
+- 729 26 span
+- 730 59 a href
+- 734 11 a href
+- 735 11 a href onClick
+- 751 9 nav
 - 752 11 Link href
 - 755 11 Link href
-- 760 36 WorkspacePanes onBack
-- 774 29 p
-- 775 19 div
-- 779 15 Link href
-- 780 27 Button onClick
-- 782 21 section
-- 782 233 Button onClick
-- 783 28 SkeletonPage
-- 785 46 section
-- 786 11 h2
-- 788 81 div
-- 794 30 Button onClick
-- 798 9 div
-- 805 13 button onClick
-- 817 27 p
-- 818 17 div
-- 825 44 Link href
-- 827 44 Button onClick
-- 832 19 section
-- 832 231 Button onClick
-- 833 26 SkeletonPage
-- 835 166 section
-- 836 11 h2
-- 843 11 section
-- 845 15 h2
-- 859 30 a href
-- 861 36 a href onClick
-- 867 11 aside
-- 868 13 h2
-- 880 44 a href
-- 881 15 a href
-- 882 15 a href
-- 883 51 a href
-- 886 11 section
-- 887 13 h2
-- 893 11 section
-- 894 13 h2
-- 908 67 section
-- 909 13 h2
-- 911 13 a href
-- 913 68 section
-- 914 13 h2
-- 918 104 PlatformCommercialCatalog onKindChange
-- 925 65 section
-- 925 129 h2
-- 927 35 Button onClick
-- 930 15 Button onClick
-- 933 24 section
-- 934 13 h2
-- 937 101 Input onChange
-- 938 103 Input onChange
-- 939 103 Input onChange
-- 940 15 Button onClick
-- 944 32 article
-- 948 44 PlatformDemoPreview
-- 950 101 Button onClick
-- 951 17 PlatformDemoLifecycleActions
-- 954 19 Button onClick
-- 965 17 DemoConversionFlow onConverted
-- 977 48 section
-- 977 127 h2
-- 978 55 Select onChange
-- 979 15 option
-- 980 42 option
-- 982 65 Input onChange
-- 983 13 Button onClick
-- 988 24 section
-- 988 131 h2
-- 1003 17 a href onClick
-- 1015 73 Button onClick
-- 1020 131 PlatformPrepaidBilling
-- 1022 38 a href
-- 1025 11 details
-- 1026 13 summary
-- 1034 69 PlatformAcademyBillingSettings
-- 1036 106 PlatformReceivables
-- 1038 31 CapacityException
-- 1040 101 section
-- 1041 11 h2
-- 1046 76 Input onChange
-- 1047 55 Input onChange
-- 1048 13 Button onClick
-- 1052 53 Button onClick
-- 1055 11 h3
-- 1058 45 Select onChange
-- 1059 15 option
-- 1060 55 option
-- 1062 46 Input onChange
-- 1063 59 Input onChange
-- 1064 13 Button onClick
-- 1068 11 h3
-- 1069 200 Button onClick
-- 1071 41 Select onChange
-- 1071 142 option
-- 1071 215 option
-- 1071 285 option
-- 1072 42 Input onChange
-- 1073 96 Input onChange
-- 1074 13 Button onClick
-- 1079 121 section
-- 1079 241 h2
-- 1084 15 p
-- 1085 44 section
-- 1085 107 h3
-- 1087 59 Input onChange
-- 1088 13 Button onClick
-- 1091 130 section
-- 1091 258 h2
-- 1092 40 article
-- 1097 67 Select onChange
-- 1098 15 option
-- 1099 87 option
-- 1101 46 Select onChange
-- 1102 15 option
-- 1102 70 option
-- 1105 15 p
-- 1117 57 Input onChange
-- 1118 20 input onChange
-- 1128 13 Button onClick
-- 1134 95 section
-- 1135 11 h2
-- 1137 48 article
-- 1141 15 Button onClick
-- 1142 15 Button onClick
-- 1146 53 Select onChange
-- 1147 15 option
-- 1148 42 option
-- 1150 59 Input onChange
-- 1151 13 Button onClick
-- 1154 68 section
-- 1155 11 h2
-- 1158 45 Input onChange
-- 1159 59 Input onChange
-- 1160 13 Button onClick
-- 1164 92 details
-- 1165 11 summary
-- 1168 46 table
+- 758 11 Link href
+- 763 36 WorkspacePanes onBack
+- 777 29 p
+- 778 19 div
+- 782 15 Link href
+- 783 27 Button onClick
+- 785 21 section
+- 785 233 Button onClick
+- 786 28 SkeletonPage
+- 788 46 section
+- 789 11 h2
+- 791 81 div
+- 797 30 Button onClick
+- 801 9 div
+- 808 13 button onClick
+- 820 27 p
+- 821 17 div
+- 828 44 Link href
+- 830 44 Button onClick
+- 835 19 section
+- 835 231 Button onClick
+- 836 26 SkeletonPage
+- 838 166 section
+- 839 11 h2
+- 846 11 section
+- 848 15 h2
+- 862 30 a href
+- 864 36 a href onClick
+- 870 11 aside
+- 871 13 h2
+- 883 44 a href
+- 884 15 a href
+- 885 15 a href
+- 886 51 a href
+- 889 11 section
+- 890 13 h2
+- 896 11 section
+- 897 13 h2
+- 911 67 section
+- 912 13 h2
+- 914 13 a href
+- 916 68 section
+- 917 13 h2
+- 921 104 PlatformCommercialCatalog onKindChange
+- 928 65 section
+- 928 129 h2
+- 930 35 Button onClick
+- 933 15 Button onClick
+- 936 24 section
+- 937 13 h2
+- 940 101 Input onChange
+- 941 103 Input onChange
+- 942 103 Input onChange
+- 943 15 Button onClick
+- 947 32 article
+- 951 44 PlatformDemoPreview
+- 953 101 Button onClick
+- 954 17 PlatformDemoLifecycleActions
+- 957 19 Button onClick
+- 968 17 DemoConversionFlow onConverted
+- 980 48 section
+- 980 127 h2
+- 981 55 Select onChange
+- 982 15 option
+- 983 42 option
+- 985 65 Input onChange
+- 986 13 Button onClick
+- 991 24 section
+- 991 131 h2
+- 1006 17 a href onClick
+- 1018 73 Button onClick
+- 1023 131 PlatformPrepaidBilling
+- 1025 38 a href
+- 1028 11 details
+- 1029 13 summary
+- 1037 69 PlatformAcademyBillingSettings
+- 1039 106 PlatformReceivables
+- 1041 31 CapacityException
+- 1043 101 section
+- 1044 11 h2
+- 1049 76 Input onChange
+- 1050 55 Input onChange
+- 1051 13 Button onClick
+- 1055 53 Button onClick
+- 1058 11 h3
+- 1061 45 Select onChange
+- 1062 15 option
+- 1063 55 option
+- 1065 46 Input onChange
+- 1066 59 Input onChange
+- 1067 13 Button onClick
+- 1071 11 h3
+- 1072 200 Button onClick
+- 1074 41 Select onChange
+- 1074 142 option
+- 1074 215 option
+- 1074 285 option
+- 1075 42 Input onChange
+- 1076 96 Input onChange
+- 1077 13 Button onClick
+- 1082 121 section
+- 1082 241 h2
+- 1087 15 p
+- 1088 44 section
+- 1088 107 h3
+- 1090 59 Input onChange
+- 1091 13 Button onClick
+- 1094 130 section
+- 1094 258 h2
+- 1095 40 article
+- 1100 67 Select onChange
+- 1101 15 option
+- 1102 87 option
+- 1104 46 Select onChange
+- 1105 15 option
+- 1105 70 option
+- 1108 15 p
+- 1120 57 Input onChange
+- 1121 20 input onChange
+- 1131 13 Button onClick
+- 1137 95 section
+- 1138 11 h2
+- 1140 48 article
+- 1144 15 Button onClick
+- 1145 15 Button onClick
+- 1149 53 Select onChange
+- 1150 15 option
+- 1151 42 option
+- 1153 59 Input onChange
+- 1154 13 Button onClick
+- 1157 68 section
+- 1158 11 h2
+- 1161 45 Input onChange
+- 1162 59 Input onChange
+- 1163 13 Button onClick
+- 1167 92 details
+- 1168 11 summary
+- 1171 46 table
 
 ### apps/web/src/components/platform-commercial-catalog.tsx
 

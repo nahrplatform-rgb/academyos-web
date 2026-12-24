@@ -1,0 +1,24 @@
+{
+  "recordedAtUtc": "2026-12-24T08:25:00Z",
+  "baseCommit": "be08e96cc7b286c457d5e028276a000e420c8780",
+  "nodeRuntime": "v24.14.0",
+  "changes": [
+    "apps/web/src/components/platform-commerce-workspace.tsx: added synchronous pushState + preventDefault inside handlePlatformNavigation when exiting selected-academy billing via #commercial-* links",
+    "scripts/platform-commerce/test_prepaid_workspace.mjs: switched catalog draft price selector from locator('input[type=number]').first() to getByLabel('Monthly price' / 'السعر الشهري')"
+  ],
+  "verifiedPassed": {
+    "family_billing_day": "PASS (en + ar EX-21 Owner workflow, lost receipt response, payer ledger and CSV)",
+    "typecheck": "PASS",
+    "web_build": "PASS (@academyos/web clean production build)",
+    "master_plan_and_tracker": "PASS (build_master_plan.py, validate_master_plan.py, validate_experience_execution.py, 22/22 prompt tests, 8/8 continuation tests)",
+    "experience_map": "PASS (8 exports, 0 differences)"
+  },
+  "remainingFocusedFixes": [
+    "scripts/apex/test_platform_destinations.mjs:980 — selected-academy exit to #commercial-demos-audit updates URL while main#academy-billing stays mounted",
+    "scripts/working-day/test_platform_commerce.mjs — passed English and progressed to Arabic catalog where open .workspace-drawer intercepted pointer events on 'كتالوج المنتجات'"
+  ],
+  "limits": [
+    "Live production server on http://localhost:3100 remains running for external browser preview.",
+    "Hosted staging migration rehearsal, physical-device/human/Owner acceptance, scoped reconciliation packets, and Apex 11.8 handoff remain open; EX-26 stays held."
+  ]
+}

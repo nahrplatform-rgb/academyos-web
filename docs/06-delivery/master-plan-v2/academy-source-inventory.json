@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "e5715a5c622c2a59eb7fd91faf3eb4f4ad2c95b4",
+  "source_anchor": "be08e96cc7b286c457d5e028276a000e420c8780",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -700,8 +700,8 @@
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "343a27801e7a12113ec8283f81261a451059016dadefec0510299f8efce95bf1",
-      "bytes": 96124
+      "sha256": "826e75fc1c9a0ccb5ba155cac40e570cb433eeec9f27a6aaf1219d6c38ca5dc6",
+      "bytes": 96336
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",

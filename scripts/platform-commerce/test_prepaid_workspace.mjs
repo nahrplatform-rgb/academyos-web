@@ -226,7 +226,8 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     const versionDraft = catalog.getByRole('form',{name:t('Catalog draft','مسودة الكتالوج')});
     const comparedName = `Fictional version comparison ${locale}${dueCycleOnly ? ' due-cycle' : ''}`;
     await versionDraft.getByLabel(t('Name','الاسم'),{exact:true}).fill(comparedName);
-    const versionPriceInput = versionDraft.locator('input[type="number"]').first();
+    const versionPriceInput = versionDraft.getByLabel(t('Monthly price','السعر الشهري'));
+    await versionPriceInput.click();
     await versionPriceInput.fill('1234.50');
     await versionDraft.getByLabel(t('Effective date','تاريخ السريان')).fill('2026-12-15');
     const formValidity = await versionDraft.evaluate(form => ({
