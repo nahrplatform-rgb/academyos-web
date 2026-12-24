@@ -1,9 +1,10 @@
 import { UserButton } from '@clerk/nextjs';
 import { notFound } from 'next/navigation';
-import { PersistentWorkspaceShell } from '@/components/workspace-shell-context';
+import PlatformApexShell from '@/components/platform/PlatformApexShell';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog';
 import { ToastProvider } from '@/components/ui/toast';
 import { authenticationConfigured } from '@/lib/config';
+import '@/components/platform/platform-portal.css';
 
 export default async function Layout({ children, params }: {
   children: React.ReactNode;
@@ -15,13 +16,12 @@ export default async function Layout({ children, params }: {
   return (
     <ToastProvider locale={locale}>
       <ConfirmDialogProvider locale={locale}>
-        <PersistentWorkspaceShell
+        <PlatformApexShell
           locale={locale}
-          portal="platform"
           account={authenticationConfigured(process.env) ? <UserButton /> : null}
         >
           {children}
-        </PersistentWorkspaceShell>
+        </PlatformApexShell>
       </ConfirmDialogProvider>
     </ToastProvider>
   );

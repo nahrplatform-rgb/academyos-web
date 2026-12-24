@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { auth } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
-import PlatformCommerceWorkspace from '@/components/platform-commerce-workspace';
+import PlatformPortalApp from '@/components/platform/PlatformPortalApp';
 import { uuidPattern } from '@/lib/onboarding';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +27,6 @@ export default async function Page({ params, searchParams }: {
     ? returnSection === 'academies' && view !== 'billing' ? 'summary' : 'billing'
     : undefined;
   const initialCatalogKind = catalogKind === 'addon' || catalogKind === 'plan' ? catalogKind : undefined;
-  return <PlatformCommerceWorkspace locale={locale} view="platform" initialAcademy={academy} initialInvoice={invoice}
+  return <PlatformPortalApp locale={locale} initialAcademy={academy} initialInvoice={invoice}
     initialSelectedMode={initialSelectedMode} initialCatalogKind={initialCatalogKind} returnSection={returnSection} serverSubject={userId} />;
 }

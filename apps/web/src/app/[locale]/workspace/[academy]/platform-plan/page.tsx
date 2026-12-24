@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
 import { uuidPattern } from '@/lib/onboarding';
 import PlatformCommerceWorkspace from '@/components/platform-commerce-workspace';
+import '@/app/platform-console.css';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

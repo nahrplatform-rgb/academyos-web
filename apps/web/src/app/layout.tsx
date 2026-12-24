@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { validateStaging, STAGING_ORIGIN } from "@/lib/config";
 import "./globals.css";
-import "./platform-console.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? STAGING_ORIGIN),
@@ -15,6 +14,8 @@ const preHydrationScript = `(function(){try{
 var r=document.documentElement;
 var lm=/^\\/(ar|en)(?:\\/|$)/.exec(location.pathname);
 if(lm){var loc=lm[1];r.lang=loc;r.dir=loc==='ar'?'rtl':'ltr';}
+var pt=localStorage.getItem('academyos:po-theme');
+if(pt==='dark'||pt==='light'){r.dataset.theme=pt;}
 }catch(e){}})();`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
