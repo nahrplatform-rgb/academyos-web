@@ -1,0 +1,32 @@
+{
+  "recordedAtUtc": "2026-12-24T07:35:00Z",
+  "productSha256": "7427f37bbbec694fe23497529d40ad9b6f2e5fd03de9e7b68b3c5216d104948c",
+  "baseCommit": "78297bbb84ab923dc638da780777478443b98798",
+  "nodeRuntime": "v24.14.0",
+  "fixes": [
+    "apps/web/src/app/globals.css:428 restored .people-directory .workspace-table :is(th, td) padding-block from 7px to 8px",
+    "scripts/people/profile_continuity.mjs:58-67 aligned details.layout-menu viewport/Escape assertion with 2026-12-23 single-row phone dock decision (>=768px) while retaining no-overflow assertions at 320/360/390/768/1440"
+  ],
+  "suites": {
+    "people_ui": "passed (creates: 4, scopedRequests: 48, directoryReturn + changedQuery + profile_continuity, errors: [])",
+    "guardians_ui": "passed (40/40 held-save cases, gaps: 0, reactMode: production, errors: [])",
+    "operations_calendar_ui": "passed (32/32 layout cases EN/AR Light/Dark 320-1600px, errors: 0)",
+    "programs_ui": "passed (8/8 held create/finalize/read + product program UI production)",
+    "program_planning_ui": "passed (actual program planning UI production)",
+    "publication_ui": "passed (actual publication UI production)",
+    "session_changes_ui": "passed (actual session-change UI production)",
+    "trainers_ui": "passed (40/40 held-save cases, gaps: 0, reactMode: production, errors: [])",
+    "onboarding_ui": "passed (24/24 EN/AR Light/Dark 320-1600px layouts, keyboard profiles, recovered notices, handoff races, revocation & identity isolation)"
+  },
+  "validators": {
+    "typecheck": "passed",
+    "build_master_plan": "passed",
+    "validate_master_plan": "passed",
+    "validate_experience_execution": "passed (22/22 prompt tests, 8/8 continuation tests)"
+  },
+  "limits": [
+    "Local React/Chromium synthetic transport suites; not hosted identity, staging migration apply rehearsal, physical-device, human usability or Owner acceptance.",
+    "Full-app experience-review capture refresh remains batched for the milestone boundary.",
+    "S23 cross-period rollups beyond loaded schedule projection remain Owner-deferred to EX-26/EX-28."
+  ]
+}

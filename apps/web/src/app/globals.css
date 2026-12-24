@@ -425,7 +425,7 @@ body[data-rail="carbon"] .workspace-connection-basic[data-connection="online"] {
 .people-directory .workspace-table tbody tr.selected { background: var(--accent-soft); }
 .people-directory .workspace-table tbody tr.selected th { box-shadow: inset 3px 0 0 var(--accent); }
 [dir="rtl"] .people-directory .workspace-table tbody tr.selected th { box-shadow: inset -3px 0 0 var(--accent); }
-.people-directory .workspace-table :is(th, td) { padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.people-directory .workspace-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .people-directory .workspace-table td { font-size: 13px; color: var(--muted); }
 .people-directory .workspace-table button {
   min-height: 44px; width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 10px;

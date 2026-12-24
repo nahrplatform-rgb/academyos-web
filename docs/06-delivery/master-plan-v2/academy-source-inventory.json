@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "9b74c5935d89028bef134b56b182e952e4d8c20c",
+  "source_anchor": "78297bbb84ab923dc638da780777478443b98798",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -525,7 +525,7 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "45172764674d8b879564ba10e0eb711c44e901a4515e39d9ff235cd51b1bb585",
+      "sha256": "b4ced1b70df790fa52b350d7e0bf37b56e24309e23d8b199160d6b714d322a1d",
       "bytes": 259448
     },
     {

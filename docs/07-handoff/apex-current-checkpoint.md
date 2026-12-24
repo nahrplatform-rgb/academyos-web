@@ -8,11 +8,11 @@
 | State | in progress |
 | S23 | deferred |
 | Step | 11.7 · Integrated verification |
-| Next action | Continue remaining Academy Owner Step 3 workflows (registration, enrollment, programs/scheduling, family billing/receipts, compensation, staff, setup, subscription & support) reusing verified Step 3 grants/S23/working-day proof, then proceed to Platform Owner 6-workspace commercial/admission polish (ops telemetry stays in EX-28). |
+| Next action | Proceed to **Step 4: Platform Owner 6-workspace commercial/admission polish** (`Business overview`, `Academies & Admission`, `Selected Academy Billing`, `Payment Review`, `Product Catalog`, `Demos & Commercial Audit`; ops telemetry stays in EX-28), then Trainer, Guardian, public entry, and scoped reconciliation packets. |
 | Branch | main |
-| Base HEAD | d669cdd7349d3382d0d1e56530a2542f191a6fd8 |
+| Base HEAD | 78297bbb84ab923dc638da780777478443b98798 |
 | EX context | EX-26 / MP-B11 |
-| Product SHA256 | ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c |
+| Product SHA256 | 7427f37bbbec694fe23497529d40ad9b6f2e5fd03de9e7b68b3c5216d104948c |
 | Manifest SHA256 | b2f2b48247e3244f11f8d2184b81f05921c0ce53d39914b76906114ebf44d195 |
 | Experience-review manifest SHA256 | 8e5ec9a6a36a69c6f68a29709f14e38271427f04ec1becc68e77693155034b7b |
 
@@ -27,7 +27,8 @@
   - Rendered read-only exception badges (`Missing register` / `Unpublished`) on Owner Calendar rows, added direct authoritative links in the Owner session inspector (`Open attendance register` and `Open program workflow`), and added loaded-page `Unpublished / draft` and `Missing register` counts in `ScheduleBriefing` with explicit loaded-page scope labeling. No mutations to attendance or trainer compensation.
 - **Verification on `ec284714`:** `npm run typecheck` passed; `19/19` focused unit tests (`guardians.test.ts`, `experience-projections.test.ts`, `onboarding-gateway.test.ts`) passed via `tsx --test`; `build_master_plan.py`, `validate_master_plan.py`, `build_continuation_prompt.py`, `validate_experience_execution.py`, `test_continuation.py` (`8/8`), `experience_map.py --check`, and `git diff --check` passed.
 - **Live PG17 & UI regression replay (Node `v24.14.0`, [receipt](evidence/apex-phase11-step3-grants-s23-2026-12-24/receipt.json)):** Both migrations passed disposable PG17 replay (`g3_owner_list_v1`, `g3_set_visibility_v1` idempotency/conflict/RBAC/audit, `x15_owner_calendar_v1` `missing_register` `true→false` flip, draft/unpublished=`false`, guardian exclusion). `scripts/experience-projections/test_operations_calendar.mjs` passed **32/32** layout cases (`EN/AR × Light/Dark × 320–1600px`, `errors: 0`). `scripts/guardians/test_ui.mjs` passed **40/40** held-save cases (`reactMode: production`, `gaps: 0`, `errors: []`).
-- **Remaining / open:** Hosted staging migration rehearsal, physical-device/human/Owner acceptance, remaining Academy Owner Step 3 workflows, Platform Owner 6-workspace commercial/admission polish (ops telemetry in EX-28), Trainer, Guardian, public entry, and scoped reconciliation packets. EX-26 remains held until Apex 11.8.
+- **Academy Owner Step 3 module sweep (24 December 2026, Node `v24.14.0`, [receipt](evidence/apex-phase11-owner-step3-sweep-2026-12-24/receipt.json)):** Fixed 1px `.people-directory .workspace-table :is(th, td)` padding (`7px → 8px` in `globals.css:428`) and aligned `scripts/people/profile_continuity.mjs` with the single-row phone dock decision (`details.layout-menu` at `>=768px`, no overflow at `320–1440px`). **9/9 Academy Owner module UI suites passed** (`people`, `guardians`, `operations_calendar`, `programs`, `program-planning`, `publication`, `session-changes`, `trainers`, `onboarding`), plus `npm run typecheck`, `build_master_plan.py`, `validate_master_plan.py`, `validate_experience_execution.py`, `22/22` prompt tests, and `8/8` continuation tests.
+- **Remaining / open:** Hosted staging migration rehearsal, physical-device/human/Owner acceptance, Platform Owner 6-workspace commercial/admission polish (Step 4; ops telemetry in EX-28), Trainer, Guardian, public entry, and scoped reconciliation packets. EX-26 remains held until Apex 11.8.
 
 ## 24 December 2026 · Traps resolved & Academy Owner Working Day verified
 

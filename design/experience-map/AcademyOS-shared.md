@@ -1,7 +1,7 @@
 # AcademyOS experience handoff
 
-Source HEAD d669cdd7349d3382d0d1e56530a2542f191a6fd8 · working product SHA256 ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 14. Treat prior captures as historical until freshness checks pass.
+Source HEAD 78297bbb84ab923dc638da780777478443b98798 · working product SHA256 7427f37bbbec694fe23497529d40ad9b6f2e5fd03de9e7b68b3c5216d104948c
+Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 15. Treat prior captures as historical until freshness checks pass.
 - apps/web/src/app/globals.css
 - apps/web/src/components/attendance-workspace.tsx
 - apps/web/src/components/experience-workspace.tsx
@@ -13,6 +13,7 @@ Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since 
 - apps/web/src/lib/onboarding-gateway.ts
 - apps/web/src/lib/owner-session-navigation.ts
 - scripts/attendance/save_followup.mjs
+- scripts/people/profile_continuity.mjs
 - scripts/working-day/owner_db.py
 - scripts/working-day/owner_fixture.mjs
 - scripts/workspace-layout/test_ui.mjs
