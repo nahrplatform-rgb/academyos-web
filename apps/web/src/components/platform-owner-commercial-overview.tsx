@@ -148,17 +148,19 @@ export default function PlatformOwnerCommercialOverview({ data, base, locale, t,
     setFinanceSummaryState('loading');
     setFinanceSummaryAttempt(value => value + 1);
   };
-  const formatOverviewMoney = (minor: number) => `${(minor / 100).toFixed(2)} ${t('fictional units', 'وحدة افتراضية')}`;
+  const formatOverviewNum = (minor: number) => (minor / 100).toFixed(2);
+  const unitLabel = t('fictional units', 'وحدة افتراضية');
   const open = (academy: string, invoice?: string, fromKey?: string) =>
     `${base}?academy=${academy}${invoice ? `&invoice=${invoice}` : ''}&from=${fromKey ?? destination}#academy-billing`;
   const counts = [
-    [t('Contracted MRR', 'الإيراد الشهري المتكرر المتعاقد عليه'), financeSummary ? formatOverviewMoney(financeSummary.mrr.netMrr) : '—', '#commercial-finance',
+    [t('Contracted MRR', 'الإيراد الشهري المتكرر المتعاقد عليه'), financeSummary ? formatOverviewNum(financeSummary.mrr.netMrr) : '—', '#commercial-finance',
       financeSummaryState === 'ready'
-        ? `${financeSummary?.mrr.activeSubscriptions} ${t('active subscriptions', 'اشتراك نشط')} · ${t('recurring agreements, not cash', 'اتفاقيات متكررة وليست نقدًا')}`
+        ? `${unitLabel} · ${financeSummary?.mrr.activeSubscriptions} ${t('active subscriptions', 'اشتراك نشط')} · ${t('recurring agreements, not cash', 'اتفاقيات متكررة وليست نقدًا')}`
         : financeSummaryState === 'failed' ? t('Financial summary unavailable', 'ملخص المالية غير متاح') : t('Loading financial summary…', 'جارٍ تحميل ملخص المالية…')],
     [t('Active academies', 'الأكاديميات النشطة'), data.activeCount, '#commercial-academies', t('Active platform agreements', 'اتفاقيات المنصة النشطة')],
-    [t('Outstanding balance', 'الرصيد المستحق'), financeSummary ? formatOverviewMoney(financeSummary.unpaidOutstandingTotal) : '—', '#commercial-invoices',
-      financeSummaryState === 'failed' ? t('Balance unavailable', 'الرصيد غير متاح') : t('Open platform invoices', 'فواتير المنصة المفتوحة')],
+    [t('Outstanding balance', 'الرصيد المستحق'), financeSummary ? formatOverviewNum(financeSummary.unpaidOutstandingTotal) : '—', '#commercial-invoices',
+      financeSummaryState === 'ready' ? `${unitLabel} · ${t('Open platform invoices', 'فواتير المنصة المفتوحة')}`
+        : financeSummaryState === 'failed' ? t('Balance unavailable', 'الرصيد غير متاح') : t('Open platform invoices', 'فواتير المنصة المفتوحة')],
     [t('Claims to review', 'طلبات الدفع للمراجعة'), data.pendingCount, '#commercial-claims', t('Verified proof workflow', 'مراجعة إثبات الدفع')],
   ] as const;
   const academyInitials = (name: string) => {

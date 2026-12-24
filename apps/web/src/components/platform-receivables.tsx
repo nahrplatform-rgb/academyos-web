@@ -234,17 +234,21 @@ function RetentionLifecycle({ t, retention, exports, allowed, command, onUpdated
           onUpdated();
         }
       } finally { setSubmitting(false); }
-    }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem', width: '100%' }}>
-      <h3 id="advance-retention-title">{t('Advance retention state', 'تحديث حالة الاحتفاظ')}</h3>
-      <label>{t('Next state', 'الحالة التالية')} <Select name="nextState" value={nextState} disabled={!allowed || submitting}
-        onChange={event => setNextState(event.target.value as RetentionState)}>
-        {retentionStates.map(state => <option key={state} value={state}>{retentionLabels[state]}</option>)}
-      </Select></label>
-      <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" name="effectiveOn" min="2020-01-01" max="9998-12-31"
-        required value={effectiveOn} disabled={!allowed || submitting} onChange={event => setEffectiveOn(event.target.value)} /></label>
-      <Button type="submit" disabled={!canSubmit}>
-        {submitting ? t('Updating retention…', 'جارٍ تحديث الاحتفاظ…') : t('Update retention state', 'تحديث حالة الاحتفاظ')}
-      </Button>
+    }} style={{ display: 'grid', gap: '0.65rem', width: '100%' }}>
+      <h3 id="advance-retention-title" style={{ margin: 0 }}>{t('Advance retention state', 'تحديث حالة الاحتفاظ')}</h3>
+      <div className="po-form-grid">
+        <label>{t('Next state', 'الحالة التالية')} <Select name="nextState" value={nextState} disabled={!allowed || submitting}
+          onChange={event => setNextState(event.target.value as RetentionState)}>
+          {retentionStates.map(state => <option key={state} value={state}>{retentionLabels[state]}</option>)}
+        </Select></label>
+        <label>{t('Effective date', 'تاريخ السريان')} <Input type="date" name="effectiveOn" min="2020-01-01" max="9998-12-31"
+          required value={effectiveOn} disabled={!allowed || submitting} onChange={event => setEffectiveOn(event.target.value)} /></label>
+        <div className="po-form-actions">
+          <Button type="submit" disabled={!canSubmit}>
+            {submitting ? t('Updating retention…', 'جارٍ تحديث الاحتفاظ…') : t('Update retention state', 'تحديث حالة الاحتفاظ')}
+          </Button>
+        </div>
+      </div>
     </form>
   </div>;
 }

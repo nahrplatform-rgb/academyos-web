@@ -1104,10 +1104,10 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             <Button variant="primary" disabled={!allowed || !completion.renewal.ready || Boolean(completion.invoice && completion.invoice.balance > 0)} onClick={() => void command('renew', {})}>{t('Apply renewal', 'تطبيق التجديد')}</Button>
           </div>}
           <div className="apex-commercial-grid apex-compare">
-          <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
-          <h3 id="commercial-addons" tabIndex={-1}>{t('Add-ons', 'الإضافات')}</h3>
-          {completion.addons.filter(item => !item.removedOn).map(item => <p key={item.id ?? item.code} style={{ margin: 0 }}>{item.name} · {item.quantity} · {formatMoney(item.unitPrice)} · <bdi>{item.effectiveOn}</bdi>{item.removedOn && <> · {t('removed', 'أزيلت')}</>}</p>)}
-          <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+          <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.65rem' }}>
+          <h3 id="commercial-addons" tabIndex={-1} style={{ margin: 0 }}>{t('Add-ons', 'الإضافات')}</h3>
+          {completion.addons.filter(item => !item.removedOn).map(item => <p key={item.id ?? item.code} className="po-note">{item.name} · {item.quantity} · {formatMoney(item.unitPrice)} · <bdi>{item.effectiveOn}</bdi>{item.removedOn && <> · {t('removed', 'أزيلت')}</>}</p>)}
+          <div className="po-field-stack">
             <label>{t('Add-on', 'الإضافة')} <Select value={addonCode} disabled={!allowed} onChange={event => setAddonCode(event.target.value)}>
               <option value="">{t('Select an add-on', 'اختر إضافة')}</option>
               {completion.availableAddons.map(item => <option key={item.code} value={item.code}>{item.name} · {formatMoney(item.unitPrice)}</option>)}
@@ -1117,10 +1117,10 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             <Button disabled={!allowed || !addonCode || addonQuantity < 1 || !addonEffectiveOn} onClick={() => void command('addon_add', { code: addonCode, quantity: addonQuantity, effectiveOn: addonEffectiveOn })}>{t('Add capacity', 'إضافة سعة')}</Button>
           </div>
           </div>
-          <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}>
-          <h3>{t('Manual payment methods', 'طرق الدفع اليدوية')}</h3>
-          {completion.paymentMethods.filter(item => item.status === 'active').map(item => <p key={item.id} style={{ margin: 0 }}>{item.label}{item.last4 ? ` · •••• ${item.last4}` : ''} · {item.type} <Button disabled={!allowed} onClick={() => void command('payment_method_remove', { methodId: item.id })}>{t('Remove', 'إزالة')}</Button></p>)}
-          <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '32rem' }}>
+          <div className="apex-settlement-card" style={{ display: 'grid', gap: '0.65rem' }}>
+          <h3 style={{ margin: 0 }}>{t('Manual payment methods', 'طرق الدفع اليدوية')}</h3>
+          {completion.paymentMethods.filter(item => item.status === 'active').map(item => <p key={item.id} className="po-note" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}><span>{item.label}{item.last4 ? ` · •••• ${item.last4}` : ''} · {item.type}</span> <Button disabled={!allowed} onClick={() => void command('payment_method_remove', { methodId: item.id })}>{t('Remove', 'إزالة')}</Button></p>)}
+          <div className="po-field-stack">
             <label>{t('Type', 'النوع')} <Select value={methodType} disabled={!allowed} onChange={event => setMethodType(event.target.value)}><option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option><option value="manual_card">{t('Manual card', 'بطاقة يدوية')}</option><option value="cash">{t('Cash', 'نقدي')}</option></Select></label>
             <label>{t('Label', 'الوصف')} <Input value={methodLabel} maxLength={120} disabled={!allowed} onChange={event => setMethodLabel(event.target.value)} /></label>
             {methodType === 'manual_card' && <label>{t('Last four digits', 'آخر أربعة أرقام')} <Input value={methodLast4} maxLength={4} disabled={!allowed} onChange={event => setMethodLast4(event.target.value)} /></label>}
@@ -1129,10 +1129,24 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
           </div>
           </div>
         </section>}
-        {context.invoice && !context.prepaidCurrent && (!platform || !academy || academyDetailSection === 'billing') && <section id="current-invoice" tabIndex={-1} className="apex-settlement-card" style={{ display: 'grid', gap: '0.5rem' }}><h2>{t('Invoice', 'الفاتورة')}</h2>
-          <p style={{ margin: 0 }}>{t('Billing period', 'فترة الفوترة')}: <bdi>{context.invoice.periodStart} – {context.invoice.periodEnd}</bdi></p>
-          <p style={{ margin: 0 }}>{t('Issued', 'تاريخ الإصدار')}: <bdi>{context.invoice.issuedOn}</bdi> · {t('Due date', 'تاريخ الاستحقاق')}: <bdi>{context.invoice.due}</bdi></p>
-          <p style={{ margin: 0 }}>{t('Amount', 'المبلغ')}: {formatMoney(context.invoice.amount)} · {t('Paid', 'المدفوع')}: {formatMoney(context.invoice.paid)} · {t('Balance', 'المتبقي')}: {formatMoney(context.invoice.balance)} · {t('Fictional units', 'وحدات افتراضية')}</p>
+        {context.invoice && !context.prepaidCurrent && (!platform || !academy || academyDetailSection === 'billing') && <section id="current-invoice" tabIndex={-1} className="apex-settlement-card" style={{ display: 'grid', gap: '0.75rem' }}>
+          <div className="po-card-header">
+            <h2>{t('Invoice', 'الفاتورة')}</h2>
+            <span className="po-pill" data-tone={context.invoice.balance === 0 ? 'success' : 'warning'}>
+              {context.invoice.balance === 0 ? t('Paid', 'مدفوعة') : t('Due', 'مستحقة')}
+            </span>
+          </div>
+          <dl className="po-inline-kpi">
+            <div><dt>{t('Amount', 'المبلغ')}</dt><dd><bdi>{formatMoney(context.invoice.amount)}</bdi></dd></div>
+            <div><dt>{t('Paid', 'المدفوع')}</dt><dd><bdi>{formatMoney(context.invoice.paid)}</bdi></dd></div>
+            <div><dt>{t('Balance', 'المتبقي')}</dt><dd><bdi>{formatMoney(context.invoice.balance)}</bdi></dd></div>
+          </dl>
+          <dl className="po-kv-grid">
+            <div><dt>{t('Billing period', 'فترة الفوترة')}</dt><dd><bdi>{context.invoice.periodStart} – {context.invoice.periodEnd}</bdi></dd></div>
+            <div><dt>{t('Issued', 'تاريخ الإصدار')}</dt><dd><bdi>{context.invoice.issuedOn}</bdi></dd></div>
+            <div><dt>{t('Due date', 'تاريخ الاستحقاق')}</dt><dd><bdi>{context.invoice.due}</bdi></dd></div>
+          </dl>
+          <p className="po-note">{t('Amounts in fictional units', 'المبالغ بوحدات افتراضية')}</p>
           {!platform && context.invoice.balance > 0 && (claimPending
             ? <p role="status">{t('Your payment claim is awaiting review. The balance updates after the Platform Owner verifies the payment.', 'طلب الدفع قيد المراجعة. يتحدّث الرصيد بعد أن يتحقق مالك المنصة من الدفع.')}</p>
             : !context.prepaidAvailable && <section className="apex-focus-card" style={{ width: '100%' }}><h3>{t('Submit a bank payment claim', 'تقديم طلب دفع بنكي')}</h3>
@@ -1141,10 +1155,26 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
             <Button disabled={!allowed || !reference.trim()} onClick={() => void command('claim', { invoice: context.invoice?.id, amount: context.invoice?.balance, reference: reference.trim() })}>{t('Submit claim', 'تقديم الطلب')}</Button>
           </section>)}
         </section>}
-        {academy && !context.prepaidCurrent && context.claims.length > 0 && (!platform || academyDetailSection === 'billing') && <section id="academy-payment-claims" tabIndex={-1} className="apex-settlement-card" style={{ display: 'grid', gap: '0.75rem' }}><h2>{t('Payment claims', 'طلبات الدفع')}</h2>
-          {context.claims.map(claim => <article key={claim.id} className="apex-plan-card">
-            <p>{t('Amount', 'المبلغ')}: {formatMoney(claim.amount)} · {t('Bank reference', 'المرجع البنكي')}: <bdi>{claim.reference}</bdi></p>
-            <p>{t('Submitted', 'تاريخ التقديم')}: <bdi>{claim.submittedOn}</bdi> · {labels[claim.state] ?? claim.state}{claim.reason && <> · {t('Review reason', 'سبب المراجعة')}: {claim.reason}</>}</p>
+        {academy && !context.prepaidCurrent && context.claims.length > 0 && (!platform || academyDetailSection === 'billing') && <section id="academy-payment-claims" tabIndex={-1} className="apex-settlement-card" style={{ display: 'grid', gap: '0.75rem' }}>
+          <div className="po-card-header">
+            <h2>{t('Payment claims', 'طلبات الدفع')}</h2>
+            <span className="po-pill" data-tone={claimPending ? 'warning' : 'success'}><bdi>{context.claims.length}</bdi></span>
+          </div>
+          {context.claims.map(claim => <article key={claim.id} className="apex-plan-card po-claim-card">
+            <div className="po-card-header">
+              <div>
+                <strong style={{ fontSize: '0.95rem' }}><bdi>{formatMoney(claim.amount)}</bdi> {t('fictional units', 'وحدة افتراضية')}</strong>
+                <div className="po-meta-strip" style={{ marginBlockStart: '0.2rem' }}>
+                  <span>{t('Bank reference', 'المرجع البنكي')}: <strong><bdi>{claim.reference}</bdi></strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span>{t('Submitted', 'تاريخ التقديم')}: <bdi>{claim.submittedOn}</bdi></span>
+                </div>
+              </div>
+              <span className="po-pill" data-tone={claim.state === 'accepted' ? 'success' : claim.state === 'rejected' ? 'error' : 'warning'}>
+                {labels[claim.state] ?? claim.state}
+              </span>
+            </div>
+            {claim.reason && <p className="po-note"><strong>{t('Review reason', 'سبب المراجعة')}:</strong> {claim.reason}</p>}
           </article>)}
           {platform && claimPending && <div className="apex-focus-card" style={{ display: 'grid', gap: '0.5rem', width: '100%' }}>
             <label>{t('Claim to review', 'الطلب المراد مراجعته')} <Select value={claimId} disabled={!allowed} onChange={event => { setClaimId(event.target.value); setVerified(false); }}>

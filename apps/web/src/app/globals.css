@@ -4839,7 +4839,13 @@ body.dark { color-scheme: dark; }
   background: color-mix(in srgb, #ffffff 3%, var(--surface, var(--paper)));
 }
 .commercial-canvas .platform-owner-operation-card { max-inline-size: 44rem; }
-.commercial-canvas .platform-owner-operation-fields { display: grid; gap: 0.5rem; inline-size: 100%; max-inline-size: 32rem; }
+.commercial-canvas .platform-owner-operation-fields { display: grid; gap: 0.65rem; inline-size: 100%; max-inline-size: 100%; }
+.commercial-canvas .platform-owner-operation-fields label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
 .commercial-canvas :is([id], summary) { scroll-margin-block: 16px; }
 .commercial-canvas summary { cursor: pointer; font-weight: 650; padding-block: 6px; }
 .commercial-canvas :is(.apex-planning-card, .apex-settlement-card, .apex-plan-card) {
@@ -4867,11 +4873,36 @@ body.dark { color-scheme: dark; }
   align-items: center;
   font-weight: 500;
 }
-.commercial-canvas .platform-owner-operation-fields label {
+.commercial-canvas .apex-focus-card :is(input:not([type="checkbox"]), select),
+.commercial-canvas .po-form-grid :is(input:not([type="checkbox"]), select),
+.commercial-canvas .platform-owner-operation-fields :is(input:not([type="checkbox"]), select) {
+  inline-size: 100%;
+}
+.commercial-canvas .apex-focus-card .btn,
+.commercial-canvas .platform-owner-operation-fields .btn,
+.commercial-canvas .po-form-grid .btn,
+.commercial-canvas .po-field-stack .btn {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+.commercial-canvas .po-field-stack {
+  display: grid;
+  gap: 0.65rem;
+}
+.commercial-canvas .po-field-stack > label {
   display: grid;
   gap: 0.3rem;
   font-size: 0.82rem;
   font-weight: 600;
+}
+.commercial-canvas .po-field-stack > label :is(input:not([type="checkbox"]), select) {
+  inline-size: 100%;
+}
+.commercial-canvas .po-empty-state strong {
+  display: block;
+  margin-block-end: 0.2rem;
+  color: var(--ink);
+  font-size: 0.92rem;
 }
 .commercial-canvas .po-action-row {
   display: flex;
@@ -5525,21 +5556,21 @@ body.dark { color-scheme: dark; }
 .portfolio-overview-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr); align-items: start; gap: 14px; }
 .portfolio-overview-card { min-inline-size: 0; }
 @media (min-width: 1280px) {
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) > .workspace-center,
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) .workspace-content,
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) .commercial-destinations,
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) #commercial-overview,
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) #commercial-overview > .portfolio-overview-grid {
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) > .workspace-center,
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) .workspace-content,
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) .commercial-destinations,
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) #commercial-overview,
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) #commercial-overview > .portfolio-overview-grid {
     display: contents;
   }
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) > .workspace-center {
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) > .workspace-center {
     padding: 0; overflow: visible; background: transparent; border: 0; border-radius: 0; box-shadow: none;
   }
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) #commercial-overview > .portfolio-counts { grid-column: 1 / -1; }
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) #commercial-portfolio { grid-column: 1; grid-row: 2; }
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) .portfolio-attention-summary { grid-column: 1; grid-row: 3; }
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) > .inspector-resizer { grid-column: 2; grid-row: 2 / span 2; }
-  .commercial-canvas .workspace-panes:has(#commercial-overview tr[data-selected="true"]) > .workspace-inspector {
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) #commercial-overview > .portfolio-counts { grid-column: 1 / -1; }
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) #commercial-portfolio { grid-column: 1; grid-row: 2; }
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) .portfolio-attention-summary { grid-column: 1; grid-row: 3; }
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) > .inspector-resizer { grid-column: 2; grid-row: 2 / span 2; }
+  .commercial-canvas .workspace-panes:has(#commercial-overview:not([hidden]) tr[data-selected="true"]) > .workspace-inspector {
     grid-column: 3; grid-row: 2 / span 2; align-self: start; block-size: fit-content; max-block-size: calc(100dvh - 180px);
   }
 }
@@ -5711,10 +5742,12 @@ body.dark { color-scheme: dark; }
 }
 .portfolio-overview-table tbody tr:last-child > * { border-block-end: 0; }
 .portfolio-overview-table tbody tr:hover > * { background: color-mix(in srgb, var(--accent) 4%, transparent); }
-.portfolio-overview-table th:first-child { inline-size: 40%; }
-.portfolio-overview-table th:nth-child(2) { inline-size: 19%; }
+.portfolio-overview-table th:first-child { inline-size: 38%; }
+.portfolio-overview-table th:nth-child(2) { inline-size: 20%; }
 .portfolio-overview-table th:nth-child(3) { inline-size: 22%; }
-.portfolio-overview-table th:nth-child(4) { inline-size: 19%; }
+.portfolio-overview-table th:nth-child(4) { inline-size: 20%; }
+.commercial-canvas .platform-catalog-table th:last-child,
+.commercial-canvas .platform-catalog-table td.catalog-row-actions { inline-size: 25%; }
 .portfolio-overview-table td > a { display: inline-block; min-block-size: 44px; align-content: center; font-weight: 650; }
 .portfolio-overview-table tr[data-selected="true"] > * { background: var(--selected); }
 .portfolio-overview-table tr[data-selected="true"] td:first-child { box-shadow: inset 3px 0 var(--accent); }
@@ -5763,9 +5796,14 @@ body.dark { color-scheme: dark; }
   border-block-start: 1px solid var(--line);
   border-radius: 0;
   box-shadow: none;
-  padding: 8px 0;
+  padding: 6px 0;
 }
-.commercial-academy-detail details > summary { min-block-size: 44px; align-content: center; }
+.commercial-academy-detail details > summary { min-block-size: 40px; padding-block: 4px; align-content: center; }
+.commercial-canvas .commercial-demos-audit {
+  grid-template-columns: minmax(0, 1fr);
+}
+.commercial-canvas.commercial-demos-audit > #commercial-demos-audit { grid-column: auto; order: 1; }
+.commercial-canvas.commercial-demos-audit > .commercial-destinations { grid-column: auto; order: 2; }
 @container commerce (max-width: 780px) {
   .portfolio-layout { grid-template-columns: minmax(0, 1fr); }
   .portfolio-attention { grid-row: 1; }
@@ -6582,12 +6620,12 @@ body.dark { color-scheme: dark; }
 .commercial-canvas.commercial-demos-audit > .commercial-destinations { order: 2; }
 @media (min-width: 1100px) {
   .commercial-canvas.commercial-demos-audit {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
   .commercial-canvas.commercial-demos-audit > .commercial-heading { grid-column: 1 / -1; }
   .commercial-canvas.commercial-demos-audit > #commercial-demos-audit { grid-column: 1; }
-  .commercial-canvas.commercial-demos-audit > .commercial-destinations { grid-column: 2; }
+  .commercial-canvas.commercial-demos-audit > .commercial-destinations { grid-column: 1; }
 }
 .commercial-canvas :is(#commercial-overview, #commercial-academies, #commercial-payment-review, #commercial-catalog, #commercial-demos-audit, #commercial-demos, #commercial-claims, #commercial-invoices, #commercial-customers, #commercial-finance, #commercial-audit):target { outline: none; }
 .commercial-audit-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 1rem; }
