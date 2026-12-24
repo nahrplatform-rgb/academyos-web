@@ -1106,6 +1106,7 @@ export function PersistentWorkspaceShell({
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [academyNames, setAcademyNames] = useState<Record<string, string>>({});
   const [lastRole, setLastRole] = useState<'owner' | 'trainer' | 'guardian' | null>(null);
+  const [lastPlatformCommercialNav, setLastPlatformCommercialNav] = useState<NavigationItem[] | null>(null);
   const [toolsSlot, setToolsSlot] = useState<HTMLDivElement | null>(null);
 
   const activeIdRef = useRef<string | null>(null);
@@ -1119,6 +1120,13 @@ export function PersistentWorkspaceShell({
       onNavigateRef.current = onNavigate;
       if (academy && !meta.navigationPending) {
         setLastRole(meta.role === 'workspace' || meta.role === 'platform' ? null : meta.role);
+      }
+      if (!academy) {
+        if (meta.role === 'platform' && meta.navigation.some(item => item.href.includes('#commercial-'))) {
+          setLastPlatformCommercialNav(prev => (prev && navListsEqual(prev, meta.navigation) ? prev : meta.navigation));
+        } else if (meta.role && meta.role !== 'platform' && meta.role !== 'workspace') {
+          setLastPlatformCommercialNav(null);
+        }
       }
       setActiveRouteId((prev) => (prev === id ? prev : id));
 
@@ -1192,17 +1200,25 @@ export function PersistentWorkspaceShell({
   const mediaPath = academy && (pathname === `/${locale}/workspace/${academy}/gallery` ||
     pathname?.startsWith(`/${locale}/workspace/${academy}/class-media/`));
   const navigationHints = hasMountedRouteShell ? routeMeta.navigation : [];
+  const platformCommercePath = !academy && pathname === `/${effectiveLocale}/platform/commerce`;
   const platformCommercialNavigation = hasMountedRouteShell && routeMeta.role === 'platform' &&
-    pathname === `/${effectiveLocale}/platform/commerce` &&
+    platformCommercePath &&
     navigationHints.some(item => item.href.includes('#commercial-'));
+  const retainedPlatformCommercialNav = platformCommercePath &&
+    (!hasMountedRouteShell || routeMeta.role === 'platform' || routeMeta.role === 'workspace') &&
+    lastPlatformCommercialNav
+    ? lastPlatformCommercialNav
+    : null;
   const activeHints = [
     ...navigationHints.map(item => ({ ...item, current: false })),
     ...(pathname ? [{ href: pathname, label: '', current: true }] : []),
   ];
   const effectiveNavigation = platformCommercialNavigation
     ? navigationHints
-    : !academy
-      ? platformNavigation(locale, pathname)
+    : retainedPlatformCommercialNav
+      ? retainedPlatformCommercialNav
+      : !academy
+        ? platformNavigation(locale, pathname)
     : effectiveRole !== 'workspace'
       ? activeHints
       : mediaPath && (!hasMountedRouteShell || routeMeta.navigationPending)

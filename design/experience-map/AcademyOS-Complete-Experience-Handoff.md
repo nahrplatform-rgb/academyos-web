@@ -1,11 +1,12 @@
 # AcademyOS experience handoff
 
-Source HEAD 072c89c5cb8d46581874de6f33a1007cef8a5e02 · working product SHA256 7427f37bbbec694fe23497529d40ad9b6f2e5fd03de9e7b68b3c5216d104948c
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 15. Treat prior captures as historical until freshness checks pass.
+Source HEAD e5715a5c622c2a59eb7fd91faf3eb4f4ad2c95b4 · working product SHA256 86b8fa84d18728ceac4b846e00e2813798bea261da380b7a2bfe97320caa04e7
+Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 16. Treat prior captures as historical until freshness checks pass.
 - apps/web/src/app/globals.css
 - apps/web/src/components/attendance-workspace.tsx
 - apps/web/src/components/experience-workspace.tsx
 - apps/web/src/components/guardian-workspace.tsx
+- apps/web/src/components/platform-commerce-workspace.tsx
 - apps/web/src/components/schedule-briefing.tsx
 - apps/web/src/components/ui/toast.tsx
 - apps/web/src/components/workspace-panes.tsx
@@ -6279,9 +6280,9 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 1057 23 section
 - 1058 15 h3
 - 1069 9 ApexAppearanceStudio onClose
-- 1215 5 WorkspaceShellBridgeContext
-- 1216 7 WorkspaceLayoutProvider
-- 1217 9 WorkspaceShellFrame onNavigate
+- 1231 5 WorkspaceShellBridgeContext
+- 1232 7 WorkspaceLayoutProvider
+- 1233 9 WorkspaceShellFrame onNavigate
 
 ### apps/web/src/components/workspace-shell.tsx
 

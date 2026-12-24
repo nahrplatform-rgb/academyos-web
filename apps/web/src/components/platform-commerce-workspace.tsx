@@ -206,7 +206,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('popstate', sync);
     };
-  }, [platform]);
+  }, [platform, initialAcademy, initialInvoice, initialSelectedMode, returnSection]);
   const returnDestination = returnSection && returnSection !== 'admission'
     ? commercialDestination('#commercial-' + returnSection)
     : inPageReturn ?? 'overview';

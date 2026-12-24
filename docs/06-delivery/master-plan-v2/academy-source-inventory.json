@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "78297bbb84ab923dc638da780777478443b98798",
+  "source_anchor": "e5715a5c622c2a59eb7fd91faf3eb4f4ad2c95b4",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -700,8 +700,8 @@
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "ab73a41176d0b28b924c7de7fe713222320d5bcbb06354adb1a662355aa84bf6",
-      "bytes": 96056
+      "sha256": "343a27801e7a12113ec8283f81261a451059016dadefec0510299f8efce95bf1",
+      "bytes": 96124
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",
@@ -930,8 +930,8 @@
     },
     {
       "path": "apps/web/src/components/workspace-shell-context.tsx",
-      "sha256": "c48271e7292f02362102c39c59827da21236b878bf9d5713bc8e60f337e1ab17",
-      "bytes": 43001
+      "sha256": "a21065e9ab4470377a2a3238283cef95984ea63d02638a6d2b20a20fc106220f",
+      "bytes": 43893
     },
     {
       "path": "apps/web/src/components/workspace-shell.tsx",
