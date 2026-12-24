@@ -134,9 +134,14 @@ try {
           signUpLink.boundingBox(),
           page.locator('.workspace-dock').boundingBox(),
         ]);
-        assert.ok(signUpBox && dockBox, `${locale} mobile return/sign-up controls have geometry`);
-        const overlapsDock = signUpBox.y < dockBox.y + dockBox.height && signUpBox.y + signUpBox.height > dockBox.y;
-        assert.equal(overlapsDock, false, `${locale} mobile sign-up link is reachable above the sticky shell dock after scroll`);
+        assert.ok(signUpBox, `${locale} mobile sign-up control has geometry`);
+        if (dockBox) {
+          const overlapsDock = signUpBox.y < dockBox.y + dockBox.height && signUpBox.y + signUpBox.height > dockBox.y;
+          assert.equal(overlapsDock, false, `${locale} mobile sign-up link is reachable above the sticky shell dock after scroll`);
+        } else {
+          assert.equal(signUpBox.y >= 0 && signUpBox.y + signUpBox.height <= 844, true,
+            `${locale} mobile sign-up link fits cleanly inside the viewport with hidden empty dock`);
+        }
         signUpUnobscuredAfterScroll = true;
         await page.screenshot({ path: `${evidenceDir}/sign-in-${locale}-390-return-visible.png`, fullPage: false });
       }
