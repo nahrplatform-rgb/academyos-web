@@ -1,0 +1,50 @@
+{
+  "recordedAtUtc": "2026-12-24T07:38:00Z",
+  "productSha256": "7427f37bbbec694fe23497529d40ad9b6f2e5fd03de9e7b68b3c5216d104948c",
+  "baseCommit": "99e2660b1f7803e3058dd9fbc1851d3f57f22e84",
+  "nodeRuntime": "v24.14.0",
+  "checks": {
+    "platform_s10_demo_motion": {
+      "script": "scripts/apex/test_platform_s10_demo_motion.mjs",
+      "result": "passed",
+      "viewports": ["1440x960", "390x844"],
+      "locales": ["en", "ar"],
+      "motion": "prefers-reduced-motion:no-preference",
+      "browserErrors": 0,
+      "arabicBrowserErrors": 0,
+      "externalDelivery": false
+    },
+    "trainer_reference": {
+      "script": "scripts/apex/test_trainer_reference.mjs",
+      "result": "passed",
+      "desktopSession": "U12 Football (total 7)",
+      "phoneSession": "U12 Football (total 7)",
+      "screenshots": 6,
+      "pageErrors": 0
+    },
+    "guardian_reference": {
+      "script": "scripts/apex/test_guardian_reference.mjs",
+      "result": "passed",
+      "sessions": 1,
+      "screenshots": 4,
+      "pageErrors": 0
+    },
+    "platform_destinations": {
+      "script": "scripts/apex/test_platform_destinations.mjs",
+      "result": "stale_build_identified",
+      "rbacChecksPassed": [
+        "platform_finance_summary 403 denied",
+        "platform_overview 403 denied",
+        "commercial_audit 403 denied",
+        "context 403 denied",
+        "create_demo 403 denied"
+      ],
+      "rootCause": "apps/web/.next/BUILD_ID is dated Dec 23 03:14:52 2026, older than workspace-shell-context.tsx (Dec 24 00:07:31 2026, which added platformCommercialNavigation) and experience-workspace.tsx (Dec 24 09:23:14 2026)."
+    },
+    "s01_signin_locale": {
+      "script": "scripts/apex/test_s01_signin_locale.mjs",
+      "result": "env_offline",
+      "reason": "localhost:3100 offline (ERR_CONNECTION_REFUSED)"
+    }
+  }
+}
