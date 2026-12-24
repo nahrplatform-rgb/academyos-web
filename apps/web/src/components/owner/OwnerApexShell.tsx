@@ -75,6 +75,8 @@ function isRebuiltOwnerPath(rest: string): boolean {
   if (rest === 'staff' || rest.startsWith('staff/')) return true;
   if (rest === 'players') return true;
   if (/^players\/[^/]+\/guardians$/.test(rest)) return true;
+  if (rest === 'programs') return true;
+  if (rest === 'development') return true;
   return false;
 }
 
