@@ -87,6 +87,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
   const [search, setSearch] = useState('');
   const [hasAcademyQuery, setHasAcademyQuery] = useState(false);
   const [dark, setDark] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [pendingBadge, setPendingBadge] = useState(0);
 
@@ -110,6 +111,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
       document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
       document.body.classList.toggle('dark', isDark);
       setDark(isDark);
+      setCollapsed(localStorage.getItem('academyos:po-rail-collapsed') === '1');
     } catch {
       setDark(document.documentElement.dataset.theme === 'dark');
     }
@@ -127,6 +129,12 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
     document.documentElement.dataset.theme = val;
     document.body.classList.toggle('dark', next);
     try { localStorage.setItem('academyos:po-theme', val); } catch { /* ignore */ }
+  };
+
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem('academyos:po-rail-collapsed', next ? '1' : '0'); } catch { /* ignore */ }
   };
 
   const isAdmission = pathname === `/${locale}/platform` || pathname === `/${locale}/platform/`;
@@ -161,6 +169,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
           key={item.key}
           href={fullHref}
           className="po-nav-item"
+          title={collapsed ? t(item.labelEn, item.labelAr) : undefined}
           aria-current={isCurrent ? 'page' : undefined}
           onClick={event => {
             event.preventDefault();
@@ -171,7 +180,7 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
           }}
         >
           {item.icon}
-          <span>{t(item.labelEn, item.labelAr)}</span>
+          <span className="po-nav-label">{t(item.labelEn, item.labelAr)}</span>
           {item.key === 'payment-review' && pendingBadge > 0 && (
             <span className="po-nav-badge"><bdi>{pendingBadge}</bdi></span>
           )}
@@ -183,11 +192,12 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
         key={item.key}
         href={fullHref}
         className="po-nav-item"
+        title={collapsed ? t(item.labelEn, item.labelAr) : undefined}
         aria-current={isCurrent ? 'page' : undefined}
         onClick={() => setMoreOpen(false)}
       >
         {item.icon}
-        <span>{t(item.labelEn, item.labelAr)}</span>
+        <span className="po-nav-label">{t(item.labelEn, item.labelAr)}</span>
         {item.key === 'payment-review' && pendingBadge > 0 && (
           <span className="po-nav-badge"><bdi>{pendingBadge}</bdi></span>
         )}
@@ -196,15 +206,24 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
   };
 
   return (
-    <div className="po-shell">
+    <div className={`po-shell${collapsed ? ' po-shell--collapsed' : ''}`}>
       {/* DEEP CARBON APEX SIDEBAR */}
       <aside className="po-sidebar" aria-label={t('Platform navigation', 'تنقل المنصة')}>
         <div className="po-brand">
           <div className="po-brand-mark" aria-hidden="true">A</div>
-          <div>
+          <div className="po-brand-copy">
             <div className="po-brand-name">AcademyOS</div>
             <div className="po-brand-sub">{t('Platform Console', 'لوحة المنصة')}</div>
           </div>
+          <button
+            type="button"
+            className="po-collapse-btn"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? t('Expand sidebar', 'توسيع القائمة') : t('Collapse sidebar', 'طي القائمة')}
+            title={collapsed ? t('Expand sidebar', 'توسيع القائمة') : t('Collapse sidebar', 'طي القائمة')}
+          >
+            {collapsed ? '»' : '«'}
+          </button>
         </div>
 
         <div className="po-scope-card">

@@ -40,20 +40,71 @@
   --po-border-strong: rgba(255, 255, 255, 0.16);
 }
 
-/* --- Carbon Sidebar --- */
+/* --- Carbon Sidebar (sleek 216px, collapsible to 64px icon rail) --- */
 .po-sidebar {
   position: fixed;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 256px;
+  width: 216px;
   background: var(--po-rail-bg);
   color: var(--po-rail-text);
   border-inline-end: 1px solid var(--po-rail-border);
   display: flex;
   flex-direction: column;
-  padding: 18px 14px 14px;
-  gap: 14px;
+  padding: 14px 10px 12px;
+  gap: 12px;
   z-index: 40;
+  transition: width 0.16s ease;
+}
+
+.po-shell--collapsed .po-sidebar {
+  width: 64px;
+  padding-inline: 8px;
+}
+
+.po-shell--collapsed .po-brand-copy,
+.po-shell--collapsed .po-scope-card,
+.po-shell--collapsed .po-nav-group,
+.po-shell--collapsed .po-nav-label,
+.po-shell--collapsed .po-nav-badge,
+.po-shell--collapsed .po-rail-utils {
+  display: none;
+}
+
+.po-shell--collapsed .po-brand {
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+
+.po-shell--collapsed .po-nav-item {
+  justify-content: center;
+  padding: 9px;
+}
+
+.po-collapse-btn {
+  margin-inline-start: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--po-rail-border);
+  background: var(--po-rail-elevated);
+  color: var(--po-rail-text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.po-collapse-btn:hover {
+  color: var(--po-rail-strong);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.po-shell--collapsed .po-collapse-btn {
+  margin-inline-start: 0;
 }
 
 .po-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px; color: var(--po-rail-strong); }
@@ -123,7 +174,8 @@
 .po-rail-account { display: flex; align-items: center; gap: 8px; padding-inline: 2px; }
 
 /* --- Main Area + Liquid Glass Topbar --- */
-.po-main { flex: 1; margin-inline-start: 256px; display: flex; flex-direction: column; min-inline-size: 0; }
+.po-main { flex: 1; margin-inline-start: 216px; display: flex; flex-direction: column; min-inline-size: 0; transition: margin-inline-start 0.16s ease; }
+.po-shell--collapsed .po-main { margin-inline-start: 64px; }
 
 .po-topbar {
   position: sticky; top: 0; z-index: 30; height: 60px;
