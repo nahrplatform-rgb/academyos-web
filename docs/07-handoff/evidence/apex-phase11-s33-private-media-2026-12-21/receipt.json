@@ -1,0 +1,250 @@
+{
+  "status": "open",
+  "phase": "11.7",
+  "screen": "S33",
+  "product_sha256": "5a1ad7ca18c740ebf843f962db3bf43612ad24893bc5729593417f746499349e",
+  "source_hashes": {
+    "scripts/class-media/test_connected.mjs": "90998aeba6df652dec4632dd0ac4db19c008222a0180c1cc3a868304a4b2b5ab",
+    "scripts/class-media/test_image_quality.mjs": "8ed6b34de641e115f7f63baf454ab7ab36598f3904d2c482e81e9faa3ba16f75",
+    "scripts/class-media/test_hosted_contract.mjs": "b6865ad2621c0865c12dcd00e202e27afcb516d05bb80e598a72d21d943f2ab4",
+    "apps/web/src/components/class-media-gallery.tsx": "87959612cbe69a31dfe0ee768d407df11e93cf2ddbfc45b57e69399d24f2922f",
+    "apps/web/src/components/class-media-workspace.tsx": "9be6a49d0e923f74e69727530a813d34772c1fc30bed2968d89e80afa0c49052",
+    "apps/web/src/app/api/class-media/route.ts": "7766165617348e9fe595ffa0f7de8fb7af8cc42f1f308db66d20ca7dc885cab2"
+  },
+  "environment": {
+    "node": "v24.14.0",
+    "browser": "156.0.8078.4",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "local_checks": {
+    "connected": {
+      "checks": [
+        "Mixed batch with corrupt and HEIC fallback, per-file failure, successful sibling, original recovery after reload and retry only the incomplete item",
+        "Publication requires consent for both pictured players, old URLs deny both variants after current membership or consent loss, and deletion removes both objects",
+        "Arabic narrow touch tag-free upload, full image, withdrawal and exact class return",
+        "Workspace Gallery opens the permitted class and returns in the original locale on English desktop and Arabic touch",
+        "Assigned Manager can upload a draft, exact main byte ceiling precedes decoding and thumbnails have an independent cap",
+        "24-hour reservation and seven-day draft boundaries, physical cleanup and 90-day receipt expiry",
+        "Ten classes of ten, 100 thumbnails before ten selected full downloads, and 30-day publication expiry"
+      ],
+      "workload": {
+        "classes": 10,
+        "photos": 100,
+        "objects": 200,
+        "storedMain": 104560040,
+        "storedThumbnails": 3369120,
+        "totalStored": 107929160,
+        "firstViewThumbnailBodies": 3369120,
+        "tenOpenedMainBodies": 10454260,
+        "elapsedMs": 39499
+      },
+      "environment": {
+        "node": "v24.14.0",
+        "browser": "156.0.8078.4",
+        "platform": "darwin",
+        "arch": "arm64"
+      }
+    },
+    "image_quality": {
+      "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/image-quality.json",
+      "assertions": [
+        "JPEG, PNG, WebP inputs through browser",
+        "EXIF rotation and GPS fixture stripped",
+        "output metadata stripped",
+        "transparent output retained",
+        "original bytes unchanged",
+        "40,000,000-byte boundary",
+        "pixel and axis limits before decoding",
+        "HEIC export fallback",
+        "oversized synthetic camera input"
+      ],
+      "measurements": {
+        "group-2048": {
+          "sourceBytes": 8734283,
+          "mainBytes": 1408358,
+          "thumbnailBytes": 53115,
+          "source": {
+            "type": "image/jpeg",
+            "width": 3600,
+            "height": 2400
+          },
+          "width": 2048,
+          "height": 1365,
+          "thumbnailWidth": 384,
+          "thumbnailHeight": 256,
+          "outputType": "image/jpeg",
+          "elapsedMs": 90,
+          "originalUnchanged": true,
+          "viewAt1280": {
+            "meanAbsoluteError": 5.692,
+            "rootMeanSquareError": 7.428
+          }
+        },
+        "group-2560": {
+          "sourceBytes": 8734283,
+          "mainBytes": 2195423,
+          "thumbnailBytes": 53115,
+          "source": {
+            "type": "image/jpeg",
+            "width": 3600,
+            "height": 2400
+          },
+          "width": 2560,
+          "height": 1707,
+          "thumbnailWidth": 384,
+          "thumbnailHeight": 256,
+          "outputType": "image/jpeg",
+          "elapsedMs": 98,
+          "originalUnchanged": true,
+          "viewAt1280": {
+            "meanAbsoluteError": 3.056,
+            "rootMeanSquareError": 3.899
+          }
+        },
+        "rotated-2560": {
+          "sourceBytes": 225152,
+          "mainBytes": 277098,
+          "thumbnailBytes": 35282,
+          "source": {
+            "type": "image/jpeg",
+            "width": 1200,
+            "height": 800
+          },
+          "width": 800,
+          "height": 1200,
+          "thumbnailWidth": 256,
+          "thumbnailHeight": 384,
+          "outputType": "image/jpeg",
+          "elapsedMs": 14,
+          "originalUnchanged": true
+        },
+        "alpha-2560": {
+          "sourceBytes": 7012,
+          "mainBytes": 1150,
+          "thumbnailBytes": 792,
+          "source": {
+            "type": "image/png",
+            "width": 640,
+            "height": 480
+          },
+          "width": 640,
+          "height": 480,
+          "thumbnailWidth": 384,
+          "thumbnailHeight": 288,
+          "outputType": "image/webp",
+          "elapsedMs": 14,
+          "originalUnchanged": true
+        },
+        "webp-2560": {
+          "sourceBytes": 5226812,
+          "mainBytes": 2150534,
+          "thumbnailBytes": 51942,
+          "source": {
+            "type": "image/webp",
+            "width": 3600,
+            "height": 2400
+          },
+          "width": 2560,
+          "height": 1707,
+          "thumbnailWidth": 384,
+          "thumbnailHeight": 256,
+          "outputType": "image/webp",
+          "elapsedMs": 739,
+          "originalUnchanged": true
+        },
+        "camera-2560": {
+          "sourceBytes": 35031280,
+          "mainBytes": 3534045,
+          "thumbnailBytes": 80217,
+          "source": {
+            "type": "image/jpeg",
+            "width": 4000,
+            "height": 3000
+          },
+          "width": 2560,
+          "height": 1920,
+          "thumbnailWidth": 384,
+          "thumbnailHeight": 288,
+          "outputType": "image/jpeg",
+          "elapsedMs": 221,
+          "originalUnchanged": true
+        }
+      }
+    },
+    "simulated_storage_contract": {
+      "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/hosted-contract.json",
+      "result": {
+        "result": "passed",
+        "bytes": 9920676,
+        "source": "real app route and Storage RLS, disposable PostgreSQL, simulated Storage HTTP",
+        "confirmedProviderWrites": 7
+      }
+    }
+  },
+  "visual_review": {
+    "original": "design/apex-reference/local-pack/apex-complete/application.html gallery (B/design mock with decorative synthetic cards; no real persisted image workflow)",
+    "current": "Actual local Next routes; permitted class links, private class upload and gallery; current empty state remains honest when there are no saved photos. No decorative sample photo was copied.",
+    "variants": "EN desktop and AR RTL 390px phone, each Light and Dark, for class and workspace Gallery; screenshots assert the exact public logo asset loaded.",
+    "screenshots": [
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/class-gallery-ar-rtl-phone-dark.png",
+        "sha256": "f2f603a955a38ec9a1d0a113b57cc2cf49451eccbab393b52063d86b64c0da13"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/class-gallery-ar-rtl-phone-light.png",
+        "sha256": "430b5453c30e8325e24e908116c577a88bb7faba87e7cad7797149d024cd6c8c"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/class-gallery-ar-rtl-phone.png",
+        "sha256": "4df4e819fe98a48a268d62a77f9e157943b76276e725cf8ff17130d4e6a4880c"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/class-gallery-en-desktop-dark.png",
+        "sha256": "1c184d6ca84461480a29f92f9daba9ae53229e0c539ad371e929fbbff3cbac2e"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/class-gallery-en-desktop-light.png",
+        "sha256": "ebe2ca56921e36c9bd52426abf2593b4a20d745fbd84a0cce6f5b8443363af29"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/class-gallery-en-desktop.png",
+        "sha256": "173f3fe36ecad18a784127d79ed3a655116827cdd9720205af718885708aa6f4"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/class-gallery-published-en-desktop.png",
+        "sha256": "4d3e36be135385822e43b894f4a031135d2e2aa9b85dde2fe5b81c2442d8e4b4"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/workspace-gallery-ar-rtl-phone-dark.png",
+        "sha256": "e7c73058c2b9f7419b5814c948b6550af4e4ae04941ed2fde73eee176c0e3ed1"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/workspace-gallery-ar-rtl-phone-light.png",
+        "sha256": "94a00344df01c264720032e5d415a7d507ec29f4c1a0bc00b0e47980f506b0be"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/workspace-gallery-ar-rtl-phone.png",
+        "sha256": "bc2b7d23870dbfa2d450baf6d95081ae65e8e887f4670fc80412bc31acd60b11"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/workspace-gallery-en-desktop-dark.png",
+        "sha256": "62e8320e56bb0b27d05e6f2d57f07ed8683bda5d9cc8c9cfe6b318217f61ebb6"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/workspace-gallery-en-desktop-light.png",
+        "sha256": "91041d17aa122ebdd1955103e57b84ea386ff08445151b21e8b807d7e0a6a40b"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/screenshots/workspace-gallery-en-desktop.png",
+        "sha256": "8ccd2b7774aa80e00b555ba75e368ec348ed895e1a97880324f4cc67f7e16222"
+      }
+    ]
+  },
+  "remaining_open": [
+    "Physical iPhone/Safari HEIC conversion",
+    "Owner working acceptance",
+    "Hosted signed-in identity and provider/storage outcome",
+    "Complete route row variants, human usability and independent review"
+  ]
+}

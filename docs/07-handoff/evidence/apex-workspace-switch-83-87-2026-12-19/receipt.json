@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: 'اختر مساحة عملك', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" getByRole('heading', { name: 'اختر مساحة عملك', exact: true }) with timeout 5000ms\n  - waiting for getByRole('heading', { name: 'اختر مساحة عملك', exact: true })\n",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-6IRwCi"
+}

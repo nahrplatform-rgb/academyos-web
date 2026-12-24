@@ -1,0 +1,69 @@
+{
+  "schema": "apex-platform-owner-p6-local-v1",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "8b7f75239fc94de91920553b7d8fcfd783757a657b764cd7855f847ad6b758f3",
+    "files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node 24.14.0 / npm 11.9.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "hosted_or_customer_data": false
+  },
+  "result": "passed",
+  "checks": {
+    "variants": [
+      "English and Arabic RTL",
+      "1440x900 desktop and 390x844 phone",
+      "Light and Dark themes"
+    ],
+    "destinations": [
+      "Business overview",
+      "Academies",
+      "Payment review",
+      "Finance",
+      "Product catalog",
+      "Demos and audit"
+    ],
+    "permissions": [
+      "Academy Owner received 403 for platform overview, finance summary and commercial audit"
+    ],
+    "interactions": [
+      "Destination navigation and active state",
+      "Academy selected summary and full billing view",
+      "Browser Back and list filter/search/focus return",
+      "Keyboard inspector resize/collapse and phone Escape return",
+      "Legacy links, empty states and failed-read retry"
+    ],
+    "workflow_test": {
+      "path": "scripts/apex/test_platform_destinations.mjs",
+      "sha256": "f98b53fedc1427c9f41f689ed2527d800dc7de4ad76292748c008d0f8da1c9e3",
+      "result": "passed"
+    }
+  },
+  "visual_review": {
+    "captured_png_count": 89,
+    "inspected": [
+      "overview-en-1440-light.png",
+      "selected-summary-en-1440-light.png",
+      "overview-ar-390-light.png"
+    ],
+    "source_comparison": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+    "findings": [
+      "The current overview keeps the compact portfolio, attention population and selected-academy detail while the left rail exposes six focused work areas.",
+      "The original mock uses EGP and different sample records; the current projection labels amounts as fictional units and uses authorized synthetic records.",
+      "The selected-academy billing destination remains a long detail page with several billing and lifecycle sections; the P6 navigation run does not establish that this detail view has been simplified."
+    ]
+  },
+  "limitations": [
+    "Local synthetic route evidence only; no staging or production schema changed.",
+    "P6 navigation and return paths were rechecked, but the 118-row whole-app reconciliation remains open.",
+    "The billing-detail density, hosted identity, physical-device behavior, uncoached human usability, Owner acceptance, independent review and S23 remain unresolved."
+  ]
+}

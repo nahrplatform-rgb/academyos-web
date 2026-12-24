@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-22",
+  "phase": "11.7",
+  "screen": "S10",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_source_sha256": "18cbfcff882a778f7b044bc92c16863c2ab1951b9e55ce4e2a5f3bffdc54173c"
+  },
+  "evidence_layer": "local production-mode route with synthetic identities and disposable PostgreSQL",
+  "runtime": {
+    "node": "24.14.0",
+    "motion_preference": "prefers-reduced-motion: no-preference for S10 workflow playback"
+  },
+  "checks": [
+    {
+      "command": "node scripts/apex/test_platform_destinations.mjs",
+      "result": "pass",
+      "coverage": "EN/AR; 1440/1024/768/390/320 CSS px; Light/Dark; six Platform Owner destinations; commercial-audit event filter, forced failure/retry retaining the filter, selected-academy scope/retry, exact operation-reference clipboard copy, browser history and return; Academy Owner 403/no-data checks for Platform finance, audit and synthetic demo creation"
+    },
+    {
+      "command": "node scripts/apex/test_platform_s10_demo_motion.mjs",
+      "result": "pass",
+      "coverage": "EN desktop 1440x960 and AR RTL phone 390x844; normal motion; synthetic demo create, preview, hold, reactivate, hold, delete, synthetic delivery status, localized audit lifecycle labels and browser Back return; zero browser exceptions"
+    },
+    {
+      "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH npm run typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "node --check scripts/apex/test_platform_destinations.mjs && node --check scripts/apex/test_platform_s10_demo_motion.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "python3 scripts/design/apex_references.py",
+      "result": "pass",
+      "coverage": "Both private Apex copies and extracted design contracts verified"
+    }
+  ],
+  "visual_review": {
+    "reference": "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/original-audit-history-en-1440-light.png",
+    "current": [
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-demo-created-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-demo-preview-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-demo-deleted-delivery-recorded-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-audit-open-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-demo-created-ar-390.png",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-audit-open-ar-390.png",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/matrix/audit-filtered-operation-en-390.png",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/matrix/audit-filtered-operation-ar-390.png"
+    ],
+    "normal_motion_video": [
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-demo-audit-en-desktop-normal-motion.webm",
+      "docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/motion/s10-demo-audit-ar-phone-normal-motion.webm"
+    ],
+    "assessment": "The current view keeps synthetic demo management with its commercial audit and uses supported event/date/academy/operation data. Demo lifecycle events now have user-facing bilingual labels. The original actor line is absent because the current authorized projection omits actor; no actor or broader operational data was invented. Prototype controls remain excluded."
+  },
+  "status": "partial local milestone; S10 and Phase 11.7 remain open",
+  "open_cases": [
+    "current commercial audit projection omits the actor field shown in the original reference",
+    "general jobs, service health, cost, incident, backup and recovery projections are not supported by current authorized sources",
+    "remaining S10 screen/action mapping and route-row reconciliation",
+    "hosted identity, physical-device, uncoached human, Owner acceptance, remaining reference journeys and full Phase 11.7 handoff"
+  ],
+  "side_effects": "disposable synthetic fixtures only; no external delivery, provider call, real payment, deployment, promotion or protected-setting change"
+}

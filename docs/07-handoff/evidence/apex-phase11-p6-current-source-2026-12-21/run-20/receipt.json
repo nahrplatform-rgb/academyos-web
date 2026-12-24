@@ -1,0 +1,55 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "2dc84db30cb2a8dd6d3edbd058c0fe309447d74e33ab0b358da8470c31473c60",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0, npm 11.9.0, Python 3",
+    "browser": "Playwright Chromium headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "source_sha256": {
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "ab73c39d86cf38d215fc338168ad10b00e659f10bc92b6a1af30b90c6f23098a",
+    "apps/web/src/app/globals.css": "377c478f5ac29ee6f81a3bcae61238f5c38240ef49c8f2f5d7936b10d5044e57",
+    "scripts/apex/test_platform_destinations.mjs": "52185b83f575dbbea0befeb5d3896a3f4a95188abd7862e2dc16455dff4366c6"
+  },
+  "captures": {
+    "png_count": 305,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "39079806e2110f5f995f613adc44e9eec771e11958a2ffd862926e5c87ce4af3",
+    "reviewed": [
+      "overview-en-1440-light.png",
+      "overview-inspector-en-1440-light.png",
+      "overview-inspector-ar-390-light.png"
+    ],
+    "reference": "design/apex-reference/runs/dec17/ref-platform.png"
+  },
+  "checks": [
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=.../run-20 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "52185b83f575dbbea0befeb5d3896a3f4a95188abd7862e2dc16455dff4366c6",
+      "result": "passed English and Arabic RTL across 320/390/768/1024/1440 CSS-pixel widths, Light/Dark and all six Platform Owner areas. Checked overview and Contracted MRR wording, selection, navigation, history, keyboard/pointer return, empty states, failure/retry, legacy links and Academy Owner 403/no-projection."
+    },
+    {
+      "command": "git diff --check",
+      "result": "pending final verification"
+    },
+    {
+      "command": "python3 scripts/design/build_master_plan.py",
+      "result": "regenerated four source/crosswalk/adoption artifacts after the product source change"
+    }
+  ],
+  "outcome": "The original Apex calls its active-agreement recurring amount Contracted MRR. Updated only the S06 overview label and bilingual assertion; the current finance calculation and records are unchanged. P6 passed EN/AR across six destinations, five widths, two themes and existing authority/recovery paths. S06/S07/S10 remain open pending wider acceptance and unmatched lifecycle/operations gaps."
+}

@@ -16,12 +16,18 @@ export async function generateMetadata({
 }
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; academy: string }>;
+  searchParams: Promise<{ section?: string }>;
 }) {
   await auth.protect();
   const p = await params;
+  const query = await searchParams;
   if (!uuidPattern.test(p.academy) || !['en', 'ar'].includes(p.locale))
     notFound();
-  return <BillingWorkspace {...p} />;
+  const section = ['fees', 'bills', 'receipts', 'corrections', 'reconcile'].includes(query.section ?? '')
+    ? (query.section as 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile')
+    : 'fees';
+  return <BillingWorkspace {...p} section={section} />;
 }

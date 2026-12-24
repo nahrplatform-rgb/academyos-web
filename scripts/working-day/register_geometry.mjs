@@ -11,13 +11,19 @@ export function registerGeometry(page) {
     const targets = marks.map(mark => mark.getBoundingClientRect());
     const center = roster.closest('.workspace-center');
     const review = center.querySelector('.register-savebar').getBoundingClientRect();
+    const dock = document.querySelector('.workspace-dock');
     const rounded = value => Math.round(value);
     return {
       firstRowTop: rounded(box.top),
       markBottom: rounded(Math.max(...targets.map(target => target.bottom))),
       minimumMarkHeight: rounded(Math.min(...targets.map(target => target.height))),
       minimumMarkWidth: rounded(Math.min(...targets.map(target => target.width))),
+      firstRowWidth: rounded(box.width),
+      optionsWidth: rounded(first.querySelector('.register-options').getBoundingClientRect().width),
+      centerWidth: rounded(center.getBoundingClientRect().width),
+      centerClientWidth: center.clientWidth,
       reviewTop: rounded(review.top),
+      dockTop: rounded(dock?.getBoundingClientRect().top ?? innerHeight),
       viewportHeight: innerHeight,
       horizontalOverflow: Math.max(document.documentElement.scrollWidth - innerWidth, center.scrollWidth - center.clientWidth),
       actionable: marks.length === 3 && marks.every(mark => !mark.disabled),
@@ -37,10 +43,18 @@ export async function checkPhoneRegister(page,mode,locale,captures) {
       await page.setViewportSize({width,height:844});
       await expect(page.locator('.phone-dialog-panes')).toBeVisible();
       await page.evaluate(()=>window.scrollTo(0,0));
+      await expect.poll(()=>page.locator('img[src="/brand/academy-mark.svg"]').first().evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
       const measure=await registerGeometry(page);
+      if(width===320&&mode==='canonical'&&captures)await page.screenshot({path:join(captures,`${mode}-${locale}-320-current.png`)});
+      assert.equal(measure.visibleMarkTargets,3,JSON.stringify({mode,locale,width,...measure}));
       assert.equal(measure.horizontalOverflow,0);
       assert.equal(measure.actionable,true);
-      assert.ok(measure.minimumMarkHeight>=44&&measure.minimumMarkWidth>=44);
+      // The Apex focus reference uses three compact side-by-side choices.
+      // Keep the 48px height and the documented 44px minimum touch width.
+      assert.ok(measure.minimumMarkHeight>=48&&measure.minimumMarkWidth>=44,
+        JSON.stringify({mode,locale,width,...measure}));
+      assert.ok(measure.markBottom<=Math.min(measure.dockTop,measure.viewportHeight),
+        JSON.stringify({mode,locale,width,...measure}));
       assert.ok(measure.markBottom<=measure.reviewTop,
         JSON.stringify({mode,locale,width,...measure}));
       if(width===390&&captures)await page.screenshot({path:join(captures,`${mode}-${locale}-390.png`)});

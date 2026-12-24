@@ -1,0 +1,44 @@
+{
+  "schema": "apex-screen-comparison-v1",
+  "id": "Apex S38 family statement visual comparison",
+  "date": "2026-12-21",
+  "classification": "B · analogous or partial",
+  "environment": "Local Next route with synthetic disposable PostgreSQL and Playwright Chromium under Node v24.14.0 / npm v11.9.0",
+  "reference": {
+    "path": "design/apex-reference/local-pack/apex-complete/application.html",
+    "sha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+    "role": "Guardian",
+    "view": "Finance",
+    "interaction": "role menu → Guardian → Finance"
+  },
+  "candidate": {
+    "path": "apps/web/src/components/billing-workspace.tsx",
+    "sha256": "f44fdaae99810868f6b0872543c1f82dd05eea51babc594ab217dab9be0afba2",
+    "product_sha256": "8b7f75239fc94de91920553b7d8fcfd783757a657b764cd7855f847ad6b758f3",
+    "route": "/[locale]/workspace/[academy]/guardian/billing",
+    "actor": "synthetic Guardian with separately granted one-child payer access",
+    "interaction": "select authorized child → read posted statement → download complete CSV",
+    "data": "synthetic: due 800.00, unapplied 100.18, net 1300.18 fictional units, 27 ledger entries",
+    "viewports": "1440×1000 and 360×844 CSS pixels",
+    "theme": "Light"
+  },
+  "workflow_test": {
+    "path": "scripts/working-day/test_family_billing_day.mjs",
+    "sha256": "d6d0035c2a7004405332388ae5832f24ffb36bc9e1f9eb6e918ead13af734b23",
+    "command": "source /Users/moamenghareeb/.nvm/nvm.sh && nvm exec 24.14.0 node scripts/working-day/test_family_billing_day.mjs",
+    "result": "passed in English and Arabic under Node v24.14.0; S38 includes post-revocation reload clearing and S39 adds mobile review-action non-overlap assertion"
+  },
+  "artifacts": {
+    "current-ar-1440-light.png": "424a1c75facc831b286014baf4d5dad16f75b1e895cb34846d915143778ece06",
+    "current-ar-360-ledger-left.png": "cbe5b4351bbafa649af3ffc7c3d4f1296827580dcf872522a77999aceecb07eb",
+    "current-ar-360-light-scrolled.png": "c9e53912bb09f833759da0085f2293803863ed11dfe5fa766b748b530fb2ab8d",
+    "current-ar-360-light.png": "43748853b4d00439d4ca8bb14eb46667fa04924d999e7efaa5fa6dad50f1ee5d",
+    "current-en-1440-light.png": "e6e6b43345429a42e52ec1c62edfd4e7607a0b3cdada9eb425557da8681cad19",
+    "current-en-360-ledger-left.png": "ace8a5d9023e3384c29d8cbf9f995ccd22d705f8f39b830d3ce97a62dca0286f",
+    "current-en-360-light-scrolled.png": "916177d487004c03c8018410ec3ea0583b4659b4694d54f4ae90a022d89a0cad",
+    "current-en-360-light.png": "dfb318455c6bf4aa88cb772f47ee28c8f24792c03f62e7fc9e775c219697d5db",
+    "reference-en-1440-light.png": "caeefeaf79fb44757f48633ee4fafc72ef4cce703cf70896c076ed33f849db9f",
+    "reference-en-360-light.png": "dfe7e129d290b684789f723e46a2321c35b45e9145561cefb7a75672981f29c3"
+  },
+  "residual": "S38 and route rows remain open for dark theme and wider route variants, hosted identity, physical-device, uncoached human and Owner acceptance; the original comparison is a representative B state, not full screen equivalence."
+}

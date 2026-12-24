@@ -247,10 +247,10 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
   };
   const exportData = exportSnapshot.key === exportKey ? exportSnapshot.value : undefined;
 
-  return <section aria-labelledby="academy-billing-settings-title" className="apex-planning-card">
+  return <section aria-labelledby="academy-billing-settings-title" className="apex-planning-card billing-profile">
     <div className="apex-studio-title">
       <span className="apex-role-badge">{t('Billing settings', 'إعدادات الفوترة')}</span>
-      <h2 id="academy-billing-settings-title" style={{ margin: 0 }}>{t('Billing profile and renewal', 'ملف الفوترة والتجديد')}</h2>
+      <h2 tabIndex={-1} id="academy-billing-settings-title" style={{ margin: 0 }}>{t('Billing profile and renewal', 'ملف الفوترة والتجديد')}</h2>
     </div>
     {loading && <p role="status">{t('Loading billing settings…', 'جارٍ تحميل إعدادات الفوترة…')}</p>}
     {error && <div role="alert" className="apex-recovery-panel">
@@ -258,15 +258,16 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
       <Button onClick={() => setRetry(value => value + 1)}>{t('Retry billing settings', 'إعادة تحميل إعدادات الفوترة')}</Button>
     </div>}
     {context && <>
-      <form className="apex-focus-card" onSubmit={event => { event.preventDefault(); void save(); }} style={{ display: 'grid', gap: '0.5rem', maxWidth: '34rem', width: '100%' }}>
+      <div className="profile-grid">
+      <form className="apex-focus-card" onSubmit={event => { event.preventDefault(); void save(); }}>
         <label>{t('Billing name', 'اسم الفوترة')} <Input required maxLength={120} autoComplete="organization"
           value={draft.billingName} disabled={controlsDisabled} onChange={event => updateDraft({ billingName: event.target.value })} /></label>
         <label>{t('Billing email', 'البريد الإلكتروني للفوترة')} <Input required type="email" maxLength={200}
           autoComplete="email" value={draft.billingEmail} disabled={controlsDisabled}
           onChange={event => updateDraft({ billingEmail: event.target.value })} /></label>
-        <label><input type="checkbox" checked={draft.billingReminders} disabled={controlsDisabled}
+        <label className="reminder-choice"><input type="checkbox" aria-describedby="reminder-help" checked={draft.billingReminders} disabled={controlsDisabled}
           onChange={event => updateDraft({ billingReminders: event.target.checked })} /> {t('Receive non-critical billing reminders', 'تلقي تذكيرات الفوترة غير الأساسية')}</label>
-        <p style={{ margin: 0, color: 'var(--muted)' }}>{t('This preference can be saved, but automatic notification delivery is not yet available. It does not control critical notices.', 'يمكن حفظ هذا التفضيل، لكن إرسال الإشعارات تلقائياً غير متاح بعد. لا يتحكم هذا الخيار في الإشعارات الأساسية.')}</p>
+        <p id="reminder-help" style={{ margin: 0, color: 'var(--muted)' }}>{t('Saving this preference does not confirm delivery or change critical notices.', 'حفظ هذا التفضيل لا يؤكد التسليم ولا يغيّر الإشعارات الأساسية.')}</p>
         {needsReview && <div role="alert" className="apex-recovery-panel">
           <p style={{ margin: 0 }}>{t('Billing settings changed elsewhere. Your edits are retained. Review the saved settings before choosing which details to keep.', 'تغيرت إعدادات الفوترة في مكان آخر. احتُفظ بتعديلاتك. راجع الإعدادات المحفوظة قبل اختيار البيانات التي تريد الاحتفاظ بها.')}</p>
           <p style={{ margin: 0 }}>{t('Saved billing name', 'اسم الفوترة المحفوظ')}: <bdi>{context.profile.billingName}</bdi></p>
@@ -280,12 +281,13 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
           </div>
           <p style={{ margin: 0 }}>{t('Keeping your edits does not save them. Saving will replace the current billing settings with the values above.', 'الاحتفاظ بتعديلاتك لا يحفظها. سيستبدل الحفظ إعدادات الفوترة الحالية بالقيم الموضحة أعلاه.')}</p>
         </div>}
+        {(!draft.billingName.trim() || !draft.billingEmail.trim()) && <p>{t('Enter a billing name and email to save.', 'أدخل اسم الفوترة والبريد الإلكتروني للحفظ.')}</p>}
         <Button type="submit" disabled={controlsDisabled || needsReview || !draft.billingName.trim() || !draft.billingEmail.trim() || !dirty}>
           {saving ? t('Saving…', 'جارٍ الحفظ…') : t('Save billing settings', 'حفظ إعدادات الفوترة')}
         </Button>
       </form>
 
-      <div className="apex-commercial-grid apex-compare">
+      <div className="profile-facts">
       <section className="apex-plan-card" aria-labelledby="academy-usage-title">
         <h3 id="academy-usage-title">{t('Plan usage', 'استخدام الخطة')}</h3>
         <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>
@@ -306,8 +308,10 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
           ? <p role="status">{t('Renewal is cancelled. Access continues through', 'تم إلغاء التجديد. يستمر الوصول حتى')} <bdi>{context.cancellation.paidThrough ?? '—'}</bdi>.</p>
           : <p>{t('Paid through', 'مدفوع حتى')}: <bdi>{context.cancellation.paidThrough ?? '—'}</bdi></p>}
         {context.cancellation.cancelledAt && context.cancellation.effectiveOn && <p>{t('Cancellation effective on', 'تاريخ سريان الإلغاء')}: <bdi>{context.cancellation.effectiveOn}</bdi></p>}
-        {context.cancellation.canCancel && !context.cancellation.cancelledAt && !confirmCancel &&
-          <Button disabled={controlsDisabled} onClick={() => setConfirmCancel(true)}>{t('Cancel renewal', 'إلغاء التجديد')}</Button>}
+        {context.cancellation.canCancel && !context.cancellation.cancelledAt && !confirmCancel && <>
+          <p>{t('Cancel renewal to stop future invoices. Your paid access continues through the date above.', 'ألغِ التجديد لإيقاف الفواتير المستقبلية. يستمر وصولك المدفوع حتى التاريخ أعلاه.')}</p>
+          <Button disabled={controlsDisabled} onClick={() => setConfirmCancel(true)}>{t('Cancel renewal', 'إلغاء التجديد')}</Button>
+        </>}
         {confirmCancel && context.cancellation.canCancel && <div role="group" className="apex-recovery-panel" aria-label={t('Confirm renewal cancellation', 'تأكيد إلغاء التجديد')}>
           <p style={{ margin: 0 }}>{t('No further manual renewal invoice will be issued. Your paid access remains through', 'لن تصدر فواتير تجديد يدوية أخرى. يظل وصولك المدفوع سارياً حتى')} <bdi>{context.cancellation.paidThrough ?? '—'}</bdi>.</p>
           <p style={{ margin: 0 }}>{t('Invoices and payment history remain available. This action does not determine or issue a refund.', 'تبقى الفواتير وسجل المدفوعات متاحين. لا يحدد هذا الإجراء استرداداً ولا يصرفه.')}</p>
@@ -320,6 +324,7 @@ export default function PlatformAcademyBillingSettings({ academy, t, allowed, re
         {!context.cancellation.canCancel && !context.cancellation.cancelledAt &&
           <p>{t('Cancellation requires active paid coverage and no outstanding invoice or payment claim.', 'يتطلب الإلغاء تغطية مدفوعة سارية وعدم وجود فاتورة أو مطالبة دفع معلقة.')}</p>}
       </section>
+      </div>
       </div>
 
       <section className="apex-planning-card" aria-labelledby="academy-plan-change-terms-title">

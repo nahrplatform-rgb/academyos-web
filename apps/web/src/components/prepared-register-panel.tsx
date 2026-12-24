@@ -61,17 +61,19 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     :`/${nextLocale}/workspace/${academy}/attendance/${event}`;
   const router=useRouter(),online=useSyncExternalStore(subscribeConnection,()=>navigator.onLine,()=>true);
   const [query,setQuery]=useState(initialView?.query??''),[filter,setFilter]=useState(initialView?.filter??'all'),[selected,setSelected]=useState<string|null>(initialView?.selected??null),[checking,setChecking]=useState(false);
-  const region=useRef<HTMLElement>(null),restored=useRef(false);
-  const automatic=useRef<string|null>(null),checked=useRef(false);
-  const playerOpener=useRef<HTMLButtonElement|null>(null);
+  const region=useRef<HTMLElement>(null),filterControl=useRef<HTMLSelectElement>(null),restored=useRef(false);
+  const automatic=useRef<string|null>(null),checked=useRef(false),lastWall=useRef<number|null>(null);
+  const playerOpener=useRef<HTMLButtonElement|null>(null), historyOpener=useRef<HTMLButtonElement|null>(null);
   const [snapshot,setSnapshot]=useState<{read:Read;owner:string;slot:number}|null>(null), [confirmed,setConfirmed]=useState(false);
   const [busy,setBusy]=useState(false), [notice,setNotice]=useState(''), [problem,setProblem]=useState('');
   const [shellReady,setShellReady]=useState(false), [personal,setPersonal]=useState(false);
+  const [shellUnavailable,setShellUnavailable]=useState(false);
   const [known,setKnown]=useState<boolean|null>(null), [reviewing,setReviewing]=useState(false);
   const [draft,setDraft]=useState<Record<string,{name:string;status:Mark}>>({});
   const lifetime=useRef<AbortController|null>(null), locked=useRef(false);
   const runtime=useRef<{pilot:Pilot;generation:string}|null>(null);
   const dialog=useRef<HTMLDialogElement>(null), opener=useRef<HTMLButtonElement>(null);
+  const restoreReviewFocus=useRef(false);
   const current=useSyncExternalStore(subscribeRegisterAccount,()=>generation(subject),()=>null);
   const onlineFallback=useSyncExternalStore(listener=>subscribeRegisterSlot(subject,academy,event,listener),()=>{
     try {
@@ -113,7 +115,11 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     catch(error) {
       if (!life.signal.aborted) {
         const code=error instanceof Error?error.message:'register_unavailable';
-        if (['scope_changed','account_verification_required','clock_verification_required','scope_lost','withdrawn','register_account_cleanup_required'].includes(code)) {
+        if(code==='clock_verification_required'){
+          // Hide the invalid snapshot while retaining unsaved choices for recovery.
+          setSnapshot(null);setReviewing(false);
+        }
+        if (['scope_changed','account_verification_required','scope_lost','withdrawn','register_account_cleanup_required'].includes(code)) {
           setSnapshot(null);setDraft({});setReviewing(false);
         }
         setProblem(code);
@@ -130,8 +136,8 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       if(life.signal.aborted)return;
       setKnown(matching&&Boolean(slot?.namespace));
       if (!offline&&matching) void (normal?prepareWorkspaceShell().then(()=>true):registerShellAvailable()).then(ready=>{
-        if(!life.signal.aborted)setShellReady(ready);
-      },()=>{if(!life.signal.aborted)setNotice('shell_unavailable');});
+        if(!life.signal.aborted){setShellReady(ready);setShellUnavailable(!ready);}
+      },()=>{if(!life.signal.aborted){setShellReady(false);setShellUnavailable(true);}});
       if (id&&matching&&slot?.mode==='active') void perform(async()=>show(await readVisible(pilot(id),initialView?.loaded),id));
     });
     return ()=>{life.abort();runtime.current=null;};
@@ -140,19 +146,28 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   },[subject,academy,event,offline,offlineGeneration]);
 
   useEffect(()=>{
-    if(!hasAccess||!initialView||restored.current)return;
-    restored.current=true;
+    if(!hasAccess||busy||checking||!initialView||restored.current)return;
+    if(initialView.selected&&(!historyOpener.current||historyOpener.current.disabled))return;
     const frame=requestAnimationFrame(()=>{
+      if(initialView.selected&&(!historyOpener.current||historyOpener.current.disabled))return;
+      restored.current=true;
       const pane=region.current?.closest('.workspace-center');
       if(pane)pane.scrollTop=initialView.paneScroll;
       window.scrollTo(0,initialView.windowScroll);
+      if(initialView.selected)historyOpener.current?.focus({preventScroll:true});
     });
     return()=>cancelAnimationFrame(frame);
-  },[hasAccess,initialView]);
+  },[hasAccess,busy,checking,initialView]);
 
   useEffect(()=>{
     if (reviewing&&hasAccess&&!dialog.current?.open) dialog.current?.showModal();
-    if (!reviewing||!hasAccess) dialog.current?.close();
+    if (!reviewing||!hasAccess) {
+      dialog.current?.close();
+      if(restoreReviewFocus.current){
+        restoreReviewFocus.current=false;
+        if(hasAccess)opener.current?.focus();
+      }
+    }
   },[reviewing,hasAccess]);
   useEffect(()=>{
     if (!selections.length||!hasAccess) return;
@@ -199,8 +214,8 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
         // Explicit online preparation checks the public build. The worker reuses
         // unchanged assets and swaps complete new builds atomically.
         void (normal?prepareWorkspaceShell():prepareRegisterShell()).then(()=>{
-          if (!life?.signal.aborted) setShellReady(true);
-        },()=>{if (!life?.signal.aborted)setNotice('shell_unavailable');});
+          if (!life?.signal.aborted){setShellReady(true);setShellUnavailable(false);}
+        },()=>{if (!life?.signal.aborted){setShellReady(false);setShellUnavailable(true);}});
       }
     });
   }
@@ -256,10 +271,23 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     return()=>{disposed=true;};
     // Current page and original drive the scoped auto attempt; no timer polling.
   },[normal,hasAccess,current,busy,checking,visible,selections.length,problem]);
+  const checkClock=useEffectEvent(()=>{
+    if(document.hidden)return;
+    const now=Date.now(),previous=lastWall.current;
+    lastWall.current=now;
+    if(previous!==null&&now<previous&&hasAccess&&current){
+      // A backwards clock invalidates the local access basis even within the
+      // normal freshness lease, including while unsaved choices are present.
+      void perform(async()=>show(await pilot(current).read(),current));
+    }
+  });
   useEffect(()=>{
+    lastWall.current=Date.now();
     const stopResume=listenForVisibleResume(()=>triggerReturn());
+    window.addEventListener('focus',checkClock);
+    document.addEventListener('visibilitychange',checkClock);
     window.addEventListener('online',triggerReturn);
-    return()=>{stopResume();window.removeEventListener('online',triggerReturn);};
+    return()=>{stopResume();window.removeEventListener('focus',checkClock);document.removeEventListener('visibilitychange',checkClock);window.removeEventListener('online',triggerReturn);};
   },[]);
   const nextWindowChange=visible?.page?.captureWindow.nextChangeAt;
   useEffect(()=>{
@@ -300,7 +328,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       show({...data,page:{...data.page,players:[...visible.page.players,...data.page.players]}},current);
     });
   }
-  function dismiss() {setReviewing(false);opener.current?.focus();}
+  function dismiss() {restoreReviewFocus.current=true;setReviewing(false);}
   const page=visible?.page,pending=visible?.original;
   const pendingPacket=pending?JSON.parse(pending.wire) as RegisterPacket:null;
   const pendingChoices=new Map(pendingPacket?.marks.map(mark=>[mark.player,mark.status])??[]);
@@ -321,7 +349,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
     different_registered_event:t('Another register is already prepared for this academy.','يوجد سجل آخر محضّر لهذه الأكاديمية.'),
     register_binding_conflict:t('A register is already prepared on another device or for another session. Its saved work is unchanged. You can use this register online.','يوجد سجل محضّر على جهاز آخر أو لتدريب آخر. يبقى عمله المحفوظ دون تغيير. يمكنك استخدام هذا السجل عبر الإنترنت.'),
     register_capture_not_saved:t('Attendance could not be saved on this device. Your choices are still here.','تعذّر حفظ الحضور على هذا الجهاز. ما زالت اختياراتك موجودة.'),
-    shell_unavailable:t('The register is prepared here. Reopening after browser restart is unavailable on this device.','السجل محضّر هنا. إعادة فتحه بعد تشغيل المتصفح غير متاحة على هذا الجهاز.'),
+    shell_unavailable:t('The register is prepared here. Offline reopening after browser restart is unavailable on this device.','السجل محضّر هنا. إعادة فتحه دون اتصال بعد تشغيل المتصفح غير متاحة على هذا الجهاز.'),
   };
   const reviewOpen=reviewing&&hasAccess;
   const problemAlert=problem&&<p role="alert" className="journey-error">{messages[problem]??t('The device register is unavailable. Saved work remains protected.','سجل الجهاز غير متاح. يبقى العمل المحفوظ محمياً.')}</p>;
@@ -329,7 +357,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   const content=<section ref={region} className={normal?'attendance-theme':'attendance-theme apex-offline-card'} aria-label={t('Personal-device register','سجل الجهاز الشخصي')}>
     {!normal&&<header className="apex-offline-hero"><span className="badge apex-role-badge">{t('Offline device register','سجل الجهاز دون اتصال')}</span><h2>{t('Personal-device register','سجل الجهاز الشخصي')}</h2></header>}
     {busy&&!normal&&<p role="status">{t('Checking saved work…','جارٍ التحقق من العمل المحفوظ…')}</p>}
-    {notice==='shell_unavailable'&&<p role="status">{messages[notice]}</p>}{normal&&shellReady&&hasAccess&&page&&<p className="register-device-ready" role="status">{t('Ready for offline reopening','جاهز لإعادة الفتح دون اتصال')}</p>}
+    {shellUnavailable&&<p role="status">{messages.shell_unavailable}</p>}{normal&&shellReady&&hasAccess&&page&&<p className="register-device-ready" role="status">{t('Ready for offline reopening','جاهز لإعادة الفتح دون اتصال')}</p>}
     {confirmed&&hasAccess&&notice==='confirmed_read_failed'&&<p role="alert">{t('Save confirmed; latest register unavailable. Retry reading instead of saving.','تأكد الحفظ؛ تعذّرت قراءة القائمة الأحدث. أعد القراءة وليس الحفظ.')}</p>}
     {showSetupCard&&<div className="journey-card apex-recovery-panel">
       <span className="badge apex-role-badge">{problem?t('Recovery required','يتطلب استعادة'):page?t('Device check','التحقق من الجهاز'):t('Device setup','إعداد الجهاز')}</span>
@@ -339,8 +367,8 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       {(!offline||normal)&&(!normal||!page||problem)&&<div className="journey-actions">
         {known===false&&<label className="checkbox-row"><input type="checkbox" checked={personal} onChange={e=>setPersonal(e.target.checked)}/>
           {t('This is my personal device','هذا جهازي الشخصي')}</label>}
-        <Button disabled={busy||!online||known===null||(!known&&!personal)||selections.length>0||!!pending} onClick={()=>prepare()}>
-          {page?t('Retry current check','أعد التحقق'):t('Prepare register on this device','حضّر السجل على هذا الجهاز')}</Button>
+        {!pending&&problem!=='withdrawn'&&<Button disabled={busy||!online||known===null||(!known&&!personal)||selections.length>0} onClick={()=>prepare()}>
+          {page?t('Retry current check','أعد التحقق'):t('Prepare register on this device','حضّر السجل على هذا الجهاز')}</Button>}
         {onlineFallback&&onCancel&&!['scope_lost','scope_changed','withdrawn','register_account_cleanup_required'].includes(problem)&&
           <Button disabled={busy||!online||selections.length>0||!!pending} onClick={()=>onCancel(locale)}>{t('Use the online register','استخدم السجل عبر الإنترنت')}</Button>}
         {known&&!page&&<Button disabled={busy||!online} onClick={()=>prepare(true)}>{t('Recover saved work','استعد العمل المحفوظ')}</Button>}
@@ -358,28 +386,28 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
       {normal?<p className="register-meta">
         <strong>{page.header.projection.name}</strong> · {page.header.projection.branch} · <bdi>{timeFormat.formatRange(new Date(page.header.starts_at),new Date(page.header.ends_at))}</bdi> · <bdi>{page.header.projection.timezone}</bdi>
       </p>:<><h3>{page.header.projection.name}</h3><p><bdi>{format(page.header.starts_at)} — {format(page.header.ends_at)}</bdi></p></>}
-      {normal&&<>{page.needsCurrentRead?<p role="status">{t('Latest marks are unavailable until this register is checked.','التسجيلات الأحدث غير متاحة حتى التحقق من هذه القائمة.')}</p>:<><div className="register-summary" role="status">{(['present','absent','unmarked'] as const).map(mark=><div key={mark} className={mark}><strong>{formatCount(locale,counts[mark])}</strong>{label(mark)}</div>)}</div><p className="register-counts">{t(page.more?'Counts cover loaded players only.':'Counts include unsaved selections.',page.more?'الأعداد تخص اللاعبين المحمّلين فقط.':'الأعداد تشمل الاختيارات غير المحفوظة.')}</p></>}<div className="register-filters"><label>{t('Find a loaded player','البحث في اللاعبين المحمّلين')}<Input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>{t('Show','عرض')}<Select disabled={page.needsCurrentRead} value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">{t('All loaded','كل المحمّلين')}</option><option value="unmarked">{label(null)}</option><option value="selected">{t('Unsaved','غير محفوظ')}</option><option value="saved">{t('Saved','محفوظ')}</option></Select></label></div></>}
+      {normal&&<>{page.needsCurrentRead?<p role="status">{t('Latest marks are unavailable until this register is checked.','التسجيلات الأحدث غير متاحة حتى التحقق من هذه القائمة.')}</p>:<><div className="register-summary" role="status">{(['present','absent','unmarked'] as const).map(mark=><div key={mark} className={mark}><strong>{formatCount(locale,counts[mark])}</strong>{label(mark)}</div>)}</div><p className="register-counts">{t(page.more?'Counts cover loaded players only.':'Counts include unsaved selections.',page.more?'الأعداد تخص اللاعبين المحمّلين فقط.':'الأعداد تشمل الاختيارات غير المحفوظة.')}</p></>}<div className="register-filters"><label>{t('Find a loaded player','البحث في اللاعبين المحمّلين')}<Input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label><label>{t('Show','عرض')}<Select ref={filterControl} disabled={page.needsCurrentRead} value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">{t('All loaded','كل المحمّلين')}</option><option value="unmarked">{label(null)}</option><option value="selected">{t('Unsaved','غير محفوظ')}</option><option value="saved">{t('Saved','محفوظ')}</option></Select></label></div></>}
       {!normal&&<p>{page.header.projection.branch} · <bdi>{page.header.projection.timezone}</bdi></p>}
       <p className="register-loaded">{formatCount(locale,page.players.length)} / {formatCount(locale,page.header.count)} {t('loaded from this device','محمّلون من هذا الجهاز')}</p>
       {!page.captureWindow.open&&<p role="status">{page.captureWindow.state==='before'?
         t('This session has not started yet.','لم يبدأ هذا التدريب بعد.'):
         t('The recording window has closed. Unsaved choices are retained.','انتهت مهلة التسجيل. تبقى اختياراتك غير المحفوظة كما هي.')}</p>}
-      <ul className="register-roster">{page.players.filter(player=>player.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())&&(filter==='all'||filter==='saved'&&player.version>0||filter==='selected'&&!!draft[player.id]||filter==='unmarked'&&!player.version)).map(player=><li key={player.id}>
+      <ul className="register-roster">{page.players.filter(player=>player.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())&&(filter==='all'||filter==='saved'&&player.version>0||filter==='selected'&&!!draft[player.id]||filter==='unmarked'&&!player.version&&!draft[player.id]&&!pendingChoices.has(player.id))).map(player=><li key={player.id}>
         {normal?<div className="register-person"><span className="register-avatar" aria-hidden="true">{player.name.slice(0,1)}</span><Button aria-pressed={selected===player.id} onClick={e=>{playerOpener.current=e.currentTarget;setSelected(player.id);}}>{player.name}</Button></div>:<span>{player.name}</span>}{page.needsCurrentRead?<span>{t('Current mark unavailable','التسجيل الحالي غير متاح')}</span>:pendingChoices.has(player.id)?<span className="attendance-status unsaved">{label(pendingChoices.get(player.id)!)} · {t('Saved on this device','محفوظ على هذا الجهاز')}</span>:player.version?<span className={`attendance-status ${player.status}`}>{label(player.status)}</span>:
           <div className="register-options" role="group" aria-label={player.name}>{(['present','absent',null] as const).map(status=>
             <Button key={String(status)} disabled={busy||!!pending||page.needsCurrentRead||!page.captureWindow.open}
-              aria-pressed={(draft[player.id]?.status??null)===status} onClick={()=>setDraft(previous=>{
+              aria-pressed={(draft[player.id]?.status??null)===status} onClick={()=>{if(filter==='unmarked'&&status||filter==='selected'&&!status)requestAnimationFrame(()=>filterControl.current?.focus());setDraft(previous=>{
                 const next={...previous};
                 if(status)next[player.id]={name:player.name,status};else delete next[player.id];
                 return next;
-              })}>{label(status)}</Button>)}</div>}
-        {player.version>0&&draft[player.id]&&<Button onClick={()=>setDraft(previous=>{const next={...previous};delete next[player.id];return next;})}>{t('Review newer saved mark; remove unsaved choice','مراجعة التسجيل الأحدث وإزالة الاختيار غير المحفوظ')}</Button>}
+              });}}>{label(status)}</Button>)}</div>}
+        {player.version>0&&draft[player.id]&&<Button onClick={()=>{if(filter==='selected')requestAnimationFrame(()=>filterControl.current?.focus());setDraft(previous=>{const next={...previous};delete next[player.id];return next;});}}>{t('Review newer saved mark; remove unsaved choice','مراجعة التسجيل الأحدث وإزالة الاختيار غير المحفوظ')}</Button>}
       </li>)}</ul>
       {page.more&&<Button disabled={busy||checking} onClick={nextPage}>{t('Load more players','حمّل المزيد من اللاعبين')}</Button>}
       <div className="register-savebar apex-register-bar"><p>{t('Selected','المحدد')}: {formatQuantity(locale,selections.length,'change')}. {t('Unmarked never means Absent.','عدم التسجيل لا يعني الغياب.')}</p><Button className="register-primary" ref={opener} disabled={busy||checking||!selections.length||!!pending||page.needsCurrentRead||!page.captureWindow.open||page.players.some(player=>!!draft[player.id]&&player.version>0)}
         onClick={()=>setReviewing(true)}>{t('Review register','راجع الحضور')}</Button></div>
     </>}
-    <dialog ref={dialog} className="register-dialog" aria-labelledby="prepared-review" onCancel={e=>{e.preventDefault();dismiss();}}>
+    <dialog ref={dialog} className="register-dialog" aria-labelledby="prepared-review" onCancel={e=>{e.preventDefault();dismiss();}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}}}>
       <h3 id="prepared-review">{t('Save selected marks on this device?','هل تريد حفظ العلامات المختارة على هذا الجهاز؟')}</h3>
       {reviewOpen&&problemAlert}
       {hasAccess&&<ul>{selections.map(([id,value])=><li key={id}>{value.name} · {label(value.status)}</li>)}</ul>}
@@ -421,7 +449,7 @@ export default function PreparedRegisterPanel({locale:initialLocale,scope,offlin
   const details=<section className="journey-card apex-focus-card"><h2>{picked?.name??t('Keep the roster in view','احتفظ بالقائمة أمامك')}</h2>
     {picked?<><span className="badge apex-role-badge">{label(picked.status??pendingChoices.get(picked.id)??draft[picked.id]?.status??null)}</span>
       <p>{page?.header.projection.name} · {page?.header.projection.branch}</p>
-      {picked.version>0&&onInspect&&<Button disabled={!online||busy||checking||!!pending||selections.length>0}
+      {picked.version>0&&onInspect&&<Button ref={historyOpener} disabled={!online||busy||checking||!!pending||selections.length>0}
         onClick={()=>onInspect(picked.id,{query,filter,selected,loaded:page!.players.length,locale,
           paneScroll:region.current?.closest('.workspace-center')?.scrollTop??0,windowScroll:window.scrollY})}>{t('History and corrections','السجل والتصحيحات')}</Button>}
       {picked.version>0&&!onInspect&&<p>{t('Open this same session when signed in online for history and corrections.','افتح التدريب نفسه بعد تسجيل الدخول عبر الإنترنت للسجل والتصحيحات.')}</p>}</>:

@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator:  getByText('Fictional Routing Academy B', { exact: true }).first()\nExpected: visible\nReceived: hidden\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Fictional Routing Academy B', { exact: true }).first() with timeout 5000ms\n  - waiting for getByText('Fictional Routing Academy B', { exact: true }).first()\n    14 × locator resolved to <p class=\"sidebar-context\">Fictional Routing Academy B</p>\n       - unexpected value \"hidden\"\n",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-QTEATi"
+}

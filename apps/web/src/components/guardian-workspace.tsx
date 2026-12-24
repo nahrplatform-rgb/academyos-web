@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, useUser } from '@clerk/nextjs';
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import AppointmentDirectory from './appointment-directory';
 import WorkspacePanes from './workspace-panes';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
 import { useToast } from './ui/toast';
@@ -79,7 +80,25 @@ export default function GuardianWorkspace(props: Props) {
         if (!session.isLoaded || !handoff)
             return <PublicWorkspace locale={props.locale} title={t('Sign-in and access', 'تسجيل الدخول والصلاحية')}><SkeletonPage variant="directory" delayMs={150} label={t('Loading invitation…', 'جارٍ تحميل الدعوة…')} />{authExpired && <div className="journey-actions"><Button onClick={() => window.location.reload()}>{t('Retry', 'إعادة المحاولة')}</Button></div>}</PublicWorkspace>;
         if (!session.user)
-            return <PublicWorkspace locale={props.locale} title={t('Sign-in and access', 'تسجيل الدخول والصلاحية')}><section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Guardian invitation', 'دعوة ولي الأمر')}</span><h1>{t('Your guardian invitation', 'دعوة ولي الأمر')}</h1><p>{t('Verify your intended email, then review the invitation. Creating an account alone grants no player access.', 'وثّق بريدك المقصود ثم راجع الدعوة. تسجيل الحساب وحده لا يمنح صلاحية.')}</p><div className="journey-actions"><SignInButton forceRedirectUrl={`/${props.locale}/guardian-invitation`}><Button>{t('Sign in', 'تسجيل الدخول')}</Button></SignInButton><SignUpButton forceRedirectUrl={`/${props.locale}/guardian-invitation`}><Button>{t('Create account', 'إنشاء حساب')}</Button></SignUpButton></div></section></PublicWorkspace>;
+            return <PublicWorkspace locale={props.locale} title={t('Sign-in and access', 'تسجيل الدخول والصلاحية')}>
+                <div className="apex-guardian-entry-layout">
+                    <aside className="apex-guardian-entry-art" aria-hidden="true">
+                        <p className="apex-guardian-entry-eyebrow">APEX SIGNATURE</p>
+                        <p className="apex-guardian-entry-title">{t('One connected academy.', 'أكاديمية واحدة متصلة.')}</p>
+                        <p className="apex-guardian-entry-tagline">{t('Precision in every session.', 'الدقة في كل حصة.')}</p>
+                        <span className="apex-guardian-entry-rings" />
+                    </aside>
+                    <section className="journey-card apex-focus-card apex-guardian-entry-card">
+                        <span className="apex-role-badge">{t('Guardian invitation', 'دعوة ولي الأمر')}</span>
+                        <h1>{t('Your guardian invitation', 'دعوة ولي الأمر')}</h1>
+                        <p>{t('Verify your intended email, then review the invitation. Creating an account alone grants no player access.', 'وثّق بريدك المقصود ثم راجع الدعوة. تسجيل الحساب وحده لا يمنح صلاحية.')}</p>
+                        <div className="journey-actions">
+                            <SignInButton forceRedirectUrl={`/${props.locale}/guardian-invitation`}><Button>{t('Sign in', 'تسجيل الدخول')}</Button></SignInButton>
+                            <SignUpButton forceRedirectUrl={`/${props.locale}/guardian-invitation`}><Button>{t('Create account', 'إنشاء حساب')}</Button></SignUpButton>
+                        </div>
+                    </section>
+                </div>
+            </PublicWorkspace>;
     }
     if (!subject) {
         const title = props.mode === 'owner' ? t('Guardian appointments', 'دعوات أولياء الأمور') : t('Your linked players', 'اللاعبون المرتبطون بك');
@@ -103,11 +122,12 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     const [email, setEmail] = useState(''), [confirmed, setConfirmed] = useState(false), [reason, setReason] = useState(''), [inspected, setInspected] = useState<Appointment | null>(null), [selected, setSelected] = useState<Appointment | null>(null), [review, setReview] = useState<Command | null>(null);
     const [busy, setBusy] = useState(true), [refreshing, setRefreshing] = useState(false), [error, setError] = useState(''), [unknown, setUnknown] = useState(false), [blocked, setBlocked] = useState(false);
     const readInFlight = useRef(false);
+    const [pageAfter, setPageAfter] = useState<string>();
     const appointmentOpener = useRef<HTMLButtonElement | null>(null);
     const creationOpener = useRef<HTMLButtonElement>(null);
     const active = useRef(true), locked = useRef(false), generation = useRef(0), controllers = useRef(new Set<AbortController>()), operation = useRef<string | null>(null), heading = useRef<HTMLHeadingElement>(null);
     const storageKey = `academyos:guardian:${subject}:${mode}:${academy ?? 'invitation'}`;
-    function wipe() { setDraftOpen(false); setPerson(null); setAppointments([]); setChildren([]); setInvite(null); setSelected(null); setInspected(null); setEmail(''); setReason(''); setReview(null); setConfirmed(false); }
+    function wipe() { setPageAfter(undefined); setDraftOpen(false); setPerson(null); setAppointments([]); setChildren([]); setInvite(null); setSelected(null); setInspected(null); setEmail(''); setReason(''); setReview(null); setConfirmed(false); }
     function fail(e: unknown) { if (!active.current)
         return; const code = e instanceof Failure ? e.code : 'unavailable'; setError(code); if (code === 'denied' || code === 'setup_required') {
         wipe();
@@ -118,8 +138,10 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
         const json = await res.json();
         if (!active.current || c.signal.aborted)
             throw new Failure('stale');
-        if (!res.ok)
-            throw new Failure(json.error ?? 'unavailable');
+        if (!res.ok) {
+            const unauthorizedInspection = body.action === 'owner-list' && Boolean(body.inspect) && (res.status === 401 || res.status === 403);
+            throw new Failure(unauthorizedInspection ? 'denied' : json.error ?? 'unavailable');
+        }
         return json.data;
     }
     finally {
@@ -157,16 +179,8 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
                             '/api/guardians',
                             { action: 'owner-list', player: playerId, ...(after ? { after } : {}) },
                             c.signal,
-                            {
-                                staleTime: 45_000,
-                                forceFresh,
-                                onRevalidated: (fresh) => {
-                                    if (!active.current || ticket !== generation.current) return;
-                                    setPerson(fresh.player ?? null);
-                                    setAppointments(fresh.items ?? []);
-                                    setMore(Boolean(fresh.more));
-                                },
-                            },
+                            // Always recheck authority before displaying a page of recipients.
+                            {forceFresh: true},
                         );
                     } catch (e) {
                         if (e instanceof WorkspaceReadFailure) throw new Failure(e.status === 401 || e.status === 403 || e.code === 'denied' ? 'denied' : e.code);
@@ -180,8 +194,16 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
                 if (ticket !== generation.current)
                     return;
                 setPerson(r.player ?? null);
-                if (inspect) setInspected(r.items?.[0] ?? null); else setAppointments(r.items ?? []);
-                setMore(Boolean(r.more));
+                if (inspect) {
+                    const item = r.items?.find(row => row.id === inspect);
+                    if (!item) throw new Failure('unavailable');
+                    setInspected(item);
+                } else {
+                    setInspected(null);
+                    setPageAfter(after);
+                    setAppointments(r.items ?? []);
+                    setMore(Boolean(r.more));
+                }
             }
             else if (mode === 'guardian') {
                 let r: Result<Person>;
@@ -231,7 +253,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
         }
         catch (e) {
             if (e instanceof DOMException && e.name === 'AbortError') return;
-            if (ticket === generation.current) { setAppointments([]); setChildren([]); setInvite(null); fail(e); }
+            if (ticket === generation.current) { setInspected(null); setMore(false); setAppointments([]); setChildren([]); setInvite(null); fail(e); }
         }
         finally {
             if (active.current && ticket === generation.current) { readInFlight.current = false; setBusy(false); setRefreshing(false); }
@@ -258,7 +280,9 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
                 setUnknown(true);
             }
         }
-        catch { } void load(); });
+        catch { }
+        void load();
+        });
         const stopResume = listenForVisibleResume(() => refresh());
         return () => { live = false; active.current = false; pendingControllers.forEach(c => c.abort()); stopResume(); };
         // Keyed identity/context owns every private request and draft.
@@ -360,7 +384,8 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     const delivery = (s: string) => ({ queued: t('Queued; not sent yet', 'في الطابور؛ لم تُرسل بعد'), sending: t('Delivery pending', 'الإرسال قيد الانتظار'), accepted: t('Provider accepted; inbox unverified', 'قبِل المزود الرسالة؛ الوصول غير مؤكد'), failed: t('Delivery failed; retry the original invitation', 'فشل الإرسال؛ أعد إرسال الدعوة الأصلية'), unknown: t('Delivery unconfirmed; do not create a replacement', 'الإرسال غير مؤكد؛ لا تُنشئ بديلاً'), blocked: t('Delivery blocked; check the authorized staging recipient', 'الإرسال محظور؛ تحقق من المستلم المعتمد') }[s] ?? s);
     const path = mode === 'invitation' ? 'guardian-invitation' : `workspace/${academy}/${mode === 'guardian' ? 'guardian' : `players/${playerId}/guardians`}`;
 
-    function closeInspector() { if (busy || unknown) return; if (review) { setReview(null); return; } if (draftOpen && !review) { setDraftOpen(false); requestAnimationFrame(() => creationOpener.current?.focus()); return; } if (mode !== 'owner' && !review) { router.push(`/${locale}/workspace`); return; } setReview(null); setSelected(null); setInspected(null); requestAnimationFrame(() => appointmentOpener.current?.focus()); }
+    function returnFromReview() { setReview(null); requestAnimationFrame(() => appointmentOpener.current?.focus()); }
+    function closeInspector() { if (busy || unknown) return; if (review) { returnFromReview(); return; } if (draftOpen && !review) { setDraftOpen(false); requestAnimationFrame(() => creationOpener.current?.focus()); return; } if (mode !== 'owner' && !review) { router.push(`/${locale}/workspace`); return; } setReview(null); setSelected(null); setInspected(null); requestAnimationFrame(() => appointmentOpener.current?.focus()); }
     const initialLoading = busy && !appointments.length && !children.length && !invite && !error && !unknown && !blocked;
     const isRefreshing = (busy || refreshing) && !initialLoading;
     const activeChild = children.find(c => c.id === selectedChild) ?? children[0] ?? null;
@@ -373,6 +398,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
 
       {error && (unknown || review || selected || draftOpen) && <p role="alert" className="notice error">{errorText[error] ?? errorText.unavailable}</p>}
       {isRefreshing && (unknown || review || selected || draftOpen) && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
+      {busy && review && <p role="status" className="notice">{t('Loading… awaiting confirmation', 'جارٍ التحميل… بانتظار التأكيد')}</p>}
 
  {unknown ? <section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Recovery required','يتطلب التحقق')}</span><h2>{t('Check the original operation', 'تحقق من العملية الأصلية')}</h2><Button disabled={busy} onClick={() => void reconcile()}>{t('Check original operation', 'التحقق من العملية الأصلية')}</Button><p>{t('If the invitation handoff expired, reopen the original email link in this browser and check again.', 'إذا انتهت جلسة الدعوة، افتح رابط البريد الأصلي في هذا المتصفح وتحقق مجدداً.')}</p></section> : null}
 
@@ -380,13 +406,34 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
  {selected && !review && !unknown && <section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Access action','إجراء الصلاحية')}</span><h2>{selected.state === 'accepted' ? t('End this link', 'إنهاء هذا الارتباط') : t('Revoke this invitation', 'إلغاء هذه الدعوة')}</h2><p>{person?.display_name} · <bdi>{selected.recipient}</bdi></p><form onSubmit={e => { e.preventDefault(); if (reason.trim())
             setReview({ action: selected.state === 'accepted' ? 'end' : 'revoke', invitation: selected.id, version: selected.version, reason: reason.trim() }); }}><label>{t('Fictional test reason', 'سبب الاختبار الخيالي')}<Input required maxLength={240} value={reason} onChange={e => setReason(e.target.value)}/></label><div className="journey-actions"><Button type="submit">{t('Review ending access', 'مراجعة إنهاء الصلاحية')}</Button></div></form></section>}
 
- {review && !unknown && !blocked && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Final review','المراجعة النهائية')}</span><h2>{t('Review the exact access', 'مراجعة الصلاحية المحددة')}</h2><p>{person?.display_name ?? invite?.display_name} · {person?.branch_name ?? invite?.branch_name}</p>{review.action === 'appoint' && <p><bdi dir="ltr">{String(review.email)}</bdi></p>}{selected && <p><bdi dir="ltr">{selected.recipient}</bdi></p>}<p>{review.action === 'end' ? t('All access through this player link will end, including any separately approved training and attendance view.', 'ستُنهى كل صلاحية عبر ارتباط هذا اللاعب، بما فيها أي عرض للتدريبات والحضور معتمد بشكل منفصل.') : scope}</p>{['end', 'revoke'].includes(String(review.action)) && <p>{t('The next server request will lose this link’s access. History is preserved.', 'يفقد الطلب التالي للخادم صلاحية هذا الارتباط. يُحفظ السجل.')} {String(review.reason)}</p>}<div className="journey-actions"><Button className="button" disabled={busy} onClick={() => void commit()}>{busy ? t('Awaiting confirmation…', 'بانتظار التأكيد…') : review.action === 'accept' ? t('Accept guardian appointment', 'قبول دعوة ولي الأمر') : review.action === 'appoint' ? t('Confirm appointment', 'تأكيد الدعوة') : t('Confirm this operation', 'تأكيد العملية')}</Button><Button disabled={busy} onClick={() => setReview(null)}>{t('Back to review', 'العودة للمراجعة')}</Button></div></section>}
+ {review && !unknown && !blocked && <section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Final review','المراجعة النهائية')}</span><h2>{t('Review the exact access', 'مراجعة الصلاحية المحددة')}</h2><p>{person?.display_name ?? invite?.display_name} · {person?.branch_name ?? invite?.branch_name}</p>{review.action === 'appoint' && <p><bdi dir="ltr">{String(review.email)}</bdi></p>}{selected && <p><bdi dir="ltr">{selected.recipient}</bdi></p>}<p>{review.action === 'end' ? t('All access through this player link will end, including any separately approved training and attendance view.', 'ستُنهى كل صلاحية عبر ارتباط هذا اللاعب، بما فيها أي عرض للتدريبات والحضور معتمد بشكل منفصل.') : scope}</p>{['end', 'revoke'].includes(String(review.action)) && <p>{t('The next server request will lose this link’s access. History is preserved.', 'يفقد الطلب التالي للخادم صلاحية هذا الارتباط. يُحفظ السجل.')} {String(review.reason)}</p>}<div className="journey-actions"><Button className="button" disabled={busy} onClick={() => void commit()}>{busy ? t('Awaiting confirmation…', 'بانتظار التأكيد…') : review.action === 'accept' ? t('Accept guardian appointment', 'قبول دعوة ولي الأمر') : review.action === 'appoint' ? t('Confirm appointment', 'تأكيد الدعوة') : t('Confirm this operation', 'تأكيد العملية')}</Button><Button disabled={busy} onClick={returnFromReview}>{t('Back to review', 'العودة للمراجعة')}</Button></div></section>}
       {!unknown && !selected && !inspected && !review && !draftOpen && mode === 'owner' && <div className="apex-focus-card"><span className="apex-role-badge">{t('Appointment guide','دليل التعيينات')}</span><p>{t('Select an appointment to review its scope or end access. Exact recipient details load only when explicitly inspected.', 'اختر تعييناً لمراجعة نطاقه أو إنهاء الصلاحية. يُحمّل البريد المحدد عند طلب فحصه فقط.')}</p></div>}
       {mode !== 'owner' && !review && !unknown && <p>{scope}</p>}
     </>;
     return <WorkspaceShell role={mode==='guardian'?'guardian':mode==='owner'?'owner':'workspace'} module={mode==='guardian'?'family':'people'} locale={locale} context={mode === 'guardian' ? t('Guardian workspace', 'مساحة ولي الأمر') : t('Academy workspace', 'مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref={`/${ar ? 'en' : 'ar'}/${path}`} onNavigate={navigate} account={<UserButton />} guardianLink={activeChild?.id} navigation={[...(mode === 'guardian' ? [{href:`/${locale}/workspace/${academy}/guardian/home`,label:t('Home','الرئيسية')},{href:`/${locale}/workspace/${academy}/guardian/calendar`,label:t('Calendar','التقويم')}] : []), { href: `/${locale}/workspace`, label: t('Your workspaces', 'مساحات العمل') }, ...(mode === 'owner' ? [{ href: `/${locale}/workspace/${academy}/players/${playerId}/guardians`, label: title, current: true }, { href: `/${locale}/workspace/${academy}/players`, label: t('Players', 'اللاعبون') }] : [])]}>
  <WorkspacePanes arabic={ar} title={draftOpen && !review ? t('New appointment','دعوة جديدة') : review ? t('Confirm appointment','تأكيد الدعوة') : t('Appointment details','تفاصيل الدعوة')} inspector={inspector} selected={Boolean(unknown || review || selected || inspected || draftOpen)} onBack={closeInspector} selectionKey={review ? 'review' : selected?.id ?? inspected?.id ?? (draftOpen ? 'draft' : '')} blocked={busy || unknown}>
- <header className="task-header apex-studio-head"><div><span className="apex-role-badge">{mode === 'owner' ? t('Guardian access', 'صلاحية ولي الأمر') : mode === 'invitation' ? t('Invitation review', 'مراجعة الدعوة') : t('Family access', 'الوصول الأسري')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1></div>{!unknown && mode === 'owner' && <div className="read-toolbar">{isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}<Button disabled={busy || refreshing} onClick={() => { if (email || reason || review) { setReview(null); setConfirmed(false); showToast(t('Draft retained. Recheck current state before confirming.', 'حُفظت المسودة في الذاكرة. أعد التحقق قبل التأكيد.'), 'info'); } void load(undefined, undefined, undefined, '', true, true); }}>{t(error ? 'Try again' : 'Refresh', error ? 'حاول مجدداً' : 'تحديث')}</Button></div>}{mode !== 'owner' && !unknown && <div className="read-toolbar">{isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}<Button disabled={busy || refreshing} onClick={() => void load(undefined, undefined, undefined, '', true, true)}>{t(error ? 'Try again' : 'Refresh', error ? 'حاول مجدداً' : 'تحديث')}</Button></div>}</header>{mode === 'owner' && person && <p className="scope-line"><strong>{person.display_name}</strong><span>{person.branch_name}</span></p>}{mode !== 'owner' && !unknown && !review && error && <p role="alert" className="journey-error">{errorText[error] ?? errorText.unavailable}</p>} {initialLoading && <SkeletonPage variant="directory" delayMs={150} label={t('Loading…', 'جارٍ التحميل…')} />} {!initialLoading && !unknown && !blocked && !review && mode === 'invitation' && invite && <section className="journey-card apex-planning-card apex-guardian-card"><span className="apex-role-badge">{t('Pending review','قيد المراجعة')}</span><h2>{invite.display_name}</h2><p>{invite.branch_name}</p><p>{scope}</p>{invite.state === 'accepted' ? <Link className="button" href={`/${locale}/workspace/${invite.academy_id}/guardian`}>{t('Open linked players', 'فتح اللاعبين المرتبطين')}</Link> : <Button onClick={() => setReview({ action: 'accept' })}>{t('Review acceptance', 'مراجعة القبول')}</Button>}</section>}
+ <header className={mode === 'owner' ? 'task-header people-directory-header guardian-owner-head' : 'task-header apex-studio-head'}>
+    <div>
+      <span className={mode === 'owner' ? 'eyebrow' : 'apex-role-badge'}>{mode === 'owner' ? t('Guardian access', 'صلاحية ولي الأمر') : mode === 'invitation' ? t('Invitation review', 'مراجعة الدعوة') : t('Family access', 'الوصول الأسري')}</span>
+      <h1 ref={heading} tabIndex={-1}>{title}</h1>
+      {mode === 'owner' && person && <p><strong><bdi>{person.display_name}</bdi></strong> · <bdi>{person.branch_name}</bdi></p>}
+    </div>
+    {!unknown && <div className="read-toolbar">
+      {mode === 'owner' && !busy && <Link className="button" prefetch={false} onClick={navigate}
+        href={`/${locale}/workspace/${academy}/players?player=${playerId}`}>
+        {t('Back to player profile', 'العودة لملف اللاعب')}
+      </Link>}
+      {isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
+      <Button disabled={busy || refreshing} onClick={() => {
+        if (mode === 'owner' && (email || reason || review)) {
+            setReview(null); setConfirmed(false);
+            showToast(t('Draft retained. Recheck current state before confirming.', 'حُفظت المسودة في الذاكرة. أعد التحقق قبل التأكيد.'), 'info');
+        }
+        void load(undefined, undefined, undefined, '', true, true);
+      }}>{t(error ? 'Try again' : 'Refresh', error ? 'حاول مجدداً' : 'تحديث')}</Button>
+    </div>}
+ </header>
+ {mode !== 'owner' && !unknown && !review && error && <p role="alert" className="journey-error">{errorText[error] ?? errorText.unavailable}</p>} {initialLoading && <SkeletonPage variant="directory" delayMs={150} label={t('Loading…', 'جارٍ التحميل…')} />} {!initialLoading && !unknown && !blocked && !review && mode === 'invitation' && invite && <section className="journey-card apex-planning-card apex-guardian-card"><span className="apex-role-badge">{t('Pending review','قيد المراجعة')}</span><h2>{invite.display_name}</h2><p>{invite.branch_name}</p><p>{scope}</p>{invite.state === 'accepted' ? <Link className="button" href={`/${locale}/workspace/${invite.academy_id}/guardian`}>{t('Open linked players', 'فتح اللاعبين المرتبطين')}</Link> : <Button ref={appointmentOpener} onClick={() => setReview({ action: 'accept' })}>{t('Review acceptance', 'مراجعة القبول')}</Button>}</section>}
  {!initialLoading && !unknown && !blocked && !error && !review && mode === 'guardian' && <section className="journey-card apex-planning-card apex-guardian-card" style={{ display: 'grid', gap: 14 }}>
    <p>{scope}</p>
    {children.length > 1 && (
@@ -438,7 +485,22 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
 
  {!initialLoading && !unknown && !blocked && mode === 'owner' && person && <>
 
- <section className="journey-card apex-planning-card apex-guardian-card"><div className="section-heading"><h2>{t('Saved appointments','التعيينات المحفوظة')}</h2><Button ref={creationOpener} className="button" disabled={busy || unknown || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setSelected(null);setInspected(null);setDraftOpen(true);}}>{t('Invite guardian','دعوة ولي أمر')}</Button></div>{appointments.length === 0 && <p>{t('No appointments on this page.', 'لا توجد دعوات في هذه الصفحة.')}</p>}{appointments.length > 0 && <table className="workspace-table"><caption className="visually-hidden">{t('Saved appointments','التعيينات المحفوظة')}</caption><thead><tr><th>{t('Appointment','التعيين')}</th><th>{t('Current state','الحالة الحالية')}</th><th>{t('Actions','الإجراءات')}</th></tr></thead><tbody>{appointments.map(v=><tr key={v.id} className={inspected?.id===v.id||selected?.id===v.id?'selected':undefined}><th scope="row"><Button onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setInspected(v);setSelected(null);}}><bdi dir="ltr">{v.recipient.replace(/^(.).*@/,'$1***@')}</bdi></Button></th><td><p>{state(v.state)}</p><p>{delivery(v.delivery)}</p><p>{new Date(v.expires_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'UTC'})} UTC</p></td><td><div className="journey-actions"><Button onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);void load(undefined,v.id);}}>{t('Inspect exact recipient', 'فحص المستلم المحدد')}</Button>{['pending', 'accepted'].includes(v.state) && <Button onClick={event => { appointmentOpener.current = event.currentTarget; setDraftOpen(false);setSelected(v); setReason(''); setReview(null); }}>{v.state === 'accepted' ? t('End link', 'إنهاء الارتباط') : t('Revoke invitation', 'إلغاء الدعوة')}</Button>}{v.state === 'pending' && ['queued', 'failed'].includes(v.delivery) && <Button onClick={() => { setSelected(v); setReview({ action: 'retry', invitation: v.id, version: v.version }); }}>{t('Review delivery retry', 'مراجعة إعادة الإرسال')}</Button>}</div></td></tr>)}</tbody></table>}{more && <Button onClick={() => void load(appointments.at(-1)?.id)}>{t('Next page', 'الصفحة التالية')}</Button>}</section>
+ <AppointmentDirectory ar={ar} trainer={false} items={appointments} more={more} hasPrevious={Boolean(pageAfter)}
+    busy={busy || refreshing} editing={Boolean(selected || review || draftOpen)} error={Boolean(error)}
+    onFilter={() => setInspected(null)} page={after => {setInspected(null); void load(after);}}
+    invite={<Button ref={creationOpener} className="button" disabled={busy || refreshing || unknown || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setSelected(null);setInspected(null);setDraftOpen(true);}}>{t('Invite guardian','دعوة ولي أمر')}</Button>}
+    row={v => (
+       <tr key={v.id} className={inspected?.id===v.id||selected?.id===v.id?'selected':undefined}><th scope="row">
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setInspected(v);setSelected(null);}}><bdi dir="ltr">{v.recipient.replace(/^(.).*@/,'$1***@')}</bdi></Button></th>
+
+       <td>
+         <p className="appointment-state">{state(v.state)}</p><p>{delivery(v.delivery)}</p><p>{t('Invitation expiry','انتهاء الدعوة')} · <bdi>{new Date(v.expires_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'UTC'})} UTC</bdi></p></td>
+       <td><div className="journey-actions">
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setSelected(null);setInspected(null);void load(undefined,v.id);}}>{t('Inspect exact recipient', 'فحص المستلم المحدد')}</Button>{['pending', 'accepted'].includes(v.state) &&
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event => { appointmentOpener.current = event.currentTarget; setDraftOpen(false);setInspected(null);setSelected(v); setReason(''); setReview(null); }}>{v.state === 'accepted' ? t('End link', 'إنهاء الارتباط') : t('Revoke invitation', 'إلغاء الدعوة')}</Button>}{v.state === 'pending' && ['queued', 'failed'].includes(v.delivery) &&
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event => { appointmentOpener.current=event.currentTarget; setDraftOpen(false); setInspected(null); setSelected(v); setReview({ action: 'retry', invitation: v.id, version: v.version }); }}>{t('Review delivery retry', 'مراجعة إعادة الإرسال')}</Button>}</div></td></tr>
+    )}/>
+
 
  </>}
 

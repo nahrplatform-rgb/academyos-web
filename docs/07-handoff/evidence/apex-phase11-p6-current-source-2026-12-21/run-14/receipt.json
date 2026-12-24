@@ -1,0 +1,114 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "f0f23fcb2805f88e7a3e383ed0315d7feebcc4cf00223dc9d82c86d0f9a7c861",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0, Python 3",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "node --check scripts/apex/test_platform_destinations.mjs; node --check scripts/working-day/test_platform_commerce.mjs; node --check scripts/platform-commerce/test_prepaid_workspace.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "python3 -m py_compile scripts/platform-commerce/prepaid_cases.py scripts/platform-commerce/test_boundary.py",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-14 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "5a53d05bd690457bbe5d71e4dd4c6373e5ce10d0feedbd3ba9a08f23b641e5d8",
+      "fixture_sha256": "6d9f754deeee5099f41f7ff712c5ab69d8dfbb6f2ce1cd713f6c6e3240be073b",
+      "result": "passed English and Arabic RTL for all six Platform Owner work areas at 320/390/768/1024/1440 CSS-pixel widths in Light/Dark; selected-academy audit filtering, Academy Owner 403/no projection, injected failure and retry, legacy links, navigation/history, return focus, empty states and recovery also passed."
+    },
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_platform_commerce.mjs",
+      "runner_sha256": "edf48a97981cce237e1efd0886938a28936f44b3dc64cb0843159dc51e027e84",
+      "workspace_test_sha256": "4282988a9d0ca079d808efbf745fb41e20772de18e0aa21f690dc1b761182b5c",
+      "result": "passed the bilingual connected synthetic commercial journeys. The English Platform Owner selected a due academy, opened billing, issued the next invoice through the rendered control, verified one unpaid invoice and unchanged paid-through date, and confirmed the due condition cleared. The Academy Owner platform-view call was refused. The Arabic journey covered cancellation and the existing prepaid proof/settlement/archive paths."
+    },
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH python3 scripts/platform-commerce/test_boundary.py",
+      "boundary_sha256": "17e9d211be19b4042659d6a976a3c84648510eb128b0e4134b150720a3f3b258",
+      "prepaid_cases_sha256": "93229b59fb28d2f96ecd521c90145805d117309b0dc695380036fcb6e76d2228",
+      "result": "passed all 18 disposable PostgreSQL boundary groups, including manual-prepaid cycle invoice scope, due-state gate, same-operation replay, invoice/payment separation, role denial, recovery, and the existing commercial, export and retention cases."
+    },
+    {
+      "command": "python3 scripts/design/build_master_plan.py --check",
+      "result": "passed; generated source inventory, crosswalk and adoption artifacts match current files."
+    },
+    {
+      "command": "node scripts/experience-review/collect.mjs; node scripts/experience-review/static.mjs; node scripts/experience-review/build.mjs; node scripts/experience-review/test.mjs; node scripts/experience-review/build.mjs --check",
+      "result": "passed all 22 registered journey groups plus public entry (23 groups); 3,529 frames, 4,146 transitions, 149 source files, 19,486 literals and zero capture gaps. The static entry review and offline review-tool integrity checks passed.",
+      "manifest_sha256": "226b89ac9ed205d59c1c828fd5ba5b8d1cd4ea48ea95162707e172b2aee63c7b",
+      "verification_sha256": "e5a45bae9d06b90e53d86541827a448554a921d53ee26de06c8c88444f310eae"
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "8aaca205b2ced34ddf0a276b28677b80e79080d9efa3e9ef9839a683c6b9266a",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "8cbeb8305577709915ea7a2c083e2295dd1ad66c0f3963c46e741d7e17cbae08",
+    "apps/web/src/components/platform-prepaid-billing.tsx": "7166ea31d1d63982af4acbe7fe21c3b988d42008d5c157ddacae5e51ff933d10",
+    "apps/web/src/app/globals.css": "69044af287b2a54b33ea0024a34aa937d0aef1827b1f55901242ab36a8e1f31d",
+    "scripts/apex/test_platform_destinations.mjs": "5a53d05bd690457bbe5d71e4dd4c6373e5ce10d0feedbd3ba9a08f23b641e5d8",
+    "scripts/working-day/test_platform_commerce.mjs": "edf48a97981cce237e1efd0886938a28936f44b3dc64cb0843159dc51e027e84",
+    "scripts/platform-commerce/test_prepaid_workspace.mjs": "4282988a9d0ca079d808efbf745fb41e20772de18e0aa21f690dc1b761182b5c",
+    "scripts/platform-commerce/prepaid_cases.py": "93229b59fb28d2f96ecd521c90145805d117309b0dc695380036fcb6e76d2228",
+    "scripts/platform-commerce/test_boundary.py": "17e9d211be19b4042659d6a976a3c84648510eb128b0e4134b150720a3f3b258",
+    "scripts/working-day/owner_db.py": "6d9f754deeee5099f41f7ff712c5ab69d8dfbb6f2ce1cd713f6c6e3240be073b"
+  },
+  "captures": {
+    "png_count": 301,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "71c3e8668964a2f36501961f98123289d4492b33732dce343380ae824907b7e2",
+    "reviewed": [
+      "overview-inspector-en-1440-light.png",
+      "academy-detail-billing-ar-320-light.png"
+    ]
+  },
+  "action_mapping": "s07-panel-action-map.json",
+  "design_comparison": {
+    "S06": {
+      "class": "A",
+      "reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+      "current": "overview-inspector-en-1440-light.png",
+      "conditions": "1440x900, English, Light, selected overview summary; same task and shell scale, with fictional academy names and values.",
+      "observation": "The current view keeps the four summary measures, searchable academy list, attention work and selected-academy context together. Fictional units and browser-observed response time are identified. Full billing remains an explicit task."
+    },
+    "S07": {
+      "class": "B",
+      "reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+      "current": "academy-inspector-en-1440-light.png; academy-detail-billing-ar-320-light.png; selected-history workflow",
+      "observation": "Agreement, Usage and Invoices have selected-academy destinations. History is a partial existing commercial-audit projection with selected-only access and failure/retry evidence. Data is only a retention/export summary, without the original request/review workflow. The due-only prepaid next-invoice action is permission-checked and creates an unpaid invoice; it does not reproduce the original renewal proposal preview."
+    }
+  },
+  "corrected_iterations": [
+    "A temporary generic renewal-panel experiment and its incorrect assertions were removed after reconciliation with the accepted manual-prepaid policy. The final evidence checks the existing due-only Platform Owner invoice action; it does not re-enable legacy automatic renewal.",
+    "A previous run's generic renewal assertions did not fit a prepaid-capability academy. The corrected focused workflow uses a due synthetic cycle, confirms the actual rendered action and verifies invoice/paid-through state after reload.",
+    "The first run-14 evidence save was missing. The bilingual destination suite was rerun; the current 301-image manifest and source-bound receipt were saved and validated."
+  ],
+  "limits": [
+    "This is local source and synthetic-fixture evidence; hosted identity, physical devices, uncoached human usability, independent review and Owner acceptance remain open.",
+    "The rendered Platform Owner due-cycle action was exercised in English. Arabic due-state button behavior remains open; the existing Arabic prepaid cancellation and payment paths passed.",
+    "The original full contextual History timeline, Data lifecycle request/review workflow and renewal proposal preview remain unmatched. S06, S07 and S10 remain open.",
+    "S10 has no approved general jobs, service health, cost, incident or recovery projection. S23 remains Owner-deferred; Apex completion and the EX handoff remain blocked.",
+    "No real invoice, payment, retention change, external message, deployment or promotion occurred."
+  ]
+}

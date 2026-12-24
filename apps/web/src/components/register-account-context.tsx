@@ -3,6 +3,9 @@
 import {createContext,useContext,type ReactNode} from 'react';
 import {Button} from './ui/controls';
 
+// The protected workspace already has a verified server identity during hydration.
+export const WorkspaceSubjectContext = createContext<string | null>(null);
+
 type RegisterAccount = {
   subject:string|null; allowed:boolean; controlled:boolean; signingOut:boolean;
   cleanupFailed:boolean; manage:()=>void; signOut:(locale:string)=>void;

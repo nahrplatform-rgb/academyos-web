@@ -1,0 +1,126 @@
+{
+  "schema": "apex-platform-owner-p6-current-source-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "5103131b8f7b12bfb47335bd791c978fac4e04061a8d1adf875dccc612c9ce32",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node 24.14.0 / npm 11.19.1",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "hosted_or_customer_data": false
+  },
+  "result": "passed",
+  "checks": {
+    "platform_destinations": {
+      "path": "scripts/apex/test_platform_destinations.mjs",
+      "sha256": "1d859e8291f9e972861d2fadca59cbd994c31ba5cc26df481c6d4314142d9029",
+      "result": "passed",
+      "variants": [
+        "English and Arabic RTL",
+        "1440x900 desktop and 390x844 phone",
+        "Light and Dark themes"
+      ],
+      "destinations": [
+        "Business overview",
+        "Academies",
+        "Payment review",
+        "Finance",
+        "Product catalog",
+        "Demos and audit"
+      ],
+      "interactions": [
+        "Destination navigation and active state",
+        "Academy selected summary and full billing view",
+        "Browser Back and list filter/search/focus return",
+        "Keyboard inspector resize/collapse and phone Escape return",
+        "Legacy links, empty states and failed-read retry",
+        "Filtered KPI to queue to claim and return",
+        "Direct selected-academy context denial and no-projection negative control"
+      ],
+      "permissions": [
+        "Academy Owner received 403 with no projection for overview, finance summary and commercial audit",
+        "Academy Owner direct context request with a selected academy UUID returned 403 with no projection or write"
+      ],
+      "duplicate_entry_point_correction": [
+        "Removed the extra header payment-review CTA",
+        "Removed duplicate claim and invoice links in the attention summary",
+        "Retained linked Claims and Outstanding balance KPI filters and per-record actions"
+      ],
+      "captured_png_count": 125,
+      "screenshots_manifest": "screenshots.sha256"
+    },
+    "connected_commerce_workflow": {
+      "path": "scripts/working-day/test_platform_commerce.mjs",
+      "sha256": "edf48a97981cce237e1efd0886938a28936f44b3dc64cb0843159dc51e027e84",
+      "result": "passed",
+      "coverage": "EN/AR admission and setup, existing academy and Attendance, prepaid proof/recovery/settlement/archive/private PDF; 5 scenario groups"
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    "master_plan": {
+      "commands": [
+        "python3 scripts/design/build_master_plan.py",
+        "python3 scripts/design/validate_master_plan.py"
+      ],
+      "result": "passed"
+    },
+    "compiled_local_production_build": {
+      "command": "node scripts/verification/web-build.mjs --check",
+      "result": "passed",
+      "source_sha256": "3d65d59a7eabe08350dde2dd68beb085c61a2515eb548d53c53a5d20b22e9035",
+      "artifact_sha256": "dac324154c4d6f7370f2514609780300cbaa31905173a9c0d51d524263b059be"
+    },
+    "actual_not_found_return": {
+      "path": "scripts/navigation/apex_not_found_return.mjs",
+      "sha256": "8b182cdda6196feb8312d6636c5bace7e2084a83857c955762506188b54fb6a8",
+      "result": "passed",
+      "coverage": "Real local 404 screen and AcademyOS return in EN/AR at desktop/phone widths"
+    }
+  },
+  "visual_review": {
+    "inspected": [
+      "overview-en-1440-light.png",
+      "selected-summary-en-1440-light.png",
+      "academy-detail-billing-en-1440-light.png",
+      "overview-ar-390-light.png",
+      "academy-detail-billing-ar-390-light.png"
+    ],
+    "source_comparison": "../../apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+    "findings": [
+      "Current page retains the compact six-destination workspace and synthetic-authorized academy, payment and financial data.",
+      "Duplicate payment entry points were removed while existing KPI filters and record-level actions remain.",
+      "Original Apex reference uses different sample records and EGP; current authorized fixture amounts remain labelled fictional units.",
+      "Selected billing remains grouped into the four existing task sections. Invoice and prepaid evidence stay in the billing section, while plan, usage and finance work are reached through their own task selector."
+    ]
+  },
+  "limitations": [
+    "This is local synthetic route evidence, not staging or production proof.",
+    "The 118-row full-app reconciliation remains open. This receipt does not close Platform Owner screen rows or complete P6.",
+    "S06/S07/S10 action mapping and separately authorized operations projections remain unresolved.",
+    "Selected-academy billing detail density, hosted identity, physical-device behavior, uncoached human usability, Owner acceptance, independent review and S23 remain unresolved."
+  ],
+  "additional_checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "result": "passed on the same unchanged product sources"
+    },
+    "compiled_local_production_build": {
+      "source_sha256": "3d65d59a7eabe08350dde2dd68beb085c61a2515eb548d53c53a5d20b22e9035",
+      "artifact_sha256": "dac324154c4d6f7370f2514609780300cbaa31905173a9c0d51d524263b059be",
+      "result": "passed"
+    },
+    "actual_not_found_return": {
+      "result": "passed",
+      "coverage": "EN/AR desktop/phone real local 404 and AcademyOS return"
+    }
+  }
+}

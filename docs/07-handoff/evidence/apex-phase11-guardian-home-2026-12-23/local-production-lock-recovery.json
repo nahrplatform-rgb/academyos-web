@@ -1,0 +1,16 @@
+{
+  "recordedAtUtc": "2026-12-23T01:14:26Z",
+  "port": 3100,
+  "listenerPids": [],
+  "recordedLauncherPid": 18960,
+  "recordedLauncherAlive": false,
+  "staleLockOwnerJsonSha256": "d15c494238ebf4bb3d59781cf1882348ef06bee852f63406d8ae80895c68b1b5",
+  "action": "removed only the exact stale test-results/local-workflow/locks/server-production directory after verifying recorded PID absent and port 3100 free",
+  "deploymentOrPromotion": "none; local process lock only",
+  "staleBuildLease": {
+    "ownerPid": 18960,
+    "ownerAlive": false,
+    "ownerJsonSha256": "a77347b7ee3d990212f1eb347500917836981b2bd18062e78fd46bd269993c61",
+    "action": "removed only the exact stale test-results/local-workflow/locks/web-build directory after verifying its owner PID is absent"
+  }
+}

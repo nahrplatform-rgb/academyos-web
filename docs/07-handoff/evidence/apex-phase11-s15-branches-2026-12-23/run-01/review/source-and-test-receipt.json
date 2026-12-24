@@ -1,0 +1,595 @@
+{
+  "ui": "passed",
+  "reactMode": "production",
+  "resumeMetrics": {
+    "cleanPairedReads": 0,
+    "laterFocusReads": 0,
+    "unknownReturnRequests": 0,
+    "dirtyReturnRequests": 0
+  },
+  "admissionMetrics": {
+    "localFilterReads": 0,
+    "layouts": [
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      }
+    ]
+  },
+  "recoveredNotices": [
+    {
+      "locale": "en",
+      "width": 360,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    }
+  ],
+  "browserVersion": "156.0.8078.4",
+  "harnessSha256": "86262b3dd4ccf93bcd41d9d91830be7643aa86cccb0b10514f8445335f5a30af",
+  "implementationSha256": {
+    "src/components/onboarding-workspace.tsx": "166a8841a7ee3e62c756f7ad277f8691ae8e2171fa00675177bbd26a9d1422f9",
+    "src/components/admission-directory.tsx": "ec3f046224213943593655dde93188e2da8f3f1311f3180c76ec9ebdd36863ce",
+    "src/components/timezone-select.tsx": "e116e94facfd3d6b36e85a7f1edb6e29349bc324bd98a83d7361e285e758d12c",
+    "src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
+    "src/components/ui/controls.tsx": "62a13a872d8c99ef54cc76e6eafa5707ad121a633670be0c74127c404e9ad901",
+    "src/app/globals.css": "febd1927224f1725acaaeef8e714da8f559e195c15178536bb8365e98cce0127",
+    "src/lib/timezones.json": "3f4d86e1bb7e60b749260489dd7cd0665550b291562e442bbf2ee922301d9e6d"
+  },
+  "handoffRace": "zero early reviews; one exchange across identity resolution; failed exchange stays failed",
+  "path": "create → invitation → accept → setup → lost-response reconcile → stale-receipt acknowledgement → conflict → complete → refresh",
+  "admission": "central EN/AR creation 320/390/768/1440; native review Escape/contained focus/trigger restore; lost-create receipt closes form without second create; two loaded rows; zero-read keyboard inspection; target invitation/generation; review focus; phone back focus; unknown/revoked/redeemed actions; current denial clears details",
+  "authEntry": "EN/AR sign-in and create-account return/transfer props, pending handoff disabled, failed handoff recovery",
+  "phone": "EN/AR 360px no overflow",
+  "keyboardProfiles": [
+    {
+      "locale": "en",
+      "width": 360,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    }
+  ],
+  "keyboardScope": "Tab/Enter, required focus, visible outline, labeled timezone values via driver, Charcoal 44–56px desktop/44px phone form controls, one pending submit, confirmed heading focus; native popup/screen reader not verified",
+  "revocation": "private setup removed after denial",
+  "identityRace": "delayed A response and unsaved A draft excluded after B identity change",
+  "scope": "synthetic transport/identity; not hosted security evidence",
+  "reviewFrames": [
+    {
+      "name": "01-admission",
+      "title": "1. Platform Owner — academy admission",
+      "description": "The real admission form, before creating the synthetic academy."
+    },
+    {
+      "name": "02-appointment-review",
+      "title": "2. Review the owner appointment",
+      "description": "Confirm the academy and intended recipient before creation."
+    },
+    {
+      "name": "03-invitation-pending",
+      "title": "3. Invitation pending",
+      "description": "Creation has returned in the synthetic transport; the owner has not accepted. Queued delivery is not inbox confirmation."
+    },
+    {
+      "name": "04-owner-invitation",
+      "title": "4. Invited Academy Owner — review invitation",
+      "description": "The real invitation view after simulated identity and handoff. Actual Clerk sign-up and email verification are not represented by this adapter."
+    },
+    {
+      "name": "05-workspace",
+      "title": "5. Choose the academy workspace",
+      "description": "The synthetic test identity has both platform and owner capabilities; real accounts only see their authorized contexts."
+    },
+    {
+      "name": "06-branch-timezone",
+      "title": "6. Branch and timezone draft",
+      "description": "A real native timezone selector, with the chosen IANA value retained even when the search has no matches."
+    },
+    {
+      "name": "07-unknown",
+      "title": "7. Interrupted response — reconcile first",
+      "description": "The test transport drops the response after committing its synthetic operation. The screen offers a status check before another save."
+    },
+    {
+      "name": "08-sport",
+      "title": "8. Sport draft — English and Arabic",
+      "description": "Review both sport labels before saving."
+    },
+    {
+      "name": "09-conflict",
+      "title": "9. Version conflict — preserve the draft",
+      "description": "The test returns a conflict. The draft remains available while the saved state can be refreshed."
+    },
+    {
+      "name": "10-complete-review",
+      "title": "10. Confirm initial setup",
+      "description": "Review the branch, bilingual sport and timezone before completing setup."
+    },
+    {
+      "name": "11-saved",
+      "title": "11. Initial setup saved",
+      "description": "The real confirmation view after reload. In this harness the saved fixture exists only in the running test process. Operational activation remains pending."
+    },
+    {
+      "name": "12-ar-phone",
+      "title": "12. Arabic phone — completed setup",
+      "description": "The same setup confirmation in Arabic/RTL at a 360px CSS viewport."
+    },
+    {
+      "name": "13-access-denied",
+      "title": "13. Access removed — private content cleared",
+      "description": "A simulated permission denial clears the previously displayed branch/sport."
+    },
+    {
+      "name": "14-admission-en-phone",
+      "title": "14. English phone — academy details",
+      "description": "Actual I1 details use only the current loaded projection. Revoked/unknown states do not offer blind retry."
+    },
+    {
+      "name": "15-admission-ar-phone",
+      "title": "15. Arabic phone — academy details",
+      "description": "Actual I1 details use only the current loaded projection. Revoked/unknown states do not offer blind retry."
+    },
+    {
+      "name": "16-admission-desktop",
+      "title": "16. Desktop — loaded list and academy details",
+      "description": "Explicit row inspection adds zero retrieval and keeps invitation changes in the named academy context."
+    },
+    {
+      "name": "17-invitation-modal",
+      "title": "17. Invitation change confirmation",
+      "description": "Native focused review identifies the academy, exact consequence and retained recipient."
+    },
+    {
+      "name": "admission-list-ar-dark-1280",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-list-ar-dark-360",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-list-ar-light-1280",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-list-ar-light-360",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-list-en-dark-1280",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-list-en-dark-360",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-list-en-light-1280",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-list-en-light-360",
+      "title": "Admission list",
+      "description": "Full directory before selection"
+    },
+    {
+      "name": "admission-selected-ar-dark-1280",
+      "title": "Admission details — ar / dark / 1280px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-ar-dark-1600",
+      "title": "Admission details — ar / dark / 1600px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-ar-dark-390",
+      "title": "Admission details — ar / dark / 390px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-ar-light-1280",
+      "title": "Admission details — ar / light / 1280px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-ar-light-1600",
+      "title": "Admission details — ar / light / 1600px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-ar-light-390",
+      "title": "Admission details — ar / light / 390px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-en-dark-1280",
+      "title": "Admission details — en / dark / 1280px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-en-dark-1600",
+      "title": "Admission details — en / dark / 1600px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-en-dark-390",
+      "title": "Admission details — en / dark / 390px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-en-light-1280",
+      "title": "Admission details — en / light / 1280px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-en-light-1600",
+      "title": "Admission details — en / light / 1600px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "admission-selected-en-light-390",
+      "title": "Admission details — en / light / 390px",
+      "description": "Selected academy details stay content-sized on desktop and use the focused detail dialog on phone."
+    },
+    {
+      "name": "clarity-admission-1440",
+      "title": "Admission at 1440px",
+      "description": "Aligned task title/refresh and directory-first layout."
+    },
+    {
+      "name": "clarity-admission-360",
+      "title": "Admission at 360px",
+      "description": "Aligned task title/refresh and directory-first layout."
+    },
+    {
+      "name": "clarity-admission-926",
+      "title": "Admission at 926px",
+      "description": "Aligned task title/refresh and directory-first layout."
+    },
+    {
+      "name": "operations-admission-filtered-empty",
+      "title": "Operations — filtered empty",
+      "description": "A local search has no match among loaded records; no academy was deleted and no search request was made."
+    },
+    {
+      "name": "operations-admission-partial",
+      "title": "Operations — partial loaded coverage",
+      "description": "Search and count describe loaded rows only; additional-page access remains explicit."
+    },
+    {
+      "name": "operations-ar-dark-1600",
+      "title": "Operations admission — ar / dark / 1600px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "operations-ar-dark-390",
+      "title": "Operations admission — ar / dark / 390px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "operations-ar-light-1600",
+      "title": "Operations admission — ar / light / 1600px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "operations-ar-light-390",
+      "title": "Operations admission — ar / light / 390px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "operations-ar-long-name",
+      "title": "Operations — long Arabic academy name",
+      "description": "Long-name selected details at a real 320 CSS-pixel viewport."
+    },
+    {
+      "name": "operations-en-dark-1600",
+      "title": "Operations admission — en / dark / 1600px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "operations-en-dark-390",
+      "title": "Operations admission — en / dark / 390px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "operations-en-light-1600",
+      "title": "Operations admission — en / light / 1600px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "operations-en-light-390",
+      "title": "Operations admission — en / light / 390px",
+      "description": "Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus."
+    },
+    {
+      "name": "s15-enabled-sports-ar-360",
+      "title": "AR enabled-sports result after reload",
+      "description": "The supported sport enable action preserves the existing sport and shows the newly enabled supported sport after reload. No branch or archive operation is implied."
+    },
+    {
+      "name": "s15-enabled-sports-en-1440",
+      "title": "EN enabled-sports result after reload",
+      "description": "The supported sport enable action preserves the existing sport and shows the newly enabled supported sport after reload. No branch or archive operation is implied."
+    },
+    {
+      "name": "setup-branch-ar-1440",
+      "title": "AR branch setup at 1440px",
+      "description": "Current branch and timezone fields are stacked, readable and retain the selected timezone when search has no matches."
+    },
+    {
+      "name": "setup-branch-ar-360",
+      "title": "AR branch setup at 360px",
+      "description": "Current branch and timezone fields are stacked, readable and retain the selected timezone when search has no matches."
+    },
+    {
+      "name": "setup-branch-en-1440",
+      "title": "EN branch setup at 1440px",
+      "description": "Current branch and timezone fields are stacked, readable and retain the selected timezone when search has no matches."
+    },
+    {
+      "name": "setup-branch-en-360",
+      "title": "EN branch setup at 360px",
+      "description": "Current branch and timezone fields are stacked, readable and retain the selected timezone when search has no matches."
+    },
+    {
+      "name": "setup-checklist-ar-1440",
+      "title": "AR setup checklist at 1440px",
+      "description": "Step names and status are separated; exact saved values remain in the review summary."
+    },
+    {
+      "name": "setup-checklist-ar-360",
+      "title": "AR setup checklist at 360px",
+      "description": "Step names and status are separated; exact saved values remain in the review summary."
+    },
+    {
+      "name": "setup-checklist-en-1440",
+      "title": "English desktop — saved setup checklist",
+      "description": "Each required step is separate from its status. The saved summary carries the exact branch, timezone and sport values."
+    },
+    {
+      "name": "setup-checklist-en-1440",
+      "title": "EN setup checklist at 1440px",
+      "description": "Step names and status are separated; exact saved values remain in the review summary."
+    },
+    {
+      "name": "setup-checklist-en-360",
+      "title": "EN setup checklist at 360px",
+      "description": "Step names and status are separated; exact saved values remain in the review summary."
+    },
+    {
+      "name": "setup-sport-ar-1440",
+      "title": "AR sport setup at 1440px",
+      "description": "Current English and Arabic sport fields remain separate and stacked in the setup draft."
+    },
+    {
+      "name": "setup-sport-ar-360",
+      "title": "AR sport setup at 360px",
+      "description": "Current English and Arabic sport fields remain separate and stacked in the setup draft."
+    },
+    {
+      "name": "setup-sport-en-1440",
+      "title": "EN sport setup at 1440px",
+      "description": "Current English and Arabic sport fields remain separate and stacked in the setup draft."
+    },
+    {
+      "name": "setup-sport-en-360",
+      "title": "EN sport setup at 360px",
+      "description": "Current English and Arabic sport fields remain separate and stacked in the setup draft."
+    }
+  ]
+}

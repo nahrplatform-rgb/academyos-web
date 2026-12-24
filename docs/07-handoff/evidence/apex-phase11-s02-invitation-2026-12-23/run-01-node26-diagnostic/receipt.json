@@ -1,0 +1,51 @@
+{
+  "schema": "apex-s02-current-route-receipt-v1",
+  "recordedAtUtc": "2026-12-23T02:22:03Z",
+  "result": "diagnostic_pass_unpinned_runtime",
+  "command": "node scripts/working-day/test_platform_commerce.mjs",
+  "exitCode": 0,
+  "testSha256": "d9ebeaa238e06dd9fcc6354c70500c7df8c43034b938bf1fc6c21fa76d0d3fcd",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "productSha256": "10a2d99acbf77c1e76bfa99eb82d71fd54604b65a6b850f971ef4bb84e355117"
+  },
+  "runtime": {
+    "node": "v26.9.0",
+    "browser": "Playwright Chromium"
+  },
+  "testFixture": {
+    "application": "Temporary current-source production Next application",
+    "identity": "Fictional synthetic subjects through isolated test adapter",
+    "database": "Disposable local PostgreSQL fixture",
+    "externalEffects": "No real invitations, messages, payment provider actions, deployments, promotions or protected configuration."
+  },
+  "observed": [
+    "EN and AR new synthetic academy invitation acceptance and initial setup",
+    "Wrong-identity invitation denial before intended Owner acceptance",
+    "Existing synthetic academy paths through billing and attendance",
+    "Prepaid academy selection, proof, recovery, settlement, invoice archive and private sample-document access checks",
+    "Owner/Platform Owner role denials and private projection boundaries"
+  ],
+  "log": "docs/07-handoff/evidence/apex-phase11-s02-invitation-2026-12-23/platform-commerce.log",
+  "currentReviewRun": {
+    "path": "design/app-experience-review/captures/collection-result.json",
+    "journey": "platform-commerce",
+    "status": "passed",
+    "exit": 0,
+    "inputCount": 150,
+    "dependencyCount": 27,
+    "testSha256": "d9ebeaa238e06dd9fcc6354c70500c7df8c43034b938bf1fc6c21fa76d0d3fcd",
+    "allInputsMatchCurrent": true,
+    "sourceFingerprintGaps": {
+      "changed": [],
+      "missing": []
+    }
+  },
+  "open": [
+    "Expired, revoked and consumed invitation rendered states",
+    "Hosted identity/session and provider failure behavior",
+    "Physical-device, uncoached human and Owner acceptance",
+    "This run used unpinned Node 26.9.0 and is diagnostic only. Repeat the route suite under the required Node 24 runtime before reusing it as current evidence."
+  ]
+}

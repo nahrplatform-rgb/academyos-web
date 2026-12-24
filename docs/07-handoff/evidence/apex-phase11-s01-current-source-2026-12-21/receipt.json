@@ -1,0 +1,78 @@
+{
+  "task": "Apex 11.7 S01 current-source sign-in screen and return subset",
+  "recorded_at_utc": "2026-12-21T23:16:27.492534+00:00",
+  "result": "passed_local_screen_subset",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "5a3418ff5adaf115e02a99d7fc46f9d9aec64b4d379052407709b5d8ad06b25d"
+  },
+  "runtime": {
+    "mode": "local development server",
+    "origin": "http://localhost:3000",
+    "status": "current",
+    "scope": "Rendered route and UI only; no authenticated identity or provider workflow."
+  },
+  "test": {
+    "path": "scripts/apex/test_s01_signin_locale.mjs",
+    "status": "passed",
+    "result_json": "docs/07-handoff/evidence/apex-phase11-s01-current-source-2026-12-21/result.json",
+    "routes": [
+      "/en/sign-in",
+      "/ar/sign-in"
+    ],
+    "case_count": 4,
+    "locale_width_theme_variants": 8
+  },
+  "observed": {
+    "locale": [
+      "en",
+      "ar"
+    ],
+    "direction": [
+      "ltr",
+      "rtl"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "contrast_minimum": "4.5:1; measured minimum 7.17:1",
+    "no_horizontal_overflow": true,
+    "return_paths": [
+      "/en",
+      "/ar"
+    ],
+    "sign_up_link_visible_and_mobile_reachable": true,
+    "credentials_entered": false,
+    "forms_submitted": false,
+    "blocked_non_get_requests": 4,
+    "blocked_external_get_origins": []
+  },
+  "visual_review": {
+    "reference": "original Apex application.html identity entry is a preview-only identity field with no connected provider; current app retains the two-panel hero/provider-card hierarchy but uses the real configured sign-in control.",
+    "captures_self_inspected": [
+      "sign-in-en-1440-light.png",
+      "sign-in-ar-390-light.png"
+    ],
+    "limitations": "Representative self-review only; sign-up/provider identity state, failure and human usability remain open."
+  },
+  "sign_up_probe": {
+    "result": "not_verified",
+    "observed": "Clicking the provider sign-up control was attempted in a separate read-only browser probe. The harness blocked the Clerk POST before network transmission; the page remained at sign-in. No credentials were entered and no sign-up was created."
+  },
+  "source_fingerprints": {
+    "apps/web/src/app/[locale]/sign-in/[[...sign-in]]/page.tsx": "27e0df73c2cda0f8b6b3ff95df47af55cf1100aad803073244df0fb51415b2d6",
+    "apps/web/src/app/globals.css": "69044af287b2a54b33ea0024a34aa937d0aef1827b1f55901242ab36a8e1f31d",
+    "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
+    "scripts/apex/test_s01_signin_locale.mjs": "0b0a65e733d5b62ca1bedce022cdc6213bb77623ac3e339f845c0fd8cb191122",
+    "design/apex-reference/local-pack/apex-complete/application.html": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8"
+  },
+  "capture_manifest": "docs/07-handoff/evidence/apex-phase11-s01-current-source-2026-12-21/screenshots.sha256",
+  "capture_count": 10,
+  "register_status": "open"
+}

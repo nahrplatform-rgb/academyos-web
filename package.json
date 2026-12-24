@@ -21,6 +21,9 @@
     "typecheck": "npm run typecheck --workspace @academyos/web",
     "lint": "npm run lint --workspace @academyos/web",
     "test": "npm run test --workspace @academyos/web",
-    "test:e2e": "npm run test:e2e --workspace @academyos/web"
+    "test:e2e": "npm run test:e2e --workspace @academyos/web",
+    "review:routes": "node scripts/review/check-route-coverage.mjs",
+    "review:hub": "node scripts/review/hub.mjs",
+    "review:test": "node --test scripts/review/*.test.mjs"
   }
 }

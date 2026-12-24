@@ -1,12 +1,12 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "8df1267861071b2e1f64d2d1ec7df61ef957ff94",
+  "source_anchor": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
       "path": "apps/web/package.json",
-      "sha256": "1e71e7b36cbf25c9fc7bc73bc7169f05e5ff566617b555dc4d902b912273e4eb",
-      "bytes": 1000
+      "sha256": "8392f1fcb323e4e6f396c8650e3ba1114f6dcb1072f8fa0db6f9e0ebe3b38494",
+      "bytes": 1038
     },
     {
       "path": "apps/web/public/prepared-register-worker.js",
@@ -15,8 +15,13 @@
     },
     {
       "path": "apps/web/public/prepared-workspace-worker.js",
-      "sha256": "46b3719173d6dd8ea04bc63f4210d1e14352f39ffaaa5ed6f149441018258df3",
-      "bytes": 7547
+      "sha256": "32b0736b46f4bf9948decf21c4c0dcd3213101b37dc23b3611fed0d53645d89c",
+      "bytes": 7770
+    },
+    {
+      "path": "apps/web/src/app/[locale]/[...unknown]/page.tsx",
+      "sha256": "5394fc281bb2e6d4b418816402993eede77e5ce1a2d492b9adada2065a872f3e",
+      "bytes": 107
     },
     {
       "path": "apps/web/src/app/[locale]/guardian-invitation/page.tsx",
@@ -30,8 +35,13 @@
     },
     {
       "path": "apps/web/src/app/[locale]/layout.tsx",
-      "sha256": "ba9ca0ef249a7bacd32dfa200cfc4d47c0c2c3b8ab7e072ac535b92e7ab5dd97",
-      "bytes": 1591
+      "sha256": "a5345b336649ba812a8bab9dd1a57de35e872824c18fdeb1a7cd5a0fe2e673fd",
+      "bytes": 2195
+    },
+    {
+      "path": "apps/web/src/app/[locale]/not-found.tsx",
+      "sha256": "f0468039ab8094c43d07e1e257d52b97b900bb695b5d51936c4c09fe4922db1c",
+      "bytes": 1192
     },
     {
       "path": "apps/web/src/app/[locale]/page.tsx",
@@ -40,8 +50,8 @@
     },
     {
       "path": "apps/web/src/app/[locale]/platform/commerce/page.tsx",
-      "sha256": "e2d4fd3b3b19051a75549c44cb41697e3c33ad4c1c9b4a39cfa0bfa81834b780",
-      "bytes": 1309
+      "sha256": "563a410ff7311f48577995fe7604cef46a3cf1e2b443246d075d2f6cf16fa327",
+      "bytes": 2021
     },
     {
       "path": "apps/web/src/app/[locale]/platform/layout.tsx",
@@ -100,8 +110,8 @@
     },
     {
       "path": "apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx",
-      "sha256": "a7a0f91a6c22afce5230fc374d5e4a7c94341f5498230eadb0a1f3aaf20eb1ae",
-      "bytes": 853
+      "sha256": "0afc2dcb39e59d29c6b2bb6b57217c29868bb0902bec5576f77627d45dca6bfd",
+      "bytes": 1175
     },
     {
       "path": "apps/web/src/app/[locale]/workspace/[academy]/calendar/loading.tsx",
@@ -315,8 +325,8 @@
     },
     {
       "path": "apps/web/src/app/api/appearance/route.ts",
-      "sha256": "43dde21cbd86c59b3cde79b5a4208c4d7ee751d5ba681c37bf20d62ca09ce1c3",
-      "bytes": 2602
+      "sha256": "3cd3ac4a5fe1060ee991045239230d5e45e3e6dcdd9aba6502b630be9ddf3742",
+      "bytes": 2916
     },
     {
       "path": "apps/web/src/app/api/attendance/route.ts",
@@ -327,6 +337,11 @@
       "path": "apps/web/src/app/api/billing/route.ts",
       "sha256": "a3e00f0af206ee2510144e61f416359986357d93e62c13efa81e8e82930f2373",
       "bytes": 2590
+    },
+    {
+      "path": "apps/web/src/app/api/build-info/route.ts",
+      "sha256": "59f5df0c2bac5e8418e565d67c458938cfca2910514e9c9da373e00da837486c",
+      "bytes": 682
     },
     {
       "path": "apps/web/src/app/api/class-media/route.ts",
@@ -510,13 +525,13 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "9e265af2316c2091fb6933a93d1ce5513e81313adcdf8b913ac6324d49cad6c8",
-      "bytes": 164036
+      "sha256": "45172764674d8b879564ba10e0eb711c44e901a4515e39d9ff235cd51b1bb585",
+      "bytes": 259448
     },
     {
       "path": "apps/web/src/app/layout.tsx",
-      "sha256": "051f52b664deb37788c7092baa54a46e20314436be695c5f20823b3d453eb798",
-      "bytes": 4124
+      "sha256": "173dd5e7439877f9d2e4a0051586c14d47c903859357fcc7dea8a6040f7563cc",
+      "bytes": 1165
     },
     {
       "path": "apps/web/src/app/manifest.ts",
@@ -525,8 +540,8 @@
     },
     {
       "path": "apps/web/src/app/not-found.tsx",
-      "sha256": "059dbe06e4838c6fc915a4e7ec8d8a7bba928c3ad75daed71819f7e37a55a098",
-      "bytes": 968
+      "sha256": "6cb8d050cb84ea8713010bb8581106fe1aa89117d18b52379d72d920ba4392ed",
+      "bytes": 969
     },
     {
       "path": "apps/web/src/app/page.tsx",
@@ -545,38 +560,53 @@
     },
     {
       "path": "apps/web/src/components/admission-directory.tsx",
-      "sha256": "567aaca0e74bc1e9c72cc2b2c1d1e71e06e11f84a5cd9c47e41a5a9cbe2c0d6a",
-      "bytes": 15214
+      "sha256": "ec3f046224213943593655dde93188e2da8f3f1311f3180c76ec9ebdd36863ce",
+      "bytes": 15368
     },
     {
       "path": "apps/web/src/components/apex/apex-appearance-studio.tsx",
-      "sha256": "d84cc9b71976e5fcacff7c58fc894a0b66a6efbf954056d6ce9d2955efa7f083",
-      "bytes": 27929
+      "sha256": "4932b4d0ea3417f3bb87f5361fd1593713f224d3b3b0ae444ab2d7cf19521a25",
+      "bytes": 29562
     },
     {
       "path": "apps/web/src/components/apex/apex-cinematic-landing.tsx",
-      "sha256": "34be831216e9cdba2d80f5d89c9fdd6e3c6d24d113462df33debb3a12deec319",
-      "bytes": 59609
+      "sha256": "b92253418535c54a10b252b97081fbf2b8dd0b84ab6fdb9fd3982ab653e84c07",
+      "bytes": 61750
     },
     {
       "path": "apps/web/src/components/apex/apex-command-search.tsx",
-      "sha256": "e026a40472eac0e95073559ed11077e1dc3314ae1673c09ab2161ee306157b53",
-      "bytes": 9594
+      "sha256": "39f64de291f2caf8a3c57f5f072da900ae5032ab38033643108bb31d753aa13a",
+      "bytes": 10257
     },
     {
       "path": "apps/web/src/components/apex/apex-tabs.tsx",
-      "sha256": "5d00186a159c5399bca766fdff0f8e585c48ef896a14509e01c083bfa5f1fc0c",
-      "bytes": 2412
+      "sha256": "d1815a984bbdced7b3f3dba13a75e35a2eb443f9bfa447580fcee67b4bd851ef",
+      "bytes": 3000
+    },
+    {
+      "path": "apps/web/src/components/apex/appearance-paint.tsx",
+      "sha256": "aed93047d82dbcf24f0815d5adbec0863edab63707b7302c4a9c24fb05a80b72",
+      "bytes": 2878
+    },
+    {
+      "path": "apps/web/src/components/appointment-directory.tsx",
+      "sha256": "0ea670c504ce71a8db1fc712b4a594eb94bea9af075e06780c5845b955fcb728",
+      "bytes": 3835
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",
-      "sha256": "a86478fee8c805400afb70a6d23752b5a6e004efbd74968e5414f47b37c92c4b",
-      "bytes": 40425
+      "sha256": "7655ef1eb222ee4dfae8c0f72e8b37c3258838a43a9692d7570322f4c740cc55",
+      "bytes": 41964
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",
-      "sha256": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3",
-      "bytes": 58085
+      "sha256": "5b6e7db05821ef0e369a145a9aa73c566baa33542efe94e7eecbee98d86c194a",
+      "bytes": 80927
+    },
+    {
+      "path": "apps/web/src/components/calendar-roster-disclosure.tsx",
+      "sha256": "d7101c92772e39bd27e17139d6bde20fd7dfae0f2b8a50c1f0c581aba7da78ce",
+      "bytes": 3845
     },
     {
       "path": "apps/web/src/components/change-preview-screen.tsx",
@@ -610,23 +640,28 @@
     },
     {
       "path": "apps/web/src/components/development-workspace.tsx",
-      "sha256": "64e072ea8a584b743431471f43477daf8f52aaa8a4f614e8efbd6db8b176a265",
-      "bytes": 46384
+      "sha256": "68ba93d32f941cff54cb52e77173a54319533638e328fc69335f4684a2d058e7",
+      "bytes": 46638
     },
     {
       "path": "apps/web/src/components/experience-workspace.tsx",
-      "sha256": "928ad2e50f62d9b743a3db95841595ec24d4f441cbc85689558d004c92578509",
-      "bytes": 63663
+      "sha256": "a19942fc74797e56c6cec61e7a7a2772ee8557655eeecc421fee7fedd398a394",
+      "bytes": 79393
     },
     {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
-      "sha256": "284128a93125f8d6e8bcf6807fe60b32e92f7806ce7ecabdfd5eb90059e7061f",
-      "bytes": 22329
+      "sha256": "4f4816b96d4446295a70fc744bfcc9c99d324d7ab2b3dc9e7d07cfb310445b85",
+      "bytes": 22372
     },
     {
       "path": "apps/web/src/components/guardian-workspace.tsx",
-      "sha256": "f8ff4b9f597b6258e4f972b02b258ef756ed03408212b0078b5198de01c3744b",
-      "bytes": 41945
+      "sha256": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+      "bytes": 43532
+    },
+    {
+      "path": "apps/web/src/components/locale-context.tsx",
+      "sha256": "b19da38b40af6caf00fbb75caa9386814c488ded8ddd94349c0023945bd237cb",
+      "bytes": 433
     },
     {
       "path": "apps/web/src/components/mrr-dashboard.tsx",
@@ -635,8 +670,8 @@
     },
     {
       "path": "apps/web/src/components/onboarding-workspace.tsx",
-      "sha256": "95d4c485447a9f672dac35dee9900303427a0acc5f7af5fbbb6a576b6a464f2c",
-      "bytes": 46047
+      "sha256": "166a8841a7ee3e62c756f7ad277f8691ae8e2171fa00675177bbd26a9d1422f9",
+      "bytes": 52278
     },
     {
       "path": "apps/web/src/components/owner-navigation.ts",
@@ -650,8 +685,8 @@
     },
     {
       "path": "apps/web/src/components/people-workspace.tsx",
-      "sha256": "3c685d262a5cd509a8521b0d83dbc2a8d929633a7e70b80cb432e179aae49c4c",
-      "bytes": 70182
+      "sha256": "c04884978c75e7dfc303cffab41651de0532e70603eb14e374c1e44c6d92a63f",
+      "bytes": 77538
     },
     {
       "path": "apps/web/src/components/plan-change-acceptance.tsx",
@@ -660,18 +695,18 @@
     },
     {
       "path": "apps/web/src/components/platform-academy-billing-settings.tsx",
-      "sha256": "37c00eee5def68ac53648b3ddc1625364e6610c341a80fcc9f0e8a1206056d4a",
-      "bytes": 28253
+      "sha256": "81e028d7162df49262f69e9df3397933d08c299c0b628e5c074288aab2145cf8",
+      "bytes": 28671
     },
     {
       "path": "apps/web/src/components/platform-commerce-workspace.tsx",
-      "sha256": "5931c5aa2c45757e70425e2c63b8a4143e0ba43e96df02951a6f991ef76cba3b",
-      "bytes": 57660
+      "sha256": "ab73a41176d0b28b924c7de7fe713222320d5bcbb06354adb1a662355aa84bf6",
+      "bytes": 96056
     },
     {
       "path": "apps/web/src/components/platform-commercial-catalog.tsx",
-      "sha256": "6aad785f8e8b396bd20d88c39d99950b3495f69c3c62bfb84e2282ec5c6c9acf",
-      "bytes": 14844
+      "sha256": "3bbf5dd64516adad954548b50bb695af079ecdcda6272fb66da3785c6cb72817",
+      "bytes": 29094
     },
     {
       "path": "apps/web/src/components/platform-demo-lifecycle-actions.tsx",
@@ -685,23 +720,23 @@
     },
     {
       "path": "apps/web/src/components/platform-owner-commercial-overview.tsx",
-      "sha256": "66ef96f19ae3d43b3b9170393c608b685af27a3986088553889eb2be1cd25a6e",
-      "bytes": 15077
+      "sha256": "6be3b1909f4b01fb0e2e879f16350965c33b28f86785f05fc86553262595a856",
+      "bytes": 43561
     },
     {
       "path": "apps/web/src/components/platform-prepaid-billing.tsx",
-      "sha256": "c05ad367fbcaa099c67b81711fa75c867d843666cb9f0e4224ee5fafbaead52e",
-      "bytes": 26417
+      "sha256": "7166ea31d1d63982af4acbe7fe21c3b988d42008d5c157ddacae5e51ff933d10",
+      "bytes": 26614
     },
     {
       "path": "apps/web/src/components/platform-prepaid-history.tsx",
-      "sha256": "941bce27503d2ade13528774a24ee443d6fe692e2c5bf5afe1597ff2d2722334",
-      "bytes": 7674
+      "sha256": "81a4c76496639cd8b0f5d006c5c17e3c6b02b6dbef02027b5a2e65d5aa5db4ae",
+      "bytes": 7726
     },
     {
       "path": "apps/web/src/components/platform-receivables.tsx",
-      "sha256": "d30f0b3a052db1b3c0e87fc71296368f71611adf408a3f4a71270987f150d2b7",
-      "bytes": 24690
+      "sha256": "156da4f66322805295c7168dc637e2b5802f0b8ae2a7f07eaf9e3f8c3666679c",
+      "bytes": 26906
     },
     {
       "path": "apps/web/src/components/player-lifecycle.tsx",
@@ -720,8 +755,8 @@
     },
     {
       "path": "apps/web/src/components/prepared-register-panel.tsx",
-      "sha256": "3d94f472fdc0ca9749424637286aa2063533788da1db0605f6743aca6fab1a53",
-      "bytes": 36115
+      "sha256": "4d418b6f19323d1b8a0905d6e0f9e2244d0e461958bafd22c3142c810ce73d5e",
+      "bytes": 38205
     },
     {
       "path": "apps/web/src/components/prepared-register-session.tsx",
@@ -735,8 +770,8 @@
     },
     {
       "path": "apps/web/src/components/prepared-workspace-startup.tsx",
-      "sha256": "1f23cb9831d23f6fe8cdfc2509e009553cff4b4233c437484e5c0407f39473c0",
-      "bytes": 8169
+      "sha256": "e71b24dbea4578a87f47a5e708b50cf6e77926a4ff598c0b297acfe4024674ee",
+      "bytes": 8528
     },
     {
       "path": "apps/web/src/components/program-planning-workspace.tsx",
@@ -750,8 +785,8 @@
     },
     {
       "path": "apps/web/src/components/publication-workspace.tsx",
-      "sha256": "e8d28f70b9fe630973221e04eb612dd11cc779807805c3fc76bfe0b3c726bcd4",
-      "bytes": 59014
+      "sha256": "4d21f4cde25b644d5442d042e47328400f0589c8a48fa7163591b827018542bd",
+      "bytes": 59348
     },
     {
       "path": "apps/web/src/components/qr-camera.tsx",
@@ -775,8 +810,23 @@
     },
     {
       "path": "apps/web/src/components/register-account-context.tsx",
-      "sha256": "644c347e5089db45905f2e45f051ec64ff7cb04149904acabccaffb858e43395",
-      "bytes": 1461
+      "sha256": "a9a1e67630f6ce7a7d2811caf45ed554133ee0910f282bc833c8473a50f64a43",
+      "bytes": 1621
+    },
+    {
+      "path": "apps/web/src/components/schedule-briefing.tsx",
+      "sha256": "7db6d9528a0cc7b1f8844b5ffcf5859de3f159be6c8ca87b1c28dacab10e0373",
+      "bytes": 5334
+    },
+    {
+      "path": "apps/web/src/components/schedule-clock.tsx",
+      "sha256": "137b56b9cf0213bd8ab712fb2dc567230b9fdea6df7145c896797a6ac3bd04a9",
+      "bytes": 4214
+    },
+    {
+      "path": "apps/web/src/components/schedule-views.tsx",
+      "sha256": "df3e1f1f6911d2d9db57bf9b5fc2ca4027b63c4b41fba3b234fcc429235fea9f",
+      "bytes": 9748
     },
     {
       "path": "apps/web/src/components/session-change-workspace.tsx",
@@ -785,13 +835,13 @@
     },
     {
       "path": "apps/web/src/components/support-workspace.tsx",
-      "sha256": "88ba19b8e436d15958edff10b7dc0901638104af3c7a46e3c2438a54fa02620e",
-      "bytes": 21302
+      "sha256": "8ac9d41a38f5d3b0ff48f1050303f1fcba4211493170412177205df6e4f98514",
+      "bytes": 26834
     },
     {
       "path": "apps/web/src/components/theme-toggle.tsx",
-      "sha256": "3add4a9c4ef12c5e7b8f113287c651c03c5d0b3beb08d31dafefb741d54b5bc9",
-      "bytes": 1420
+      "sha256": "a751dfada605923da9c142edccc6d5151a653c889443e55e405060938856990e",
+      "bytes": 1613
     },
     {
       "path": "apps/web/src/components/timezone-select.tsx",
@@ -805,13 +855,13 @@
     },
     {
       "path": "apps/web/src/components/trainer-compensation-workspace.tsx",
-      "sha256": "e8845f70b9d3a15abf9bb4e79af52cff59020e2e2c8c7738eeec53b6d19103a6",
-      "bytes": 41142
+      "sha256": "f0bcdf953b3e61887b143f3f98a821d5510cedea4c304858f6ad863284a40859",
+      "bytes": 49009
     },
     {
       "path": "apps/web/src/components/trainer-workspace.tsx",
-      "sha256": "6194f45dcf9f436e858c9f4d5ce2ed005d869547153ab48758db897a37e5d4d3",
-      "bytes": 38553
+      "sha256": "07af87f48d000ef5cecfa8c8a562c108638bfbf31686247a3d54cfdc7bd18028",
+      "bytes": 38652
     },
     {
       "path": "apps/web/src/components/ui/apex-primitives.tsx",
@@ -840,8 +890,8 @@
     },
     {
       "path": "apps/web/src/components/ui/toast.tsx",
-      "sha256": "e3e887116cb0ad7bd69469c6d1af9bde45ce1fcccd0fc8295ca8e8d8fb6330ef",
-      "bytes": 3454
+      "sha256": "70d19d5bc674860ad85b7d04576d3265b90d541cfec6d7160520e7adc09152a6",
+      "bytes": 3929
     },
     {
       "path": "apps/web/src/components/workspace-launch.tsx",
@@ -865,13 +915,13 @@
     },
     {
       "path": "apps/web/src/components/workspace-panes.tsx",
-      "sha256": "8692a80e19e15faccf34d5ad1eca787c226daf659c71648ffa7fc02fba5df31c",
-      "bytes": 9546
+      "sha256": "02d9c73ec3cf7e692864b26df409f1cc96440b7e0804c6f44e2fa38c5501a161",
+      "bytes": 11640
     },
     {
       "path": "apps/web/src/components/workspace-runtime.tsx",
-      "sha256": "01edd1f7c6098e54e1c93d791e52444d37a43cd0e021f4a2306f128d35532ce5",
-      "bytes": 5100
+      "sha256": "c36ee635dfd80e8f23e91a94d4473d7acd9a43271e1db02989351c4edfee8411",
+      "bytes": 5258
     },
     {
       "path": "apps/web/src/components/workspace-separator.tsx",
@@ -880,8 +930,8 @@
     },
     {
       "path": "apps/web/src/components/workspace-shell-context.tsx",
-      "sha256": "0f8112d67afe44ce228de62185fbbcf1f3fcb3dbb98325dd0c7576ab997a9899",
-      "bytes": 32795
+      "sha256": "c48271e7292f02362102c39c59827da21236b878bf9d5713bc8e60f337e1ab17",
+      "bytes": 43001
     },
     {
       "path": "apps/web/src/components/workspace-shell.tsx",
@@ -910,8 +960,8 @@
     },
     {
       "path": "apps/web/src/lib/apex-appearance-schema.ts",
-      "sha256": "18b972f5fe22a0328b8cedac7e6b2dcb3dc3c6fc882490bdf73d61ae536d56ca",
-      "bytes": 7767
+      "sha256": "f65a7d115e2ffe487c0deabca4c391550b9f45d1aa351ee761ee57c94b405517",
+      "bytes": 7689
     },
     {
       "path": "apps/web/src/lib/apex-appearance.test.ts",
@@ -920,8 +970,8 @@
     },
     {
       "path": "apps/web/src/lib/apex-appearance.ts",
-      "sha256": "d311ab66d3823b133e309d1e63c8b72ba1c4cbf19dc5d769ff65ab8889ff98ae",
-      "bytes": 15674
+      "sha256": "27e4e58db8bd0172da8ac6aea8dc3f5093187ed9c8f5cb9cdbb2c0850fcf6074",
+      "bytes": 15568
     },
     {
       "path": "apps/web/src/lib/attendance.test.ts",
@@ -945,8 +995,13 @@
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "sha256": "b9d4474c69eea98f6bed4ee6f5a04582641e7cac4af61dadd226da21d0bf92ba",
-      "bytes": 5482
+      "sha256": "254add93643d0164ae7581b4f799a63296715759613be659a5b2ac806737beac",
+      "bytes": 6971
+    },
+    {
+      "path": "apps/web/src/lib/build-info.test.ts",
+      "sha256": "c3fc300c04a0b473bdf163cec5b2810affd68bb9cc15f41e553171bce77bca72",
+      "bytes": 1462
     },
     {
       "path": "apps/web/src/lib/class-media-gateway.test.ts",
@@ -1180,13 +1235,13 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-gateway.ts",
-      "sha256": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
-      "bytes": 6492
+      "sha256": "7324d060449cc794f64fe2f3af79545a6a6e27df27e08973d48b46bf70a70bdb",
+      "bytes": 6629
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
-      "sha256": "478be37fea3fbc1c8d688d812928c5f7fe1e1da518238a8802cb3d24125bde09",
-      "bytes": 5165
+      "sha256": "09463f10d44762ed4f74ec06e5b7faf8e02f84653b36c5ce7bddaae3b984ec66",
+      "bytes": 5318
     },
     {
       "path": "apps/web/src/lib/onboarding.test.ts",
@@ -1205,8 +1260,8 @@
     },
     {
       "path": "apps/web/src/lib/owner-session-navigation.ts",
-      "sha256": "539b53276dd368dfbf12ab0a06ad4b29743b5236cf4e4f8d9a31c0914abdb584",
-      "bytes": 3498
+      "sha256": "43a1351ce8e9fce6ef26db52386ac86ad715302f50a4bd408a6cfdd77ba987d1",
+      "bytes": 3635
     },
     {
       "path": "apps/web/src/lib/payment-adapter.ts",
@@ -1515,8 +1570,8 @@
     },
     {
       "path": "apps/web/src/lib/workspace-navigation.test.ts",
-      "sha256": "61ece40b8d08227dbba7197478c0f9c841454154ab0322a70de63cad0c4022cc",
-      "bytes": 4966
+      "sha256": "3d074a0c52a5dbbda8386315390a4c52daf719843fbdc0d6f2ba53286ec20688",
+      "bytes": 5087
     },
     {
       "path": "apps/web/src/lib/workspace-public-shell.ts",
@@ -1560,8 +1615,8 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "ed309a8bd3dcda9eb61f8e9edc45ca5decc7d054809c2e969b6b74f5671f31bb",
-      "bytes": 322128
+      "sha256": "7a739d5237152c164c974ac968e590a42347013960d835c3a19b706061c10472",
+      "bytes": 322281
     },
     {
       "path": "supabase/migrations/20261021165259_identity_baseline.sql",
@@ -1957,9 +2012,20 @@
       "path": "supabase/migrations/20261218120000_apex_user_appearance_preferences.sql",
       "sha256": "dd64f0ce1cadf952627c58045f57156c57ceee1e310fdcf58ad5cf41a6296e0a",
       "bytes": 3652
+    },
+    {
+      "path": "supabase/migrations/20261221153000_apex_platform_portfolio_values.sql",
+      "sha256": "35575be4acd9de3a56df4fbc39e788b1ff930a1b8fc3cd5192b0b49cefa77d77",
+      "bytes": 3441
+    },
+    {
+      "path": "supabase/migrations/20261221180000_ex21_family_bill_generation.sql",
+      "sha256": "e8124f442629298e5b46b4eceef733268009624e236a9429d4afd3c6b0d701e9",
+      "bytes": 14135
     }
   ],
   "page_paths": [
+    "apps/web/src/app/[locale]/[...unknown]/page.tsx",
     "apps/web/src/app/[locale]/guardian-invitation/page.tsx",
     "apps/web/src/app/[locale]/invitation/page.tsx",
     "apps/web/src/app/[locale]/page.tsx",
@@ -2014,6 +2080,7 @@
     "apps/web/src/app/api/appearance/route.ts",
     "apps/web/src/app/api/attendance/route.ts",
     "apps/web/src/app/api/billing/route.ts",
+    "apps/web/src/app/api/build-info/route.ts",
     "apps/web/src/app/api/class-media/route.ts",
     "apps/web/src/app/api/cron/commercial-lifecycle/route.ts",
     "apps/web/src/app/api/development/route.ts",
@@ -2053,84 +2120,112 @@
   "case_selector_index": [
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 57,
+      "line": 69,
       "case_labels": [
         "players"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 58,
+      "line": 70,
       "case_labels": [
         "payers"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 59,
+      "line": 71,
       "case_labels": [
         "grants"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 66,
+      "line": 78,
       "case_labels": [
         "statement"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 69,
+      "line": 81,
       "case_labels": [
         "preview"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 72,
+      "line": 84,
+      "case_labels": [
+        "generationPreview"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 89,
+      "case_labels": [
+        "generationRun"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 92,
+      "case_labels": [
+        "generationProcess"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 95,
       "case_labels": [
         "operation"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 79,
+      "line": 102,
       "case_labels": [
         "grant"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 84,
+      "line": 107,
       "case_labels": [
         "assign"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 91,
+      "line": 114,
       "case_labels": [
         "issue"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 96,
+      "line": 119,
+      "case_labels": [
+        "generationStart"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 132,
       "case_labels": [
         "receipt"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 113,
+      "line": 149,
       "case_labels": [
         "credit"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 114,
+      "line": 150,
       "case_labels": [
         "unapply"
       ]
@@ -3006,10 +3101,10 @@
     }
   ],
   "counts": {
-    "source_files": 391,
-    "page_paths": 49,
-    "api_routes": 38,
-    "migrations": 79
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
   },
   "pwa_metadata": {
     "public_manifest_present": false,

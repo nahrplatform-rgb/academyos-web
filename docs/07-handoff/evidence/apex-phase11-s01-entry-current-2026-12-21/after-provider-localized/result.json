@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "route": "/{locale}/sign-in",
+  "allowedOrigins": [
+    "http://localhost:3100",
+    "https://immune-grizzly-7875.clerk.accounts.dev"
+  ],
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "height": 900,
+      "direction": "ltr",
+      "providerEmailLabel": "Email address",
+      "providerEmailPlaceholder": "Enter your email address",
+      "continueLabel": "Continue",
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": "not checked at desktop",
+      "returnHref": "/en",
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "height": 844,
+      "direction": "ltr",
+      "providerEmailLabel": "Email address",
+      "providerEmailPlaceholder": "Enter your email address",
+      "continueLabel": "Continue",
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": true,
+      "returnHref": "/en",
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "height": 900,
+      "direction": "rtl",
+      "providerEmailLabel": "العنوان الإلكتروني",
+      "providerEmailPlaceholder": "أدخل عنوان بريدك الإلكتروني",
+      "continueLabel": "متابعة",
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": "not checked at desktop",
+      "returnHref": "/ar",
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "height": 844,
+      "direction": "rtl",
+      "providerEmailLabel": "العنوان الإلكتروني",
+      "providerEmailPlaceholder": "أدخل عنوان بريدك الإلكتروني",
+      "continueLabel": "متابعة",
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": true,
+      "returnHref": "/ar",
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    }
+  ],
+  "blockedNonGetRequests": 4,
+  "blockedExternalGetOrigins": [],
+  "noCredentialsEntered": true,
+  "noFormSubmitted": true
+}

@@ -10,10 +10,12 @@ import {readWorkspaceSlot} from '@/lib/workspace-device-slots';
 import {PeopleJourney} from './people-workspace';
 import {ExperienceJourney} from './experience-workspace';
 import WorkspaceLaunch from './workspace-launch';
+import {ToastProvider} from './ui/toast';
 
 const pathPattern=/^\/(en|ar)\/workspace\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/(players|calendar|attendance\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}))$/;
 const opening=()=>'';
 const reentryKey='academyos.workspace-reentry.v1';
+type PreparedWorkspaceScope={locale:string;launch?:boolean;academy?:string;view?:string;subject?:string;generation?:string;event?:string;anchor?:string;original?:boolean};
 function snapshot() {
   try {
     const launch=/^\/(en|ar)$/.exec(location.pathname);
@@ -42,8 +44,13 @@ function subscribe(listener:()=>void) {
  * selects encrypted data. A network return re-enters the protected same URL. */
 export default function PreparedWorkspaceStartup() {
   const source=useSyncExternalStore(subscribe,snapshot,opening);
-  const scope=source?JSON.parse(source) as {locale:string;launch?:boolean;academy?:string;view?:string;subject?:string;generation?:string;event?:string;anchor?:string;original?:boolean}:null;
-  const locale=scope?.locale??'en',ar=locale==='ar';
+  const scope=source?JSON.parse(source) as PreparedWorkspaceScope:null;
+  const locale=scope?.locale??'en';
+  return <ToastProvider locale={locale}><PreparedWorkspaceView source={source} scope={scope} locale={locale}/></ToastProvider>;
+}
+
+function PreparedWorkspaceView({source,scope,locale}:{source:string|null;scope:PreparedWorkspaceScope|null;locale:string}) {
+  const ar=locale==='ar';
   const [liveReady,setLiveReady]=useState(false);
   const [dismissedBanner,setDismissedBanner]=useState(false);
   useEffect(()=>{

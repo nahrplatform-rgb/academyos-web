@@ -1,0 +1,30 @@
+{
+  "id": "Apex S38 family billing visual comparison",
+  "date": "2026-12-21",
+  "source": "local synthetic disposable PostgreSQL fixture",
+  "reference": {
+    "path": "design/apex-reference/local-pack/apex-complete/application.html",
+    "sha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+    "role": "Guardian",
+    "view": "Finance",
+    "interaction": "role menu → Guardian → Finance"
+  },
+  "candidate": {
+    "path": "apps/web/src/components/billing-workspace.tsx",
+    "sha256": "51bccc7c8831dc079114ca77e6e35c993858723cc6b5c1b468bfe7be76b4ff27",
+    "route": "/[locale]/workspace/[academy]/guardian/billing",
+    "actor": "synthetic Guardian with one granted payer child",
+    "interaction": "select linked child → read posted statement",
+    "amount": "synthetic 600.00 fictional units",
+    "viewport": "1440x1000 or 360x844 CSS pixels",
+    "theme": "Light"
+  },
+  "artifacts": {
+    "reference-en-1440-light.png": "caeefeaf79fb44757f48633ee4fafc72ef4cce703cf70896c076ed33f849db9f",
+    "reference-en-360-light.png": "dfe7e129d290b684789f723e46a2321c35b45e9145561cefb7a75672981f29c3",
+    "current-en-1440-light.png": "5a63cf8430bfe60e56fa7fa6f7649feafb7cf51592178343b2ce6f7404149633",
+    "current-en-360-light.png": "1f2848681d40f148a84ca34c361354eda36c4bd522baac50187d88a05f90657d",
+    "current-ar-1440-light.png": "072216669937fa97dc040a7338a31dabe11aba361685b5238094d177dd74ed21",
+    "current-ar-360-light.png": "84b1550535651082dcd436d384c4b973e55bcd281d27ac2fcd56ac3662decd85"
+  }
+}

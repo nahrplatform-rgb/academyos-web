@@ -86,6 +86,10 @@ export function ApexCommandSearch({
 
   useEffect(() => {
     const onGlobalKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey) return;
+      if (!open && event.target instanceof HTMLElement && (
+        event.target.isContentEditable || event.target.closest('input, textarea, select, [role=dialog], dialog')
+      )) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setOpen((prev) => {
@@ -98,7 +102,13 @@ export function ApexCommandSearch({
     };
     document.addEventListener('keydown', onGlobalKeyDown);
     return () => document.removeEventListener('keydown', onGlobalKeyDown);
-  }, []);
+  }, [open]);
+
+  useEffect(() => {
+    if (open && clampedIndex >= 0) {
+      linkRefs.current[clampedIndex]?.scrollIntoView({block: 'nearest'});
+    }
+  }, [open, clampedIndex]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -133,7 +143,7 @@ export function ApexCommandSearch({
       closeDialog();
       return;
     }
-    if (!results.length) return;
+    if (!results.length || event.target !== inputRef.current || event.nativeEvent.isComposing) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActiveIndex((prev) => (prev + 1) % results.length);
@@ -157,9 +167,10 @@ export function ApexCommandSearch({
         type="button"
         className="search"
         aria-haspopup="dialog"
-        aria-controls={dialogId}
+        aria-controls={open ? dialogId : undefined}
         aria-expanded={open}
-        aria-label={ar ? 'ابحث عن أي شيء (⌘K)' : 'Find anything (⌘K)'}
+        aria-label={ar ? 'ابحث عن أي شيء' : 'Find anything'}
+        aria-keyshortcuts="Meta+K Control+K"
         onClick={openDialog}
       >
         <svg
@@ -177,9 +188,7 @@ export function ApexCommandSearch({
           <path d="m16 16 5 5" />
         </svg>
         <span>{ar ? 'ابحث عن أي شيء' : 'Find anything'}</span>
-        <span className="kbd" aria-hidden="true">
-          ⌘ K
-        </span>
+        <span className="kbd" aria-hidden="true" data-kbd="⌘ K" />
       </button>
 
       <dialog
@@ -287,10 +296,10 @@ export function ApexCommandSearch({
                   }
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={(e) => {
+                    // The destination may take over navigation to ask about a draft.
+                    // Dismiss this modal even when its handler calls preventDefault.
+                    closeDialog();
                     onNavigate?.(e);
-                    if (!e.defaultPrevented) {
-                      closeDialog();
-                    }
                   }}
                 >
                   <div className="grow">

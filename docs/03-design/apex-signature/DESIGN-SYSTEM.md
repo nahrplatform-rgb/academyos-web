@@ -2,7 +2,7 @@
 
 ## 1. Decision and authority
 
-The user approved the Apex Signature prototype and Appearance Studio. This is the locked **visual and interaction benchmark**, not a new production feature approval. Preserve the exact approved visual base and existing interaction flows. The experience expansion uses that prototype's original `app.js` and `style.css` unchanged as its base, with a separate extension. The original Signature HTML remains untouched. All new domain surfaces are design candidates. Source authority: the receiving repository's current business rules, permission enforcement, tests, signed operation contracts and approved policy decisions. The November 28 ledger is a snapshot, not proof of the current repository or live deployment.
+Use the tokens below and the working shared components as the design baseline. Preserve personalization, density, type hierarchy, restrained material, logical RTL alignment and precise return. A pattern earns reuse through a successful rendered task. Adapt or rebuild a poor composition while preserving the authorized outcomes. The [journey review](UIUX-REFINEMENT.md) supersedes earlier prototype matching instructions. Historical packs remain private, immutable examples. They grant no product or data permissions.
 
 ### Non-negotiable defaults
 

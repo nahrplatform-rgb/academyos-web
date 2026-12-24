@@ -1,0 +1,24 @@
+[
+  {
+    "lang": "en",
+    "width": 1440,
+    "calls": [
+      "owner-list",
+      "owner-list",
+      "owner-list",
+      "owner-list",
+      "owner-list"
+    ]
+  },
+  {
+    "lang": "ar",
+    "width": 360,
+    "calls": [
+      "owner-list",
+      "owner-list",
+      "owner-list",
+      "owner-list",
+      "owner-list"
+    ]
+  }
+]

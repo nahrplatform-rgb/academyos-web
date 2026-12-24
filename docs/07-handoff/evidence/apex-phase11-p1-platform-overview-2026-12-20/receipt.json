@@ -1,0 +1,61 @@
+{
+  "step": "11.7 · Platform Owner P1",
+  "status": "local-verified",
+  "date": "2026-12-20",
+  "branch": "main",
+  "baseHead": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "productSha256": "e3f701b6798b0349098e7671d82e1681eeafeceb3874c57754546423b5678476",
+  "compiledBuild": {
+    "node": "v24.14.0",
+    "sourceHash": "51fb84aef1e0585290029b1bc68a9230f23de1f60f0f1009f1eefd26e9f026f4",
+    "artifactHash": "999a8a45432e0113999e1f8d3fd5e4af30b2e121c7da5da315ddab31cb4e0c0a"
+  },
+  "nodeVersion": "v24.14.0",
+  "changes": [
+    "apps/web/src/components/workspace-shell-context.tsx: aligned brand link aria-label (homeLabel) to include visible 'AcademyOS' text in EN and AR.",
+    "apps/web/src/components/apex/apex-command-search.tsx: aligned search trigger aria-label with visible text, added aria-keyshortcuts='Meta+K Control+K', scoped aria-controls to open state, and moved '⌘ K' visual hint into CSS ::after via data-kbd so it does not mismatch aria-label or duplicate aria-keyshortcuts.",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx: added filtered payment review queue (All / Claims awaiting review / Outstanding invoices synced with #commercial-claims and #commercial-invoices), inline Back to business overview link, Overview portfolio search and shared Select status filter with reset, and honest loaded-count status copy.",
+    "apps/web/src/components/platform-commerce-workspace.tsx: preserved filtered payment queue return hash (from=claims / from=invoices) and focus restoration via data-queue-key.",
+    "apps/web/src/app/globals.css: added portfolio overview toolbar, filtered queue bar, end-aligned attention amounts, nowrap ISO date formatting, and .apex-topbar .search .kbd::after.",
+    "scripts/apex/test_platform_destinations.mjs: added desktop portfolio search/status filter reset check, desktop Overview KPI -> #commercial-claims -> claim -> Back to #commercial-claims focus restore -> Overview flow, desktop Overview attention claim -> Back to Overview focus restore check, failed platform_overview read/retry check, and empty-state checks for portfolio, attention summary, and filtered #commercial-claims queue.",
+    "scripts/navigation/apex_shell.mjs and scripts/workspace-layout/test_ui.mjs: updated homeLabel assertion to match the accessible brand link name."
+  ],
+  "verification": {
+    "platformAuditChromium": {
+      "command": "node scripts/apex/platform-audit.mjs chromium capture",
+      "outputDir": "design/apex-reference/runs/platform-audit/chromium-uzlpuL",
+      "en1440x900": { "overflow": 0, "axeViolations": [] },
+      "ar390x844": { "overflow": 0, "axeViolations": [] }
+    },
+    "testPlatformDestinations": {
+      "command": "node scripts/apex/test_platform_destinations.mjs",
+      "result": "PASS (en & ar)",
+      "locales": ["en", "ar"],
+      "viewports": ["1440x900", "390x844"],
+      "themes": ["light", "dark"],
+      "screenshots": 85,
+      "academyOwnerDenials": ["platform_finance_summary (403 denied)", "commercial_audit (403 denied)"],
+      "emptyStateAndRetry": "PASS (failed platform_overview alert + Try again recovery; empty portfolio, attention, and filtered claims queue)"
+    },
+    "shellTests": {
+      "apexShell": "PASS (scripts/navigation/apex_shell.mjs, exit 0)",
+      "workspaceLayout": "PASS (scripts/workspace-layout/test_ui.mjs, PASS adaptive workspace production)"
+    },
+    "rootBuild": "PASS (npm run build && node scripts/verification/web-build.mjs --check under Node v24.14.0)",
+    "masterPlanAndValidators": "PASS (build_master_plan.py, validate_experience_execution.py, coverage.py)",
+    "diffCheck": "PASS (git diff --check)"
+  },
+  "visualInspection": [
+    "platform-destinations/overview-en-1440-light.png",
+    "platform-destinations/overview-en-1440-dark.png",
+    "platform-destinations/overview-ar-390-light.png",
+    "platform-destinations/payment-review-en-1440-light.png",
+    "platform-destinations/payment-review-ar-390-light.png"
+  ],
+  "openLimits": [
+    "Synthetic disposable fixture only; no hosted identity, real payments, external delivery or production promotion.",
+    "Full payment decision execution (approve/reject/stale/lost-reply) belongs to P3.",
+    "Cross-engine (WebKit/Firefox) re-audit of the updated command search label remains optional follow-up for P6.",
+    "S23 remains Owner-deferred; Guardian training/development opt-in remains unsupported."
+  ]
+}

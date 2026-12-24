@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n    0,\n-   1137,\n+   0,\n  ]\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-ph8FjI"
+}

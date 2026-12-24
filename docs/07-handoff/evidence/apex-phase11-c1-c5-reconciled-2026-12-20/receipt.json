@@ -1,0 +1,94 @@
+{
+  "schema": "apex-c1-c5-local-fixture-v1",
+  "date": "2026-12-20",
+  "product_sha256": "d7ef30ca741d9df35773c394d2b3011c30bb5671eeaa14fa38a266c40018d3ad",
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_cross_ledger_finance.mjs",
+  "runtime": {
+    "node": "v24.14.0",
+    "browser": "Playwright Chromium",
+    "database": "disposable PostgreSQL 17",
+    "application": "isolated local Next fixture"
+  },
+  "failure_investigation": {
+    "initial_observation": "owner_db.py apex_shared_event activation indexed state from a result that contained error=not_ready.",
+    "cause": "The fixture scheduled a same-day 22:30 Cairo event. At 2026-12-20 20:55 UTC, the local start time had passed, so the real publication operation refused activation.",
+    "correction": "The fixture now selects one of its existing synthetic timezones with local time nearest noon. It keeps the event on that same local day and at 22:30, preserving later attendance and compensation day matching.",
+    "product_source_changed": false
+  },
+  "results": [
+    {
+      "case": "C1",
+      "status": "passed",
+      "observed": "Admission, Owner acceptance/setup, plan assignment, invoice, private proof submission and Platform Owner review on one synthetic academy."
+    },
+    {
+      "case": "C2",
+      "status": "passed-with-open-product-gap",
+      "observed": "Trainer and linked Guardian refer to the same athlete/session. Guardian roster is denied. Later exact-link training access is fixture-seeded after denial because product consent/opt-in remains unsupported."
+    },
+    {
+      "case": "C3",
+      "status": "passed",
+      "observed": "Payer access, family billing and receipt stay separate from platform balances."
+    },
+    {
+      "case": "C4",
+      "status": "passed",
+      "observed": "The same published session receives verified coverage, approved Trainer compensation, partial fictional payout and matching own statement."
+    },
+    {
+      "case": "C5",
+      "status": "passed",
+      "observed": "Owner appearance preference persists across navigation/reload and returns to the originating task; Arabic RTL billing and account fence are checked."
+    }
+  ],
+  "limits": [
+    "Synthetic local fixture only.",
+    "No hosted identity, deployed service or physical device evidence.",
+    "Guardian consent/opt-in product path remains open.",
+    "S23 remains deferred; Apex completion and EX transition remain blocked.",
+    "This journey receipt does not close any of the 118 screen/page reconciliation rows."
+  ],
+  "artifacts": {
+    "guardian-billing-ar-390-light.png": {
+      "sha256": "8861b08e5d3b8048b84005b72ac85e5e8cf3c00d0bfaf0a5bb3b630e2a4d87f0",
+      "bytes": 143608
+    },
+    "guardian-billing-en-1440-light.png": {
+      "sha256": "549a3d1eb0a8b729260e4bad25f3947ed597fc777d1f65734fa5aec666179084",
+      "bytes": 407674
+    },
+    "owner-billing-ar-390-light.png": {
+      "sha256": "cfb2e54734f18f5b980c5eb48dfb24bd1c4801401c5a8a7a2aed711bdbfc18e2",
+      "bytes": 80818
+    },
+    "owner-billing-en-1440-light.png": {
+      "sha256": "5594187544b35a287af0ae9b63fd785448c2bc4fd1ecb95c2111600ee68c5f66",
+      "bytes": 297152
+    },
+    "platform-overview-ar-390-light.png": {
+      "sha256": "6dc19d829746d3cd14cc8b3126d9b5b63434beb4a17a4fb61fd422217f8fb169",
+      "bytes": 56283
+    },
+    "platform-overview-en-1440-light.png": {
+      "sha256": "d173a27a86104324f8e8220edc5caaf926823c1b2901a10344390ba06b72fd0a",
+      "bytes": 255196
+    },
+    "run.log": {
+      "sha256": "dc793a047edc2e54fa6dbbf8ad7954080210598a4481c7b468d0b52778abc634",
+      "bytes": 805
+    },
+    "shared-c1-c5-records.json": {
+      "sha256": "7b6c8c4b4f59222432e187083c8f9090618059286e151c030ef317e1557d9940",
+      "bytes": 1859
+    },
+    "shared-c1-owner-setup-en-1440.png": {
+      "sha256": "60ed57229b4ed8029957bc280d9590bdd52692ff7b228d2794adfffc23836068",
+      "bytes": 315422
+    },
+    "shared-c5-ar-billing-rtl-1440-midnight.png": {
+      "sha256": "a3fad0f93ec322db0fca9da98bd2ceb14bc7450ca3533c9a5600a9f76a705461",
+      "bytes": 304519
+    }
+  }
+}

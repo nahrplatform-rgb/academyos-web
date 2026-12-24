@@ -1,6 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import type { MouseEvent } from 'react';
+import WorkspacePanes from './workspace-panes';
+import { useConfirmDialog } from './ui/confirm-dialog';
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WorkspaceShell from './workspace-shell';
@@ -42,14 +46,27 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
   const serverSubject = useWorkspaceSubject();
   const { user } = useUser();
   const subject = serverSubject ?? user?.id ?? '';
+  return <SupportThread key={`${academy}:${subject}`} academy={academy} locale={locale} subject={subject} />;
+}
+
+function SupportThread({academy, locale, subject}: {academy: string; locale: string; subject: string}) {
   const readOwner = useWorkspaceReadOwner(subject || 'anonymous', academy);
   const { showToast } = useToast();
+  const { confirm } = useConfirmDialog();
+  const router = useRouter();
+  const [composing, setComposing] = useState(false);
+  const createButton = useRef<HTMLButtonElement>(null);
+  const subjectField = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [ticketSubject, setTicketSubject] = useState('');
   const [message, setMessage] = useState('');
-  const [reply, setReply] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const reply = selected ? drafts[selected] ?? '' : '';
+  const messageRead = useRef<AbortController | null>(null);
+  const [readError, setReadError] = useState<'list' | 'thread' | null>(null);
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -110,12 +127,16 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
   };
 
   const clearPrivate = useCallback(() => {
+    messageRead.current?.abort();
+    setDrafts({});
+    setReadError(null);
     setTickets([]);
     setSelected(null);
     setMessages([]);
   }, []);
 
-  const loadTickets = useCallback(async (forceFresh = false) => {
+  const loadTickets = useCallback(async () => {
+    setReadError(null);
     const controller = new AbortController();
     controllers.current.add(controller);
     try {
@@ -125,19 +146,13 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
             '/api/support',
             { action: 'list_tickets', academy_id: academy },
             controller.signal,
-            {
-              staleTime: 45_000,
-              forceFresh,
-              onRevalidated: (fresh) => {
-                if (alive.current && !controller.signal.aborted) {
-                  setTickets(Array.isArray(fresh) ? fresh : []);
-                }
-              },
-            },
+            {forceFresh: true},
           )
         : await call<Ticket[]>({ action: 'list_tickets' });
       if (!alive.current || controller.signal.aborted) return;
-      setTickets(Array.isArray(data) ? data : []);
+      if (!Array.isArray(data)) throw new ApiError('unavailable');
+      setTickets(data);
+      return data;
     } catch (e) {
       if (!alive.current || controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
       const code = e instanceof WorkspaceReadFailure
@@ -147,16 +162,20 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
         clearPrivate();
         setError('refused');
       } else {
-        setError('unknown');
+        setReadError('list');
       }
     } finally {
       controllers.current.delete(controller);
     }
   }, [academy, call, clearPrivate, readOwner, subject]);
 
-  const loadMessages = useCallback(async (ticketId: string, forceFresh = false) => {
+  const loadMessages = useCallback(async (ticketId: string) => {
+    messageRead.current?.abort();
+    setReadError(null);
+    setMessages([]);
     const controller = new AbortController();
     controllers.current.add(controller);
+    messageRead.current = controller;
     setMessagesLoading(true);
     try {
       const data = subject
@@ -165,19 +184,16 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
             '/api/support',
             { action: 'list_messages', academy_id: academy, ticket_id: ticketId },
             controller.signal,
-            {
-              staleTime: 45_000,
-              forceFresh,
-              onRevalidated: (fresh) => {
-                if (alive.current && !controller.signal.aborted) {
-                  setMessages(Array.isArray(fresh) ? fresh : []);
-                }
-              },
-            },
+            {forceFresh: true},
           )
         : await call<Message[]>({ action: 'list_messages', ticket_id: ticketId });
       if (!alive.current || controller.signal.aborted) return;
-      setMessages(Array.isArray(data) ? data : []);
+      if (!Array.isArray(data)) throw new ApiError('unavailable');
+      // Every ticket is created with a first message. An empty protected read
+      // also represents lost scope, so don't enable a reply or expose a draft.
+      if (!data.length) { clearPrivate(); setError('refused'); return false; }
+      setMessages(data);
+      return true;
     } catch (e) {
       if (!alive.current || controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
       const code = e instanceof WorkspaceReadFailure
@@ -187,11 +203,11 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
         clearPrivate();
         setError('refused');
       } else {
-        setError('unknown');
+        setReadError('thread');
       }
     } finally {
       controllers.current.delete(controller);
-      if (alive.current) setMessagesLoading(false);
+      if (alive.current && messageRead.current === controller) setMessagesLoading(false);
     }
   }, [academy, call, clearPrivate, readOwner, subject]);
 
@@ -204,7 +220,34 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     return () => { active = false; };
   }, [loadTickets]);
 
-  const closePending = () => setPending(null);
+  const locked = busy || Boolean(pending);
+  const dirty = Boolean(ticketSubject || message || Object.values(drafts).some(Boolean));
+  useEffect(() => {
+    if (!dirty && !locked) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = true; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty, locked]);
+
+  function guardNavigation(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (locked) { event.preventDefault(); return; }
+    if (!dirty) return;
+    event.preventDefault();
+    const href = event.currentTarget.getAttribute('href');
+    if (!href) return;
+    void confirm({
+      title: t('Leave support?', 'مغادرة الدعم؟'),
+      description: t('Unsent ticket and reply drafts will be discarded.', 'ستفقد مسودات التذاكر والردود غير المرسلة.'),
+      confirmLabel: t('Discard drafts', 'تجاهل المسودات'), cancelLabel: t('Keep editing', 'متابعة التحرير'),
+      tone: 'destructive',
+    }).then(discard => { if (discard && alive.current) router.push(href); });
+  }
+
+  const threadLocked = locked || loading || messagesLoading || Boolean(readError);
+  const closePending = () => {
+    if (error === 'uncommitted') { setPending(null); setError(null); }
+  };
 
   const fail = useCallback(async (e: unknown) => {
     const code = e instanceof ApiError ? e.code : 'unavailable';
@@ -214,7 +257,7 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     if (code === 'stale') {
       readOwner.invalidatePath('/api/support');
       setError('stale');
-      await loadTickets(true);
+      await loadTickets();
       return;
     }
     if (code === 'conflict') { setError('conflict'); return; }
@@ -229,23 +272,26 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     setPending(null);
     readOwner.invalidatePath('/api/support');
     if (p.kind === 'create') {
+      setComposing(false);
       setTicketSubject(''); setMessage('');
       showToast(ar ? 'تم إنشاء تذكرة الدعم.' : 'Support ticket created.', 'success');
-      await loadTickets(true);
       const ticketId = typeof data?.ticket_id === 'string' ? data.ticket_id : null;
-      if (ticketId) { setSelected(ticketId); await loadMessages(ticketId, true); }
-      requestAnimationFrame(() => headingRef.current?.focus());
+      setSelected(ticketId);
+      setMessages([]);
+      const saved = await loadTickets();
+      if (ticketId && saved?.some(ticket => ticket.id === ticketId) && await loadMessages(ticketId)) {
+        requestAnimationFrame(() => headingRef.current?.focus());
+      }
     } else if (p.kind === 'reply') {
-      setReply('');
+      setDrafts(previous => ({...previous, [p.ticketId]: ''}));
       showToast(ar ? 'تم إرسال الرد.' : 'Reply sent.', 'success');
-      await loadMessages(p.ticketId, true);
-      requestAnimationFrame(() => replyRef.current?.focus());
+      if (await loadMessages(p.ticketId)) requestAnimationFrame(() => replyRef.current?.focus());
     } else {
       showToast(
         p.kind === 'resolve' ? (ar ? 'تم تحديد التذكرة كمحلولة.' : 'Ticket marked resolved.') : (ar ? 'تمت إعادة فتح التذكرة.' : 'Ticket reopened.'),
         'success',
       );
-      await loadTickets(true);
+      await loadTickets();
     }
   }, [ar, loadMessages, loadTickets, readOwner, showToast]);
 
@@ -274,19 +320,19 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
   const createTicket = () => {
     const cleanSubject = ticketSubject.trim();
     const cleanMessage = message.trim();
-    if (!cleanSubject || !cleanMessage || busy) return;
+    if (!cleanSubject || !cleanMessage || threadLocked) return;
     submit({ kind: 'create', op: newOperation(), subject: cleanSubject, message: cleanMessage });
   };
 
   const sendReply = () => {
     const clean = reply.trim();
-    if (!selected || !clean || busy) return;
+    if (!selected || !clean || threadLocked) return;
     submit({ kind: 'reply', op: newOperation(), ticketId: selected, message: clean });
   };
 
   const changeStatus = (kind: 'resolve' | 'reopen') => {
     const ticket = tickets.find(item => item.id === selected);
-    if (!ticket || busy) return;
+    if (!ticket || threadLocked) return;
     submit({ kind, op: newOperation(), ticketId: ticket.id, version: ticket.version });
   };
 
@@ -299,9 +345,12 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
     try {
       const data = await call<Record<string, unknown>>({ action: 'reconcile', op: pending.op });
       if (!alive.current) return;
-      if (data?.error === 'not_found') { setError('uncommitted'); return; }
       await applyOutcome(pending, data);
     } catch (e) {
+      if (alive.current && e instanceof ApiError && e.code === 'not_found') {
+        setError('uncommitted');
+        return;
+      }
       if (alive.current) await fail(e);
     } finally {
       if (alive.current) setBusy(false);
@@ -309,46 +358,48 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
   };
 
   const selectTicket = async (id: string) => {
+    if (locked || loading) return;
+    setComposing(false);
     setSelected(id);
     setError(null);
-    await loadMessages(id);
-    requestAnimationFrame(() => headingRef.current?.focus());
+    if (await loadMessages(id)) requestAnimationFrame(() => headingRef.current?.focus());
   };
 
+  const retryRead = async () => {
+    if (readError === 'list') {
+      setLoading(true);
+      const list = await loadTickets();
+      setLoading(false);
+      if (!selected || !list?.some(ticket => ticket.id === selected)) return;
+    }
+    if (selected) await selectTicket(selected);
+  };
   const selectedTicket = tickets.find(ticket => ticket.id === selected) ?? null;
 
-  return (
-    <WorkspaceShell
-      role="owner"
-      module="operations"
-      locale={locale}
-      context={t('Academy Owner workspace', 'مساحة مالك الأكاديمية')}
-      title={t('Support', 'الدعم')}
-      homeHref={`/${locale}/workspace`}
-      languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/support`}
-      navigation={[{ href: `/${locale}/workspace/${academy}/support`, label: t('Support', 'الدعم'), current: true }]}
-      account={<UserButton />}
-    >
-      <section className="support-workspace" aria-busy={busy || undefined}>
-        <header className="apex-studio-head">
-          <div className="apex-studio-title">
-            <span className="apex-role-badge">{t('Internal support', 'الدعم الداخلي')}</span>
-            <h1>{t('Support', 'الدعم')}</h1>
-            <p className="support-scope">
-              {t('Send questions or report issues directly inside AcademyOS.',
-                'أرسل الأسئلة أو البلاغات مباشرة داخل AcademyOS.')}
-            </p>
-          </div>
-        </header>
-        <nav className="apex-tabs" aria-label={t('Settings and support', 'الإعدادات والدعم')}>
-          <Link href={`/${locale}/workspace/${academy}`} className="tab">
-            {t('Workspace setup', 'إعداد مساحة العمل')}
-          </Link>
-          <Link href={`/${locale}/workspace/${academy}/support`} className="tab active" aria-current="page">
-            {t('Support', 'الدعم')}
-          </Link>
-        </nav>
+  const otherAuthors = [...new Set(messages.map(row => row.author_id).filter(id => id !== subject))];
+  const author = (id: string) => id === subject ? t('You', 'أنت') :
+    `${t('Academy member', 'عضو الأكاديمية')} ${new Intl.NumberFormat(ar ? 'ar-EG' : 'en').format(otherAuthors.indexOf(id)+1)}`;
 
+  function closeThread() {
+    if (locked) return;
+    const source = selected;
+    messageRead.current?.abort();
+    setMessagesLoading(false);
+    setSelected(null);
+    setMessages([]);
+    if (readError === 'thread') setReadError(null);
+    requestAnimationFrame(() => {
+      const row = Array.from(list.current?.querySelectorAll('button') ?? []).find(item => item.dataset.ticket === source);
+      (row ?? createButton.current)?.focus();
+    });
+  }
+  function compose() {
+    if (locked) return;
+    closeThread();
+    setComposing(true);
+    requestAnimationFrame(() => subjectField.current?.focus());
+  }
+  const notices = <>
         {error && (
           <div role="alert" className="support-error apex-recovery-panel">
             <p>{errorText[error]}</p>
@@ -356,73 +407,32 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
               <div className="support-recovery">
                 <Button type="button" onClick={retry} disabled={busy}>{t('Retry same request', 'أعد المحاولة بنفس الطلب')}</Button>
                 <Button type="button" onClick={reconcile} disabled={busy}>{t('Check original operation', 'تحقق من العملية الأصلية')}</Button>
-                <Button type="button" className="ui-button-secondary" onClick={closePending} disabled={busy}>{t('Dismiss', 'تجاهل')}</Button>
+                {error === 'uncommitted' && <Button type="button" className="ui-button-secondary" onClick={closePending} disabled={busy}>{t('Dismiss', 'تجاهل')}</Button>}
               </div>
             )}
           </div>
         )}
 
-        {loading && tickets.length === 0 && !error ? (
-          <SkeletonPage variant="directory" delayMs={150} label={t('Loading support…', 'جارٍ تحميل الدعم…')} />
-        ) : (
-        <div className="support-columns">
-          <div className="support-column">
-            <section className="apex-focus-card apex-support-composer">
-              <h2>{t('New ticket', 'تذكرة جديدة')}</h2>
-              <label className="support-field">
-                <span>{t('Subject', 'الموضوع')}</span>
-                <Input value={ticketSubject} maxLength={200} onChange={e => setTicketSubject(e.target.value)} disabled={busy} />
-              </label>
-              <label className="support-field">
-                <span>{t('Message', 'الرسالة')}</span>
-                <textarea value={message} maxLength={4000} onChange={e => setMessage(e.target.value)} rows={3} disabled={busy} style={{ width: '100%' }} />
-              </label>
-              <div className="support-actions">
-                <Button type="button" className="primary" onClick={createTicket} disabled={busy || !ticketSubject.trim() || !message.trim()}>
-                  {busy && pending?.kind === 'create' ? t('Creating…', 'جارٍ الإنشاء…') : t('Create ticket', 'إنشاء تذكرة')}
-                </Button>
-              </div>
-            </section>
-
-            <section className="apex-planning-card apex-support-list-card">
-              <h2>{t('Tickets', 'التذاكر')}</h2>
-              {tickets.length === 0 ? (
-                <p className="support-empty">{t('No support tickets yet.', 'لا توجد تذاكر دعم بعد.')}</p>
-              ) : (
-                <ul className="support-list apex-support-list">
-                  {tickets.map(ticket => (
-                    <li key={ticket.id}>
-                      <button
-                        type="button"
-                        className={ticket.id === selected ? 'support-ticket apex-support-card support-ticket-selected' : 'support-ticket apex-support-card'}
-                        aria-current={ticket.id === selected ? 'true' : undefined}
-                        onClick={() => selectTicket(ticket.id)}
-                      >
-                        <span className="apex-support-card-subject">{ticket.subject}</span>
-                        <small className={`apex-role-badge apex-support-status is-${ticket.status}`}>{statusLabel(ticket.status)}</small>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
-
-          <div className="support-column support-thread">
-            <section className="apex-planning-card apex-support-thread-card">
-              {selectedTicket ? (
+        {readError && <div role="alert" className="support-error apex-recovery-panel">
+          <p>{readError === 'list' ? t('Tickets could not be loaded.', 'تعذّر تحميل التذاكر.') : t('Messages could not be loaded.', 'تعذّر تحميل الرسائل.')}</p>
+          <Button type="button" onClick={retryRead} disabled={locked || loading}>{t('Retry loading', 'إعادة التحميل')}</Button>
+        </div>}
+  </>;
+  const thread = <section className="support-conversation" aria-busy={busy || undefined}>
+    {selected && notices}
+    {readError === 'list' ? null : selectedTicket ? (
                 <>
                   <header className="apex-support-thread-head">
-                    <h2 ref={headingRef} tabIndex={-1}>{selectedTicket.subject} — {statusLabel(selectedTicket.status)}</h2>
+                    <h2 ref={headingRef} tabIndex={-1} dir="auto">{selectedTicket.subject} — {statusLabel(selectedTicket.status)}</h2>
                   </header>
-                  <div className="support-messages" role="log">
+                  <div className="support-messages" role="log" aria-busy={messagesLoading}>
                     {messagesLoading && messages.length === 0
                       ? <div style={{ display: 'grid', gap: 8 }}><Skeleton height={44} radius={10} /><Skeleton height={44} radius={10} /></div>
-                      : messages.length === 0
+                      : readError ? null : messages.length === 0
                         ? <p className="support-empty">{t('No messages in this ticket yet.', 'لا توجد رسائل في هذه التذكرة بعد.')}</p>
                         : messages.map(item => (
                         <article key={item.id} className="support-message apex-thread-item">
-                          <small className="apex-thread-meta">{item.author_id} · {new Date(item.created_at).toLocaleString(ar ? 'ar' : 'en')}</small>
+                          <small className="apex-thread-meta">{author(item.author_id)} · {new Date(item.created_at).toLocaleString(ar ? 'ar' : 'en')}</small>
                           <p dir="auto">{item.body}</p>
                         </article>
                       ))}
@@ -430,26 +440,112 @@ export default function SupportWorkspace({ locale, academy }: { locale: string; 
                   <div className="apex-support-reply">
                     <label className="support-field">
                       <span>{t('Reply', 'الرد')}</span>
-                      <textarea ref={replyRef} value={reply} maxLength={4000} onChange={e => setReply(e.target.value)} rows={2} disabled={busy} style={{ width: '100%' }} />
+                      <textarea ref={replyRef} value={messagesLoading || readError ? '' : reply} maxLength={4000} onChange={e => {
+                        const value = e.target.value;
+                        setDrafts(previous => ({...previous, [selectedTicket.id]: value}));
+                      }} rows={2} disabled={threadLocked} style={{ width: '100%' }} />
                     </label>
                     <div className="support-actions">
-                      <Button type="button" className="primary" onClick={sendReply} disabled={busy || !reply.trim()}>
+                      <Button type="button" className="primary" onClick={sendReply} disabled={threadLocked || !reply.trim()}>
                         {t('Send reply', 'إرسال الرد')}
                       </Button>
                       {selectedTicket.status !== 'resolved'
-                        ? <Button type="button" onClick={() => changeStatus('resolve')} disabled={busy}>{t('Resolve', 'حل')}</Button>
-                        : <Button type="button" onClick={() => changeStatus('reopen')} disabled={busy}>{t('Reopen', 'إعادة فتح')}</Button>}
+                        ? <Button type="button" onClick={() => changeStatus('resolve')} disabled={threadLocked}>{t('Resolve', 'حل')}</Button>
+                        : <Button type="button" onClick={() => changeStatus('reopen')} disabled={threadLocked}>{t('Reopen', 'إعادة فتح')}</Button>}
                     </div>
                   </div>
                 </>
               ) : (
                 <p className="support-empty">{t('Select a ticket to read and reply.', 'اختر تذكرة للقراءة والرد.')}</p>
               )}
+  </section>;
+
+  return (
+    <WorkspaceShell
+      role="owner"
+      module="operations"
+      locale={locale}
+      context={t('Academy workspace', 'مساحة الأكاديمية')}
+      title={t('Support', 'الدعم')}
+      homeHref={`/${locale}/workspace`}
+      languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/support`}
+      onNavigate={guardNavigation}
+      navigation={[{ href: `/${locale}/workspace/${academy}/support`, label: t('Support', 'الدعم'), current: true }]}
+      account={<UserButton />}
+    >
+      <WorkspacePanes arabic={ar} title={t('Ticket', 'التذكرة')} inspector={thread}
+        selected={Boolean(selected)} selectionKey={selected ?? ''} blocked={locked} onBack={closeThread}>
+        <section className="support-workspace" aria-busy={busy || undefined}>
+          <header className="task-header">
+            <div>
+              <span className="eyebrow">{t('Academy service', 'خدمة الأكاديمية')}</span>
+              <h1>{t('Support', 'الدعم')}</h1>
+              <p className="support-scope">
+                {t('Active members of this academy can read and reply to these tickets.',
+                  'يمكن للأعضاء النشطين في هذه الأكاديمية قراءة التذاكر والرد عليها.')}
+              </p>
+            </div>
+            <Button type="button" ref={createButton} className="primary" disabled={locked || loading || readError === 'list'} onClick={compose}>
+              {ticketSubject || message ? t('Continue ticket', 'متابعة التذكرة') : t('New ticket', 'تذكرة جديدة')}
+            </Button>
+          </header>
+          {!selected && notices}
+          {loading && tickets.length === 0 && !error ? (
+            <>
+              <p role="status">{t('Loading…', 'جارٍ التحميل…')}</p>
+              <SkeletonPage variant="directory" delayMs={150} label={t('Loading support…', 'جارٍ تحميل الدعم…')} />
+            </>
+          ) : readError !== 'list' && <>
+            {(composing || !tickets.length) && (
+              <section className="apex-focus-card apex-support-composer">
+              <h2>{t('New ticket', 'تذكرة جديدة')}</h2>
+              <label className="support-field">
+                <span>{t('Subject', 'الموضوع')}</span>
+                <Input ref={subjectField} value={ticketSubject} maxLength={200} onChange={e => setTicketSubject(e.target.value)} disabled={locked} />
+              </label>
+              <label className="support-field">
+                <span>{t('Message', 'الرسالة')}</span>
+                <textarea value={message} maxLength={4000} onChange={e => setMessage(e.target.value)} rows={3} disabled={locked} style={{ width: '100%' }} />
+              </label>
+              <div className="support-actions">
+                <Button type="button" className="primary" onClick={createTicket} disabled={threadLocked || !ticketSubject.trim() || !message.trim()}>
+                  {busy && pending?.kind === 'create' ? t('Creating…', 'جارٍ الإنشاء…') : t('Create ticket', 'إنشاء تذكرة')}
+                </Button>
+                {tickets.length > 0 && <Button type="button" disabled={locked} onClick={() => {
+                  setComposing(false);
+                  createButton.current?.focus();
+                }}>{t('Back to tickets', 'العودة إلى التذاكر')}</Button>}
+              </div>
             </section>
-          </div>
-        </div>
-        )}
-      </section>
+            )}
+            <section className="apex-planning-card apex-support-list-card">
+              <h2 className="visually-hidden">{t('Tickets', 'التذاكر')}</h2>
+              {error === 'refused' ? null : tickets.length === 0 ? (
+                <p className="support-empty">{t('No support tickets yet.', 'لا توجد تذاكر دعم بعد.')}</p>
+              ) : (
+                <ul ref={list} className="support-list apex-support-list">
+                  {tickets.map(ticket => (
+                    <li key={ticket.id}>
+                      <button type="button" data-ticket={ticket.id} className="support-ticket apex-support-card"
+                        aria-current={ticket.id === selected ? 'true' : undefined} disabled={locked || loading}
+                        onClick={() => selectTicket(ticket.id)}>
+                        <span className="apex-support-card-subject" dir="auto">{ticket.subject}</span>
+                        <small>
+                          {drafts[ticket.id] && <span>{t('Unsent reply', 'رد غير مرسل')} · </span>}
+                          <span className={`apex-role-badge apex-support-status is-${ticket.status}`}>{statusLabel(ticket.status)}</span>
+                        </small>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>}
+          <Link href={`/${locale}/workspace/${academy}`} onClick={guardNavigation} className="btn">
+            {t('Workspace setup', 'إعداد مساحة العمل')}
+          </Link>
+        </section>
+      </WorkspacePanes>
     </WorkspaceShell>
   );
 }

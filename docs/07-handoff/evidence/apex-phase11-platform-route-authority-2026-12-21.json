@@ -1,0 +1,108 @@
+{
+  "schema": "apex-phase11-platform-route-authority-v1",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "a9f09bc956d3dc1aef92c7a12bb24eb6dc4ad7e8ae188d4fea14a77604c16872"
+  },
+  "method": "Read-only source, SQL and action-matrix reconciliation. UI/API negative checks use the disposable local PostgreSQL fixture in the linked current-source P6 receipt.",
+  "action_id_reconciliation": {
+    "screen_ids": [
+      "S06",
+      "S07",
+      "S10"
+    ],
+    "action_matrix": "docs/06-delivery/app-implementation-action-matrix.csv",
+    "matching_rows": {
+      "S06": [],
+      "S07": [],
+      "S10": []
+    },
+    "design_relationships": {
+      "S06": {
+        "experience_pattern": "XP02",
+        "workflow_ids": [
+          "W05"
+        ]
+      },
+      "S07": {
+        "experience_pattern": "XP07",
+        "workflow_ids": [
+          "W03",
+          "W05",
+          "W06"
+        ]
+      },
+      "S10": {
+        "experience_pattern": "XP19",
+        "workflow_ids": []
+      }
+    },
+    "decision": "No direct implementation action IDs exist for these screen IDs. J20-A01 maps S08, S09 and S45, so it is not assigned to S06/S07/S10. No action ID was invented."
+  },
+  "screens": {
+    "S06": {
+      "label": "Platform overview and entry routing",
+      "routes": [
+        "/[locale]/platform",
+        "/[locale]/platform/commerce#commercial-overview"
+      ],
+      "actor": "Signed-in Platform Owner. Both pages call auth.protect. Platform data is additionally checked by the current server subject against an active platform grant through academy.m1_platform.",
+      "handlers": [
+        "POST /api/platform-commerce action=context view=platform",
+        "POST /api/platform-commerce action=platform_overview",
+        "public.x23_context_v1",
+        "academy.x30_platform_overview"
+      ],
+      "fields": "Overview projection contains total/active/outstanding/pending counts, up to 12 non-demo academy rows (id, name, setup, plan version, monthly price, due date, status and period end), up to 12 outstanding invoice summaries, up to 12 pending claim summaries, a bounded recent commercial-event summary and demo lifecycle counts. These are current permitted fictional commercial fields, not service health or job outcomes.",
+      "denial": "Current P6 synthetic fixture returns HTTP 403 with no projection to an Academy Owner for platform overview, finance summary and commercial audit. A selected-academy context request with an academy UUID also returns 403 and no projection.",
+      "return": "The current workspace has an explicit Academy admission destination at /[locale]/platform. Browser history and in-app section navigation retain the commercial destination.",
+      "open": "Full S06 screen/action acceptance remains open because no direct action ID is mapped, not because the existing routes or projection are absent. Hosted, device, human, independent and Owner evidence remain separate."
+    },
+    "S07": {
+      "label": "Selected academy detail",
+      "route": "/[locale]/platform/commerce?academy=<UUID>&from=<origin>&view=billing&section=<plan|billing|usage|finance>&invoice=<optional UUID>#academy-billing",
+      "actor": "Platform Owner for platform context. The selected academy UUID is validated by the page, and current server RPC permission is checked independently. Academy Owner requests cannot read platform-selected academy context.",
+      "handler": "The Academies portfolio uses onAcademyOpen/changeAcademy and history.pushState. Its API read begins with action=context, view=platform and the selected academy UUID. Feature-specific plan, benefit-migration, completion, billing and finance reads use their existing guarded handlers.",
+      "fields": "Current commercial directory uses actual academy UUID, name, setup state, plan version, price, due date and status. Selected details use existing academy subscription, invoice, claim, prepaid, usage and finance projections as their checked handlers allow. No name-based join or new cross-tenant data grant was added.",
+      "denial": "The current P6 negative control requests platform context with a selected academy UUID as an Academy Owner and observes 403 with no private projection or gateway write.",
+      "return": "from, view, section, invoice and hash preserve the originating directory/queue/admission/audit context; tested browser history, Back, row focus, filters and search restoration.",
+      "open": "No direct action ID is mapped to S07. Full route variants and all-owner acceptance remain open."
+    },
+    "S10": {
+      "label": "Operational jobs / audit",
+      "current_route": "/[locale]/platform/commerce#commercial-demos-audit with the preserved #commercial-audit deep link",
+      "actor": "Platform Owner. commercial_audit routes to public.x30_commercial_audit and academy.x30_commercial_audit, which require academy.m1_platform.",
+      "current_handler": "POST /api/platform-commerce action=commercial_audit accepts an optional academy UUID, bigint before cursor and constrained action filter. The UI currently sends before for pagination. The projection returns up to 20 matching commercial/prepaid audit rows with event/action, timestamp, academy id/name, operation id, total and next cursor.",
+      "denial": "The current P6 synthetic fixture observes 403/no projection for Academy Owner commercial_audit.",
+      "return": "Audit academy links preserve from=audit and selected academy billing returns to Demos and audit.",
+      "unsupported_scope": "The current projection is commercial-only. It has no job outcome, service identity/health, status, cost, backup, recovery or incident feed and no time/status/service filters. No general operations projection or existing authorized action supplies those fields. The P5 jobs/operations scope therefore remains open.",
+      "open": "No direct action ID or workflow ID is mapped to S10. Do not relabel commercial events as jobs and do not implement invented projections or privileges."
+    }
+  },
+  "verification": {
+    "receipt": "docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-24/receipt.json",
+    "test": "scripts/apex/test_platform_destinations.mjs",
+    "result": "Current-source P6 run 24 passed the six Platform Owner areas in EN/AR, five widths and Light/Dark; selected overview captures match 1440x960. The selected return label stays on one line, the three 44px inspector controls remain grouped below it, return focus restores, and Academy Owner receives 403/no-projection. S06/S07/S10 remain open. Visual comparison record: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-24/s06-visual-comparison.md."
+  },
+  "source_fingerprints": {
+    "apps/web/src/app/[locale]/platform/page.tsx": "306f96ead178b00e2302b7cf6b2bd9a3a61b4f837a266666243d984b654e153f",
+    "apps/web/src/app/[locale]/platform/commerce/page.tsx": "e93ff28423f10781791056d263d1b857ff49b32bc155b876ea7bb4beed7b784b",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "3b1c5393569cb9a962e0eb10b14a98869742d72defcd419f0ff8eb78c2a165c2",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "ab73c39d86cf38d215fc338168ad10b00e659f10bc92b6a1af30b90c6f23098a",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/lib/platform-commerce.ts": "69f092475fba02492e15a579db510d528d32e87851f9277abcbb8f49400abdee",
+    "apps/web/src/lib/onboarding-gateway.ts": "7324d060449cc794f64fe2f3af79545a6a6e27df27e08973d48b46bf70a70bdb",
+    "supabase/migrations/20261022130955_controlled_onboarding_m1.sql": "16f1a42056322ba3fe64c3e19b27e0c59d57e1e03bca9f967e05db1a17a08dce",
+    "supabase/migrations/20261122075500_ex23_platform_commerce.sql": "ee40dd05ea4455f20198686c57328e0c0193c1b2f14b168bc3274c8003437c50",
+    "supabase/migrations/20261210120000_ex30_platform_owner_overview.sql": "715cc149e39b979f81d001e036e016134accd9222d1832be4e8b495679f46a98",
+    "supabase/migrations/20261211120000_ex30_capacity_limits_and_audit.sql": "ab87a11c8eb03ab28339fc648b5e565932a4eefd80846d2a3f12704e0c9772e8",
+    "supabase/migrations/20261221153000_apex_platform_portfolio_values.sql": "35575be4acd9de3a56df4fbc39e788b1ff930a1b8fc3cd5192b0b49cefa77d77",
+    "docs/03-design/apex-signature/experience/screens.csv": "db64c17e281b876f10ade8db188b6ac19cd46595239d55f2863df25bdf3831d5",
+    "docs/06-delivery/app-implementation-action-matrix.csv": "8889c7e1a05de12d5cc28bd0698bee999d86b20a7f83ef32dab9c0e1754f44ff",
+    "apps/web/src/app/globals.css": "14f3a826e86a03eb0eb57d9c8ee06bb191a3a274b5392da266f161d77925dc5e",
+    "scripts/apex/test_platform_destinations.mjs": "e6c677a57924e3dc3e3780fa5b3b12da131339a3b9f4e5fc2bb2559b2f89f063"
+  },
+  "state": "S06, S07 and S10 remain open. Run 24 adds matched-size local visual and interaction evidence, including the selected-inspector return correction. No direct action IDs or additional operations data authority were added."
+}

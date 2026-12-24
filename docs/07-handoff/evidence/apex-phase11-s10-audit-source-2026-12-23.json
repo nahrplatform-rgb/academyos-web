@@ -1,0 +1,43 @@
+{
+  "schema": "apex-s10-commercial-audit-source-reconciliation-v1",
+  "recordedAtUtc": "2026-12-23T02:34:12Z",
+  "result": "current_source_reconciled_partial",
+  "sourceSha256": {
+    "apps/web/src/app/[locale]/platform/commerce/page.tsx": "563a410ff7311f48577995fe7604cef46a3cf1e2b443246d075d2f6cf16fa327",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/lib/platform-commerce.ts": "69f092475fba02492e15a579db510d528d32e87851f9277abcbb8f49400abdee",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "ab73a41176d0b28b924c7de7fe713222320d5bcbb06354adb1a662355aa84bf6",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "6be3b1909f4b01fb0e2e879f16350965c33b28f86785f05fc86553262595a856",
+    "supabase/migrations/20261211120000_ex30_capacity_limits_and_audit.sql": "ab87a11c8eb03ab28339fc648b5e565932a4eefd80846d2a3f12704e0c9772e8",
+    "supabase/migrations/20261022130955_controlled_onboarding_m1.sql": "16f1a42056322ba3fe64c3e19b27e0c59d57e1e03bca9f967e05db1a17a08dce",
+    "scripts/apex/test_platform_destinations.mjs": "67a090830ceaada30d4c473e7a30a4c30b2a4f606efc69394b1e80b8aeb80c57",
+    "docs/03-design/apex-signature/experience/screens.csv": "db64c17e281b876f10ade8db188b6ac19cd46595239d55f2863df25bdf3831d5",
+    "docs/06-delivery/app-implementation-action-matrix.csv": "8889c7e1a05de12d5cc28bd0698bee999d86b20a7f83ef32dab9c0e1754f44ff"
+  },
+  "route": "/[locale]/platform/commerce#commercial-demos-audit with preserved #commercial-audit route",
+  "authority": "API delegates commercial_audit to x30_commercial_audit. The database function calls m1_platform(), rejects non-demo tenant selection outside platform scope and constrains filters/cursors.",
+  "projection": [
+    "Up to 20 event rows per cursor page for platform_commerce.* and platform_prepaid.* only.",
+    "Fields are event/action, timestamp, academy id/name and operation id.",
+    "The current route suite passed EN/AR, five widths, Light/Dark, synthetic demo lifecycle, audit filtering/selection, retry and Academy Owner 403/no-projection."
+  ],
+  "unsupported": [
+    "General job runs/outcomes",
+    "Service identity, health or status",
+    "Operational cost",
+    "Incidents",
+    "Backup state",
+    "Recovery readiness or result"
+  ],
+  "evidence": [
+    "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json",
+    "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/comparison.md",
+    "docs/07-handoff/evidence/apex-phase11-platform-route-authority-2026-12-21.json is historical for route-source fingerprints; this audit and run-03 are current."
+  ],
+  "decision": "Keep the dedicated commercial demo/audit destination and its existing permissions. Do not relabel commercial events as general platform operations or add unauthorized metrics/data sources.",
+  "open": [
+    "No direct action ID is mapped to S10.",
+    "The actor and general operations projections are absent.",
+    "Hosted identity, device, human and Owner acceptance remain separate and open."
+  ]
+}

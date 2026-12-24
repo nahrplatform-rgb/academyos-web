@@ -44,6 +44,18 @@ function sequence(value: unknown) {
   return value;
 }
 
+function generationScope(value: unknown) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 50) throw new BillingInputError();
+  const seen = new Set<string>();
+  return value.map(item => {
+    const row = object(item, ['player', 'link']);
+    const player = id(row.player), link = id(row.link);
+    if (seen.has(player)) throw new BillingInputError();
+    seen.add(player);
+    return { player, link };
+  });
+}
+
 const read = (rpc: string, args: Record<string, unknown>) => ({ rpc, args, mutating: false });
 
 export function billingRequest(input: unknown) {
@@ -69,6 +81,17 @@ export function billingRequest(input: unknown) {
     case 'preview':
       object(input, [...scope, 'month']);
       return read('f21_preview_v1', { a, p: id(request.player), l: id(request.link), m: month(request.month) });
+    case 'generationPreview':
+      object(input, [...common, 'month', 'scope']);
+      return read('f21_generation_preview_v1', {
+        a, m: month(request.month), scope_input: generationScope(request.scope)
+      });
+    case 'generationRun':
+      object(input, [...common, 'run']);
+      return read('f21_generation_read_v1', { a, run: id(request.run) });
+    case 'generationProcess':
+      object(input, [...common, 'run']);
+      return { rpc: 'f21_generation_process_v1', args: { a, run: id(request.run) }, mutating: true };
     case 'operation':
       object(input, mutation);
       return { rpc: 'f21_operation_v1', args: { a, p: id(request.player), l: id(request.link), op: id(request.operation) }, mutating: true };
@@ -93,6 +116,19 @@ export function billingRequest(input: unknown) {
       if (typeof request.review !== 'string' || !/^[a-f0-9]{64}$/.test(request.review)) throw new BillingInputError();
       payload = { month: month(request.month), review: request.review };
       break;
+    case 'generationStart': {
+      object(input, [...common, 'month', 'scope', 'review', 'operation']);
+      const frozenReview = request.review;
+      if (typeof frozenReview !== 'string' || !/^[a-f0-9]{64}$/.test(frozenReview)) throw new BillingInputError();
+      return {
+        rpc: 'f21_generation_start_v1',
+        args: {
+          a, m: month(request.month), scope_input: generationScope(request.scope),
+          review: frozenReview, op: id(request.operation)
+        },
+        mutating: true
+      };
+    }
     case 'receipt': {
       object(input, [...mutation, 'received', 'method', 'reference', 'amount', 'allocations']);
       const reference = boundedText(request.reference ?? '', 120);

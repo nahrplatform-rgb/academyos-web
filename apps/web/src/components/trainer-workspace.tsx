@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { SignInButton, SignUpButton, UserButton, useUser } from '@clerk/nextjs';
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import WorkspaceShell, { PublicWorkspace } from './workspace-shell';
+import AppointmentDirectory from './appointment-directory';
 import WorkspacePanes from './workspace-panes';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
 import { useToast } from './ui/toast';
@@ -100,11 +101,12 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
     const [email, setEmail] = useState(''), [confirmed, setConfirmed] = useState(false), [reason, setReason] = useState(''), [inspected, setInspected] = useState<Appointment | null>(null), [selected, setSelected] = useState<Appointment | null>(null), [review, setReview] = useState<Command | null>(null);
     const [busy, setBusy] = useState(true), [refreshing, setRefreshing] = useState(false), [error, setError] = useState(''), [unknown, setUnknown] = useState(false), [blocked, setBlocked] = useState(false);
     const readInFlight = useRef(false);
+    const [pageAfter, setPageAfter] = useState<string>();
     const appointmentOpener = useRef<HTMLButtonElement | null>(null);
     const creationOpener = useRef<HTMLButtonElement>(null);
     const active = useRef(true), locked = useRef(false), generation = useRef(0), controllers = useRef(new Set<AbortController>()), operation = useRef<string | null>(null), heading = useRef<HTMLHeadingElement>(null);
     const storageKey = `academyos:trainer:${subject}:${mode}:${academy ?? 'invitation'}`;
-    function wipe() { setDraftOpen(false); setBranch(null); setAppointments([]); setProfile(null); setInvite(null); setSelected(null); setInspected(null); setEmail(''); setName(''); setReason(''); setReview(null); setConfirmed(false); }
+    function wipe() { setPageAfter(undefined); setDraftOpen(false); setBranch(null); setAppointments([]); setProfile(null); setInvite(null); setSelected(null); setInspected(null); setEmail(''); setName(''); setReason(''); setReview(null); setConfirmed(false); }
     function fail(e: unknown) { if (!active.current)
         return; const code = e instanceof Failure ? e.code : 'unavailable'; setError(code); if (code === 'denied' || code === 'setup_required') {
         wipe();
@@ -154,16 +156,8 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
                             '/api/trainers',
                             { action: 'owner-list', ...(after ? { after } : {}) },
                             c.signal,
-                            {
-                                staleTime: 45_000,
-                                forceFresh,
-                                onRevalidated: (fresh) => {
-                                    if (!active.current || ticket !== generation.current) return;
-                                    setBranch(fresh.branch ?? null);
-                                    setAppointments(fresh.items ?? []);
-                                    setMore(Boolean(fresh.more));
-                                },
-                            },
+                            // Always recheck authority before displaying a page of recipients.
+                            {forceFresh: true},
                         );
                     } catch (e) {
                         if (e instanceof WorkspaceReadFailure) throw new Failure(e.status === 401 || e.status === 403 || e.code === 'denied' ? 'denied' : e.code);
@@ -177,8 +171,16 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
                 if (ticket !== generation.current)
                     return;
                 setBranch(r.branch ?? null);
-                if (inspect) setInspected(r.items?.[0] ?? null); else setAppointments(r.items ?? []);
-                setMore(Boolean(r.more));
+                if (inspect) {
+                    const item = r.items?.find(row => row.id === inspect);
+                    if (!item) throw new Failure('unavailable');
+                    setInspected(item);
+                } else {
+                    setInspected(null);
+                    setPageAfter(after);
+                    setAppointments(r.items ?? []);
+                    setMore(Boolean(r.more));
+                }
             }
             else if (mode === 'trainer') {
                 let r: Result<Appointment>;
@@ -224,7 +226,7 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
         }
         catch (e) {
             if (e instanceof DOMException && e.name === 'AbortError') return;
-            if (ticket === generation.current) { setAppointments([]); setProfile(null); setInvite(null); fail(e); }
+            if (ticket === generation.current) { setInspected(null); setMore(false); setAppointments([]); setProfile(null); setInvite(null); fail(e); }
         }
         finally {
             if (active.current && ticket === generation.current) { readInFlight.current = false; setBusy(false); setRefreshing(false); }
@@ -380,13 +382,28 @@ function TrainerJourney({ locale, mode, academy, subject }: Props & {
     </>;
     return <WorkspaceShell role={mode==='trainer'?'trainer':mode==='owner'?'owner':'workspace'} module="people" locale={locale} context={mode === 'trainer' ? t('Trainer workspace', 'مساحة المدرب') : t('Academy workspace', 'مساحة الأكاديمية')} title={title} homeHref={`/${locale}/workspace`} languageHref={`/${ar ? 'en' : 'ar'}/${path}`} onNavigate={navigate} account={<UserButton />} navigation={[...(mode === 'trainer' ? [{href:`/${locale}/workspace/${academy}/trainer/home`,label:t('Home','الرئيسية')},{href:`/${locale}/workspace/${academy}/trainer/calendar`,label:t('Calendar','التقويم')}] : []), { href: `/${locale}/workspace`, label: t('Your workspaces', 'مساحات العمل') }, ...(mode === 'owner' ? [{ href: `/${locale}/workspace/${academy}/staff`, label: title, current: true }, { href: `/${locale}/workspace/${academy}`, label: t('Initial setup', 'الإعداد الأولي') }] : [])]}>
  <WorkspacePanes arabic={ar} title={draftOpen && !review ? t('New appointment','دعوة جديدة') : review ? t('Confirm appointment','تأكيد الدعوة') : t('Appointment details','تفاصيل الدعوة')} inspector={inspector} selected={Boolean(unknown || review || selected || inspected || draftOpen)} onBack={closeInspector} selectionKey={review ? 'review' : selected?.id ?? inspected?.id ?? (draftOpen ? 'draft' : '')} blocked={busy || unknown}>
- <header className="task-header apex-studio-head"><div><span className="apex-role-badge">{mode === 'owner' ? t('Staff access', 'صلاحية الطاقم') : mode === 'invitation' ? t('Invitation review', 'مراجعة الدعوة') : t('Staff profile', 'الملف الوظيفي')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1></div>{!unknown && mode === 'owner' && <div className="read-toolbar">{isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}<Button disabled={busy || refreshing} onClick={() => { if (email || reason || review) { setReview(null); setConfirmed(false); showToast(t('Draft retained. Recheck current state before confirming.', 'حُفظت المسودة في الذاكرة. أعد التحقق قبل التأكيد.'), 'info'); } void load(undefined, undefined, '', true, true); }}>{t(error ? 'Try again' : 'Refresh', error ? 'حاول مجدداً' : 'تحديث')}</Button></div>}{mode !== 'owner' && !unknown && <div className="read-toolbar">{isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}<Button disabled={busy || refreshing} onClick={() => void load(undefined, undefined, '', true, true)}>{t(error ? 'Try again' : 'Refresh', error ? 'حاول مجدداً' : 'تحديث')}</Button></div>}</header>{mode === 'owner' && branch && <p className="scope-line"><strong>{branch.branch_name}</strong><span>{t('Trainer appointments','تعيينات المدربين')}</span></p>}{mode !== 'owner' && !unknown && !review && error && <p role="alert" className="journey-error">{errorText[error] ?? errorText.unavailable}</p>} {initialLoading && <SkeletonPage variant="directory" delayMs={150} label={t('Loading…', 'جارٍ التحميل…')} />} {!initialLoading&&!unknown&&!blocked&&!review&&mode==='invitation'&&invite&&<section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Pending review','قيد المراجعة')}</span><h2>{invite.display_name}</h2><p>{t('Trainer','مدرب')} · {invite.branch_name}</p><p>{scope}</p>{invite.state==='accepted'?<Link className="button" href={`/${locale}/workspace/${invite.academy_id}/trainer`}>{t('Open staff profile','فتح الملف الوظيفي')}</Link>:<Button onClick={()=>setReview({action:'accept'})}>{t('Review acceptance','مراجعة القبول')}</Button>}</section>}
+ <header className={mode==='owner'?'task-header people-directory-header':'task-header apex-studio-head'}><div><span className={mode==='owner'?'eyebrow':'apex-role-badge'}>{mode === 'owner' ? t('Staff access', 'صلاحية الطاقم') : mode === 'invitation' ? t('Invitation review', 'مراجعة الدعوة') : t('Staff profile', 'الملف الوظيفي')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1>{mode==='owner' && branch && <p><bdi>{branch.branch_name}</bdi></p>}</div>{!unknown && mode === 'owner' && <div className="read-toolbar">{isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}<Button disabled={busy || refreshing} onClick={() => { if (email || reason || review) { setReview(null); setConfirmed(false); showToast(t('Draft retained. Recheck current state before confirming.', 'حُفظت المسودة في الذاكرة. أعد التحقق قبل التأكيد.'), 'info'); } void load(undefined, undefined, '', true, true); }}>{t(error ? 'Try again' : 'Refresh', error ? 'حاول مجدداً' : 'تحديث')}</Button></div>}{mode !== 'owner' && !unknown && <div className="read-toolbar">{isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}<Button disabled={busy || refreshing} onClick={() => void load(undefined, undefined, '', true, true)}>{t(error ? 'Try again' : 'Refresh', error ? 'حاول مجدداً' : 'تحديث')}</Button></div>}</header>{mode !== 'owner' && !unknown && !review && error && <p role="alert" className="journey-error">{errorText[error] ?? errorText.unavailable}</p>} {initialLoading && <SkeletonPage variant="directory" delayMs={150} label={t('Loading…', 'جارٍ التحميل…')} />} {!initialLoading&&!unknown&&!blocked&&!review&&mode==='invitation'&&invite&&<section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Pending review','قيد المراجعة')}</span><h2>{invite.display_name}</h2><p>{t('Trainer','مدرب')} · {invite.branch_name}</p><p>{scope}</p>{invite.state==='accepted'?<Link className="button" href={`/${locale}/workspace/${invite.academy_id}/trainer`}>{t('Open staff profile','فتح الملف الوظيفي')}</Link>:<Button onClick={()=>setReview({action:'accept'})}>{t('Review acceptance','مراجعة القبول')}</Button>}</section>}
  {!initialLoading&&!unknown&&!blocked&&!error&&!review&&mode==='trainer'&&profile&&<section className="journey-card apex-planning-card"><span className="apex-role-badge">{t('Active appointment','تعيين نشط')}</span><h2>{profile.display_name}</h2><p>{t('Trainer','مدرب')} · {profile.branch_name}</p><p>{scope}</p><div className="journey-actions" style={{ gap: 10 }}><Link className="button primary" style={{ minBlockSize: '48px', display: 'inline-flex', alignItems: 'center' }} href={`/${locale}/workspace/${academy}/trainer/home`}>{t('Today','اليوم')}</Link><Link className="button" style={{ minBlockSize: '48px', display: 'inline-flex', alignItems: 'center' }} href={`/${locale}/workspace/${academy}/trainer/schedule`}>{t('My sessions','تدريباتي')}</Link><Link className="button" style={{ minBlockSize: '48px', display: 'inline-flex', alignItems: 'center' }} href={`/${locale}/workspace/${academy}/attendance/scan`}>{t('Attendance & QR','الحضور وQR')}</Link><Link className="button" style={{ minBlockSize: '48px', display: 'inline-flex', alignItems: 'center' }} href={`/${locale}/workspace/${academy}/trainer/compensation`}>{t('Hours & earnings','الساعات والمستحقات')}</Link><Link className="button" style={{ minBlockSize: '48px', display: 'inline-flex', alignItems: 'center' }} href={`/${locale}/workspace/${academy}/development`}>{t('Development feedback','ملاحظات التطور')}</Link></div></section>}
  {error && !unknown && !review && !selected && !draftOpen && mode === 'owner' && <p role="alert" className="notice error">{errorText[error] ?? errorText.unavailable}</p>}
 
  {!initialLoading && !unknown && !blocked && mode === 'owner' && branch && <>
 
- <section className="journey-card apex-planning-card"><div className="section-heading"><h2>{t('Saved appointments','التعيينات المحفوظة')}</h2><Button ref={creationOpener} className="button" disabled={busy || unknown || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setSelected(null);setInspected(null);setDraftOpen(true);}}>{t('Invite trainer','دعوة مدرب')}</Button></div>{!error && appointments.length===0 && <p>{t('No appointments on this page.','لا توجد تعيينات في هذه الصفحة.')}</p>}{appointments.length > 0 && <table className="workspace-table"><caption className="visually-hidden">{t('Saved appointments','التعيينات المحفوظة')}</caption><thead><tr><th>{t('Appointment','التعيين')}</th><th>{t('Current state','الحالة الحالية')}</th><th>{t('Actions','الإجراءات')}</th></tr></thead><tbody>{appointments.map(v=><tr key={v.id} className={inspected?.id===v.id||selected?.id===v.id?'selected':undefined}><th scope="row"><Button onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setInspected(v);setSelected(null);}}>{v.display_name}</Button><p>{v.branch_name}</p></th><td><bdi dir="ltr">{v.recipient.replace(/^(.).*@/,'$1***@')}</bdi><p>{state(v.state)}</p><p>{delivery(v.delivery)}</p><p>{new Date(v.expires_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'UTC'})} UTC</p></td><td><div className="journey-actions"><Button onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);void load(undefined,v.id);}}>{t('Inspect exact recipient','فحص المستلم المحدد')}</Button>{['pending','accepted'].includes(v.state)&&<Button onClick={event=>{appointmentOpener.current = event.currentTarget; setDraftOpen(false);setSelected(v);setReason('');setReview(null);}}>{v.state==='accepted'?t('End appointment','إنهاء التعيين'):t('Revoke invitation','إلغاء الدعوة')}</Button>}{v.state==='pending'&&['queued','failed'].includes(v.delivery)&&<Button onClick={() => { setSelected(v); setReview({ action: 'retry', invitation: v.id, version: v.version }); }}>{t('Review delivery retry','مراجعة إعادة الإرسال')}</Button>}</div></td></tr>)}</tbody></table>}{more&&<Button onClick={()=>void load(appointments.at(-1)?.id)}>{t('Next page','الصفحة التالية')}</Button>}</section>
+ <AppointmentDirectory ar={ar} trainer={true} items={appointments} more={more} hasPrevious={Boolean(pageAfter)}
+    busy={busy || refreshing} editing={Boolean(selected || review || draftOpen)} error={Boolean(error)}
+    onFilter={() => setInspected(null)} page={after => {setInspected(null); void load(after);}}
+    invite={<Button ref={creationOpener} className="button" disabled={busy || refreshing || unknown || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setSelected(null);setInspected(null);setDraftOpen(true);}}>{t('Invite trainer','دعوة مدرب')}</Button>}
+    row={v => (
+       <tr key={v.id} className={inspected?.id===v.id||selected?.id===v.id?'selected':undefined}><th scope="row">
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setInspected(v);setSelected(null);}}><bdi>{v.display_name}</bdi></Button><p>{v.branch_name}</p></th>
+
+       <td><bdi dir="ltr">{v.recipient.replace(/^(.).*@/,'$1***@')}</bdi>
+         <p className="appointment-state">{state(v.state)}</p><p>{delivery(v.delivery)}</p><p>{t('Invitation expiry','انتهاء الدعوة')} · <bdi>{new Date(v.expires_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'UTC'})} UTC</bdi></p></td>
+       <td><div className="journey-actions">
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current=event.currentTarget;setDraftOpen(false);setSelected(null);setInspected(null);void load(undefined,v.id);}}>{t('Inspect exact recipient','فحص المستلم المحدد')}</Button>{['pending','accepted'].includes(v.state)&&
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event=>{appointmentOpener.current = event.currentTarget; setDraftOpen(false);setInspected(null);setSelected(v);setReason('');setReview(null);}}>{v.state==='accepted'?t('End appointment','إنهاء التعيين'):t('Revoke invitation','إلغاء الدعوة')}</Button>}{v.state==='pending'&&['queued','failed'].includes(v.delivery)&&
+         <Button disabled={busy || refreshing || Boolean(review)} onClick={event => { appointmentOpener.current=event.currentTarget; setDraftOpen(false); setInspected(null); setSelected(v); setReview({ action: 'retry', invitation: v.id, version: v.version }); }}>{t('Review delivery retry','مراجعة إعادة الإرسال')}</Button>}</div></td></tr>
+    )}/>
+
 
  </>}
 

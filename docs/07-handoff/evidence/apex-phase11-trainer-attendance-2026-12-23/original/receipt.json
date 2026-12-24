@@ -1,0 +1,53 @@
+{
+  "recordedAtUtc": "2026-12-23T00:20:08.003Z",
+  "result": "passed",
+  "reference": "November 30 Apex Signature local application.html",
+  "sourcePath": "design/apex-reference/local-pack/nov30/apex-complete/application.html",
+  "sourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+  "browser": "156.0.8078.4",
+  "motion": "no-preference",
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "role": "Trainer",
+    "sessions": 7,
+    "selected": "U12 Football",
+    "task": "Scheduling → open active session → Attendance register → back to session and selected week"
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "layout": "RTL mirrored navigation and detail sheet",
+    "role": "Trainer",
+    "sessions": 7,
+    "selected": "U12 Football",
+    "task": "Scheduling → open active session → Attendance register → back to session and selected week"
+  },
+  "screenshots": [
+    "en-desktop-trainer-home.png",
+    "en-desktop-session.png",
+    "en-desktop-attendance-register.png",
+    "rtl-phone-trainer-home.png",
+    "rtl-phone-session.png",
+    "rtl-phone-attendance-register.png"
+  ],
+  "screenshotSha256": {
+    "en-desktop-trainer-home.png": "17bbf7f68248d7a5eef995122d6ba7d7e299d2c11c1902124cdb19e6c700695f",
+    "en-desktop-session.png": "fb266a18cb4ea92a3b8428be507ec6338d498d72e7490e1caf58a9c31a4b7e97",
+    "en-desktop-attendance-register.png": "6ef915fb47f1ccd9c553a276492f8dc378d54d2179d6731f943a58d401e5ade8",
+    "rtl-phone-trainer-home.png": "489da4810f47deeb4f8300cff329c4271f2e10981194ed791eec15ea79240c4a",
+    "rtl-phone-session.png": "c9575d34a40c55c84d59b0b0d4db2b6484912ca81c0c9e934610c9241f103b48",
+    "rtl-phone-attendance-register.png": "89e26af81e5b2c1815556c042aea91cfaa8906f88461bbd133bc5407c00a39c7"
+  },
+  "pageErrors": [],
+  "limits": [
+    "Reference prototype content only; no current-product data, route or permission claim.",
+    "The register is an illustrative subset and explicitly has no live writes or verified attendance evidence.",
+    "The prototype exposes role switching and synthetic-review labels for preview operation; those controls/commentary are not approved customer UI.",
+    "Local file fixture, external requests blocked; no real-world effects."
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('html')\nExpected: \"dark\"\nReceived: \"light\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" locator('html') with timeout 5000ms\n  - waiting for locator('html')\n    14 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-theme=\"light\" data-workspace-layout=\"{\"compact\":false,\"navigationHidden\":false,\"navigationWidth\":220,\"inspectorWidth\":276,\"detailsHidden\":false}\">…</html>\n       - unexpected value \"light\"\n",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-r8Cdaa"
+}

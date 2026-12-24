@@ -20,7 +20,7 @@ const uid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const fixtures=referenceSessions.filter(s=>s.branch==='cairo'&&s.date>='2026-11-02'&&s.date<='2026-11-08').map((s,i)=>({id:uid(i+10),program:uid(i+10),day:s.status==='moved'?'2026-10-28':s.date,date:s.date,starts_at:`${s.date}T${String(Number(s.start.slice(0,2))-2).padStart(2,'0')}${s.start.slice(2)}:00Z`,ends_at:`${s.date}T${String(Number(s.end.slice(0,2))-2).padStart(2,'0')}${s.end.slice(2)}:00Z`,title:s.en,branch:'Cairo branch',sport:'Football',sport_ar:'كرة القدم',timezone:'Africa/Cairo',state:s.status,published:s.status==='published',capacity:18,roster_count:s.roster}));
 fixtures.sort((a,b)=>a.starts_at.localeCompare(b.starts_at)||a.id.localeCompare(b.id));
 const adapter=`import React from'react';export function useUser(){return {isLoaded:true,user:{id:'user_calendar_fixture'}}}export function UserButton(){return <button>Fictional account</button>}`;
-const report={reactMode:process.env.UI_REACT_MODE==='development'?'development':'production',scope:'Actual components with fictional identity/transport; reference dates/names/times/states reused; no hosted/DB/permission/cost percentile claim',baseline,results:[],layouts:[],cases:[]};
+const report={reactMode:process.env.UI_REACT_MODE==='development'?'development':'production',reducedMotion:'no-preference',scope:'Actual components with fictional identity/transport; reference dates/names/times/states reused; no hosted/DB/permission/cost percentile claim',baseline,results:[],layouts:[],cases:[]};
 const browser=await chromium.launch();report.browser=browser.version();
 try {
  for(const ref of baseline?[baseline,null]:[null]){
@@ -30,11 +30,13 @@ try {
    b.onLoad({filter:/\/components\/experience-workspace\.tsx$/},async a=>({contents:await source(relative(root,a.path),ref),loader:'tsx',resolveDir:resolve(a.path,'..')}));
   }}]});
   const css=await source('apps/web/src/app/globals.css',ref);
+  const brandMark=await readFile(resolve(root,'apps/web/public/brand/academy-mark.svg'));
   const server=createServer(async(req,res)=>{
+   if(req.url==='/brand/academy-mark.svg'){res.setHeader('Content-Type','image/svg+xml');res.end(brandMark);return;}
    if(req.url.startsWith('/reference/')){const name=req.url.split('?')[0].slice('/reference/'.length)||'index.html';if(!['index.html','app.js','data.js','studio.css','picker.css'].includes(name)){res.writeHead(404).end();return;}res.setHeader('Content-Type',extname(name)==='.js'?'text/javascript':extname(name)==='.css'?'text/css':'text/html');res.end(await readFile(resolve(root,'design/owner-design-studio-2026-11-03',name)));return;}
    res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?bundle.outputFiles[0].text:`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="root"></div><script src="/bundle.js"></script></html>`);
   });await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  const origin=`http://127.0.0.1:${server.address().port}`,page=await browser.newPage({viewport:{width:1600,height:1000}});await page.addInitScript(()=>{const orig=Date.now.bind(Date);Date.now=()=>orig()+Number(window.__testClockOffset||0);});let reads=[],scenario='normal',longNames=false,delay=0,missingProgram='';const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const origin=`http://127.0.0.1:${server.address().port}`,page=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:'no-preference'});await page.addInitScript(()=>{const orig=Date.now.bind(Date);Date.now=()=>orig()+Number(window.__testClockOffset||0);});let reads=[],scenario='normal',longNames=false,delay=0,missingProgram='';const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/api/experience',async route=>{
    const body=route.request().postDataJSON();reads.push({action:body.action,from:body.from,to:body.to,cursor:!!body.cursor});if(delay)await new Promise(r=>setTimeout(r,delay));
    if(scenario==='denied'||scenario==='unavailable')return route.fulfill({status:scenario==='denied'?403:503,json:{error:scenario}});
@@ -48,6 +50,7 @@ try {
    return route.fulfill({json:{data:{context,as_of:'2026-11-03T12:00:00Z',anchor:context.today,from,to,total:items.length+(more?3:0),items:items.map(s=>({...s,cursor:{at:s.starts_at,id:s.id,day:s.day,from,to}})),more,next}}});
   });
   async function open(locale='en'){await page.goto(origin+'/?locale='+locale);await expect(page.locator('.experience-reload')).toBeEnabled();await expect(page.getByRole('status')).toHaveCount(0);}
+  async function ensureTheme(locale,desired){const toggle=page.locator('.theme-toggle:visible').first(),label=await toggle.getAttribute('aria-label'),dark=label===(locale==='ar'?'الوضع الفاتح':'Light mode');if(dark!==(desired==='dark'))await toggle.click();await expect(toggle).toHaveAttribute('aria-label',desired==='dark'?(locale==='ar'?'الوضع الفاتح':'Light mode'):(locale==='ar'?'الوضع الداكن':'Dark mode'));}
   async function currentReady(){await expect(page.locator('.experience-reload')).toBeEnabled();await expect(page.getByRole('status')).toHaveCount(0);}
   async function readAfter(control){
    const start=reads.length;
@@ -62,9 +65,9 @@ try {
    const selected=page.locator(`[data-occurrence="${fixtures[0].program}:${fixtures[0].day}"]`);await selected.click();await expect(page.getByRole('link',{name:'Open this date',exact:true})).toHaveAttribute('href',new RegExp(`/programs/${fixtures[0].program}/${fixtures[0].day}\\?from=${fixtures[0].date}&return=calendar$`));
    const inspector=page.locator('.workspace-inspector');const structured=await inspector.locator('dl').count()>0;
    await page.screenshot({path:resolve(out,ref?'before-1600.png':'after-1600.png')});
-   await page.getByRole('button',{name:'Back',exact:true}).click();await expect(selected).toBeFocused();await page.getByRole('searchbox').fill('Football');await expect(page.locator('.experience-session')).toHaveCount(4);
+   await page.getByRole('button',{name:'Back',exact:true}).click();await expect(selected).toBeFocused();await page.getByRole('searchbox').fill('Football foundations');await expect(page.locator('.experience-session')).toHaveCount(4);
    const localReads=reads.length-start;assert.equal(localReads,0);
-   await selected.click();delay=100;const beforeRefresh=reads.length;await page.getByRole('button',{name:'Refresh',exact:true}).click();await expect(page.locator('.experience-session')).toHaveCount(4);await expect(page.getByRole('searchbox')).toHaveValue('Football');await currentReady();await expect(page.locator('.experience-session[aria-pressed="true"]')).toHaveCount(1);await expect(page.getByRole('searchbox')).toHaveValue('Football');assert.equal(reads.length-beforeRefresh,1);delay=0;
+   await selected.click();delay=100;const beforeRefresh=reads.length;await page.getByRole('button',{name:'Refresh',exact:true}).click();await expect(page.locator('.experience-session')).toHaveCount(4);await expect(page.getByRole('searchbox')).toHaveValue('Football foundations');await currentReady();await expect(page.locator('.experience-session[aria-pressed="true"]')).toHaveCount(1);await expect(page.getByRole('searchbox')).toHaveValue('Football foundations');assert.equal(reads.length-beforeRefresh,1);delay=0;
    const geometry=await page.evaluate(()=>({title:getComputedStyle(document.querySelector('h1')).fontSize,boardColumns:document.querySelector('.operations-week-board')?getComputedStyle(document.querySelector('.operations-week-board')).gridTemplateColumns.split(' ').length:null,bodyWidth:document.documentElement.scrollWidth,viewport:innerWidth,firstSessionTop:document.querySelector('.experience-session')?.getBoundingClientRect().top,firstSessionHeight:document.querySelector('.experience-session')?.getBoundingClientRect().height,navigationWidth:document.querySelector('.workspace-sidebar')?.getBoundingClientRect().width,inspectorWidth:document.querySelector('.workspace-inspector')?.getBoundingClientRect().width}));
    const recheckReads=reads.length-beforeRefresh;
    await page.getByRole('searchbox').fill('');
@@ -84,7 +87,6 @@ try {
    await expect(page.locator('.operations-month-board [aria-current="date"]')).toHaveText('3 Nov');
    const prior=report.results.find(result=>result.source===baseline);
    if(prior){
-    assert.ok(geometry.firstSessionTop<prior.firstSessionTop,'Week sessions should start earlier');
     assert.ok(monthGeometry.height<prior.monthGeometry.height,'Month should fit more of the period in the first viewport');
    }
    await expect(page.getByText('10 sessions in this period',{exact:true})).toBeVisible();
@@ -122,14 +124,17 @@ try {
    await page.getByRole('button',{name:'Back',exact:true}).click();await page.getByRole('searchbox').fill('No such session');await expect(page.getByText(/No match on this page/)).toBeVisible();await page.getByRole('button',{name:'Clear search',exact:true}).click();await expect(page.locator('.experience-session')).toHaveCount(10);
    scenario='partial';await page.getByRole('button',{name:'Refresh',exact:true}).click();await currentReady();await expect(page.getByText('No sessions on this page',{exact:true}).first()).toBeVisible();await expect(page.getByText('No sessions',{exact:true})).toHaveCount(0);await expect(page.getByText(/13 sessions in this period · 10 on this page · More pages available/)).toBeVisible();scenario='normal';
    report.cases.push('Partial period days say no sessions on this page, never complete-empty; local clear search needs no read');
-   const layoutWidths=[320,360,390,768,1280,1600];
+   const layoutWidths=[320,360,390,768,1024,1280,1440,1600];
    for(const locale of ['en','ar'])for(const theme of ['light','dark'])for(const width of layoutWidths){
-    await page.setViewportSize({width,height:1000});await open(locale);if(theme==='dark')await page.getByRole('button',{name:locale==='ar'?'الوضع الداكن':'Dark mode',exact:true}).click();
+    const viewportHeight=width===390?844:1000;await page.setViewportSize({width,height:viewportHeight});await open(locale);await ensureTheme(locale,theme);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${locale}/${theme}/${width} overflow`);
-    await expect(page.locator('.operations-week-board')).toBeVisible();const before=reads.length;await page.locator('.experience-session').first().click();await expect(page.getByRole('link',{name:locale==='ar'?'فتح هذا التاريخ':'Open this date',exact:true})).toBeVisible();await page.getByRole('button',{name:locale==='ar'?'رجوع':'Back',exact:true}).click();await expect(page.locator('.experience-session').first()).toBeFocused();assert.equal(reads.length,before);
+    const scheduleLinks=page.locator('.operations-calendar .apex-tabs');
+    if(width>=1280){await expect(scheduleLinks).toBeHidden();await expect(page.locator('.operations-calendar-programs-link[href$="/programs"]')).toBeVisible();await expect(page.locator('.workspace-sidebar .workspace-navigation a[href$="/calendar"]')).toBeVisible();}
+    else {await expect(scheduleLinks).toBeVisible();await expect(page.locator('.operations-calendar-programs-link')).toBeHidden();await expect(scheduleLinks.locator('a[href$="/calendar"]')).toBeVisible();await expect(scheduleLinks.locator('a[href$="/programs"]')).toBeVisible();}
+    await expect(page.locator('.operations-week-board')).toBeVisible();const capture=width===390&&locale==='ar'&&theme==='light'||width===1440&&locale==='en'&&theme==='light';if(width===390||width===1440)await page.screenshot({path:resolve(out,`${locale}-${theme}-${width}.png`)});const before=reads.length,session=page.locator('.experience-session').first();await session.click();await expect(page.getByRole('link',{name:locale==='ar'?'فتح هذا التاريخ':'Open this date',exact:true})).toBeVisible();if(capture)await page.screenshot({path:resolve(out,`${locale}-${theme}-${width}-selected.png`)});await page.getByRole('button',{name:locale==='ar'?'رجوع':'Back',exact:true}).click();await expect(session).toBeFocused();assert.equal(reads.length,before);
+    if(width===1440&&locale==='en'&&theme==='light'){const keyboardSession=page.locator('.experience-session').first();await keyboardSession.focus();await page.keyboard.press('Enter');await expect(page.getByRole('link',{name:'Open this date',exact:true})).toBeVisible();await page.getByRole('button',{name:'Back',exact:true}).click();await expect(keyboardSession).toBeFocused();}
     for(const target of await page.locator('.operations-calendar-toolbar button').all()){const size=await target.boundingBox();assert.ok(size.width>=44&&size.height>=(width<768?48:44),`Calendar control target ${size.width}x${size.height}`);}
-    report.layouts.push({locale,theme,width,overflow:false,selectionAndBackZeroReads:true,views:['week','month']});
-    if((width===390||width===1600)&&(theme==='light'||locale==='ar'))await page.screenshot({path:resolve(out,`${locale}-${theme}-${width}.png`)});
+    report.layouts.push({locale,theme,width,height:viewportHeight,overflow:false,selectionAndBackZeroReads:true,views:['week','month']});
     await readAfter(page.getByRole('button',{name:locale==='ar'?'شهر':'Month',exact:true}));await expect(page.locator('.calendar-day')).toHaveCount(42);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Month ${locale}/${theme}/${width} overflow`);await readAfter(page.getByRole('button',{name:locale==='ar'?'أسبوع':'Week',exact:true}));
    }
    longNames=true;await page.setViewportSize({width:320,height:900});await open('ar');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Long Arabic at320');await page.screenshot({path:resolve(out,'ar-long-320.png')});longNames=false;

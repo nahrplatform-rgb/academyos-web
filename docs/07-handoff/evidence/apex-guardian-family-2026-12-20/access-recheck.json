@@ -1,0 +1,66 @@
+{
+  "schema": "apex-guardian-family-access-v1",
+  "recorded_at_utc": "2026-12-20T08:36:50Z",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "dee51c08fdc6b1e764960a08321d3b3ebf09b1a52f2d2918eb7c6ac80b1fec6b",
+    "working_tree": "existing uncommitted candidate"
+  },
+  "runtime": "Node 24.14.0, Playwright Chromium, production Next handlers, disposable PostgreSQL 17 and fictional actors",
+  "c2_training_development": {
+    "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PHONE_REGISTER=1 UI_EVIDENCE_DIR=docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-guardian-access node scripts/working-day/test_family_development_day.mjs",
+    "result": "passed",
+    "assertion_counts": { "en": 11, "ar": 11, "total": 22 },
+    "observed": [
+      "An accepted invitation exposes the Guardian link, while training schedule and development list requests for that new link both return HTTP 403 before fixture access rows are written.",
+      "The same child and event later pass the published attendance and development paths after explicit fixture-only rows are added.",
+      "Child switching, unpublished development, private history denial, stale return, link revocation, ended-link denial and publication withdrawal remain covered in English and Arabic.",
+      "The 18-player assigned Trainer save and recovery route passes. At 360 CSS px the first viewport contains three complete English action rows and two Arabic rows, with the fixed dock visible and no horizontal overflow."
+    ],
+    "fixture_boundary": "The family_link_access helper writes guardian_training_access and development_access directly to the disposable database. Product UI and API sources contain no supported writer for these tables. The pre-grant 403 checks prove that invitation acceptance alone does not grant either capability.",
+    "screenshots": "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-guardian-access/"
+  },
+  "c3_payer_access": {
+    "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_CROSS_LEDGER_THEME=light APEX_CROSS_LEDGER_EVIDENCE=docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/current-source-refresh/guardian-grant-recheck-light node scripts/working-day/test_cross_ledger_finance.mjs",
+    "result": "passed, exit code 0",
+    "variants": [
+      { "locale": "en", "viewport": "1440x900", "theme": "light" },
+      { "locale": "ar", "viewport": "390x844", "direction": "rtl", "theme": "light" }
+    ],
+    "observed": [
+      "The Academy Owner sees billing access disabled for the accepted Guardian link and the Guardian statement request returns HTTP 403.",
+      "The Academy Owner enables billing access through the product UI. The Guardian then reads the linked child's family statement.",
+      "The synthetic family receipt changes only the family ledger. Academy subscription and Trainer payout values remain unchanged, and other-role reads remain denied.",
+      "The selected rendered views have no horizontal overflow and no non-hydration page errors."
+    ],
+    "screenshots": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/current-source-refresh/guardian-grant-recheck-light/"
+  },
+  "source_sha256": {
+    "apps/web/src/app/api/guardians/route.ts": "9ec2e75394554a3b5c8dabdb2bcf85cb8095c63e282c2ddb8bfa1fd971d379b6",
+    "apps/web/src/app/api/guardian-training/route.ts": "4328bfaf7d1678e2befa6b7732b15563e9d56ee3006a44ffc98eb496efc3c704",
+    "apps/web/src/app/api/development/route.ts": "c816b2ffc991e615d220fa355ec3c3acfa5e745bcf61e33d6ec8e0479fe5c4ca",
+    "apps/web/src/app/api/billing/route.ts": "a3e00f0af206ee2510144e61f416359986357d93e62c13efa81e8e82930f2373",
+    "apps/web/src/lib/guardians.ts": "9190fee64d328eaaa61accf23be6abf6bac47c53205d17d659a47ea431d346fb",
+    "apps/web/src/lib/guardian-training.ts": "06961c449151e16d85553bd84597f6a9b1a67d2839fc67e668447581448ef122",
+    "apps/web/src/lib/billing.ts": "b9d4474c69eea98f6bed4ee6f5a04582641e7cac4af61dadd226da21d0bf92ba",
+    "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+    "apps/web/src/components/guardian-training-workspace.tsx": "4f4816b96d4446295a70fc744bfcc9c99d324d7ab2b3dc9e7d07cfb310445b85",
+    "apps/web/src/components/billing-workspace.tsx": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3",
+    "apps/web/src/app/globals.css": "2ace00e750545cdaee6eff8b327d939cafb9d419ac94b5d65f4e0c41ff6ab3a6",
+    "scripts/working-day/test_family_development_day.mjs": "ae0baef9d5df893f8723f3cf245b1036b7a872f86aa89465fa74b217ed39aacb",
+    "scripts/working-day/test_cross_ledger_finance.mjs": "04fa90e6fccbeedd0e462c6e2a341981f93d69b4c360832fde45691e7ba453c6"
+  },
+  "decision_gap": {
+    "status": "open product path",
+    "missing": "The product has no supported actor, consent action or workflow step that creates the exact-link Guardian training and development opt-ins.",
+    "evidence": "The invitations can be accepted without the grants. The existing fixture-only write is outside the product path.",
+    "boundary": "Do not infer consent from invitation acceptance or add a grant action until its actor, consent and audit rule are defined."
+  },
+  "limits": [
+    "Local synthetic fixtures only. No hosted identity or provider validation.",
+    "No human usability observation or physical-device validation.",
+    "No grant was created through a product UI or API. Fictional access rows were inserted only in the disposable C2 database. No real records, external email, deployment or promotion were involved.",
+    "Owner acceptance, full visual equivalence and the deferred S23 behavior remain open."
+  ]
+}

@@ -127,6 +127,99 @@ try {
     await page.getByRole('button', { name: new RegExp(subjectText) }).click();
     await expect(heading(t('Reopened', 'أعيد فتحها'))).toBeVisible();
 
+    // A draft belongs to one thread. A late read must not paint its messages into another.
+    const second = `Case ${randomUUID().slice(0,8)}`;
+    await button('New ticket','تذكرة جديدة').click();
+    await field('Subject','الموضوع').fill(second);
+    await field('Message','الرسالة').fill('Second thread');
+    const other=await action('create_ticket',button('Create ticket','إنشاء تذكرة'));
+    await expect(heading(second)).toBeFocused();
+    const replyBox=page.getByRole('textbox',{name:t('Reply','الرد'),exact:true});
+    const openTicket = name => page.getByRole('button',{name:new RegExp(name)});
+    await replyBox.fill('Only the second thread');
+    await page.getByRole('link',{name:t('العربية','English'),exact:true}).click();
+    await button('Keep editing','متابعة التحرير').click();
+    await expect(page).toHaveURL(workspace);
+    await expect(replyBox).toHaveValue('Only the second thread');
+    await openTicket(subjectText).click();
+    await expect(heading(subjectText)).toBeFocused();
+    await expect(replyBox).toHaveValue('');
+    await openTicket(second).click();
+    await expect(replyBox).toHaveValue('Only the second thread');
+    await replyBox.fill('');
+    await page.reload();
+    let release, started=false;
+    const held = new Promise(resolve=>{release=resolve;});
+    const delayMessages=async route=>{
+      const body=route.request().postDataJSON();
+      if(body.action!=='list_messages'||body.ticket_id!==other.ticket_id)return route.continue();
+      const response=await route.fetch();
+      started=true;await held;await route.fulfill({response});
+    };
+    await page.route(`**${endpoint}`,delayMessages);
+    try{
+      await openTicket(subjectText).click();await expect(heading(subjectText)).toBeFocused();
+      await openTicket(second).click();await expect.poll(()=>started).toBe(true);
+      await expect(page.getByRole('log')).not.toContainText(t('Owner reply body','نص رد المالك'));
+      await expect(button('Resolve','حل')).toBeDisabled();
+      await openTicket(subjectText).click();await expect(heading(subjectText)).toBeFocused();
+      await expect(page.getByRole('log')).toContainText(t('Owner reply body','نص رد المالك'));
+    }finally{release();await page.unrouteAll({behavior:'wait'});}
+    await expect(page.getByRole('log')).not.toContainText('Second thread');
+    await expect(page.getByRole('log')).toContainText(t('Owner reply body','نص رد المالك'));
+    await expect(openTicket(subjectText)).toHaveAttribute('aria-current','true');
+    console.log(`PASS ${locale} Support drafts stay in their own thread and held messages cannot replace the selection`);
+
+    // A successful reply followed by an unavailable read must be retried as a read only.
+    let submitted=0, reads=0;
+    const failRead = async route => {
+      const action=route.request().postDataJSON()?.action;
+      if(action==='reply')submitted++;
+      if(action==='list_messages' && ++reads===1)return route.fulfill({status:503,json:{error:'unavailable'}});
+      return route.continue();
+    };
+    await page.route(`**${endpoint}`,failRead);
+    await replyBox.fill('Saved before the read failed');
+    await action('reply',button('Send reply','إرسال الرد'));
+    await expect(page.locator('main [role=alert]')).toContainText(t('Messages could not be loaded.', 'تعذّر تحميل الرسائل.'));
+    await expect(button('Retry same request', 'أعد المحاولة بنفس الطلب')).toHaveCount(0);
+    await expect(button('Send reply','إرسال الرد')).toBeDisabled();
+    await button('Retry loading', 'إعادة التحميل').click();
+    await expect(page.getByRole('log')).toContainText('Saved before the read failed');
+    assert.equal(submitted,1);assert.equal(reads,2);
+    const savedReplies=await api(page,selectedAcademy,{action:'list_messages',ticket_id:created.ticket_id});
+    assert.equal(savedReplies.filter(row=>row.body==='Saved before the read failed').length,1);
+    await page.unroute(`**${endpoint}`,failRead);
+    console.log(`PASS ${locale} confirmed reply retained and read retried without a second write`);
+    await expect(page.getByRole('log')).not.toContainText(/user_(owner|support|multi)/);
+    const priorViewport=page.viewportSize();
+    for(const theme of ['light','dark']){
+      if(theme==='dark'){
+        await button('Back','رجوع').click();
+        await expect(openTicket(subjectText)).toBeFocused();
+        await page.locator('.workspace-dock .theme-toggle').click();
+        await openTicket(subjectText).click();
+        await expect(heading(subjectText)).toBeFocused();
+      }
+      await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+      for(const width of [1440,360,320]){
+        await page.setViewportSize({width,height:width<400?844:960});
+        if(width<400)await expect(page.getByRole('dialog')).toBeVisible();
+        else await expect(page.locator('.workspace-inspector')).toBeVisible();
+        await expect(heading(subjectText)).toBeVisible();
+        await expect(replyBox).toBeVisible();
+        await expect(button('Resolve','حل')).toBeEnabled();
+        await expect(button('Resolve','حل')).toBeInViewport({ratio:1});
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Support document overflow');
+        if(process.env.UI_EVIDENCE_DIR)await page.screenshot({path:join(process.env.UI_EVIDENCE_DIR,`support-${locale}-${theme}-${width}.png`)});
+      }
+    }
+    await button('Back','رجوع').click();
+    await expect(openTicket(subjectText)).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.setViewportSize(priorViewport);
+    await page.locator('.workspace-dock .theme-toggle').click();
+
     // Return across the real language control and back to the same saved thread.
     const alternateLocale = locale === 'ar' ? 'en' : 'ar';
     const alt = (en, ar) => alternateLocale === 'ar' ? ar : en;
@@ -154,11 +247,15 @@ try {
         await route.abort('failed');
       };
       await page.route(`**${endpoint}`, intercept);
+      await button('New ticket','تذكرة جديدة').click();
       await field('Subject', 'الموضوع').fill(recoverySubject);
       await field('Message', 'الرسالة').fill('Committed but response lost');
       await button('Create ticket', 'إنشاء تذكرة').click();
       await expect(page.locator('main').getByRole('alert')).toContainText(t('outcome is unknown', 'النتيجة غير معروفة'));
       await expect(heading(recoverySubject)).toHaveCount(0);
+      await expect(button('Create ticket','إنشاء تذكرة')).toBeDisabled();
+      await expect(openTicket(subjectText)).toBeDisabled();
+      await expect(page.getByRole('textbox',{name:'Message',exact:true})).toHaveValue('Committed but response lost');
       const [reconciled] = await Promise.all([
         page.waitForResponse(r => new URL(r.url()).pathname === endpoint && r.request().postDataJSON()?.action === 'reconcile'),
         button('Check original operation', 'تحقق من العملية الأصلية').click(),
@@ -171,6 +268,28 @@ try {
       const recovered = (await api(page, academy, { action: 'list_tickets' }))
         .filter(item => item.subject === recoverySubject);
       assert.equal(recovered.length, 1, 'a lost response must not duplicate the ticket');
+
+      // A failure before the server receives the request must keep the same original on retry.
+      const attempts=[];
+      const beforeSave=async route=>{
+        const body=route.request().postDataJSON();
+        if(body.action==='reply'){
+          attempts.push(body.op);
+          if(attempts.length===1)return route.abort('failed');
+        }
+        return route.continue();
+      };
+      await page.route(`**${endpoint}`,beforeSave);
+      await replyBox.fill('Retained original');
+      await button('Send reply','إرسال الرد').click();
+      await expect(replyBox).toHaveValue('Retained original');
+      await action('reconcile',button('Check original operation','تحقق من العملية الأصلية'),404);
+      await expect(page.locator('main [role=alert]')).toContainText('No saved result was found');
+      await action('reply',button('Retry same request','أعد المحاولة بنفس الطلب'));
+      await expect(page.getByRole('log')).toContainText('Retained original');
+      assert.equal(attempts.length,2);assert.equal(attempts[0],attempts[1]);
+      await page.unroute(`**${endpoint}`,beforeSave);
+      console.log('PASS missing result and same original reply retry');
 
       // A provider failure shows a recoverable error, not a false success.
       const failure = async route => {
@@ -212,6 +331,7 @@ try {
   const secondSubject = `Cross A2 ${stamp}`;
   async function createIn(locale, academyId, subject) {
     await page.goto(`${origin}/${locale}/workspace/${academyId}/support`);
+    await page.getByRole('button',{name:'New ticket',exact:true}).click();
     await page.getByLabel('Subject', { exact: true }).fill(subject);
     await page.getByLabel('Message', { exact: true }).fill(`Body for ${subject}`);
     const [response] = await Promise.all([
@@ -220,6 +340,8 @@ try {
     ]);
     const payload = await response.json();
     assert.equal(response.status(), 200, JSON.stringify(payload));
+    await expect(page.getByRole('heading',{name:new RegExp(subject)})).toBeFocused();
+    await expect(page.locator('.support-workspace')).not.toHaveAttribute('aria-busy','true');
     return payload.data.ticket_id;
   }
   const firstId = await createIn('en', academy, firstSubject);

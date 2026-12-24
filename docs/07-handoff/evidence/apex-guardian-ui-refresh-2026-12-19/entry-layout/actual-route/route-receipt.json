@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-19",
+  "origin": "http://localhost:3000",
+  "scope": "Read-only actual Next route with fresh browser context; only local GET/HEAD and configured Clerk GET allowed; all other requests blocked before transmission; no sign-in or invitation action.",
+  "results": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "status": 200,
+      "direction": "ltr",
+      "horizontalOverflow": false,
+      "artAndTaskPresent": true,
+      "layout": "two-column",
+      "signInVisible": true,
+      "createAccountVisible": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "status": 200,
+      "direction": "ltr",
+      "horizontalOverflow": false,
+      "artAndTaskPresent": true,
+      "layout": "stacked",
+      "signInVisible": true,
+      "createAccountVisible": true
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "status": 200,
+      "direction": "rtl",
+      "horizontalOverflow": false,
+      "artAndTaskPresent": true,
+      "layout": "two-column",
+      "signInVisible": true,
+      "createAccountVisible": true
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "status": 200,
+      "direction": "rtl",
+      "horizontalOverflow": false,
+      "artAndTaskPresent": true,
+      "layout": "stacked",
+      "signInVisible": true,
+      "createAccountVisible": true
+    }
+  ],
+  "blockedRequests": [
+    {
+      "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+      "method": "POST",
+      "path": "/v1/environment"
+    },
+    {
+      "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+      "method": "POST",
+      "path": "/v1/environment"
+    },
+    {
+      "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+      "method": "POST",
+      "path": "/v1/environment"
+    },
+    {
+      "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+      "method": "POST",
+      "path": "/v1/environment"
+    }
+  ],
+  "pageErrors": [],
+  "sourceSha256": {
+    "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+    "apps/web/src/app/globals.css": "b95bd2d799dc7522a5a9e675d33ec054f26672eac2eb6c7d7ace1a6ee095d92f",
+    "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b"
+  }
+}

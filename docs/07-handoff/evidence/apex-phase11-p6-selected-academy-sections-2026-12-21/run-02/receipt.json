@@ -1,0 +1,90 @@
+{
+  "receipt_id": "apex-p6-selected-academy-sections-run-02",
+  "completed_at_utc": "2026-12-21T04:18:31Z",
+  "candidate": {
+    "repository": "/Users/moamenghareeb/AcademyOS",
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "8181e7c5746b9a9f49336f9642d388a484e040d28cc0d3daf0488e5d01c45008",
+    "source_inventory": {
+      "source_files": 404,
+      "page_paths": 50,
+      "api_routes": 39,
+      "migrations": 81
+    }
+  },
+  "runtime": {
+    "node": "v24.14.0",
+    "npm": "11.9.0",
+    "test": "scripts/apex/test_platform_destinations.mjs",
+    "data": "fictional identities and records in the disposable local fixture; fixture cleanup completed"
+  },
+  "result": "PASS",
+  "verified": [
+    "Platform Owner overview and all six commercial destinations in English and Arabic RTL at 1440x900 and 390x844 in Light and Dark themes.",
+    "Selected academy Plan, Billing, Usage and Finance sections across all 32 locale x viewport x theme x section combinations; active section and URL remained aligned, with no horizontal overflow.",
+    "Billing waited for populated prepaid-cycle data before capture. Plan-to-pending-claim navigation switched to Billing, preserved the academy context and focused the actual claim section.",
+    "On 390x844 phone, the invoice summary scrolled fully into view above bottom navigation in EN and AR in both themes.",
+    "Academy detail and return paths, browser history, restored academy list/search/filter context, keyboard inspector behavior, legacy links, empty states, finance retry and payment-review states.",
+    "Academy Owner denials for platform overview, finance summary and commercial audit returned 403 without private projections or gateway writes."
+  ],
+  "visual_review": {
+    "screenshots": 125,
+    "selected_section_matrix": "4 sections x EN/AR x 1440x900/390x844 x Light/Dark",
+    "inspected": [
+      "academy-detail-billing-en-1440-light.png",
+      "academy-detail-billing-ar-390-light.png",
+      "academy-detail-plan-ar-390-light.png",
+      "academy-detail-finance-en-1440-dark.png",
+      "academy-detail-billing-bottom-ar-light.png",
+      "academy-detail-billing-bottom-en-light.png"
+    ],
+    "reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+    "finding": "The selected academy is divided into four task sections instead of one stacked billing page. Billing scroll reaches the full invoice summary above the phone navigation. Academy context and return remain available. Broader P6 equivalence and full mobile-state coverage remain open."
+  },
+  "checks": {
+    "master_plan_generated_artifacts": "PASS",
+    "execution_validator": "PASS",
+    "apex_coverage_join_validation": "PASS; 68 screen IDs and 50 routes, 118 reconciliation rows remain open",
+    "typecheck_node24": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "evidence_files": [
+    "academy-detail-plan-en-1440-light.png",
+    "academy-detail-billing-en-1440-light.png",
+    "academy-detail-usage-en-1440-light.png",
+    "academy-detail-finance-en-1440-light.png",
+    "academy-detail-plan-ar-390-light.png",
+    "academy-detail-billing-ar-390-light.png",
+    "academy-detail-usage-ar-390-light.png",
+    "academy-detail-finance-ar-390-light.png",
+    "academy-detail-plan-en-1440-dark.png",
+    "academy-detail-billing-en-1440-dark.png",
+    "academy-detail-usage-en-1440-dark.png",
+    "academy-detail-finance-en-1440-dark.png",
+    "academy-detail-plan-ar-390-dark.png",
+    "academy-detail-billing-ar-390-dark.png",
+    "academy-detail-usage-ar-390-dark.png",
+    "academy-detail-finance-ar-390-dark.png",
+    "academy-detail-billing-bottom-en-light.png",
+    "academy-detail-billing-bottom-en-dark.png",
+    "academy-detail-billing-bottom-ar-light.png",
+    "academy-detail-billing-bottom-ar-dark.png",
+    "test.log"
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "8c97b6902099a054c4669bfc89af35f7a5711e46440b7e1cc7af2de2373d46f9",
+    "apps/web/src/app/globals.css": "f398a62a430e29a0a859866bf75efa60b000aa2ebd88ac9ec9d578f8f4c62903",
+    "scripts/apex/test_platform_destinations.mjs": "5547f6e1499b8e8fa9f538b42b7b715e0d4b8dde2cfcd43be49f233ab29cc62f",
+    "test.log": "cee27f08e3777c6a70c5884f14f1e781a1020dad418fd8ca43bd423f33a16783",
+    "academy-detail-billing-bottom-ar-light.png": "c5ffba47eac84bdda5569f3fe98df11d037b68c62f27b12959befa475a20e902",
+    "academy-detail-billing-en-1440-light.png": "19f9e34db10cb6201696e35689706120a5c641455ce69a4c45115154d89cbb97"
+  },
+  "known_limits": [
+    "P6 remains open; this receipt is scoped to the selected academy section change and destination regression, not whole Platform Owner or Apex completion.",
+    "S06/S07/S08/S09/S10 and the commercial route remain open because their complete action and variant packets are not reconciled. S10 operational jobs/services/health projections remain unavailable.",
+    "118 full-app reconciliation rows remain open. S06, S07, S10, S11, S12 and S50 have no mapped Signature action IDs.",
+    "D-007 remains unresolved for broader correction/refund authority, thresholds, refund destination, partial-refund policy and accounting documents. No new financial write was made.",
+    "Hosted identity, physical-device and uncoached human evidence, Owner acceptance, independent review and S23 remain separate open gates. No deployment, promotion, provider action or external side effect occurred."
+  ]
+}

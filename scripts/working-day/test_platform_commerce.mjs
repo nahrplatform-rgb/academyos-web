@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
@@ -39,8 +39,9 @@ try {
     { locale: 'en', existing: false },
     { locale: 'ar', existing: false },
     { locale: 'en', existing: true },
+    { locale: 'ar', existing: 'other' },
   ].entries()) {
-    let academy = fixture.data.commerceAcademies[0];
+    let academy = existing === 'other' ? fixture.data.commerceAcademies[1] : fixture.data.commerceAcademies[0];
     const setDay = day => fixture.db({ action: 'commerce_clock', day, academy });
     const ownerSubject = locale === 'ar' ? 'user_other_owner' : 'user_owner';
     const owner = locale === 'ar' ? ownerSecondary : ownerPrimary;
@@ -49,7 +50,41 @@ try {
     const button = (page, en, ar) => page.getByRole('button', { name: t(en, ar), exact: true });
     const field = (page, en, ar) => page.getByLabel(t(en, ar), { exact: true });
     const combo = (page, en, ar) => page.getByRole('combobox', { name: t(en, ar), exact: true });
-    const platformRoute = `${fixture.origin}/${locale}/platform/commerce`;
+    async function destinationLink(page, href) {
+      const desktop = page.locator(`.workspace-nav-body .workspace-navigation a[href$="${href}"]`);
+      const menu = page.getByRole('button', { name: t('Menu', 'القائمة') });
+      // Reload can finish before the shared workspace shell has mounted its
+      // navigation. Wait for the actual desktop link or mobile menu control.
+      await expect.poll(async () =>
+        await desktop.isVisible().catch(() => false) || await menu.isVisible().catch(() => false),
+      ).toBe(true);
+      if (await desktop.isVisible().catch(() => false)) return desktop;
+      const drawerNav = page.locator('.workspace-drawer .workspace-navigation');
+      if (!(await drawerNav.isVisible().catch(() => false))) {
+        await menu.click();
+      }
+      return drawerNav.locator(`a[href$="${href}"]`);
+    }
+    async function openAcademies(page) {
+      const area = page.locator('#commercial-academies');
+      const back = page.getByRole('link', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true })
+        .or(page.getByRole('button', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true }));
+      const visible = async locator => locator.isVisible().catch(() => false);
+      if (await visible(back)) await back.click();
+      else if (await visible(area)) return;
+      else await (await destinationLink(page, '#commercial-academies')).click();
+      await expect(area).toBeVisible();
+    }
+    async function openDestination(page, href) {
+      const back = page.getByRole('link', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true })
+        .or(page.getByRole('button', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true }));
+      const visible = async locator => locator.isVisible().catch(() => false);
+      if (await visible(back)) await back.click();
+      const link = await destinationLink(page, href);
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+    }
+    const platformRoute = `${fixture.origin}/${locale}/platform/commerce#commercial-customers`;
     const waitAction = (page, action) => page.waitForResponse(response => new URL(response.url()).pathname === endpoint &&
       response.request().postDataJSON()?.action === action);
     async function click(page, action, control) {
@@ -60,6 +95,7 @@ try {
     }
     async function verifyDemoPreview() {
       await platform.reload();
+      await openDestination(platform, '#commercial-demos-audit');
       await field(platform, 'Prospect name', 'اسم المهتم').fill(`Synthetic prospect ${locale}`);
       await field(platform, 'Prospect email', 'بريد المهتم').fill(`prospect-${locale}@example.invalid`);
       const demo = await click(platform, 'create_demo', button(platform, 'Create synthetic demo', 'إنشاء عرض تجريبي افتراضي'));
@@ -95,6 +131,14 @@ try {
     await setDay('2026-11-01');
     if (!existing) {
       await platform.goto(`${fixture.origin}/${locale}/platform`);
+      if (process.env.APEX_CAPTURE_DIR) {
+        const original = platform.viewportSize();
+        await platform.setViewportSize({width:1440,height:960});
+        await expect(platform.locator('.admission-table tbody tr').first()).toBeVisible();
+        await platform.evaluate(()=>document.fonts.ready.then(()=>true));
+        await platform.screenshot({path:join(process.env.APEX_CAPTURE_DIR,`admission-${locale}.png`)});
+        await platform.setViewportSize(original);
+      }
       await button(platform, 'Create a synthetic academy', 'إنشاء أكاديمية اختبار').click();
       await field(platform, 'Academy name', 'اسم الأكاديمية').fill(`Fictional commerce academy ${locale}`);
       await field(platform, 'Intended owner email', 'بريد المالك المقصود').fill(
@@ -130,15 +174,54 @@ try {
     const ownerRoute = `${fixture.origin}/${locale}/workspace/${academy}/platform-plan`;
     const commercialEntry = `${fixture.origin}/${locale}/workspace/${academy}/commercial`;
     await platform.goto(platformRoute);
-    if (!index) await click(platform, 'publish_plan', button(platform, 'Publish fictional plan', 'نشر الخطة الافتراضية'));
-    const academies = platform.getByRole('combobox', {name:t('Academy','الأكاديمية'),exact:true});
+    if (!index) {
+      await openDestination(platform, '#commercial-catalog');
+      await click(platform, 'publish_plan', button(platform, 'Publish fictional plan', 'نشر الخطة الافتراضية'));
+      await openAcademies(platform);
+    }
+    const academies = platform.getByRole('combobox', {name:t('Open academy billing','فتح فواتير الأكاديمية'),exact:true});
     await expect(academies).toHaveCount(1);
     await academies.selectOption(academy);
+    await button(platform, 'Open full billing details', 'فتح تفاصيل الفوترة كاملة').click();
     await expect(combo(platform, 'Plan version', 'إصدار الخطة')).toBeVisible();
     const agreedVersion = index === 1 ? 2 : 1;
     await combo(platform, 'Plan version', 'إصدار الخطة').selectOption({ index: agreedVersion });
     await field(platform, 'Trial start', 'بداية الفترة التجريبية').fill('2026-11-01');
     await click(platform, 'assign', button(platform, 'Assign plan', 'تعيين الخطة'));
+    const platformPlan = platform.locator('section.apex-plan-card').filter({
+      has: platform.getByRole('heading', { name: t('Current plan', 'الخطة الحالية'), exact: true }),
+    });
+    await expect(platformPlan).toBeVisible();
+    await expect(platformPlan.getByText(t('Status', 'الحالة'), { exact: true })).toBeVisible();
+    await expect(platformPlan.getByText(t('Trial', 'تجريبية'), { exact: true })).toBeVisible();
+    await expect(platformPlan).toContainText(t('Coverage', 'فترة التغطية'));
+    await expect(platformPlan).toContainText('2026-11-15 – 2026-12-14');
+    await expect(platformPlan).toContainText(t('Due', 'الاستحقاق'));
+    await expect(platformPlan).toContainText(t('Grace ends', 'نهاية السماح'));
+    await expect(platform.locator('#commercial-status')).toHaveCount(0);
+    const nextStep = platform.locator('#commercial-next-step');
+    if (await nextStep.count()) await expect(nextStep).toContainText(t('Next step', 'الخطوة التالية'));
+    if (!existing && process.env.APEX_CAPTURE_DIR) {
+      await expect(platform.locator('.apex-toast')).toHaveCount(0);
+      await mkdir(process.env.APEX_CAPTURE_DIR, { recursive: true });
+      const previousViewport = platform.viewportSize();
+      const toggle = platform.locator('.theme-toggle:visible').first();
+      const currentTheme = async () => platform.locator('body').evaluate(node => node.classList.contains('dark') ? 'dark' : 'light');
+      const previousTheme = await currentTheme();
+      await platform.setViewportSize({ width: 1440, height: 960 });
+      if (await currentTheme() !== 'light') await toggle.click();
+      await expect(platform.locator('body')).not.toHaveClass(/dark/);
+      await platform.evaluate(() => document.fonts.ready.then(() => true));
+      await platform.screenshot({ path: join(process.env.APEX_CAPTURE_DIR, `platform-active-plan-${locale}-1440-light.png`), animations: 'disabled' });
+      await platform.setViewportSize({ width: 390, height: 844 });
+      if (await currentTheme() !== 'dark') await toggle.click();
+      await expect(platform.locator('body')).toHaveClass(/dark/);
+      await platform.evaluate(() => document.fonts.ready.then(() => true));
+      await platform.screenshot({ path: join(process.env.APEX_CAPTURE_DIR, `platform-active-plan-${locale}-390-dark.png`), animations: 'disabled' });
+      await platform.setViewportSize(previousViewport);
+      if (await currentTheme() !== previousTheme) await toggle.click();
+      await expect.poll(currentTheme).toBe(previousTheme);
+    }
     const quota = await fixture.db({ action: 'commerce_program_quota', academy, subject: ownerSubject,
       limit: agreedVersion === 2 ? 3 : 2 });
     assert.equal(quota.limitBlocked, true);
@@ -146,6 +229,8 @@ try {
     await owner.goto(commercialEntry);
     assert.ok([ownerRoute, commercialEntry].includes(owner.url()));
     await state(owner, 'Status: Trial', 'الحالة: تجريبية');
+    await expect(owner).toHaveURL(ownerRoute);
+    await expect(owner.locator('.limit-notice')).toHaveText(t(`Program limit reached · ${quota.total} / ${quota.limit}`,`تم بلوغ حد البرامج · ${quota.total} / ${quota.limit}`));
     const commercialOperations = owner.locator('section').filter({
       has: owner.getByRole('heading', { name: t('Commercial operations', 'العمليات التجارية'), exact: true }),
     });
@@ -169,7 +254,7 @@ try {
     await state(owner, 'Status: Restricted', 'الحالة: مقيدة');
     const restricted = await fixture.db({ action: 'commerce_restriction_checks', academy, subject: ownerSubject });
     assert.equal(restricted.registrationBlocked, true);
-    assert.equal(restricted.publicationBlocked, existing ? true : null);
+    assert.equal(restricted.publicationBlocked, existing === true ? true : null);
     assert.equal(restricted.playersAfter, restricted.playersBefore);
     if (existing) assert.equal(restricted.existingAttendanceReadable, true);
     await outsider.goto(commercialEntry);
@@ -182,16 +267,61 @@ try {
     await state(owner, 'Your payment claim is awaiting review.', 'طلب الدفع قيد المراجعة.');
     await expect(button(owner, 'Submit claim', 'تقديم الطلب')).toHaveCount(0);
     await state(owner, 'Balance: 1000.00', 'المتبقي: 1000.00');
+
     async function review(decision, reason) {
       await platform.reload();
-      const academies = platform.getByRole('combobox', {name:t('Academy','الأكاديمية'),exact:true});
+      await openAcademies(platform);
+      const academies = platform.getByRole('combobox', {name:t('Open academy billing','فتح فواتير الأكاديمية'),exact:true});
       await expect(academies).toHaveCount(1);
       await academies.selectOption(academy);
+      await button(platform, 'Open full billing details', 'فتح تفاصيل الفوترة كاملة').click();
+      const paymentSection = button(platform, 'Invoices and payments', 'الفواتير والمدفوعات');
+      await paymentSection.click();
+      await expect(paymentSection).toHaveAttribute('aria-pressed', 'true');
       await expect(combo(platform, 'Claim to review', 'الطلب المراد مراجعته')).toBeVisible();
       await combo(platform, 'Claim to review', 'الطلب المراد مراجعته').selectOption({ index: 1 });
       await combo(platform, 'Decision', 'القرار').selectOption(decision);
       await field(platform, 'Review reason', 'سبب المراجعة').fill(reason);
+      const decisionImpact = platform.locator('#academy-payment-claims [role="status"]');
+      await expect(decisionImpact).toBeVisible();
+      await expect(decisionImpact).toContainText(decision === 'accepted'
+        ? t('Effect: records 1000.00 against invoice balance 1000.00 (remaining 0.00).',
+          'الأثر: تسجيل 1000.00 مقابل رصيد الفاتورة 1000.00 (المتبقي 0.00).')
+        : t('Effect: rejects this claim and leaves invoice balance unchanged at 1000.00.',
+          'الأثر: رفض هذا الطلب وإبقاء رصيد الفاتورة دون تغيير عند 1000.00.'));
+      if (process.env.APEX_CAPTURE_DIR && reason !== 'Scope isolation check' &&
+          ((locale === 'en' && decision === 'rejected') || (locale === 'ar' && decision === 'accepted'))) {
+        const desiredTheme = locale === 'ar' ? 'dark' : 'light';
+        const previousViewport = platform.viewportSize();
+        const body = platform.locator('body');
+        const previousTheme = await body.evaluate(node => node.classList.contains('dark'));
+        if (previousTheme !== (desiredTheme === 'dark')) await platform.locator('.theme-toggle:visible').first().click();
+        await platform.setViewportSize(locale === 'ar' ? { width: 390, height: 844 } : { width: 1440, height: 960 });
+        await platform.evaluate(() => document.fonts.ready.then(() => true));
+        await decisionImpact.scrollIntoViewIfNeeded();
+        await mkdir(process.env.APEX_CAPTURE_DIR, { recursive: true });
+        await platform.screenshot({
+          path: join(process.env.APEX_CAPTURE_DIR, `decision-preview-${locale}-${decision}.png`),
+          animations: 'disabled',
+        });
+        await platform.setViewportSize(previousViewport);
+        if (previousTheme !== (desiredTheme === 'dark')) await platform.locator('.theme-toggle:visible').first().click();
+      }
       await field(platform, 'I reviewed this fictional claim', 'راجعت طلب الدفع الافتراضي').check();
+    }
+    if (!index) {
+      await review('rejected', 'Scope isolation check');
+      const selector = combo(platform, 'Switch academy', 'تغيير الأكاديمية');
+      const otherAcademy = fixture.data.commerceAcademies[0];
+      assert.notEqual(otherAcademy, academy);
+      await selector.selectOption(otherAcademy);
+      await expect(selector).toHaveValue(otherAcademy);
+      await expect(selector).toBeFocused();
+      await selector.selectOption(academy);
+      await expect(field(platform, 'Review reason', 'سبب المراجعة')).toHaveValue('');
+      await expect(field(platform, 'I reviewed this fictional claim', 'راجعت طلب الدفع الافتراضي')).not.toBeChecked();
+      await expect(combo(platform, 'Decision', 'القرار')).toHaveValue('accepted');
+      await expect(button(platform, 'Confirm review', 'تأكيد المراجعة')).toBeDisabled();
     }
     await review('rejected', 'Reference did not match');
     await click(platform, 'review', button(platform, 'Confirm review', 'تأكيد المراجعة'));
@@ -260,15 +390,25 @@ try {
       await field(owner, 'Effective date', 'تاريخ السريان').fill('2026-12-15');
       await click(owner, 'addon_add', button(owner, 'Add capacity', 'إضافة سعة'));
       await platform.reload();
-      await platform.getByRole('combobox', { name: t('Academy', 'الأكاديمية'), exact: true }).selectOption(academy);
+      const planSection = button(platform, 'Plan and subscription', 'الخطة والاشتراك');
+      await planSection.click();
+      await expect(planSection).toHaveAttribute('aria-pressed', 'true');
+      await expect(platform.getByRole('heading', { name: t('Current plan', 'الخطة الحالية'), exact: true })).toBeVisible();
+      await combo(platform, 'Switch academy', 'تغيير الأكاديمية').selectOption(academy);
+      const usageSection = button(platform, 'Usage and limits', 'الاستخدام والحدود');
+      await usageSection.click();
+      await expect(usageSection).toHaveAttribute('aria-pressed', 'true');
       await field(platform, 'Measured storage bytes', 'بايتات التخزين المقاسة').fill('1250000');
       await field(platform, 'Measured on', 'تاريخ القياس').fill('2026-11-29');
       await click(platform, 'storage_usage_record', button(platform, 'Record usage snapshot', 'تسجيل لقطة الاستخدام'));
       await expect(platform.locator('main.journey-card')).toContainText(t('1 MB / 5000 MB', '1 MB / 5000 MB'));
       await platform.reload();
+      await openDestination(platform, '#commercial-catalog');
       await click(platform, 'publish_plan', button(platform, 'Publish version 2', 'نشر الإصدار 2'));
       await platform.reload();
+      await openAcademies(platform);
       await academies.selectOption(academy);
+      await button(platform, 'Open full billing details', 'فتح تفاصيل الفوترة كاملة').click();
       await expect(field(platform, 'Benefit', 'الميزة')).toBeVisible();
       await platform.locator('section').filter({ hasText: 'Approved benefit' }).getByLabel('Effective date', { exact: true }).fill('2027-01-01');
       await click(platform, 'benefit_migration_apply', button(platform, 'Record approved benefit', 'تسجيل الميزة المعتمدة'));
@@ -279,9 +419,11 @@ try {
     }
     if (index === 1) {
       await platform.reload();
-      const planAcademies = platform.getByRole('combobox', {name:t('Academy','الأكاديمية'),exact:true});
+      await openAcademies(platform);
+      const planAcademies = platform.getByRole('combobox', {name:t('Open academy billing','فتح فواتير الأكاديمية'),exact:true});
       await expect(planAcademies).toHaveCount(1);
       await planAcademies.selectOption(academy);
+      await button(platform, 'Open full billing details', 'فتح تفاصيل الفوترة كاملة').click();
       await expect(platform.getByRole('heading', { name: t('Plan changes', 'تغييرات الخطة'), exact: true })).toBeVisible();
       await combo(platform, 'New plan', 'الخطة الجديدة').selectOption({ index: 1 });
       await platform.locator('section').filter({ hasText: /Plan changes|تغييرات الخطة/ }).getByLabel(/Effective date|تاريخ السريان/).fill('2026-12-30');
@@ -322,9 +464,11 @@ try {
     await owner.reload();
     await state(owner, 'Status: Restricted', 'الحالة: مقيدة');
     if (!existing) prepaidJourneys.push({academy,locale,owner,outsider});
+    if (existing === 'other') prepaidJourneys.push({academy,locale,owner,outsider,dueCycleOnly:true,expectedPlanVersion:1});
     console.log(`PASS ${locale} ${existing ? 'existing academy and Attendance' : 'admission and setup'} through billing and settlement`);
   }
   await verifyPrepaidWorkspace(fixture, platform, prepaidJourneys);
+
 } finally {
   await browser?.close();
   await fixture?.close();

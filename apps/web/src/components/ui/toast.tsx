@@ -20,7 +20,7 @@ type ToastEntry = {
 };
 
 type ToastContextValue = {
-  showToast: (message: string, tone?: ToastTone) => void;
+  showToast: (message: string, tone?: ToastTone, options?: { replaceGroup?: string }) => void;
   dismissToast: (id: string) => void;
 };
 
@@ -32,7 +32,7 @@ const noopToast: ToastContextValue = {
 const ToastContext = createContext<ToastContextValue>(noopToast);
 
 const AUTO_DISMISS_MS = 4000;
-const MAX_VISIBLE_TOASTS = 4;
+const MAX_VISIBLE_TOASTS = 3;
 
 export function ToastProvider({
   children,
@@ -43,6 +43,7 @@ export function ToastProvider({
 }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const timers = useRef<Map<string, number>>(new Map());
+  const groups = useRef<Map<string, string | undefined>>(new Map());
   const counter = useRef(0);
   const ar = locale === "ar";
 
@@ -52,23 +53,30 @@ export function ToastProvider({
       window.clearTimeout(timer);
       timers.current.delete(id);
     }
+    groups.current.delete(id);
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
   const showToast = useCallback(
-    (message: string, tone: ToastTone = "info") => {
+    (message: string, tone: ToastTone = "info", options?: { replaceGroup?: string }) => {
       const trimmed = message.trim();
       if (!trimmed) return;
+      const replaceGroup = options?.replaceGroup?.trim() || `${tone}:${trimmed}`;
+      for (const [existingId, group] of groups.current) {
+        if (group === replaceGroup) dismissToast(existingId);
+      }
       counter.current += 1;
       const id = `toast-${counter.current}`;
+      groups.current.set(id, replaceGroup);
       setToasts((prev) => [...prev.slice(-(MAX_VISIBLE_TOASTS - 1)), { id, message: trimmed, tone }]);
       const timer = window.setTimeout(() => {
         timers.current.delete(id);
+        groups.current.delete(id);
         setToasts((prev) => prev.filter((item) => item.id !== id));
       }, AUTO_DISMISS_MS);
       timers.current.set(id, timer);
     },
-    [],
+    [dismissToast],
   );
 
   useEffect(() => {

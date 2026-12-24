@@ -1,0 +1,28 @@
+{
+  "checks": [
+    "Mixed batch with corrupt and HEIC fallback, per-file failure, successful sibling, original recovery after reload and retry only the incomplete item",
+    "Publication requires consent for both pictured players, old URLs deny both variants after current membership or consent loss, and deletion removes both objects",
+    "Arabic narrow touch tag-free upload, full image, withdrawal and exact class return",
+    "Workspace Gallery opens the permitted class and returns in the original locale on English desktop and Arabic touch",
+    "Assigned Manager can upload a draft, exact main byte ceiling precedes decoding and thumbnails have an independent cap",
+    "24-hour reservation and seven-day draft boundaries, physical cleanup and 90-day receipt expiry",
+    "Ten classes of ten, 100 thumbnails before ten selected full downloads, and 30-day publication expiry"
+  ],
+  "workload": {
+    "classes": 10,
+    "photos": 100,
+    "objects": 200,
+    "storedMain": 104560040,
+    "storedThumbnails": 3369120,
+    "totalStored": 107929160,
+    "firstViewThumbnailBodies": 3369120,
+    "tenOpenedMainBodies": 10454260,
+    "elapsedMs": 39499
+  },
+  "environment": {
+    "node": "v24.14.0",
+    "browser": "156.0.8078.4",
+    "platform": "darwin",
+    "arch": "arm64"
+  }
+}

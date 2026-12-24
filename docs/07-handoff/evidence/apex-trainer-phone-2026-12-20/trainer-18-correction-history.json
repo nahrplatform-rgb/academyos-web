@@ -1,0 +1,15 @@
+{
+  "locale": "ar",
+  "initialTrainerMarks": 18,
+  "correctedMarks": 1,
+  "finalCounts": {
+    "present": 8,
+    "absent": 10,
+    "unmarked": 0
+  },
+  "historyRows": 19,
+  "oneAdditionalCorrection": true,
+  "correctionReason": "Synthetic 18-player correction",
+  "originalTrainerEntryRetained": true,
+  "errors": []
+}

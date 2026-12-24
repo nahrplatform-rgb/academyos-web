@@ -50,8 +50,17 @@ type RetentionInfo = {
   updatedAt?: string | null;
 };
 
+type ExportJob = {
+  id: string;
+  scopes: string[];
+  status: string;
+  expiresAt: string;
+  createdAt: string;
+};
+
 type ExportStatusSummary = {
   retention: RetentionInfo;
+  exports: ExportJob[];
 };
 
 type Props = {
@@ -78,10 +87,10 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
   const [financeRefresh, setFinanceRefresh] = useState(0);
   const financeKey = `${refresh}:${financeRefresh}`;
   const [financeSnapshot, setFinanceSnapshot] = useState<{ key: string; summary?: AcademyFinanceSummary }>({ key: '' });
-  const [retentionOpen, setRetentionOpen] = useState(true);
+  const [retentionOpen, setRetentionOpen] = useState(false);
   const [retentionRefresh, setRetentionRefresh] = useState(0);
   const retentionKey = `${refresh}:${retentionRefresh}`;
-  const [retentionSnapshot, setRetentionSnapshot] = useState<{ key: string; retention?: RetentionInfo }>({ key: '' });
+  const [retentionSnapshot, setRetentionSnapshot] = useState<{ key: string; retention?: RetentionInfo; exports?: ExportJob[] }>({ key: '' });
 
   useEffect(() => {
     if (!open) return;
@@ -107,7 +116,7 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
     if (!command || !retentionOpen) return;
     let active = true;
     void read<ExportStatusSummary>({ action: 'owner_export_status' }).then(
-      result => { if (active) setRetentionSnapshot({ key: retentionKey, retention: result?.retention }); },
+      result => { if (active) setRetentionSnapshot({ key: retentionKey, retention: result?.retention, exports: result?.exports ?? [] }); },
       () => { if (active) setRetentionSnapshot({ key: retentionKey }); },
     );
     return () => { active = false; };
@@ -141,20 +150,21 @@ export default function PlatformReceivables({ t, refresh, read, command, allowed
           : <p role="alert" className="apex-recovery-panel">{t('Credits and refunds are unavailable.', 'الأرصدة والاستردادات غير متاحة.')}</p>)}
     </details>
     {command && <details id="commercial-retention" className="apex-settlement-card" open={retentionOpen} onToggle={event => setRetentionOpen(event.currentTarget.open)}>
-      <summary>{t('Retention lifecycle', 'دورة الاحتفاظ بالبيانات')}</summary>
+      <summary>{t('Data export and retention', 'تصدير البيانات والاحتفاظ')}</summary>
       {retentionOpen && (retentionSnapshot.key !== retentionKey
         ? <p role="status">{t('Loading retention lifecycle…', 'جارٍ تحميل دورة الاحتفاظ بالبيانات…')}</p>
         : retentionSnapshot.retention
-          ? <RetentionLifecycle t={t} retention={retentionSnapshot.retention} allowed={allowed} command={command}
+          ? <RetentionLifecycle t={t} retention={retentionSnapshot.retention} exports={retentionSnapshot.exports ?? []} allowed={allowed} command={command}
             onUpdated={() => setRetentionRefresh(value => value + 1)} />
           : <p role="alert" className="apex-recovery-panel">{t('Retention lifecycle is unavailable.', 'دورة الاحتفاظ بالبيانات غير متاحة.')}</p>)}
     </details>}
   </div>;
 }
 
-function RetentionLifecycle({ t, retention, allowed, command, onUpdated }: {
+function RetentionLifecycle({ t, retention, exports, allowed, command, onUpdated }: {
   t: Props['t'];
   retention: RetentionInfo;
+  exports: ExportJob[];
   allowed: boolean;
   command: NonNullable<Props['command']>;
   onUpdated: () => void;
@@ -171,9 +181,40 @@ function RetentionLifecycle({ t, retention, allowed, command, onUpdated }: {
     deleted: t('Deleted', 'محذوف'),
   };
   const retentionStates: RetentionState[] = ['active', 'read_only', 'retention_window', 'archived', 'deleted'];
+  const exportScopeLabels: Record<string, string> = {
+    players: t('Players', 'اللاعبون'),
+    guardians: t('Guardians', 'أولياء الأمور'),
+    attendance: t('Attendance', 'الحضور'),
+    schedules: t('Schedules', 'الجداول'),
+    billing: t('Billing', 'الفوترة'),
+    staff: t('Staff', 'الموظفون'),
+    notes: t('Notes', 'الملاحظات'),
+    media_manifest: t('Media manifest', 'بيان الوسائط'),
+  };
+  const exportStatusLabels: Record<string, string> = {
+    queued: t('Queued', 'في الانتظار'),
+    ready: t('Ready', 'جاهز'),
+    expired: t('Expired', 'منتهي الصلاحية'),
+    failed: t('Failed', 'تعذر التصدير'),
+  };
   const canSubmit = allowed && !submitting && effectiveOn.trim().length > 0;
 
   return <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
+    <section id="commercial-export-requests" aria-labelledby="commercial-export-requests-title">
+      <h3 id="commercial-export-requests-title">{t('Recent data export requests', 'طلبات تصدير البيانات الأخيرة')}</h3>
+      {exports.length === 0
+        ? <p>{t('No export requests for this academy.', 'لا توجد طلبات تصدير لهذه الأكاديمية.')}</p>
+        : <ul className="apex-checklist">
+          {exports.map(job => <li key={job.id} className="apex-checklist-row" style={{ flexWrap: 'wrap' }}>
+            <span className="apex-checklist-label">
+              <strong>{exportStatusLabels[job.status] ?? job.status}</strong>
+              {' · '}{job.scopes.map(scope => exportScopeLabels[scope] ?? scope).join(', ')}
+              <br />{t('Requested', 'تاريخ الطلب')}: <bdi>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(job.createdAt))}</bdi>
+              {' · '}{t('Expires', 'ينتهي')}: <bdi>{new Intl.DateTimeFormat(t('en', 'ar'), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(job.expiresAt))}</bdi>
+            </span>
+          </li>)}
+        </ul>}
+    </section>
     <p style={{ margin: 0 }}>{t('Current state', 'الحالة الحالية')}: <strong>{retentionLabels[retention.state] ?? retention.state}</strong> (<bdi>{retention.state}</bdi>)</p>
     <dl className="apex-kpi-strip" style={{ marginBlock: 0 }}>
       <div><dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{t('Read-only starts on', 'بداية القراءة فقط')}</dt><dd style={{ margin: '0.2rem 0 0', fontWeight: 600 }}><bdi>{retention.readOnlyStartsOn ?? '—'}</bdi></dd></div>

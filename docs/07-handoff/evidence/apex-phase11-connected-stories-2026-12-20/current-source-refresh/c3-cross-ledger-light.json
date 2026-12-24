@@ -1,0 +1,90 @@
+{
+  "schema": "apex-connected-story-refresh-v1",
+  "story": "C3 cross-ledger finance scope and return",
+  "recorded_at_utc": "2026-12-20T07:39:39+00:00",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "dfbbc8a2dba97b97758856eb6c09045a45e2752b45c3eb4bc0158fb97b010445",
+    "working_tree": "existing uncommitted candidate"
+  },
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_CROSS_LEDGER_THEME=light APEX_CROSS_LEDGER_EVIDENCE=docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-followup-light node scripts/working-day/test_cross_ledger_finance.mjs",
+  "result": "passed",
+  "variants": [
+    {
+      "locale": "en",
+      "viewport": "1440x900",
+      "theme": "light"
+    },
+    {
+      "locale": "ar",
+      "viewport": "390x844",
+      "direction": "rtl",
+      "theme": "light"
+    }
+  ],
+  "actors": [
+    "Platform Owner",
+    "Academy Owner",
+    "Guardian",
+    "Trainer"
+  ],
+  "fixture": "fictional records, proof and entries in a disposable PostgreSQL fixture",
+  "observed": [
+    "Platform Owner selected the same academy from its overview or full selector and returned with focus",
+    "Separate academy subscription, family receipt and Trainer payout balances remained independent",
+    "Pending prepaid proof remained unpaid",
+    "Guardian and Trainer cross-ledger reads were denied with HTTP 403",
+    "Selected layouts had no horizontal overflow and no non-hydration page errors"
+  ],
+  "source_sha256": {
+    "apps/web/src/app/api/billing/route.ts": "a3e00f0af206ee2510144e61f416359986357d93e62c13efa81e8e82930f2373",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/app/api/trainer-compensation/route.ts": "0d6d2ddd7a697a54ff2141b745d6d602d6c95197c8157e5423b4a7ac083c840b",
+    "apps/web/src/app/globals.css": "f49183fe7695b3869cfd8334acc6148f196358a7e91ab9cf038abb0954e5fffc",
+    "apps/web/src/components/billing-workspace.tsx": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "a09848a31ba852b240f481c8468f5650c51052a5dba4c5fe86e27266a69b7e95",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "e3592840614a8d08cac9f72184d52dd84fa61f4191ed520c287b506baeac1c96",
+    "apps/web/src/components/trainer-compensation-workspace.tsx": "e8845f70b9d3a15abf9bb4e79af52cff59020e2e2c8c7738eeec53b6d19103a6",
+    "scripts/working-day/owner_db.py": "bdc63cda1b368c3e4bad61d01c5dc13cc0108f8e7a8469d80fcc437446408e32",
+    "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+    "scripts/working-day/test_cross_ledger_finance.mjs": "ad7a7c9dce1a7ea72051642680d9865e63e4a911a67544d2cbf60148cc10057d"
+  },
+  "screenshots": [
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-followup-light/platform-overview-en-1440-light.png",
+      "sha256": "688e27befb866f418eaf6d56c18f301b4f77f5e7869751a13fa5ead856c1fed9"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-followup-light/owner-billing-en-1440-light.png",
+      "sha256": "5670d3b0e071e05ce469d5bebd2f29274b7fb4cc87ae670352365bf3dada2b0b"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-followup-light/guardian-billing-en-1440-light.png",
+      "sha256": "da99f257bf145459af9171b194677389c8e358fc369fa9248f3f3e5d3ea80f2a"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-followup-light/platform-overview-ar-390-light.png",
+      "sha256": "a8c461ebb7331bfb57a8f65ccd67ebd2c02b56fedd50dd3f58f4164bdfc72d04"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-followup-light/owner-billing-ar-390-light.png",
+      "sha256": "afeb66c042791eb2dc6246dcf98dd54b4c1a5e357893af8f1e62664528f78a96"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-followup-light/guardian-billing-ar-390-light.png",
+      "sha256": "8861b08e5d3b8048b84005b72ac85e5e8cf3c00d0bfaf0a5bb3b630e2a4d87f0"
+    }
+  ],
+  "side_effects": {
+    "real_payment": false,
+    "external_provider": false,
+    "email": false,
+    "persistent_business_data": false,
+    "deployment_or_promotion": false
+  },
+  "limits": [
+    "Local synthetic proof only",
+    "Hosted identity, physical-device behavior and Owner acceptance are open"
+  ]
+}

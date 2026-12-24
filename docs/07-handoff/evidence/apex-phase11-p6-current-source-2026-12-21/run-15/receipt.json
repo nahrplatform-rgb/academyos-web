@@ -1,0 +1,93 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "5a3418ff5adaf115e02a99d7fc46f9d9aec64b4d379052407709b5d8ad06b25d",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0, Python 3",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities; one queued synthetic export request only",
+    "external_writes": false
+  },
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "result": "passed for the Platform Owner component change."
+    },
+    {
+      "command": "node --check scripts/apex/test_platform_destinations.mjs; node --check scripts/working-day/test_platform_commerce.mjs",
+      "result": "passed."
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed for the component change."
+    },
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-15 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "eed229fbe946980c0be5fffac3ce6fdd0d87d211db938278e34885bcd202a2a7",
+      "fixture_sha256": "6d9f754deeee5099f41f7ff712c5ab69d8dfbb6f2ce1cd713f6c6e3240be073b",
+      "result": "passed in English and Arabic RTL across 320/390/768/1024/1440 CSS-pixel widths, Light/Dark and all six Platform Owner work areas. Covered selected-academy read-only export status/scopes/timestamps/expiry, absence for another academy, selected audit events and scope filtering, Academy Owner 403/no projection, injected failure/retry, legacy links, navigation/history, keyboard/pointer return and no-overflow checks."
+    },
+    {
+      "command": "node scripts/working-day/test_platform_commerce.mjs",
+      "runner_sha256": "6d9f754deeee5099f41f7ff712c5ab69d8dfbb6f2ce1cd713f6c6e3240be073b",
+      "workspace_test_sha256": "a213e38216315841c1fab6ded827dcdace977f7edb4457a11c0845f86cc40929",
+      "result": "passed connected synthetic admission, billing and payment-recovery journeys. English and Arabic Platform Owner rendered due-cycle controls each issued one unpaid next-cycle invoice; in both locales paid-through stayed unchanged, the due condition cleared and Academy Owner platform-view was refused. The separate Arabic synthetic academy avoids affecting its existing renewal-cancellation case. The rest of the bilingual prepaid proof, settlement, archive and recovery journeys passed."
+    },
+    {
+      "command": "python3 scripts/platform-commerce/test_boundary.py",
+      "boundary_sha256": "17e9d211be19b4042659d6a976a3c84648510eb128b0e4134b150720a3f3b258",
+      "prepaid_cases_sha256": "93229b59fb28d2f96ecd521c90145805d117309b0dc695380036fcb6e76d2228",
+      "result": "reused unchanged run-14 result: all 18 disposable PostgreSQL boundary groups passed, including manual-prepaid cycle gate, same-operation replay, invoice/payment separation, role denial, recovery, export and retention cases. Not rerun for this read-only UI addition."
+    },
+    {
+      "command": "python3 scripts/design/build_master_plan.py --check",
+      "result": "passed for the current inventory, crosswalk and adoption artifacts."
+    },
+    {
+      "command": "node scripts/experience-review/collect.mjs; node scripts/experience-review/static.mjs; node scripts/experience-review/build.mjs; node scripts/experience-review/test.mjs; node scripts/experience-review/build.mjs --check",
+      "result": "passed all 22 registered journey groups plus public entry (23 total); 3,530 frames, 4,146 transitions, 149 source files, 19,533 literals and zero capture gaps. Static entry and offline review integrity/freshness checks passed.",
+      "manifest_sha256": "e0ad107fc8d2912e9dc9d519532d2c32b0009c5486288c31d36158bcc2f45dd1",
+      "verification_sha256": "e5a45bae9d06b90e53d86541827a448554a921d53ee26de06c8c88444f310eae"
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-receivables.tsx": "156da4f66322805295c7168dc637e2b5802f0b8ae2a7f07eaf9e3f8c3666679c",
+    "scripts/apex/test_platform_destinations.mjs": "eed229fbe946980c0be5fffac3ce6fdd0d87d211db938278e34885bcd202a2a7",
+    "scripts/working-day/test_platform_commerce.mjs": "a213e38216315841c1fab6ded827dcdace977f7edb4457a11c0845f86cc40929",
+    "scripts/working-day/owner_db.py": "6d9f754deeee5099f41f7ff712c5ab69d8dfbb6f2ce1cd713f6c6e3240be073b",
+    "scripts/platform-commerce/test_prepaid_workspace.mjs": "e00be39f5288d525dc5af3c771c37bd004265f6b858c1ff2d84e4962f9163cb7"
+  },
+  "captures": {
+    "png_count": 305,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "b78ac0241048dc272811d65901b61395e2c06f459db0742691bef15a1a1edf98",
+    "reviewed": [
+      "academy-inspector-en-1440-light.png",
+      "academy-data-requests-en-1440-light.png",
+      "academy-data-requests-ar-320-light.png"
+    ]
+  },
+  "action_mapping": "docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-15/s07-panel-action-map.json",
+  "design_comparison": {
+    "original_reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+    "result": "Class B adaptation: the current selected-academy Finance and records area now shows the existing selected-academy export jobs as a compact localized status list above retention metadata. It matches the Data entry intent only in part; no request/review or delete decision was invented. English desktop and Arabic 320px captures were inspected."
+  },
+  "corrected_iterations": [
+    "A first assertion treated the new synthetic export request as absent from commercial audit. The existing route correctly records an owner_request_export event; the assertion was updated to require the selected event and continue excluding the other academy. Final P6 run 15 passed."
+  ],
+  "limits": [
+    "Local source/rendered and disposable synthetic-fixture evidence only; hosted identity, installed devices, independent review, uncoached human use and Owner acceptance remain separate.",
+    "No new permission, action ID, schema, data projection, retention mutation, export artifact/download or provider behavior was added.",
+    "Full contextual History timeline, data lifecycle request/review decision path, and original renewal proposal/terms preview remain unmatched; S07 stays open.",
+    "Rendered due-cycle invoice control has not yet been separately executed in Arabic.",
+    "A development-server fixture collision occurred during an earlier parallel test attempt; rerunning P6 serially passed. It was a harness resource conflict, not a product failure."
+  ]
+}

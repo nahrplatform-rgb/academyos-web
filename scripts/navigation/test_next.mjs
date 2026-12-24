@@ -9,10 +9,18 @@ import {spawn} from 'node:child_process';
 import {createServer} from 'node:net';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {checkApexDay} from './apex_day.mjs';
+import {checkPlayerRelationships} from './player_relationships.mjs';
+import {checkApexContinuity} from './apex_continuity.mjs';
+import {checkApexShell} from './apex_shell.mjs';
 import {checkCalendarControls} from './calendar_controls.mjs';
+import {checkCalendarRoster} from './calendar_roster.mjs';
 import {checkOwnerEntry} from './owner_entry.mjs';
 import {checkSetupShortcuts} from './setup_shortcuts.mjs';
 import {checkOwnerTabResume,checkOwnerTabFocus} from './owner_tab_resume.mjs';
+const continuityOnly=process.env.APEX_CONTINUITY_ONLY==='1';
+const apexOnly=process.env.APEX_SHELL_ONLY==='1';
+const guardianDestinationOnly=process.env.APEX_GUARDIAN_DESTINATION_ONLY==='1';
 const sidebarOnly=process.env.EX07_SIDEBAR_CONTINUITY_ONLY==='1';
 const calendarControlsOnly=process.env.EX07_CALENDAR_CONTROLS_ONLY==='1';
 const calendarControlsBaseline=process.env.EX07_CALENDAR_CONTROLS_BASELINE==='1';
@@ -31,18 +39,38 @@ const root=resolve(import.meta.dirname,'../..'),fixture=await mkdtemp(join(tmpdi
 const tabResumeReference=process.env.EX07_OWNER_TAB_RESUME_REFERENCE;
 if(tabResumeReference&&(!tabResumeOnly||!tabResumeBaseline))throw new Error('A WD-69 reference requires the focused baseline mode');
 const evidence=resolve(process.env.UI_EVIDENCE_DIR||join(tmpdir(),'academyos-ex01-next'));
-const inputs=Object.fromEntries(await Promise.all(['scripts/navigation/owner_entry.mjs','scripts/navigation/setup_shortcuts.mjs','apps/web/src/app/[locale]/workspace/[academy]/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx','apps/web/src/components/people-workspace.tsx','apps/web/src/lib/config.ts','apps/web/src/app/[locale]/workspace/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx','apps/web/src/components/onboarding-workspace.tsx','apps/web/src/components/workspace-shell.tsx','apps/web/src/components/workspace-layout.tsx','apps/web/src/components/workspace-runtime.tsx','apps/web/src/lib/workspace-read-owner.ts','apps/web/src/app/[locale]/workspace/[academy]/layout.tsx','apps/web/src/app/layout.tsx','apps/web/src/components/experience-workspace.tsx','apps/web/src/components/date-planning-workspace.tsx','apps/web/src/lib/visible-resume.ts','apps/web/src/components/program-workspace.tsx','apps/web/src/components/program-planning-workspace.tsx'].map(async p=>[p,createHash('sha256').update(await readFile(join(root,p))).digest('hex')])));
+const relatedRoutes=[
+ ['app/[locale]/workspace/[academy]/players/[player]/guardians/page.tsx','GuardianWorkspace','Guardians'],
+ ['app/[locale]/workspace/[academy]/players/[player]/card/page.tsx','QrWorkspace','QR'],
+ ['app/[locale]/workspace/[academy]/players/[player]/page.tsx','PlayerProfileLink','Profile'],
+];
+const planRoute='app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx';
+const continuityInputs=continuityOnly?['scripts/navigation/apex_continuity.mjs','scripts/navigation/test_next.mjs',
+ 'apps/web/src/'+planRoute,'apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx',
+ 'apps/web/src/components/apex/apex-appearance-studio.tsx','apps/web/src/components/apex/appearance-paint.tsx',
+ 'apps/web/src/lib/apex-appearance.ts','apps/web/src/lib/apex-appearance-schema.ts','apps/web/src/components/ui/confirm-dialog.tsx',
+ 'apps/web/src/components/workspace-navigation.ts','apps/web/src/components/owner-navigation.ts']:[];
+const relatedInputs=apexOnly?['scripts/navigation/player_relationships.mjs',...relatedRoutes.map(([path])=>'apps/web/src/'+path),
+ 'apps/web/src/components/guardian-workspace.tsx','apps/web/src/components/qr-workspace.tsx',
+ 'apps/web/src/components/workspace-panes.tsx','apps/web/src/app/globals.css']:[];
+const guardianDestinationInputs=guardianDestinationOnly?['scripts/navigation/test_next.mjs','apps/web/src/app/[locale]/workspace/[academy]/guardian/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/guardian/home/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/guardian/calendar/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/guardian/training/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/guardian/development/page.tsx','apps/web/src/components/guardian-workspace.tsx','apps/web/src/components/experience-workspace.tsx','apps/web/src/components/guardian-training-workspace.tsx','apps/web/src/components/development-workspace.tsx']:[];
+const inputs=Object.fromEntries(await Promise.all([...continuityInputs,...relatedInputs,...guardianDestinationInputs,'scripts/navigation/test_next.mjs','scripts/navigation/apex_day.mjs','apps/web/src/components/schedule-briefing.tsx','apps/web/src/components/schedule-clock.tsx','apps/web/src/components/schedule-views.tsx','apps/web/src/components/workspace-panes.tsx','apps/web/src/app/globals.css','scripts/navigation/apex_shell.mjs','apps/web/src/components/apex/apex-command-search.tsx','apps/web/src/components/apex/apex-tabs.tsx','apps/web/src/components/workspace-shell-context.tsx','scripts/navigation/owner_entry.mjs','scripts/navigation/setup_shortcuts.mjs','apps/web/src/app/[locale]/workspace/[academy]/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx','apps/web/src/components/people-workspace.tsx','apps/web/src/lib/config.ts','apps/web/src/app/[locale]/workspace/page.tsx','apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx','apps/web/src/app/[locale]/platform/page.tsx','apps/web/src/app/[locale]/platform/layout.tsx','apps/web/src/components/onboarding-workspace.tsx','apps/web/src/components/workspace-shell.tsx','apps/web/src/components/workspace-layout.tsx','apps/web/src/components/workspace-runtime.tsx','apps/web/src/lib/workspace-read-owner.ts','apps/web/src/app/[locale]/workspace/[academy]/layout.tsx','apps/web/src/app/layout.tsx','apps/web/src/components/experience-workspace.tsx','apps/web/src/components/date-planning-workspace.tsx','apps/web/src/lib/visible-resume.ts','apps/web/src/components/program-workspace.tsx','apps/web/src/components/program-planning-workspace.tsx'].map(async p=>[p,createHash('sha256').update(await readFile(join(root,p))).digest('hex')])));
 await mkdir(evidence,{recursive:true});
 async function put(path,body){const p=join(fixture,path);await mkdir(dirname(p),{recursive:true});await writeFile(p,body);}
 await symlink(join(root,'node_modules'),join(fixture,'node_modules'),'dir');
 await put('package.json',JSON.stringify({name:'academyos-isolated-next-routing',private:true}));
 await put('next.config.mjs','export default {devIndicators:false};');
+await put('public/brand/academy-mark.svg',await readFile(join(root,'apps/web/public/brand/academy-mark.svg')));
 await put('app/globals.css',await readFile(join(root,'apps/web/src/app/globals.css'),'utf8'));
 await put('app/layout.jsx',`import './globals.css';export default function Layout({children}){return <html lang="en"><body>{children}</body></html>}`);
-const clerk=((measureShell||measureReadOwner)?`import React from 'react';let loaded=true,subject=(typeof document==='undefined'?null:(document.cookie.match(/(?:^|; )fixture-subject=([^;]*)/)||[])[1])||'user_synthetic_navigation';const listeners=new Set();if(typeof window!=='undefined')window.addEventListener('fixture-identity',e=>{loaded=e.detail!==false;if(typeof e.detail==='string')subject=e.detail;listeners.forEach(f=>f())});export function useUser(){const id=React.useSyncExternalStore(f=>{listeners.add(f);return()=>listeners.delete(f)},()=>loaded?subject:null,()=>subject);return {isLoaded:id!==null,isSignedIn:id!==null,user:id?{id}:undefined}}export function UserButton(){return <span>Fictional identity provider</span>}`:`import React from 'react';export function useUser(){return {isLoaded:true,isSignedIn:true,user:{id:'user_synthetic_navigation'}}}export function UserButton(){return <span>Fictional routing test account</span>}`)+
+const clerk=((measureShell||measureReadOwner||continuityOnly)?`import React from 'react';let loaded=true,subject=(typeof document==='undefined'?null:(document.cookie.match(/(?:^|; )fixture-subject=([^;]*)/)||[])[1])||'user_synthetic_navigation';const listeners=new Set();if(typeof window!=='undefined')window.addEventListener('fixture-identity',e=>{loaded=e.detail!==false;if(typeof e.detail==='string')subject=e.detail;listeners.forEach(f=>f())});export function useUser(){const id=React.useSyncExternalStore(f=>{listeners.add(f);return()=>listeners.delete(f)},()=>loaded?subject:null,()=>subject);return {isLoaded:id!==null,isSignedIn:id!==null,user:id?{id}:undefined}}export function UserButton(){return <span>Fictional identity provider</span>}`:`import React from 'react';export function useUser(){return {isLoaded:true,isSignedIn:true,user:{id:'user_synthetic_navigation'}}}export function UserButton(){return <span>Fictional routing test account</span>}`)+
   `export function SignInButton({children}){return children}export function SignUpButton({children}){return children}`;
 if(tabResumeReference)inputs['apps/web/src/components/experience-workspace.tsx']=createHash('sha256').update(await readFile(tabResumeReference)).digest('hex');
-const bundled=await build({stdin:{contents:`export {default as Onboarding} from '${root}/apps/web/src/components/onboarding-workspace.tsx';export {default as Commerce} from '${root}/apps/web/src/components/platform-commerce-workspace.tsx';export {default as People} from '${root}/apps/web/src/components/people-workspace.tsx';export {default as Runtime} from '${root}/apps/web/src/components/workspace-runtime.tsx';export {PersistentWorkspaceShell} from '${root}/apps/web/src/components/workspace-shell-context.tsx';export {ToastProvider} from '${root}/apps/web/src/components/ui/toast.tsx';export {ConfirmDialogProvider} from '${root}/apps/web/src/components/ui/confirm-dialog.tsx';export {UserButton} from '@clerk/nextjs';export {default as Experience} from '${root}/apps/web/src/components/experience-workspace.tsx';export {default as ProgramPlanning} from '${root}/apps/web/src/components/program-planning-workspace.tsx';export {default as Programs} from '${root}/apps/web/src/components/program-workspace.tsx';export {default as Planning} from '${root}/apps/web/src/components/date-planning-workspace.tsx';`,resolveDir:root,loader:'tsx'},tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,write:false,format:'esm',jsx:'automatic',external:['react','react-dom','next/*'],banner:{js:'"use client";'},plugins:[{name:'synthetic-identity-only',setup(b){if(measureShell)b.onLoad({filter:/workspace-shell\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('import { useRef,','import { useEffect, useRef,');source=source.replace('export default function WorkspaceShell(props:Props){','export default function WorkspaceShell(props:Props){useEffect(()=>{const counts=window.__shellProbe??={mounts:0,unmounts:0};counts.mounts++;return()=>{counts.unmounts++;};},[]);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});if(measureReadOwner)b.onLoad({filter:/workspace-runtime\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('  const owner = useMemo',`  useEffect(()=>{const p=window.__readOwnerProbe??={mounts:0,unmounts:0};p.mounts++;return()=>{p.unmounts++;};},[]);\n  const owner = useMemo`);return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:clerk,loader:'tsx'}));if(!baseline)b.onLoad({filter:/experience-workspace\.tsx$/},async args=>{let source=await readFile(tabResumeReference??args.path,'utf8');const marker='const item=scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);';if(!source.includes(marker))throw new Error('routed-return negative-control injection point missing from experience-workspace.tsx');source=source.replace(marker,'const item=globalThis.__breakProgramReturn===true?null:scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});}}]});
+const relatedExports=apexOnly?`export {default as Guardians} from '${root}/apps/web/src/components/guardian-workspace.tsx';export {default as GuardianWorkspace} from '${root}/apps/web/src/components/guardian-workspace.tsx';
+ export {default as QR} from '${root}/apps/web/src/components/qr-workspace.tsx';`:guardianDestinationOnly?`export {default as GuardianWorkspace} from '${root}/apps/web/src/components/guardian-workspace.tsx';
+ export {default as GuardianTrainingWorkspace} from '${root}/apps/web/src/components/guardian-training-workspace.tsx';
+ export {default as DevelopmentWorkspace} from '${root}/apps/web/src/components/development-workspace.tsx';`:'';
+const bundled=await build({stdin:{contents:`${relatedExports}export {default as Onboarding} from '${root}/apps/web/src/components/onboarding-workspace.tsx';export {default as Commerce} from '${root}/apps/web/src/components/platform-commerce-workspace.tsx';export {default as People} from '${root}/apps/web/src/components/people-workspace.tsx';export {default as Runtime} from '${root}/apps/web/src/components/workspace-runtime.tsx';export {PersistentWorkspaceShell} from '${root}/apps/web/src/components/workspace-shell-context.tsx';export {ToastProvider} from '${root}/apps/web/src/components/ui/toast.tsx';export {ConfirmDialogProvider} from '${root}/apps/web/src/components/ui/confirm-dialog.tsx';export {UserButton} from '@clerk/nextjs';export {default as Experience} from '${root}/apps/web/src/components/experience-workspace.tsx';export {default as ProgramPlanning} from '${root}/apps/web/src/components/program-planning-workspace.tsx';export {default as Programs} from '${root}/apps/web/src/components/program-workspace.tsx';export {default as Planning} from '${root}/apps/web/src/components/date-planning-workspace.tsx';`,resolveDir:root,loader:'tsx'},tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,write:false,format:'esm',jsx:'automatic',external:['react','react-dom','next/*'],banner:{js:'"use client";'},plugins:[{name:'synthetic-identity-only',setup(b){if(measureShell)b.onLoad({filter:/workspace-shell\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('import { useRef,','import { useEffect, useRef,');source=source.replace('export default function WorkspaceShell(props:Props){','export default function WorkspaceShell(props:Props){useEffect(()=>{const counts=window.__shellProbe??={mounts:0,unmounts:0};counts.mounts++;return()=>{counts.unmounts++;};},[]);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});if(measureReadOwner)b.onLoad({filter:/workspace-runtime\.tsx$/},async args=>{let source=await readFile(args.path,'utf8');source=source.replace('  const owner = useMemo',`  useEffect(()=>{const p=window.__readOwnerProbe??={mounts:0,unmounts:0};p.mounts++;return()=>{p.unmounts++;};},[]);\n  const owner = useMemo`);return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:clerk,loader:'tsx'}));if(!baseline&&!guardianDestinationOnly)b.onLoad({filter:/experience-workspace\.tsx$/},async args=>{let source=await readFile(tabResumeReference??args.path,'utf8');const marker='const item=scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);';if(!source.includes(marker))throw new Error('routed-return negative-control injection point missing from experience-workspace.tsx');source=source.replace(marker,'const item=globalThis.__breakProgramReturn===true?null:scene.current?.querySelector<HTMLAnchorElement>(`[data-owner-today-task="${id}"]`);');return {contents:source,loader:'tsx',resolveDir:dirname(args.path)};});}}]});
 await put('product-fixture.jsx',bundled.outputFiles[0].text);
 const replaceProviderImports=(source,imp)=>source.replace(
  /from ['"]@\/components\/(ui\/toast|ui\/confirm-dialog|workspace-shell-context)['"]/g,`from '${imp}'`);
@@ -54,6 +82,8 @@ const academy='00000000-0000-4000-8000-000000000001',program='00000000-0000-4000
  // Keep the real shared layout in the fixture, with the same fictional
  // identity used by its page components. The providers and shell are real.
  await put(path,replaceProviderImports(actual,imp)
+  // The continuity case uses a local UserButton and an intercepted appearance store.
+  .replace('authenticationConfigured(process.env)',continuityOnly?'true':'authenticationConfigured(process.env)')
   .replace("'@clerk/nextjs/server'",JSON.stringify(from('fixture-auth.js')))
   .replace("'@/lib/config'",JSON.stringify(from('fixture-config')))
   .replace("'@/lib/onboarding'",JSON.stringify(from('fixture-onboarding')))
@@ -63,7 +93,7 @@ const academy='00000000-0000-4000-8000-000000000001',program='00000000-0000-4000
   // requests it, so this fixture layout must not be served from a build-time cache.
   .concat(measureReadOwner?"\nexport const dynamic='force-dynamic';\n":''));
 }
-if(sidebarOnly){
+if(sidebarOnly || apexOnly){
  const path='app/[locale]/platform/layout.tsx';
  const imp='./'+relative(dirname(join(fixture,path)),join(fixture,'product-fixture.jsx'));
  const config='./'+relative(dirname(join(fixture,path)),join(fixture,'fixture-config'));
@@ -79,19 +109,32 @@ if(measureReadOwner){
 
 // Copy the real route entry points. Adapt only identity and module resolution
 // in this temporary app; these routes still parse their actual parameters.
-await put('fixture-auth.js', measureReadOwner
+await put('fixture-auth.js', measureReadOwner||continuityOnly
  ? "import { cookies } from 'next/headers';\nexport const auth = {protect: async () => ({userId: (await cookies()).get('fixture-subject')?.value || 'user_synthetic_navigation'})};"
  : "export const auth = {protect: async () => ({userId: 'user_synthetic_navigation'})};");
 await put('fixture-onboarding.ts', await readFile(join(root, 'apps/web/src/lib/onboarding.ts'), 'utf8'));
 await put('fixture-config.ts', await readFile(join(root, 'apps/web/src/lib/config.ts'), 'utf8'));
 await put('fixture-experience-format.ts', await readFile(join(root, 'apps/web/src/lib/experience-format.ts'), 'utf8'));
 for (const [path, component, exported] of [
+ ...(apexOnly?relatedRoutes:[]),
+ ...(continuityOnly?[[planRoute,'DatePlanningWorkspace','Planning']]:[]),
  ['app/[locale]/workspace/page.tsx', 'OnboardingWorkspace', 'Onboarding'],
  ['app/[locale]/workspace/[academy]/page.tsx', 'OnboardingWorkspace', 'Onboarding'],
  ['app/[locale]/workspace/[academy]/players/page.tsx', 'PeopleWorkspace', 'People'],
  ['app/[locale]/workspace/[academy]/home/page.tsx', 'ExperienceWorkspace', 'Experience'],
  ['app/[locale]/workspace/[academy]/calendar/page.tsx', 'ExperienceWorkspace', 'Experience'],
+ ...(apexOnly ? [
+  ['app/[locale]/workspace/[academy]/trainer/home/page.tsx', 'ExperienceWorkspace', 'Experience'],
+  ['app/[locale]/workspace/[academy]/guardian/page.tsx', 'GuardianWorkspace', 'GuardianWorkspace'],
+ ] : []),
  ['app/[locale]/platform/page.tsx', 'OnboardingWorkspace', 'Onboarding'],
+ ...(guardianDestinationOnly ? [
+  ['app/[locale]/workspace/[academy]/guardian/page.tsx', 'GuardianWorkspace', 'GuardianWorkspace'],
+  ['app/[locale]/workspace/[academy]/guardian/home/page.tsx', 'ExperienceWorkspace', 'Experience'],
+  ['app/[locale]/workspace/[academy]/guardian/calendar/page.tsx', 'ExperienceWorkspace', 'Experience'],
+  ['app/[locale]/workspace/[academy]/guardian/training/page.tsx', 'GuardianTrainingWorkspace', 'GuardianTrainingWorkspace'],
+  ['app/[locale]/workspace/[academy]/guardian/development/page.tsx', 'DevelopmentWorkspace', 'DevelopmentWorkspace'],
+ ] : []),
  ...(sidebarOnly ? [
   ['app/[locale]/platform/commerce/page.tsx', 'PlatformCommerceWorkspace', 'Commerce'],
   ...['trainer','guardian'].flatMap(role=>['home','calendar'].map(screen=>[
@@ -104,14 +147,14 @@ for (const [path, component, exported] of [
  const source = await readFile(join(root, 'apps/web/src', path), 'utf8');
  await put(path, replaceProviderImports(source,from('product-fixture.jsx'))
   .replace(/(['"])@clerk\/nextjs\/server\1/, JSON.stringify(from('fixture-auth.js')))
-  .replace(new RegExp(`import ${component} from ['"]@/components/[^'"]+['"];`),
+  .replace(new RegExp(`import ${component}\\s+from\\s*['"]@/components/[^'"]+['"];`),
    `import {${exported} as ${component}} from "${from('product-fixture.jsx')}";`)
   .replace(/(['"])@\/lib\/onboarding\1/, JSON.stringify(from('fixture-onboarding')))
-  .replace('"@/lib/class-media-store"', JSON.stringify(join(root, 'apps/web/src/lib/class-media-store')))
+  .replace(/(['"])@\/lib\/class-media-store\1/, JSON.stringify(join(root, 'apps/web/src/lib/class-media-store')))
   .replace("'@/lib/experience-format'", JSON.stringify(from('fixture-experience-format')))
   .replace("'@/lib/config'", JSON.stringify(from('fixture-config'))));
 }
-{
+if(!continuityOnly){
  const path='app/[locale]/workspace/[academy]/programs/[program]/[day]/page.jsx',imp='./'+relative(dirname(join(fixture,path)),join(fixture,'product-fixture.jsx'));
  await put(path,`import {Planning} from '${imp}';export default async function Page({params,searchParams}){const p=await params,q=await searchParams;return <Planning locale={p.locale} academy={p.academy} program={p.program} day={p.day} from={q.from} returnTo={q.return==='calendar'?'calendar':q.return==='home'?'home':undefined}/>}`);
 }
@@ -125,7 +168,7 @@ for(const suffix of ['','/[program]']){
 }
 const context={academy_id:academy,academy_name:'Fictional Routing Academy',branch_name:'Main Demo Branch',branch_id:academy,timezone:'Africa/Cairo',today:day};
 const session={id:program,program,day,date:day,starts_at:day+'T15:00:00Z',ends_at:day+'T16:00:00Z',title:'Fictional Routing Session',branch:'Main Demo Branch',sport:'Football',sport_ar:'كرة القدم',timezone:'Africa/Cairo',state:'draft',published:false,capacity:18,roster_count:0};
-await put('app/api/experience/route.js',`const context=${JSON.stringify(context)},item=${JSON.stringify(session)},programTask={id:'${program}',kind:'program'};export async function POST(req){const b=await req.json();const first=b.action==='owner_current_calendar'?'${day}':b.from,last=b.action==='owner_current_calendar'?(b.view==='month'?'2026-12-12':'2026-11-07'):b.to;const completed=globalThis.__fixtureProgramCompleted===true;const data=b.action==='owner_home'?{context,as_of:'2026-11-01T12:00:00Z',panels:{today:{state:'ready',items:[item],count:1},unfinished_programs:completed?{state:'ready',count:0}:{state:'ready',count:1,tasks:[programTask]}}}:{context,as_of:'2026-11-01T12:00:00Z',anchor:'${day}',from:first,to:last,total:1,items:[item],more:false,next:null};return Response.json({data});}`);
+await put('app/api/experience/route.js',`const context=${JSON.stringify(context)},item=${JSON.stringify(session)},programTask={id:'${program}',kind:'program'};function contextFor(academyId){return academyId===context.academy_id?context:{...context,academy_id:academyId,academy_name:academyId==='00000000-0000-4000-8000-000000000002'?'Fictional Routing Academy B':'Fictional Routing Academy'};}export async function POST(req){const b=await req.json();const first=b.action==='owner_current_calendar'?'${day}':b.from,last=b.action==='owner_current_calendar'?(b.view==='month'?'2026-12-12':'2026-11-07'):b.to;const completed=globalThis.__fixtureProgramCompleted===true;const current=contextFor(b.academy);let data;if(b.action==='owner_home'){data={context,as_of:'2026-11-01T12:00:00Z',panels:{today:{state:'ready',items:[item],count:1},unfinished_programs:completed?{state:'ready',count:0}:{state:'ready',count:1,tasks:[programTask]}}};}else if(b.action==='trainer_home'||b.action==='guardian_home'){data={context:current,as_of:'2026-11-01T12:00:00Z',panels:{today:{state:'ready',items:[item],count:1},next_session:{state:'ready',item},latest_feedback:{state:'ready',item:{id:item.id,title:'Synthetic published feedback'}}}};}else{data={context:current,as_of:'2026-11-01T12:00:00Z',anchor:'${day}',from:first,to:last,total:1,items:[item],more:false,next:null};}return Response.json({data});}`);
 await put('app/api/people/route.js', 'export function POST(){return Response.json({error:"unavailable"},{status:503});}');
 await put('app/api/onboarding/route.js', 'export function POST(){return Response.json({error:"unavailable"},{status:503});}');
 await put('app/api/fixture-state/route.js',`export async function GET(req){const value=new URL(req.url).searchParams.get('completed');if(value==='1')globalThis.__fixtureProgramCompleted=true;else if(value==='0')globalThis.__fixtureProgramCompleted=false;return Response.json({completed:globalThis.__fixtureProgramCompleted===true});}`);
@@ -142,7 +185,148 @@ try{
  server=spawn(process.execPath,[next,'start','--port',String(port),'--hostname','127.0.0.1'],{cwd:fixture,env:{...process.env,NEXT_TELEMETRY_DISABLED:'1'}});server.stdout.on('data',s=>log+=s);server.stderr.on('data',s=>log+=s);
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(origin+'/en/workspace/'+academy+'/home')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,200));}assert.ok(ready,'isolated Next server ready');
  browser=await chromium.launch();
- if(sidebarOnly){
+ if(guardianDestinationOnly){
+  const linkedPlayer={id:program,display_name:'Alex Demo',branch_name:'Main Demo Branch'};
+  const calls=[],errors=[];
+  for(const locale of ['en','ar']){
+   const ar=locale==='ar';
+   for(const width of [1440,390]){
+    const page=await browser.newPage({viewport:{width,height:width===390?844:960}});
+    page.on('pageerror',error=>errors.push(error.message));
+    let selectedCalendarEvent;
+    await page.route('**/api/guardians',async route=>{
+     const body=route.request().postDataJSON();calls.push({endpoint:'guardians',...body});
+     if(body.action==='links')return route.fulfill({json:{data:{items:[linkedPlayer],more:false}}});
+     return route.fulfill({status:403,json:{error:'denied'}});
+    });
+    await page.route('**/api/experience',async route=>{
+     const body=route.request().postDataJSON();calls.push({endpoint:'experience',...body});
+     if(!['guardian_calendar','guardian_home'].includes(body.action))return route.fulfill({status:403,json:{error:'test_read_only'}});
+     const date=body.from||context.today;
+     const event={id:'00000000-0000-4000-8000-000000000003',program:'00000000-0000-4000-8000-000000000004',day:date,date,title:'Synthetic Guardian Session',branch:'Main Demo Branch',sport:'Football',sport_ar:'كرة القدم',starts_at:`${date}T15:00:00Z`,ends_at:`${date}T16:00:00Z`,timezone:'Africa/Cairo',state:'published',published:true,capacity:18,roster_count:1};
+     selectedCalendarEvent=event;
+     if(body.action==='guardian_calendar')return route.fulfill({json:{data:{context,as_of:'2026-11-01T12:00:00Z',anchor:date,from:date,to:body.to,total:1,items:[event],more:false,next:null}}});
+     return route.fulfill({json:{data:{context,as_of:'2026-11-01T12:00:00Z',panels:{today:{state:'ready',count:1,items:[event],more:false},next_session:{state:'ready',item:event},latest_feedback:{state:'ready',item:{id:event.id,title:'Synthetic published feedback'}}}}}});
+    });
+    const start=`/${locale}/workspace/${academy}/guardian`;
+    const calendar=`/${locale}/workspace/${academy}/guardian/calendar`;
+    try{
+     await page.goto(origin+start);
+     await expect(page.getByRole('heading',{name:ar?'اللاعبون المرتبطون بك':'Your linked players',exact:true})).toBeVisible();
+     await expect(page.getByText('Alex Demo',{exact:true})).toBeVisible();
+     await page.getByRole('link',{name:ar?'فتح التقويم':'Open calendar',exact:true}).click();
+     await page.waitForURL(value=>value.pathname===calendar&&value.searchParams.get('link')===program);
+     await expect(page.getByRole('heading',{name:ar?'تقويم التدريب':'Training calendar',exact:true})).toBeVisible();
+     await expect(page.getByLabel(ar?'اللاعب':'Player')).toHaveValue(program);
+     await expect(page.getByText('Synthetic Guardian Session',{exact:true})).toBeVisible();
+     assert.ok(calls.some(call=>call.endpoint==='experience'&&call.action==='guardian_calendar'&&call.link===program),'Calendar route reads only for the selected linked player');
+     assert.equal(await page.locator('.app-scene').evaluate(node=>getComputedStyle(node).direction),ar?'rtl':'ltr');
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Guardian calendar fits ${locale} ${width}px`);
+     await page.screenshot({path:join(evidence,`guardian-calendar-${locale}-${width}.png`),fullPage:true});
+
+     const trainingCalls=[];
+     const trainingContext={link:program,player:program,name:'Alex Demo',branch:'Main Demo Branch',academy,academy_name:'Fictional Routing Academy'};
+     assert.ok(selectedCalendarEvent,'The selected Calendar session is available to the destination test');
+     const trainingEvent={id:selectedCalendarEvent.id,date:selectedCalendarEvent.date,starts_at:selectedCalendarEvent.starts_at,ends_at:selectedCalendarEvent.ends_at,title:selectedCalendarEvent.title,branch:selectedCalendarEvent.branch,sport:selectedCalendarEvent.sport,sport_ar:selectedCalendarEvent.sport_ar,timezone:selectedCalendarEvent.timezone,status:'present',corrected:false,updated_at:null};
+     await page.route('**/api/guardian-training',async route=>{
+      const body=route.request().postDataJSON();trainingCalls.push(body);calls.push({endpoint:'guardian-training',...body});
+      if(body.action==='links')return route.fulfill({json:{data:{items:[{id:program,display_name:'Alex Demo',branch_name:'Main Demo Branch',academy_name:'Fictional Routing Academy'}],more:false}}});
+      if(body.action==='schedule')return route.fulfill({json:{data:{context:trainingContext,from:body.from,to:'2026-11-07',items:[trainingEvent],more:false,next:trainingEvent}}});
+      if(body.action==='detail')return route.fulfill({json:{data:{context:trainingContext,item:trainingEvent}}});
+      return route.fulfill({status:403,json:{error:'test_read_only'}});
+     });
+     await page.getByRole('button',{name:/Synthetic Guardian Session/}).click();
+     await page.getByRole('link',{name:ar?'فتح تدريبات اللاعب':'Open player training',exact:true}).click();
+     const training=`/${locale}/workspace/${academy}/guardian/training`;
+     await page.waitForURL(value=>value.pathname===training&&value.searchParams.get('link')===program&&value.searchParams.get('event')===selectedCalendarEvent.id&&value.searchParams.get('from')===selectedCalendarEvent.date);
+     await expect(page.getByRole('heading',{name:ar?'التدريبات والحضور':'Training & attendance',exact:true})).toBeVisible();
+     await expect(page.getByLabel(ar?'اللاعب المرتبط':'Linked player')).toHaveValue(program);
+     await expect(page.getByRole('heading',{name:'Alex Demo',exact:true})).toBeVisible();
+     const trainingDetails=width===390
+      ?page.getByRole('dialog',{name:ar?'تفاصيل التدريب':'Session details'})
+      :page.getByRole('complementary',{name:ar?'التفاصيل والإجراءات السياقية':'Contextual details and actions'});
+     await expect(trainingDetails.getByRole('heading',{name:'Synthetic Guardian Session',exact:true})).toBeVisible();
+     await expect(trainingDetails.getByText(ar?'حاضر':'Present',{exact:true})).toBeVisible();
+     assert.ok(trainingCalls.some(call=>call.action==='schedule'&&call.link===program&&call.from===selectedCalendarEvent.date),'Training reads the selected linked player and event date');
+     assert.ok(trainingCalls.some(call=>call.action==='detail'&&call.link===program&&call.event===selectedCalendarEvent.id),'Training reads only the selected event for that player');
+     assert.ok(trainingCalls.every(call=>['links','schedule','detail'].includes(call.action)),'Training destination performs no mutation');
+     assert.equal(await page.locator('.app-scene').evaluate(node=>getComputedStyle(node).direction),ar?'rtl':'ltr');
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Guardian training fits ${locale} ${width}px`);
+     await page.screenshot({path:join(evidence,`guardian-training-${locale}-${width}.png`),fullPage:true});
+     await page.goBack();
+     await page.waitForURL(value=>value.pathname===calendar&&value.searchParams.get('link')===program);
+     await expect(page.getByRole('heading',{name:ar?'تقويم التدريب':'Training calendar',exact:true})).toBeVisible();
+     await expect(page.getByRole('button',{name:/Synthetic Guardian Session/})).toHaveAttribute('aria-pressed','true');
+     await page.screenshot({path:join(evidence,`guardian-training-return-calendar-${locale}-${width}.png`),fullPage:true});
+     await page.goBack();
+     await page.waitForURL(value=>value.pathname===start);
+     await expect(page.getByRole('heading',{name:ar?'اللاعبون المرتبطون بك':'Your linked players',exact:true})).toBeVisible();
+     await expect(page.getByText('Alex Demo',{exact:true})).toBeVisible();
+     await page.screenshot({path:join(evidence,`guardian-calendar-return-${locale}-${width}.png`),fullPage:true});
+
+     const home=`/${locale}/workspace/${academy}/guardian/home`;
+     await page.locator(`a[href="${home}?link=${program}"]:visible`).first().click();
+     await page.waitForURL(value=>value.pathname===home&&value.searchParams.get('link')===program);
+     await expect(page.getByRole('heading',{name:ar?'آخر ملاحظات منشورة':'Latest published feedback',exact:true})).toBeVisible();
+     const developmentCalls=[];
+     const publication={id:selectedCalendarEvent.id,revision:2,fields:{strengths:'Synthetic strengths',focus:'Synthetic focus',next:'Synthetic next steps'},language:locale,created_at:'2026-11-02T12:00:00Z',context:{name:'Alex Demo',title:'Synthetic Guardian Session',branch:'Main Demo Branch',sport:'Football',timezone:'Africa/Cairo',starts_at:selectedCalendarEvent.starts_at,ends_at:selectedCalendarEvent.ends_at,schema:'v1'}};
+     await page.route('**/api/development',async route=>{
+      const body=route.request().postDataJSON();developmentCalls.push(body);calls.push({endpoint:'development',...body});
+      if(body.action==='family_list')return route.fulfill({json:{data:{items:[{id:selectedCalendarEvent.id,name:'Alex Demo',title:'Synthetic published feedback',branch:'Main Demo Branch',sport:'Football',starts_at:selectedCalendarEvent.starts_at,timezone:'Africa/Cairo'}],more:false,context:{name:'Alex Demo'}}}});
+      if(body.action==='family_detail')return route.fulfill({json:{data:publication}});
+      return route.fulfill({status:403,json:{error:'test_read_only'}});
+     });
+     await page.locator('.experience-task-card.module-development').getByRole('link',{name:ar?'فتح التفاصيل':'Open details',exact:true}).click();
+     const development=`/${locale}/workspace/${academy}/guardian/development`;
+     await page.waitForURL(value=>value.pathname===development&&value.searchParams.get('link')===program&&value.searchParams.get('assessment')===selectedCalendarEvent.id);
+     await expect(page.getByRole('heading',{name:ar?'تطور اللاعبين':'Player development',exact:true})).toBeVisible();
+     await expect(page.getByRole('heading',{name:'Alex Demo',exact:true})).toBeVisible();
+     await expect(page.getByText('Synthetic strengths',{exact:true})).toBeVisible();
+     await expect(page.getByText('Synthetic focus',{exact:true})).toBeVisible();
+     await expect(page.getByText('Synthetic next steps',{exact:true})).toBeVisible();
+     await expect(page.getByText('Synthetic private note',{exact:true})).toHaveCount(0);
+     assert.ok(developmentCalls.some(call=>call.action==='family_list'&&call.link===program),'Development list remains scoped to the selected link');
+     assert.ok(developmentCalls.some(call=>call.action==='family_detail'&&call.link===program&&call.assessment===selectedCalendarEvent.id),'Development reads only the selected published assessment');
+     assert.ok(developmentCalls.every(call=>['family_list','family_detail'].includes(call.action)),'Development destination performs no mutation');
+     assert.equal(await page.locator('.app-scene').evaluate(node=>getComputedStyle(node).direction),ar?'rtl':'ltr');
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Guardian development fits ${locale} ${width}px`);
+     await page.screenshot({path:join(evidence,`guardian-development-${locale}-${width}.png`),fullPage:true});
+     await page.goBack();
+     await page.waitForURL(value=>value.pathname===home&&value.searchParams.get('link')===program);
+     await expect(page.getByRole('heading',{name:ar?'آخر ملاحظات منشورة':'Latest published feedback',exact:true})).toBeVisible();
+     await page.screenshot({path:join(evidence,`guardian-development-return-home-${locale}-${width}.png`),fullPage:true});
+    }finally{await page.close();}
+   }
+   const response=await browser.newPage();
+   const badLink=await response.goto(origin+`/${locale}/workspace/${academy}/guardian/calendar?link=not-a-uuid`);
+   assert.equal(badLink?.status(),404,'Invalid Guardian Calendar link IDs are rejected by the actual route');
+   const badTraining=await response.goto(origin+`/${locale}/workspace/${academy}/guardian/training?link=not-a-uuid&event=not-a-uuid`);
+   assert.equal(badTraining?.status(),404,'Invalid Guardian Training link/event IDs are rejected by the actual route');
+   const orphanEvent=await response.goto(origin+`/${locale}/workspace/${academy}/guardian/training?event=${program}`);
+   assert.equal(orphanEvent?.status(),404,'A Guardian Training event without its linked player is rejected by the actual route');
+   await response.close();
+  }
+  const guardianReads=calls.filter(call=>call.endpoint==='guardians');
+  assert.ok(guardianReads.length>=8&&guardianReads.every(call=>call.action==='links'),'Guardian route performs only scoped link reads');
+  assert.ok(calls.filter(call=>call.endpoint==='experience').every(call=>['guardian_calendar','guardian_home'].includes(call.action)),'The route check performed no mutations');
+  assert.deepEqual(errors,[]);
+  assert.ok(calls.filter(call=>call.endpoint==='guardian-training').every(call=>['links','schedule','detail'].includes(call.action)),'Guardian Training performed only read actions');
+  assert.ok(calls.filter(call=>call.endpoint==='development').every(call=>['family_list','family_detail'].includes(call.action)),'Guardian Development performed only family read actions');
+  await writeFile(join(evidence,'guardian-calendar-routes.json'),JSON.stringify({status:'passed',runtime:process.version,inputs,viewports:[1440,390],locales:['en','ar'],selectedLink:program,selectedEvent:'00000000-0000-4000-8000-000000000003',invalidCalendarLinkStatus:404,invalidTrainingLinkEventStatus:404,orphanTrainingEventStatus:404,calls,errors,scope:'actual Next route entry points and product components with synthetic identity and read-only fictional APIs; not hosted authorization or provider evidence'},null,2)+'\n');
+  console.log('PASS Apex Guardian Calendar, Training and Development routes, selected records, guards and return in EN/AR desktop/phone');
+ } else if(process.env.APEX_ROSTER_ONLY==='1'){
+  await checkCalendarRoster(browser,origin,context,evidence);
+ } else if(continuityOnly){
+  await writeFile(join(evidence,'apex-inputs.json'),JSON.stringify(inputs,null,2));
+  await checkApexContinuity(browser,origin,context,session,evidence);
+ } else if(process.env.APEX_DAY_ONLY==='1'){
+  await writeFile(join(evidence,'apex-inputs.json'),JSON.stringify(inputs,null,2));
+  await checkApexDay(browser,origin,context,session,evidence);
+ } else if(apexOnly){
+  await writeFile(join(evidence,'apex-inputs.json'),JSON.stringify(inputs,null,2));
+  await checkPlayerRelationships(browser,origin,context,evidence);
+  if(process.env.APEX_PLAYER_RELATIONSHIPS_ONLY!=='1')await checkApexShell(browser,origin,context,session,evidence);
+ } else if(sidebarOnly){
   for(const locale of ['en','ar']){
    const academyPath=`/${locale}/workspace/${academy}`;
    const platformPath=`/${locale}/platform`;
@@ -393,6 +577,7 @@ try{
   datedResume.push({locale,pairedReads:paired,dirtyPairedReads:dirtyPaired,retainedCapacity:'7',distinctReturnReads:calls.length-fresh});await pc.close();
  }
  await writeFile(join(evidence,'dated-resume.json'),JSON.stringify({scope:'actual Next production;fictional identity/read-only planning APIs;40ms separated browser signals',datedResume},null,2));
+ await checkApexShell(browser,origin,context,session,evidence);
  // Long-list task return: current selection alone does not prove return position.
  const returnPositions=[];
  for(const locale of ['en','ar'])for(const width of [1440,390]){
@@ -422,11 +607,25 @@ try{
    await p.goForward();
    await expect.poll(position).toEqual(before);await expect(p.locator('.experience-session[aria-pressed="true"]')).toHaveCount(1);
    const saved=await p.evaluate(()=>JSON.parse(sessionStorage.getItem(Object.keys(sessionStorage).find(k=>k.startsWith('academyos:experience:')))));
-   assert.deepEqual(Object.keys(saved).sort(),['filter','from','position','selection','todayTask','view'],'navigation store contains only safe context');
+   assert.deepEqual(Object.keys(saved).sort(),['agendaDate','canvas','dayAnchor','filter','from','group','hourSize','position','selection','todayTask','view','workload'],'navigation store contains only safe context');
+   assert.ok(['board','list','day'].includes(saved.canvas),'only the calendar display mode is retained');
+   assert.ok(['session','program','branch','sport'].includes(saved.group),'only an approved grouping is retained');
+   assert.ok([52,78,104].includes(saved.hourSize),'only an approved zoom is retained');
+   assert.equal(typeof saved.workload,'boolean');
+   const previousPosition=await position();
    assert.equal(saved.todayTask,null,'Calendar never carries an Owner Today task');
    assert.ok(!JSON.stringify(saved).includes('Fictional Routing'),'no private projection persisted');
    phase='short';await p.evaluate(()=>{window.__testClockOffset=(window.__testClockOffset||0)+50000;window.dispatchEvent(new Event('focus'));});await expect(p.locator('.experience-session')).toHaveCount(3);
-   const shortened=await position();assert.ok(shortened.center<before.center||shortened.document<before.document,'current shorter result naturally clamps');
+   const shortened=await position();
+   const bounds=await p.evaluate(()=>{
+    const center=document.querySelector('.workspace-center');
+    return {center:Math.max(0,center.scrollHeight-center.clientHeight),
+      document:Math.max(0,document.documentElement.scrollHeight-window.innerHeight)};
+   });
+   assert.ok(shortened.center<=bounds.center+1&&shortened.document<=bounds.document+1,
+    'shorter result remains within current scroll bounds');
+   for(const key of ['center','document'])if(previousPosition[key]>bounds[key]+1)
+    assert.ok(Math.abs(shortened[key]-bounds[key])<=1,'previous position clamps to the new maximum');
    phase='denied';await p.evaluate(()=>{window.__testClockOffset=(window.__testClockOffset||0)+50000;window.dispatchEvent(new Event('focus'));});await expect(p.locator('.workspace-content [role=alert]')).toHaveText(ar?'لم تعد الصلاحية متاحة. اختر مساحة عملك الحالية.':'Access is no longer available. Choose your current workspace.');await expect(p.locator('.experience-session')).toHaveCount(0);await expect(p.locator('dialog[open]')).toHaveCount(0);
    assert.equal(reads,3,'short/denied focus changes add only their deliberate current read');
    Object.assign(returnPositions.at(-1),{historyRestored:true,heldPrivateMask:true,shortened,denied:true,totalReads:reads});

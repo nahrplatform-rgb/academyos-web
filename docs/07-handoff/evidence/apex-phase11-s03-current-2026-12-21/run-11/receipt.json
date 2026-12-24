@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "date": "2026-12-21",
+  "phase": "11.7 integrated verification",
+  "screen": "S03 workspace selection",
+  "fidelityClass": "B",
+  "runtime": "Node v24.14.0; isolated Next production route harness",
+  "check": "APEX_SHELL_ONLY=1 node scripts/navigation/test_next.mjs",
+  "result": "PASS in EN and AR at 1440x900 and 360x844; Light/Dark; role routes, locale returns, empty context, temporary read failure/retry, denied read/cleared choices/recheck; no browser errors.",
+  "workflow": {
+    "memberships": [
+      "Academy Owner in synthetic academy A",
+      "Trainer in synthetic academy B",
+      "Guardian in synthetic academy A"
+    ],
+    "switches": [
+      "Owner -> Platform -> Owner",
+      "Owner -> Trainer",
+      "Owner -> Guardian linked-player selection -> Owner"
+    ],
+    "guardianLanding": "The current membership action opens /guardian, which loads the linked-player selector before Guardian home.",
+    "recovery": "Failed and denied current-context reads hide membership choices. Unavailable reads offer Try again; denied reads offer Check access again. Successful retry reloads current membership data.",
+    "theme": "Quick theme toggles were exercised on the chooser and destination routes. The toggle is a temporary preview; saved appearance persistence remains a separate C5 case."
+  },
+  "reference": "docs/07-handoff/evidence/apex-phase11-s03-current-2026-12-21/run-06/original-s03-en-1440.png",
+  "runtimeEvidence": "workspace-switch.json and apex-shell.json in this directory",
+  "sourceEvidence": "apex-inputs.json in this directory",
+  "sourceSha256": {
+    "apps/web/src/components/onboarding-workspace.tsx": "731d9ac7735736d79c0fb19ee6be851d0a6b5695e64de75a47a74ee680a4dee7",
+    "apps/web/src/app/globals.css": "34238719609bb01a738a018f77c8aa795710c789a7f60d89e1fa729666040553",
+    "scripts/navigation/apex_shell.mjs": "cedf4a77ed9cee631484d9b1453d7f91859c13ea121684be26e135d4b1e81b59",
+    "scripts/navigation/test_next.mjs": "142b1017fa04f4aeb7a16a21c3e8a1630214b04d4e40d02c36e59a5991276492"
+  },
+  "captures": [
+    "apex-workspace-switch-list-en-1440-viewport.png",
+    "apex-workspace-switch-list-en-1440-dark-viewport.png",
+    "apex-workspace-switch-list-ar-360-viewport.png",
+    "apex-workspace-switch-list-ar-360-dark-viewport.png",
+    "apex-workspace-switch-platform-en-1440.png",
+    "apex-workspace-switch-return-ar-360.png",
+    "apex-workspace-switch-trainer-en-1440.png",
+    "apex-workspace-switch-guardian-ar-360.png"
+  ],
+  "limits": [
+    "Synthetic identity and read-only fictional API fixtures; no hosted identity or authorization claim.",
+    "No real records or external writes were used.",
+    "The S03 reconciliation row stays open for hosted/current-role revocation and direct-link evidence, saved Appearance Studio persistence, other membership categories/full catalog, human observation, physical-device checks, and Owner acceptance."
+  ]
+}

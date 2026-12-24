@@ -1,0 +1,51 @@
+{
+  "step": "11.7 · Platform Owner P6",
+  "status": "local-verified",
+  "date": "2026-12-20",
+  "branch": "main",
+  "baseHead": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "productSha256": "6761424e669376c9233e1039b9a7e1bfebda8fafc77961f20ab98667dadf841d",
+  "nodeVersion": "v24.14.0",
+  "crossEngineAudit": {
+    "chromium": {
+      "dir": "design/apex-reference/runs/platform-audit/chromium-I8THGz",
+      "en1440x900": { "overflow": 0, "axeViolations": [] },
+      "ar390x844": { "overflow": 0, "axeViolations": [] }
+    },
+    "webkit": {
+      "dir": "design/apex-reference/runs/platform-audit/webkit-kXCC2d",
+      "en1440x900": { "overflow": 0, "axeViolations": [] },
+      "ar390x844": { "overflow": 0, "axeViolations": [] }
+    },
+    "firefox": {
+      "dir": "design/apex-reference/runs/platform-audit/firefox-bVfZRz",
+      "en1440x900": { "overflow": 0, "axeViolations": [] },
+      "ar390x844": { "overflow": 0, "axeViolations": [] }
+    }
+  },
+  "visualInspection": [
+    "design/apex-reference/runs/platform-audit/chromium-I8THGz/pair.png",
+    "design/apex-reference/runs/platform-audit/webkit-kXCC2d/pair.png",
+    "design/apex-reference/runs/platform-audit/firefox-bVfZRz/ar.png"
+  ],
+  "documentedAdaptations": [
+    "First KPI displays Academies count rather than fabricating a currency MRR outside x30_platform_overview(); Net MRR is shown on the guarded Finance destination.",
+    "Portfolio table shows Academy / Offer version / Status / Period ends using only fields returned by x30_platform_overview().",
+    "Contextual column prioritizes actionable Needs attention claims/invoices with direct deep links (&invoice=) and focus restoration."
+  ],
+  "p1ToP6Receipts": {
+    "P1": "docs/07-handoff/evidence/apex-phase11-p1-platform-overview-2026-12-20/receipt.json",
+    "P2": "docs/07-handoff/evidence/apex-phase11-p2-academies-2026-12-20/receipt.json",
+    "P3": "docs/07-handoff/evidence/apex-phase11-p3-payment-review-2026-12-20/receipt.json",
+    "P4": "docs/07-handoff/evidence/apex-phase11-p4-business-workspace-2026-12-20/receipt.json",
+    "P5": "docs/07-handoff/evidence/apex-phase11-p5-operations-2026-12-20/gap-inventory.json",
+    "P6": "docs/07-handoff/evidence/apex-phase11-p6-cross-engine-2026-12-20/receipt.json"
+  },
+  "remainingOpenGates": [
+    "S23 remains Owner-deferred (blocks Apex completion / 11.8 handoff to EX).",
+    "Guardian training and development opt-in grant path remains unsupported (invitation acceptance alone returns 403).",
+    "G7/S10 operations projections (Services & Health, Jobs & Automation, Usage & Costs, Backups & Recovery, Incidents & Changes) remain open pending Owner authority/provider-scope decisions.",
+    "Cases 2, 16 and 548 remain dispositioned in docs/07-handoff/evidence/apex-phase11-missing-cases-2026-12-20/dispositions.json.",
+    "Hosted identity, physical devices, uncoached human usability, and formal Owner acceptance remain unverified."
+  ]
+}

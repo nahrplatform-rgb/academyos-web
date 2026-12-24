@@ -1,0 +1,263 @@
+{
+  "ui": "passed",
+  "reactMode": "production",
+  "resumeMetrics": {
+    "cleanPairedReads": 0,
+    "laterFocusReads": 0,
+    "unknownReturnRequests": 0,
+    "dirtyReturnRequests": 0
+  },
+  "admissionMetrics": {
+    "localFilterReads": 0,
+    "layouts": [
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "light",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "en",
+        "theme": "dark",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "light",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 320,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 360,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 390,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 768,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 1280,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      },
+      {
+        "locale": "ar",
+        "theme": "dark",
+        "width": 1600,
+        "localInteractionReads": 0,
+        "pairedResumeReads": 0
+      }
+    ]
+  },
+  "recoveredNotices": [
+    {
+      "locale": "en",
+      "width": 360,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "staleOperationChecked": true,
+      "acknowledged": true,
+      "writes": 0
+    }
+  ],
+  "browserVersion": "156.0.8078.4",
+  "harnessSha256": "86262b3dd4ccf93bcd41d9d91830be7643aa86cccb0b10514f8445335f5a30af",
+  "implementationSha256": {
+    "src/components/onboarding-workspace.tsx": "166a8841a7ee3e62c756f7ad277f8691ae8e2171fa00675177bbd26a9d1422f9",
+    "src/components/admission-directory.tsx": "ec3f046224213943593655dde93188e2da8f3f1311f3180c76ec9ebdd36863ce",
+    "src/components/timezone-select.tsx": "e116e94facfd3d6b36e85a7f1edb6e29349bc324bd98a83d7361e285e758d12c",
+    "src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
+    "src/components/ui/controls.tsx": "62a13a872d8c99ef54cc76e6eafa5707ad121a633670be0c74127c404e9ad901",
+    "src/app/globals.css": "febd1927224f1725acaaeef8e714da8f559e195c15178536bb8365e98cce0127",
+    "src/lib/timezones.json": "3f4d86e1bb7e60b749260489dd7cd0665550b291562e442bbf2ee922301d9e6d"
+  },
+  "handoffRace": "zero early reviews; one exchange across identity resolution; failed exchange stays failed",
+  "path": "create → invitation → accept → setup → lost-response reconcile → stale-receipt acknowledgement → conflict → complete → refresh",
+  "admission": "central EN/AR creation 320/390/768/1440; native review Escape/contained focus/trigger restore; lost-create receipt closes form without second create; two loaded rows; zero-read keyboard inspection; target invitation/generation; review focus; phone back focus; unknown/revoked/redeemed actions; current denial clears details",
+  "authEntry": "EN/AR sign-in and create-account return/transfer props, pending handoff disabled, failed handoff recovery",
+  "phone": "EN/AR 360px no overflow",
+  "keyboardProfiles": [
+    {
+      "locale": "en",
+      "width": 360,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "invalidSubmissions": 0,
+      "pendingSubmissions": 1,
+      "confirmedVersionIncrement": 1
+    }
+  ],
+  "keyboardScope": "Tab/Enter, required focus, visible outline, labeled timezone values via driver, Charcoal 44–56px desktop/44px phone form controls, one pending submit, confirmed heading focus; native popup/screen reader not verified",
+  "revocation": "private setup removed after denial",
+  "identityRace": "delayed A response and unsaved A draft excluded after B identity change",
+  "scope": "synthetic transport/identity; not hosted security evidence"
+}

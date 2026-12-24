@@ -1,0 +1,55 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "a9f09bc956d3dc1aef92c7a12bb24eb6dc4ad7e8ae188d4fea14a77604c16872",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0, npm 11.9.0, Python 3",
+    "browser": "Playwright Chromium headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "source_sha256": {
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "ab73c39d86cf38d215fc338168ad10b00e659f10bc92b6a1af30b90c6f23098a",
+    "apps/web/src/app/globals.css": "14f3a826e86a03eb0eb57d9c8ee06bb191a3a274b5392da266f161d77925dc5e",
+    "scripts/apex/test_platform_destinations.mjs": "e6c677a57924e3dc3e3780fa5b3b12da131339a3b9f4e5fc2bb2559b2f89f063"
+  },
+  "captures": {
+    "png_count": 305,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "eb03a199d20741cb1d13d7d24dba1b5ae48ab8ffc0967d8ed593f9322ccca6dc",
+    "reviewed": [
+      "overview-en-1440-light.png",
+      "overview-inspector-en-1440-light.png",
+      "overview-inspector-ar-1440-light.png",
+      "overview-inspector-en-390-light.png"
+    ],
+    "reference": "design/apex-reference/runs/dec17/ref-platform.png",
+    "reference_viewport": "1440x960 CSS px",
+    "observed_difference": "Selected inspector keeps the return label on one line and groups all three 44px controls below it. The return action is on a separate row from utility controls as a width/accessibility adaptation.",
+    "visual_record": "s06-visual-comparison.md"
+  },
+  "checks": [
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PLATFORM_NAV_EVIDENCE=.../run-24 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "e6c677a57924e3dc3e3780fa5b3b12da131339a3b9f4e5fc2bb2559b2f89f063",
+      "result": "passed EN/AR RTL across six Platform Owner work areas, 320/390/768/1024/1440 CSS-pixel widths, Light/Dark. The selected-overview 1440px viewport is 960px high. Verified navigation, history, keyboard/pointer return, empty/error/retry, legacy links, Academy Owner 403/no-projection, compact one-line return action, 44px inspector controls grouped on one row, and focus restoration."
+    },
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "outcome": "Corrected the selected Platform Owner overview inspector so its return action stays on one line and its three 44px utility controls remain grouped. The selected-state capture now matches the original 1440x960 viewport. The full P6 local matrix and typecheck passed. S06/S07/S10 remain open; no data, permission or business rule changed."
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "apex-screen-review-v1",
+  "screen": "S38 · Family account / bills",
+  "state": "Guardian with one separately granted payer link; posted statement selected",
+  "class": "B · analogous or partial",
+  "reference": {
+    "path": "design/apex-reference/local-pack/apex-complete/application.html",
+    "view": "Guardian → Finance",
+    "donor": "Original Apex family finance composition: finance heading, collected/outstanding summary, invoice ledger"
+  },
+  "conditions": {
+    "locale": "Original English; candidate English and Arabic RTL",
+    "viewports": "Matched 1440×1000 desktop and 360×844 phone",
+    "theme": "Light for this paired screenshot set",
+    "zoom": "100% browser default",
+    "candidate_data": "Synthetic ledger only; 27 entries, no model currency"
+  },
+  "observations": [
+    {
+      "status": "justified adaptation",
+      "difference": "Candidate adds an explicit child selector and four posted-statement totals, then shows the real authorized ledger and CSV action. Original sample contains a single illustrative invoice and does not implement payer authorization or full statement pagination.",
+      "reason": "Current route must scope the family to a separately authorized child and expose complete current ledger data; copying the sample chart or its one-row data would be false."
+    },
+    {
+      "status": "justified adaptation",
+      "difference": "Original sample labels values EGP and separates collected-this-month from outstanding. Candidate omits currency and reports due, unapplied, net and entry count.",
+      "reason": "The existing statement data has no authoritative currency field and no approved monthly aggregation for the Guardian projection; no currency or period total was invented."
+    },
+    {
+      "status": "corrected discrepancy",
+      "difference": "The 360px ledger previously wrapped ISO dates into fragments and could expand the document.",
+      "correction": "Family ledger table now keeps cells on one line inside a keyboard-focusable horizontal scroll region. The EN/AR 360px workflow asserts no document overflow, scroll ownership, focusability and non-wrapping date cells."
+    },
+    {
+      "status": "corrected discrepancy",
+      "difference": "Browser Back from Guardian Home returned to Billing without the selected child.",
+      "correction": "The selected opaque link ID is kept in sessionStorage scoped by subject and academy, restored only when the current authorized child list still contains it, and cleared when not authorized. The real route test verifies Home → browser Back restores the selection; after revocation, direct reads/CSV are denied and reload removes the statement."
+    },
+    {
+      "status": "remaining difference",
+      "difference": "The mobile candidate first viewport shows the child selector and only the beginning of the four-metric statement card; the original single-invoice sample shows its short summary and one ledger row sooner.",
+      "reason": "The candidate has real multi-child selection and a 27-entry ledger. Those controls and rows require vertical space. The data table owns horizontal scrolling while page scrolling remains bounded; no false compact one-row representation was introduced."
+    }
+  ],
+  "task_result": "Allowed payer reads only the granted child statement and downloads every snapshot page. Foreign, sibling, outsider and revoked scopes return 403; a revoked payer receives no CSV, and after reload the cached statement is absent. The saved child selection returns after ordinary browser Back only while still authorized.",
+  "review": "Self-review of the paired rendered screenshots and actual route assertions. Visual equivalence remains unverified for dark theme and all states; hosted/device/human/Owner review remain separate.",
+  "artifacts": "receipt.json lists SHA-256 for the original and current images."
+}

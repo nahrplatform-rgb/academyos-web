@@ -20,7 +20,10 @@ export function SignUpButton({children,forceRedirectUrl,signInForceRedirectUrl})
 const reference=process.env.ONBOARDING_FOLLOWUP_REFERENCE;if(reference&&process.env.ONBOARDING_FOLLOWUP_BASELINE!=='1')throw Error('Reference requires baseline mode');
 const compiled=await build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Workspace from '${root}/apps/web/src/components/onboarding-workspace.tsx';import{ToastProvider}from'${root}/apps/web/src/components/ui/toast.tsx';import{ConfirmDialogProvider}from'${root}/apps/web/src/components/ui/confirm-dialog.tsx';const p=new URLSearchParams(location.search);const loc=(p.get('locale')||location.pathname.split('/')[1])==='ar'?'ar':'en';createRoot(document.getElementById('root')).render(<React.StrictMode><ToastProvider locale={loc}><ConfirmDialogProvider locale={loc}><Workspace locale={loc} mode={p.get('mode')||location.pathname.split('/')[2]||'context'} academy={p.get('academy')||undefined}/></ConfirmDialogProvider></ToastProvider></React.StrictMode>);`,resolveDir:root,loader:'tsx'},bundle:true,write:false,jsx:'automatic',format:'iife',plugins:[{name:'test-only-adapters',setup(b){if(reference)b.onLoad({filter:/onboarding-workspace\.tsx$/},async()=>({contents:await readFile(resolve(reference),'utf8'),loader:'tsx',resolveDir:resolve(root,'apps/web/src/components')}));b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='clerk'?adapter:a.path==='navigation'?`export const usePathname=()=>location.pathname;export const useParams=()=>({locale:location.pathname.split('/')[1]||'en'});export function useRouter(){return{push:url=>window.location.assign(url),replace:url=>window.location.replace(url),refresh:()=>{}}}`:`import React from 'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}`,loader:'tsx',resolveDir:root}));}}],define:{'process.env.NODE_ENV':JSON.stringify(reactMode)}});
 const css=await readFile(root+'/apps/web/src/app/globals.css','utf8');
-const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'ar':'en'}" dir="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'rtl':'ltr'}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="root"></div><script src="/bundle.js"></script></html>`);});
+const academyMark=await readFile(root+'/apps/web/public/brand/academy-mark.svg');
+const server=createServer((req,res)=>{
+ if(req.url==='/brand/academy-mark.svg'){res.setHeader('Content-Type','image/svg+xml');res.end(academyMark);return;}
+ res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'ar':'en'}" dir="${new URL(req.url,'http://localhost').searchParams.get('locale')==='ar'?'rtl':'ltr'}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="root"></div><script src="/bundle.js"></script></html>`);});
 await new Promise(r=>server.listen(3194,'127.0.0.1',r));
 const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1440,height:1000}});
@@ -31,8 +34,36 @@ const reviewFrames=[];
 if(reviewDir)await mkdir(reviewDir,{recursive:true});
 async function captureReview(name,title,description){
  if(!reviewDir)return;
+ await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished.catch(()=>{}))));
  await page.screenshot({path:resolve(reviewDir,name+'.png'),fullPage:true});
  reviewFrames.push({name,title,description});
+}
+async function assertStackedField(page,id,description){
+ const boxes=await page.evaluate(id=>{
+  const label=[...document.querySelectorAll('label')].find(node=>node.htmlFor===id);
+  const control=document.getElementById(id);
+  if(!label||!control)return null;
+  const a=label.getBoundingClientRect(),b=control.getBoundingClientRect();
+  return {labelBottom:a.bottom,controlTop:b.top,controlRight:b.right,formRight:control.closest('form')?.getBoundingClientRect().right};
+ },id);
+ assert.ok(boxes,`${description} label and control must exist`);
+ assert.ok(boxes.labelBottom<=boxes.controlTop+1,`${description} label must sit above its control`);
+ assert.ok(boxes.controlRight<=boxes.formRight+1,`${description} control must stay within the setup form`);
+}
+async function assertSetupStepSummary(page,description){
+ const items=page.locator('.apex-setup-stepper-summary .apex-setup-step');
+ await expect(items).toHaveCount(3);
+ for(let index=0;index<3;index++){
+  const boxes=await items.nth(index).evaluate(item=>{
+   const title=item.querySelector('strong'),status=item.querySelector('small');
+   if(!title||!status)return null;
+   const row=item.getBoundingClientRect(),heading=title.getBoundingClientRect(),state=status.getBoundingClientRect();
+   return {row:{left:row.left,right:row.right},heading:{bottom:heading.bottom},state:{left:state.left,right:state.right,top:state.top}};
+  });
+  assert.ok(boxes,`${description}: step ${index+1} title and status must exist`);
+  assert.ok(boxes.state.top>=boxes.heading.bottom-1,`${description}: step ${index+1} status must appear below its label`);
+  assert.ok(boxes.state.left>=boxes.row.left-1&&boxes.state.right<=boxes.row.right+1,`${description}: step ${index+1} status must stay inside its row`);
+ }
 }
 let admitted=false,accepted=false,delivery='queued',lost=false,conflict=false,revoked=false;
 let loseCreateReply=false,createCalls=0;
@@ -46,7 +77,7 @@ let holdSetup=false,releaseSetup,setupEntered,switched=false;
 let holdSave=false,releaseSave,saveCalls=0;
 const a='00000000-0000-4000-8000-000000000001',iv='00000000-0000-4000-8000-000000000002';
 let setup={academy_id:a,name:'Synthetic Academy A',version:0,complete:false,timezone:null,branch:null,sport:null};
-const lifecycleCalls=[],resumeMetrics={};const receipts=new Map();
+const lifecycleCalls=[],resumeMetrics={},recoveryOperations=[];const receipts=new Map();
 await page.route('**/api/onboarding',async route=>{
  const b=route.request().postDataJSON();lifecycleCalls.push(b.action);let data;
  if(platformDenied&&b.action==='platform'){await route.fulfill({status:403,json:{error:'denied'}});return;}
@@ -81,7 +112,7 @@ await page.route('**/api/onboarding',async route=>{
    setup.sports.push({id:secondId,label_en:'Swimming',label_ar:'السباحة',catalog_key:'swimming'});
   }else setup.version++;
   data=setup;break;
- case'operation':data={found:receipts.has(b.op),result:receipts.get(b.op)};break;
+ case'operation':recoveryOperations.push(b.op);data={found:receipts.has(b.op),result:receipts.get(b.op)};break;
  default:await route.fulfill({status:422,json:{error:'invalid'}});return;
  }
  if(b.action==='platform'&&extraAcademy)data.items.push({id:secondId,name:secondName,setup_complete:false,invitation_id:secondId,generation:7,expires_at:'2026-10-25T12:00:00Z',revoked:secondRevoked,redeemed_at:null,delivery:'unknown',attempts:0});
@@ -134,7 +165,7 @@ try{
   await page.getByRole('button',{name:ar?'إنشاء أكاديمية اختبار':'Create a synthetic academy',exact:true}).click();
   await expect(page.locator('.workspace-task .admission-create')).toBeVisible();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await page.getByRole('button',{name:ar?'العودة إلى قائمة الأكاديميات':'Back to academy list',exact:true}).click();
+  await page.getByRole('button',{name:ar?'العودة للقائمة':'Back to list',exact:true}).click();
   await expect(page.getByRole('button',{name:ar?'إنشاء أكاديمية اختبار':'Create a synthetic academy',exact:true})).toBeFocused();
  }
  failExchange=true;
@@ -225,16 +256,30 @@ try{
   const dark=await page.locator('html').getAttribute('data-theme')==='dark';
   if(dark!==(theme==='dark'))await page.getByRole('button',{name:dark?label('Light mode','الوضع الفاتح'):label('Dark mode','الوضع الداكن'),exact:true}).click();
   const readBasis=platformReads;
+  if(width>=1280) {
+    await expect(page.locator('.workspace-inspector')).toBeHidden();
+    assert.ok(await page.locator('.admission-table').evaluate(node=>node.clientWidth > 0.85 * node.closest('.workspace-panes').clientWidth));
+  }
+  if(width===360 || width===1280) await captureReview(`admission-list-${locale}-${theme}-${width}`, 'Admission list', 'Full directory before selection');
   await page.getByLabel(label('Search loaded academies','البحث في الأكاديميات المحملة'),{exact:true}).fill('Academy B');
   await expect(page.locator('.admission-table tbody tr')).toHaveCount(1);
   await page.getByRole('button',{name:label('Synthetic Academy B — view details','Synthetic Academy B — عرض التفاصيل'),exact:true}).click();
   await expect(page.locator('#admission-detail-heading')).toBeFocused();
+  if([390,1280,1600].includes(width))await captureReview(`admission-selected-${locale}-${theme}-${width}`,`Admission details — ${locale} / ${theme} / ${width}px`,'Selected academy details stay content-sized on desktop and use the focused detail dialog on phone.');
+  if(width>=1280){
+   await expect(page.locator('.workspace-inspector .inspector-actions > button:visible')).toHaveCount(2,'Platform admission keeps Back and Hide details in the desktop inspector');
+   await expect(page.getByRole('button',{name:label('Back to list','العودة للقائمة'),exact:true})).toBeVisible();
+   const listGap=await page.locator('.workspace-center').evaluate(el=>el.getBoundingClientRect().bottom-el.querySelector('.admission-directory').getBoundingClientRect().bottom);
+   assert.ok(listGap<=32,`Desktop admission list canvas should end near its short content (${locale}/${theme}/${width}: ${listGap}px)`);
+   const detailGap=await page.locator('.workspace-inspector').evaluate(el=>el.getBoundingClientRect().bottom-el.querySelector('#admission-details').getBoundingClientRect().bottom);
+   assert.ok(detailGap<=32,`Desktop admission details should end near their content without a stretched blank panel (${locale}/${theme}/${width}: ${detailGap}px)`);
+  }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'Admission fits each declared theme/locale/viewport');
   const beforeRecheck=platformReads;await visibleReturn();
   assert.equal(platformReads-beforeRecheck,0,'A clean paired visible return reuses fresh lease within 45s');
   await expect(page.getByLabel(label('Search loaded academies','البحث في الأكاديميات المحملة'),{exact:true})).toHaveValue('Academy B');
   await expect(page.locator('#admission-detail-heading')).toBeFocused();
-  await page.getByRole('button',{name:label('Back to academy list','العودة إلى قائمة الأكاديميات'),exact:true}).click();
+  await page.getByRole('button',{name:label('Back to list','العودة للقائمة'),exact:true}).click();
   await expect(page.getByRole('button',{name:label('Synthetic Academy B — view details','Synthetic Academy B — عرض التفاصيل'),exact:true})).toBeFocused();
   assert.equal(platformReads-readBasis,0,'Search, selection and Back add no read');
   if([390,1600].includes(width))await captureReview(`operations-${locale}-${theme}-${width}`,`Operations admission — ${locale} / ${theme} / ${width}px`,'Real admission components: loaded-data search, row delivery, selection, current-state recheck and exact Back focus.');
@@ -287,7 +332,7 @@ try{
   assert.equal(await panel.getByRole('button',{name:ar?'مراجعة إلغاء الدعوة':'Review withdrawal',exact:true}).count(),0,'Revoked invitation does not offer withdrawal');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await captureReview(ar?'15-admission-ar-phone':'14-admission-en-phone',ar?'15. Arabic phone — academy details':'14. English phone — academy details','Actual I1 details use only the current loaded projection. Revoked/unknown states do not offer blind retry.');
-  await page.getByRole('button',{name:ar?'العودة إلى قائمة الأكاديميات':'Back to academy list',exact:true}).click();
+  await page.getByRole('button',{name:ar?'العودة للقائمة':'Back to list',exact:true}).click();
   await page.waitForFunction(()=>document.activeElement?.classList.contains('admission-open')&&document.activeElement.textContent.includes('Synthetic Academy B'));
   assert.equal(await row.evaluate(el=>el===document.activeElement),true,'Back returns keyboard focus to the inspected row');
   assert.equal(await page.getByRole('button',{name:ar?'إنشاء أكاديمية اختبار':'Create a synthetic academy',exact:true}).isVisible(),true,'Back restores directory creation action');
@@ -306,9 +351,10 @@ try{
  await page.goto('http://127.0.0.1:3194/?mode=invitation#'+iv+'.'+'b'.repeat(64));await page.getByRole('button',{name:'Accept owner appointment',exact:true}).waitFor();await captureReview('04-owner-invitation','4. Invited Academy Owner — review invitation','The real invitation view after simulated identity and handoff. Actual Clerk sign-up and email verification are not represented by this adapter.');await page.getByRole('button',{name:'Accept owner appointment',exact:true}).click();await page.getByRole('link',{name:'Enter setup workspace',exact:true}).waitFor();assert.equal(new URL(page.url()).hash,'');
  await page.goto('http://127.0.0.1:3194/?mode=context');await page.getByRole('link',{name:'Open academy',exact:true}).waitFor();await captureReview('05-workspace','5. Choose the academy workspace','The synthetic test identity has both platform and owner capabilities; real accounts only see their authorized contexts.');
  await page.goto(`http://127.0.0.1:3194/?mode=setup&academy=${a}`);
+ await page.getByRole('button',{name:'Edit branch and timezone',exact:true}).waitFor();await assertSetupStepSummary(page,'English desktop initial setup summary');await captureReview('setup-checklist-en-1440','English desktop — saved setup checklist','Each required step is separate from its status. The saved summary carries the exact branch, timezone and sport values.');
  await page.getByRole('button',{name:'Edit branch and timezone',exact:true}).click();await page.getByLabel('Branch name',{exact:true}).fill('Branch A');await page.getByLabel('Find a timezone or city',{exact:true}).fill('Cairo');await page.getByLabel('Academy timezone (IANA)',{exact:true}).selectOption('Africa/Cairo');await page.getByLabel('Find a timezone or city',{exact:true}).fill('No such timezone');await page.getByText('No matching timezone. Your selection has not changed.',{exact:true}).waitFor();assert.equal(await page.getByLabel('Academy timezone (IANA)',{exact:true}).inputValue(),'Africa/Cairo');
  await captureReview('06-branch-timezone','6. Branch and timezone draft','A real native timezone selector, with the chosen IANA value retained even when the search has no matches.');const dirtyReads=lifecycleCalls.length;const draftName=await page.getByLabel('Branch name',{exact:true}).inputValue();await visibleReturn();assert.equal(lifecycleCalls.length,dirtyReads);await expect(page.getByLabel('Branch name',{exact:true})).toHaveValue(draftName);resumeMetrics.dirtyReturnRequests=0;lost=true;await page.getByRole('button',{name:'Save branch',exact:true}).click();await page.getByRole('button',{name:'Check original operation',exact:true}).waitFor();await captureReview('07-unknown','7. Interrupted response — reconcile first','The test transport drops the response after committing its synthetic operation. The screen offers a status check before another save.');await page.getByRole('button',{name:'Check original operation',exact:true}).click();await page.getByText('The original operation was committed once.',{exact:true}).waitFor();assert.equal(setup.version,1);assert.equal(setup.timezone,'Africa/Cairo');
- await page.getByRole('button',{name:'Edit sport',exact:true}).click();await page.getByLabel('Sport label — English',{exact:true}).fill('Synthetic Sport');await page.getByLabel('Sport label — Arabic',{exact:true}).fill('رياضة اختبار');
+ await page.getByRole('button',{name:'Edit sport',exact:true}).click();await assertStackedField(page,'sport-en','English sport');await assertStackedField(page,'sport-ar','Arabic sport');await page.getByLabel('Sport label — English',{exact:true}).fill('Synthetic Sport');await page.getByLabel('Sport label — Arabic',{exact:true}).fill('رياضة اختبار');
  await captureReview('08-sport','8. Sport draft — English and Arabic','Review both sport labels before saving.');conflict=true;await page.getByRole('button',{name:'Save sport',exact:true}).click();await page.getByRole('alert').waitFor();await captureReview('09-conflict','9. Version conflict — preserve the draft','The test returns a conflict. The draft remains available while the saved state can be refreshed.');assert.equal(await page.getByLabel('Sport label — English',{exact:true}).inputValue(),'Synthetic Sport');await page.getByRole('button',{name:/^(Refresh view|Retry current read|Recheck current state)$/}).click();await page.getByRole('button',{name:'Save sport',exact:true}).click();
  await page.getByRole('button',{name:'Complete initial setup',exact:true}).waitFor();await captureReview('10-complete-review','10. Confirm initial setup','Review the branch, bilingual sport and timezone before completing setup.');await page.getByRole('button',{name:'Complete initial setup',exact:true}).click();await page.getByRole('heading',{name:'Initial setup saved',exact:true}).waitFor();assert.equal(setup.version,3);
  await page.reload();await page.getByRole('heading',{name:'Initial setup saved',exact:true}).waitFor();await captureReview('11-saved','11. Initial setup saved','The real confirmation view after reload. In this harness the saved fixture exists only in the running test process. Operational activation remains pending.');
@@ -327,6 +373,8 @@ try{
   await page.setViewportSize({width,height:900});
   await page.goto(`http://127.0.0.1:3194/?mode=setup&academy=${a}&locale=${locale}`);
   const edit=page.getByRole('button',{name:label('Edit branch and timezone','تعديل الفرع والمنطقة الزمنية'),exact:true});await edit.waitFor();
+  await assertSetupStepSummary(page,`${locale} setup summary at ${width}px`);
+  await captureReview(`setup-checklist-${locale}-${width}`,`${locale.toUpperCase()} setup checklist at ${width}px`,'Step names and status are separated; exact saved values remain in the review summary.');
   assert.equal(await page.getByRole('main').count(),1,'Shared shell must expose exactly one main landmark');
   assert.equal(await page.getByRole('link',{name:label('Skip to content','انتقل إلى المحتوى'),exact:true}).getAttribute('href'),'#main');
   if(width<1280)await page.getByRole('button',{name:label('Menu','القائمة'),exact:true}).click();
@@ -337,6 +385,9 @@ try{
   }
   await tabTo(edit);await page.keyboard.press('Enter');
   const branch=page.getByLabel(label('Branch name','اسم الفرع'),{exact:true});await branch.waitFor();await tabTo(branch);
+  await assertStackedField(page,'branch',`${locale} branch at ${width}px`);
+  await assertStackedField(page,'timezone-search',`${locale} timezone search at ${width}px`);
+  await assertStackedField(page,'timezone',`${locale} timezone selection at ${width}px`);
   const callsBefore=saveCalls,versionBefore=setup.version;
   await page.keyboard.press('ControlOrMeta+A');await page.keyboard.press('Backspace');await page.keyboard.press('Enter');
   assert.equal(await branch.evaluate(element=>element===document.activeElement&&element.matches(':invalid')),true);
@@ -346,7 +397,9 @@ try{
   const search=page.getByLabel(label('Find a timezone or city','البحث عن منطقة زمنية أو مدينة'),{exact:true});await tabTo(search);await page.keyboard.type('No such timezone');
   await page.getByText(label('No matching timezone. Your selection has not changed.','لا توجد نتائج مطابقة. لم يتغير اختيارك.'),{exact:true}).waitFor();
   const timezone=page.getByLabel(label('Academy timezone (IANA)','المنطقة الزمنية للأكاديمية (IANA)'),{exact:true});
-  assert.equal(await timezone.inputValue(),'Africa/Cairo');await tabTo(timezone);
+  assert.equal(await timezone.inputValue(),'Africa/Cairo');
+  await captureReview(`setup-branch-${locale}-${width}`,`${locale.toUpperCase()} branch setup at ${width}px`,'Current branch and timezone fields are stacked, readable and retain the selected timezone when search has no matches.');
+  await tabTo(timezone);
   // Arrange the native select value with the supported driver. Popup keyboard
   // operation is a separate real-browser/device check, not claimed here.
   await timezone.selectOption('');
@@ -368,7 +421,7 @@ try{
    }
   }
   await tabTo(save);holdSave=true;await page.keyboard.press('Enter');
-  await page.getByText(label('Saving…','جارٍ الحفظ…'),{exact:true}).waitFor();
+  await expect(page.getByRole('status').filter({hasText:label('Saving… waiting for confirmation.','جارٍ الحفظ… بانتظار التأكيد.')})).toBeVisible();
   assert.equal(await save.isDisabled(),true);assert.equal(setup.version,versionBefore,'Pending save is not committed success');
   await page.keyboard.press('Enter');await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(saveCalls,callsBefore+1,'Repeated Enter while pending must not create a second submission');
@@ -377,6 +430,11 @@ try{
   assert.equal(await title.evaluate(element=>element===document.activeElement),true);assert.equal(setup.version,versionBefore+1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   keyboardProfiles.push({locale,width,invalidSubmissions:0,pendingSubmissions:1,confirmedVersionIncrement:1});
+  await page.getByRole('button',{name:label('Edit sport','تعديل الرياضة'),exact:true}).click();
+  await assertStackedField(page,'sport-en',`${locale} English sport at ${width}px`);
+  await assertStackedField(page,'sport-ar',`${locale} Arabic sport at ${width}px`);
+  await captureReview(`setup-sport-${locale}-${width}`,`${locale.toUpperCase()} sport setup at ${width}px`,'Current English and Arabic sport fields remain separate and stacked in the setup draft.');
+  await page.getByRole('button',{name:label('Discard unsaved draft','تجاهل المسودة غير المحفوظة'),exact:true}).click();
  }
  // Leave the fixture complete via its normal action for later recovery cases.
  await page.getByRole('button',{name:'إكمال الإعداد الأولي',exact:true}).click();await page.getByRole('heading',{name:'حُفظ الإعداد الأولي',exact:true}).waitFor();
@@ -406,6 +464,7 @@ try{
   switched=false;
   for(const locale of ['en','ar']){
    const ar=locale==='ar';
+   await page.setViewportSize({width:ar?360:1440,height:900});
    setup.sports=[{...setup.sport,label_en:'Football',label_ar:'كرة القدم',catalog_key:'football'}];
    await page.goto(`http://127.0.0.1:3194/?mode=setup&academy=${a}&locale=${locale}`);
    const sports=page.getByRole('heading',{name:ar?'الرياضات المفعّلة':'Enabled sports'}).locator('..');
@@ -414,11 +473,58 @@ try{
    await expect(sports.getByRole('listitem')).toHaveText(ar?['كرة القدم','السباحة']:['Football','Swimming']);
    await page.reload();
    await expect(sports.getByRole('listitem')).toHaveCount(2);
+   await captureReview(`s15-enabled-sports-${locale}-${ar?360:1440}`,`${locale.toUpperCase()} enabled-sports result after reload`,
+    'The supported sport enable action preserves the existing sport and shows the newly enabled supported sport after reload. No branch or archive operation is implied.');
   }
+ }
+ // Full document navigation is tested outside capture instrumentation, whose
+ // post-click snapshots can race the departing document.
+ if(!process.env.ACADEMY_REVIEW_CAPTURE)for(const locale of ['en','ar']){
+  const ar=locale==='ar',label=(en,arabic)=>ar?arabic:en;
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(`http://127.0.0.1:3194/?mode=setup&academy=${a}&locale=${locale}`);
+  await page.getByRole('button',{name:label('Edit branch and timezone','تعديل الفرع والمنطقة الزمنية'),exact:true}).click();
+  const branch=page.getByLabel(label('Branch name','اسم الفرع'),{exact:true});
+  await branch.fill('Fictional unsaved branch');
+  const leave=page.getByRole('link',{name:label('Switch workspace','تبديل مساحة العمل'),exact:true});
+  const href=await leave.getAttribute('href'),before=saveCalls,oldUrl=page.url();
+  await leave.click();
+  await expect(page.getByRole('dialog').getByText(label('Discard unsaved draft?','تجاهل المسودة غير المحفوظة؟'),{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:label('Stay','البقاء'),exact:true}).click();
+  await expect(branch).toHaveValue('Fictional unsaved branch');assert.equal(page.url(),oldUrl);
+  await leave.click();await page.getByRole('button',{name:label('Discard & leave','تجاهل ومغادرة'),exact:true}).click();
+  await expect.poll(()=>new URL(page.url()).pathname).toBe(href);
+  assert.equal(saveCalls,before,'discarding does not save the setup draft');
+ }
+ // A recovered operation reference can outlive its in-memory receipt. Review
+ // that state before allowing the user to continue, without restoring a form
+ // or issuing a replacement write.
+ setup.complete=false;setup.version=7;switched=false;
+ const recoveredNotices=[];
+ for(const locale of ['en','ar'])for(const width of [360,1440]){
+  const ar=locale==='ar',label=(en,arabic)=>ar?arabic:en,staleOperation=ar?(width===360?'00000000-0000-4000-8000-000000000099':'00000000-0000-4000-8000-000000000098'):(width===360?'00000000-0000-4000-8000-000000000097':'00000000-0000-4000-8000-000000000096'),key=`academyos:staging:m1-operation:user_synthetic:setup:${a}`;
+  assert.equal(receipts.has(staleOperation),false);
+  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('synthetic-session',{detail:'user_synthetic'})));
+  await page.evaluate(({key,op})=>sessionStorage.setItem(key,JSON.stringify({op,started:Date.now()-1000})),{key,op:staleOperation});
+  await page.setViewportSize({width,height:900});
+  await page.goto(`http://127.0.0.1:3194/?mode=setup&academy=${a}&locale=${locale}`);
+  await page.getByRole('button',{name:label('Check original operation','التحقق من العملية الأصلية'),exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:label('Edit sport','تعديل الرياضة'),exact:true}).count(),0,'Unresolved operation hides setup actions until reconciliation');
+  await page.getByRole('button',{name:label('Check original operation','التحقق من العملية الأصلية'),exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:label('No committed receipt was found. You can retry the original request.','لم يُعثر على نتيجة محفوظة. يمكنك إعادة إرسال الطلب الأصلي.')})).toBeVisible();
+  await expect(page.getByText(label('The previous receipt was not found. Return to the saved workspace to review the result. The previous form was not restored; do not recreate an academy until its status is resolved.','لم يُعثر على النتيجة السابقة. ارجع إلى الحالة المحفوظة لمراجعة النتيجة. لم تُستعد الاستمارة السابقة؛ لا تُعد إنشاء الأكاديمية حتى تتضح حالتها.'),{exact:false})).toBeVisible();
+  assert.deepEqual(recoveryOperations.slice(-1),[staleOperation]);
+  const before=saveCalls;
+  await page.getByRole('button',{name:label('I reviewed saved state; continue','راجعت الحالة المحفوظة؛ متابعة'),exact:true}).click();
+  assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null);
+  await expect(page.getByRole('button',{name:label('Edit sport','تعديل الرياضة'),exact:true})).toBeVisible();
+  assert.equal(saveCalls,before,'Acknowledging an unconfirmed saved state must not issue a write');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  recoveredNotices.push({locale,width,staleOperationChecked:true,acknowledged:true,writes:saveCalls-before});
  }
  const followupOut=resolve(process.env.UI_EVIDENCE_DIR??'test-results/wd71-closure/onboarding');await mkdir(followupOut,{recursive:true});const followup=await checkOnboardingFollowup({browser,origin:'http://127.0.0.1:3194',out:followupOut,baseline:process.env.ONBOARDING_FOLLOWUP_BASELINE==='1'});await writeFile(resolve(followupOut,`save-followup-${reactMode}.json`),JSON.stringify(followup,null,2)+'\n');
  assert.deepEqual(errors,[]);
- const report={ui:'passed',reactMode,resumeMetrics,admissionMetrics,browserVersion:browser.version(),harnessSha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),implementationSha256:Object.fromEntries(await Promise.all(['src/components/onboarding-workspace.tsx','src/components/admission-directory.tsx','src/components/timezone-select.tsx','src/components/workspace-shell.tsx','src/components/ui/controls.tsx','src/app/globals.css','src/lib/timezones.json'].map(async path=>[path,createHash('sha256').update(await readFile(root+'/apps/web/'+path)).digest('hex')]))),handoffRace:'zero early reviews; one exchange across identity resolution; failed exchange stays failed',path:'create → invitation → accept → setup → lost-response reconcile → conflict → complete → refresh',admission:'central EN/AR creation 320/390/768/1440; native review Escape/contained focus/trigger restore; lost-create receipt closes form without second create; two loaded rows; zero-read keyboard inspection; target invitation/generation; review focus; phone back focus; unknown/revoked/redeemed actions; current denial clears details',authEntry:'EN/AR sign-in and create-account return/transfer props, pending handoff disabled, failed handoff recovery',phone:'EN/AR 360px no overflow',keyboardProfiles,keyboardScope:'Tab/Enter, required focus, visible outline, labeled timezone values via driver, Charcoal 44–56px desktop/44px phone form controls, one pending submit, confirmed heading focus; native popup/screen reader not verified',revocation:'private setup removed after denial',identityRace:'delayed A response and unsaved A draft excluded after B identity change',scope:'synthetic transport/identity; not hosted security evidence'};
+ const report={ui:'passed',reactMode,resumeMetrics,admissionMetrics,recoveredNotices,browserVersion:browser.version(),harnessSha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),implementationSha256:Object.fromEntries(await Promise.all(['src/components/onboarding-workspace.tsx','src/components/admission-directory.tsx','src/components/timezone-select.tsx','src/components/workspace-shell.tsx','src/components/ui/controls.tsx','src/app/globals.css','src/lib/timezones.json'].map(async path=>[path,createHash('sha256').update(await readFile(root+'/apps/web/'+path)).digest('hex')]))),handoffRace:'zero early reviews; one exchange across identity resolution; failed exchange stays failed',path:'create → invitation → accept → setup → lost-response reconcile → stale-receipt acknowledgement → conflict → complete → refresh',admission:'central EN/AR creation 320/390/768/1440; native review Escape/contained focus/trigger restore; lost-create receipt closes form without second create; two loaded rows; zero-read keyboard inspection; target invitation/generation; review focus; phone back focus; unknown/revoked/redeemed actions; current denial clears details',authEntry:'EN/AR sign-in and create-account return/transfer props, pending handoff disabled, failed handoff recovery',phone:'EN/AR 360px no overflow',keyboardProfiles,keyboardScope:'Tab/Enter, required focus, visible outline, labeled timezone values via driver, Charcoal 44–56px desktop/44px phone form controls, one pending submit, confirmed heading focus; native popup/screen reader not verified',revocation:'private setup removed after denial',identityRace:'delayed A response and unsaved A draft excluded after B identity change',scope:'synthetic transport/identity; not hosted security evidence'};
  if(process.env.UI_EVIDENCE_PATH)await writeFile(process.env.UI_EVIDENCE_PATH,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
  if(reviewDir){
   reviewFrames.sort((a,b)=>a.name.localeCompare(b.name));

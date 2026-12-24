@@ -27,7 +27,7 @@
   "hashes": {
     "apps/web/src/app/api/register-key/route.ts": "c61454155c8fc7dd2d2088e0feb30bcaf6d766f43b636ef0211a674bac49c7fb",
     "apps/web/src/lib/register-key-server.ts": "87fdaf94c9e45b6fe9b7d28085efe3bcc0da4db3f3b41ffe97bfea3222d00873",
-    "apps/web/src/lib/onboarding-server.ts": "478be37fea3fbc1c8d688d812928c5f7fe1e1da518238a8802cb3d24125bde09",
+    "apps/web/src/lib/onboarding-server.ts": "09463f10d44762ed4f74ec06e5b7faf8e02f84653b36c5ce7bddaae3b984ec66",
     "apps/web/src/lib/onboarding-gateway.ts": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
     "apps/web/src/lib/onboarding.ts": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
     "apps/web/src/lib/local-register-repository.ts": "cbf50fdf3f8175e610a8532ce635ca6c804b3e295ebcc8c120666ec6b2c4349e",

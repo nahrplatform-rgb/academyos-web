@@ -1,0 +1,43 @@
+{
+  "schema": "apex-screen-source-audit-v1",
+  "id": "APEX-11.7-S12-current-manager-scope-2026-12-23",
+  "screen_id": "S12",
+  "status": "open",
+  "recorded_at_utc": "2026-12-23T02:50:09.299512+00:00",
+  "source": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "10a2d99acbf77c1e76bfa99eb82d71fd54604b65a6b850f971ef4bb84e355117"
+  },
+  "reference": {
+    "class": "C",
+    "november": "The original marks S12 as a custom product screen not implemented by the design task; provider/foundation primitives are not a full screen. Its Manager concept is explicitly not an enabled role or production capability.",
+    "december": "Manager concept plus scoped Owner home; no inherited permissions. The local role-verification artifact says the Platform role does not render a Manager portal."
+  },
+  "current_source_observation": "The app accepts manager as an academy membership role and has task-scoped manager behavior in class-media and gallery paths. It has no dedicated Manager workspace/home route and S12 has no direct action mapping. Those existing scoped checks do not define a general Manager workspace or confer Owner powers.",
+  "decision": "Keep S12 open and gated. Do not create a general Manager portal or broaden role permissions without a bounded approved workflow, current policy, real data operation and explicit server-side capability.",
+  "evidence_scope": "Source and design audit only. No Manager route task, denial matrix or signed-in workflow was exercised.",
+  "open": [
+    "approved S12 action set and data projection",
+    "specific delegated capability and policy",
+    "complete route/variant and denied-access matrix",
+    "current rendered workflow, return and recovery",
+    "hosted/device/human/Owner acceptance"
+  ],
+  "side_effects": "No product change, role or policy change, provider call, email, deployment, promotion or external export.",
+  "source_sha256": {
+    "apps/web/src/lib/memberships.ts": "9a1339b1255822bbf7f5f111b1ab79330ff8d40083a61d7fb6508ae341b76837",
+    "apps/web/src/app/[locale]/workspace/[academy]/class-media/[event]/page.tsx": "00ef3c046483968ce592264fbe1e209ce3f898531f4b2e41bc822adf0c4f8ad1",
+    "apps/web/src/app/[locale]/workspace/[academy]/gallery/page.tsx": "7d2e10896e159404aeb7f3151a7e05881b5af8f8c4aa73a977777904eb71f9bb",
+    "apps/web/src/components/class-media-workspace.tsx": "9be6a49d0e923f74e69727530a813d34772c1fc30bed2968d89e80afa0c49052",
+    "apps/web/src/components/class-media-gallery.tsx": "87959612cbe69a31dfe0ee768d407df11e93cf2ddbfc45b57e69399d24f2922f",
+    "supabase/migrations/20261124235018_ex25_synthetic_class_media.sql": "2111b5ab48c477836ecd24305d33e5468d5432272ac6fc5c9327d6c148717e16",
+    "docs/06-delivery/app-implementation-screen-matrix.csv": "558006640377788af523d2559e637a4ad18a2b94403431c9e76bbd5dcf9ff700",
+    "docs/06-delivery/app-implementation-action-matrix.csv": "8889c7e1a05de12d5cc28bd0698bee999d86b20a7f83ef32dab9c0e1754f44ff",
+    "docs/03-design/apex-signature/experience/fidelity.csv": "dc71bb8210709b94f64421fbb7b3f12489315bdccf6564035cdea36098fb2df5",
+    "docs/03-design/apex-signature/signature-screen-crosswalk.csv": "2a3afe33ccb3d95ac053b454f3cfe73e92881c0ed886c270d5d4941e814d3e8f",
+    "design/apex-reference/local-pack/nov30/apex-complete/application.html": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+    "design/apex-reference/local-pack/dec22/role-verification.json": "b8c7b5a5857a9760dafbd1649e78f4546b01f2750d1db79cad62804ac04ea312",
+    "design/apex-reference/local-pack/dec22/data/source-scope.json": "5de8974c3ff0ba8346e502a44cdac0cf175b02aafe3bb88101608c3891baef2c"
+  }
+}

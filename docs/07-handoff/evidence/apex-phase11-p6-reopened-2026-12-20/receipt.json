@@ -1,0 +1,40 @@
+{
+  "step": "11.7 · Platform Owner P6 (reopened correction pass)",
+  "status": "local-verified-with-open-gates",
+  "date": "2026-12-20",
+  "branch": "main",
+  "baseHead": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "productSha256": "d7ef30ca741d9df35773c394d2b3011c30bb5671eeaa14fa38a266c40018d3ad",
+  "nodeVersion": "v24.14.0",
+  "changes": [
+    "apps/web/src/components/platform-owner-commercial-overview.tsx: refined P1 Overview & Academies to match original Apex hierarchy (uppercase tracked KPI labels in LTR, 28px tabular figures, semantic <dd className='portfolio-kpi-note'> sub-labels fixing axe definition-list, 30x30 academy initials avatars, semantic status pill badges, compact Claim pending / Invoice due pills and single-line dates inside Needs attention).",
+    "apps/web/src/components/platform-commerce-workspace.tsx: added concise 1-line subtitle below <h1>Business overview</h1>.",
+    "apps/web/src/app/globals.css: styled KPI cards, LTR-only uppercase/tracking reset for [dir='rtl'], avatars, Light/Dark status pills, and tabular date cells."
+  ],
+  "verification": {
+    "crossEngineAudit": {
+      "chromium": { "dir": "design/apex-reference/runs/platform-audit/chromium-eoy5mR", "en1440x900": { "overflow": 0, "axeViolations": [] }, "ar390x844": { "overflow": 0, "axeViolations": [] } },
+      "webkit": { "dir": "design/apex-reference/runs/platform-audit/webkit-bUixQD", "en1440x900": { "overflow": 0, "axeViolations": [] }, "ar390x844": { "overflow": 0, "axeViolations": [] } },
+      "firefox": { "dir": "design/apex-reference/runs/platform-audit/firefox-wa5ClT", "en1440x900": { "overflow": 0, "axeViolations": [] }, "ar390x844": { "overflow": 0, "axeViolations": [] } }
+    },
+    "testPlatformDestinations": {
+      "command": "node scripts/apex/test_platform_destinations.mjs",
+      "evidenceDir": "docs/07-handoff/evidence/apex-phase11-p6-reopened-2026-12-20/platform-destinations",
+      "result": "PASS (en & ar, 85 captures, Academy Owner 403 denials, empty states, failed overview read/retry, UUID Admission<->Commercial round-trip, filtered Payment Review focus restore)"
+    },
+    "rootBuildAndValidators": "PASS (npm run build, web-build.mjs --check, build_master_plan.py, validate_experience_execution.py, coverage.py)",
+    "visualInspection": [
+      "design/apex-reference/runs/platform-audit/chromium-rqMmGO/pair.png (prior to <dd> semantic fix; layout identical)",
+      "docs/07-handoff/evidence/apex-phase11-p6-reopened-2026-12-20/platform-destinations/overview-en-1440-dark.png",
+      "docs/07-handoff/evidence/apex-phase11-p6-reopened-2026-12-20/platform-destinations/overview-ar-1440-light.png"
+    ]
+  },
+  "openFailuresAndGaps": [
+    "C1–C5 shared-record script (scripts/working-day/test_cross_ledger_finance.mjs:97) failed on fixture setup with KeyError:apex_shared_event in owner_db.py; logged honestly as an open harness gap (not re-verified on d7ef30ca).",
+    "S23 remains Owner-deferred (blocks Apex completion / 11.8 handoff to EX-26 / MP-B11).",
+    "Guardian training and development opt-in grant path remains unsupported (invitation acceptance alone returns 403).",
+    "Five G7/S10 operations projections remain open per docs/07-handoff/evidence/apex-phase11-p5-operations-2026-12-20/gap-inventory.json.",
+    "Cases 2, 16 and 548 remain dispositioned in docs/07-handoff/evidence/apex-phase11-missing-cases-2026-12-20/dispositions.json.",
+    "Independent review, formal Owner acceptance, hosted identity, physical devices, and uncoached human usability remain unverified."
+  ]
+}

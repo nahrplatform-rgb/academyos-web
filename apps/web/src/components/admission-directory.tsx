@@ -6,7 +6,7 @@ import { Button, Input } from "./ui/controls";
 export type Academy = { id: string; name: string; setup_complete: boolean; invitation_id: string; generation: number; expires_at: string; revoked: boolean; redeemed_at: string | null; delivery: string; attempts: number };
 export type AdmissionView = { selectedId: string | null; search: string; filter: 'all' | 'pending' | 'accepted' | 'delivery' };
 type Props = {
-  heading: ReactNode; toolbar: ReactNode; footer: ReactNode; creation: ReactNode; changeReview: ReactNode; creating: boolean; reviewing: boolean; onCancelReview: () => void; feedback: ReactNode; onCreate: () => void; onClose: () => void;
+  heading: ReactNode; toolbar: ReactNode; footer: ReactNode; creation: ReactNode; changeReview: ReactNode; recovery: ReactNode; creating: boolean; reviewing: boolean; onCancelReview: () => void; feedback: ReactNode; onCreate: () => void; onClose: () => void;
   items: Academy[];
   arabic: boolean;
   disabled: boolean;
@@ -19,7 +19,7 @@ type Props = {
 };
 
 /** Inspection uses only the current authorized page; it never fetches or grants. */
-export default function AdmissionDirectory({ items, arabic, disabled, hasError, hasMore, view, onViewChange, onReview, onRetry, creation, changeReview, creating, reviewing, onCancelReview, feedback, onCreate, onClose, heading, toolbar, footer }: Props) {
+export default function AdmissionDirectory({ items, arabic, disabled, hasError, hasMore, view, onViewChange, onReview, onRetry, creation, changeReview, recovery, creating, reviewing, onCancelReview, feedback, onCreate, onClose, heading, toolbar, footer }: Props) {
   const t = (en: string, ar: string) => arabic ? ar : en;
   const { selectedId, search, filter } = view;
   const setSelectedId = (selectedId: string | null) => onViewChange({ selectedId });
@@ -70,7 +70,7 @@ export default function AdmissionDirectory({ items, arabic, disabled, hasError, 
     setSelectedId(null); onClose();
     requestAnimationFrame(() => {const prior = creating ? creationOpener.current : opener.current; (prior?.isConnected ? prior : document.getElementById(returnId))?.focus();});
   }
-  const inspector = <><div className="read-toolbar inspector-read admission-mobile-refresh">{toolbar}</div>{creating ? creation : <>    {selected && <aside id="admission-details" className="admission-detail apex-directory-card" aria-labelledby="admission-detail-heading">
+  const inspector = <><div className="read-toolbar inspector-read admission-mobile-refresh">{toolbar}</div>{creating ? <>{creation}{recovery}</> : <>    {selected && <aside id="admission-details" className="admission-detail apex-directory-card" aria-labelledby="admission-detail-heading">
       <div className="apex-profile-hero">
         <span className="apex-role-badge">{t('Invitation and initial setup', 'الدعوة والإعداد الأولي')}</span>
         <h2 id="admission-detail-heading" tabIndex={-1}>{selected.name}</h2>
@@ -82,19 +82,25 @@ export default function AdmissionDirectory({ items, arabic, disabled, hasError, 
         <div><dt>{t('Setup', 'الإعداد')}</dt><dd>{setupStatus(selected)}</dd></div>
       </dl>
       <p className="admission-scope-note">{t('The Academy Owner completes setup in their workspace. Platform access does not open private academy records.', 'يُكمل مالك الأكاديمية الإعداد في مساحته. صلاحية المنصة لا تتيح فتح سجلات الأكاديمية الخاصة.')}</p>
+      <div className="journey-actions">
+        <a className="btn" href={`/${arabic ? 'ar' : 'en'}/platform/commerce?academy=${encodeURIComponent(selected.id)}&from=admission#academy-billing`}>
+          {t('Open commercial billing', 'فتح الفوترة التجارية')}
+        </a>
+      </div>
       {!selected.redeemed_at && <section className="admission-invitation-actions apex-settlement-card" aria-label={t('Invitation actions', 'إجراءات الدعوة')}><h3>{t('Invitation actions', 'إجراءات الدعوة')}</h3><div className="journey-actions">
         {!selected.revoked && <Button disabled={disabled} onClick={() => reviewChange({ action: 'revoke', invitation: selected.invitation_id, generation: selected.generation, name: selected.name })}>{t('Review withdrawal', 'مراجعة إلغاء الدعوة')}</Button>}
         <Button disabled={disabled} onClick={() => reviewChange({ action: 'reissue', invitation: selected.invitation_id, generation: selected.generation, name: selected.name })}>{t('Review new invitation', 'مراجعة دعوة جديدة')}</Button>
         {!selected.revoked && ['queued', 'failed', 'blocked', 'sending'].includes(selected.delivery) && <Button disabled={disabled} onClick={() => onRetry({ action: 'retry', invitation: selected.invitation_id, generation: selected.generation })}>{t('Retry pending delivery', 'إعادة محاولة الإرسال المعلق')}</Button>}
       </div></section>}
-    </aside>}{!selected && <div className="inspector-empty apex-focus-card" style={{ width: '100%' }}><h3>{t('Select an academy','اختر أكاديمية')}</h3><p>{t('Open a row to view the owner invitation, delivery and setup. To admit another academy, choose Create a synthetic academy.','افتح صفاً لعرض دعوة المالك وحالة البريد والإعداد. لإضافة أكاديمية، اختر إنشاء أكاديمية اختبار.')}</p></div>}</>}</>;
-  return <><WorkspacePanes task={creating} focusTargetId={selected && !creating ? "admission-detail-heading" : undefined} arabic={arabic} title={creating ? t("New academy", "أكاديمية جديدة") : t("Academy details", "تفاصيل الأكاديمية")} inspector={creating ? creation : inspector} selected={Boolean(selected || creating)} selectionKey={selectedId ?? (creating ? 'create' : '')} backLabel={t('Back to academy list','العودة إلى قائمة الأكاديميات')} onBack={closeDetails} blocked={disabled}><header className="task-header">{heading}<div className="read-toolbar">{toolbar}</div></header>{!creating && <section aria-label={t('Admitted academies', 'الأكاديميات المقبولة')} className="admission-layout">
+    </aside>}{selected && recovery}{!selected && <div className="inspector-empty apex-focus-card" style={{ width: '100%' }}><h3>{t('Select an academy','اختر أكاديمية')}</h3><p>{t('Open a row to view the owner invitation, delivery and setup. To admit another academy, choose Create a synthetic academy.','افتح صفاً لعرض دعوة المالك وحالة البريد والإعداد. لإضافة أكاديمية، اختر إنشاء أكاديمية اختبار.')}</p></div>}</>}</>;
+  return <><WorkspacePanes task={creating} focusTargetId={selected && !creating ? "admission-detail-heading" : undefined} arabic={arabic} title={creating ? t("New academy", "أكاديمية جديدة") : t("Academy details", "تفاصيل الأكاديمية")} inspector={creating ? <>{creation}{recovery}</> : inspector} selected={Boolean(selected || creating)} selectionKey={selectedId ?? (creating ? 'create' : '')} backLabel={t('Back to list','العودة للقائمة')} onBack={closeDetails} blocked={disabled}><header className="task-header">{heading}<div className="read-toolbar">{!creating && <Button id="admission-create-action" ref={creationOpener} variant="primary" disabled={disabled} onClick={() => {setSelectedId(null);onCreate();}}>{t('Create a synthetic academy','إنشاء أكاديمية اختبار')}</Button>}{toolbar}</div></header>{!creating && <section aria-label={t('Admitted academies', 'الأكاديميات المقبولة')} className="admission-layout">
     <div className="admission-directory apex-directory-card">
-      <div className="section-heading"><h2>{t('Admitted academies', 'الأكاديميات المقبولة')}</h2><Button id="admission-create-action" ref={creationOpener} className="button" disabled={disabled} onClick={() => {setSelectedId(null);onCreate();}}>{t('Create a synthetic academy','إنشاء أكاديمية اختبار')}</Button></div>
-      <p className="admission-hint">{t('Follow the owner invitation, delivery and initial setup. Select an academy for its available actions.', 'تابع دعوة المالك والإرسال والإعداد الأولي. اختر أكاديمية لعرض الإجراءات المتاحة.')}</p>
+      <div className="section-heading"><h2>{t('Admitted academies', 'الأكاديميات المقبولة')}</h2></div>
+      <div className="admission-tools">
       <div className="admission-filters" role="group" aria-label={t('Filter loaded academies', 'تصفية الأكاديميات المحملة')}>{filters.map(option => <Button key={option.id} disabled={disabled} aria-pressed={filter === option.id} onClick={() => changeFilter(option.id)}><span>{option.label}</span>{!hasError && <strong>{option.count.toLocaleString(arabic ? 'ar' : 'en')}</strong>}</Button>)}</div>
       <div className="admission-search"><label htmlFor="admission-search">{t('Search loaded academies', 'البحث في الأكاديميات المحملة')}</label><Input id="admission-search" type="search" value={search} disabled={disabled} aria-describedby="admission-search-scope" onChange={event => onViewChange({search:event.target.value,selectedId:null})} /></div>
-      <p id="admission-search-scope" className="admission-coverage">{t(hasMore ? 'More academies are available. Search and counts cover loaded records only.' : 'Search and counts cover the records returned by this read.', hasMore ? 'توجد أكاديميات أخرى. يشمل البحث والأعداد السجلات المحملة فقط.' : 'يشمل البحث والأعداد السجلات التي أعادتها هذه القراءة.')}</p>
+      </div>
+      <p id="admission-search-scope" className={hasMore ? 'admission-coverage' : 'visually-hidden'}>{t(hasMore ? 'More academies are available. Search and counts cover loaded records only.' : 'Search and counts cover the records returned by this read.', hasMore ? 'توجد أكاديميات أخرى. يشمل البحث والأعداد السجلات المحملة فقط.' : 'يشمل البحث والأعداد السجلات التي أعادتها هذه القراءة.')}</p>
       <p className="admission-result-count" role="status">{hasError ? t('Admission records are unavailable. Retry the current read.', 'سجلات القبول غير متاحة. أعد محاولة القراءة الحالية.') : t(`${matching.length} of ${items.length} loaded academies shown`, `عرض ${matching.length.toLocaleString('ar')} من ${items.length.toLocaleString('ar')} أكاديمية محملة`)}</p>
       {items.length === 0 && !hasError && <p>{t('No academies on this page.', 'لا توجد أكاديميات في هذه الصفحة.')}</p>}
       {items.length > 0 && matching.length === 0 && <div className="admission-filtered-empty apex-focus-card" style={{ width: '100%' }}><h3>{t('No loaded academies match', 'لا توجد أكاديميات محملة مطابقة')}</h3><p>{t('Change the search or status filter. No academy has been removed.', 'غيّر البحث أو مرشح الحالة. لم تُحذف أي أكاديمية.')}</p><Button disabled={disabled} onClick={() => onViewChange({search:'',filter:'all',selectedId:null})}>{t('Clear filters', 'مسح المرشحات')}</Button></div>}

@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "Error: expect(page).toHaveURL(expected) failed\n\nExpected: \"http://127.0.0.1:64486/en/workspace/00000000-0000-4000-8000-000000000001/calendar?anchor=2026-11-01\"\nReceived: \"http://127.0.0.1:64486/en/workspace/00000000-0000-4000-8000-000000000001/calendar\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 5000ms\n    - locator resolved to <html lang=\"en\" dir=\"ltr\" data-theme=\"light\" data-workspace-layout=\"{\"compact\":false,\"navigationHidden\":false,\"navigationWidth\":220,\"inspectorWidth\":276,\"detailsHidden\":false}\">…</html>\n    - unexpected value \"http://127.0.0.1:64486/en/workspace/00000000-0000-4000-8000-000000000001/home\"\n    13 × locator resolved to <html lang=\"en\" dir=\"ltr\" data-theme=\"light\" data-workspace-layout=\"{\"compact\":false,\"navigationHidden\":false,\"navigationWidth\":220,\"inspectorWidth\":276,\"detailsHidden\":false}\">…</html>\n       - unexpected value \"http://127.0.0.1:64486/en/workspace/00000000-0000-4000-8000-000000000001/calendar\"\n",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-ajYbKt"
+}

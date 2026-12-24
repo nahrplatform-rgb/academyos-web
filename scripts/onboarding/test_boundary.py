@@ -136,14 +136,24 @@ class Boundary(unittest.TestCase):
     def test_05_two_academies_wrong_roles_revocation(self):
         r,_,inv,token,_=self.create();a=r['academy_id'];self.accept(inv,token)
         other,_,iv,tk,_=self.create();b=other['academy_id'];self.accept(iv,tk,subject='user_b')
+        owner_context=json.loads(self.sql('select public.m1_context_v1()','user_owner'))
+        second_context=json.loads(self.sql('select public.m1_context_v1()','user_b'))
+        owner_memberships={(m['academy_id'],m['role']) for m in owner_context['memberships']}
+        second_memberships={(m['academy_id'],m['role']) for m in second_context['memberships']}
+        self.assertFalse(owner_context['platform']);self.assertIn((a,'owner'),owner_memberships);self.assertNotIn((b,'owner'),owner_memberships)
+        self.assertFalse(second_context['platform']);self.assertIn((b,'owner'),second_memberships);self.assertNotIn((a,'owner'),second_memberships)
         self.sql(f"select public.m1_setup_v1('{b}')",'user_owner',ok=False)
         self.save(b,0,'branch',{'name':'foreign','timezone':'Africa/Cairo'},ok=False)
         for role in ['manager','trainer','guardian','player']:
             subject='user_'+role
             self.sql(f"insert into academy.identities(clerk_subject) values('{subject}') on conflict do nothing;insert into academy.memberships(identity_id,academy_id,role,status) select id,'{a}','{role}','active' from academy.identities where clerk_subject='{subject}';")
+            context=json.loads(self.sql('select public.m1_context_v1()',subject))
+            self.assertFalse(context['platform']);self.assertEqual([(m['academy_id'],m['role']) for m in context['memberships']],[(a,role)])
             self.save(a,0,'branch',{'name':'wrong role','timezone':'Africa/Cairo'},subject=subject,ok=False)
         self.sql(f"select public.m1_setup_v1('{a}')",'user_platform',ok=False)
         self.sql(f"update academy.memberships set status='suspended' where academy_id='{a}' and role='owner'")
+        revoked_context=json.loads(self.sql('select public.m1_context_v1()','user_owner'))
+        self.assertNotIn((a,'owner'),{(m['academy_id'],m['role']) for m in revoked_context['memberships']},'suspended membership is removed from the current workspace chooser')
         self.sql(f"select public.m1_setup_v1('{a}')",'user_owner',ok=False)
         self.accept(inv,token,ok=False)
 

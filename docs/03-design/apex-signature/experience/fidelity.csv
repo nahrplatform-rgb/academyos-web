@@ -1,0 +1,69 @@
+screen_id,reference_class,module,anchor,original_scope
+S01,B,application,entry,Provider sign-in boundary and return
+S02,B,application,entry,Invitation context and acceptance state
+S03,B,application,entry,Choose authorized academy and role
+S04,B,application,admin,Profile and security settings
+S05,B,application,communications,Inbox and scoped notification detail
+S06,A,commercial,platformPage,Platform Owner > Business overview > four signals and portfolio > select Blue Wave Swim > platformPanel
+S07,B,commercial,platformPanel,Portfolio selection > relationship summary > back to portfolio
+S08,A,commercial,catalog,Platform Owner > Plans > Plan catalogue and version actions
+S09,A,commercial,platformPage,Platform Owner > Payment review > Payments & reconciliation > View invoice. Pending proof is B
+S10,C,application,services,Compose job receipt and audit from service detail and directory filters
+S11,A,application,home,Academy Owner > Today > scoped sessions and briefing
+S12,C,application,resources,Manager concept plus scoped Owner home. Existing manager access is task-scoped in class media; no general workspace and no inherited Owner permissions
+S13,B,application,admin,Setup checklist and first incomplete step
+S14,B,application,admin,Academy settings > permitted edit
+S15,B,application,admin,Branches and sports > selected resource
+S16,A,application,directory,Players > first of 16 > Profile > Close panel
+S17,B,application,panelContent,Players > selected athlete > Profile > return to same row
+S18,B,application,admin,Player edit and validation using existing form controls
+S19,B,application,panelContent,Player > linked guardian details. Grant decisions remain separate
+S20,B,application,directory,Staff list > staff context and assignment
+S21,B,application,admin,Roles and invitations > review scope
+S22,B,application,programsView,Programs > selected program > dated session
+S23,A,application,calendar,Calendar > weekGrid > dated session > return to same week
+S24,B,application,panelContent,Calendar > session detail > return to date
+S25,B,application,planning,Planning > change > impact review
+S26,B,application,planning,Planning > roster and eligibility
+S27,B,application,home,Trainer > Today > next assigned event
+S28,B,application,attendance,Register queue > eligible session > marks and review
+S29,B,application,attendance,Corrections > original mark and requested change
+S30,B,application,offline,Prepared register and uncertain commit state
+S31,B,application,development,Coach draft > review before publication
+S32,B,application,development,History > published assessment detail
+S33,B,application,gallery,Class media > permitted selection
+S34,B,application,resources,Inventory concept > scoped stock list
+S35,B,application,support,Support case > detail > return
+S36,B,application,billingOps,Fee rules and assignments
+S37,B,application,billingOps,Generate bills > review
+S38,B,application,finance,Family account > invoice summary by payer
+S39,B,application,billingOps,Receipt entry and allocation
+S40,B,application,billingOps,Correction and refund review
+S41,B,application,billingOps,Reconciliation totals and source records
+S42,B,application,compensation,Trainer terms and effective rates
+S43,B,application,compensation,Compensation run > approval
+S44,B,application,compensation,Own statement > covered session
+S45,A,commercial,ownerOverview,Academy Owner > Northfield > Overview and ownerPanel > Invoices & receipts > View INV-1001 > close
+S46,B,application,home,Guardian > child context and next session
+S47,C,application,resources,Player concept plus own training summary. No guardian controls
+S48,B,application,resources,Reports > authorized result and export status
+S49,B,application,resources,Privacy and consent > affected resource
+S50,C,application,services,Compose help from support and redacted service status
+S51,B,application,services,Services overview and source freshness
+S52,B,application,services,Detail > selected capability
+S53,B,application,services,Health and quality > affected capability
+S54,B,application,services,Usage and limits > meter
+S55,B,application,services,Cost and plan > period
+S56,B,application,services,Impact > dependency and fallback
+S57,B,application,services,Backup > separate restoration evidence
+S58,B,application,services,Incidents > change history
+S59,B,application,platform,Admission review using directory selection and panelContent
+S60,B,application,directory,Adapt Players list > Profile > Close panel to academy directory
+S61,C,application,platform,Compose academy creation and review from admission and admin form patterns
+S62,C,application,platform,Compose appointment status from membership and delivery history
+S63,B,application,entry,Recovery boundary and provider handoff
+S64,B,application,admin,Membership and scoped access state
+S65,B,application,communications,Compose > audience and delivery review
+S66,B,application,admin,Import > preview and row result
+S67,B,application,platform,Lifecycle > protected ownership review
+S68,C,application,resources,Native concept plus mobile shell. No device capability inferred

@@ -1,0 +1,55 @@
+{
+  "schema": "apex-platform-owner-s07-action-map-v1",
+  "date": "2026-12-21",
+  "product_sha256": "25c07fb771a5b0ec5e19daa86eeda2ce99dff851886234a4af40ee487cc55f28",
+  "screen": "S07",
+  "reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+  "current_route": "/[locale]/platform/commerce?academy=<permitted-academy>&from=<overview-or-academies>#academy-billing",
+  "role": "Platform Owner with active server-checked platform grant",
+  "status": "open",
+  "mappings": [
+    {
+      "original_action": "Agreement",
+      "current_destination": "Selected academy billing > Plan and subscription",
+      "route_state": "view=billing&section=plan#academy-billing",
+      "result": "supported local route; P6 run 11 verifies entry, selected academy context and return"
+    },
+    {
+      "original_action": "Usage",
+      "current_destination": "Selected academy billing > Usage and limits",
+      "route_state": "view=billing&section=usage#academy-billing",
+      "result": "supported local route; P6 run 11 verifies section state"
+    },
+    {
+      "original_action": "Invoices",
+      "current_destination": "Selected academy billing > Invoices and payments",
+      "route_state": "view=billing&section=billing#academy-billing",
+      "result": "supported local route; P6 run 11 verifies invoices, claims, audit disclosure and return"
+    },
+    {
+      "original_action": "History",
+      "current_destination": "Selected academy inspector > Commercial history (collapsed disclosure)",
+      "route_state": "?academy=<selected-academy>&from=<overview-or-academies>#academy-billing",
+      "result": "partial; P6 run 12 verifies the existing permission-checked commercial-audit read scoped to the selected academy, a selected-only synthetic event against another-academy negative record, Academy Owner 403 with no projection, and 503 retry preserving the filter. The current projection includes commercial labels and timestamps but not the original actor/title/detail timeline."
+    },
+    {
+      "original_action": "Data",
+      "current_destination": "Selected academy billing > Finance and records > Retention lifecycle",
+      "route_state": "view=billing&section=finance#commercial-retention",
+      "result": "partial; retention metadata is present, but the original Data lifecycle request workflow is not established by this mapping; keep it open"
+    },
+    {
+      "original_action": "Prepare renewal invoice",
+      "current_destination": null,
+      "route_state": null,
+      "result": "unmapped; current Issue invoice and Apply renewal controls have distinct existing business effects. Do not treat them as equivalent or trigger either during this visual mapping. Verify the original accepted renewal behavior and existing server guards before mapping"
+    }
+  ],
+  "negative_control": "Platform Owner selected-academy audit returns only the selected academy synthetic event while excluding another academy event; the signed handler denies an Academy Owner with 403 and no private projection. P6 run 12 also injects a 503 and verifies retry retains the selected academy ID.",
+  "evidence": "docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-12/receipt.json",
+  "limits": [
+    "Source and local synthetic fixture evidence only; hosted, installed-device, independent, human and Owner acceptance remain separate.",
+    "No new action ID, permission, projection, schema or billing behavior was added.",
+    "The original full contextual event timeline, Data lifecycle request/review workflow and renewal behavior remain unresolved; S07 stays open."
+  ]
+}

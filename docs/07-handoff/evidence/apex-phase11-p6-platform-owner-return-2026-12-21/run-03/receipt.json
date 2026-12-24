@@ -1,0 +1,77 @@
+{
+  "schema": "apex-platform-owner-p6-local-v1",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "a35891b1f5763d42f10475b73f1e1a3a73378ae0b142f99e5a9daa272e508cfa",
+    "files": 403,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 80
+  },
+  "environment": {
+    "toolchain": "Node 24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "hosted_or_customer_data": false
+  },
+  "result": "passed",
+  "checks": {
+    "variants": [
+      "English and Arabic RTL",
+      "1440x900 desktop and 390x844 phone",
+      "Light and Dark themes"
+    ],
+    "platform_destinations": [
+      "Business overview",
+      "Academies",
+      "Payment review",
+      "Finance",
+      "Product catalog",
+      "Demos and audit"
+    ],
+    "portfolio": [
+      "Existing monthly plan price and subscription due date rendered from the server projection",
+      "Price labelled in the existing fictional units; no currency inferred",
+      "Phone list retains status and due date while monthly price remains in selected details"
+    ],
+    "permissions": [
+      "Academy Owner received 403 for platform overview, finance summary and commercial audit"
+    ],
+    "interactions": [
+      "Search and status filters",
+      "Selected academy inspector, keyboard resize and collapse",
+      "Academy list filter, search and focus restored after billing return",
+      "Browser Back restored the URL-backed full billing view",
+      "Phone Escape closed the inspector and returned to the directory",
+      "Legacy destinations, empty states and failed-read retries"
+    ],
+    "typecheck": "passed",
+    "connected_platform_commerce": "passed in English and Arabic for admission/setup, billing/settlement and prepaid proof/recovery/invoice/PDF flows"
+  },
+  "visual_review": {
+    "captured_png_count": 89,
+    "inspected": [
+      "overview-en-1440-light.png",
+      "overview-ar-390-light.png",
+      "academy-inspector-en-1440-light.png"
+    ],
+    "source_comparison": "Original Apex Platform Owner desktop reference at docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png"
+  },
+  "evidence": {
+    "screenshots": "docs/07-handoff/evidence/apex-phase11-p6-platform-owner-return-2026-12-21/run-03/",
+    "destination_test": "scripts/apex/test_platform_destinations.mjs",
+    "commerce_capture_log": "design/app-experience-review/captures/platform-commerce.log",
+    "commerce_capture_run_record": "design/app-experience-review/captures/platform-commerce.jsonl"
+  },
+  "attempt_history": [
+    "Run 2 stopped during disposable fixture setup because its migration order applied the replacement projection before the baseline function. The fixture migration order was corrected; run 3 passed."
+  ],
+  "limitations": [
+    "The migration was applied only in disposable local PostgreSQL; no staging or production schema changed.",
+    "The current-experience full 22-journey recapture and production-mode localhost:3100 checks remain pending.",
+    "The 118 Apex screen and route register rows remain open; this receipt closes no row by itself.",
+    "Hosted identity, physical devices, uncoached human usability, Owner acceptance, independent review and S23 remain unresolved."
+  ]
+}

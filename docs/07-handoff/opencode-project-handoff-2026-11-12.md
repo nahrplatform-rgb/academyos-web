@@ -1,5 +1,7 @@
 # AcademyOS continuation in OpenCode
 
+Use the [universal continuation prompt](../../CONTINUE.md) for the whole plan. The dated priorities and the historical verification example below describe earlier sessions. Keep account, spending and client restrictions in force.
+
 **26 November commercial milestone.** The Owner selected the frozen Commercial & Business Operations vision as the next stage after EX-25. The [repository audit and Phase 1a handoff](ex30-commercial-and-business-operations-entry-2026-11-26.md) records that milestone. The [living continuation](../06-delivery/continue-academyos.md) gives the current priority. Reuse the proven EX-23 synthetic platform billing path where compatible. The dated checkpoints below retain their evidence.
 
 16 November follow-on: [feedback amendment and withdrawal](mp-b01-feedback-lifecycle-2026-11-16.md) adds40 passing EN/AR actual-component cases and11 disposable database tests with no product change. The tracker owns next action.
@@ -86,6 +88,8 @@ The implemented web application is a Next.js, React and TypeScript modular monol
 Implemented local-data slices use protected repositories, bounded transfer, original-operation recovery and existing public workers. Preserve the distinction between authentication, current domain authority, local read coverage and server-confirmed writes. The full-app local/sync/PWA specification owns the remaining target. Accepted domain decisions and the actual code remain the source for individual commands. [Decisions](../00-governance/decisions-and-open-questions.md) · [Local/sync/PWA](../06-delivery/master-plan-v2/local-data-sync-and-pwa.md)
 
 ## Meaning of the everyday continuation instruction
+
+For a [full-plan request](../../CONTINUE.md), run `python3 scripts/continue_academyos.py` and follow the selected handoff. Apply the general workflow below after the [Apex implementation handoff](../03-design/apex-signature/phases/11-closure.md#implementation-handoff), including in the same session. Preserve existing provider and spending approvals.
 
 When the Owner says **“Continue from the living continuation prompt.”**, perform the following repository workflow.
 
@@ -211,6 +215,8 @@ The execution tracker was byte-identical to its initial state. The original `AGE
 These checks verify persistent instruction discovery and consistency. The later Owner-supplied environment report adds the attributed receiving-agent and migration results above. Actual current runtime availability remains the receiving client's responsibility to verify when needed. No helper was needed for this serial documentation reconciliation.
 
 ## Paste into OpenCode for first entry
+
+For ordinary full-plan work, paste [the same universal block](../../CONTINUE.md) as in Codex, Antigravity and Hermes. The example below is limited to handoff verification.
 
 ```text
 Verify the AcademyOS handover in /Users/moamenghareeb/AcademyOS.

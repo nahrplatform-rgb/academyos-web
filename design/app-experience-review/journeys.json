@@ -166,5 +166,21 @@
     "actions": "IMP-J21-A01",
     "sequence": "Prepare synthetic photos on the device → recover the original draft → verify each depicted player's consent → publish to class staff → open → withdraw → confirm deletion and expiry",
     "reference": "docs/07-handoff/ex25-private-media-consent-lifecycle-scoping-2026-11-25.md"
+  },
+  {
+    "id": "support",
+    "title": "In-app support tickets",
+    "roles": "Active academy members",
+    "actions": "IMP-J23-A01",
+    "sequence": "Open the ticket list → create a ticket → reply → resolve and reopen → recover an interrupted request → return to the selected academy",
+    "reference": "docs/07-handoff/ex24-communications-support-readiness-2026-11-24.md"
+  },
+  {
+    "id": "not-found",
+    "title": "23 · Public error and same-locale return",
+    "roles": "Signed-out visitor",
+    "actions": "Public route recovery",
+    "sequence": "Unknown English or Arabic route → actual 404 → return to the matching public home.",
+    "reference": "docs/03-design/apex-signature/phases/11-closure.md"
   }
 ]

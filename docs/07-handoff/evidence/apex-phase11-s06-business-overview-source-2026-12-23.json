@@ -1,0 +1,47 @@
+{
+  "schema": "apex-s06-business-overview-source-audit-v1",
+  "recordedAtUtc": "2026-12-23T02:34:12Z",
+  "result": "current_source_reconciled_partial",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "productSha256": "10a2d99acbf77c1e76bfa99eb82d71fd54604b65a6b850f971ef4bb84e355117"
+  },
+  "sourceSha256": {
+    "apps/web/src/app/[locale]/platform/page.tsx": "306f96ead178b00e2302b7cf6b2bd9a3a61b4f837a266666243d984b654e153f",
+    "apps/web/src/app/[locale]/platform/commerce/page.tsx": "563a410ff7311f48577995fe7604cef46a3cf1e2b443246d075d2f6cf16fa327",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/lib/platform-commerce.ts": "69f092475fba02492e15a579db510d528d32e87851f9277abcbb8f49400abdee",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "ab73a41176d0b28b924c7de7fe713222320d5bcbb06354adb1a662355aa84bf6",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "6be3b1909f4b01fb0e2e879f16350965c33b28f86785f05fc86553262595a856",
+    "supabase/migrations/20261022130955_controlled_onboarding_m1.sql": "16f1a42056322ba3fe64c3e19b27e0c59d57e1e03bca9f967e05db1a17a08dce",
+    "supabase/migrations/20261210120000_ex30_platform_owner_overview.sql": "715cc149e39b979f81d001e036e016134accd9222d1832be4e8b495679f46a98",
+    "supabase/migrations/20261212120000_ex30_credits_refunds_finance_retention.sql": "2a64623c4a0a6c098345eea1d1b38a9c6f5dabbed2ab91fbc1a7c53abe438a41",
+    "supabase/migrations/20261221153000_apex_platform_portfolio_values.sql": "35575be4acd9de3a56df4fbc39e788b1ff930a1b8fc3cd5192b0b49cefa77d77",
+    "scripts/apex/test_platform_destinations.mjs": "67a090830ceaada30d4c473e7a30a4c30b2a4f606efc69394b1e80b8aeb80c57"
+  },
+  "reference": "November 30 commercial.html platformPage and platform.png, compared in docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/comparison.md",
+  "routes": {
+    "platform": "/[locale]/platform is Academy admission and requires auth.protect",
+    "businessOverview": "/[locale]/platform/commerce#commercial-overview requires auth.protect; overview is additionally checked through current active Platform Owner grant"
+  },
+  "authority": [
+    "POST /api/platform-commerce validates staging/origin/content type and delegates action-specific access to a signed database RPC.",
+    "x23_context_v1 action=platform_overview routes to academy.x30_platform_overview; x30_platform_overview calls academy.m1_platform().",
+    "x30_platform_finance_summary also calls academy.m1_platform() and supplies the permitted current MRR/balance figures.",
+    "Current negative control in the run-03 suite checks Academy Owner 403 with no protected Platform Owner projection or gateway write."
+  ],
+  "projection": [
+    "Four overview signals: contracted MRR, active academies, outstanding balance and claims to review.",
+    "Commercial overview rows include bounded academy, invoice and claim lists (up to 12 rows each), recent commercial events and demo lifecycle counts.",
+    "Overview retains portfolio selection and an attention list. The current Platform Owner portal separates six destinations and four selected-billing task tabs.",
+    "The projection does not contain general service health, jobs, operational cost, incidents, backups or recovery status. No value for those concepts was inferred."
+  ],
+  "currentTest": "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json",
+  "currentTestResult": "passed; Node 24.14.0; EN/AR; 1440/1024/768/390/320 CSS px; Light/Dark; normal motion; 315 captures; all recorded source fingerprints match current files.",
+  "open": [
+    "S06 has no direct action ID in the implementation matrix and its complete task denominator remains unreconciled.",
+    "Unsupported operational measures require an approved source projection and task authority before implementation.",
+    "Hosted identity, physical device, uncoached human and Owner acceptance remain separate."
+  ]
+}

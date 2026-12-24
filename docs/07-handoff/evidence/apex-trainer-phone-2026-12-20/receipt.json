@@ -1,0 +1,79 @@
+{
+  "schema": "apex-trainer-phone-v1",
+  "recorded_at_utc": "2026-12-20T08:28:57Z",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "dee51c08fdc6b1e764960a08321d3b3ebf09b1a52f2d2918eb7c6ac80b1fec6b",
+    "working_tree": "existing uncommitted candidate"
+  },
+  "results": [
+    {
+      "name": "18-player actual React Trainer recovery and correction",
+      "result": "passed",
+      "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH UI_EVIDENCE_DIR=docs/07-handoff/evidence/apex-trainer-phone-2026-12-20 node scripts/attendance/test_ui.mjs",
+      "scope": "Actual product React with fictional identity and HTTP adapters. This layer does not establish database or hosted authorization.",
+      "evidence": [
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/ui-production.json",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/trainer-18-lost-reply.json",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/trainer-18-correction-history.json"
+      ],
+      "observed": [
+        "18 marks recovered against one original after a lost reply; totals were 9 present, 9 absent and 0 unmarked.",
+        "A synthetic Owner correction added one history row and retained the original Trainer history.",
+        "EN and AR layouts passed no-horizontal-overflow checks across the test widths."
+      ]
+    },
+    {
+      "name": "Current-source C2 Trainer and family routes with 18-player phone register",
+      "result": "passed",
+      "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PHONE_REGISTER=1 UI_EVIDENCE_DIR=docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-trainer-authorization node scripts/working-day/test_family_development_day.mjs",
+      "runtime": "Node 24.14.0, Playwright Chromium, disposable PostgreSQL 17 and isolated local production Next routes; fictional actor cookie/session adapter; 360x844 phone viewport.",
+      "assertion_counts": {
+        "en": 10,
+        "ar": 10,
+        "total": 20
+      },
+      "observed": [
+        "Owner created 17 additional fictional players through the real local people route and published the 18-player assigned register.",
+        "The actual assigned Trainer route returned 18 unmarked players; two similar long English names and a long Arabic name were rendered.",
+        "The unassigned Trainer and Guardian register requests returned HTTP 403.",
+        "A Trainer save lost its response, then reconciled the same operation after reload. The resulting roster was 1 present, 0 absent and 17 unmarked, with one Trainer history row.",
+        "The actual C2 Owner correction and Guardian result continued on the same child and event.",
+        "The last roster row remained reachable after a scripted scroll while the fixed workspace controls remained within the phone viewport.",
+        "No horizontal viewport overflow was asserted in EN and AR.",
+        "At 360x844, the first viewport showed 3 complete actionable rows in English and 2 in Arabic; the fixed dock stayed visible and no horizontal overflow was present.",
+        "The original interactive Focus capture shows 3 rows at the same English phone size; current session context, counts and search/filter remain available around the roster."
+      ],
+      "evidence": [
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-trainer-authorization/trainer-roster-en.png",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-trainer-authorization/trainer-last-row-en.png",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-trainer-authorization/trainer-saved-en.png",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-trainer-authorization/trainer-roster-ar.png",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-trainer-authorization/trainer-last-row-ar.png",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/c2-trainer-authorization/trainer-saved-ar.png",
+        "docs/07-handoff/evidence/apex-trainer-phone-2026-12-20/reference-apex-focus-attendance-en-360x844.png"
+      ],
+      "limits": [
+        "No hosted identity or physical-device verification.",
+        "The all-18-mark loss/recovery and 18-player Owner correction are proven in the actual React adapter layer; the database-backed local route used one mark then continued through the real C2 correction workflow.",
+        "No uncoached human timing or usability observation."
+      ]
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/app/api/attendance/route.ts": "663d1a4629d9e3a21081af4fa51a21d63f6fe0238416d562dc01f25253e25571",
+    "apps/web/src/components/attendance-workspace.tsx": "419dc814b368251b24dc6948213260dfd1e45b1f329024663a3b7a60c9970b73",
+    "scripts/attendance/test_ui.mjs": "fdc159529c91d6adc1a5030e6de3195a12f5067d76638b87865b7e47652d9a71",
+    "scripts/working-day/test_family_development_day.mjs": "0b481a1bbfd5080e4c8456e55ae40db3b9f805edd5774402b766386f9b26c597",
+    "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+    "scripts/working-day/owner_db.py": "bdc63cda1b368c3e4bad61d01c5dc13cc0108f8e7a8469d80fcc437446408e32",
+    "apps/web/src/app/globals.css": "2ace00e750545cdaee6eff8b327d939cafb9d419ac94b5d65f4e0c41ff6ab3a6"
+  },
+  "errors": [],
+  "design_change": {
+    "file": "apps/web/src/app/globals.css",
+    "scope": "360–767 CSS px only",
+    "behavior": "Player identity and status controls share each roster row. At 320 CSS px the existing stacked arrangement remains. No permissions, data or business rules changed."
+  }
+}

@@ -1,5 +1,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
+import { arSA } from "@clerk/localizations";
 import RegisterAccountBoundary from "@/components/register-account-boundary";
+import LocaleProvider from "@/components/locale-context";
 import {
   authenticationConfigured,
   offlineRegisterPilotEnabled,
@@ -18,13 +20,22 @@ export default async function Layout({
   if (!["en", "ar"].includes(locale)) notFound();
   const dir = locale === "ar" ? "rtl" : "ltr";
   const content = (
-    <div lang={locale} dir={dir}>
-      {children}
-    </div>
+    <LocaleProvider locale={locale as "en" | "ar"}>
+      <div lang={locale} dir={dir}>{children}</div>
+    </LocaleProvider>
   );
   if (!authenticationConfigured(process.env)) return content;
+  const localization = locale === "ar"
+    ? {
+        ...arSA,
+        formFieldInputPlaceholder__emailAddress: "أدخل عنوان بريدك الإلكتروني",
+        formFieldInputPlaceholder__emailAddress_username: "أدخل بريدك الإلكتروني أو اسم المستخدم",
+        formFieldInputPlaceholder__password: "أدخل كلمة المرور",
+      }
+    : undefined;
   return (
     <ClerkProvider
+      localization={localization}
       appearance={{
         variables: {
           colorPrimary: "var(--primary)",

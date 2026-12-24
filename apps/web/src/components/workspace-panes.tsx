@@ -1,11 +1,12 @@
 "use client";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { Button } from './ui/controls';
 import {inspectorDefault,inspectorMax,inspectorMin,useWorkspaceLayout} from './workspace-layout';
 import WorkspaceSeparator from './workspace-separator';
 import WorkspacePanelIcon from './workspace-panel-icon';
 
 const NARROW_VIEWPORT_QUERY = '(max-width: 1279px)';
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function subscribePhoneViewport(listener: () => void) {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -35,6 +36,7 @@ export default function WorkspacePanes({
   onBack,
   blocked = false,
   plain = false,
+  collapseEmptyInspector = false,
   selectionKey,
   backLabel,
   contextLabel,
@@ -55,6 +57,8 @@ export default function WorkspacePanes({
   onBack?: () => void;
   blocked?: boolean;
   plain?: boolean;
+  /** Collapse a generic detail placeholder until a real item is selected. */
+  collapseEmptyInspector?: boolean;
   selectionKey?: string;
   backLabel?: string;
   contextLabel?: string;
@@ -73,7 +77,24 @@ export default function WorkspacePanes({
   const [expanded,setExpanded]=useState(false);
   const [pinned,setPinned]=useState(false);
   const centerScroll=useRef(0);
-  const centerRef=useCallback((node:HTMLDivElement|null)=>{if(node)node.scrollTop=centerScroll.current;},[]);
+  const centerElement=useRef<HTMLDivElement>(null);
+  const centerRef=useCallback((node:HTMLDivElement|null)=>{centerElement.current=node;if(node)node.scrollTop=centerScroll.current;},[]);
+  const selectionOpener=useRef<HTMLElement|null>(null),wasSelected=useRef(false);
+  useBrowserLayoutEffect(()=>{
+    if(task)return;
+    if(selected&&!wasSelected.current){
+      const active=document.activeElement;
+      selectionOpener.current=active instanceof HTMLElement&&centerElement.current?.contains(active)?active:null;
+    }else if(!selected&&wasSelected.current){
+      const target=selectionOpener.current;
+      selectionOpener.current=null;
+      if(target)requestAnimationFrame(()=>{
+        const active=document.activeElement;
+        if(!wasSelected.current&&target.isConnected&&(active===document.body||active?.closest('.workspace-inspector, .workspace-detail-dialog')))target.focus({preventScroll:true});
+      });
+    }
+    wasSelected.current=selected;
+  },[selected,task]);
 
   const baseWidth=Math.min(preferences.inspectorWidth,maximum);
   const width=expanded?Math.min(Math.max(baseWidth,maximum),520):baseWidth;
@@ -82,12 +103,37 @@ export default function WorkspacePanes({
   const matchedPhone = useSyncExternalStore(subscribePhoneViewport, getPhoneViewportSnapshot, () => false);
   const phone = modalOnPhone && matchedPhone;
   useEffect(()=>{if(task||plain||!frame.current)return;const node=frame.current;const measure=()=>setMaximum(Math.max(inspectorMin,Math.min(inspectorMax,node.clientWidth-572)));const observer=new ResizeObserver(measure);observer.observe(node);measure();return()=>observer.disconnect();},[task,plain,phone]);
-  useEffect(()=>{const dialog=phoneDialog.current;if(!dialog)return;if(!task&&modalOnPhone&&phone&&!suspendPhoneDialog&&(selected||contextOpen)){if(!dialog.open&&typeof dialog.showModal==='function')dialog.showModal();}else if(dialog.open&&typeof dialog.close==='function'){dialog.close();}},[task,modalOnPhone,phone,selected,contextOpen,suspendPhoneDialog]);
+  useEffect(()=>{const dialog=phoneDialog.current;if(!dialog)return;if(!task&&modalOnPhone&&phone&&!suspendPhoneDialog&&(selected||contextOpen)){if(!dialog.open&&typeof dialog.show==='function')dialog.show();}else if(dialog.open&&typeof dialog.close==='function'){dialog.close();}},[task,modalOnPhone,phone,selected,contextOpen,suspendPhoneDialog]);
+  useEffect(()=>{
+    const dialog=phoneDialog.current;
+    if(!dialog?.open||dialog.matches(':modal'))return;
+    const onKeyDown=(event:KeyboardEvent)=>{
+      if(event.key!=='Escape'||blocked)return;
+      const modal=document.querySelector('dialog:modal');
+      if(modal&&modal!==dialog)return;
+      event.preventDefault();
+      back();
+    };
+    document.addEventListener('keydown',onKeyDown,true);
+    return()=>document.removeEventListener('keydown',onKeyDown,true);
+  },[blocked,selected,contextOpen,task,modalOnPhone,phone]);
   const heading = useRef<HTMLHeadingElement>(null), opener = useRef<HTMLButtonElement>(null), reveal = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (selected && (task || phoneDialog.current?.open || (!phone && !preferences.detailsHidden))) (focusTargetId?document.getElementById(focusTargetId):heading.current)?.focus({preventScroll:!task}); }, [selected, selectionKey, phone, focusTargetId, task, preferences.detailsHidden]);
   useEffect(()=>{if(selected&&!task)update({detailsHidden:false});/* Selection reveals context; refresh alone never changes focus. */
   },[selected,selectionKey,task,update]);
-  function back() { if (blocked) return; if (contextOpen) { setContextOpen(false); requestAnimationFrame(() => opener.current?.focus()); } else onBack?.(); }
+  function back() {
+    if (blocked) return;
+    // A context action may have opened a record in the same sheet. Give its
+    // owner the Back action (including any guard) instead of leaving it open.
+    if (contextOpen) {
+      setContextOpen(false);
+      if (!selected || !onBack) {
+        requestAnimationFrame(() => opener.current?.focus());
+        return;
+      }
+    }
+    onBack?.();
+  }
   function toggleDetails() {
     const hidden=preferences.detailsHidden;
     update({detailsHidden:!hidden});
@@ -113,7 +159,7 @@ export default function WorkspacePanes({
   const titleHeading=<h2 ref={heading} tabIndex={-1}>{title}</h2>;
   if(task)return <div className="workspace-task">{children}<section className="workspace-task-body"><header className="inspector-heading">{titleHeading}<div className="inspector-actions">{backAction}{forwardAction}</div></header>{historyTrail}{inspector}</section></div>;
   const center=<div className="workspace-center" ref={centerRef} onScroll={e=>{centerScroll.current=e.currentTarget.scrollTop;}}>
-    {(paneActions||narrow)&&<div className="pane-controls">{paneActions}{narrow&&
+    {(paneActions||(narrow&&!(collapseEmptyInspector&&!selected&&!contextOpen)))&&<div className="pane-controls">{paneActions}{narrow&&!(collapseEmptyInspector&&!selected&&!contextOpen)&&
       <Button type="button" ref={opener} className="context-toggle workspace-icon-button" disabled={blocked} aria-label={contextName} title={contextName} aria-haspopup="dialog" aria-controls={inspectorId} onClick={()=>setContextOpen(true)}>
         <WorkspacePanelIcon side="end" expanded={false} arabic={arabic}/>
       </Button>}</div>}
@@ -122,7 +168,7 @@ export default function WorkspacePanes({
   if(narrow)return <div className="workspace-panes phone-dialog-panes">{center}<dialog ref={phoneDialog} id={inspectorId} className="workspace-detail-dialog" aria-label={title} onCancel={e=>{e.preventDefault();back();}}>
     <header className="inspector-heading">{titleHeading}<div className="inspector-actions">{backAction}{forwardAction}</div></header>{historyTrail}{inspector}
   </dialog></div>;
-  return <div ref={frame} style={{'--inspector-width':`${width}px`} as CSSProperties} data-details={preferences.detailsHidden?'hidden':'visible'} data-pinned={pinned?'true':'false'} className={`workspace-panes${selected || contextOpen ? ' pane-selected' : ''}`} onKeyDown={e => { if (e.key === 'Escape' && (selected || contextOpen) && !blocked && !pinned) { e.preventDefault(); back(); } }}>
+  return <div ref={frame} style={{'--inspector-width':`${width}px`} as CSSProperties} data-details={preferences.detailsHidden?'hidden':'visible'} data-pinned={pinned?'true':'false'} className={`workspace-panes${selected || contextOpen ? ' pane-selected' : ''}${collapseEmptyInspector&&!selected&&!contextOpen?' owner-today-empty-inspector':''}`} onKeyDown={e => { if (e.key === 'Escape' && (selected || contextOpen) && !blocked && !pinned) { e.preventDefault(); back(); } }}>
     {center}
     <WorkspaceSeparator pane="inspector" label={arabic?'تغيير عرض التفاصيل':'Resize details'} controls={inspectorId} width={baseWidth} minimum={inspectorMin} initial={inspectorDefault} maximum={maximum} arabic={arabic} hidden={preferences.detailsHidden} onResize={inspectorWidth=>update({inspectorWidth})}/>
     {preferences.detailsHidden&&<div className="workspace-inspector-rail"><Button type="button" ref={reveal} className="workspace-icon-button" aria-expanded={false} aria-controls={inspectorId} aria-label={showLabel} title={showLabel} disabled={blocked} onClick={toggleDetails}>

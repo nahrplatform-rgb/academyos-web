@@ -1,0 +1,95 @@
+{
+  "schema": "apex-platform-owner-followup-v1",
+  "recorded_at_utc": "2026-12-20T07:31:00+00:00",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "dfbbc8a2dba97b97758856eb6c09045a45e2752b45c3eb4bc0158fb97b010445"
+  },
+  "environment": {
+    "runtime": "Node v24.14.0",
+    "browser": "Playwright Chromium",
+    "origin": "local disposable ownerFixture PostgreSQL and Next application"
+  },
+  "scope": {
+    "locales": [
+      "en",
+      "ar"
+    ],
+    "directions": [
+      "ltr",
+      "rtl"
+    ],
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "roles": [
+      "Platform Owner",
+      "Academy Owner denial control"
+    ],
+    "data": "synthetic fixtures only"
+  },
+  "result": "PASS",
+  "verified": [
+    "Six focused Platform Owner destinations, visible navigation, locale direction and no viewport overflow across both locales, both viewport sizes and both themes.",
+    "Overview distinguishes the synthetic pending-claim account from a separate due-invoice account and exposes academy, amount and relevant dates.",
+    "Phone attention row and selected claim summary fit above the fixed navigation in English and Arabic across light and dark themes.",
+    "Selected claim route reaches the payment review section, leaves confirmation disabled without a review selection and returns keyboard focus to the initiating attention link.",
+    "English desktop due-invoice selection shows its own agreement status, monthly price, balance and coverage dates, then returns keyboard focus to the initiating portfolio row.",
+    "Academy Owner receives HTTP 403 and no private projection for platform-finance and commercial-audit reads. The guarded read RPCs run without gateway writes.",
+    "Legacy anchors, URL history, admission detail return and finance error/retry recovery pass in the same isolated fixture."
+  ],
+  "not_claimed": [
+    "Hosted identity or hosted behavior",
+    "Owner acceptance",
+    "physical-device behavior",
+    "S23 or Apex completion",
+    "payment settlement or other real-world financial effects"
+  ],
+  "fixture_cleanup": "The disposable database and test browser were closed by the test finally block.",
+  "screenshots": [
+    {
+      "path": "overview-en-1440-light.png",
+      "sha256": "82f1775d9014dbe0f38db6eb87e82c7361d3a205a5bd86382f52d9c476e9c342"
+    },
+    {
+      "path": "overview-ar-1440-light.png",
+      "sha256": "38b66b4a20257544fd65ad301f7fa93e9e6b8e279e91a9c18f3509f20dd9aa18"
+    },
+    {
+      "path": "overview-en-390-light.png",
+      "sha256": "b33583c6823dcd5bfbc572d15fc3d8f3b10d5c9e45f309acb934e44a076fcdd6"
+    },
+    {
+      "path": "overview-ar-390-light.png",
+      "sha256": "f8834c8811615ee1aa94a449cd96d0b7834ef2fb1103c44a0dedc72eff898f02"
+    },
+    {
+      "path": "selected-summary-en-1440-light.png",
+      "sha256": "00a4f5c97f7cf1c70b7b6caafdf9040e552177e1f47dd777ab8d2792346c44b4"
+    },
+    {
+      "path": "selected-summary-en-390-light.png",
+      "sha256": "8208ec2f75ae03e2078ec0c6d45f9ffdcd0cbfe8aea496b87816e508cf7b41b7"
+    },
+    {
+      "path": "selected-summary-en-390-dark.png",
+      "sha256": "2c997267e840fb96bd378fb92961e50e3fb797bdc7a764ce03f2e33280ade515"
+    },
+    {
+      "path": "selected-summary-ar-390-light.png",
+      "sha256": "4c8eb19ee930ba3b7a670bca534979256496e67ddfb5073beed56c6fe836c8f9"
+    },
+    {
+      "path": "selected-summary-ar-390-dark.png",
+      "sha256": "e686906845be95c1713b4d71bdfbdf64c3f2a5f7fbeb1d59d5e4a17ad1f265dd"
+    }
+  ],
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PLATFORM_NAV_EVIDENCE=test-results/local-workflow/apex-11-6b-summary-20261220 node scripts/apex/test_platform_destinations.mjs",
+  "test_output": "PASS Platform destinations en six work areas, RTL, desktop/mobile, themes, legacy links, history, return and finance recovery; same PASS for ar. Academy Owner denial controls returned expected HTTP 403."
+}

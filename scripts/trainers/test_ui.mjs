@@ -1,4 +1,5 @@
 // Actual React component and shared controls; synthetic session/HTTP adapters only.
+import {checkAppointmentDirectory} from '../appointments/directory.mjs';
 import {build} from 'esbuild';
 import {chromium,expect} from '@playwright/test';
 import {createServer} from 'node:http';
@@ -14,7 +15,8 @@ if(reference&&process.env.APPOINTMENT_BASELINE!=='1')throw new Error('Reference 
 const component=reference?resolve(reference):root+'/apps/web/src/components/trainer-workspace.tsx';
 const compiled=await build({tsconfig:resolve(root,'apps/web/tsconfig.json'),stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Workspace from '${component}';import{ToastProvider}from'${root}/apps/web/src/components/ui/toast.tsx';import{ConfirmDialogProvider}from'${root}/apps/web/src/components/ui/confirm-dialog.tsx';const mode=new URLSearchParams(location.search).get('mode')||(location.pathname.includes('/staff')?'trainer':location.pathname.includes('/invitation')?'invitation':'owner');const locGet=()=>(new URLSearchParams(location.search).get("locale")||location.pathname.split("/")[1])==="ar"?"ar":"en";function App(){const loc=React.useSyncExternalStore(cb=>{window.addEventListener('test-route',cb);window.addEventListener('popstate',cb);return()=>{window.removeEventListener('test-route',cb);window.removeEventListener('popstate',cb);};},locGet);return <ToastProvider locale={loc}><ConfirmDialogProvider locale={loc}><Workspace locale={loc} mode={mode} {...(mode==='invitation'?{}:{academy:'${academy}',branch:'${player}'})}/></ConfirmDialogProvider></ToastProvider>;}createRoot(document.getElementById('root')).render(<React.StrictMode><App/></React.StrictMode>);`,resolveDir:root,loader:'tsx'},bundle:true,write:false,jsx:'automatic',format:'iife',plugins:[{name:'synthetic-ui-only',setup(b){if(reference)b.onLoad({filter:/\.tsx$/},async a=>a.path===component?{contents:await readFile(component,'utf8'),loader:'tsx',resolveDir:resolve(root,'apps/web/src/components')}:undefined);b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='navigation'?`export const usePathname=()=>location.pathname;export const useParams=()=>({locale:location.pathname.split('/')[1]});export function useRouter(){return{push:(url)=>{history.pushState({},'',url);window.dispatchEvent(new Event('test-route'))}}}`:a.path==='clerk'?adapter:a.path==='navigation'?`export const usePathname=()=>location.pathname;export const useParams=()=>({locale:location.pathname.split('/')[1]||'en'});export function useRouter(){return{push:url=>window.location.assign(url),replace:url=>window.location.replace(url),refresh:()=>{}}}`:`import React from 'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}`,loader:'tsx',resolveDir:root}));}}],define:{'process.env.NODE_ENV':JSON.stringify(mode)}});
 const css=await readFile(root+'/apps/web/src/app/globals.css','utf8');
-const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="root"></div><script src="/bundle.js"></script></html>`);});
+const mark=await readFile(root+'/apps/web/public/brand/academy-mark.svg');
+const server=createServer((req,res)=>{if(req.url==='/brand/academy-mark.svg'){res.setHeader('Content-Type','image/svg+xml');res.end(mark);return;}res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':'text/html');res.end(req.url==='/bundle.js'?compiled.outputFiles[0].text:`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><div id="root"></div><script src="/bundle.js"></script></html>`);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1440,height:1000}}),url=`http://127.0.0.1:${server.address().port}`;
 const resumeMetrics={};const errors=[];page.on('pageerror',e=>errors.push(e.message));
 let appointments=[],active=false,denied=false,unavailable=false,lost=false,drop=false,hold=false,release,creates=0,accepts=0,ends=0;
@@ -75,6 +77,25 @@ try{
  await button('Back').click();await expect(button('Invite trainer')).toBeFocused();assert.equal(await page.getByLabel('Intended test recipient email',{exact:true}).count(),0);
  await button('Invite trainer').click();await expect(page.getByLabel('Intended test recipient email',{exact:true})).toHaveValue('draft@example.invalid');
  await page.screenshot({path:resolve(evidence,'draft-tablet-926.png'),fullPage:true});
+ // Full-document navigation is checked outside the review snapshot wrapper.
+ if(!process.env.ACADEMY_REVIEW_CAPTURE)for(const locale of ['en','ar']){
+  const ar=locale==='ar',label=(en,arabic)=>ar?arabic:en;
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto(url+'/?locale='+locale);
+  await page.getByRole('button',{name:label('Invite trainer','دعوة مدرب'),exact:true}).click();
+  const recipient=page.getByLabel(label('Intended test recipient email','بريد مستلم الاختبار المقصود'),{exact:true});
+  await recipient.fill('draft@example.invalid');
+  const leave=page.getByRole('link',{name:label('Switch workspace','تبديل مساحة العمل'),exact:true});
+  const href=await leave.getAttribute('href'),before=calls.length,oldUrl=page.url();
+  await leave.click();
+  await expect(page.getByRole('dialog').getByText(label('Discard unsaved draft?','تجاهل المسودة غير المحفوظة؟'),{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:label('Stay','البقاء'),exact:true}).click();
+  await expect(recipient).toHaveValue('draft@example.invalid');assert.equal(page.url(),oldUrl);
+  await leave.click();await page.getByRole('button',{name:label('Discard & leave','تجاهل ومغادرة'),exact:true}).click();
+  await expect.poll(()=>new URL(page.url()).pathname).toBe(href);
+  assert.equal(calls.length,before,'discarding does not create an appointment');
+ }
+ if(!reference)await checkAppointmentDirectory({browser,origin:url,out:evidence,domain:'trainers'});
  await checkAppointmentFollowup({browser,origin:url,out:evidence,domain:'trainers',baseline:process.env.APPOINTMENT_BASELINE==='1'});
  const receipt={reactMode:mode,creates,accepts,ends,resumeMetrics,errors,cases:['required name/email/explicit branch scope approval','exact review','pending disabled','lost result original reconciliation','exact private recipient inspection','fragment removed once in StrictMode','explicit recipient acceptance','own staff projection without email','EN/AR360 no overflow','read failure hides profile','denial clears profile','end denies next read','identity switch clears private projection','opaque operation-only recovery storage'],scope:'Actual component and shared controls; synthetic session and HTTP adapters. SQL tests separately enforce real data boundary.'};
  await writeFile(resolve(evidence,'ui-receipt.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify({trainerUi:'passed',...receipt}));

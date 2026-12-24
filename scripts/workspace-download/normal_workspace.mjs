@@ -7,6 +7,7 @@ import {build} from 'esbuild';
 import {expect,chromium} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {addCivilDays,isCivilDay,monthGridStart} from '../../apps/web/src/lib/experience-format.ts';
 import {assertCurrentWebBuild} from '../verification/web-build.mjs';
 
 const asset='/_next/static/workspace-fixture.js';
@@ -50,8 +51,8 @@ export async function normalWorkspaceFixture(root, fixture, options={}) {
           export const useRouter=()=>({push:href=>location.assign(href),replace:href=>location.replace(href)});`:
           "export const useUser=()=>({isLoaded:true,user:{id:'user_owner'}});export const useClerk=()=>({});export const UserButton=()=>null;export function ClerkProvider(){throw Error('Unexpected Attendance auth in Players/Calendar fixture');}export function useAuth(){throw Error('Unexpected Attendance auth in Players/Calendar fixture');}"}));
     }}]});
-  const [worker,css,publicPage]=await Promise.all(['public/prepared-workspace-worker.js','src/app/globals.css',
-    '.next/server/app/prepared-workspace.html']
+  const [worker,css,publicPage,mark]=await Promise.all(['public/prepared-workspace-worker.js','src/app/globals.css',
+    '.next/server/app/prepared-workspace.html','public/brand/academy-mark.svg']
     .map(file=>readFile(join(root,'apps/web',file),'utf8')));
   assert.ok(publicPage.includes('Opening your workspace'));
   assert.ok(!publicPage.includes('This workspace has no prepared data on this device.'));
@@ -75,6 +76,7 @@ export async function normalWorkspaceFixture(root, fixture, options={}) {
       if(!networkAvailable){req.socket.destroy();return true;}
       const url=new URL(req.url,'http://localhost');
       const reply=(body,headers={},status=200)=>res.writeHead(status,headers).end(body);
+      if(url.pathname==='/brand/academy-mark.svg'){reply(mark,{'content-type':'image/svg+xml'});return true;}
       if(url.pathname===asset){reply(output.outputFiles[0].text,{'content-type':'application/javascript'});return true;}
       if(/^\/_next\/static\/[a-zA-Z0-9_./-]+\.(js|css)$/.test(url.pathname)){
         const file=await readFile(join(root,'apps/web/.next',url.pathname.slice('/_next/'.length))).catch(()=>null);
@@ -103,7 +105,16 @@ export async function normalWorkspaceFixture(root, fixture, options={}) {
         }
         let data;
         if(url.pathname==='/api/experience') {
-          data={context,as_of:new Date().toISOString(),anchor:context.today,total:0,items:[],more:false,next:null};
+          // An empty online projection still has the exact requested range while
+          // the encrypted collection opens. Match x15_calendar and x16 current.
+          const current=body.action==='owner_current_calendar';
+          assert.ok(current||body.action==='owner_calendar');
+          const month=body.view==='month';
+          const from=current?(month?monthGridStart(context.today):context.today):body.from;
+          const to=current?addCivilDays(from,month?41:6):body.to;
+          assert.ok(isCivilDay(from)&&isCivilDay(to)&&from<=to);
+          data={context,as_of:new Date().toISOString(),...(current?{anchor:context.today}:{}),
+            from,to,total:0,items:[],more:false,next:null};
         } else if(body.action==='create') {
           throw new Error('Registration must use the real People scenario');
         } else if(body.action==='profile') {
@@ -280,6 +291,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     pass('An original registration recovery reference takes precedence over saved navigation');
     await page.goto(calendar);
     await expect(online(page)).toBeVisible({timeout:30000});
+    await expect.poll(()=>page.locator('img[src="/brand/academy-mark.svg"]').first().evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
     const event=page.locator('[data-occurrence]').first();
     await expect(event).toBeVisible();
     const calendarControls=await checkPreparedCalendarControls({page,scope,ui,transferCalls});
@@ -319,6 +331,18 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     await openOffline(page,calendarWithoutAnchor);
     await expect(page.locator('.workspace-dock').getByRole('status').filter({hasText:/^غير متصل$/})).toBeVisible();
     await expectCalendarContext();
+    const offlineCalendarRequests=requests.length, navigationsBeforeWorkload=offlineShellNavigations;
+    await page.getByRole('button',{name:'عبء التدريب',exact:true}).click();
+    await expect(page.locator('.schedule-workload button')).toHaveCount(42);
+    await openOffline(page,calendarWithoutAnchor);
+    await expect(page.getByRole('button',{name:'عبء التدريب',exact:true})).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('.schedule-workload button')).toHaveCount(42);
+    await page.getByRole('button',{name:'الجدول',exact:true}).click();
+    await expectCalendarContext();
+    assert.equal(requests.slice(offlineCalendarRequests).filter(url=>new URL(url).pathname.startsWith('/api/')).length,0);
+    const workloadDocuments=offlineShellNavigations-navigationsBeforeWorkload;
+    assert.equal(workloadDocuments,1);
+    pass('Prepared AR month workload survives offline reload, returning to the original selection without API requests');
     await openOffline(page,calendarWithoutAnchor);
     await expect(page.locator('.workspace-dock').getByRole('status').filter({hasText:/^غير متصل$/})).toBeVisible();
     await expectCalendarContext();
@@ -386,6 +410,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     assert.equal(transferCalls.length,offlineStart.transfers);
     await openOffline(page,scope('en','calendar?anchor=2099-08-01'));
     await expect(page.getByText('This period is not on this device yet. Connect to prepare it.',{exact:true})).toBeVisible();
+    await expect(page.locator('.schedule-workload,.resource-board,.schedule-briefing')).toHaveCount(0);
     assert.equal(requests.slice(offlineStart.attempted).filter(url=>new URL(url).pathname.startsWith('/api/')).length,0);
     const offlineRoutePayloadRequests=requests.slice(offlineStart.attempted).filter(url=>new URL(url).searchParams.has('_rsc')).length;
     pass('Full Chromium restart opens EN Players and AR Calendar at normal offline URLs with zero service requests, and shows uncovered dates');
@@ -527,7 +552,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     pass('Verified authority loss retires prepared coverage and the worker preserves an online HTTP denial');
     return {baselinePlayersReads:before.reads,coveredPlayersRequests:0,fullProfileReads:1,coveredCalendarRequests:0,calendarControls,
       unchangedManifestRequests:1,unchangedDatasetPages:0,offlineOperatingRequests:0,offlineRoutePayloadRequests,fullBrowserRestart:true,
-      offlineShellNavigations,manifestLaunchDocuments,fixtureOriginDisconnected:true,
+      offlineShellNavigations,workloadDocuments,manifestLaunchDocuments,fixtureOriginDisconnected:true,
       newOfflineDocuments:offlineShellNavigations+manifestLaunchDocuments,nullGotoResponses,
       coldManifestLaunch:true,
       peopleViewRestored:true,localLoadingFlashes:0,calendarReconnectContext:true,postRegistration,peopleAuthentication};

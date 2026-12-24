@@ -1,0 +1,46 @@
+{
+  "step": "11.7 · Platform Owner P2",
+  "status": "local-verified",
+  "date": "2026-12-20",
+  "branch": "main",
+  "baseHead": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "productSha256": "c8aeb36d7fa28caa69e346cbfe2c7efe78cc402a40451abd06f7774ab2a81e0b",
+  "compiledBuild": {
+    "node": "v24.14.0",
+    "sourceHash": "e9993ddc092d74f3d34a6a0b3ef5f69641d9e502006f99215d65979f09975596",
+    "artifactHash": "44e278aa4e5e505a4b5d60add7cbe5e2ba11801d78d1c1a1dcd35e42e7ceade4"
+  },
+  "nodeVersion": "v24.14.0",
+  "changes": [
+    "apps/web/src/components/admission-directory.tsx: added 'Open commercial billing' link inside #admission-details using the proven selected.id UUID (from=admission).",
+    "apps/web/src/app/[locale]/platform/commerce/page.tsx: added 'admission' and 'invoices' to the server-side return-section whitelist.",
+    "apps/web/src/components/platform-commerce-workspace.tsx: handled from=admission return navigation ('Back to academy admission' -> /[locale]/platform) and passed locale into PlatformOwnerCommercialOverview.",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx: upgraded #commercial-academies to the aligned G2 table (Academy / Status / Period ends), added 'Create academy / Admission' link, explicit population-difference note (excluding synthetic demos), shared Select status filter with reset, and in-page state/focus preservation via onAcademyOpen; removed unused rowStyle.",
+    "scripts/apex/test_platform_destinations.mjs: added assertions for #commercial-academies population note, Admission link, status filter, and the read-only UUID cross-link from #admission-details -> commercial billing -> Back to academy admission."
+  ],
+  "verification": {
+    "onboardingUi": "PASS (scripts/onboarding/test_ui.mjs, all 24 locale/theme/viewport layouts under Node v24.14.0)",
+    "testPlatformDestinations": {
+      "command": "node scripts/apex/test_platform_destinations.mjs",
+      "result": "PASS (en & ar)",
+      "locales": ["en", "ar"],
+      "viewports": ["1440x900", "390x844"],
+      "themes": ["light", "dark"],
+      "screenshots": 85,
+      "academyOwnerDenials": ["platform_finance_summary (403 denied)", "commercial_audit (403 denied)"]
+    },
+    "rootBuild": "PASS (npm run build && node scripts/verification/web-build.mjs --check under Node v24.14.0)",
+    "masterPlanAndValidators": "PASS (build_master_plan.py, validate_experience_execution.py, coverage.py)"
+  },
+  "visualInspection": [
+    "platform-destinations/academies-en-1440-light.png",
+    "platform-destinations/academies-ar-390-light.png",
+    "platform-destinations/admission-selected-en-1440-light.png"
+  ],
+  "openLimits": [
+    "Synthetic disposable fixture only; no hosted identity, real email delivery, real payments or production promotion.",
+    "Directory pagination/resizable inspector beyond existing loaded-page adapter stays scoped to future API pagination if needed.",
+    "Full payment decision execution (approve/reject/stale/lost-reply) belongs to P3.",
+    "S23 remains Owner-deferred; Guardian training/development opt-in remains unsupported."
+  ]
+}

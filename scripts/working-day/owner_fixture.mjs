@@ -17,8 +17,8 @@ const stage = 'https://staging.academy.nahr.dev';
 
 const key = 'a'.repeat(64); // Matches the disposable PostgreSQL signing fixture only.
 
-function pgBridge(root, multiScope, familyDay, billing, compensation, commerce, support) {
-  const child = spawn('python3', ['-u', join(root, 'scripts/working-day/owner_db.py'), ...(multiScope?['--multi-scope']:[]), ...(familyDay?['--family-day']:[]), ...(billing?['--billing']:[]), ...(compensation?['--compensation']:[]), ...(commerce?['--commerce']:[]), ...(support?['--support']:[])], {stdio: ['pipe', 'pipe', 'inherit']});
+function pgBridge(root, multiScope, familyDay, billing, compensation, commerce, support, players) {
+  const child = spawn('python3', ['-u', join(root, 'scripts/working-day/owner_db.py'), ...(multiScope?['--multi-scope']:[]), ...(familyDay?['--family-day']:[]), ...(billing?['--billing']:[]), ...(compensation?['--compensation']:[]), ...(commerce?['--commerce']:[]), ...(support?['--support']:[]), ...(players?['--players']:[])], {stdio: ['pipe', 'pipe', 'inherit']});
   const pending = new Map();
   let ready, rejectReady, sequence = 0;
   const fixture = new Promise((resolve, reject) => {ready = resolve; rejectReady = reject;});
@@ -57,13 +57,15 @@ async function listen(server) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-export async function ownerFixture(root, temp, {pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false} = {}) {
+export async function ownerFixture(root, temp, {pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false, players=false} = {}) {
   const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY;
   if(commerce){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
-  const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(billing?['billing']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
+  const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(players?['people']:[]),...(billing?['billing']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
   if (compensation) routes.push('qr');
+  const familyAttendance = familyDay && !billing && !pilot;
+  if (familyAttendance) routes.push('people');
   const multiActor = familyDay || compensation || commerce || support;
-  const bridge = pgBridge(root,multiScope,familyDay,billing,compensation,commerce,support);
+  const bridge = pgBridge(root,multiScope,familyDay,billing,compensation,commerce,support,players);
   const actor = new AsyncLocalStorage();
   let api, entry, app, appClosed, log = '', origin, appOrigin;
   const state = {subject: 'user_owner', sessionValid:true, sessionRefresh:'ok', sessionRefreshes:0,
@@ -102,7 +104,8 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         export class JourneyError extends Error{constructor(code,http=503){super(code);this.code=code;this.http=http;}}
         export function recipientProof(subject,invitation,token){
           const emails = subject === 'user_owner' ? ['owner@academy.example'] :
-            subject === 'user_other_owner' ? ['other@academy.example'] : [];
+            subject === 'user_other_owner' ? ['other@academy.example'] :
+            subject === 'user_guardian' ? ['guardian@example.invalid'] : [];
           return signProof('recipient',invitation+':'+tokenHash(token),subject,emails,'${key}');
         }
         export async function onboardingSession(){
@@ -137,6 +140,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     };
     const serverCode = await build({
       stdin:{contents: routes.map((r,i)=>`export {POST as route${i}} from './apps/web/src/app/api/${r}/route.ts';`).join('\n')+
+        (commerce ? "\nexport {GET as readAppearance, PUT as saveAppearance} from './apps/web/src/app/api/appearance/route.ts';" : '') +
         "\nexport {NextRequest} from 'next/server';",resolveDir:root},
       tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,format:'esm',platform:'node',packages:'external',write:false,
       define:{'process.env.APP_ENV':'"staging"','process.env.LOCAL_REGISTER_TRANSFER_ENABLED':'"true"',
@@ -159,13 +163,15 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     globalThis.ownerDayFixture = Object.assign(state, {db: bridge.db, currentSubject: () => multiActor ? actor.getStore() : state.subject});
     api = createServer(async (req, res) => {
       try {
-        if (req.method !== 'POST' || req.headers.origin !== origin) {res.writeHead(403).end(); return;}
+        const appearance = commerce && req.url === '/api/appearance';
+        const validMethod = appearance ? ['GET','PUT'].includes(req.method) : req.method === 'POST';
+        if (!validMethod || (req.method !== 'GET' && req.headers.origin !== origin)) {res.writeHead(403).end(); return;}
         const name = req.url?.slice('/api/'.length);
-        if (!req.url?.startsWith('/api/') || ![...routes,'fixture-key','fixture-signout',...(pilot?['fixture-session']:[])].includes(name)) {res.writeHead(404).end(); return;}
+        if (!appearance && (!req.url?.startsWith('/api/') || ![...routes,'fixture-key','fixture-signout',...(pilot?['fixture-session']:[])].includes(name))) {res.writeHead(404).end(); return;}
         const chunks = [];
         for await (const chunk of req) chunks.push(chunk);
         const body = Buffer.concat(chunks).toString('utf8');
-        const payload = JSON.parse(body);
+        const payload = req.method === 'GET' ? {} : JSON.parse(body);
         const record = {route:name, action:payload.action ?? null, requestBytes:Buffer.byteLength(body)};
         state.events.push(record);
         let reply;
@@ -193,9 +199,10 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
           for (const name of ['x-academyos-original-subject','x-academyos-register-namespace','x-academyos-register-device']) {
             if (req.headers[name]) headers[name] = req.headers[name];
           }
-          const request = new handlers.NextRequest(`${stage}/api/${name}`,{method:'POST',headers,body});
+          const request = new handlers.NextRequest(`${stage}/api/${name}`,{method:req.method,headers,body:req.method==='GET'?undefined:body});
           const subject = /(?:^|; )family-day-actor=(user_(?:owner|trainer|guardian|other_owner|other_trainer|manager|platform|multi|support_peer))(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-          reply = await actor.run(subject, () => handlers['route'+routes.indexOf(name)](request));
+          const handler = appearance ? (req.method==='GET' ? handlers.readAppearance : handlers.saveAppearance) : handlers['route'+routes.indexOf(name)];
+          reply = await actor.run(subject, () => handler(request));
         }
         const output = Buffer.from(await reply.arrayBuffer());
         Object.assign(record,{status:reply.status,responseBytes:output.byteLength});
@@ -227,12 +234,13 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         export{default as Qr}from'./apps/web/src/components/qr-workspace.tsx';`:''}
         ${commerce?`export{default as Commerce}from'./apps/web/src/components/platform-commerce-workspace.tsx';`:''}
         ${support?`export{default as Support}from'./apps/web/src/components/support-workspace.tsx';`:''}
+        ${familyAttendance||players?`export{default as People}from'./apps/web/src/components/people-workspace.tsx';`:''}
         ${familyDay?`export{default as FamilyTraining}from'./apps/web/src/components/guardian-training-workspace.tsx';`:''}
         ${reviews?`export{default as Corrections}from'./apps/web/src/components/correction-workspace.tsx';
         export{default as Development}from'./apps/web/src/components/development-workspace.tsx';
         export{default as Publication}from'./apps/web/src/components/publication-workspace.tsx';`:''}
-        ${pilot?`export{default as Attendance}from'./apps/web/src/components/attendance-workspace.tsx';
-        export{default as RegisterAccountBoundary}from'./apps/web/src/components/register-account-boundary.tsx';
+        ${pilot||familyAttendance?`export{default as Attendance}from'./apps/web/src/components/attendance-workspace.tsx';`:''}
+        ${pilot?`export{default as RegisterAccountBoundary}from'./apps/web/src/components/register-account-boundary.tsx';
         export{default as PreparedRegisterStartup}from'./apps/web/src/components/prepared-register-startup.tsx';
         export{default as PreparedWorkspaceStartup}from'./apps/web/src/components/prepared-workspace-startup.tsx';`:''}`,
         resolveDir:root,loader:'tsx'},
@@ -283,6 +291,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     await put('next.config.mjs',`export default {devIndicators:false,async rewrites(){return[{source:'/api/:path*',destination:'${apiOrigin}/api/:path*'}]},
       async headers(){return [{source:'/prepared-register',headers:[{key:'X-AcademyOS-Public-Shell',value:'register-v1'}]}${pilot?`,
         {source:'/prepared-workspace',headers:[{key:'X-AcademyOS-Public-Shell',value:'workspace-v1'}]}`:''}]}};`);
+    await put('public/brand/academy-mark.svg', await readFile(join(root, 'apps/web/public/brand/academy-mark.svg')));
     await put('app/globals.css',await readFile(join(root,'apps/web/src/app/globals.css'),'utf8'));
     await put('app/layout.jsx',"import './globals.css';export default function Layout({children}){return <html lang='en'><body>{children}</body></html>}");
     await put('fixture-client.jsx',client.outputFiles[0].text);
@@ -392,20 +401,33 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       }
     }
     if (support) {
-      // Mirrors the real locale layout wrapper (lang/dir) used by the app shell.
-      const supportEntry = './' + relative(dirname(join(temp, 'app/[locale]/workspace/[academy]/support/page.tsx')), join(temp, 'fixture-client.jsx'));
-      await put('app/[locale]/workspace/[academy]/support/page.tsx', `import {Support} from '${supportEntry}';
-        export const dynamic='force-dynamic';
-        export default async function Page({params}){const p=await params;
-          return <div lang={p.locale} dir={p.locale==='ar'?'rtl':'ltr'}><Support locale={p.locale} academy={p.academy}/></div>}`);
+      const supportPage = await readFile(join(root,'apps/web/src',workspace,'support/page.tsx'),'utf8');
+      await page('support/page.tsx',supportPage
+        .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
+        .replace("import SupportWorkspace from '@/components/support-workspace';","import {Support as SupportWorkspace} from '__CLIENT__';")
+        .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
+      await put('app/[locale]/layout.tsx',`export default async function Layout({children,params}){
+        const {locale}=await params;
+        return <div lang={locale} dir={locale==='ar'?'rtl':'ltr'}>{children}</div>;
+      }`);
     }
-    if (pilot) {
+    if (familyAttendance || players) {
+      const people = await readFile(join(root,'apps/web/src',workspace,'players/page.tsx'),'utf8');
+      await page('players/page.tsx',people
+        .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
+        .replace("import PeopleWorkspace from '@/components/people-workspace';","import {People as PeopleWorkspace} from '__CLIENT__';")
+        .replace("from '@/lib/config'",`from ${JSON.stringify(join(root,'apps/web/src/lib/config'))}`)
+        .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
+    }
+    if (pilot || familyAttendance) {
       const eventRoute=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx'),'utf8');
       await page('attendance/[event]/page.tsx',eventRoute
-        .replace("import {auth} from '@clerk/nextjs/server';","const auth={protect:async()=>({userId:'user_owner'})};")
+        .replace("import {auth} from '@clerk/nextjs/server';",serverIdentity)
         .replace("import AttendanceWorkspace from '@/components/attendance-workspace';","import {Attendance as AttendanceWorkspace} from '__CLIENT__';")
-        .replace("import {offlineRegisterPilotEnabled} from '@/lib/config';","const offlineRegisterPilotEnabled=(_env: unknown)=>true;")
+        .replace("import {offlineRegisterPilotEnabled} from '@/lib/config';",`const offlineRegisterPilotEnabled=(_env: unknown)=>${pilot};`)
         .replace("import {uuidPattern} from '@/lib/onboarding';","const uuidPattern=/^[a-f0-9-]{36}$/i;"));
+    }
+    if (pilot) {
       await put('app/[locale]/layout.jsx',`import {RegisterAccountBoundary} from '../../fixture-client.jsx';
         export default async function Layout({children,params}){
           const {locale}=await params;
@@ -422,7 +444,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       await put('app/[locale]/page.jsx','export default function Landing(){return <h1>Fictional signed-out landing</h1>}');
       await put('public/prepared-register-worker.js',await readFile(join(root,'apps/web/public/prepared-register-worker.js'),'utf8'));
       await put('public/prepared-workspace-worker.js',await readFile(join(root,'apps/web/public/prepared-workspace-worker.js'),'utf8'));
-    } else {
+    } else if (!familyAttendance) {
       await page('attendance/[event]/page.jsx',`import{Register}from'__CLIENT__';
         export const dynamicParams=false;export function generateStaticParams(){return ${JSON.stringify(params)}}
         export default async function Page({params}){const p=await params;return <Register key={p.locale+':'+p.event}

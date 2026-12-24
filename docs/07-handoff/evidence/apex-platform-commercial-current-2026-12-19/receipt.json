@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-19",
+  "scope": "Local isolated production-mode Next route with disposable PostgreSQL and fictional Platform Owner identity. Compared to the private original Apex Signature platform reference. No hosted identity or Owner acceptance.",
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-platform-commercial-current-2026-12-19 node scripts/apex/test_platform_destinations.mjs",
+  "runtime": "Node 24.14.0",
+  "exitCode": 0,
+  "passed": [
+    "Six focused work areas in EN/AR at 1440x900 and 390x844 with light and dark themes (48 area/locale/viewport/theme combinations). Exactly one work area is visible, every destination link fits the navigation grid, and the page has no horizontal overflow.",
+    "Business overview academy rows open the existing authorized academy detail route. Keyboard, pointer, Back and browser history return to the same row with focus restored across eight locale/viewport/theme combinations.",
+    "Academy detail selector and retention disclosure preserve their return path. Collapsed retention does not fetch lifecycle records, and opening it fetches the authorized view.",
+    "Platform admission selected details and Back/Escape return pass across eight locale/viewport/theme combinations. The admission selection path issues no mutation request.",
+    "Finance read failure displays a retry action, and retry returns the current summary in English and Arabic.",
+    "Commercial audit is not requested while collapsed and loads only when opened.",
+    "Phone overview header wording was shortened without changing field data. The rendered EN/AR phone cases assert no header exceeds two lines.",
+    "Academy Owner access negative control: in both locales, finance summary and commercial audit returned HTTP 403 with no projection; each used only the guarded read RPC and no gateway write. Platform Owner destination happy paths passed in the same run."
+  ],
+  "visualReview": [
+    "Original reference: design/apex-reference/local-pack/apex-complete/platform.png and interactive commercial.html.",
+    "Current captures reviewed: overview-en-1440-light.png, overview-en-390-light.png, overview-ar-390-dark.png, catalog-en-390-light.png, finance-en-1440-light.png, admission-selected-ar-390-dark.png, and payment-review-ar-390-dark.png."
+  ],
+  "limitations": [
+    "Synthetic fixture repeats the generic academy name. This is fixture content, not live academy data.",
+    "Current overview returns to a focused academy detail route. The original reference also displays a persistent contextual panel. That exact visual interaction is not claimed as equivalent.",
+    "Hosted identity, live role authorization, physical-device appearance and Owner acceptance remain unverified."
+  ],
+  "evidenceDirectory": "docs/07-handoff/evidence/apex-platform-commercial-current-2026-12-19/",
+  "sources": {
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "b082caa1611316e330bfeebe09f68edb7d3407784fb6118fe3d21be2350389d4",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "29fd04be9e2ad7e748544a248c090bab8cefb39419ce73ddf230b32459981b63",
+    "apps/web/src/components/platform-commercial-catalog.tsx": "d804ee484f004ebea0bcd38539354e8f3d6f2d8b079f65d35238028b08cd7d89",
+    "apps/web/src/components/platform-receivables.tsx": "495fe6f1b83b371e39528614e28a65f9a64402fe8a0f80addcad1b9c8cdbac9d",
+    "apps/web/src/components/platform-prepaid-billing.tsx": "7166ea31d1d63982af4acbe7fe21c3b988d42008d5c157ddacae5e51ff933d10",
+    "apps/web/src/app/[locale]/platform/commerce/page.tsx": "2d8d76304a541af43e998f37c8512157b77baf9bf60421c679d8a61eb48ec170",
+    "apps/web/src/app/globals.css": "eeabf873c40e597322a5d4ded390f309d87eba4d4e2f5aba7e43153bc3a3990a",
+    "scripts/apex/test_platform_destinations.mjs": "09dd6445d786df630446eee1c5172b19d17e63739b3045801704ab02887974ba",
+    "scripts/working-day/owner_fixture.mjs": "3946e21c6727fb0b680a8b33dca59d36c0afbdad4761b185e144e81ce847f96e"
+  }
+}

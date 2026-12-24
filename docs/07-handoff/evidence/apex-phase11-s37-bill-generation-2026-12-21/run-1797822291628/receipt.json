@@ -1,0 +1,116 @@
+{
+  "status": "passed",
+  "phase": "11.7",
+  "screen": "S37",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2"
+  },
+  "environment": {
+    "node": "v26.9.0",
+    "app": "actual Next/API routes in isolated local fixture",
+    "database": "disposable PostgreSQL 17",
+    "identities": "synthetic Owner, payer and other Owner",
+    "viewports": [
+      1440,
+      360
+    ],
+    "locales": [
+      "en",
+      "ar"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "outcomes": [
+    {
+      "locale": "en",
+      "scope": 2,
+      "reviewed": 2,
+      "partialAfterRevocation": true,
+      "originalRunRecovered": true,
+      "resumedWithoutDuplicates": true
+    },
+    {
+      "locale": "ar",
+      "scope": 2,
+      "reviewed": 2,
+      "partialAfterRevocation": true,
+      "originalRunRecovered": true,
+      "resumedWithoutDuplicates": true
+    }
+  ],
+  "screenshots": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "theme": "light",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-en-1440-light.png"
+    },
+    {
+      "locale": "en",
+      "width": 360,
+      "theme": "light",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-en-360-light.png"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "theme": "dark",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-en-1440-dark.png"
+    },
+    {
+      "locale": "en",
+      "width": 360,
+      "theme": "dark",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-en-360-dark.png"
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "theme": "light",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-ar-1440-light.png"
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "theme": "light",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-ar-360-light.png"
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "theme": "dark",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-ar-1440-dark.png"
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "theme": "dark",
+      "path": "docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822291628/s37-ar-360-dark.png"
+    }
+  ],
+  "sourceHashes": {
+    "apps/web/src/components/billing-workspace.tsx": "51bccc7c8831dc079114ca77e6e35c993858723cc6b5c1b468bfe7be76b4ff27",
+    "apps/web/src/lib/billing.ts": "254add93643d0164ae7581b4f799a63296715759613be659a5b2ac806737beac",
+    "supabase/migrations/20261221180000_ex21_family_bill_generation.sql": "e8124f442629298e5b46b4eceef733268009624e236a9429d4afd3c6b0d701e9",
+    "scripts/working-day/test_family_billing_generation.mjs": "96aabcd805d04a751a51e1b7c2d67de84f51c75730992014cf8890c054c696f7"
+  },
+  "assertions": [
+    "Explicit child and payer scope reviewed before freeze; maximum and duplicate scope guards enforced",
+    "April amount and fee version remain correct despite a future May version",
+    "One child invoice committed while a post-freeze payer revocation blocks the second",
+    "Lost process response recovers the same run and exact saved invoice",
+    "Restored permission resumes the same run and issues the remaining invoice once",
+    "Repeated processing and changed original intent cannot duplicate or silently alter the run",
+    "Other academy Owner and Guardian cannot read or create the Owner-only batch",
+    "Rendered EN/AR RTL desktop/phone light/dark states have no horizontal page overflow"
+  ],
+  "limitations": [
+    "Synthetic local only; hosted identity, physical device, unassisted human use and Owner acceptance remain open.",
+    "S37 and all affected page rows remain open pending the broader 11.7 reconciliation."
+  ]
+}

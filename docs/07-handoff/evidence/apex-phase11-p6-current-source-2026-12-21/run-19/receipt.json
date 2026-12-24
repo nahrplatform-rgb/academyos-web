@@ -1,0 +1,59 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "403bbe086c43ac390d9cb6e890addc27f2c4fb76d950f6ee96ef19edf000d843",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0, npm 11.9.0, Python 3",
+    "browser": "Playwright Chromium headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities; one queued synthetic export request only",
+    "external_writes": false
+  },
+  "checks": [
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=.../run-19 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "2aa6a5b5422475d0be877a0602b1f8fee052cdd5eb1f8215a6913ae4bffcc4db",
+      "result": "passed English and Arabic RTL across 320/390/768/1024/1440 CSS-pixel widths, Light/Dark and all six Platform Owner areas. Checked plan-action card widths, selection/navigation, history, keyboard/pointer return, empty states, failure/retry, legacy links and Academy Owner 403/no-projection."
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "python3 scripts/design/build_master_plan.py --check; python3 scripts/design/validate_master_plan.py",
+      "result": "passed; master plan generated artifacts current; 21 domains, 180 AO/AT, 16 batches, 50 PY capabilities, 300 reference fields and 112 route dispositions"
+    },
+    {
+      "command": "python3 scripts/platform-commerce/test_boundary.py",
+      "result": "reused unchanged run-15 evidence: all 18 disposable PostgreSQL boundary groups passed; no billing/permission/data logic changed in this run"
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "d058ccba50775abfda8e9b0305306c0feb018c65485e2f1b6f071ae15f17959f",
+    "apps/web/src/app/globals.css": "377c478f5ac29ee6f81a3bcae61238f5c38240ef49c8f2f5d7936b10d5044e57",
+    "scripts/apex/test_platform_destinations.mjs": "2aa6a5b5422475d0be877a0602b1f8fee052cdd5eb1f8215a6913ae4bffcc4db"
+  },
+  "captures": {
+    "png_count": 305,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "101e8484cf5ec079cd56b7ae19fcdf10407cca4a86b207b9ad44400c64e5e82b",
+    "reviewed": [
+      "overview-en-1440-light.png",
+      "academy-detail-plan-en-1440-light.png",
+      "academy-detail-plan-ar-390-dark.png"
+    ],
+    "reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png"
+  },
+  "outcome": "The two plan-operation sections and their forms now use compact widths and avoid an extra nested form card. Existing fields, handlers, server authority and business behavior are unchanged. Selected academy lifecycle/review actions and general operational projection gaps remain open; some unused desktop space remains in the plan section and P6 is not complete."
+}

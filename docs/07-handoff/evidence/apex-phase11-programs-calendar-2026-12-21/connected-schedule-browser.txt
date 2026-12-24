@@ -1,0 +1,13 @@
+Command: node scripts/workspace-download/test_schedule_browser.mjs
+Result: PASS, exit 0
+Runtime: Node v26.9.0; Python 3.13.1. ScheduleBoundary uses the repository's disposable local PostgreSQL 17 test fixture; no hosted grants or data.
+Test source SHA256: 142f61bcec407cd08203f86d87df4e69d358ac686ab16f3fbdb8b212aa41eba2
+Fixture source SHA256: 199d4ddb3e388825109dbee4b8608cbb191091e66840a94346e65d64e90c7e11
+
+Observed output:
+PASS en program planning, publication, role visibility, withdrawal, move recovery and cancellation
+PASS ar program planning, publication, role visibility, withdrawal, move recovery and cancellation
+PASS en 18-player football register, swimming QR issuance, refusal, original recovery, replay and Attendance readback
+PASS ar 18-player football register, swimming QR issuance, refusal, original recovery, replay and Attendance readback
+
+Limits: component-route harness and fictional identities; not hosted identity, Owner acceptance, or full original-to-current equivalence. Synthetic publication is confined to the disposable local fixture; no external notifications, payments, hosted publication, or deployment occurred.

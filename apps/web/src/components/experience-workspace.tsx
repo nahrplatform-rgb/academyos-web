@@ -8,6 +8,10 @@ import { WorkspaceReadFailure as ReadFailure, type WorkspaceReadOptions } from '
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
 import WorkspaceShell, { type NavigationItem } from './workspace-shell';
 import WorkspacePanes from './workspace-panes';
+import CalendarRosterDisclosure from './calendar-roster-disclosure';
+import {scheduleClock, ScheduleAxis} from './schedule-clock';
+import {CalendarOptions, groupKey, isScheduleGroup, MonthWorkload, ResourceSchedule, type ScheduleGroup} from './schedule-views';
+import ScheduleBriefing, {scheduledLoad} from './schedule-briefing';
 import { Button, Select } from './ui/controls';
 import { SkeletonPage } from './ui/skeleton';
 import { ownerNavigation } from './owner-navigation';
@@ -52,13 +56,29 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
  const [fromDevice,setFromDevice]=useState(false),[missingCoverage,setMissingCoverage]=useState(false),[checking,setChecking]=useState(false);
  const lastChecked=useRef(false),resumeCheck=useRef(false),forceFreshNext=useRef(false);
  const readOwner=useWorkspaceReadOwner(subject,academy);
- const[home,setHome]=useState<Home|null>(null),[data,setData]=useState<CalendarProjection|null>(null),[links,setLinks]=useState<Link[]>([]),[link,setLink]=useState(''),[moreLinks,setMoreLinks]=useState(false),[linkAfter,setLinkAfter]=useState<string|null>(null),[from,setFrom]=useState(()=>isCivilDay(anchor)?anchor:''),[view,setView]=useState<'week'|'month'>('week'),[selected,setSelected]=useState<CalendarSession|null>(null),[pages,setPages]=useState<(CalendarCursor|null)[]>([]),[cursor,setCursor]=useState<CalendarCursor|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[filter,setFilter]=useState(''),[revision,setRevision]=useState(0);
+ const[home,setHome]=useState<Home|null>(null),[loaded,setData]=useState<{projection:CalendarProjection;cursor:CalendarCursor|null}|null>(null),[links,setLinks]=useState<Link[]>([]),[link,setLink]=useState(''),[moreLinks,setMoreLinks]=useState(false),[linkAfter,setLinkAfter]=useState<string|null>(null),[from,setFrom]=useState(()=>isCivilDay(anchor)?anchor:''),[view,setView]=useState<'week'|'month'>('week'),[selected,setSelected]=useState<CalendarSession|null>(null),[pages,setPages]=useState<(CalendarCursor|null)[]>([]),[cursor,setCursor]=useState<CalendarCursor|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[filter,setFilter]=useState(''),[revision,setRevision]=useState(0);
  // The resolved cold-entry anchor is display/navigation state, not another read trigger.
+ // Day and Agenda are presentations of the authorized page. Keep its cursor and query bounds.
+ const [canvas,setCanvas]=useState<'board'|'list'|'day'>('board');
+ const [dayAnchor,setDayAnchor]=useState('');
+ const [group,setGroup]=useState<ScheduleGroup>('session');
+ const [workload,setWorkload]=useState(false);
+ const [hourSize,setHourSize]=useState(52);
+ const clockViewport=useRef<HTMLDivElement>(null);
+ const focusDay=useRef(false);
+ const dayReturn=useRef<{day:string; more:boolean; position:ViewPosition}|null>(null);
+ const dateOpener=useRef<HTMLButtonElement|null>(null);
+ const [agendaDate,setAgendaDate]=useState<string|null>(null);
  const currentAnchor=useRef('');
  const entryLink=useRef(initialLink);
  const localWinner=useRef(0);
  const[resolvedAnchor,setResolvedAnchor]=useState('');
  const displayedFrom=from||resolvedAnchor;
+ // Hide a different window or page immediately, including during a prepared read.
+ // A quiet recheck of this exact window keeps the checked rows and selection.
+ const windowFrom=isCivilDay(displayedFrom) ? (view==='month'?monthGridStart(displayedFrom):displayedFrom) : null;
+ const data=loaded && loaded.cursor===cursor && loaded.projection.from===windowFrom && windowFrom &&
+  loaded.projection.to===addCivilDays(windowFrom,view==='month'?41:6) ? loaded.projection : null;
  const[restored,setRestored]=useState(false),[selectedKey,setSelectedKey]=useState<{program:string;day:string}|null>(null);const cacheKey=`academyos:experience:${subject}:${academy}:${role}:${calendar?'calendar':'home'}`;
  const ar=locale==='ar',nextLocale=ar?'en':'ar',t=(en:string,a:string)=>ar?a:en,base=`/${locale}/workspace/${academy}`,roleBase=role==='owner'?base:`${base}/${role}`,generation=useRef(0),rowOpener=useRef<HTMLButtonElement|null>(null),selectionRef=useRef<{program:string;day:string}|null>(null),reading=useRef(false),controllers=useRef(new Set<AbortController>());
  const fallbackLangHref=role==='owner'?`/${nextLocale}/workspace/${academy}/${calendar?'calendar':'home'}`:`/${nextLocale}/workspace/${academy}/${role}/${calendar?'calendar':'home'}`;
@@ -88,6 +108,16 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
       pendingPosition.current={...scrollPosition.current};
      }
      if(isCivilDay(saved.from))setFrom(saved.from);
+     if(role==='owner'&&calendar){
+      if(isScheduleGroup(saved.group))setGroup(saved.group);
+      setWorkload(saved.workload===true);
+      if([52,78,104].includes(saved.hourSize))setHourSize(saved.hourSize);
+      if(saved.canvas==='list')setCanvas('list');
+      if(saved.canvas==='day'&&isCivilDay(saved.dayAnchor)&&isCivilDay(saved.from)
+       && saved.dayAnchor>=(saved.view==='month'?monthGridStart(saved.from):saved.from)
+       && saved.dayAnchor<=addCivilDays(saved.view==='month'?monthGridStart(saved.from):saved.from,saved.view==='month'?41:6)){setDayAnchor(saved.dayAnchor);setCanvas('day');}
+      if(saved.canvas==='board'&&isCivilDay(saved.agendaDate))setAgendaDate(saved.agendaDate);
+     }
      if(saved.view==='week'||saved.view==='month')setView(saved.view);
      if(typeof saved.filter==='string'&&saved.filter.length<=80)setFilter(saved.filter);
      if(typeof saved.selection?.program==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(saved.selection.program)&&typeof saved.selection.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(saved.selection.day)){
@@ -104,9 +134,10 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   if(!restored)return;
   try{
    sessionStorage.setItem(cacheKey,JSON.stringify({entryAnchor:anchor,from:displayedFrom,view,filter,
+    ...(calendar && role==='owner'?{canvas,dayAnchor,agendaDate,hourSize,group,workload}:{}),
     selection:selectionRef.current,todayTask:queueReturn.current,position:scrollPosition.current}));
   }catch{/* Navigation remains available when storage is unavailable. */}
- },[cacheKey,restored,anchor,displayedFrom,view,filter,selectedKey]);
+ },[cacheKey,restored,anchor,displayedFrom,view,filter,selectedKey,canvas,dayAnchor,agendaDate,hourSize,group,workload,calendar,role]);
  // Navigation coordinates only: never persist the projection or restore before authority.
  useEffect(()=>{if(!restored)return;const node=scene.current;
   const remember=()=>{try{const saved=JSON.parse(sessionStorage.getItem(cacheKey)??'null');if(saved)sessionStorage.setItem(cacheKey,JSON.stringify({...saved,todayTask:queueReturn.current,position:departurePosition.current??scrollPosition.current}));}catch{}};
@@ -194,13 +225,13 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   return()=>{live=false;c.abort();pending.delete(c);};
  },[restored,role,linkAfter,request,revision,rememberSelection]);
  const applyCalendar=useCallback((result:CalendarProjection,local:boolean,preserveMissing=false)=>{
-   lastChecked.current=true;setData(result);setHome({context:result.context,as_of:result.as_of});
+   lastChecked.current=true;setData({projection:result,cursor});setHome({context:result.context,as_of:result.as_of});
    setFromDevice(local);setMissingCoverage(false);setError('');
    const chosen=result.items.find(i=>i.program===selectionRef.current?.program&&i.day===selectionRef.current?.day)??null;
    if(chosen)rememberSelection({program:chosen.program,day:chosen.day});
    else if(!preserveMissing)rememberSelection(null);
    setSelected(chosen);
- },[rememberSelection]);
+ },[rememberSelection,cursor]);
  useEffect(()=>{
   if(!restored||role==='guardian'&&!link)return;
   reading.current=true;
@@ -296,7 +327,7 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
       )),
      };
     }else if(code!=='unavailable')resumeRecovery.current=null;
-    lastChecked.current=false;setError(code);setHome(null);setData(null);setSelected(null);setFromDevice(false);
+    setAgendaDate(null);dayReturn.current=null;lastChecked.current=false;setError(code);setHome(null);setData(null);setSelected(null);setFromDevice(false);
     if(code==='denied'||code==='setup_required'){
       if(approved)void remove();
       rememberSelection(null);setLinks([]);setLink('');
@@ -329,7 +360,49 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   })();
   return()=>{live=false;};
  },[restored,calendar,role,deviceActive,device.coverage,from,view,cursor,readContext,readCalendar,applyCalendar,fromDevice,offline,needMonth]);
- function resetPeriod(day:string){rememberSelection(null);setFrom(day);setCursor(null);setPages([]);setSelected(null);}
+ function clearSession(){setAgendaDate(null);rememberSelection(null);setSelected(null);}
+ function resetPeriod(day:string){
+  clearSession();
+  if(canvas==='day'){
+   setDayAnchor(day);
+   if(data && day>=data.from && day<=data.to)return;
+   dayReturn.current=null;
+  }
+  setFrom(day);setCursor(null);setPages([]);
+ }
+ function showAgenda(day:string,opener:HTMLButtonElement){
+  dateOpener.current=opener;
+  rememberSelection(null);setSelected(null);setAgendaDate(day);
+ }
+ function showDay(day:string){
+  if(!isCivilDay(day))return;
+  if(agendaDate && canvas==='board'){
+   dayReturn.current={day,more:Boolean(dateOpener.current?.classList.contains('show-day-sessions')),
+    position:{center:scene.current?.querySelector('.workspace-center')?.scrollTop??0,document:window.scrollY}};
+  }
+  focusDay.current=canvas!=='day';
+  clearSession();setDayAnchor(day);setCanvas('day');
+ }
+ function showPeriod(next:'week'|'month'|'list',restoreOrigin=false){
+  const origin=restoreOrigin?dayReturn.current:null;
+  // A view change follows the open day. Explicit Back restores its original grid and page.
+  const reanchor=!restoreOrigin && dayView && next!=='list' && activeDate!==displayedFrom;
+  if(reanchor)setFrom(activeDate);
+  dayReturn.current=null;
+  if(canvas!=='board'||next==='list')clearSession();else setAgendaDate(null);
+  setCanvas(next==='list'?'list':'board');
+  if(next!=='list' && (next!==view||reanchor)){setView(next);setCursor(null);setPages([]);}
+  if(origin && next===view){
+   requestAnimationFrame(()=>{
+    const center=scene.current?.querySelector('.workspace-center');
+    if(center)center.scrollTop=origin.position.center;
+    window.scrollTo({top:origin.position.document,behavior:'instant'});
+    const opener=scene.current?.querySelector<HTMLButtonElement>(`[data-agenda-date="${origin.day}"]`);
+    const more=opener?.closest('section')?.querySelector<HTMLButtonElement>('.show-day-sessions');
+    (origin.more && more?.getClientRects().length?more:opener)?.focus({preventScroll:true});
+   });
+  }
+ }
  function refreshView(){
   if(approved){device.refresh();return;}
   const recovery=resumeRecovery.current;
@@ -363,19 +436,27 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
  function sessionStatus(item: CalendarSession) {
   return {draft:t('Draft','مسودة'),published:t('Published','منشور'),moved:t('Moved','منقول'),cancelled:t('Cancelled','ملغى')}[item.state];
  }
+ function openSession(item: CalendarSession, opener: HTMLButtonElement) {
+  rowOpener.current=opener;
+  rememberSelection({program:item.program,day:item.day});
+  setSelected(item);
+ }
  function row(item: CalendarSession) {
   const time = sessionTime(locale, item.timezone, item.starts_at, item.ends_at);
   const stateLabel = sessionStatus(item);
-  return <li key={`${item.program}:${item.day}`}>
+  return <li key={`${item.program}:${item.day}`} style={clock?.positions.get(item)}>
    <Button className={ownerToday ? "experience-session operations-session" : ownerCalendar ? "experience-session operations-calendar-event" : "experience-session"} data-occurrence={`${item.program}:${item.day}`} data-state={item.state} aria-pressed={selected?.program===item.program&&selected?.day===item.day} onClick={e=>{
-    rowOpener.current=e.currentTarget;
-    rememberSelection({program:item.program,day:item.day});
-    setSelected(item);
+    setAgendaDate(null);
+    openSession(item,e.currentTarget);
    }}>
+    {ownerCalendar && canvas==='board' && view==='month' && <span className="month-start" aria-hidden="true">{time.time.split(' – ')[0]}</span>}
+    {ownerCalendar && !clock && !monthView && <bdi className="session-zone">{item.timezone}</bdi>}
+    {(clock || resource) && <bdi className="slot-start" aria-hidden="true">{time.time.split(' – ')[0]}</bdi>}
     <span className="session-clock">{!ownerOperations&&<b>{time.date}</b>}<bdi>{time.time}</bdi></span>
     <span className="session-name"><strong>{item.title}</strong><span>{!ownerToday&&<>{item.branch} · </>}{ar?item.sport_ar:item.sport}</span></span>
+    {clock && dayView && !resource && <span className="slot-context">{item.branch} · <bdi>{item.roster_count??'—'} / {item.capacity??'—'}</bdi></span>}
     {ownerToday&&<span className="operations-roster"><span className="visually-hidden">{t('Roster','قائمة اللاعبين')}: </span><bdi>{item.roster_count??'—'}</bdi></span>}
-    <span className={`session-state state-${item.state}`}>{stateLabel}{item.published&&item.state!=='cancelled'&&Date.parse(item.starts_at)>Date.parse(home?.as_of??'')&&<span> · {t('Scheduled','مجدول')}</span>}</span>
+    <span className={`session-state state-${item.state}`}>{stateLabel}{item.published&&item.state!=='cancelled'&&Date.parse(item.starts_at)>Date.parse(home?.as_of??'')&&<span className="session-upcoming">{!ownerOperations&&' · '}{t('Scheduled','مجدول')}</span>}</span>
    </Button>
   </li>;
  }
@@ -408,39 +489,118 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
  const today=home?.panels?.today;
  const registerAttention=home?.panels?.incomplete_attendance;
  const todayItems=today?.items??[];
- const todayPlaces=todayItems.reduce((sum,item)=>sum+(typeof item.roster_count==='number'?item.roster_count:0),0);
- const todayCapacity=todayItems.reduce((sum,item)=>sum+(typeof item.capacity==='number'&&item.capacity>0?item.capacity:0),0);
- const hasTodayPlaces=today?.state==='ready'&&(todayItems.length===0||todayItems.some(item=>typeof item.roster_count==='number'));
- const occupancyPct=today?.state==='ready'&&todayCapacity>0?Math.min(100,Math.round((todayPlaces/todayCapacity)*100)):null;
- const todayCountNum=today?.state==='ready'&&typeof today.count==='number'?today.count:null;
- const attentionCountNum=registerAttention?.state==='ready'&&typeof registerAttention.count==='number'?registerAttention.count:null;
- const registerProgressPct=todayCountNum!==null&&attentionCountNum!==null?(todayCountNum===0?(attentionCountNum===0?100:0):Math.max(0,Math.min(100,Math.round(((todayCountNum-Math.min(todayCountNum,attentionCountNum))/todayCountNum)*100)))):0;
+ // The register queue spans a different window. Its count cannot be divided by today's classes.
+ const completeDay=today?.state==='ready' && !today.more && today.count===todayItems.length;
+ const {places:todayPlaces,capacity:todayCapacity}=scheduledLoad(todayItems);
+ const occupancyPct=completeDay && todayPlaces!==null && todayCapacity!==null
+  ? Math.round(todayPlaces/todayCapacity*100) : null;
  const displayCount=(panel:Panel|undefined)=>panel?.state==='ready'&&typeof panel.count==='number'
   ? formatCount(locale,panel.count)
   : t('Unavailable','غير متاح');
  const sessions=calendar?data?.items:today?.items;
- const visible=sessions?.filter(i=>!filter||i.title.toLocaleLowerCase().includes(filter.toLocaleLowerCase())||i.branch.toLocaleLowerCase().includes(filter.toLocaleLowerCase()));
+ const dayView=ownerCalendar && canvas==='day' && isCivilDay(dayAnchor);
+ // Let the phone sheet close first. Deferring a further frame can steal
+ // focus from a fast keyboard return to the original period.
+ useEffect(()=>{
+  if(dayView && focusDay.current){
+   focusDay.current=false;
+   scene.current?.querySelector<HTMLHeadingElement>('#owner-calendar-period')?.focus();
+  }
+ },[dayView]);
+ const activeDate=dayView?dayAnchor:displayedFrom;
+ function matches(item:CalendarSession,query:string){
+  const needle=query.toLocaleLowerCase();
+  return !query || [item.title,item.branch,...(ownerCalendar?[item.sport,item.sport_ar]:[])].some(text=>text?.toLocaleLowerCase().includes(needle));
+ }
+ const visible=sessions?.filter(item=>(!dayView || item.date===dayAnchor) && matches(item,filter));
+ const groupable=ownerCalendar && (dayView || (canvas==='board' && view==='week'));
+ const resource=groupable && group!=='session'?group:null;
+ // Horizontal resource slots reserve space for a readable start, name and status.
+ const clock=groupable && (!resource || dayView) && visible
+  ? scheduleClock(visible,resource ? hourSize / 52 * 88 : hourSize,resource?item=>groupKey(item,resource,ar):undefined) : null;
+ const partial=Boolean(cursor || data?.more || data?.items.length!==data?.total);
+ function changeScale(next:number){
+  const viewport=clockViewport.current;
+  if(!viewport || next===hourSize)return;
+  const top=viewport.scrollTop/hourSize, left=viewport.scrollLeft/hourSize;
+  setHourSize(next);
+  requestAnimationFrame(()=>{
+   if(!viewport.isConnected)return;
+   if(resource)viewport.scrollLeft=left*next;
+   else viewport.scrollTop=top*next;
+  });
+ }
+ const boardStart=dayView?dayAnchor:data?.from;
+ const monthView=canvas==='board'&&view==='month';
+ const showWorkload=ownerCalendar && monthView && workload;
  const dateLocale = ar?'ar-EG':'en-GB';
  const month = view==='month'&&isCivilDay(displayedFrom)?displayedFrom.slice(0,7):null;
  const weekStart = data?.from || (isCivilDay(displayedFrom)?displayedFrom:'');
  const weekEnd = data?.to || (weekStart?addCivilDays(weekStart,6):'');
  // Render the period after restoring navigation. Node and the browser can format the same range differently.
- const periodLabel = !ownerCalendar||!restored?'':month
+ const periodLabel = !ownerCalendar||!restored?'':dayView
+   ? new Intl.DateTimeFormat(dateLocale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(dayAnchor+'T12:00:00Z'))
+   :month
    ? new Intl.DateTimeFormat(dateLocale,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${month}-01T12:00:00Z`))
    : weekStart&&weekEnd
      ? new Intl.DateTimeFormat(dateLocale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).formatRange(new Date(`${weekStart}T12:00:00Z`),new Date(`${weekEnd}T12:00:00Z`))
      : '';
  const weekDay = ownerCalendar?new Intl.DateTimeFormat(dateLocale,{weekday:'short',timeZone:'UTC'}):null;
  const monthDay = ownerCalendar?new Intl.DateTimeFormat(dateLocale,{day:'numeric',month:'short',timeZone:'UTC'}):null;
- const pageSearch = restored&&<label>{t('Search this loaded page','البحث في هذه الصفحة المحملة')}<input ref={searchInput} type="search" value={filter} onChange={e=>setFilter(e.target.value)}/></label>;
- const periodSummaryContent = calendar&&(data||busy)&&<p ref={periodSummary} style={{minHeight:busy&&checkingRegions.summary?checkingRegions.summary:undefined}}>{data?<>
+ const pageSearch = restored&&<label>{t('Search this loaded page','البحث في هذه الصفحة المحملة')}<input ref={searchInput} type="search" value={filter} onChange={e=>{
+   const query=e.target.value;
+   setFilter(query);
+   if(ownerCalendar && selected && !matches(selected,query))clearSession();
+  }}/></label>;
+ const loadingPeriod=ownerCalendar&&!data&&busy&&!missingCoverage;
+ const periodSummaryContent = calendar&&(data||busy)&&<p role={loadingPeriod?'status':undefined} ref={periodSummary} style={{minHeight:busy&&checkingRegions.summary?checkingRegions.summary:undefined}}>{data && dayView?<>
+   {formatQuantity(locale,visible?.length??0,'session')} · {data.more||cursor?t('Loaded page only','الصفحة المحمّلة فقط'):t('On this date','في هذا التاريخ')}
+  </>:data?<>
    {!ownerCalendar&&<><bdi>{data.from} — {data.to}</bdi> · </>}
    {formatQuantity(locale,data.total,'session')} {t('in this period','في هذه الفترة')}
    {month&&(data.more||cursor||data.items.some(item=>!item.date.startsWith(month)))&&` · ${t('Includes surrounding dates','يشمل التواريخ المجاورة')}`}
    {(!ownerCalendar||data.more||cursor)&&<> · {formatCount(locale,data.items.length)} {t('on this page','في هذه الصفحة')}</>}
    {data.more&&` · ${t('More pages available','توجد صفحات أخرى')}`}
-  </>:<span aria-hidden="true">&#160;</span>}</p>;
+  </>:loadingPeriod?t('Loading period…','جارٍ تحميل الفترة…'):<span aria-hidden="true">&#160;</span>}</p>;
  const title=calendar?t('Training calendar','تقويم التدريب'):role==='trainer'?t('Your day, ready','يومك جاهز'):role==='guardian'?t('Your player, connected','كل ما يخص لاعبك'):t('Academy operations','عمليات الأكاديمية');
+ const nextSession=ownerToday && home?.as_of && !error && !protectedViewGone && today?.state==='ready'
+  ? visible?.find(item=>item.state!=='cancelled' && item.published && Date.parse(item.starts_at)>Date.parse(home.as_of!)) : undefined;
+ const dayPreview=nextSession && <section className="schedule-briefing">
+   <div className="schedule-scope">
+    <span className="eyebrow">{t('Next published session','التدريب المنشور التالي')}</span>
+    <h3>{nextSession.title}</h3>
+    <p><bdi>{sessionTime(locale,nextSession.timezone,nextSession.starts_at,nextSession.ends_at).time}</bdi> · {nextSession.timezone}</p>
+    <p>{nextSession.branch} · {ar?nextSession.sport_ar:nextSession.sport}</p>
+    {(today?.more||filter)&&<p>{t('Within these results','ضمن هذه النتائج')}</p>}
+   </div>
+   <Button onClick={()=>scene.current?.querySelector<HTMLButtonElement>(`[data-occurrence="${CSS.escape(nextSession.program+':'+nextSession.day)}"]`)?.click()}>
+    {t('Show session details','عرض تفاصيل التدريب')}
+   </Button>
+ </section>;
+ const agenda=ownerCalendar && !missingCoverage && !error && !protectedViewGone && data && agendaDate && agendaDate>=data.from && agendaDate<=data.to ? agendaDate : null;
+ const briefing=ownerCalendar && !error && !protectedViewGone && !missingCoverage && data && (!busy || checking) &&
+  <ScheduleBriefing locale={locale} rows={visible??[]} period={periodLabel} firstDate={data.from} month={month}
+   day={agenda??(dayView?dayAnchor:null)} openDay={agenda?showDay:undefined} partial={partial} filtered={Boolean(filter)}
+   onSelect={openSession} status={sessionStatus}/>;
+ function backFromSession(){
+  const key=selectionRef.current;
+  const opener=rowOpener.current;
+  rememberSelection(null);setSelected(null);
+  if(agenda&&!key)setAgendaDate(null);
+  requestAnimationFrame(()=>{
+   const target=agenda ? key ? `[data-agenda-item="${CSS.escape(key.program+key.day)}"]` : `[data-agenda-date="${agenda}"]`
+     : key ? `[data-occurrence="${CSS.escape(key.program+':'+key.day)}"]` : '';
+   const button=agenda && !key && dateOpener.current?.isConnected && dateOpener.current.getClientRects().length ? dateOpener.current
+    : (!agenda && opener?.isConnected) ? opener
+    : showWorkload && selected && !agenda ? scene.current?.querySelector<HTMLButtonElement>(`[data-agenda-date="${CSS.escape(selected.date)}"]`)
+    : target ? scene.current?.querySelector<HTMLButtonElement>(target) : null;
+   if(button?.getClientRects().length){
+    button.focus({preventScroll:true});
+    if(agenda&&key || button.getBoundingClientRect().bottom>window.innerHeight-64 || button.getBoundingClientRect().top<0)button.scrollIntoView({block:'nearest',inline:'nearest'});
+   }
+   else searchInput.current?.focus({preventScroll:true});
+  });
+ }
  const selectedTime = selected && sessionTime(locale,selected.timezone,selected.starts_at,selected.ends_at);
  const ownerInspector = selected && selectedTime && <div className="operations-inspection apex-inspector-card">
   <div className="apex-inspector-hero">
@@ -457,6 +617,9 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
    <div><dt>{t('Sport','الرياضة')}</dt><dd>{ar?selected.sport_ar:selected.sport}</dd></div>
    <div><dt>{t('Roster','قائمة اللاعبين')}</dt><dd><bdi>{selected.roster_count??'—'} / {selected.capacity??'—'}</bdi></dd></div>
   </dl>
+  {ownerCalendar && !offline && !fromDevice && !busy && !error && !protectedViewGone &&
+    <CalendarRosterDisclosure key={`${subject}:${academy}:${selected.program}:${selected.day}`}
+      locale={locale} program={selected.program} day={selected.day} reader={readOwner}/>}
   {selected.state==='cancelled'
    ? <p className="apex-inspector-note">{t('Cancelled. Retained history stays available to the Owner.','ملغى. يبقى السجل المحفوظ متاحاً للمالك.')}</p>
    : offline?<p className="apex-inspector-note">{t('Connect to open planning for this date.','اتصل بالإنترنت لفتح التخطيط لهذا التاريخ.')}</p>:<Link prefetch={false} className="button apex-inspector-cta" href={destination(selected)} aria-disabled={busy&&!checking} onClick={e=>{if(busy&&!checking)e.preventDefault();}}>{t('Open this date','فتح هذا التاريخ')}</Link>}
@@ -500,11 +663,22 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   }
  }}
  account={publicOffline?null:<UserButton/>} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(home&&!home.setup_required)&&!error&&!accessRevoked}/>} navigation={nav} guardianLink={role==='guardian'?link:undefined}>
- {initialLoading?<SkeletonPage variant={calendar?'calendar':'today'} delayMs={150} label={title}/>:<WorkspacePanes arabic={ar} title={t('Session details','تفاصيل التدريب')} selected={Boolean(ownerOperations?selected:selectedKey)&&!error&&!protectedViewGone} blocked={busy&&!checking} selectionKey={selectedKey?`${selectedKey.program}:${selectedKey.day}`:''} onBack={()=>{const key=selectionRef.current?`${selectionRef.current.program}:${selectionRef.current.day}`:'';rememberSelection(null);setSelected(null);requestAnimationFrame(()=>{const opener=rowOpener.current?.isConnected?rowOpener.current:document.querySelector<HTMLButtonElement>(`[data-occurrence="${CSS.escape(key)}"]`);opener?.focus({preventScroll:true});});}} inspector={selected&&!protectedViewGone?(ownerOperations?ownerInspector:roleInspector):busy&&selectedKey?<p role="status">{t('Loading details…','جارٍ تحميل التفاصيل…')}</p>:<div className="inspector-empty"><h3>{t('A useful next step','خطوتك التالية')}</h3><p>{t('Choose a session to see its context and open the right task.','اختر تدريباً لعرض سياقه وفتح المهمة المناسبة.')}</p></div>}>
+ {initialLoading?<SkeletonPage variant={calendar?'calendar':'today'} delayMs={150} label={title}/>:<WorkspacePanes arabic={ar} title={briefing && !selected ? (agenda?t('Day agenda','جدول اليوم'):t('Briefing','الملخص')):dayPreview&&!selected?t('Next published session','التدريب المنشور التالي'):t('Session details','تفاصيل التدريب')} selected={Boolean(ownerOperations?selected||agenda:selectedKey)&&!error&&!protectedViewGone}
+    collapseEmptyInspector={!calendar&&!selected&&!briefing&&!dayPreview&&!(busy&&selectedKey)}
+    blocked={busy&&!checking} selectionKey={selectedKey?`${selectedKey.program}:${selectedKey.day}`:agenda??''} onBack={backFromSession}
+    inspector={selected&&!protectedViewGone?(ownerOperations?ownerInspector:roleInspector):busy&&selectedKey?<p role="status">{t('Loading details…','جارٍ تحميل التفاصيل…')}</p>:briefing||dayPreview||<div className="inspector-empty"><h3>{t('A useful next step','خطوتك التالية')}</h3><p>{t('Choose a session to see its context and open the right task.','اختر تدريباً لعرض سياقه وفتح المهمة المناسبة.')}</p></div>}>
  <header ref={taskHeader} style={{minHeight:busy&&checkingRegions.header?checkingRegions.header:undefined}} className="task-header"><div ref={headerContent} style={{minWidth:busy&&checkingRegions.headerWidth?`min(100%, ${checkingRegions.headerWidth}px)`:undefined}}>{!ownerOperations&&<p className="eyebrow">{role==='trainer'?t('Trainer','مدرب'):t('Guardian','ولي الأمر')}</p>}<h1>{title}</h1>{(home?.context.today||busy)&&<p ref={headerContext} style={{minHeight:busy&&checkingRegions.context?checkingRegions.context:undefined}}>{home?.context.today?<><bdi>{ownerCalendar?t('Session times follow each branch timezone.','تتبع أوقات التدريبات المنطقة الزمنية لكل فرع.'):ownerToday?new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{dateStyle:'full',timeZone:'UTC'}).format(new Date(home.context.today+'T12:00:00Z')):home.context.today}</bdi>{!ownerOperations&&<> · <bdi>{home.context.timezone}</bdi></>}</>:<span aria-hidden="true">&#160;</span>}</p>}</div><div className={ownerOperations?"operations-header-actions":undefined}>
  {ownerToday&&(home&&!home.setup_required
   ? <Link prefetch={false} className="operations-calendar-link" href={calendarHref}>{t('Open calendar','فتح التقويم')}</Link>
   : busy&&checkingRegions.operationsSummary>0&&<span aria-hidden="true" className="operations-calendar-link operations-placeholder">{t('Open calendar','فتح التقويم')}</span>)}
+ {ownerCalendar&&!publicOffline&&<Link prefetch={false} className="operations-calendar-programs-link ui-button" href={`${base}/programs`}>{t('Programs','البرامج')}</Link>}
+ {ownerCalendar && !protectedViewGone && !error && <CalendarOptions locale={locale} storageKey={`${cacheKey}:view`}
+  busy={busy} view={{from:displayedFrom,view,canvas,dayAnchor:dayView?dayAnchor:'',group,hourSize,workload}}
+  restore={saved=>{
+   clearSession();dayReturn.current=null;pendingPosition.current=null;
+   setPages([]);setCursor(null);setFrom(saved.from);setView(saved.view);setCanvas(saved.canvas);
+   setDayAnchor(saved.dayAnchor);setGroup(saved.group);setHourSize(saved.hourSize);setWorkload(saved.workload);
+  }}/>}
  <Button ref={reloadButton} className="experience-reload" aria-label={t('Refresh','تحديث')} disabled={busy||offline||accessRevoked} onClick={refreshView}>{t('Refresh','تحديث')}</Button>
  </div></header>
  {ownerCalendar&&!publicOffline&&<nav className="apex-tabs" aria-label={t('Schedule views','طرق عرض الجدول')}>
@@ -512,22 +686,27 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
   <Link prefetch={false} href={`${base}/programs`}>{t('Programs','البرامج')}</Link>
  </nav>}
  {role==='guardian'&&<section className="experience-player-picker"><label>{t('Player','اللاعب')}<Select disabled={busy} value={link} onChange={e=>changeLinkedPlayer(e.target.value)}>{link&&!links.some(x=>x.id===link)&&<option value={link}>{t('Selected linked player','اللاعب المرتبط المحدد')}</option>}{links.map(x=><option key={x.id} value={x.id}>{x.display_name} · {x.branch_name}</option>)}</Select></label>{moreLinks&&<Button disabled={busy} onClick={()=>{changeLinkedPlayer('');setLinkAfter(links.at(-1)?.id??null);}}>{t('More linked players','لاعبون مرتبطون آخرون')}</Button>}{linkAfter&&<Button disabled={busy} onClick={()=>{changeLinkedPlayer('');setLinkAfter(null);}}>{t('First players','أول اللاعبين')}</Button>}</section>}
- {(error||accessRevoked)&&<p role="alert">{accessRevoked||error==='denied'?t('Access is no longer available. Choose your current workspace.','لم تعد الصلاحية متاحة. اختر مساحة عملك الحالية.'):error==='authentication_required'?t('Sign in again, then reload this view.','سجّل الدخول مجددًا، ثم أعد تحميل هذا العرض.'):t('This view is unavailable. Refresh to try again.','هذا العرض غير متاح. حدّثه للمحاولة مجددًا.')}</p>}{error&&calendar&&!accessRevoked&&<Button disabled={busy} onClick={()=>{resumeRecovery.current=null;setCursor(null);setPages([]);currentAnchor.current='';setResolvedAnchor('');setFrom('');setRevision(x=>x+1);}}>{t('Return to the current period','العودة للفترة الحالية')}</Button>}
+ {(error||accessRevoked)&&<p role="alert">{accessRevoked||error==='denied'?t('Access is no longer available. Choose your current workspace.','لم تعد الصلاحية متاحة. اختر مساحة عملك الحالية.'):error==='authentication_required'?t('Sign in again, then reload this view.','سجّل الدخول مجددًا، ثم أعد تحميل هذا العرض.'):t('This view is unavailable. Refresh to try again.','هذا العرض غير متاح. حدّثه للمحاولة مجددًا.')}</p>}{error&&calendar&&!accessRevoked&&<Button disabled={busy} onClick={()=>{resumeRecovery.current=null;clearSession();setCanvas('board');setDayAnchor('');setCursor(null);setPages([]);currentAnchor.current='';setResolvedAnchor('');setFrom('');setRevision(x=>x+1);}}>{t('Return to the current period','العودة للفترة الحالية')}</Button>}
  {!busy&&!error&&home?.setup_required&&<section className="journey-card"><h2>{t('Finish academy setup','أكمل إعداد الأكاديمية')}</h2><p>{t('Your saved setup is ready to resume.','يمكنك استئناف الإعداد المحفوظ.')}</p><Link prefetch={false} className="button" href={base}>{t('Continue setup','متابعة الإعداد')}</Link></section>}
  {!busy&&!error&&role==='guardian'&&!links.length&&<section className="journey-card"><h2>{t('No active player links','لا ارتباطات نشطة بلاعبين')}</h2><p>{t('Ask the academy to review your invitation or current access.','اطلب من الأكاديمية مراجعة دعوتك أو صلاحيتك الحالية.')}</p></section>}
  {(home||calendar||restored)&&!home?.setup_required&&!error&&!protectedViewGone&&<div ref={resultsRegion} style={{display:'flow-root',minHeight:busy&&checkingHeight?checkingHeight:undefined}}>
  {calendar&&(ownerCalendar?<section className="calendar-toolbar operations-calendar-toolbar apex-scheduling-bar" aria-busy={busy} aria-label={t('Calendar controls','أدوات التقويم')}>
   <div className="operations-period-actions" role="group" aria-label={t('Change period','تغيير الفترة')}>
-   <Button aria-label={t('Previous period','الفترة السابقة')} disabled={!displayedFrom||(busy&&checking)} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,-7):shiftMonth(displayedFrom,-1))}><span aria-hidden="true" className="directional">‹</span></Button>
-   <h2 id="owner-calendar-period">{periodLabel||t('Sessions in this period','تدريبات هذه الفترة')}</h2>
-   <Button aria-label={t('Next period','الفترة التالية')} disabled={!displayedFrom||(busy&&checking)} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,7):shiftMonth(displayedFrom,1))}><span aria-hidden="true" className="directional">›</span></Button>
+   <Button aria-label={t('Previous period','الفترة السابقة')} disabled={!displayedFrom||(busy&&checking)} onClick={()=>resetPeriod(dayView?addCivilDays(activeDate,-1):view==='week'?addCivilDays(displayedFrom,-7):shiftMonth(displayedFrom,-1))}><span aria-hidden="true" className="directional">‹</span></Button>
+   <h2 id="owner-calendar-period" tabIndex={-1}>{periodLabel||t('Sessions in this period','تدريبات هذه الفترة')}</h2>
+   <Button aria-label={t('Next period','الفترة التالية')} disabled={!displayedFrom||(busy&&checking)} onClick={()=>resetPeriod(dayView?addCivilDays(activeDate,1):view==='week'?addCivilDays(displayedFrom,7):shiftMonth(displayedFrom,1))}><span aria-hidden="true" className="directional">›</span></Button>
   </div>
-  <div className="operations-calendar-views" role="group" aria-label={t('Calendar view','عرض التقويم')}><Button disabled={busy&&checking} aria-pressed={view==='week'} onClick={()=>{setView('week');setCursor(null);setPages([]);}}>{t('Week','أسبوع')}</Button><Button disabled={busy&&checking} aria-pressed={view==='month'} onClick={()=>{setView('month');setCursor(null);setPages([]);}}>{t('Month','شهر')}</Button></div>
+  <div className="operations-calendar-views" role="group" aria-label={t('Calendar view','عرض التقويم')}>
+   <Button disabled={!data||busy} aria-pressed={dayView} onClick={()=>showDay(agenda??activeDate)}>{t('Day','يوم')}</Button>
+   <Button disabled={busy&&checking} aria-pressed={canvas==='board'&&view==='week'} onClick={()=>showPeriod('week')}>{t('Week','أسبوع')}</Button>
+   <Button disabled={busy&&checking} aria-pressed={canvas==='board'&&view==='month'} onClick={()=>showPeriod('month')}>{t('Month','شهر')}</Button>
+   <Button disabled={!data||busy} aria-pressed={canvas==='list'} onClick={()=>showPeriod('list')}>{t('Agenda','الأجندة')}</Button>
+  </div>
   <div className="operations-calendar-jump">
    <Button disabled={busy||!home} onClick={()=>{if(home)resetPeriod(home.context.today);}}>{t('Today','اليوم')}</Button>
-   <label>{t('Go to date','انتقل إلى تاريخ')}<input type="date" value={displayedFrom} disabled={busy&&checking} onChange={e=>{if(e.target.value)resetPeriod(e.target.value);}}/></label>
+   <label><span>{t('Go to date','انتقل إلى تاريخ')}</span><input type="date" value={activeDate} disabled={busy&&checking} onChange={e=>{if(e.target.value)resetPeriod(e.target.value);}}/></label>
   </div>
- </section>:<section className="calendar-toolbar" aria-busy={busy}><div className="journey-actions"><Button disabled={busy} aria-pressed={view==='week'} onClick={()=>{setView('week');setCursor(null);setPages([]);}}>{t('Week','أسبوع')}</Button><Button disabled={busy} aria-pressed={view==='month'} onClick={()=>{setView('month');setCursor(null);setPages([]);}}>{t('Month','شهر')}</Button><Button disabled={!displayedFrom||busy} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,-7):shiftMonth(displayedFrom,-1))}>{t('Previous period','الفترة السابقة')}</Button><Button disabled={busy||!home} onClick={()=>{if(home)resetPeriod(home.context.today);}}>{t('Today','اليوم')}</Button><Button disabled={!displayedFrom||busy} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,7):shiftMonth(displayedFrom,1))}>{t('Next period','الفترة التالية')}</Button></div><label>{t('Go to date','انتقل إلى تاريخ')}<input type="date" value={displayedFrom} disabled={busy} onChange={e=>{if(e.target.value)resetPeriod(e.target.value);}}/></label></section>)}
+ </section>:<section className="calendar-toolbar" aria-busy={busy}><div className="journey-actions"><Button disabled={busy} aria-pressed={view==='week'} onClick={()=>{setAgendaDate(null);setView('week');setCursor(null);setPages([]);}}>{t('Week','أسبوع')}</Button><Button disabled={busy} aria-pressed={view==='month'} onClick={()=>{setAgendaDate(null);setView('month');setCursor(null);setPages([]);}}>{t('Month','شهر')}</Button><Button disabled={!displayedFrom||busy} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,-7):shiftMonth(displayedFrom,-1))}>{t('Previous period','الفترة السابقة')}</Button><Button disabled={busy||!home} onClick={()=>{if(home)resetPeriod(home.context.today);}}>{t('Today','اليوم')}</Button><Button disabled={!displayedFrom||busy} onClick={()=>resetPeriod(view==='week'?addCivilDays(displayedFrom,7):shiftMonth(displayedFrom,1))}>{t('Next period','الفترة التالية')}</Button></div><label>{t('Go to date','انتقل إلى تاريخ')}<input type="date" value={displayedFrom} disabled={busy} onChange={e=>{if(e.target.value)resetPeriod(e.target.value);}}/></label></section>)}
  {ownerToday&&home&&<nav ref={operationsSummary} className="operations-summary apex-home-bento" aria-label={t('Operations summary','ملخص العمليات')}>
   <div className="apex-bento-card apex-bento-hero">
    <svg className="apex-bento-art" viewBox="0 0 150 150" fill="none" aria-hidden="true">
@@ -543,70 +722,118 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
     <strong>{displayCount(today)}</strong><span>{t('Sessions today','جلسات اليوم')}</span>
     {home.context.branch_name&&<small>{home.context.branch_name}</small>}
    </a>
-   <p className="apex-bento-meta"><bdi>{hasTodayPlaces?formatCount(locale,todayPlaces):'—'}</bdi> {t('scheduled places','مقاعد مجدولة')}</p>
+   <p className="apex-bento-meta"><bdi>{completeDay && todayPlaces!==null?formatCount(locale,todayPlaces):'—'}</bdi> {t('scheduled places','مقاعد مجدولة')}</p>
   </div>
   <div className="apex-bento-card apex-bento-mint">
-   <span className="eyebrow">{t('Register progress','تقدم السجلات')}</span>
+   <span className="eyebrow">{t('Attendance queue','متابعة الحضور')}</span>
    <a className="operations-metric" data-tone="attendance" href="#owner-today-attention">
     <strong>{displayCount(registerAttention)}</strong><span>{t('Registers needing marks','سجلات تحتاج حضوراً')}</span>
     <small>{t('Across the academy','على مستوى الأكاديمية')}</small>
    </a>
-   <div className="apex-bento-progress" aria-hidden="true">
-    <div className="progress"><b style={{width:`${registerProgressPct}%`}}/></div>
-   </div>
+   <p className="apex-bento-meta">{t('Published sessions in the marking window','التدريبات المنشورة ضمن فترة التسجيل')}</p>
   </div>
   <div className="apex-bento-card apex-bento-lime">
    <span className="eyebrow">{t('Class occupancy','إشغال التدريبات')}</span>
    <div className="apex-occupancy-row">
-    <svg className="apex-occupancy-ring" viewBox="0 0 70 70" width="64" height="64" aria-hidden="true">
+    {occupancyPct!==null&&<svg className="apex-occupancy-ring" viewBox="0 0 70 70" width="64" height="64" aria-hidden="true">
      <circle cx="35" cy="35" r="28" fill="none" stroke="var(--occupancy-track)" strokeWidth="8"/>
-     <circle cx="35" cy="35" r="28" fill="none" stroke="var(--occupancy-ring)" strokeWidth="8" strokeDasharray={`${((occupancyPct??0)*1.76).toFixed(1)} 176`} strokeLinecap="round" transform="rotate(-90 35 35)"/>
-    </svg>
+     <circle cx="35" cy="35" r="28" fill="none" stroke="var(--occupancy-ring)" strokeWidth="8" strokeDasharray={`${(Math.min(100,occupancyPct??0)*1.76).toFixed(1)} 176`} strokeLinecap="round" transform="rotate(-90 35 35)"/>
+    </svg>}
     <div className="apex-occupancy-copy">
      <strong>{occupancyPct!==null?`${formatCount(locale,occupancyPct)}%`:'—'}</strong>
-     <span>{t('Scheduled capacity','السعة المجدولة')}</span>
-     <small><bdi>{hasTodayPlaces?formatCount(locale,todayPlaces):'—'} / {todayCapacity>0?formatCount(locale,todayCapacity):'—'}</bdi></small>
+     <span>{today?.more?t('Partial schedule','جدول غير مكتمل'):occupancyPct===null?t('Capacity unavailable','السعة غير متاحة'):t('Excludes cancellations','باستثناء الإلغاءات')}</span>
+     <small><bdi>{completeDay && todayPlaces!==null?formatCount(locale,todayPlaces):'—'} / {completeDay && todayCapacity!==null?formatCount(locale,todayCapacity):'—'}</bdi></small>
     </div>
    </div>
   </div>
  </nav>}
  {ownerToday&&busy&&!home&&checkingRegions.operationsSummary>0&&
   <nav ref={operationsSummary} aria-hidden="true" className="operations-summary apex-home-bento" style={{minHeight:checkingRegions.operationsSummary}}/>}
+ <div className={ownerToday?"today-workbench":undefined}>
  <section className="experience-sessions" aria-labelledby={ownerCalendar?'owner-calendar-period':undefined}>
- {ownerCalendar?<div className="operations-calendar-search">{pageSearch}{periodSummaryContent}</div>:<>
+ {ownerCalendar?<div className="operations-calendar-search">{pageSearch}
+  {groupable && <label className="schedule-group">{t('Group by','تجميع حسب')}
+   <Select value={group} onChange={e=>{if(isScheduleGroup(e.target.value))setGroup(e.target.value);}}>
+    <option value="session">{t('Sessions','التدريبات')}</option>
+    <option value="branch">{t('Branch name','اسم الفرع')}</option>
+    <option value="program">{t('Program','البرنامج')}</option>
+    <option value="sport">{t('Sport name','اسم الرياضة')}</option>
+   </Select>
+  </label>}
+  {monthView && <div role="group" className="operations-calendar-views month-modes" aria-label={t('Month display','طريقة عرض الشهر')}>
+   <Button aria-pressed={!workload} onClick={()=>setWorkload(false)}>{t('Schedule','الجدول')}</Button>
+   <Button aria-pressed={workload} onClick={()=>setWorkload(true)}>{t('Workload','عبء التدريب')}</Button>
+  </div>}
+  {periodSummaryContent}</div>:<>
   <header><div><h2 id={ownerToday?'owner-today-schedule':undefined} tabIndex={ownerToday?-1:undefined}>{calendar?t('Sessions in this period','تدريبات هذه الفترة'):t('Today’s sessions','تدريبات اليوم')}</h2>{!calendar&&!ownerToday&&today?.state==='ready'&&typeof today.count==='number'&&<p className="experience-scope-count"><bdi>{new Intl.NumberFormat(locale).format(today.count)}</bdi> {t('in your current scope','ضمن نطاقك الحالي')}</p>}</div>{!calendar&&(ownerToday?<small><bdi>{home?.context.timezone}</bdi></small>:<Link prefetch={false} href={calendarHref}>{t('Open calendar','فتح التقويم')}</Link>)}</header>
   {periodSummaryContent}{pageSearch}
  </>}
  {missingCoverage&&<p role="status">{offline?t('This period is not on this device yet. Connect to prepare it.','هذه الفترة غير متاحة على هذا الجهاز بعد. اتصل بالإنترنت لتحضيرها.'):device.phase==='preparing'?t('Preparing this period on your device…','جارٍ تحضير هذه الفترة على جهازك…'):t('This period is not ready on this device. Check for changes to try again.','هذه الفترة غير جاهزة على هذا الجهاز. تحقّق من التغييرات للمحاولة مجددًا.')}</p>}
- {!missingCoverage&&!busy&&visible?.length===0&&<div className={ownerCalendar?'operations-calendar-empty':undefined}><p>{filter?t('No match on this page. Clear the search or check another page.','لا تطابق في هذه الصفحة. امسح البحث أو افحص صفحة أخرى.'):calendar&&data&&data.total>0?t('No sessions on this page. Return to the previous page.','لا تدريبات في هذه الصفحة. عُد إلى الصفحة السابقة.'):t('No sessions in this selection.','لا تدريبات ضمن هذا الاختيار.')}</p>{ownerCalendar&&filter&&<Button onClick={()=>setFilter('')}>{t('Clear search','مسح البحث')}</Button>}</div>}
+ {!missingCoverage&&!busy&&visible?.length===0&&<div className={ownerCalendar?'operations-calendar-empty':undefined}><p>{filter?t('No match on this page. Clear the search or check another page.','لا تطابق في هذه الصفحة. امسح البحث أو افحص صفحة أخرى.'):dayView && (cursor||data?.more||data?.items.length!==data?.total)?t('No sessions for this date on the loaded page.','لا توجد تدريبات لهذا التاريخ في الصفحة المحمّلة.'):dayView?t('No sessions on this date.','لا تدريبات في هذا التاريخ.'):calendar&&data&&data.total>0?t('No sessions on this page. Return to the previous page.','لا تدريبات في هذه الصفحة. عُد إلى الصفحة السابقة.'):t('No sessions in this selection.','لا تدريبات ضمن هذا الاختيار.')}</p>{ownerCalendar&&filter&&<Button onClick={()=>setFilter('')}>{t('Clear search','مسح البحث')}</Button>}</div>}
  {!calendar&&home?.panels?.today?.state==='unavailable'&&<p>{(ownerToday?t('Today’s schedule is unavailable. Reload this view to try again.','جدول اليوم غير متاح. أعد تحميل العرض للمحاولة.'):t('Training view unavailable for this link. Ask the academy to review access.','عرض التدريب غير متاح لهذا الارتباط. اطلب من الأكاديمية مراجعة الصلاحية.'))}</p>}
  {ownerToday&&!!visible?.length&&<div className="operations-schedule-head" aria-hidden="true">
   <span>{t('Time','الوقت')}</span><span>{t('Session','الجلسة')}</span><span>{t('Roster','القائمة')}</span><span>{t('Schedule','الجدول')}</span>
  </div>}
- {ownerCalendar&&weekDay&&monthDay&&data&&!!visible?.length?<>
+ {dayView && data && <Button className="schedule-return" onClick={()=>showPeriod(view,true)}>{view==='month'?t('Back to month','العودة للشهر'):t('Back to week','العودة للأسبوع')}</Button>}
+ {ownerCalendar && data && !missingCoverage && (showWorkload || resource) && <p className="schedule-scope-note">
+  {partial && <strong>{t('Loaded page only','الصفحة المحمّلة فقط')} · </strong>}
+  {filter && <strong>{t('Search results','نتائج البحث')} · </strong>}
+  {t('Scheduled hours exclude cancellations.','الساعات المجدولة لا تشمل التدريبات الملغاة.')}
+ </p>}
+ {showWorkload && data && visible && month && !missingCoverage ? <div className="operations-calendar-content"><MonthWorkload locale={locale} rows={visible} month={month}
+  first={data.from} today={home?.context.today} agenda={agenda} showAgenda={showAgenda} partial={partial}/></div>
+ :ownerCalendar && canvas==='list' && data && visible?<>
+  <div className="schedule-list">
+   {Array.from(new Set(visible.map(item=>item.date))).map(day=><section key={day}>
+    <h3>{new Intl.DateTimeFormat(dateLocale,{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'))}</h3>
+    <ul className="experience-session-list">{visible.filter(item=>item.date===day).map(row)}</ul>
+   </section>)}
+  </div>
+ </>:ownerCalendar&&weekDay&&monthDay&&data&&boardStart&&!!visible?.length?<>
   <div className="operations-calendar-content">
-   <div className={view==='week'?'operations-week-board':'calendar-grid operations-month-board'} aria-label={view==='week'?t('Weekly calendar','التقويم الأسبوعي'):t('Monthly calendar','التقويم الشهري')}>
-    {Array.from({length:view==='week'?7:42},(_,i)=>addCivilDays(data.from,i)).map(day=>{
+   {clock && <div className="schedule-zone">
+    <bdi>{clock.timezone}</bdi>
+    <div role="group" aria-label={t('Time scale','مقياس الوقت')}>
+     <Button aria-label={t('Zoom out','تصغير')} disabled={hourSize===52} onClick={()=>changeScale(hourSize-26)}>−</Button>
+     <bdi>{formatCount(locale,100*hourSize/52)}%</bdi>
+     <Button aria-label={t('Zoom in','تكبير')} disabled={hourSize===104} onClick={()=>changeScale(hourSize+26)}>+</Button>
+    </div>
+   </div>}
+   {resource ? <ResourceSchedule group={resource} locale={locale} rows={visible} first={boardStart} today={home?.context.today}
+     agenda={agenda} showAgenda={showAgenda} day={dayView} row={row} clock={clock} viewport={clockViewport}/> :
+   <div ref={clockViewport} className={clock?'schedule-viewport':undefined}>
+   <div className={monthView?'calendar-grid operations-month-board':`operations-week-board${dayView?' is-single-day':''}${clock?' has-clock':''}`}
+    style={clock?{'--hour-size':`${clock.scale}px`,'--axis-size':`${clock.hours.length*clock.scale}px`,'--min-board':`${52+(dayView?1:7)*Math.max(96,clock.maxLanes*82)}px`} as React.CSSProperties:undefined}
+    aria-label={monthView?t('Monthly calendar','التقويم الشهري'):dayView?t('Daily calendar','التقويم اليومي'):t('Weekly calendar','التقويم الأسبوعي')}>
+    {clock && <ScheduleAxis clock={clock} locale={locale}/>}
+    {Array.from({length:dayView?1:monthView?42:7},(_,i)=>addCivilDays(boardStart,i)).map(day=>{
      const items=visible.filter(item=>item.date===day);
      const dayDate=new Date(day+'T12:00:00Z');
      const isToday=day===home?.context.today;
-     return <section className={`operations-calendar-day${view==='month'?' calendar-day':''}${month&&!day.startsWith(month)?' adjacent-month':''}${items.length?'':' is-empty'}${isToday?' is-today':''}`} key={day} aria-labelledby={`calendar-day-${day}`}>
-      <header><h3 id={`calendar-day-${day}`}><span>{weekDay.format(dayDate)}</span><bdi aria-current={isToday?'date':undefined}>{monthDay.format(dayDate)}</bdi></h3>{isToday&&<span className="operations-day-today">{t('Today','اليوم')}</span>}</header>
+     return <section className={`operations-calendar-day${monthView?' calendar-day':''}${monthView&&month&&!day.startsWith(month)?' adjacent-month':''}${items.length?'':' is-empty'}${isToday?' is-today':''}`} key={day} aria-labelledby={`calendar-day-${day}`}>
+      <header><h3 id={`calendar-day-${day}`}>
+       {dayView ? <span>{weekDay.format(dayDate)} · {monthDay.format(dayDate)}</span> : <button type="button" data-agenda-date={day} aria-pressed={agenda===day} disabled={busy&&!checking}
+        onClick={event=>showAgenda(day,event.currentTarget)}>
+        <span>{weekDay.format(dayDate)}</span> <bdi aria-current={isToday?'date':undefined}>{monthDay.format(dayDate)}</bdi>
+       </button>}
+      </h3>{isToday&&<span className="operations-day-today">{t('Today','اليوم')}</span>}</header>
       <ul>{items.map(row)}</ul>
+      {monthView&&items.length>2&&<button type="button" className="show-day-sessions" onClick={event=>showAgenda(day,event.currentTarget)}>{t(`+${items.length-2} more`,`+${formatCount(locale,items.length-2)} أخرى`)}</button>}
       {!items.length&&<p className="operations-day-empty">{filter?t('No matches on this page','لا تطابق في هذه الصفحة'):data.more||!!cursor?t('No sessions on this page','لا تدريبات في هذه الصفحة'):t('No sessions','لا تدريبات')}</p>}
      </section>;
     })}
    </div>
+   </div>}
   </div>
   <footer className="apex-cal-foot" aria-label={t('Calendar legend','دليل ألوان التقويم')}>
    <span className="apex-cal-legend"><i className="apex-dot is-published" aria-hidden="true"/>{t('Published','منشور')}</span>
    <span className="apex-cal-legend"><i className="apex-dot is-draft" aria-hidden="true"/>{t('Draft','مسودة')}</span>
    <span className="apex-cal-legend"><i className="apex-dot is-moved" aria-hidden="true"/>{t('Moved','منقول')}</span>
    <span className="apex-cal-legend"><i className="apex-dot is-cancelled" aria-hidden="true"/>{t('Cancelled','ملغى')}</span>
-   <span className="apex-cal-count"><bdi>{formatQuantity(locale,data.items.length,'session')}</bdi></span>
+   <span className="apex-cal-count"><bdi>{formatQuantity(locale,visible.length,'session')}</bdi></span>
   </footer>
  </>:!ownerCalendar&&calendar&&view==='month'&&data?<div className="calendar-grid" aria-label={t('Monthly calendar','التقويم الشهري')}>{Array.from({length:42},(_,i)=>addCivilDays(data.from,i)).map(day=><section className="calendar-day" key={day}><h3><bdi>{new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'))}</bdi></h3><ul>{visible?.filter(s=>s.date===day).map(row)}</ul></section>)}</div>:<ul className="experience-session-list">{visible?.map(row)}</ul>}
- {calendar&&data&&<div className="journey-actions"><Button disabled={busy||!pages.length} onClick={()=>{setCursor(pages.at(-1)??null);setPages(x=>x.slice(0,-1));}}>{t('Previous page','الصفحة السابقة')}</Button><Button disabled={busy||!data.more||!data.next} onClick={()=>{setPages(x=>[...x,cursor]);setCursor(data.next);}}>{t('More sessions','تدريبات أخرى')}</Button></div>}
+ {calendar&&data&&<div className="journey-actions"><Button disabled={busy||!pages.length} onClick={()=>{clearSession();dayReturn.current=null;setCursor(pages.at(-1)??null);setPages(x=>x.slice(0,-1));}}>{t('Previous page','الصفحة السابقة')}</Button><Button disabled={busy||!data.more||!data.next} onClick={()=>{clearSession();dayReturn.current=null;setPages(x=>[...x,cursor]);setCursor(data.next);}}>{t('More sessions','تدريبات أخرى')}</Button></div>}
  {!calendar&&today?.more&&<p><Link prefetch={false} href={calendarHref}>{ownerToday?t('Continue in calendar','المتابعة في التقويم'):t('See all today’s sessions','عرض كل تدريبات اليوم')}</Link></p>}
  </section>
  {!calendar&&<section ref={taskGrid} style={{minHeight:busy&&checkingRegions.tasks?checkingRegions.tasks:undefined}} className="experience-task-grid" aria-labelledby={ownerToday?"owner-today-attention":"workspace-task-heading"}>
@@ -629,8 +856,9 @@ export function ExperienceJourney({locale,academy,role,calendar=false,anchor,ini
    </section>;
   })}
  </section>}
+ </div>
  {!calendar&&role!=='owner'&&<section className="experience-task-grid apex-role-summary-grid">{(role==='guardian'?['next_session','recent_attendance','latest_feedback']:['next_session']).map(key=>{const p=home?.panels?.[key],item=p?.item;return <section key={key} className={`experience-task-card apex-role-summary-card module-${key==='latest_feedback'?'development':'family'}`}><h2>{key==='next_session'?t('Next session','التدريب القادم'):key==='recent_attendance'?t('Latest session attendance','حضور آخر تدريب'):t('Latest published feedback','آخر ملاحظات منشورة')}</h2>{p?.state==='unavailable'?<p>{t('Unavailable for this link','غير متاح لهذا الارتباط')}</p>:item?<><h3>{item.title}</h3>{item.starts_at&&item.ends_at&&item.timezone&&<><p className="apex-role-meta"><bdi>{sessionTime(locale,item.timezone,item.starts_at,item.ends_at).date} · {sessionTime(locale,item.timezone,item.starts_at,item.ends_at).time}</bdi></p><p className="apex-role-status-pill">{new Date(item.starts_at)>new Date()?t('Scheduled','مجدول'):item.status==='present'?t('Present','حاضر'):item.status==='absent'?t('Absent','غائب'):t('Unmarked','غير مسجل')}</p></>}<Link prefetch={false} className="apex-role-card-link" href={key==='latest_feedback'?`${base}/guardian/development?link=${link}&assessment=${item.id}`:role==='trainer'?`${base}/attendance/${item.id}`:`${base}/guardian/training?link=${link}&event=${item.id}&from=${item.date??home?.context.today}`}>{t('Open details','فتح التفاصيل')}</Link></>:<p className="apex-role-empty">{key==='next_session'?t('No upcoming published session.','لا تدريب منشور قادم.'):key==='recent_attendance'?t('No completed published session yet.','لا تدريب منشور منتهٍ بعد.'):t('Nothing published yet.','لم يُنشر شيء بعد.')}</p>}</section>;})}</section>}
- {home?.as_of&&<p className="experience-freshness">{t('Checked at','تم التحقق في')} <bdi>{new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{timeStyle:'short',timeZone:home.context.timezone}).format(new Date(home.as_of))}</bdi>{fromDevice?` · ${t('From your prepared device.','من البيانات المحضّرة على جهازك.')}`:''}</p>}
+ {home?.as_of&&(!calendar||data)&&<p className="experience-freshness">{t('Checked at','تم التحقق في')} <bdi>{new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{timeStyle:'short',timeZone:home.context.timezone}).format(new Date(home.as_of))}</bdi>{fromDevice?` · ${t('From your prepared device.','من البيانات المحضّرة على جهازك.')}`:''}</p>}
  </div>}
  </WorkspacePanes>}</WorkspaceShell></div>;
 }

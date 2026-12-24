@@ -1,0 +1,58 @@
+{
+  "recordedAtUtc": "2026-12-23T02:32:22.681Z",
+  "result": "passed",
+  "origin": "http://localhost:3100",
+  "route": "/ar",
+  "routeStatus": 200,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "atRest": {
+    "waitMs": 1200,
+    "chapterBefore": 0,
+    "progressBefore": 0,
+    "chapterAfterWait": 0,
+    "progressAfterWait": 0
+  },
+  "scrolled": {
+    "progress": 39,
+    "chapter": 1,
+    "meaning": "The visible percentage follows document scroll position."
+  },
+  "reducedMotion": {
+    "mode": "reduced",
+    "chapter": 1,
+    "scrollNote": "02 / \u0627\u0644\u062d\u0631\u0643\u0629",
+    "meaning": "The actual Reduce motion control switches to the static presentation."
+  },
+  "blockedExternalRequests": [
+    {
+      "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+      "method": "POST",
+      "path": "/v1/environment"
+    }
+  ],
+  "pageErrors": [],
+  "screenshots": [
+    "landing-ar-rest.png",
+    "landing-ar-scroll-39.png",
+    "landing-ar-reduced-motion.png"
+  ],
+  "sourceSha256": {
+    "scripts/apex/test_landing_motion.mjs": "716104fa3f58ce90e8230514d82aab8524b953bf2e94d0df873a96476ad1576b",
+    "apps/web/src/components/apex/apex-cinematic-landing.tsx": "b92253418535c54a10b252b97081fbf2b8dd0b84ab6fdb9fd3982ab653e84c07",
+    "apps/web/src/app/globals.css": "4fb5f353b8b50e083c92f6a1e7634ae846d3c4a033453f23ceb245da1cd69494"
+  },
+  "limits": [
+    "Anonymous local route only. No sign-in, account, invitation or business action.",
+    "Configured Clerk GET assets only. All other external requests and all non-GET requests were blocked before transmission.",
+    "This test verifies idle, scroll and reduced-motion behavior. It does not measure refresh-rate smoothness or physical-device rendering."
+  ],
+  "runtime": {
+    "node": "v24.14.0",
+    "nodePath": "/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node",
+    "browser": "Playwright Chromium"
+  },
+  "command": "APEX_LANDING_MOTION_ORIGIN=http://localhost:3100 APEX_LANDING_MOTION_EVIDENCE=docs/07-handoff/evidence/apex-phase11-landing-motion-2026-12-23/scroll-retest-node24 CLERK_ASSET_ORIGIN=<configured origin; non-GET blocked> node scripts/apex/test_landing_motion.mjs"
+}

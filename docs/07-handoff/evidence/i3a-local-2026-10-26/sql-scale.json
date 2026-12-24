@@ -9,7 +9,7 @@
     {
       "operation": "/rpc/p5_list_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 4.657,
+      "serverExecutionP95Ms": 6.288,
       "targetP95Ms": 100,
       "responseBytes": 16670,
       "responseBudgetBytes": 32768,
@@ -18,7 +18,7 @@
     {
       "operation": "/rpc/p5_preview_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 11.132,
+      "serverExecutionP95Ms": 11.584,
       "targetP95Ms": 150,
       "responseBytes": 3821,
       "responseBudgetBytes": 24576,
@@ -27,7 +27,7 @@
     {
       "operation": "/rpc/p5_read_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 7.286,
+      "serverExecutionP95Ms": 8.379,
       "targetP95Ms": 100,
       "responseBytes": 4917,
       "responseBudgetBytes": 24576,
@@ -36,7 +36,7 @@
     {
       "operation": "/rpc/p5_dates_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 7.2,
+      "serverExecutionP95Ms": 7.558,
       "targetP95Ms": 100,
       "responseBytes": 4617,
       "responseBudgetBytes": 32768,
@@ -45,7 +45,7 @@
     {
       "operation": "/rpc/p5_step_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 11.388,
+      "serverExecutionP95Ms": 11.362,
       "targetP95Ms": 300,
       "responseBytes": 650,
       "responseBudgetBytes": 24576,

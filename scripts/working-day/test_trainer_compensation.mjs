@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
@@ -11,8 +11,12 @@ const root = resolve(import.meta.dirname, '../..');
 const temp = await mkdtemp(join(tmpdir(), 'academyos-ex22-'));
 const endpoint = '/api/trainer-compensation';
 const month = '2026-11';
+const s42VisualDir = process.env.APEX_S42_VISUAL_DIR ? resolve(process.env.APEX_S42_VISUAL_DIR) : null;
+const s43VisualDir = process.env.APEX_S43_VISUAL_DIR ? resolve(process.env.APEX_S43_VISUAL_DIR) : null;
 let fixture, browser;
 try {
+  if (s42VisualDir) await mkdir(s42VisualDir, { recursive: true });
+  if (s43VisualDir) await mkdir(s43VisualDir, { recursive: true });
   fixture = await ownerFixture(root, temp, { compensation: true });
   browser = await chromium.launch();
   for (const [index, locale] of ['en', 'ar'].entries()) {
@@ -33,6 +37,158 @@ try {
     const button = (page, en, ar) => page.getByRole('button', { name: t(en, ar), exact: true });
     const field = (page, en, ar) => page.getByLabel(t(en, ar), { exact: true });
     const combo = (page, en, ar) => page.getByRole('combobox', { name: t(en, ar), exact: true });
+    const sections = {
+      coverage: ['Arrival & coverage', 'الوصول والتغطية'],
+      terms: ['Terms', 'الشروط'],
+      run: ['Pay run', 'دفعة المستحقات'],
+      statement: ['Statements', 'الكشوفات'],
+    };
+    async function showSection(id) {
+      const link = owner.getByRole('link', { name: t(...sections[id]), exact: true });
+      await link.click();
+      await expect(owner).toHaveURL(new RegExp(`[?&]section=${id}(?:&|$)`));
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      return link;
+    }
+    async function setTheme(theme) {
+      const dark = await owner.locator('body').evaluate(el => el.classList.contains('dark'));
+      if (dark !== (theme === 'dark')) {
+        await button(owner, theme === 'dark' ? 'Dark mode' : 'Light mode', theme === 'dark' ? 'الوضع الداكن' : 'الوضع الفاتح').click();
+      }
+      if (theme === 'dark') await expect(owner.locator('body')).toHaveClass(/dark/);
+      else await expect(owner.locator('body')).not.toHaveClass(/dark/);
+    }
+    async function captureTaskMatrix() {
+      if (!s42VisualDir) return;
+      for (const id of ['coverage', 'terms', 'run', 'statement']) {
+        await showSection(id);
+        for (const [size, width, height] of [['1440', 1440, 900], ['390', 390, 844]]) {
+          await owner.setViewportSize({ width, height });
+          for (const theme of ['light', 'dark']) {
+            await setTheme(theme);
+            await owner.mouse.move(0, 0);
+            const layout = await owner.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+            assert.ok(layout.document <= layout.viewport + 1, `${locale} ${id} ${size}px ${theme} has no document overflow: ${JSON.stringify(layout)}`);
+            const taskTop = (await owner.getByRole('navigation', { name: t('Trainer tasks', 'مهام المدربين') }).boundingBox())?.y;
+            const monthField = field(owner, 'Month', 'الشهر');
+            const monthTop = await monthField.isVisible() ? (await monthField.boundingBox())?.y : undefined;
+            assert.ok(taskTop !== undefined && (monthTop === undefined || taskTop < monthTop),
+              `${locale} ${id} ${size}px ${theme} keeps the task controls first`);
+            if (id === 'terms') assert.equal(monthTop, undefined, `${locale} Terms hides the irrelevant month filter`);
+            await owner.evaluate(() => document.querySelector('.app-scene .main > main')?.scrollTo(0, 0));
+            await owner.screenshot({ path: resolve(s42VisualDir, `task-${id}-${locale}-${size}-${theme}.png`) });
+            if (id === 'terms') {
+              const termsHeading = owner.getByRole('heading', { name: t('Effective contract', 'العقد الساري'), exact: true });
+              await termsHeading.scrollIntoViewIfNeeded();
+              await expect(termsHeading).toBeInViewport();
+              await owner.screenshot({ path: resolve(s42VisualDir, `terms-detail-${locale}-${size}-${theme}.png`) });
+              const saveTerms = button(owner, 'Save terms', 'حفظ شروط العقد');
+              await saveTerms.scrollIntoViewIfNeeded();
+              await expect(saveTerms).toBeInViewport();
+              const saveBounds = await saveTerms.boundingBox();
+              const bottomNavigation = owner.locator('.workspace-bottom-nav');
+              if (await bottomNavigation.isVisible()) {
+                const navBounds = await bottomNavigation.boundingBox();
+                assert.ok(saveBounds && navBounds && saveBounds.y + saveBounds.height <= navBounds.y,
+                  `${locale} ${size}px ${theme} keeps Save terms above the mobile navigation`);
+              }
+              await owner.screenshot({ path: resolve(s42VisualDir, `terms-action-${locale}-${size}-${theme}.png`) });
+            }
+          }
+        }
+      }
+      await owner.setViewportSize({ width: 1440, height: 900 });
+      await setTheme('light');
+    }
+    async function captureApprovedStatement() {
+      await showSection('statement');
+      if (!s42VisualDir) return;
+      for (const [size, width, height] of [['1440', 1440, 900], ['390', 390, 844]]) {
+        await owner.setViewportSize({ width, height });
+        for (const theme of ['light', 'dark']) {
+          await setTheme(theme);
+          if (size === '390') {
+            await expect(owner.locator('.apex-compensation-workspace .apex-ledger-scroll-hint:visible'))
+              .toHaveText(t('Swipe the table to see all columns.', 'مرّر الجدول أفقياً لعرض كل الأعمدة.'));
+            const ledgerViewport = owner.locator('.apex-ledger-scroll:visible').first();
+            await expect(ledgerViewport).toHaveAttribute('tabindex', '0');
+            const dimensions = await ledgerViewport.evaluate(element => ({ client: element.clientWidth, scroll: element.scrollWidth }));
+            assert.ok(dimensions.scroll > dimensions.client, `${locale} phone approved statement has accessible horizontal overflow`);
+            await ledgerViewport.focus();
+            await expect(ledgerViewport).toBeFocused();
+            await ledgerViewport.press(locale === 'ar' ? 'ArrowLeft' : 'ArrowRight');
+            await expect.poll(() => ledgerViewport.evaluate(element => Math.abs(element.scrollLeft))).toBeGreaterThan(0);
+            await ledgerViewport.evaluate(element => { element.scrollLeft = 0; element.blur(); });
+          }
+          await owner.screenshot({ path: resolve(s42VisualDir, `approved-statement-${locale}-${size}-${theme}.png`) });
+        }
+      }
+      await owner.setViewportSize({ width: 1440, height: 900 });
+      await setTheme('light');
+    }
+    async function captureRunState(state, visibleStatus) {
+      if (!s43VisualDir) return;
+      if (!new RegExp(`[?&]section=run(?:&|$)`).test(owner.url())) await showSection('run');
+      const ledger = owner.locator('.apex-compensation-workspace .apex-ledger-card:not([hidden])');
+      await expect(ledger).toBeVisible();
+      await expect(ledger).toContainText(t(visibleStatus.en, visibleStatus.ar));
+      const prepareCard = owner.locator('.apex-compensation-workspace section.apex-planning-card')
+        .filter({ has: owner.getByRole('heading', { name: t('Prepare earnings', 'تجهيز المستحقات'), exact: true }) });
+      await expect(prepareCard).toBeVisible();
+      const [runBounds, prepareBounds] = await Promise.all([ledger.boundingBox(), prepareCard.boundingBox()]);
+      assert.ok(runBounds && prepareBounds && runBounds.y < prepareBounds.y,
+        `${locale} shows the current compensation run before the repeat-prepare action`);
+      for (const [size, width, height] of [['1440', 1440, 900], ['390', 390, 844]]) {
+        await owner.setViewportSize({ width, height });
+        for (const theme of ['light', 'dark']) {
+          await setTheme(theme);
+          if (size === '390') {
+            await expect(owner.locator('.apex-compensation-workspace .apex-ledger-scroll-hint:visible'))
+              .toHaveText(t('Swipe the table to see all columns.', 'مرّر الجدول أفقياً لعرض كل الأعمدة.'));
+          }
+          await owner.evaluate(() => document.querySelector('.app-scene .main > main')?.scrollTo(0, 0));
+          await owner.mouse.move(0, 0);
+          const layout = await owner.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+          assert.ok(layout.document <= layout.viewport + 1, `${locale} run ${state} ${size}px ${theme} has no document overflow`);
+          await owner.screenshot({ path: resolve(s43VisualDir, `run-${state}-${locale}-${size}-${theme}.png`) });
+          await ledger.scrollIntoViewIfNeeded();
+          await expect(ledger).toBeInViewport();
+          await owner.screenshot({ path: resolve(s43VisualDir, `run-${state}-ledger-${locale}-${size}-${theme}.png`) });
+          if (size === '390') {
+            const ledgerViewport = owner.locator('.apex-ledger-scroll:visible').first();
+            await expect(ledgerViewport).toHaveAttribute('tabindex', '0');
+            await expect(ledgerViewport).toHaveAttribute('aria-label', t('Earning lines', 'تفاصيل المستحقات'));
+            const dimensions = await ledgerViewport.evaluate(element => ({ client: element.clientWidth, scroll: element.scrollWidth }));
+            assert.ok(dimensions.scroll > dimensions.client, `${locale} phone ledger is horizontally scrollable: ${JSON.stringify(dimensions)}`);
+            const sessionButton = ledgerViewport.locator('tbody button').first();
+            if (await sessionButton.count()) {
+              assert.equal(await sessionButton.evaluate(element => getComputedStyle(element).whiteSpace), 'nowrap',
+                `${locale} phone session action does not break names across lines`);
+            }
+            await ledgerViewport.focus();
+            await expect(ledgerViewport).toBeFocused();
+            await ledgerViewport.press(locale === 'ar' ? 'ArrowLeft' : 'ArrowRight');
+            await expect.poll(() => ledgerViewport.evaluate(element => Math.abs(element.scrollLeft))).toBeGreaterThan(0);
+            await ledgerViewport.evaluate(element => { element.scrollLeft = 0; element.blur(); });
+          }
+          if (state === 'adjusted' && size === '390') {
+            const payoutButton = button(owner, 'Record payout', 'تسجيل الدفعة');
+            await payoutButton.scrollIntoViewIfNeeded();
+            await expect(payoutButton).toBeInViewport();
+            const payoutBounds = await payoutButton.boundingBox();
+            const bottomNavigation = owner.locator('.workspace-bottom-nav');
+            if (await bottomNavigation.isVisible()) {
+              const navBounds = await bottomNavigation.boundingBox();
+              assert.ok(payoutBounds && navBounds && payoutBounds.y + payoutBounds.height <= navBounds.y,
+                `${locale} adjusted payout action stays above mobile navigation`);
+            }
+            await owner.screenshot({ path: resolve(s43VisualDir, `run-adjusted-action-${locale}-${theme}.png`) });
+          }
+        }
+      }
+      await owner.setViewportSize({ width: 1440, height: 900 });
+      await setTheme('light');
+    }
     const idle = page => expect(page.getByText(t('Loading or saving…', 'جارٍ التحميل أو الحفظ…'), { exact: true })).toBeHidden();
     const main = page => page.locator('main.journey-card');
     const commandBody = (action, fields, operation = randomUUID()) => ({ action, operation, ...fields });
@@ -89,20 +245,54 @@ try {
       action: 'context', view, period, ...(selectedStaff ? { staff: selectedStaff } : {}),
     }, 200, selectedAcademy);
     const payCall = (fields, selectedAcademy = academy) => call(owner, fields, 200, selectedAcademy);
-    async function chooseMonth(page) {
-      await idle(page);
+    async function chooseMonth(page, optional = false) {
       const control = field(page, 'Month', 'الشهر');
+      if (optional && (await control.count()) === 0) return;
+      await expect(control).toBeVisible();
+      await idle(page);
       if (await control.inputValue() !== month) await control.fill(month);
       await idle(page);
     }
     async function selectTrainer() {
-      await chooseMonth(owner);
-      await combo(owner, 'Trainer', 'المدرب').selectOption(trainer);
-      await expect(button(owner, 'Prepare earnings', 'تجهيز المستحقات')).toBeEnabled();
+      await expect(combo(owner, 'Trainer', 'المدرب')).toBeVisible();
+      await chooseMonth(owner, true);
+      const control = combo(owner, 'Trainer', 'المدرب');
+      if (await control.inputValue() !== trainer) await control.selectOption(trainer);
+      try { await expect(control).toHaveValue(trainer); }
+      catch (cause) {
+        const alerts = await owner.getByRole('alert').allTextContents();
+        const probe = await owner.request.post(fixture.origin + endpoint, {
+          headers: { origin: fixture.origin }, data: { academy, action: 'context', view: 'owner', month, staff: trainer },
+        });
+        throw new Error(`Trainer selection failed at ${owner.url()}; alerts=${JSON.stringify(alerts)}; direct HTTP ${probe.status()}; ${cause instanceof Error ? cause.message : String(cause)}`);
+      }
     }
 
-    await owner.goto(`${workspace}/trainer-compensation`);
-    await expect(owner).toHaveURL(`${workspace}/trainer-compensation`);
+    await owner.goto(`${workspace}/trainer-compensation?month=${month}`);
+    await expect(owner).toHaveURL(`${workspace}/trainer-compensation?month=${month}`);
+    await expect(owner.getByRole('heading', { level: 1, name: t('Compensation', 'تعويضات المدربين'), exact: true })).toBeVisible();
+    await expect(owner.locator('.apex-compensation-filters')).toBeVisible();
+    const ownerHeaderOrder = await owner.locator('.apex-compensation-workspace').evaluate(root => {
+      const finance = root.querySelector('nav.apex-compensation-sections');
+      const heading = root.querySelector('header.apex-compensation-heading');
+      const tasks = root.querySelector('nav.apex-compensation-tabs');
+      const filters = root.querySelector('.apex-compensation-filters');
+      return {
+        order: [finance, heading, tasks].map(element => Array.prototype.indexOf.call(root.children, element)),
+        backgroundImage: heading ? getComputedStyle(heading).backgroundImage : null,
+        padding: heading ? getComputedStyle(heading).padding : null,
+        filtersCard: filters ? {
+          backgroundColor: getComputedStyle(filters).backgroundColor,
+          padding: getComputedStyle(filters).padding,
+          borderWidth: getComputedStyle(filters).borderTopWidth,
+          boxShadow: getComputedStyle(filters).boxShadow,
+        } : null,
+      };
+    });
+    assert.deepEqual(ownerHeaderOrder, {
+      order: [0, 1, 2], backgroundImage: 'none', padding: '0px',
+      filtersCard: { backgroundColor: 'rgba(0, 0, 0, 0)', padding: '0px', borderWidth: '0px', boxShadow: 'none' },
+    });
     await selectTrainer();
     await call(earner, { action: 'context', view: 'owner', month }, 403);
     await call(earner, { action: 'context', view: 'trainer', month, staff: other }, 422);
@@ -114,14 +304,28 @@ try {
       await field(owner, 'Session rate', 'أجر الجلسة').fill(rate);
       await clickCommand(owner, 'terms', button(owner, 'Save terms', 'حفظ شروط العقد'));
     }
+    await captureTaskMatrix();
+    // Capture the route switch itself after the screen matrix so the browser
+    // history assertion always has an explicit, current two-entry sequence.
+    await showSection('run');
+    await showSection('statement');
+    await owner.goBack();
+    await expect(owner).toHaveURL(new RegExp(`[?&]section=run(?:&|$)`));
+    await expect(owner.getByRole('link', { name: t(...sections.run), exact: true })).toHaveAttribute('aria-current', 'page');
+    await owner.goForward();
+    await expect(owner).toHaveURL(new RegExp(`[?&]section=statement(?:&|$)`));
+    await showSection('terms');
     const coverageForm = day => owner.locator('article').filter({ has: owner.getByRole('heading', { name: new RegExp(day) }) });
+    await showSection('coverage');
     const cancelled = coverageForm(events.cancelled.day);
     await expect(cancelled.getByRole('button', { name: t('Save attendance', 'حفظ الحضور') })).toBeDisabled();
     await call(owner, commandBody('coverage', { event: foreign.events.overnight.id, staff: trainer, status: 'present', version: 0 }), 403);
     const missingOriginal = randomUUID();
     assert.equal((await call(owner, commandBody('operation', {}, missingOriginal))).cancelled, true);
     await call(owner, commandBody('prepare', { staff: trainer, month }, missingOriginal), 409);
+    await showSection('run');
     await clickCommand(owner, 'prepare', button(owner, 'Prepare earnings', 'تجهيز المستحقات'), 409);
+    await showSection('coverage');
 
     for (const [key, status] of [['overnight', 'present'], ['short', 'present'], ['substitute', 'present'], ['absent', 'absent']]) {
       const form = coverageForm(events[key].day);
@@ -129,12 +333,16 @@ try {
       if (status === 'present') await form.getByRole('combobox', { name: t('Actual trainer', 'المدرب الفعلي'), exact: true }).selectOption(trainer);
       await clickCommand(owner, 'coverage', form.getByRole('button', { name: t('Save attendance', 'حفظ الحضور'), exact: true }));
     }
+    await showSection('run');
     const preparation = await recoverLostReply('prepare', button(owner, 'Prepare earnings', 'تجهيز المستحقات'));
     await selectTrainer();
+    await captureRunState('prepared', { en: 'Ready for review', ar: 'جاهزة للمراجعة' });
     const firstEarning = owner.locator('table tbody tr').first().getByRole('button');
     await firstEarning.click();
+    await expect(owner).toHaveURL(new RegExp(`[?&]section=coverage(?:&|$)`));
     await expect(button(owner, 'Back to earnings review', 'العودة إلى مراجعة المستحقات')).toBeFocused();
     await button(owner, 'Back to earnings review', 'العودة إلى مراجعة المستحقات').click();
+    await expect(owner).toHaveURL(new RegExp(`[?&]section=run(?:&|$)`));
     await expect(firstEarning).toBeFocused();
     const audit = await fixture.db({ action: 'compensation_audit', academy, operation: preparation.operation });
     assert.ok(audit.lines >= 3);
@@ -184,6 +392,11 @@ try {
     const approved = (await context(owner, 'owner', trainer)).run;
     assert.equal(approved.approved, 34000);
     assert.equal(approved.payable, 34000);
+    await showSection('statement');
+    await expect(owner.getByRole('heading', { name: t('Approved earnings statement', 'كشف المستحقات المعتمد'), exact: true })).toBeVisible();
+    await expect(owner.locator('.apex-compensation-workspace .apex-ledger-card:not([hidden])')).toContainText('340.00');
+    await showSection('run');
+    await captureRunState('approved', { en: 'Approved', ar: 'معتمدة' });
 
     await earner.goto(`${workspace}/trainer/home`);
     await earner.getByRole('link', { name: t('My earnings', 'مستحقاتي'), exact: true }).click();
@@ -233,9 +446,17 @@ try {
     const statement = await context(earner, 'trainer');
     assert.equal(statement.run.approved, statement.run.payable + statement.run.payouts.reduce((sum, p) => sum + p.amount, 0));
     assert.doesNotMatch(JSON.stringify(statement), /Fictional internal|Owner verified the sources/);
+    await captureRunState('adjusted', { en: 'Approved', ar: 'معتمدة' });
+    await captureApprovedStatement();
+    await expect(owner.getByRole('heading', { name: t('Approved earnings statement', 'كشف المستحقات المعتمد'), exact: true })).toBeVisible();
+    await expect(owner.locator('.apex-compensation-workspace .apex-ledger-card:not([hidden])')).toContainText(t('Approved after corrections', 'المعتمد بعد التصحيحات'));
+    await expect(owner.locator('.apex-compensation-workspace .apex-ledger-card:not([hidden])')).toContainText('320.00');
+    await expect(owner.locator('.apex-compensation-workspace .apex-ledger-card:not([hidden])')).toContainText(t('Still owed', 'المتبقي للدفع'));
+    await showSection('run');
     await earner.reload();
     await chooseMonth(earner);
-    await expect(main(earner)).toContainText(t('Approved after corrections: 320.00 · Paid: 200.00 · Still owed: 120.00', 'المعتمد بعد التصحيحات: 320.00 · المدفوع: 200.00 · المتبقي للدفع: 120.00'));
+    for (const label of [t('Approved after corrections', 'المعتمد بعد التصحيحات'), t('Paid', 'المدفوع'), t('Still owed', 'المتبقي للدفع')]) await expect(main(earner)).toContainText(label);
+    for (const amount of ['320.00', '200.00', '120.00']) await expect(main(earner)).toContainText(amount);
     const pdfBody = { action: 'payslip', view: 'trainer', run: approved.id, locale };
     const [download, pdfResponse] = await Promise.all([
       earner.waitForEvent('download'), waitAction(earner, 'payslip'),

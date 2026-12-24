@@ -1,0 +1,59 @@
+{
+  "recordedAt": "2026-12-19T22:38:05Z",
+  "phase": "11.6",
+  "story": "C3 cross-ledger finance scope and return",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "workingTree": "existing dirty checkout; no files staged"
+  },
+  "environment": {
+    "runtime": "Node 24.14.0",
+    "browser": "local Playwright Chromium",
+    "database": "disposable PostgreSQL fixture, destroyed after each run",
+    "application": "fixture-built local Next routes and current repository handlers"
+  },
+  "command": "APEX_CROSS_LEDGER_EVIDENCE=docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger /Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node scripts/working-day/test_cross_ledger_finance.mjs",
+  "result": "passed",
+  "variants": [
+    { "locale": "en", "viewport": "1440x900", "result": "passed" },
+    { "locale": "ar", "viewport": "390x844", "direction": "rtl", "result": "passed" }
+  ],
+  "actualSyntheticActors": ["Platform Owner", "Academy Owner", "Guardian", "Trainer"],
+  "verified": [
+    "Platform Owner assigned the fictional published plan and read the selected academy subscription.",
+    "The Platform Owner opened the same academy from the portfolio or full academy selector and returned to the originating view with focus restored.",
+    "The Academy Owner issued a synthetic prepaid invoice and submitted fictional image proof; the invoice remained unpaid while the claim awaited review.",
+    "The Academy Owner granted the Guardian billing scope, issued a fictional family bill, and posted a fictional 10.00 receipt allocation.",
+    "The family statement reached zero due with 10.00 recorded in the family ledger.",
+    "A separate fictional 5.00 Trainer payout left the approved Trainer balance at 5.00; the family receipt left that Trainer balance and the academy subscription unchanged.",
+    "The family receipt did not settle the prepaid subscription invoice.",
+    "Guardian platform-context read, Trainer Owner-compensation read, and Trainer family-statement read were each denied with HTTP 403.",
+    "Platform overview, Academy Owner billing, and Guardian billing had no horizontal viewport overflow; no non-hydration page errors were observed."
+  ],
+  "limits": [
+    "Both runs used synthetic identities, records, proof and internal payout entries in disposable data only.",
+    "No external payment provider, email delivery, live customer record, staging account, or real transfer was used.",
+    "This C3 run covers English desktop and Arabic RTL mobile in the fixture's default light theme. It does not verify this complete cross-ledger chain in dark theme, on a physical device, or when hosted.",
+    "The four-actor fixture proves local handler and rendered-workspace behavior. It does not establish Owner acceptance or completion of the remaining Phase 11 cases."
+  ],
+  "screenshots": [
+    "guardian-billing-en-1440.png",
+    "owner-billing-en-1440.png",
+    "platform-overview-en-1440.png",
+    "guardian-billing-ar-390.png",
+    "owner-billing-ar-390.png",
+    "platform-overview-ar-390.png"
+  ],
+  "sourceSha256": {
+    "scripts/working-day/test_cross_ledger_finance.mjs": "6566fb3d1d55bbe1cd6ae71059eb1b46f5d5118e5fcf6e1ec4d0557fb804d2bf",
+    "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "5a08ca6d23f400b816e4ee397df69471f92be1a0f7997a073948e5147a68b30d",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "b082caa1611316e330bfeebe09f68edb7d3407784fb6118fe3d21be2350389d4",
+    "apps/web/src/components/billing-workspace.tsx": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3",
+    "apps/web/src/components/trainer-compensation-workspace.tsx": "e8845f70b9d3a15abf9bb4e79af52cff59020e2e2c8c7738eeec53b6d19103a6",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/app/api/billing/route.ts": "a3e00f0af206ee2510144e61f416359986357d93e62c13efa81e8e82930f2373",
+    "apps/web/src/app/api/trainer-compensation/route.ts": "0d6d2ddd7a697a54ff2141b745d6d602d6c95197c8157e5423b4a7ac083c840b"
+  }
+}

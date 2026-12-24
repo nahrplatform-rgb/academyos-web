@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 
 type SportKey = 'football' | 'swimming';
 
@@ -40,6 +40,7 @@ const CHAPTER_PROGRESS = [0, 0.27, 0.56, 0.88] as const;
 export default function ApexCinematicLanding({ locale, ready }: Props) {
   const ar = locale === 'ar';
   const filmRef = useRef<HTMLElement | null>(null);
+  const reducedMotionAnchorRef = useRef<number | null>(null);
   const [filmProgress, setFilmProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [sport, setSport] = useState<SportKey>('football');
@@ -48,6 +49,12 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
   const [playing, setPlaying] = useState(false);
   const [activeNodeId, setActiveNodeId] = useState('scheduling');
   const [previewPreset, setPreviewPreset] = useState<'signature' | 'hybrid' | 'midnight'>('signature');
+
+  useLayoutEffect(() => {
+    if (!reducedMotion || reducedMotionAnchorRef.current === null) return;
+    window.scrollTo({ top: reducedMotionAnchorRef.current, behavior: 'instant' });
+    reducedMotionAnchorRef.current = null;
+  }, [reducedMotion]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -70,7 +77,8 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
       const el = filmRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const scrollable = el.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
       const raw = Math.min(1, Math.max(0, -rect.top / scrollable));
       setFilmProgress(raw);
     };
@@ -102,6 +110,18 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
     return 0;
   }, [filmProgress]);
 
+  const story = ar ? [
+    ['رياضات مختلفة.', 'نظام واحد متكامل.', 'نظّم التدريب واللاعبين والمدربين والماليات في مكان واحد لكل الأعمار والمستويات.'],
+    ['كل حركة.', 'هدف أكبر.', 'رياضتان وطموح واحد: مساعدة كل رياضي على التقدّم.'],
+    ['وراء كل رياضي.', 'منظومة تشغيل متكاملة.', 'تجتمع الحصص والأفراد والموارد والسجلات في تجربة واحدة.'],
+    ['تعرّف على', 'AcademyOS.', 'أبيكس سيجنتشر. تجربة التشغيل وراء اللعبة.'],
+  ] : [
+    ['Different sports.', 'One powerful system.', 'Manage training, athletes, coaches and finances in one connected workspace, for every age and every level.'],
+    ['Every movement.', 'A greater purpose.', 'Two disciplines. One ambition: helping every athlete move forward.'],
+    ['Behind every athlete.', 'An entire operation.', 'Sessions, people, resources and records converge into one connected experience.'],
+    ['Meet', 'AcademyOS.', 'Apex Signature. The operating experience behind the game.'],
+  ];
+  const [headline, emphasis, description] = story[chapter];
   const chapters = useMemo(
     () =>
       ar
@@ -611,8 +631,8 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
   function handleChapterSelect(targetProgress: number) {
     setFilmProgress(targetProgress);
     const el = filmRef.current;
-    if (!el || reducedMotion) return;
-    const top = el.offsetTop;
+    if (!el || reducedMotion || el.offsetHeight <= window.innerHeight) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
     const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
     window.scrollTo({
       top: top + scrollable * targetProgress,
@@ -663,9 +683,10 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
         </nav>
 
         <div className="apex-landing-actions">
-          <Link className="apex-lang-btn" href={ar ? '/en' : '/ar'} hrefLang={ar ? 'en' : 'ar'}>
+          {/* A document transition keeps Back to a fragment and its original document language together. */}
+          <a className="apex-lang-btn" href={ar ? '/en' : '/ar'} hrefLang={ar ? 'en' : 'ar'}>
             {ar ? 'English' : 'العربية'}
-          </Link>
+          </a>
           {ready ? (
             <Link className="button apex-cta" href={`/${locale}/sign-in`}>
               <span>{ar ? 'تسجيل الدخول' : 'Sign in'}</span>
@@ -673,13 +694,13 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
             </Link>
           ) : (
             <span className="apex-setup-badge" role="status">
-              {ar ? 'إعداد الخدمة قيد التنفيذ' : 'Setup in progress'}
+              {ar ? 'جارٍ الإعداد' : 'Setup in progress'}
             </span>
           )}
         </div>
       </header>
 
-      <main id="main-landing">
+      <main id="main-landing" tabIndex={-1}>
         <section
           ref={filmRef}
           id="film"
@@ -689,30 +710,15 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
         >
           <div className="apex-film-stage" data-chapter={chapter}>
             <div className="apex-film-backdrop" aria-hidden="true">
-              <svg className="apex-film-grid" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice">
-                <defs>
-                  <radialGradient id="apexGlow" cx="50%" cy="42%" r="55%">
-                    <stop offset="0%" stopColor="#6755e7" stopOpacity="0.28" />
-                    <stop offset="55%" stopColor="#2656e8" stopOpacity="0.12" />
-                    <stop offset="100%" stopColor="#11131c" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <rect width="1200" height="720" fill="url(#apexGlow)" />
-                <circle cx="600" cy="360" r="240" stroke="#9ecaed" strokeOpacity="0.12" fill="none" strokeDasharray="6 8" />
-                <circle cx="600" cy="360" r="370" stroke="#d9f36b" strokeOpacity="0.08" fill="none" />
-                <path d="M90 540 C320 420 880 420 1110 540" stroke="#9ecaed" strokeOpacity="0.16" fill="none" />
-                <path d="M140 180 L1060 180" stroke="#ffffff" strokeOpacity="0.06" />
-              </svg>
+              <div className="apex-film-image" />
             </div>
 
             <div className="apex-film-copy">
               <p className="apex-eyebrow">
                 {ar ? 'أبيكس سيجنتشر / كرة القدم + السباحة' : 'Apex Signature / Football + Swimming'}
               </p>
-              <h1>{ar ? 'أكاديميتك، في مكان واحد.' : 'Your academy, connected.'}</h1>
-              <p className="apex-film-sub">
-                {ar ? 'رياضات مختلفة. نظام واحد متكامل.' : 'Different sports. One powerful system.'}
-              </p>
+              <h1>{headline} <span>{emphasis}</span></h1>
+              <p className="apex-film-sub">{description}</p>
 
               <div className="apex-age-pills" aria-label={ar ? 'الفئات العمرية' : 'Age groups'}>
                 <span>{ar ? 'أطفال' : 'Children'}</span>
@@ -735,8 +741,8 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
                   <>
                     <p className="notice apex-film-notice">
                       {ar
-                        ? 'تسجيل الدخول غير متاح حالياً. إعداد الخدمة لم يكتمل بعد.'
-                        : 'Sign-in is not available yet. Service setup is still in progress.'}
+                        ? 'تسجيل الدخول غير متاح حتى يكتمل الإعداد.'
+                        : 'Sign-in is unavailable until setup is complete.'}
                     </p>
                     <a className="apex-cta-ghost" href="#workflows">
                       {ar ? 'استكشف التجربة' : 'Explore experience'}
@@ -746,7 +752,12 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
               </div>
             </div>
 
-            <div className="apex-film-reveal" aria-hidden="true">
+            <div className="apex-film-scenes">
+              <div className="apex-sport-pair" aria-hidden="true">
+                <span>{ar ? 'كرة القدم / 01' : 'Football / 01'}</span>
+                <span>{ar ? 'السباحة / 02' : 'Swimming / 02'}</span>
+              </div>
+              <div className="apex-film-reveal" aria-hidden="true">
               <div className="apex-screen-frame">
                 <div className="apex-frame-bar">
                   <span className="apex-frame-dots">
@@ -785,13 +796,7 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
               </div>
             </div>
 
-            <div className="apex-sport-badge is-start">
-              <i aria-hidden="true" />
-              <span>{ar ? 'كرة القدم / 01' : 'Football / 01'}</span>
-            </div>
-            <div className="apex-sport-badge is-end">
-              <span>{ar ? 'السباحة / 02' : 'Swimming / 02'}</span>
-              <i aria-hidden="true" />
+              <small className="apex-still-credit">{ar ? 'صور توضيحية مُولّدة' : 'Concept motion / generated stills'}</small>
             </div>
 
             <div className="apex-film-controls">
@@ -811,6 +816,7 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
                   <button
                     key={item.label}
                     type="button"
+                    aria-pressed={chapter === idx}
                     className={chapter === idx ? 'is-active' : undefined}
                     onClick={() => handleChapterSelect(item.target)}
                   >
@@ -821,18 +827,24 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
 
               <div className="apex-film-meta">
                 <span className="apex-scroll-note">
-                  {ar ? `التمرير للتشغيل · ${percent}%` : `Scroll to play · ${percent}%`}
+                  {reducedMotion ? chapters[chapter].label : ar ? `التمرير للتشغيل · ${percent}%` : `Scroll to play · ${percent}%`}
                 </span>
                 <button
                   type="button"
                   className="apex-motion-btn"
                   aria-pressed={reducedMotion}
                   onClick={() => {
-                    setReducedMotion((prev) => {
-                      const next = !prev;
-                      if (next) setPlaying(false);
-                      return next;
-                    });
+                    const next = !reducedMotion;
+                    if (next) {
+                      setPlaying(false);
+                      const film = filmRef.current;
+                      reducedMotionAnchorRef.current = film
+                        ? film.getBoundingClientRect().top + window.scrollY
+                        : null;
+                      setReducedMotion(true);
+                    } else {
+                      setReducedMotion(false);
+                    }
                   }}
                 >
                   {ar ? (reducedMotion ? 'تفعيل الحركة' : 'تقليل الحركة') : reducedMotion ? 'Motion reduced' : 'Reduce motion'}
@@ -966,7 +978,22 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
                   key={wf.id}
                   type="button"
                   role="tab"
+                  id={`workflow-tab-${idx}`}
+                  aria-controls="workflow-content"
+                  tabIndex={workflowIndex === idx ? 0 : -1}
                   aria-selected={workflowIndex === idx}
+                  onKeyDown={event => {
+                    const count = workflows[sport].length;
+                    const delta = ar ? -1 : 1;
+                    const next = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 :
+                      event.key === 'ArrowRight' ? (idx + delta + count) % count :
+                      event.key === 'ArrowLeft' ? (idx - delta + count) % count : null;
+                    if (next === null) return;
+                    event.preventDefault();
+                    const tab = document.getElementById(`workflow-tab-${next}`);
+                    tab?.click();
+                    tab?.focus();
+                  }}
                   onClick={() => {
                     setWorkflowIndex(idx);
                     setStepIndex(0);
@@ -977,7 +1004,7 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
               ))}
             </div>
 
-            <div className="apex-workflow-box">
+            <div className="apex-workflow-box" id="workflow-content" role="tabpanel" aria-labelledby={`workflow-tab-${workflowIndex}`}>
               <div className="apex-workflow-visual">
                 <div className="apex-demo-mock">
                   <div className="apex-demo-mock-head">
@@ -1204,21 +1231,24 @@ export default function ApexCinematicLanding({ locale, ready }: Props) {
                 <div className="apex-studio-chips" role="group" aria-label={ar ? 'أمثلة أنماط المظهر' : 'Appearance preset preview'}>
                   <button
                     type="button"
-                    className={previewPreset === 'signature' ? 'is-selected' : undefined}
+                    aria-pressed={previewPreset === 'signature'}
+                  className={previewPreset === 'signature' ? 'is-selected' : undefined}
                     onClick={() => setPreviewPreset('signature')}
                   >
                     {ar ? 'سيجنتشر' : 'Signature'}
                   </button>
                   <button
                     type="button"
-                    className={previewPreset === 'hybrid' ? 'is-selected' : undefined}
+                    aria-pressed={previewPreset === 'hybrid'}
+                  className={previewPreset === 'hybrid' ? 'is-selected' : undefined}
                     onClick={() => setPreviewPreset('hybrid')}
                   >
                     {ar ? 'هايبرد' : 'Hybrid'}
                   </button>
                   <button
                     type="button"
-                    className={previewPreset === 'midnight' ? 'is-selected' : undefined}
+                    aria-pressed={previewPreset === 'midnight'}
+                  className={previewPreset === 'midnight' ? 'is-selected' : undefined}
                     onClick={() => setPreviewPreset('midnight')}
                   >
                     {ar ? 'ليلي' : 'Midnight'}

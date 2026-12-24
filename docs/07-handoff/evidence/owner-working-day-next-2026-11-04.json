@@ -36,9 +36,9 @@
       "registers": 2,
       "roster": 18
     },
-    "homeMs": 275,
-    "calendarMs": 153,
-    "dateMs": 171,
+    "homeMs": 413,
+    "calendarMs": 231,
+    "dateMs": 222,
     "onlineEntry": [
       [
         "experience",
@@ -56,11 +56,11 @@
         200
       ]
     ],
-    "firstPrepareMs": 223,
-    "selectReviewSaveMs": 751,
+    "firstPrepareMs": 326,
+    "selectReviewSaveMs": 813,
     "offlinePostRequests": 0,
-    "offlineRestartMs": 200,
-    "originalReplayMs": 112,
+    "offlineRestartMs": 287,
+    "originalReplayMs": 164,
     "replay": {
       "exactWire": true,
       "marks": 18,
@@ -143,21 +143,21 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1529
+        "responseBytes": 1514
       },
       {
         "route": "experience",
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 4537
+        "responseBytes": 4486
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 3007
+        "responseBytes": 2995
       },
       {
         "route": "fixture-key",
@@ -171,28 +171,28 @@
         "action": "manifest",
         "requestBytes": 146,
         "status": 200,
-        "responseBytes": 1194
+        "responseBytes": 1188
       },
       {
         "route": "register-download",
         "action": "page",
         "requestBytes": 633,
         "status": 200,
-        "responseBytes": 3869
+        "responseBytes": 3863
       },
       {
         "route": "register-download",
         "action": "complete",
         "requestBytes": 672,
         "status": 200,
-        "responseBytes": 1211
+        "responseBytes": 1205
       },
       {
         "route": "register-download",
         "action": "manifest",
         "requestBytes": 208,
         "status": 200,
-        "responseBytes": 1193
+        "responseBytes": 1187
       },
       {
         "route": "register-dispatch",
@@ -213,21 +213,21 @@
         "action": "manifest",
         "requestBytes": 146,
         "status": 200,
-        "responseBytes": 1195
+        "responseBytes": 1189
       },
       {
         "route": "register-download",
         "action": "page",
         "requestBytes": 634,
         "status": 200,
-        "responseBytes": 3952
+        "responseBytes": 3946
       },
       {
         "route": "register-download",
         "action": "complete",
         "requestBytes": 674,
         "status": 200,
-        "responseBytes": 1213
+        "responseBytes": 1207
       },
       {
         "route": "fixture-key",
@@ -290,14 +290,14 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1995
+        "responseBytes": 1974
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 727
+        "responseBytes": 715
       },
       {
         "route": "planning",
@@ -318,42 +318,42 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "experience",
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1993
+        "responseBytes": 1972
       },
       {
         "route": "experience",
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 5106
+        "responseBytes": 5047
       },
       {
         "route": "programs",
         "action": "read",
         "requestBytes": 126,
         "status": 200,
-        "responseBytes": 901
+        "responseBytes": 889
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "planning",
         "action": "dates",
         "requestBytes": 87,
         "status": 200,
-        "responseBytes": 5892
+        "responseBytes": 5742
       },
       {
         "route": "planning",
@@ -374,7 +374,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "planning",
@@ -402,21 +402,21 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "experience",
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 5106
+        "responseBytes": 5049
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "planning",
@@ -444,7 +444,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "planning",
@@ -465,7 +465,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "planning",
@@ -479,7 +479,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "planning",
@@ -500,21 +500,21 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 725
+        "responseBytes": 713
       },
       {
         "route": "experience",
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1991
+        "responseBytes": 1972
       },
       {
         "route": "onboarding",
@@ -556,7 +556,7 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1399
+        "responseBytes": 1398
       },
       {
         "route": "planning",
@@ -612,21 +612,21 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1397
+        "responseBytes": 1396
       }
     ],
     "rpcCount": 62,
     "logicalRateChecks": 65,
     "cacheEntries": 31,
     "requestBytes": 16545,
-    "responseBytes": 69354
+    "responseBytes": 68761
   },
   "hashes": {
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
     "apps/web/src/lib/owner-session-navigation.ts": "539b53276dd368dfbf12ab0a06ad4b29743b5236cf4e4f8d9a31c0914abdb584",
-    "scripts/working-day/owner_fixture.mjs": "9566ebb63abd75eff204a64de5100c3bf0f326b1f87f93fe5c89d29302ab712b",
+    "scripts/working-day/owner_fixture.mjs": "3946e21c6727fb0b680a8b33dca59d36c0afbdad4761b185e144e81ce847f96e",
     "scripts/working-day/owner-register.tsx": "10d45a7cd255c458be46323a8da37cde327153e694e4260b6ff2f665ee8f01ae",
-    "scripts/working-day/owner_db.py": "ff000239dff81534483c4730676e0434653870601d839825e1c275ce5f38c833",
+    "scripts/working-day/owner_db.py": "ea6985554b29d9735ae2ec0d7f0ef9d493b3f1aa15901302e09488c2211fca41",
     "scripts/working-day/test_owner_next.mjs": "5e71f6f5b25f42ca036fd13ac31992d1761f3b87ea6d348f8e98750f9f4322bd",
     "scripts/experience-projections/test_boundary.py": "81d6bd4929b94dd0d72f45788dac8fe13a50efdfe0afa41714226cfd5c4507f6",
     "scripts/offline-register/dispatch_bridge.py": "4a281f1842a98a4e2e3fb210e7968c042bbdb0c8f15645670213f776f5d9f12b",
@@ -634,9 +634,9 @@
     "apps/web/src/app/api/planning/route.ts": "a173b1a05ebe305ac0acf5536552bd148e74232b954ecca11a0ddcd3fe89b205",
     "apps/web/src/app/api/register-download/route.ts": "256284fb37f9bdd0c7ebf4348950c7d06a60fa7da3e59eba1bfeb3e653b4c546",
     "apps/web/src/app/api/register-dispatch/route.ts": "6f07ba272ab8f1b6ff575f8292569d8ca6bbd492f0720dc3890a5bd3d805d0b0",
-    "apps/web/src/components/workspace-runtime.tsx": "01edd1f7c6098e54e1c93d791e52444d37a43cd0e021f4a2306f128d35532ce5",
+    "apps/web/src/components/workspace-runtime.tsx": "c36ee635dfd80e8f23e91a94d4473d7acd9a43271e1db02989351c4edfee8411",
     "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
-    "apps/web/src/components/experience-workspace.tsx": "928ad2e50f62d9b743a3db95841595ec24d4f441cbc85689558d004c92578509",
+    "apps/web/src/components/experience-workspace.tsx": "f4c9dbe0bb0ce3fa1d2eede8b64ef6f8820d74fa6a9df6f3c6cfeaa07f71ff78",
     "apps/web/src/components/date-planning-workspace.tsx": "d4b01d331ab720f56b9907cabc56e8bd0a011556bc0ac71836c23468080a2cc2",
     "apps/web/src/app/api/programs/route.ts": "c6f7eda92eaa588042bb8a6db2543fe2956ea18c7d9a7e65e5079eaed90245b6",
     "apps/web/src/components/program-workspace.tsx": "46f36c07434bcbbbfeb06d1a65ce7845c0053cb0b0da444b0d84153e9d3626cd",
@@ -653,7 +653,7 @@
     "apps/web/src/lib/register-original-dispatch.ts": "81f9eb163b12dde6e5d55f7dc843279012e292e35e7df00c404af2448086c362",
     "apps/web/src/lib/onboarding-gateway.ts": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
     "apps/web/src/lib/register-scope-transport.ts": "3b3ba4372118568c9ef4dd844c5a9371bb116bb68668166d7122706d585c00d5",
-    "apps/web/src/app/globals.css": "9e265af2316c2091fb6933a93d1ce5513e81313adcdf8b913ac6324d49cad6c8",
+    "apps/web/src/app/globals.css": "cb002bab311885cdd111cbc81dd88b99e0d68dc16d018a16d98b7f330b10ed95",
     "supabase/migrations/20261103165604_owner_register_download_contract.sql": "cccffc24ea98b037e1f7a9494c56542f3ae3fa443efdd142e6459b7adaf88e3f",
     "supabase/migrations/20261104002448_owner_register_original_dispatch.sql": "e020220399eee61f633c54e14579e8c2ca9c75855eeeedc07507d9a7f7644b8e",
     "supabase/migrations/20261104013632_owner_register_bound_transport.sql": "54d03017e60533250831966a69aece16bbd968540289b21c777fa98b52c697e9",

@@ -1,0 +1,24 @@
+# Calendar matched comparison · 22 December 2026
+
+## Fidelity decision
+
+S23 remains **open** and is classified A in the fidelity register: the required core is Calendar → week grid → dated session → return to the same week. November 30's interactive Apex application is the visual and interaction baseline. December 22's Calendar guidance supplements it with clear date/scope, supported grouping, timezone context, conflict handling and touch access. The December proposal for broader calendar-wide exception/completion indicators remains Owner-deferred; no such projection or authority was added.
+
+## Matched renders and task replay
+
+- **November 30 original:** [English desktop, 1440×1000](original/calendar-en-desktop-unselected.png), [selected session](original/calendar-en-desktop-selected.png), [Arabic RTL phone, 390×844](original/calendar-ar-390-unselected.png), [selected session](original/calendar-ar-390-selected.png). In the English reference, Scheduling opens the week grid and contextual weekly briefing; selecting a session opens its details. The panel Back action closes the root detail while preserving the selected row. Changing back to Week and reopening Show briefing returns to the weekly briefing. On the phone the side rail becomes bottom navigation and the session opens as a focused sheet.
+- **Current component render:** [English desktop, 1440×1000](current/en-light-1440.png), [selected session](current/en-light-1440-selected.png), [Arabic RTL phone, 390×844](current/ar-light-390.png), [selected session](current/ar-light-390-selected.png). The wide layout keeps the existing Calendar destination in the workspace rail and moves the existing Programs link beside Calendar actions. At 1279px and below, Calendar and Programs remain in the in-page view row while the workspace rail moves to its drawer. This removes the repeated Calendar link without stranding Programs.
+- Both Playwright replays used `prefers-reduced-motion: no-preference`. The current component test exercised pointer selection at every matrix cell, Enter-key selection and focus-restoring Back at English desktop, and touch-sized controls at phone widths. This is interaction evidence with motion enabled; it is not a frame-rate or physical-device motion measurement.
+
+## Evidence
+
+- `scripts/apex/test_calendar_reference.mjs` passed against the local November prototype: 29 reference sessions, English desktop and RTL phone, selection/details/return, zero page errors. Its [receipt](original/receipt.json) hashes the source and captures. It makes no current-product, real-data or permission claim.
+- `scripts/experience-projections/test_operations_calendar.mjs` passed against the current React Calendar component and CSS with a fictional identity and local synthetic transport. It covers 32 combinations: EN/AR × light/dark × 320, 360, 390, 768, 1024, 1280, 1440 and 1600px. It asserts the desktop Calendar/Programs navigation arrangement and mobile row, period navigation, month grid, selection and focus-preserving return, search/selection retention, partial/empty/unavailable/denied states, moved/cancelled sessions, long Arabic text and touch targets. See [current run](current/ui.json).
+- `npm run typecheck` and `git diff --check` passed after the navigation correction. The component's status, summary values and test identities are fixture data; they do not establish production data or permission behavior.
+- Reconciliation of failed initial assertions: the original prototype's root Back closes the detail panel, so the replay now follows its actual period-reset and Show briefing actions to return. The first attempted CSS hid Programs because no sidebar route exposes it; the correction now moves that same route to the desktop action row and retains it on mobile. A prior geometry assertion expected calendar rows to move upward even though that was not the purpose of this correction; it was replaced with direct assertions for the actual navigation behavior. No product failure was inferred from those harness mistakes.
+
+## Still open
+
+- The component fixture intercepts `/api/experience`; it does not exercise the actual localized Next route with a signed-in Owner, live server projection, denied role, or database. The local development server launcher still refuses to restart because its recorded lease does not match the active process; it did not stop anything. Keep the current route/authority evidence open.
+- Full current-data parity with the 29-session reference, timezone-boundary/DST behavior, dense/conflicting days, the Day and Agenda workflows, and the complete eight-reference-journey denominator are not established here. The synthetic ten-session component fixture is not those facts.
+- The Owner's S23 deferral remains in force. Do not add broad exception/completion indicators. S23, Apex 11.7 and EX-26/MP-B11 remain open/held; this is not the verified Apex handoff.

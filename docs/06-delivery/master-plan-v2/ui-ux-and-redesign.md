@@ -1,6 +1,6 @@
 # UI/UX and full experience redesign specification
 
-The [Operations reference/adoption contract](../../03-design/operations-design-reference.md) is the visual authority: variant2, **light default and Charcoal alternative**, compact resizable navigation/details, useful density, coherent primary/supporting/destructive controls and meaningful colour distribution. Preserve the complete previously accepted workflows and later focused changes. PYSA supplies functional detail; it does not replace this visual system. New tools assist its implementation.
+The [6 December decision](../../03-design/operations-design-reference.md) supersedes the November Operations presentation. Apply [Apex Signature](../../03-design/apex-signature/DESIGN-SYSTEM.md), its [implementation mandate](../../03-design/apex-signature/IMPLEMENTATION-MANDATE.md) and the [product quality rules](product-outcomes-and-simplicity.md#ten-product-quality-rules). Preserve previously accepted workflows, accessible layout behavior, user preferences and domain constraints. Treat earlier examples below as functional requirements where compatible with Apex. PYSA supplies functional detail.
 
 ## Design artifacts and evidence
 
@@ -19,9 +19,9 @@ Apply the [product value/simplicity test](product-outcomes-and-simplicity.md) to
 | Phone | One focused task; Owner drawer; labelled Trainer/Guardian bottom navigation where appropriate | Accessible sheet/full-screen detail; keyboard-safe controls and useful Back; no forced desktop inspector |
 | Zoom/long text | Reflow based on available usable space, not device brand |200% zoom and long EN/AR labels must not hide primary actions or focus |
 
-Use the [14 November shared layout](../../03-design/operations-design-reference.md#shared-layout-refinement--14-november-2026). Desktop pane controls stay within their own panels, and global utilities live in the navigation footer. Narrow layouts retain a compact menu, accessible on-demand details and a bottom utility bar that stays clear of task actions.
+Preserve the usable controls described in the [14 November layout](../../03-design/operations-design-reference.md#shared-layout-refinement--14-november-2026). Compare their placement with the matching original Apex workspace. Keep pane controls discoverable, utilities reachable and on-demand details clear of task actions, including on phones.
 
-Record exact geometry/type/spacing from the versioned Operations sample and actual implementation in each difference ledger. Do not revive the old fixed224/336 or dark-default assumptions without checking the later compact/resizable selection. Resize is a preference, not permission to shrink content below usable bounds; provide accessible non-drag equivalents and reset defaults. Store only presentation preferences, never private profile/roster payloads in navigation state.
+Record geometry, type, spacing and interaction differences between the original Apex view and the working app at matched sizes. Check the [Apex defaults](../../03-design/apex-signature/DESIGN-SYSTEM.md#non-negotiable-defaults) and saved preferences. Keep resized content usable. Provide accessible alternatives to dragging and a reset. Store only presentation preferences in navigation state. Keep private profile and roster data out.
 
 Use clear scroll ownership: ordinary content has a predictable primary scroll; navigation/details scroll only when their own overflow requires it. Avoid nested scrolling inside a form or per-row card. Keep useful list position and inspector selection on return. On phone, avoid body-plus-sheet scroll competition and controls hidden behind the virtual keyboard. The existing narrow English inspector-heading wrap remains a recorded gap, not evidence of acceptable final geometry.
 
@@ -42,7 +42,7 @@ Show the active context and a clear switcher. Do not mix Platform and Academy op
 
 - **Typography:** document family/fallbacks, Arabic shaping, numeric/date treatment, hierarchy, weights, line heights and maximum readable text widths from the selected reference. Routine phone inputs/body retain readable sizing. No all-caps micro-heading that wraps one letter at a time.
 - **Spacing:** one coordinated rhythm for page margins, section/card gaps, labels, control rows, table cells and dialogs. Avoid a large empty card around a tiny form or action controls scattered between unrelated panes.
-- **Colour:** layered light/Charcoal surfaces, consistent primary actions and semantic success/warning/error/unknown states. Module accents can support training, people, attendance, development, family and operations; colour alone cannot communicate status, selected/saved state or authority. Compare equivalent themes for contrast and hierarchy.
+- **Colour** · Use the applicable Apex surfaces and presets, consistent primary actions and semantic success, warning, error and unknown states. Pair colour with a clear indication of status, selection, saved state and authority. Compare equivalent themes for contrast and hierarchy.
 - **Controls:** use existing shared primitives where sound. Provide clear names, focus, pressed/selected/disabled/busy states, minimum44 px targets and comfortable frequent phone actions. Icon-only controls need accessible and discoverable labels.
 - **Tables/directories:** meaningful headers, safe responsive layouts, full-scope versus loaded-page filters, stable sorting/selection, useful row actions, page/continuation and counts. Use cards only when task content benefits; do not turn every cell into a decorative tile.
 - **Charts:** name metric, unit, period, scope, as-of and completeness; show no-data/unavailable/gaps distinctly and offer textual/table access. A fictional sample chart is not authority to invent a product metric.

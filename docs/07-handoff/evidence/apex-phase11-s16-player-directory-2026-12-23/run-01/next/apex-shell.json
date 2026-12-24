@@ -1,0 +1,398 @@
+[
+  {
+    "locale": "en",
+    "width": 1440,
+    "calls": [
+      "owner_home",
+      "owner_home",
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "list",
+      "profile",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home",
+      "context",
+      "trainer_home",
+      "context",
+      "links",
+      "context",
+      "owner_home",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context"
+    ],
+    "documents": 3,
+    "ownerTodayInspector": [
+      {
+        "theme": "light",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": 1,
+        "selectedDetailsVisible": true,
+        "returnMethod": "escape",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      },
+      {
+        "theme": "dark",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": 1,
+        "selectedDetailsVisible": true,
+        "returnMethod": "back",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      }
+    ],
+    "ownerTodayErrorRecovery": {
+      "responseStatuses": [
+        503,
+        200
+      ],
+      "message": "This view is unavailable. Refresh to try again.",
+      "paneStayedCollapsed": true,
+      "sessionListReturned": true
+    },
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/en/workspace",
+        "/en/platform",
+        "http://127.0.0.1:50904/en/workspace/00000000-0000-4000-8000-000000000001/home"
+      ],
+      "roleSwitches": [
+        "trainer academy B",
+        "guardian academy A linked-player selection",
+        "owner academy A return"
+      ],
+      "memberships": [
+        "owner academy A",
+        "trainer academy B",
+        "guardian academy A"
+      ],
+      "lightDark": true,
+      "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+      "themeAtRouteEntry": {
+        "platform": "light",
+        "chooserAfterPlatform": "dark",
+        "academyAfterReturn": "light"
+      },
+      "localePreserved": true,
+      "emptyContext": true,
+      "unavailableRetry": true,
+      "deniedProjectionCleared": true
+    },
+    "errors": []
+  },
+  {
+    "locale": "en",
+    "width": 360,
+    "calls": [
+      "owner_home",
+      "owner_home",
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "profile",
+      "list",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home",
+      "context",
+      "trainer_home",
+      "context",
+      "links",
+      "context",
+      "owner_home",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context"
+    ],
+    "documents": 3,
+    "ownerTodayInspector": [
+      {
+        "theme": "light",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": null,
+        "selectedDetailsVisible": true,
+        "returnMethod": "escape",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      },
+      {
+        "theme": "dark",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": null,
+        "selectedDetailsVisible": true,
+        "returnMethod": "back",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      }
+    ],
+    "ownerTodayErrorRecovery": {
+      "responseStatuses": [
+        503,
+        200
+      ],
+      "message": "This view is unavailable. Refresh to try again.",
+      "paneStayedCollapsed": true,
+      "sessionListReturned": true
+    },
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/en/workspace",
+        "/en/platform",
+        "http://127.0.0.1:50904/en/workspace/00000000-0000-4000-8000-000000000001/home"
+      ],
+      "roleSwitches": [
+        "trainer academy B",
+        "guardian academy A linked-player selection",
+        "owner academy A return"
+      ],
+      "memberships": [
+        "owner academy A",
+        "trainer academy B",
+        "guardian academy A"
+      ],
+      "lightDark": true,
+      "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+      "themeAtRouteEntry": {
+        "platform": "light",
+        "chooserAfterPlatform": "dark",
+        "academyAfterReturn": "light"
+      },
+      "localePreserved": true,
+      "emptyContext": true,
+      "unavailableRetry": true,
+      "deniedProjectionCleared": true
+    },
+    "errors": []
+  },
+  {
+    "locale": "ar",
+    "width": 1440,
+    "calls": [
+      "owner_home",
+      "owner_home",
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "list",
+      "profile",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home",
+      "context",
+      "trainer_home",
+      "context",
+      "links",
+      "context",
+      "owner_home",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context"
+    ],
+    "documents": 3,
+    "ownerTodayInspector": [
+      {
+        "theme": "light",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": 1,
+        "selectedDetailsVisible": true,
+        "returnMethod": "escape",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      },
+      {
+        "theme": "dark",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": 1,
+        "selectedDetailsVisible": true,
+        "returnMethod": "back",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      }
+    ],
+    "ownerTodayErrorRecovery": {
+      "responseStatuses": [
+        503,
+        200
+      ],
+      "message": "هذا العرض غير متاح. حدّثه للمحاولة مجددًا.",
+      "paneStayedCollapsed": true,
+      "sessionListReturned": true
+    },
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/ar/workspace",
+        "/ar/platform",
+        "http://127.0.0.1:50904/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+      ],
+      "roleSwitches": [
+        "trainer academy B",
+        "guardian academy A linked-player selection",
+        "owner academy A return"
+      ],
+      "memberships": [
+        "owner academy A",
+        "trainer academy B",
+        "guardian academy A"
+      ],
+      "lightDark": true,
+      "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+      "themeAtRouteEntry": {
+        "platform": "light",
+        "chooserAfterPlatform": "dark",
+        "academyAfterReturn": "light"
+      },
+      "localePreserved": true,
+      "emptyContext": true,
+      "unavailableRetry": true,
+      "deniedProjectionCleared": true
+    },
+    "errors": []
+  },
+  {
+    "locale": "ar",
+    "width": 360,
+    "calls": [
+      "owner_home",
+      "owner_home",
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "profile",
+      "list",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home",
+      "context",
+      "trainer_home",
+      "context",
+      "links",
+      "context",
+      "owner_home",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context",
+      "context"
+    ],
+    "documents": 3,
+    "ownerTodayInspector": [
+      {
+        "theme": "light",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": null,
+        "selectedDetailsVisible": true,
+        "returnMethod": "escape",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      },
+      {
+        "theme": "dark",
+        "emptyPanelCollapsed": true,
+        "desktopColumnCount": null,
+        "selectedDetailsVisible": true,
+        "returnMethod": "back",
+        "returnFocusRestored": true,
+        "emptyPanelCollapsedAfterReturn": true
+      }
+    ],
+    "ownerTodayErrorRecovery": {
+      "responseStatuses": [
+        503,
+        200
+      ],
+      "message": "هذا العرض غير متاح. حدّثه للمحاولة مجددًا.",
+      "paneStayedCollapsed": true,
+      "sessionListReturned": true
+    },
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/ar/workspace",
+        "/ar/platform",
+        "http://127.0.0.1:50904/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+      ],
+      "roleSwitches": [
+        "trainer academy B",
+        "guardian academy A linked-player selection",
+        "owner academy A return"
+      ],
+      "memberships": [
+        "owner academy A",
+        "trainer academy B",
+        "guardian academy A"
+      ],
+      "lightDark": true,
+      "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+      "themeAtRouteEntry": {
+        "platform": "light",
+        "chooserAfterPlatform": "dark",
+        "academyAfterReturn": "light"
+      },
+      "localePreserved": true,
+      "emptyContext": true,
+      "unavailableRetry": true,
+      "deniedProjectionCleared": true
+    },
+    "errors": []
+  }
+]

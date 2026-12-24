@@ -231,6 +231,14 @@ async function main(){
   // values empty in this process, preserving the existing protected-route fence.
   if(args.includes('--public-only')){env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY='';env.CLERK_SECRET_KEY='';}
   env.PATH=tc.env.PATH;delete env.VERCEL_ENV;
+  // Expose a source revision to the local review exporter only when the
+  // complete tracked and untracked worktree is clean. A dirty preview cannot
+  // produce a commit-tied review bundle.
+  const gitStatus=spawnSync('git',['status','--porcelain','--untracked-files=all'],{cwd:root,encoding:'utf8'});
+  const gitHead=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'});
+  if(gitStatus.status===0&&!gitStatus.stdout.trim()&&gitHead.status===0&&/^[a-f0-9]{40}$/i.test(gitHead.stdout.trim()))
+    env.VERCEL_GIT_COMMIT_SHA=gitHead.stdout.trim().toLowerCase();
+  else delete env.VERCEL_GIT_COMMIT_SHA;
   if(mode==='preflight'){
     console.log(JSON.stringify({runtime:tc.version,environment:readiness,offlineRuntime,
       urls:{development:'http://localhost:3000/en',production:'http://localhost:3100/en'},

@@ -1,0 +1,58 @@
+{
+  "schema": "apex-connected-story-refresh-v1",
+  "story": "C2 operating day",
+  "recorded_at_utc": "2026-12-20T07:39:39+00:00",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "dfbbc8a2dba97b97758856eb6c09045a45e2752b45c3eb4bc0158fb97b010445",
+    "working_tree": "existing uncommitted candidate"
+  },
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_family_development_day.mjs",
+  "runtime": "Node 24.14.0, Playwright Chromium, disposable PostgreSQL 17 and local production Next fixture",
+  "result": "passed",
+  "assertion_counts": {
+    "en": 10,
+    "ar": 10,
+    "total": 20
+  },
+  "observed": [
+    "New fictional player registration and Guardian acceptance through real local routes",
+    "Owner review and dated schedule save followed by publication",
+    "Assigned Trainer attendance and interrupted-save recovery",
+    "Owner correction with Guardian seeing only corrected attendance",
+    "Private correction history denial and ended-link access fence",
+    "Prior publication retained through amendment review and withdrawal"
+  ],
+  "fixture_precondition": "Training and development opt-in rows were set in disposable fixtures because no supported user opt-in command exists. This does not demonstrate an opt-in product path.",
+  "source_sha256": {
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx": "61034ff3ce57b7e5716a63e803e9dac5f37543c89d2d20d4bea3d584e93b188a",
+    "apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx": "8074590459d29e349a843286f358479b4c96dd08bf97f66756a3d6046ae59df1",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/calendar/page.tsx": "a5ed84737703b64436697070a776508316155f210503ea940eb28ac3c9c6654b",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/home/page.tsx": "81dfcaf82214702ccbd09e7b3e25a9e53e89d69ba8192f189e40a6c184b317ac",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/training/page.tsx": "37e6c1b42656fe26f850a9549e751f1d395aea116b5f6cef21c5168722ffa13b",
+    "apps/web/src/app/api/attendance/route.ts": "663d1a4629d9e3a21081af4fa51a21d63f6fe0238416d562dc01f25253e25571",
+    "apps/web/src/app/api/development/route.ts": "c816b2ffc991e615d220fa355ec3c3acfa5e745bcf61e33d6ec8e0479fe5c4ca",
+    "apps/web/src/app/api/guardian-training/route.ts": "4328bfaf7d1678e2befa6b7732b15563e9d56ee3006a44ffc98eb496efc3c704",
+    "apps/web/src/app/api/guardians/route.ts": "9ec2e75394554a3b5c8dabdb2bcf85cb8095c63e282c2ddb8bfa1fd971d379b6",
+    "apps/web/src/app/api/people/route.ts": "ba14a43b77a6c24bcb725e868e10cd9e0e7e747df038af7b23efd87fac843a2f",
+    "apps/web/src/app/api/planning/route.ts": "a173b1a05ebe305ac0acf5536552bd148e74232b954ecca11a0ddcd3fe89b205",
+    "apps/web/src/app/api/publication/route.ts": "c5524f40b662fcd7d8e19833a644fa1d58e6026a909444622783291b88349073",
+    "apps/web/src/app/globals.css": "f49183fe7695b3869cfd8334acc6148f196358a7e91ab9cf038abb0954e5fffc",
+    "apps/web/src/components/attendance-workspace.tsx": "419dc814b368251b24dc6948213260dfd1e45b1f329024663a3b7a60c9970b73",
+    "apps/web/src/components/correction-workspace.tsx": "34a9870196cc01252e3971979ae1345ba5d73909c2fac63cc6f61bb9903e4e11",
+    "apps/web/src/components/development-workspace.tsx": "64e072ea8a584b743431471f43477daf8f52aaa8a4f614e8efbd6db8b176a265",
+    "apps/web/src/components/guardian-training-workspace.tsx": "4f4816b96d4446295a70fc744bfcc9c99d324d7ab2b3dc9e7d07cfb310445b85",
+    "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+    "apps/web/src/components/people-workspace.tsx": "c04884978c75e7dfc303cffab41651de0532e70603eb14e374c1e44c6d92a63f",
+    "scripts/working-day/owner_db.py": "bdc63cda1b368c3e4bad61d01c5dc13cc0108f8e7a8469d80fcc437446408e32",
+    "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+    "scripts/working-day/test_family_development_day.mjs": "dac02c9a55e42ba15c9ff40eaea0d69fcbe896b72603026d86b56bd3e1641241"
+  },
+  "limits": [
+    "Local synthetic fixture evidence only",
+    "Hosted identity, physical devices, Owner acceptance and production readiness remain unverified",
+    "This test does not establish S23"
+  ]
+}

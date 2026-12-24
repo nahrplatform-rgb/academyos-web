@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-22",
+  "phase": "11.7",
+  "screen": "S09",
+  "status": "local synthetic workflow passed; screen and phase remain open",
+  "reference": {
+    "path": "design/apex-reference/local-pack/apex-complete/commercial.html",
+    "state": "Platform Owner / Payment review / English / 1440x960 / light",
+    "sha256": "ab78f53e111b7af2ac81733580e92243e32a320d8ecfda90e4eef9df615b157e",
+    "screenshot": "original-payment-review-en-1440-light.png",
+    "screenshot_sha256": "7e8edaebced6d3706d97b697398bd4b1398f537bfd36e3672d4b4bb15192be17"
+  },
+  "runtime": "Node v24.14.0; local isolated app; disposable PostgreSQL; fictional identities and records",
+  "checks": [
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-payment-review-2026-12-22/run-02/screenshots APEX_PLATFORM_MOTION_EVIDENCE=docs/07-handoff/evidence/apex-phase11-payment-review-2026-12-22/run-02/motion node scripts/apex/test_platform_destinations.mjs",
+      "result": "passed EN and AR",
+      "scope": "Six Platform Owner destinations; 1440/1024/768/390/320 CSS px; Light/Dark; queue filter, selected record, return and focus, empty/error/retry, role denial; 231 screenshots; normal-motion recording with prefers-reduced-motion=no-preference"
+    },
+    {
+      "command": "APEX_CAPTURE_DIR=docs/07-handoff/evidence/apex-phase11-payment-review-2026-12-22/run-03/decision-preview node scripts/working-day/test_platform_commerce.mjs",
+      "result": "passed EN and AR",
+      "scope": "Synthetic admission/setup, Academy Owner plan proposal/review/acceptance, claim rejection/acceptance and visible effect, duplicate prevention, lost-reply recovery, prepaid proof, settlement, archive/download and existing access controls"
+    },
+    {
+      "command": "npm run typecheck; node --check scripts/apex/test_platform_destinations.mjs; node --check scripts/working-day/test_platform_commerce.mjs; git diff --check",
+      "result": "passed",
+      "scope": "TypeScript and edited browser-test syntax/worktree whitespace"
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "d76a365d2302b775470a601aabfb6cb261e9940b9f3fd40e267b27689b0b52f4",
+    "apps/web/src/app/globals.css": "749cf7c54ff8ce751ae98678ed6a0a55ac2409af3842f119e57cdb426f7be329",
+    "scripts/apex/test_platform_destinations.mjs": "f3827b9795d2f3f3c48b59dc9d7ef63dd027a7af11403f57edb4fb7669437725",
+    "scripts/working-day/test_platform_commerce.mjs": "d9ebeaa238e06dd9fcc6354c70500c7df8c43034b938bf1fc6c21fa76d0d3fcd"
+  },
+  "screenshots": {
+    "run-02/screenshots/payment-review-en-1440-light.png": "303c9488f3427eff2b8d2075fd89dc32d6cc8001a8d6a13239f931c8c342d853",
+    "run-02/screenshots/payment-review-ar-390-dark.png": "4e46cd5447c1a7eca754322d905ec1a6e776b7e0b61f1c2b83336161255d9ad4",
+    "run-03/decision-preview/decision-preview-en-rejected.png": "b864a290329961b65ef557903b370ab2a009ad1dfb8e3c777cb01bf2eb6f7e07",
+    "run-03/decision-preview/decision-preview-ar-accepted.png": "a6e3a2a8ed9f060a3902d07b60e1251fabfcbbe78ef93231492a67e53f2def96"
+  },
+  "motion": {
+    "path": "run-02/motion/payment-review-queue-en-normal-motion.webm",
+    "sha256": "73767c8fc0805f31c6b8e222e39c59d529ed107652cf8f08df5f26056b5c8684",
+    "duration_seconds": 47.84,
+    "limitations": "headless local replay, not a physical-device or human observation"
+  },
+  "adaptation": "The original has three KPI cards and one invoice/claim table. The current permitted projection exposes pending claims and outstanding invoices, but not a settled-invoice count or all paid invoice rows; current filters and queues were retained without fabricating those values. The selected-record drill-in preserves claim details and decision impact.",
+  "limits": [
+    "S09 visual parity and full historical coverage remain open.",
+    "The other seven reference journeys and all remaining reconciliation rows remain open.",
+    "Full experience-review refresh and its static/theme/integrity/freshness checks remain pending.",
+    "Hosted, physical-device, uncoached human and Owner acceptance are unverified; S23 remains deferred.",
+    "No real payment, provider call, production action, deployment, publication or promotion occurred."
+  ]
+}

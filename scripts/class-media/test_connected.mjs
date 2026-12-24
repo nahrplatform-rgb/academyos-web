@@ -20,6 +20,11 @@ try {
   evidence.environment = { node: process.version, browser: browser.version(), platform: platform(), arch: arch() };
   const pageFor = async (actor, narrow = false) => {
     const context = await browser.newContext(narrow ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
+    if (process.env.APEX_S33_CAPTURE) {
+      await context.route('**/brand/academy-mark.svg', route => route.fulfill({
+        path: join(import.meta.dirname, '../../apps/web/public/brand/academy-mark.svg'),
+      }));
+    }
     if (actor) await context.addCookies([{ name: 'media-actor', value: actor, url: origin }]);
     const page = await context.newPage();
     page.on('pageerror', error => console.error(error));
@@ -33,6 +38,29 @@ try {
   const section = page => page.locator('section').filter({ has: page.getByRole('heading', { name: /^(Class gallery|معرض الحصة)$/ }) }).last();
   const cards = page => section(page).locator('ul > li');
   const button = (page, name) => page.getByRole('button', { name, exact: true });
+  const capture = async (page, name) => {
+    if (!process.env.APEX_S33_CAPTURE) return;
+    await mkdir(process.env.APEX_S33_CAPTURE, { recursive: true });
+    const mark = page.locator('img[src="/brand/academy-mark.svg"]');
+    await expect.poll(() => mark.evaluateAll(images => images.length > 0 && images.every(img => img.naturalWidth > 0))).toBe(true);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.screenshot({ path: join(process.env.APEX_S33_CAPTURE, name + '.png'), fullPage: true, animations: 'disabled' });
+  };
+  const captureThemes = async (page, name) => {
+    if (!process.env.APEX_S33_CAPTURE) return;
+    const body = page.locator('body');
+    const toggle = page.locator('.theme-toggle:visible').first();
+    const originalDark = await body.evaluate(node => node.classList.contains('dark'));
+    for (const dark of [false, true]) {
+      if (await body.evaluate(node => node.classList.contains('dark')) !== dark) await toggle.click();
+      if (dark) await expect(body).toHaveClass(/dark/);
+      else await expect(body).not.toHaveClass(/dark/);
+      await capture(page, name + (dark ? '-dark' : '-light'));
+    }
+    if (await body.evaluate(node => node.classList.contains('dark')) !== originalDark) await toggle.click();
+    if (originalDark) await expect(body).toHaveClass(/dark/);
+    else await expect(body).not.toHaveClass(/dark/);
+  };
   const directory = (event, item) => join(fixture.storage, academy, event.id, item);
   const url = (event, item, variant, a = academy) => origin + '/api/class-media?' + new URLSearchParams({ academy: a, event: event.id, item, variant });
   const post = (page, event, data, a = academy) => page.request.post(origin + '/api/class-media', { headers: { origin }, data: { academy: a, event: event.id, ...data } });
@@ -64,6 +92,7 @@ try {
   const first = events[0];
   await gallery(en, first);
   await expect(input(en)).toBeEnabled();
+  await captureThemes(en, 'class-gallery-en-desktop');
   const variants = [];
   let failedThumbnail = false;
   let interruptedItem, interruptedOperation, retryItem;
@@ -127,6 +156,7 @@ try {
   await en.reload();
   await expect(firstItem.getByText('Published', { exact: true })).toBeVisible();
   await expect(button(firstItem, 'Withdraw photo')).toBeVisible();
+  await capture(en, 'class-gallery-published-en-desktop');
   await gallery(manager, first);
   await expect(input(manager)).toBeEnabled();
   await expect(manager.getByRole('link', { name: 'Back to workspaces', exact: true })).toHaveAttribute('href', '/en/workspace');
@@ -168,6 +198,7 @@ try {
   await gallery(ar, second, 'ar');
   await expect(input(ar)).toBeEnabled();
   assert.equal(await ar.locator('html').getAttribute('dir'), 'rtl');
+  await captureThemes(ar, 'class-gallery-ar-rtl-phone');
   await input(ar).setInputFiles([samples.png.path, samples.webp.path]);
   await expect(ar.getByRole('button', { name: 'رفع الصورة', exact: true })).toHaveCount(2);
   await button(ar, 'رفع الصور الجاهزة').tap();
@@ -192,6 +223,7 @@ try {
   await manager.goto(origin + galleryPath());
   const grantedClass = manager.locator('a[href*="/class-media/' + first.id + '"]');
   await expect(grantedClass).toBeVisible();
+  await captureThemes(manager, 'workspace-gallery-en-desktop');
   await expect(manager.locator('a[href*="/class-media/' + second.id + '"]')).toHaveCount(0);
   await grantedClass.click();
   await expect(manager).toHaveURL(origin + galleryPath().replace('/gallery', '/class-media/' + first.id) + '?from=gallery');
@@ -200,6 +232,8 @@ try {
   await expect(manager).toHaveURL(origin + galleryPath() + '#class-' + first.id);
   await ar.getByRole('link', { name: 'فتح المعرض', exact: true }).tap();
   await expect(ar).toHaveURL(origin + galleryPath('ar'));
+  await expect(ar.locator('a[href*="/class-media/' + second.id + '"]')).toBeVisible();
+  await captureThemes(ar, 'workspace-gallery-ar-rtl-phone');
   await ar.locator('a[href*="/class-media/' + second.id + '"]').tap();
   await ar.getByRole('link', { name: 'العودة إلى المعرض' }).tap();
   await expect(ar).toHaveURL(origin + galleryPath('ar') + '#class-' + second.id);

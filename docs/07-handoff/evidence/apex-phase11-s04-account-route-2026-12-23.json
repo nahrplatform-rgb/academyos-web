@@ -1,0 +1,39 @@
+{
+  "schema": "apex-s04-account-route-source-audit-v1",
+  "recordedAtUtc": "2026-12-23T02:34:12Z",
+  "result": "source_reconciled_open",
+  "scope": "Read-only current-source route and control inventory. No signed-in provider UI was exercised.",
+  "sourceSha256": {
+    "apps/web/src/app/[locale]/platform/layout.tsx": "999e8954f79041ef0c37ef8327d97e2353afacf8aee7b02c2f3b35c6b91ff67b",
+    "apps/web/src/app/[locale]/workspace/[academy]/layout.tsx": "2015fb47c2ad162f04bc791f638e96b789fd524275c26b5a7384083e75bf6ab7",
+    "apps/web/src/components/workspace-shell-context.tsx": "063346dc8af524da9a1965431b68729d7f2410cf10ee6ff1fc921bc90460d096",
+    "apps/web/src/components/theme-toggle.tsx": "a751dfada605923da9c142edccc6d5151a653c889443e55e405060938856990e",
+    "docs/03-design/apex-signature/signature-screen-crosswalk.csv": "2a3afe33ccb3d95ac053b454f3cfe73e92881c0ed886c270d5d4941e814d3e8f",
+    "docs/03-design/apex-signature/experience/shared.md": "9eeb4d5a619e8dc97433b8707747d6b9b34fece5310563364abdd31aa38d2fca"
+  },
+  "matchingRouteFiles": [],
+  "providerControlInventory": [
+    {
+      "path": "apps/web/src/app/[locale]/platform/layout.tsx",
+      "clerkUserButton": true,
+      "clerkUserProfile": false
+    },
+    {
+      "path": "apps/web/src/app/[locale]/workspace/[academy]/layout.tsx",
+      "clerkUserButton": true,
+      "clerkUserProfile": false
+    }
+  ],
+  "observed": [
+    "No custom localized Profile and security route was found in the current Next app route tree.",
+    "Existing platform and academy layouts expose Clerk UserButton controls.",
+    "The shared shell contains locale/appearance controls.",
+    "No custom self-service name/security editing, session-management, reauthentication or failure-recovery journey is evidenced by this inventory."
+  ],
+  "limits": [
+    "Provider account interaction and session states remain unverified.",
+    "The custom S04 screen and its action mapping are not authorized by the current screen crosswalk.",
+    "This source audit is not rendered, hosted, device, human or Owner acceptance."
+  ],
+  "next": "Reconcile S05 notifications against current routes, data access and approved privacy decisions."
+}

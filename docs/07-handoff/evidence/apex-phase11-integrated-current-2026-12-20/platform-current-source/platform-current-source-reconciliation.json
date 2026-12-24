@@ -1,0 +1,472 @@
+{
+  "schema": "apex-platform-owner-current-source-v1",
+  "recorded_at_utc": "2026-12-20T11:23:18Z",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "e28514d2296df1a97c82722286f907785bf11ae6a98c26f091f8f6489c55578d",
+    "git_status_before_receipt": {
+      "staged": 0,
+      "unstaged": 173,
+      "untracked": 2258
+    },
+    "node": "v24.14.0",
+    "compiled_build": {
+      "receipt": "apps/web/.next/academyos-build-source.json",
+      "source_sha256": "a0ff027a3b4ae2af298b5dcd4350a4e17b87c8e808bec95f1c3ac0744310f917",
+      "artifact_sha256": "bc90f212881a9f530b4c466a94c79435f60c6061b6741cb5b2dc72d32018b913"
+    }
+  },
+  "environment": "Local Next app with disposable PostgreSQL 17 fixture and fictional identities; Playwright Chromium.",
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source node scripts/apex/test_platform_destinations.mjs",
+  "test_source_sha256": "9a14efecdc3e48abe153a9a7ab8d6acfcc5d26df3ea4ec42335f93cf5600f909",
+  "result": "PASS",
+  "scope": {
+    "locales": [
+      "en",
+      "ar"
+    ],
+    "directions": [
+      "ltr",
+      "rtl"
+    ],
+    "viewports": [
+      "1440x900",
+      "390x844"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "synthetic_roles": [
+      "Platform Owner",
+      "Academy Owner denial control"
+    ],
+    "destinations": [
+      "Business overview",
+      "Academies",
+      "Payment review",
+      "Finance",
+      "Product catalog",
+      "Demos and audit"
+    ]
+  },
+  "verified": [
+    "Six focused destinations render one selected work area with correct active navigation, locale direction, and no horizontal viewport overflow.",
+    "Seeded fictional invoice and payment-claim attention context displays academy, amount and relevant dates; claims and invoices with shared review are not duplicated.",
+    "Claim review and selected academy detail preserve exact Back destinations and keyboard focus; payment confirmation stays disabled without review selection.",
+    "Legacy links, URL history, admission detail return and finance failure/retry recovery pass.",
+    "Academy Owner is denied platform finance and commercial audit projection reads with HTTP 403; the tested read gates issue no gateway writes."
+  ],
+  "result_counts": {
+    "locale_runs": 2,
+    "screenshot_files": 85,
+    "negative_denial_actions_per_locale": 2
+  },
+  "screenshots": [
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-ar-1440-dark.png",
+      "sha256": "66477bbfc6ab7c785c5a57df151cd99ab3e290d0259d561e2de020d69b3f2132"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-ar-1440-light.png",
+      "sha256": "38e4c4231f7fba274ad3abcfd3910f9e214774f726a365bd39ac69d9e248ad31"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-ar-390-dark.png",
+      "sha256": "85cd456579dbedf6f29ef94e762a40815c83b6c9d02edec93b1657661a9a9a13"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-ar-390-light.png",
+      "sha256": "aa8c4e8b9b8a6d481ab934e76a1fcc1ced050f8c12063f31bef73f6ee7f83fc4"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-en-1440-dark.png",
+      "sha256": "d57239ff5cd60824fc66687c682626512cd41027f5253a9477a1392a7dbf2222"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-en-1440-light.png",
+      "sha256": "bda80dd450c2174831501133c620adbe7d107b5ffd761cd5f805552db3f3be34"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-en-390-dark.png",
+      "sha256": "5cd01e31539b6ce1e1a4197f7099211bc0bf310f822d7a5c20f850073aa9e43b"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academies-en-390-light.png",
+      "sha256": "c24a88aab1fa745cb841f45d5f650786656344456073e8dc06ed7ed383184b60"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academy-detail-retention-collapsed-ar-1440.png",
+      "sha256": "9e260f061ef9ef5ce9b4b538a0b6dae1c78b0415908b4a0051e59546fe9569e1"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academy-detail-retention-collapsed-ar-390.png",
+      "sha256": "f3572200d868ad6d7ceb400888b6bf5bf305f831d6b350667ef696e01a77cb1f"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academy-detail-retention-collapsed-en-1440.png",
+      "sha256": "8e6442e004c2b553183d1ce95f137f9f9248c91d030bfaa1f5ad0b7f0d7caa81"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/academy-detail-retention-collapsed-en-390.png",
+      "sha256": "8701b340763fe6fa41efd09c0d9fa427420772df333458f519ce2f8c41b063d1"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-ar-1440-dark.png",
+      "sha256": "bf4887bc5f014fb7872c8246e03681de661511223b58dd566941da8ce24cb545"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-ar-1440-light.png",
+      "sha256": "62f98780d9db36877fc4c8492f79e0b1f70bcf258258024228e33a06c79d5e73"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-ar-390-dark.png",
+      "sha256": "b90287f7d0e532b2efb953ca095b7f83d46e328ad69305fd01da015547360532"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-ar-390-light.png",
+      "sha256": "e033cbe5006f1ea85e1017e7f876d7bc25a651571d8bf92f7d94966e26b89bb9"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-en-1440-dark.png",
+      "sha256": "aa7bad76575e69b9cec8b1119bb0cd8da1fe15b4d463fe7eab792abd9ea7659f"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-en-1440-light.png",
+      "sha256": "7e49f20fdcac784160033acdaa5370a608d9281906a358deb036f5011d48d981"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-en-390-dark.png",
+      "sha256": "952e9bcff7669aa74bfa5542f40c1ee40cbb8efe00f16b83ace25632b82cd914"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-return-en-390-light.png",
+      "sha256": "210883705d9aaf7cc5b451638d2ae646287a19558d125dcbda53402b97825dd1"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-ar-1440-dark.png",
+      "sha256": "00014d84d0c0e2c285e05976de7c9708dcad1393d8014c7d39a64407d9d12f7d"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-ar-1440-light.png",
+      "sha256": "b487346cf733a4898054dc7ef45b70ab736645f22b2c671f8ffb31bc4a538edf"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-ar-390-dark.png",
+      "sha256": "05b42a386f34f83a5866b1039fa0bbaea5c7a09f10356dfd16b7f53832b67858"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-ar-390-light.png",
+      "sha256": "d7d1594d1a15ddadaa0b5123f210f5b91fc6c4ff29050077ecafc26d944a2ed0"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-en-1440-dark.png",
+      "sha256": "303aa031d139692a39fb3fcdd97036ff789d8f8c0101ddcb3b85c8c488145c3d"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-en-1440-light.png",
+      "sha256": "fbbe002db591db22628b65fd4021aa66df4c26aa5d0dd1e352f63be9bb0c5577"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-en-390-dark.png",
+      "sha256": "ebd2eb3777d8a4667d8cb349b03cc4ff6a621fb75cd19dd22ef630896f590a6b"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/admission-selected-en-390-light.png",
+      "sha256": "70813d141b650a8f38a0089eae62650507fe2c6c62a0787d43398c76c2a8d8df"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/audit-open-ar-1440.png",
+      "sha256": "bb12cb98a97e779eb2455b0f6cd3b4689818deab64bd1397a03b58de85493bad"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/audit-open-ar-390.png",
+      "sha256": "b886ffab3ff2003e54a3d39ad5286f24a61565da279f2cf66bc6ba38375f9f9c"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/audit-open-en-1440.png",
+      "sha256": "a8f5f26c5cb47c5c574236ed3277d0bb45feb3d2bafd52c23bbb1811cdbfb6fd"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/audit-open-en-390.png",
+      "sha256": "0bdcc7b1c0d079563b3c8fa3fadce5208b3bbd436c7777b2693f3add0551a5b5"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-ar-1440-dark.png",
+      "sha256": "dbf7b3d4696a8d7ca9debc982be2e33dda016f0f9e796d519c433598655db7e8"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-ar-1440-light.png",
+      "sha256": "e0a03d502ea16420222c1b9f1b7438f08130662f2cd7d73e52449bfdcee3f4a1"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-ar-390-dark.png",
+      "sha256": "d09cbef32809d0166322f196b06f54777d66aa6c1c65023b16dcc57d77e33ad3"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-ar-390-light.png",
+      "sha256": "d36767b4112eed8d4648e33a40bad1023078da90b00b5717294c8fc7f44487a6"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-en-1440-dark.png",
+      "sha256": "a2a6dd0cebd13948f9571ece058eb10f68ea5c5f39d3c841d7a3494e5188f72c"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-en-1440-light.png",
+      "sha256": "c709661ded3adee643c8306a282ed1e4a52a1b0018bf38cd3212dd88825068aa"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-en-390-dark.png",
+      "sha256": "ab8b504bb319bd16e065d056d8706c815e0b11f8dea205ec09f1ff4a4a853fb6"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/catalog-en-390-light.png",
+      "sha256": "bc5be46bd23f51657b1281b66922ac96421ee53998304c107e28b0e5329d58c5"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-ar-1440-dark.png",
+      "sha256": "5568fb05fe4f908352b94d3e56cd4e746ba4a5591919fcd779dd513bcb475861"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-ar-1440-light.png",
+      "sha256": "4760e61b485d0dfb14a887d462cd498264abeb524962029b2d4257c46fc8e8d7"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-ar-390-dark.png",
+      "sha256": "3125eef18a8172ddb8d0d4da234ff103d2129962c50755caf96cb0381db5ce9d"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-ar-390-light.png",
+      "sha256": "48e54477c66c2af8b9ea219196e8fd3981748faae68a3d5a19f42d4a1fc9fc33"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-en-1440-dark.png",
+      "sha256": "83ab712704b29d10342598d31a965dc7180a81d52cb7d51fd6e3af0792808857"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-en-1440-light.png",
+      "sha256": "fe9c542b9e31b2fa12b972a04b9de3a2164e176f82f9b48a020e6259e3329fb1"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-en-390-dark.png",
+      "sha256": "eef02b2597d1fd609c2c4f6f47d5f522687eaf83a52432e48cb435f1a963c6fc"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/demos-audit-en-390-light.png",
+      "sha256": "b612c9a80dfab479458e50c8c30dfa89181274cc0bd721d8e6105caa74e7aa52"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-ar-1440-dark.png",
+      "sha256": "e121f55509e103296125ce7c8bab74bcfbfdca58be7b5ec250fc6cc449ec9ba4"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-ar-1440-light.png",
+      "sha256": "b158c71a73f1dc2fe4be13442e320b2c4e815a4997f0376bc81ddee891f847a6"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-ar-390-dark.png",
+      "sha256": "50b15a80308697cd7c033bbbb431de436e62424a81de45e8d85ca685364ba38a"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-ar-390-light.png",
+      "sha256": "6ac438e0220adb46c5eebc5c938c1ccf039d69532ea19511ba0196f875ab9324"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-en-1440-dark.png",
+      "sha256": "df9af8f46623fb5e4e529254f9d8102b757eaef5fe612337e218445678202921"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-en-1440-light.png",
+      "sha256": "fdf7471ac35316a4f5957d97a72ca1dd5603971d596a80c174b5f419ebf188bd"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-en-390-dark.png",
+      "sha256": "1fa7235808b14c554143876bf57628721f0ea697cd138db99e1baee3a28e27da"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/finance-en-390-light.png",
+      "sha256": "995de02eb1ed10783c8eec1a9f8f2358136bd064f6655d6d92c36a65e0f704d2"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-ar-1440-dark.png",
+      "sha256": "b1ee757b1ece4e8960634621528178431252a0277b7372fc82f241748f33b739"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-ar-1440-light.png",
+      "sha256": "38b66b4a20257544fd65ad301f7fa93e9e6b8e279e91a9c18f3509f20dd9aa18"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-ar-390-dark.png",
+      "sha256": "80a35fe8f3b6b4d958b0c74f094afb9d8e40529ac2105a987486599a320d9657"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-ar-390-light.png",
+      "sha256": "f8834c8811615ee1aa94a449cd96d0b7834ef2fb1103c44a0dedc72eff898f02"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-en-1440-dark.png",
+      "sha256": "f340c8b2d19b7cbbaddfa5cab24147cfb6babb73047393a7912958ac28265a0e"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-en-1440-light.png",
+      "sha256": "82f1775d9014dbe0f38db6eb87e82c7361d3a205a5bd86382f52d9c476e9c342"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-en-390-dark.png",
+      "sha256": "7bd35ddeeb2f5e4fffdcf314bdd267aaea9bed0b3c43dea9003d2d80027fb72b"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-en-390-light.png",
+      "sha256": "7837e72f91195d1d8be6b71fdec4f2853ae12c674157e2bda15a6bc752a94b60"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-ar-1440-dark.png",
+      "sha256": "dcc78a8263a3b40aa2ffe26b4a50be66e2d313e47692bea9acea895267786e94"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-ar-1440-light.png",
+      "sha256": "84402ae7cb599f9eb26b277d791dd31b6439ea98ed72a20a46af0c8ba4bc4bcf"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-ar-390-dark.png",
+      "sha256": "db8d0f158a5719ce2b1fbdcd20664b4f564fdd85f7e9cd3a62cabe8d875b27c4"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-ar-390-light.png",
+      "sha256": "aa0b29e599046da360b7e044c05f2e8a8031eff6c6a3d4ffeda743656e2c68dc"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-en-1440-dark.png",
+      "sha256": "219cb6f30c826f9e0617d5cfc483e390c8c0ba8cdfaf8af39349aaa3a96a2926"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-en-1440-light.png",
+      "sha256": "61c45bd21eebdc067f6851c526fb9ac4d0368fe96c9265eadad8aee2e1817061"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-en-390-dark.png",
+      "sha256": "fd6d21b26545d5a5c94fa453af006bad259b669bfe76f29cb25d64eed0bbe818"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/overview-return-keyboard-en-390-light.png",
+      "sha256": "6a364aa4b01121cde50843b4657ff4ee3c9bad2338bbe5a0bd9e976e979d9f7f"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-ar-1440-dark.png",
+      "sha256": "cd9406b0b4d57760fc9cc8ff01aaea2088f31b2121d42f2a5a95b385c0dfc154"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-ar-1440-light.png",
+      "sha256": "177d38a5ab1d0a691cd582cef470c4a6d086cdaccbc1ee6deea2048284963128"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-ar-390-dark.png",
+      "sha256": "9135c7ffc69f4a8330ddf722e8825b7b60f16a90ab2f5f5ac75354bf7afda540"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-ar-390-light.png",
+      "sha256": "e5198c2eb0eebf0af1f5cc2d026ff90fb36618d2d0b6840d031d826400c02369"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-en-1440-dark.png",
+      "sha256": "36cfe00c99c71b7c80dea8c3f7236b4a3f6eca23af1207a18a59bc54733ac232"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-en-1440-light.png",
+      "sha256": "c141d4567895d75b370078013bd39a4418116f7ec3abd4a2c28d77fea86541a3"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-en-390-dark.png",
+      "sha256": "c6b80a85f4f67ec2a3181b16eae318dc9df4bd32211c19cfddae35b07d2e3fe6"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/payment-review-en-390-light.png",
+      "sha256": "e00990e6ed78957983190c8818ea714f83b1026b5bbee4c889c56c8020ef6ba4"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/selected-summary-ar-390-dark.png",
+      "sha256": "e686906845be95c1713b4d71bdfbdf64c3f2a5f7fbeb1d59d5e4a17ad1f265dd"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/selected-summary-ar-390-light.png",
+      "sha256": "4c8eb19ee930ba3b7a670bca534979256496e67ddfb5073beed56c6fe836c8f9"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/selected-summary-en-1440-light.png",
+      "sha256": "00a4f5c97f7cf1c70b7b6caafdf9040e552177e1f47dd777ab8d2792346c44b4"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/selected-summary-en-390-dark.png",
+      "sha256": "2c997267e840fb96bd378fb92961e50e3fb797bdc7a764ce03f2e33280ade515"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/selected-summary-en-390-light.png",
+      "sha256": "8208ec2f75ae03e2078ec0c6d45f9ffdcd0cbfe8aea496b87816e508cf7b41b7"
+    }
+  ],
+  "screen_scope_reconciliation": {
+    "platform_admission_route": {
+      "route": "/[locale]/platform",
+      "current_surface": "Academy admission and owner appointment/setup workflow",
+      "mapped_screens_and_actions": {
+        "S59": "IMP-J02-A01",
+        "S60": "IMP-J02-A01",
+        "S61": "IMP-J02-A01",
+        "S62": "IMP-J03-A03"
+      },
+      "evidence": [
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/shared-c1-owner-setup-en-1440.png",
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/shared-c1-c5-records.json"
+      ]
+    },
+    "platform_commerce_route": {
+      "route": "/[locale]/platform/commerce",
+      "current_surface": "Business overview, academy lookup/detail, payment review, finance, catalog, synthetic demos and commercial audit",
+      "existing_action_mapping": {
+        "S08": "IMP-J20-A01",
+        "S09": "IMP-J20-A01",
+        "S45": "IMP-J20-A01"
+      },
+      "current_test": "Six-destination route and interaction checks above; detailed C1/C3 workflow evidence remains separately linked in integrated-summary.json."
+    },
+    "unresolved_screen_scope": {
+      "S06": "The screen catalog defines tenant health, billing exceptions and jobs. The current /platform route is admission, while /platform/commerce supplies commercial portfolio and billing attention. No action ID is mapped and health/jobs are not shown as covered.",
+      "S07": "The screen catalog defines subscription, usage, metadata and support. Current commercial detail supplies a selected academy billing/usage view, and admission detail supplies invitation/setup status; no action ID or full tenant-support scope is mapped.",
+      "S10": "Commercial audit history exists and was opened in this run. The broader operational jobs/audit screen has no action ID or defined coverage in the current matrix.",
+      "other_unmapped_screens": [
+        "S11",
+        "S12",
+        "S50"
+      ]
+    },
+    "references_with_inconsistent_routes_or_scope": [
+      "docs/03-design/apex-signature/EXECUTION-PLAN.md Phase 2 route table and Phase 5B scope",
+      "docs/03-design/apex-signature/signature-screen-crosswalk.csv S06/S07/S10",
+      "docs/03-design/screen-and-navigation-catalog.md S06/S07",
+      "docs/06-delivery/app-implementation-screen-matrix.csv S06/S07/S10"
+    ],
+    "disposition": "Do not infer a new action mapping or claim full Platform Owner coverage from the six commercial destinations. Keep S06/S07/S10 partial/gated pending an explicit route, action, permission, data and acceptance mapping."
+  },
+  "limits": [
+    "Local synthetic evidence only; no hosted identity, physical device, uncoached human usability or Owner acceptance claim.",
+    "No real payments, messages, provider calls, deployments, promotions, protected-setting changes or external effects.",
+    "This test does not establish whole Platform Owner completion or a whole-app coverage score."
+  ],
+  "commercial_workflow": {
+    "result": "PASS",
+    "test": "scripts/working-day/test_platform_commerce.mjs",
+    "test_source_sha256": "67fa93c6979147be350d30cc26ee767504b87127a08916c97bddd6e3b9c9c5c6",
+    "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_platform_commerce.mjs",
+    "log": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/commercial-workflow.log",
+    "log_sha256": "cbbc0b81c1bc12078f8852cffd0c4b1eeb9e20172e6f30aa36eca2c2335d690f",
+    "observed_pass_groups": [
+      "English and Arabic synthetic admission and setup through billing and settlement.",
+      "English existing academy and Attendance through billing and settlement.",
+      "English and Arabic prepaid selection, private proof review, interruption recovery, settlement, invoice archive and private PDF downloads.",
+      "Synthetic demo preview, scoped denial, synthetic delivery state, hold and deletion are exercised by the same test; no external email is sent.",
+      "Catalog publication/version and program-limit refusal are covered by the current test source."
+    ],
+    "boundaries": "Disposable PostgreSQL and fictional actors. No real payment, email, provider call, deployment or promotion."
+  }
+}

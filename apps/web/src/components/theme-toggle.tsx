@@ -1,18 +1,23 @@
 "use client";
 
-import { useApexAppearance } from "../lib/apex-appearance";
+import type { AppearanceTheme, useApexAppearance } from "../lib/apex-appearance";
 import { Button } from "./ui/controls";
 
 /** Presentation preference only, retained during navigation; no account or private data. */
 export default function ThemeToggle({
   arabic,
+  studio,
+  themeOverride,
   onToggle,
 }: {
   arabic: boolean;
-  onToggle?: () => void;
+  studio: ReturnType<typeof useApexAppearance>;
+  themeOverride?: AppearanceTheme | null;
+  onToggle?: (nextTheme: AppearanceTheme) => void;
 }) {
-  const { appearance, toggleTheme } = useApexAppearance({ syncAccount: false });
-  const dark = appearance.theme === "dark";
+  const { appearance, toggleTheme } = studio;
+  const theme = themeOverride ?? appearance.theme;
+  const dark = theme === "dark";
   const label = arabic
     ? dark
       ? "الوضع الفاتح"
@@ -29,7 +34,7 @@ export default function ThemeToggle({
       title={label}
       onClick={() => {
         toggleTheme(false);
-        onToggle?.();
+        onToggle?.(dark ? "light" : "dark");
       }}
     >
       <svg

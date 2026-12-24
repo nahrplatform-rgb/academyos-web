@@ -1,0 +1,19 @@
+{
+  "origin": "http://localhost:3000",
+  "route": "/ar",
+  "httpStatus": 200,
+  "initialMode": "full",
+  "rest": {
+    "chapter": "0",
+    "progress": "0.000",
+    "afterWaitChapter": "0",
+    "afterWaitProgress": "0.000",
+    "waitMs": 1200
+  },
+  "reducedMode": "reduced",
+  "chapterAfterToggle": "0",
+  "behavior": "The hero does not advance by itself. Its chapter/progress changes with page scroll. The actual Reduce motion control switches to a static state.",
+  "scope": "Actual local development route. Fresh anonymous browser. Only local requests and read-only GETs to configured Clerk origin allowed; all other external requests blocked. No sign-in or business actions.",
+  "blockedExternalRequests": 1,
+  "pageErrors": []
+}

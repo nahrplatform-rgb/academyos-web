@@ -90,6 +90,8 @@ export async function rpc(
     if (code === "unavailable") console.error("onboarding.rpc_unavailable", { code: /^[A-Z0-9]{5,10}$/.test(error.code ?? "") ? error.code : "unknown" });
     throw new JourneyError(code, code === "denied" ? 403 : ["conflict", "review_required", "program_limit"].includes(code) ? 409 : code === "plan_restricted" ? 423 : code === "setup_required" ? 428 : code === "invalid" ? 422 : 503);
   }
+  // This read explicitly returns SQL NULL until the first personal preference save.
+  if (name === "x_appearance_get_v1" && data === null) return null;
   if (data === null || Buffer.byteLength(JSON.stringify(data), "utf8") > responseLimit) throw new JourneyError("unavailable");
   return data;
 }

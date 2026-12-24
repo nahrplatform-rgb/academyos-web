@@ -1,12 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import {
-  APPEARANCE_CHANGE_EVENT,
-  APPEARANCE_STORAGE_KEY,
+  appearanceStorageKey,
   COLOR_SLOTS,
   MAX_SAVED_APPEARANCES,
-  PERSONAL_STORAGE_KEY,
   cleanAppearance,
   cleanSavedAppearances,
   colorInk,
@@ -65,6 +63,7 @@ export function applyAppearanceToDocument(appearance: ApexAppearance): void {
       'comfortable',
       appearance.density === 'comfortable',
     );
+    document.body.dataset.density = appearance.density;
     document.body.dataset.material = appearance.material;
     document.body.dataset.contrast = appearance.contrast;
     document.body.dataset.rail = appearance.rail;
@@ -84,278 +83,201 @@ interface AppearanceStoreSnapshot {
   activeAppearance: ApexAppearance;
   savedAppearances: SavedAppearance[];
   activeSavedId: string | null;
+  sync: 'local' | 'loading' | 'ready' | 'saving' | 'readFailed' | 'saveFailed';
+  storageFailed?: boolean;
 }
 
 const SERVER_SNAPSHOT: AppearanceStoreSnapshot = {
   activeAppearance: cleanAppearance({ key: 'signature' }),
   savedAppearances: [],
   activeSavedId: null,
+  sync: 'local',
 };
 
-let clientSnapshot: AppearanceStoreSnapshot | null = null;
-let localMutationVersion = 0;
-let activeSyncCount = 0;
-let syncSaveTimer: ReturnType<typeof setTimeout> | null = null;
-let isDispatchingInternal = false;
-const listeners = new Set<() => void>();
+// Each mounted shell owns its own transport. The server compares the expected
+// subject with the authenticated session before either RPC. Never claim an
+// unscoped legacy list for the next person who opens this browser.
+function createAppearanceStore(subject: string | null) {
+  const key = appearanceStorageKey(subject);
+  const headers: Record<string, string> = subject ? { 'x-academyos-original-subject': subject } : {};
+  let pending: 'active' | 'library' | null = null;
+  let loaded = !subject;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let reading: AbortController | undefined;
+  let writing: AbortController | undefined;
+  let version = 0;
+  const listeners = new Set<() => void>();
 
-function readBrowserStorage(): AppearanceStoreSnapshot {
-  let activeAppearance = cleanAppearance({ key: 'signature' });
-  let savedAppearances: SavedAppearance[] = [];
-  if (typeof window !== 'undefined') {
+  function readLocal(): AppearanceStoreSnapshot {
+    const fallback: AppearanceStoreSnapshot = { ...SERVER_SNAPSHOT, sync: subject ? 'loading' : 'local' };
+    if (typeof window === 'undefined') return fallback;
     try {
-      const savedRaw = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
-      if (savedRaw) {
-        activeAppearance = cleanAppearance(JSON.parse(savedRaw));
-      }
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const data = JSON.parse(raw);
+      if (subject && (data.pending === 'library' || data.pending === 'active')) pending = data.pending;
+      return { ...fallback, activeAppearance: cleanAppearance(data.activeAppearance),
+        savedAppearances: cleanSavedAppearances(data.savedAppearances) };
     } catch {
-      // Ignore storage read errors.
+      return { ...fallback, storageFailed: true };
     }
+  }
+
+  let snapshot = readLocal();
+  function persist(next: AppearanceStoreSnapshot, dirty: typeof pending) {
     try {
-      const listRaw = window.localStorage.getItem(PERSONAL_STORAGE_KEY);
-      if (listRaw) {
-        savedAppearances = cleanSavedAppearances(JSON.parse(listRaw));
-      }
+      const raw = JSON.stringify({activeAppearance: next.activeAppearance,
+        savedAppearances: next.savedAppearances, pending: dirty});
+      localStorage.setItem(key, raw);
+      return localStorage.getItem(key) === raw;
     } catch {
-      // Ignore storage read errors.
+      return false;
     }
   }
-  return {
-    activeAppearance,
-    savedAppearances,
-    activeSavedId: null,
-  };
-}
 
-function getClientSnapshot(): AppearanceStoreSnapshot {
-  if (!clientSnapshot) {
-    clientSnapshot = readBrowserStorage();
+  function publish(next: AppearanceStoreSnapshot) {
+    snapshot = next;
+    listeners.forEach(listener => listener());
   }
-  return clientSnapshot;
-}
 
-function getServerSnapshot(): AppearanceStoreSnapshot {
-  return SERVER_SNAPSHOT;
-}
-
-function notifyListeners(dispatchWindowEvent: boolean): void {
-  for (const listener of listeners) {
-    listener();
+  function schedule() {
+    if (!subject || !loaded || !pending || writing || !listeners.size) return;
+    clearTimeout(timer);
+    timer = setTimeout(save, 400);
   }
-  if (dispatchWindowEvent && typeof window !== 'undefined') {
-    isDispatchingInternal = true;
+
+  async function save() {
+    const request = new AbortController();
+    writing = request;
+    const sentVersion = version;
+    const {activeAppearance, savedAppearances} = snapshot;
     try {
-      window.dispatchEvent(new Event(APPEARANCE_CHANGE_EVENT));
+      const response = await fetch('/api/appearance', {
+        method: 'PUT', signal: request.signal,
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({activeAppearance, savedAppearances}),
+      });
+      if (!response.ok) throw new Error('appearance_save');
+      const {data} = await response.json();
+      if (!data?.activeAppearance || !Array.isArray(data.savedAppearances)) throw new Error('appearance_reply');
+      if (request.signal.aborted || sentVersion !== version) return;
+      pending = null;
+      const stored = persist({...snapshot, activeAppearance}, null);
+      publish({...snapshot, sync: 'ready', storageFailed: !stored});
+    } catch {
+      if (!request.signal.aborted && sentVersion === version) publish({...snapshot, sync: 'saveFailed'});
     } finally {
-      isDispatchingInternal = false;
+      if (writing === request) {
+        writing = undefined;
+        if (sentVersion !== version) schedule();
+      }
     }
   }
-}
 
-function persistLocalStorage(snapshot: AppearanceStoreSnapshot): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(
-      APPEARANCE_STORAGE_KEY,
-      JSON.stringify(snapshot.activeAppearance),
-    );
-  } catch {
-    // Ignore storage write errors.
-  }
-  try {
-    window.localStorage.setItem(
-      PERSONAL_STORAGE_KEY,
-      JSON.stringify(snapshot.savedAppearances),
-    );
-  } catch {
-    // Ignore storage write errors.
-  }
-}
-
-function scheduleAccountPut(snapshot: AppearanceStoreSnapshot): void {
-  if (typeof window === 'undefined' || activeSyncCount <= 0) return;
-  if (syncSaveTimer) clearTimeout(syncSaveTimer);
-  syncSaveTimer = setTimeout(() => {
-    syncSaveTimer = null;
-    void fetch('/api/appearance', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        activeAppearance: snapshot.activeAppearance,
-        savedAppearances: snapshot.savedAppearances,
-      }),
-    }).catch(() => {
-      // Silently tolerate offline / unauthenticated responses.
-    });
-  }, 400);
-}
-
-function commitTransientSnapshot(next: AppearanceStoreSnapshot): void {
-  localMutationVersion += 1;
-  clientSnapshot = next;
-  applyAppearanceToDocument(next.activeAppearance);
-  notifyListeners(true);
-}
-
-function commitLocalSnapshot(next: AppearanceStoreSnapshot): void {
-  localMutationVersion += 1;
-  clientSnapshot = next;
-  persistLocalStorage(next);
-  applyAppearanceToDocument(next.activeAppearance);
-  notifyListeners(true);
-  scheduleAccountPut(next);
-}
-
-function hydrateFromAccountSnapshot(next: AppearanceStoreSnapshot): void {
-  clientSnapshot = next;
-  persistLocalStorage(next);
-  applyAppearanceToDocument(next.activeAppearance);
-  notifyListeners(true);
-}
-
-function subscribeStore(listener: () => void): () => void {
-  listeners.add(listener);
-
-  if (typeof window === 'undefined') {
-    return () => {
-      listeners.delete(listener);
-    };
-  }
-
-  const onStorage = (event: StorageEvent) => {
-    if (
-      event.key !== null &&
-      event.key !== APPEARANCE_STORAGE_KEY &&
-      event.key !== PERSONAL_STORAGE_KEY
-    ) {
+  async function readAccount() {
+    if (!subject || reading || writing) return;
+    if (loaded && pending) {
+      if (snapshot.sync === 'saveFailed') schedule();
       return;
     }
-    const prev = getClientSnapshot();
-    const fresh = readBrowserStorage();
-    clientSnapshot = {
-      ...fresh,
-      activeSavedId: fresh.savedAppearances.some(
-        (x) => x.id === prev.activeSavedId,
-      )
-        ? prev.activeSavedId
-        : null,
-    };
-    applyAppearanceToDocument(clientSnapshot.activeAppearance);
-    notifyListeners(false);
-  };
+    const request = new AbortController();
+    reading = request;
+    loaded = false;
+    publish({...snapshot, sync:'loading'});
+    try {
+      const response = await fetch('/api/appearance', {headers, signal:request.signal});
+      if (!response.ok) throw new Error('appearance_read');
+      const {data} = await response.json();
+      if (request.signal.aborted) return;
+      if (data !== null && (!data?.activeAppearance || !Array.isArray(data.savedAppearances))) {
+        throw new Error('appearance_reply');
+      }
+      // The active preview and the named library are independent. A choice made
+      // during GET wins, but its subsequent PUT must carry the loaded library.
+      const saved = pending === 'library' ? snapshot.savedAppearances : cleanSavedAppearances(data?.savedAppearances);
+      const next: AppearanceStoreSnapshot = {
+        activeAppearance: pending ? snapshot.activeAppearance : cleanAppearance(data?.activeAppearance),
+        savedAppearances: saved,
+        activeSavedId: saved.some(item => item.id === snapshot.activeSavedId) ? snapshot.activeSavedId : null,
+        sync: pending ? 'saving' : 'ready',
+      };
+      loaded = true;
+      publish({...next, storageFailed: !persist(next, pending)});
+      schedule();
+    } catch {
+      if (!request.signal.aborted) publish({...snapshot, sync:'readFailed'});
+    } finally {
+      if (reading === request) reading = undefined;
+    }
+  }
 
-  const onExternalAppearanceEvent = () => {
-    if (isDispatchingInternal) return;
-    const prev = getClientSnapshot();
-    const fresh = readBrowserStorage();
-    clientSnapshot = {
-      ...fresh,
-      activeSavedId: fresh.savedAppearances.some(
-        (x) => x.id === prev.activeSavedId,
-      )
-        ? prev.activeSavedId
-        : null,
-    };
-    applyAppearanceToDocument(clientSnapshot.activeAppearance);
-    notifyListeners(false);
-  };
+  function commit(next: AppearanceStoreSnapshot) {
+    const editingList = next.savedAppearances !== snapshot.savedAppearances;
+    if (editingList && !loaded) return false;
+    const dirty = subject ? (editingList || pending === 'library' ? 'library' : 'active') : null;
+    const stored = persist(next, dirty);
+    if (!stored && editingList) return false;
+    pending = dirty;
+    version++;
+    publish({...next, sync: subject && loaded && next.sync !== 'saveFailed' ? 'saving' : next.sync, storageFailed: !stored});
+    schedule();
+    return true;
+  }
 
-  window.addEventListener('storage', onStorage);
-  window.addEventListener(APPEARANCE_CHANGE_EVENT, onExternalAppearanceEvent);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
-    window.removeEventListener(
-      APPEARANCE_CHANGE_EVENT,
-      onExternalAppearanceEvent,
-    );
-  };
+  function cancel() {
+    clearTimeout(timer);
+    reading?.abort();
+    writing?.abort();
+    reading = writing = undefined;
+  }
+
+  function onStorage(event: StorageEvent) {
+    if (event.storageArea !== localStorage || (event.key !== null && event.key !== key)) return;
+    // Only the editing tab sends the change. Ignore unrelated accounts and
+    // cancel any stale local debounce before rendering the latest snapshot.
+    cancel();
+    pending = null;
+    const fresh = readLocal();
+    loaded = !subject || !pending;
+    publish({...fresh, sync: !subject ? 'local' : pending ? 'loading' : 'ready',
+      activeSavedId: fresh.savedAppearances.some(item=>item.id === snapshot.activeSavedId) ? snapshot.activeSavedId : null});
+  }
+
+  function subscribe(listener: () => void) {
+    listeners.add(listener);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      listeners.delete(listener);
+      if (!listeners.size) {
+        cancel();
+        window.removeEventListener('storage', onStorage);
+      }
+    };
+  }
+
+  return { subscribe, getSnapshot: () => snapshot, commit, preview: publish, readAccount };
 }
 
 export interface SaveAppearanceResult {
   ok: boolean;
-  reason?: 'empty' | 'limit' | 'duplicate';
+  reason?: 'empty' | 'limit' | 'duplicate' | 'storage';
   id?: string;
 }
 
-export function useApexAppearance(options?: {
-  syncAccount?: boolean;
-  hydrateAccount?: boolean;
-}) {
-  const syncAccount = options?.syncAccount === true;
-  const hydrateAccount = options?.hydrateAccount === true;
-  const snapshot = useSyncExternalStore(
-    subscribeStore,
-    getClientSnapshot,
-    getServerSnapshot,
-  );
+export function useApexAppearance(subject: string | null, open: boolean) {
+  const store = useMemo(() => createAppearanceStore(subject), [subject]);
+  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, () => SERVER_SNAPSHOT);
+  const {getSnapshot: getClientSnapshot, commit: commitLocalSnapshot, preview: commitTransientSnapshot} = store;
+
+  useLayoutEffect(() => {
+    applyAppearanceToDocument(store.getSnapshot().activeAppearance);
+  }, [store, snapshot.activeAppearance]);
 
   useEffect(() => {
-    applyAppearanceToDocument(snapshot.activeAppearance);
-  }, [snapshot.activeAppearance]);
+    if (open) void store.readAccount();
+  }, [open, store]);
 
-  useEffect(() => {
-    if (!syncAccount || typeof window === 'undefined') return;
-    activeSyncCount += 1;
-    return () => {
-      activeSyncCount = Math.max(0, activeSyncCount - 1);
-    };
-  }, [syncAccount]);
-
-  useEffect(() => {
-    if (!hydrateAccount || typeof window === 'undefined') return;
-    const controller = new AbortController();
-    const versionAtStart = localMutationVersion;
-
-    void fetch('/api/appearance', {
-      method: 'GET',
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          void res.body?.cancel();
-          return;
-        }
-        const json = (await res.json()) as Record<string, unknown> | null;
-        if (!json || typeof json !== 'object') return;
-        if ('data' in json && (!json.data || typeof json.data !== 'object')) {
-          return;
-        }
-        const payload =
-          'data' in json
-            ? (json.data as Record<string, unknown>)
-            : json;
-        // Never overwrite an explicit local change made while initial GET was in-flight.
-        if (localMutationVersion !== versionAtStart) return;
-
-        const current = getClientSnapshot();
-        const rawActive = payload.activeAppearance ?? payload.appearance;
-        const nextActive = rawActive
-          ? cleanAppearance(rawActive)
-          : current.activeAppearance;
-        const nextSaved = Array.isArray(payload.savedAppearances)
-          ? cleanSavedAppearances(payload.savedAppearances)
-          : current.savedAppearances;
-
-        hydrateFromAccountSnapshot({
-          activeAppearance: nextActive,
-          savedAppearances: nextSaved,
-          activeSavedId: nextSaved.some((x) => x.id === current.activeSavedId)
-            ? current.activeSavedId
-            : null,
-        });
-      })
-      .catch(() => {
-        // Silently fall back to localStorage when offline / unauthenticated / aborted.
-      });
-
-    return () => {
-      controller.abort();
-    };
-  }, [hydrateAccount]);
-
-  const setAppearance = useCallback(
-    (
+  const setAppearance = (
       updater:
         | ApexAppearance
         | ((prev: ApexAppearance) => ApexAppearance),
@@ -369,12 +291,9 @@ export function useApexAppearance(options?: {
         ...current,
         activeAppearance: cleanAppearance(nextRaw),
       });
-    },
-    [],
-  );
+    };
 
-  const selectPreset = useCallback(
-    (key: AppearancePresetKey, keepDensity = true) => {
+  const selectPreset = (key: AppearancePresetKey, keepDensity = true) => {
       const current = getClientSnapshot();
       const next = cleanAppearance({
         key,
@@ -385,11 +304,9 @@ export function useApexAppearance(options?: {
         activeAppearance: next,
         activeSavedId: null,
       });
-    },
-    [],
-  );
+    };
 
-  const resetPreset = useCallback(() => {
+  const resetPreset = () => {
     const current = getClientSnapshot();
     const next = cleanAppearance({
       key: current.activeAppearance.key,
@@ -400,18 +317,18 @@ export function useApexAppearance(options?: {
       activeAppearance: next,
       activeSavedId: null,
     });
-  }, []);
+  };
 
-  const restoreSignature = useCallback(() => {
+  const restoreSignature = () => {
     const current = getClientSnapshot();
     commitLocalSnapshot({
       ...current,
       activeAppearance: cleanAppearance({ key: 'signature' }),
       activeSavedId: null,
     });
-  }, []);
+  };
 
-  const resetColors = useCallback(() => {
+  const resetColors = () => {
     const current = getClientSnapshot();
     const baseline = cleanAppearance({ key: current.activeAppearance.key });
     const next: ApexAppearance = {
@@ -429,9 +346,9 @@ export function useApexAppearance(options?: {
       ...current,
       activeAppearance: next,
     });
-  }, []);
+  };
 
-  const toggleTheme = useCallback((persist = true) => {
+  const toggleTheme = (persist = true) => {
     const current = getClientSnapshot();
     const nextTheme: AppearanceTheme =
       current.activeAppearance.theme === 'dark' ? 'light' : 'dark';
@@ -447,9 +364,9 @@ export function useApexAppearance(options?: {
     } else {
       commitTransientSnapshot(nextSnapshot);
     }
-  }, []);
+  };
 
-  const loadSavedAppearance = useCallback((id: string): SavedAppearance | null => {
+  const loadSavedAppearance = (id: string): SavedAppearance | null => {
     const current = getClientSnapshot();
     const found = current.savedAppearances.find((x) => x.id === id);
     if (!found) return null;
@@ -459,9 +376,9 @@ export function useApexAppearance(options?: {
       activeSavedId: found.id,
     });
     return found;
-  }, []);
+  };
 
-  const saveNewAppearance = useCallback((rawName: string): SaveAppearanceResult => {
+  const saveNewAppearance = (rawName: string): SaveAppearanceResult => {
     const current = getClientSnapshot();
     const name = rawName.trim().slice(0, 45);
     if (!name) return { ok: false, reason: 'empty' };
@@ -481,16 +398,15 @@ export function useApexAppearance(options?: {
       name,
       appearance: cleanAppearance(current.activeAppearance),
     };
-    commitLocalSnapshot({
+    const saved = commitLocalSnapshot({
       ...current,
       savedAppearances: [...current.savedAppearances, entry],
       activeSavedId: id,
     });
-    return { ok: true, id };
-  }, []);
+    return saved ? { ok: true, id } : { ok: false, reason: 'storage' };
+  };
 
-  const updateSavedAppearance = useCallback(
-    (id: string, rawName: string): SaveAppearanceResult => {
+  const updateSavedAppearance = (id: string, rawName: string): SaveAppearanceResult => {
       const current = getClientSnapshot();
       const name = rawName.trim().slice(0, 45);
       if (!name) return { ok: false, reason: 'empty' };
@@ -510,29 +426,29 @@ export function useApexAppearance(options?: {
             }
           : x,
       );
-      commitLocalSnapshot({
+      const saved = commitLocalSnapshot({
         ...current,
         savedAppearances: updated,
         activeSavedId: id,
       });
-      return { ok: true, id };
-    },
-    [],
-  );
+      return saved ? { ok: true, id } : { ok: false, reason: 'storage' };
+    };
 
-  const deleteSavedAppearance = useCallback((id: string): boolean => {
+  const deleteSavedAppearance = (id: string): boolean => {
     const current = getClientSnapshot();
     if (!current.savedAppearances.some((x) => x.id === id)) return false;
-    commitLocalSnapshot({
+    return commitLocalSnapshot({
       ...current,
       savedAppearances: current.savedAppearances.filter((x) => x.id !== id),
       activeSavedId: current.activeSavedId === id ? null : current.activeSavedId,
     });
-    return true;
-  }, []);
+  };
 
   return {
-    appearance: snapshot.activeAppearance,
+    appearance: getClientSnapshot().activeAppearance,
+    sync: snapshot.sync,
+    storageFailed: snapshot.storageFailed,
+    retryAccount: store.readAccount,
     savedAppearances: snapshot.savedAppearances,
     activeSavedId: snapshot.activeSavedId,
     setAppearance,

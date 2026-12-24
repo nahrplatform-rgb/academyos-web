@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-22",
+  "phase": "11.7",
+  "screen": "S07",
+  "status": "partial; remains open",
+  "evidence_layer": "local isolated app with disposable PostgreSQL and synthetic identities",
+  "runtime": "Node v24.14.0",
+  "change": "Responsive two-column layout for the two existing selected-plan operations at wide widths; one column at narrow widths. No handlers, data, authority, permissions, or business rules changed.",
+  "checks": [
+    {
+      "command": "APEX_CAPTURE_DIR=docs/07-handoff/evidence/apex-phase11-platform-billing-2026-12-22 node scripts/working-day/test_platform_commerce.mjs",
+      "result": "passed",
+      "scope": "English and Arabic synthetic admission/setup, billing and prepaid proof/recovery/settlement/archive/PDF paths"
+    },
+    {
+      "command": "APEX_CAPTURE_DIR=docs/07-handoff/evidence/apex-phase11-payment-review-2026-12-22/run-03/decision-preview node scripts/working-day/test_platform_commerce.mjs",
+      "result": "passed",
+      "scope": "Follow-up found and fixed the Academy Owner plan-change review controls being hidden; bilingual proposal and acceptance now pass along with payment claim decision-impact and recovery paths"
+    },
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-platform-billing-2026-12-22/after node scripts/apex/test_platform_destinations.mjs",
+      "result": "passed",
+      "scope": "English and Arabic; widths 1440, 1024, 768, 390 and 320; Light/Dark; six destinations; navigation, return, empty/error retry, permission denial, and selected plan composition"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "d76a365d2302b775470a601aabfb6cb261e9940b9f3fd40e267b27689b0b52f4",
+    "apps/web/src/app/globals.css": "749cf7c54ff8ce751ae98678ed6a0a55ac2409af3842f119e57cdb426f7be329",
+    "scripts/apex/test_platform_destinations.mjs": "f3827b9795d2f3f3c48b59dc9d7ef63dd027a7af11403f57edb4fb7669437725",
+    "scripts/working-day/test_platform_commerce.mjs": "d9ebeaa238e06dd9fcc6354c70500c7df8c43034b938bf1fc6c21fa76d0d3fcd"
+  },
+  "screen_sha256": {
+    "after/academy-detail-plan-en-1440-light.png": "31e28c748a42f58700f752746c2e4f8812447f449e9d82be980a8423e963b2a6",
+    "after/academy-detail-plan-operations-en-390-dark.png": "13592200cb6319c212d2f42f811faa6ff113a5456a3f50535f6aafea392e1d3b",
+    "after/academy-detail-plan-operations-ar-390-dark.png": "3857b57b4e54f359a888379d890dab32f4f493587d526ac5a7042d2aabe63fab"
+  },
+  "limits": [
+    "S07 remains open for missing data lifecycle request/review, renewal preview and partial historical activity parity.",
+    "No hosted, physical-device, human usability or Owner-acceptance evidence was produced.",
+    "No real payment, provider call, publication, deployment or other external side effect occurred."
+  ]
+}

@@ -23,6 +23,7 @@ test('attendance queue return is a bounded one-use focus hint and retains the or
  assert.equal(ownerSessionReturn('ar',academy,source)?.href,`/ar/workspace/${academy}/home#attendance-return=${event}`);
  assert.equal(ownerSessionSourceSuffix('?',source),'?return=home');
  assert.equal(ownerSessionReturn('en',academy,{returnTo:'calendar',attendanceTask:event})?.href,path);
+ assert.equal(ownerSessionReturn('en',academy,{returnTo:'calendar',from:'2026-11-01'})?.href,path+'?anchor=2026-11-01');
  assert.equal(ownerTodayReturnHint(`#attendance-return=${event}`),`#attendance-return=${event}`);
  for(const fragment of ['',`#attendance-return=${event}&extra=1`,'#attendance-return=/platform','#attendance-return=invalid'])
   assert.equal(ownerTodayReturnHint(fragment),null);

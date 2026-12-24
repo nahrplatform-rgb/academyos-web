@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "runtime": "v24.14.0",
+  "sourceReceipt": "apex-inputs.json",
+  "scope": "actual Next production pages and product shell with fictional identity and read-only onboarding and experience API fixtures; no hosted identity or authorization claim",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "documents": 2,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/en/workspace",
+          "/en/platform",
+          "http://127.0.0.1:64137/en/workspace/00000000-0000-4000-8000-000000000001/home"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "width": 360,
+      "documents": 2,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/en/workspace",
+          "/en/platform",
+          "http://127.0.0.1:64137/en/workspace/00000000-0000-4000-8000-000000000001/home"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "documents": 2,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/ar/workspace",
+          "/ar/platform",
+          "http://127.0.0.1:64137/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "documents": 2,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/ar/workspace",
+          "/ar/platform",
+          "http://127.0.0.1:64137/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+        ]
+      },
+      "errors": []
+    }
+  ],
+  "screenshots": [
+    "apex-workspace-switch-list-{locale}-{width}.png",
+    "apex-workspace-switch-platform-{locale}-{width}.png",
+    "apex-workspace-switch-return-{locale}-{width}.png"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "mode": "production",
+  "scope": "actual component with synthetic bounded read adapters; no hosted/database permission proof",
+  "cases": "EX-01: separated resume events coalesce; last checked Owner task retained only during bounded clean resume;initial/failed/denied/scope-change data fenced; selected ID restored from current projection and scoped navigation storage; missing/denied selection cleared; Owner/Trainer/Guardian home; week/month;50+5 paging authoritative55 count; filtered empty; unavailable; disabled link panel; revoked; account change; ENAR3203907681440; unfinished-program link keyboard focus+Enter activation and destination focus",
+  "reads": 56,
+  "id": "APEX-11.7-S11-current-owner-today-2026-12-23",
+  "status": "open",
+  "recorded_at_utc": "2026-12-23T02:50:09.298320+00:00",
+  "runtime": {
+    "node": "v24.14.0",
+    "chromium": "156.0.8078.4",
+    "mode": "production"
+  },
+  "product_sha256": "10a2d99acbf77c1e76bfa99eb82d71fd54604b65a6b850f971ef4bb84e355117",
+  "command": "UI_EVIDENCE_DIR=docs/07-handoff/evidence/apex-phase11-s11-current-2026-12-23 PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/experience-projections/test_ui.mjs",
+  "source_sha256": {
+    "apps/web/src/components/experience-workspace.tsx": "a19942fc74797e56c6cec61e7a7a2772ee8557655eeecc421fee7fedd398a394",
+    "apps/web/src/app/globals.css": "4fb5f353b8b50e083c92f6a1e7634ae846d3c4a033453f23ceb245da1cd69494",
+    "scripts/experience-projections/test_ui.mjs": "18e534da269dc28b1d39e0af206f882f79d56fcab2c3f0a31b22a90ba0ed810b"
+  },
+  "checks": {
+    "result": "pass",
+    "console_or_page_errors": 0,
+    "role_homes": [
+      "owner",
+      "trainer",
+      "guardian"
+    ],
+    "locales": [
+      "en",
+      "ar"
+    ],
+    "widths_css_px": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "calendar_states": [
+      "week",
+      "month",
+      "period navigation",
+      "selected session",
+      "reload and current-authority denial"
+    ]
+  },
+  "screenshot_count": 18,
+  "screenshot_manifest": "screenshots.sha256",
+  "normal_attendance_runtime": {
+    "path": "docs/07-handoff/evidence/ex07-normal-attendance/runtime.json",
+    "sha256": "571f28c037567bfc21289a9f607e98825c4ed1a8e7b3eee29f294cd75a3c7bc2",
+    "checks": 29,
+    "freshness_check": "pass under Node v24.14.0"
+  },
+  "supersedes_note": "The 22 Dec component check in the prior receipt used stale fingerprints for experience-workspace.tsx and globals.css. This new run exercises current files. Keep the original receipt and comparison as historical evidence."
+}

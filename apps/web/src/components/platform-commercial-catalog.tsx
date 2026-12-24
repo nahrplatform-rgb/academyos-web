@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Input, Select } from './ui/controls';
 
 type Kind = 'plan' | 'addon';
@@ -34,12 +34,49 @@ function draftFor(kind: Kind, item?: CatalogItem): Draft {
   };
 }
 
-export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
-  data: CatalogSnapshot; allowed: boolean; t: Translation;
+export default function PlatformCommercialCatalog({ data, allowed, t, run, initialKind, onKindChange }: {
+  data: CatalogSnapshot; allowed: boolean; t: Translation; initialKind?: Kind; onKindChange: (kind: Kind) => void;
   run: (action: string, fields: Record<string, unknown>) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [confirmation, setConfirmation] = useState<CatalogItem | null>(null);
+  const defaultKind = () => data.items.some(item => item.kind === 'plan') ? 'plan' : 'addon';
+  const [catalogKind, setCatalogKind] = useState<Kind>(() => initialKind ?? defaultKind());
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [catalogStatus, setCatalogStatus] = useState<'all' | Status>('all');
+  const draftDialog = useRef<HTMLDialogElement>(null);
+  const confirmationDialog = useRef<HTMLDialogElement>(null);
+  const draftOpener = useRef<HTMLElement | null>(null);
+  const confirmationOpener = useRef<HTMLElement | null>(null);
+  const confirmationReturnId = useRef<string | null>(null);
+  const statusFilter = useRef<HTMLSelectElement>(null);
+  const draftOpen = Boolean(draft);
+  const confirmationOpen = Boolean(confirmation);
+  const previousVersion = confirmation?.status === 'draft'
+    ? data.items
+      .filter(item => item.kind === confirmation.kind && item.family === confirmation.family
+        && item.status !== 'draft' && item.id !== confirmation.id
+        && (confirmation.kind === 'plan' || item.effectiveOn <= confirmation.effectiveOn))
+      .sort((a, b) => {
+        const versionOrder = (b.version ?? 0) - (a.version ?? 0);
+        return versionOrder || b.effectiveOn.localeCompare(a.effectiveOn) || b.id.localeCompare(a.id);
+      })[0] ?? null
+    : null;
+  const kindItems = data.items.filter(item => item.kind === catalogKind);
+  const normalizedCatalogQuery = catalogSearch.trim().toLowerCase();
+  const visibleItems = kindItems.filter(item =>
+    (catalogStatus === 'all' || item.status === catalogStatus) &&
+    (!normalizedCatalogQuery || item.name.toLowerCase().includes(normalizedCatalogQuery) || item.family.toLowerCase().includes(normalizedCatalogQuery)),
+  );
+
+  useEffect(() => {
+    const syncFromHistory = () => {
+      const selected = new URL(window.location.href).searchParams.get('catalogKind');
+      setCatalogKind(selected === 'plan' || selected === 'addon' ? selected : defaultKind());
+    };
+    window.addEventListener('popstate', syncFromHistory);
+    return () => window.removeEventListener('popstate', syncFromHistory);
+  }, [data.items]);
   const fields = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 13rem), 1fr))', gap: '0.75rem' };
   const labels = {
     plan: t('Plan', 'خطة'), addon: t('Add-on', 'إضافة'),
@@ -49,18 +86,109 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
   function update<Key extends keyof Draft>(key: Key, value: Draft[Key]) {
     setDraft(current => current && { ...current, [key]: value });
   }
-  return <section id="commercial-catalog" aria-labelledby="commercial-catalog-heading" className="apex-planning-card">
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-      <div className="apex-studio-title">
-        <span className="apex-role-badge">{t('Commercial catalog', 'الكتالوج التجاري')}</span>
-        <h2 id="commercial-catalog-heading" style={{ margin: 0 }}>{t('Product catalog', 'كتالوج المنتجات')}</h2>
+
+  useEffect(() => {
+    const dialog = draftDialog.current;
+    if (!dialog) return;
+    if (draftOpen) {
+      if (!dialog.open) dialog.showModal();
+      const frame = window.requestAnimationFrame(() => dialog.querySelector<HTMLElement>('input:not([readonly])')?.focus({ preventScroll: true }));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    if (dialog.open) dialog.close();
+    const opener = draftOpener.current;
+    draftOpener.current = null;
+    if (opener?.isConnected) window.requestAnimationFrame(() => opener.focus({ preventScroll: true }));
+  }, [draftOpen]);
+
+  useEffect(() => {
+    const dialog = confirmationDialog.current;
+    if (!dialog) return;
+    if (confirmationOpen) {
+      if (!dialog.open) dialog.showModal();
+      const frame = window.requestAnimationFrame(() => dialog.querySelector<HTMLElement>('[data-catalog-modal-cancel]')?.focus({ preventScroll: true }));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    if (dialog.open) dialog.close();
+    const opener = confirmationOpener.current;
+    confirmationOpener.current = null;
+    if (opener?.isConnected) {
+      window.requestAnimationFrame(() => opener.focus({ preventScroll: true }));
+      return;
+    }
+    const rowId = confirmationReturnId.current;
+    confirmationReturnId.current = null;
+    if (!rowId) return;
+    const row = [...document.querySelectorAll<HTMLElement>('[data-catalog-row-id]')]
+      .find(candidate => candidate.dataset.catalogRowId === rowId);
+    const target = row?.querySelector<HTMLElement>('button:not(:disabled)') ?? statusFilter.current;
+    if (target) window.requestAnimationFrame(() => target.focus({ preventScroll: true }));
+  }, [confirmationOpen]);
+
+  function openDraft(kind: Kind, item: CatalogItem | undefined, opener: HTMLElement) {
+    draftOpener.current = opener;
+    setDraft(draftFor(kind, item));
+  }
+
+  function openConfirmation(item: CatalogItem, opener: HTMLElement) {
+    confirmationOpener.current = opener;
+    confirmationReturnId.current = item.id;
+    setConfirmation(item);
+  }
+
+  function itemTerms(item: CatalogItem) {
+    if (item.kind === 'addon') return <>
+      <span>{labels[item.unit]}</span>
+      <span>{t('Minimum plan version', 'أدنى إصدار خطة')} <bdi>{item.eligibleFrom}</bdi></span>
+    </>;
+    return <>
+      <span><bdi>{item.programLimit}</bdi> {t('programs', 'برامج')} · <bdi>{item.storageBytes / 1000000000}</bdi> {t('GB', 'غيغابايت')}</span>
+      {item.playerLimit != null && <span><bdi>{item.playerLimit}</bdi> {t('players', 'لاعبين')}</span>}
+      {item.branchLimit != null && <span><bdi>{item.branchLimit}</bdi> {t('branches', 'فروع')}</span>}
+      {item.staffLimit != null && <span><bdi>{item.staffLimit}</bdi> {t('staff', 'موظفين')}</span>}
+      {item.playerLimit == null && item.branchLimit == null && item.staffLimit == null &&
+        <span>{t('No player, branch or staff cap', 'بلا حد لاعبين أو فروع أو موظفين')}</span>}
+    </>;
+  }
+  function itemTermsText(item: CatalogItem) {
+    if (item.kind === 'addon') return `${labels[item.unit]} · ${t('Minimum plan version', 'أدنى إصدار خطة')} ${item.eligibleFrom}`;
+    const terms = [
+      `${item.programLimit} ${t('programs', 'برامج')} · ${item.storageBytes / 1000000000} ${t('GB', 'غيغابايت')}`,
+      ...(item.playerLimit == null ? [] : [`${item.playerLimit} ${t('players', 'لاعبين')}`]),
+      ...(item.branchLimit == null ? [] : [`${item.branchLimit} ${t('branches', 'فروع')}`]),
+      ...(item.staffLimit == null ? [] : [`${item.staffLimit} ${t('staff', 'موظفين')}`]),
+    ];
+    if (item.playerLimit == null && item.branchLimit == null && item.staffLimit == null) {
+      terms.push(t('No player, branch or staff cap', 'بلا حد لاعبين أو فروع أو موظفين'));
+    }
+    return terms.join(' · ');
+  }
+  return <section id="commercial-catalog" aria-label={t('Product catalog', 'كتالوج المنتجات')} className="apex-planning-card">
+      <div className="catalog-intro">
+        <div>
+          <h2>{t('Offer versions', 'إصدارات العروض')}</h2>
+          <p>{t('Versioned offers. Publish new terms without rewriting accepted agreements.', 'عروض بإصدارات. انشر شروطاً جديدة دون تغيير الاتفاقيات المقبولة.')}</p>
+        </div>
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <Button disabled={!allowed} onClick={() => { setConfirmation(null); setDraft(draftFor('plan')); }}>{t('New plan draft', 'مسودة خطة جديدة')}</Button>
-        <Button disabled={!allowed} onClick={() => { setConfirmation(null); setDraft(draftFor('addon')); }}>{t('New add-on draft', 'مسودة إضافة جديدة')}</Button>
+      <div className="catalog-header-actions">
+        <div className="apex-tabs catalog-kind-switch" role="group" aria-label={t('Catalog type', 'نوع الكتالوج')}>
+          <Button type="button" variant={catalogKind === 'plan' ? 'primary' : 'default'} disabled={Boolean(draft) || Boolean(confirmation)}
+            aria-pressed={catalogKind === 'plan'} onClick={() => { setCatalogKind('plan'); onKindChange('plan'); setConfirmation(null); }}>
+            {t('Plans', 'الخطط')}
+          </Button>
+          <Button type="button" variant={catalogKind === 'addon' ? 'primary' : 'default'} disabled={Boolean(draft) || Boolean(confirmation)}
+            aria-pressed={catalogKind === 'addon'} onClick={() => { setCatalogKind('addon'); onKindChange('addon'); setConfirmation(null); }}>
+            {t('Add-ons', 'الإضافات')}
+          </Button>
+        </div>
+        <Button disabled={!allowed || Boolean(draft) || Boolean(confirmation)} onClick={event => {
+          setConfirmation(null);
+          openDraft(catalogKind, undefined, event.currentTarget);
+        }}>{catalogKind === 'plan' ? t('New plan draft', 'مسودة خطة جديدة') : t('New add-on draft', 'مسودة إضافة جديدة')}</Button>
       </div>
-    </div>
-    {draft && <form className="apex-focus-card" aria-label={t('Catalog draft', 'مسودة الكتالوج')} onSubmit={async event => {
+    <dialog ref={draftDialog} className="apex-catalog-dialog" aria-labelledby="catalog-draft-title" dir={t('ltr', 'rtl')}
+      onCancel={event => { event.preventDefault(); setDraft(null); }}>
+    {draft && <form className="catalog-draft-form" aria-label={t('Catalog draft', 'مسودة الكتالوج')} onSubmit={async event => {
       event.preventDefault();
       if (!allowed) return;
       const { storageGb, price, playerLimit, branchLimit, staffLimit, ...values } = draft;
@@ -72,9 +200,15 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
         ...(branchLimit ? { branchLimit: Number(branchLimit) } : {}),
         ...(staffLimit ? { staffLimit: Number(staffLimit) } : {}),
       })) setDraft(null);
-    }} style={{ width: '100%', marginBlock: '0.5rem' }}>
-      <h3 style={{ margin: 0 }}>{draft.kind === 'plan' ? t('Plan draft', 'مسودة الخطة') : t('Add-on draft', 'مسودة الإضافة')}</h3>
-      <div className="apex-commercial-grid" style={{ ...fields, width: '100%' }}>
+    }}>
+      <header className="catalog-dialog-heading">
+        <div><span className="eyebrow">{t('Commercial catalog', 'الكتالوج التجاري')}</span>
+          <h2 id="catalog-draft-title">{draft.kind === 'plan' ? t('Plan draft', 'مسودة الخطة') : t('Add-on draft', 'مسودة الإضافة')}</h2>
+        </div>
+        <Button type="button" aria-label={t('Close dialog', 'إغلاق النافذة')} onClick={() => setDraft(null)}>×</Button>
+      </header>
+      <p role="status" className="catalog-dialog-note">{t('Save or close this draft to switch catalog type.', 'احفظ هذه المسودة أو أغلقها لتغيير نوع الكتالوج.')}</p>
+      <div className="catalog-draft-fields" style={fields}>
         <label>{t('Catalog key', 'مفتاح الكتالوج')} <Input value={draft.family} required readOnly={Boolean(draft.id)}
           pattern="[a-z][a-z0-9_]{0,39}" maxLength={40} onChange={event => update('family', event.target.value)} /></label>
         <label>{t('Name', 'الاسم')} <Input value={draft.name} required maxLength={120} onChange={event => update('name', event.target.value)} /></label>
@@ -107,55 +241,134 @@ export default function PlatformCommercialCatalog({ data, allowed, t, run }: {
             required value={draft.eligibleFrom} onChange={event => update('eligibleFrom', event.target.value)} /></label>
         </>}
       </div>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <Button type="submit" disabled={!allowed}>{t('Save draft', 'حفظ المسودة')}</Button>
-        <Button onClick={() => setDraft(null)}>{t('Close editor', 'إغلاق المحرر')}</Button>
+      <div className="catalog-dialog-actions">
+        <Button type="button" onClick={() => setDraft(null)}>{t('Close editor', 'إغلاق المحرر')}</Button>
+        <Button type="submit" variant="primary" disabled={!allowed}>{t('Save draft', 'حفظ المسودة')}</Button>
       </div>
     </form>}
+    </dialog>
     {data.items.length === 0 && <p>{t('No catalog versions yet.', 'لا توجد إصدارات في الكتالوج بعد.')}</p>}
+    {kindItems.length > 0 && <div className="portfolio-overview-tools" style={{ marginBlockStart: '0.75rem' }}>
+      <label className="portfolio-overview-search">
+        <span className="visually-hidden">{t('Search catalog versions', 'البحث في إصدارات الكتالوج')}</span>
+        <Input type="search" placeholder={t('Search catalog…', 'بحث في الكتالوج…')}
+          value={catalogSearch} onChange={event => setCatalogSearch(event.target.value)} />
+      </label>
+      <label className="portfolio-overview-filter">
+        <span className="visually-hidden">{t('Filter catalog by lifecycle', 'تصفية الكتالوج حسب الحالة')}</span>
+        <Select ref={statusFilter} value={catalogStatus} onChange={event => setCatalogStatus(event.target.value as 'all' | Status)}>
+          <option value="all">{t('All statuses', 'كل الحالات')}</option>
+          <option value="draft">{labels.draft}</option>
+          <option value="published">{labels.published}</option>
+          <option value="retired">{labels.retired}</option>
+        </Select>
+      </label>
+    </div>}
+    {data.items.length > 0 && kindItems.length === 0 && <p>{t(
+      `No ${catalogKind === 'plan' ? 'plan' : 'add-on'} versions are present in the loaded catalog results.`,
+      `لا توجد إصدارات ${catalogKind === 'plan' ? 'للخطط' : 'للإضافات'} ضمن نتائج الكتالوج المحمّلة.`,
+    )}</p>}
+    {kindItems.length > 0 && visibleItems.length === 0 && <p><Button type="button" onClick={() => { setCatalogSearch(''); setCatalogStatus('all'); }}>{t('No matches · Clear filters', 'لا توجد نتائج · مسح التصفية')}</Button></p>}
     {data.total > data.items.length && <p>{t(`Showing ${data.items.length} of ${data.total} catalog versions.`,
       `عرض ${data.items.length} من ${data.total} إصداراً في الكتالوج.`)}</p>}
-    <ul className="apex-commercial-grid" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.75rem' }}>
-      {data.items.map(item => <li key={item.id} className="apex-plan-card" style={{ padding: '1rem', borderRadius: '14px', border: '1px solid var(--line)', background: 'var(--paper)', display: 'grid', gap: '0.5rem', overflowWrap: 'anywhere' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-          <span><strong><bdi>{item.name}</bdi></strong> · {labels[item.kind]} · {labels[item.status]}
-          {item.version !== null && <> · {t('Version', 'الإصدار')} <bdi>{item.version}</bdi></>}</span>
-        </div>
-        <p style={{ margin: 0 }}><bdi>{(item.price / 100).toFixed(2)}</bdi> · <bdi>{item.effectiveOn}</bdi>
-          {item.kind === 'plan' ? <> · <bdi>{item.programLimit}</bdi> {t('programs', 'برامج')} · <bdi>{item.storageBytes / 1000000000}</bdi> {t('GB', 'غيغابايت')}
-            {item.playerLimit != null && <> · <bdi>{item.playerLimit}</bdi> {t('players', 'لاعبين')}</>}
-            {item.branchLimit != null && <> · <bdi>{item.branchLimit}</bdi> {t('branches', 'فروع')}</>}
-            {item.staffLimit != null && <> · <bdi>{item.staffLimit}</bdi> {t('staff', 'موظفين')}</>}
-            {item.playerLimit == null && item.branchLimit == null && item.staffLimit == null &&
-              <> · {t('No player, branch or staff cap', 'بلا حد لاعبين أو فروع أو موظفين')}</>}
-          </>
-            : <> · {labels[item.unit]} · {t('Minimum version', 'أدنى إصدار')} <bdi>{item.eligibleFrom}</bdi></>}
-        </p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <Button disabled={!allowed} onClick={() => { setConfirmation(null); setDraft(draftFor(item.kind, item)); }}>
-            {item.status === 'draft' ? t('Edit draft', 'تعديل المسودة') : t('Draft a new version', 'إعداد إصدار جديد')}
-          </Button>
-          {item.status !== 'retired' && <Button disabled={!allowed} onClick={() => { setDraft(null); setConfirmation(item); }}>
-            {item.status === 'draft' ? t('Publish version', 'نشر الإصدار') : t('Retire version', 'إيقاف الإصدار')}
-          </Button>}
-        </div>
-        {item.kind === 'plan' && item.status === 'published' && (
-          <CatalogProviderIdsForm item={item} allowed={allowed} t={t} run={run} />
-        )}
-        {confirmation?.id === item.id && <div role="group" className="apex-recovery-panel" aria-label={t('Confirm version change', 'تأكيد تغيير الإصدار')}>
-          <p style={{ margin: 0 }}>{item.status === 'draft'
-            ? t('The version becomes available from its effective date.', 'يتاح الإصدار بدءاً من تاريخ سريانه.')
-            : t('New purchases stop. Existing agreements retain this version.', 'تتوقف عمليات الشراء الجديدة. تحتفظ الاتفاقيات الحالية بهذا الإصدار.')}</p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <Button disabled={!allowed} onClick={async () => {
-              const action = item.status === 'draft' ? 'catalog_publish' : 'catalog_retire';
-              if (await run(action, { id: item.id, revision: confirmation.revision })) setConfirmation(null);
-            }}>{t('Confirm', 'تأكيد')}</Button>
-            <Button onClick={() => setConfirmation(null)}>{t('Cancel', 'إلغاء')}</Button>
+    {kindItems.length > 0 && <div className="catalog-lifecycle-summary" aria-label={t('Lifecycle in loaded results', 'دورة الحياة ضمن النتائج المحمّلة')}>
+      <span className="eyebrow">{t('Lifecycle in loaded results', 'دورة الحياة ضمن النتائج المحمّلة')}</span>
+      <div>
+        {(['published', 'draft', 'retired'] as const).map(status => <span className="catalog-lifecycle-count" key={status}>
+          <bdi>{kindItems.filter(item => item.status === status).length}</bdi>
+          <span>{labels[status]}</span>
+        </span>)}
+      </div>
+    </div>}
+    {visibleItems.length > 0 && <div className="platform-catalog-table-scroll" tabIndex={0} aria-label={t('Catalog comparison', 'مقارنة الكتالوج')}>
+      <table className="platform-catalog-table" role="table">
+        <thead role="rowgroup"><tr role="row">
+          <th scope="col" role="columnheader">{t('Offer', 'العرض')}</th>
+          <th scope="col" role="columnheader">{t('Monthly price', 'السعر الشهري')}</th>
+          <th scope="col" role="columnheader">{t('Terms', 'الشروط')}</th>
+          <th scope="col" role="columnheader">{t('Status', 'الحالة')}</th>
+          <th scope="col" role="columnheader">{t('Actions', 'الإجراءات')}</th>
+        </tr></thead>
+        <tbody role="rowgroup">{visibleItems.map(item => <tr role="row" key={item.id} data-catalog-kind={item.kind} data-catalog-row-id={item.id}>
+          <th scope="row" role="rowheader" data-label={t('Offer', 'العرض')}>
+            <strong><bdi>{item.name}</bdi></strong>
+            <small>{item.version !== null ? <>{t('Version', 'الإصدار')} <bdi>{item.version}</bdi></>
+              : item.status === 'draft' ? (item.kind === 'plan' ? t('Plan draft', 'مسودة خطة') : t('Add-on draft', 'مسودة إضافة')) : labels[item.kind]}</small>
+          </th>
+          <td role="cell" data-label={t('Monthly price', 'السعر الشهري')}>
+            <strong><bdi>{(item.price / 100).toFixed(2)}</bdi> {t('fictional units', 'وحدة افتراضية')}</strong>
+            <small><bdi>{item.effectiveOn}</bdi></small>
+          </td>
+          <td role="cell" data-label={t('Terms', 'الشروط')}><div className="catalog-item-terms">{itemTerms(item)}</div></td>
+          <td role="cell" data-label={t('Status', 'الحالة')}><span className="catalog-status" data-status={item.status}>{labels[item.status]}</span></td>
+          <td role="cell" data-label={t('Actions', 'الإجراءات')} className="catalog-row-actions">
+            <div className="catalog-row-buttons">
+              <Button disabled={!allowed || Boolean(draft) || Boolean(confirmation)} onClick={event => openDraft(item.kind, item, event.currentTarget)}>
+                {item.status === 'draft' ? t('Edit draft', 'تعديل المسودة') : t('Draft a new version', 'إعداد إصدار جديد')}
+              </Button>
+              {item.status !== 'retired' && <Button disabled={!allowed || Boolean(draft) || Boolean(confirmation)} onClick={event => openConfirmation(item, event.currentTarget)}>
+                {item.status === 'draft' ? t('Publish version', 'نشر الإصدار') : t('Retire version', 'إيقاف الإصدار')}
+              </Button>}
+            </div>
+            {item.kind === 'plan' && item.status === 'published' && <details className="catalog-provider-details">
+              <summary>{t('Provider IDs', 'معرّفات المزوّد')}</summary>
+              <CatalogProviderIdsForm item={item} allowed={allowed} t={t} run={run} />
+            </details>}
+          </td>
+        </tr>)}</tbody>
+      </table>
+    </div>}
+    <dialog ref={confirmationDialog} className="apex-catalog-dialog catalog-confirmation-dialog" aria-labelledby="catalog-confirmation-title" dir={t('ltr', 'rtl')}
+      onCancel={event => { event.preventDefault(); setConfirmation(null); }}>
+      {confirmation && <>
+        <header className="catalog-dialog-heading">
+          <div><span className="eyebrow">{t('Commercial catalog', 'الكتالوج التجاري')}</span>
+            <h2 id="catalog-confirmation-title">{confirmation.status === 'draft' ? t('Publish version', 'نشر الإصدار') : t('Retire version', 'إيقاف الإصدار')} · <bdi>{confirmation.name}</bdi></h2>
           </div>
-        </div>}
-      </li>)}
-    </ul>
+          <Button type="button" aria-label={t('Close dialog', 'إغلاق النافذة')} onClick={() => setConfirmation(null)}>×</Button>
+        </header>
+        {confirmation.status === 'draft' && <section className="catalog-version-comparison" aria-label={t('Version comparison', 'مقارنة الإصدارات')}>
+          <h3>{t('Version comparison', 'مقارنة الإصدارات')}</h3>
+          {previousVersion ? <div className="catalog-version-comparison-grid">
+            <div className="catalog-version-comparison-heading" role="row">
+              <span role="columnheader">{t('Change', 'التغيير')}</span>
+              <strong role="columnheader">{t('Previous version', 'الإصدار السابق')}</strong>
+              <strong role="columnheader">{t('Proposed version', 'الإصدار المقترح')}</strong>
+            </div>
+            {[
+              { label: t('Offer', 'العرض'), previous: previousVersion.name, proposed: confirmation.name },
+              { label: t('Monthly price', 'السعر الشهري'), previous: `${(previousVersion.price / 100).toFixed(2)} ${t('fictional units', 'وحدة افتراضية')}`, proposed: `${(confirmation.price / 100).toFixed(2)} ${t('fictional units', 'وحدة افتراضية')}` },
+              { label: t('Effective date', 'تاريخ السريان'), previous: previousVersion.effectiveOn, proposed: confirmation.effectiveOn },
+              { label: t('Terms', 'الشروط'), previous: itemTermsText(previousVersion), proposed: itemTermsText(confirmation) },
+            ].map(row => <div className="catalog-version-comparison-row" role="row" key={row.label}>
+              <strong role="rowheader">{row.label}</strong>
+              <span role="cell"><bdi>{row.previous}</bdi></span>
+              <span role="cell"><bdi>{row.proposed}</bdi></span>
+            </div>)}
+          </div> : <p>{t('No earlier matching version is present in the loaded catalog results.', 'لا يوجد إصدار سابق مطابق ضمن نتائج الكتالوج المحمّلة.')}</p>}
+          {data.total > data.items.length && <p className="catalog-dialog-note">{t(
+            'The comparison uses loaded catalog results only; the complete version history is not loaded here.',
+            'تعتمد المقارنة على نتائج الكتالوج المحمّلة فقط؛ سجل الإصدارات الكامل غير محمّل هنا.',
+          )}</p>}
+        </section>}
+        <div className="catalog-impact-summary">
+          <span><strong>{t('Existing agreements', 'الاتفاقيات الحالية')}:</strong> {t('Unchanged', 'دون تغيير')}</span>
+          <span><strong>{t('Availability', 'الإتاحة')}:</strong> {confirmation.status === 'draft'
+            ? t('Available from the effective date', 'متاح من تاريخ السريان')
+            : t('New selections stop', 'تتوقف الاختيارات الجديدة')}</span>
+        </div>
+        <p className="catalog-dialog-note">{confirmation.status === 'draft'
+          ? t('Publishing makes this version available under its effective date. Existing agreements keep their accepted terms.', 'يتيح النشر هذا الإصدار وفق تاريخ سريانه. وتحتفظ الاتفاقيات الحالية بشروطها المقبولة.')
+          : t('Retiring stops new selections. Existing agreements and invoice history keep their accepted version.', 'يوقف التقاعد الاختيارات الجديدة. وتحتفظ الاتفاقيات والفواتير الحالية بالإصدار المقبول.')}</p>
+        <div className="catalog-dialog-actions">
+          <Button type="button" data-catalog-modal-cancel onClick={() => setConfirmation(null)}>{t('Cancel', 'إلغاء')}</Button>
+          <Button type="button" variant="primary" disabled={!allowed} onClick={async () => {
+            const action = confirmation.status === 'draft' ? 'catalog_publish' : 'catalog_retire';
+            if (await run(action, { id: confirmation.id, revision: confirmation.revision })) setConfirmation(null);
+          }}>{t('Confirm', 'تأكيد')}</Button>
+        </div>
+      </>}
+    </dialog>
   </section>;
 }
 

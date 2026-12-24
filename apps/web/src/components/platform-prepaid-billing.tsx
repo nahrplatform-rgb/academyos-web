@@ -298,7 +298,7 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
     </div>
     <div className="apex-kpi-strip">
       <div><p style={{ margin: 0 }}>{t('Paid through', 'مدفوع حتى')} <bdi>{data.paidThrough ?? '—'}</bdi> · {t('Coverage days remaining', 'أيام التغطية المتبقية')} {data.daysRemaining}</p></div>
-      <div><p style={{ margin: 0 }}>{t('Automatic renewal is off.', 'التجديد التلقائي متوقف.')}</p></div>
+      <div><p style={{ margin: 0 }}>{t('Automatic renewal is off. Each invoice requires a separate manual payment.', 'التجديد التلقائي متوقف. تتطلب كل فاتورة دفعة يدوية منفصلة.')}</p></div>
     </div>
     {platform && data.needsCycleInvoice && <Button disabled={!canAct} onClick={() => void command('prepaid_cycle', { view })}>
       {t('Issue next invoice', 'إصدار الفاتورة التالية')}</Button>}
@@ -339,7 +339,7 @@ export default function PlatformPrepaidBilling({ academy, locale, view, allowed,
         moveFocus.current = 'archive';
         setInvoiceId('');
       }}>{t('Back to current invoice', 'العودة إلى الفاتورة الحالية')}</Button>}
-      <p><bdi>{invoice.id}</bdi></p>
+      <p><bdi>{invoice.id}</bdi> · {t('Amounts in fictional units', 'المبالغ بوحدات افتراضية')}</p>
       <p>{t('Plan version', 'إصدار الخطة')} {invoice.planVersion} · {t('Covered months', 'الأشهر المشمولة')} {invoice.months} ·
         {' '}{t('Monthly plan price', 'سعر الخطة شهرياً')} <bdi>{money(invoice.monthlyPrice)}</bdi></p>
       <p>{t('Covered dates', 'تواريخ التغطية')} <bdi>{invoice.start} – {invoice.end}</bdi></p>

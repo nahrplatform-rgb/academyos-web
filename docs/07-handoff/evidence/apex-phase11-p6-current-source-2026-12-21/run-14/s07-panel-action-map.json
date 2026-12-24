@@ -1,0 +1,56 @@
+{
+  "schema": "apex-platform-owner-s07-action-map-v1",
+  "date": "2026-12-21",
+  "product_sha256": "f0f23fcb2805f88e7a3e383ed0315d7feebcc4cf00223dc9d82c86d0f9a7c861",
+  "screen": "S07",
+  "reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+  "current_route": "/[locale]/platform/commerce?academy=<permitted-academy>&from=<overview-or-academies>#academy-billing",
+  "role": "Platform Owner with active server-checked platform grant",
+  "status": "open",
+  "mappings": [
+    {
+      "original_action": "Agreement",
+      "current_destination": "Selected academy billing > Plan and subscription",
+      "route_state": "view=billing&section=plan#academy-billing",
+      "result": "Supported local route. Run 14 verifies selected academy context, all destination variants and return behavior."
+    },
+    {
+      "original_action": "Usage",
+      "current_destination": "Selected academy billing > Usage and limits",
+      "route_state": "view=billing&section=usage#academy-billing",
+      "result": "Supported local route. Run 14 verifies selected academy state and responsive/theme variants."
+    },
+    {
+      "original_action": "Invoices",
+      "current_destination": "Selected academy billing > Invoices and payments",
+      "route_state": "view=billing&section=billing#academy-billing",
+      "result": "Supported local route. Connected synthetic workflow verifies invoice, claim, settlement, archive, private document and return behavior; Platform/Academy role boundaries are checked."
+    },
+    {
+      "original_action": "History",
+      "current_destination": "Selected academy inspector > Commercial history (collapsed disclosure)",
+      "route_state": "?academy=<selected-academy>&from=<overview-or-academies>#academy-billing",
+      "result": "Partial. The existing permission-checked commercial-audit read is scoped to the selected academy. Run 14 verifies one selected synthetic event, excludes an event for another academy, denies Academy Owner with 403 and no projection, and retries an injected 503 without losing the academy filter. Current rows show commercial labels and timestamps, not the original actor/title/detail timeline."
+    },
+    {
+      "original_action": "Data",
+      "current_destination": "Selected academy billing > Finance and records > Retention lifecycle summary",
+      "route_state": "view=billing&section=finance#commercial-retention",
+      "result": "Partial. Existing owner_export_status / x30_export_and_retention_context exposes selected-academy export status and retention metadata under current role checks. The Platform Owner screen does not provide the original data lifecycle request/review queue or its decision workflow. No retention state was advanced."
+    },
+    {
+      "original_action": "Prepare renewal invoice",
+      "current_destination": "Selected academy billing > Invoices and payments > Issue next invoice (due only)",
+      "route_state": "view=billing&section=billing#academy-billing; action=prepaid_cycle",
+      "result": "Partial/adapted. The accepted manual-prepaid workflow exposes the action only when the next cycle is due. The Platform Owner's rendered control reaches the server-checked action; the connected English synthetic case creates one unpaid invoice, leaves paid-through unchanged, and clears the due condition. Academy Owner cannot call the platform-view action; a replay is idempotent in the database boundary suite. This does not reproduce the original separate renewal proposal/terms preview and confirmation. No payment or provider charge was made."
+    }
+  ],
+  "negative_control": "The existing commercial-audit handler returns only the selected academy's synthetic event and excludes another academy's event; an Academy Owner receives 403 and no private projection. The run also injects 503 and verifies that retry retains the selected academy ID. The prepaid boundary suite verifies Academy Owner refusal and idempotent replay for a due platform cycle invoice.",
+  "evidence": "docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-14/receipt.json",
+  "limits": [
+    "This is local source and synthetic-fixture evidence only. Hosted identity, installed devices, independent review, uncoached human use and Owner acceptance remain separate.",
+    "No new permission, action ID, schema, data projection, retention mutation or provider behavior was added.",
+    "The original full contextual History timeline, Data lifecycle request/review actions and exact original renewal preview remain unmatched; S07 stays open.",
+    "The due-cycle Platform Owner button was exercised in English. Its rendered action was not separately exercised in Arabic, so that locale/role combination remains open."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "confirmedDuringReturn": true,
+  "confirmedBehindSignIn": true,
+  "arabicConfirmation": true,
+  "focusAfterRetry": true,
+  "saveActions": [
+    "candidates",
+    "create",
+    "profile",
+    "list",
+    "list"
+  ],
+  "afterProfileRecovery": {
+    "falseEmpty": false,
+    "summary": 0,
+    "actions": [
+      "profile",
+      "profile",
+      "profile"
+    ]
+  },
+  "profileReturnActions": [
+    "list"
+  ],
+  "resume": {
+    "requests": 0,
+    "query": "Group Demo",
+    "after": "00000000-0000-4000-8000-000000000324",
+    "rows": [
+      "GDGroup Demo 26",
+      "GDGroup Demo 27",
+      "GDGroup Demo 28",
+      "GDGroup Demo 29",
+      "GDGroup Demo 30"
+    ]
+  },
+  "refresh": {
+    "requests": 1,
+    "query": "Group Demo",
+    "after": "00000000-0000-4000-8000-000000000324",
+    "rows": [
+      "GDGroup Demo 26",
+      "GDGroup Demo 27",
+      "GDGroup Demo 28",
+      "GDGroup Demo 29",
+      "GDGroup Demo 30"
+    ]
+  },
+  "retryAfterDenial": [
+    [
+      "list",
+      "Group Demo",
+      null
+    ]
+  ],
+  "emptyTail": [
+    [
+      "list",
+      "Group Demo",
+      "00000000-0000-4000-8000-000000000324"
+    ]
+  ]
+}

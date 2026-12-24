@@ -1,0 +1,41 @@
+{
+  "schema": "apex-s07-selected-academy-source-reconciliation-v1",
+  "recordedAtUtc": "2026-12-23T02:34:12Z",
+  "result": "current_source_reconciled_partial",
+  "sourceSha256": {
+    "apps/web/src/app/[locale]/platform/commerce/page.tsx": "563a410ff7311f48577995fe7604cef46a3cf1e2b443246d075d2f6cf16fa327",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/lib/platform-commerce.ts": "69f092475fba02492e15a579db510d528d32e87851f9277abcbb8f49400abdee",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "ab73a41176d0b28b924c7de7fe713222320d5bcbb06354adb1a662355aa84bf6",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "6be3b1909f4b01fb0e2e879f16350965c33b28f86785f05fc86553262595a856",
+    "apps/web/src/components/platform-commercial-catalog.tsx": "3bbf5dd64516adad954548b50bb695af079ecdcda6272fb66da3785c6cb72817",
+    "supabase/migrations/20261210120000_ex30_platform_owner_overview.sql": "715cc149e39b979f81d001e036e016134accd9222d1832be4e8b495679f46a98",
+    "supabase/migrations/20261212120000_ex30_credits_refunds_finance_retention.sql": "2a64623c4a0a6c098345eea1d1b38a9c6f5dabbed2ab91fbc1a7c53abe438a41",
+    "supabase/migrations/20261221153000_apex_platform_portfolio_values.sql": "35575be4acd9de3a56df4fbc39e788b1ff930a1b8fc3cd5192b0b49cefa77d77",
+    "scripts/working-day/test_platform_commerce.mjs": "d9ebeaa238e06dd9fcc6354c70500c7df8c43034b938bf1fc6c21fa76d0d3fcd",
+    "scripts/apex/test_platform_destinations.mjs": "67a090830ceaada30d4c473e7a30a4c30b2a4f606efc69394b1e80b8aeb80c57"
+  },
+  "route": "/[locale]/platform/commerce?academy=<UUID>&from=<origin>&view=billing&section=<plan|billing|usage|finance>&invoice=<optional UUID>#academy-billing",
+  "actorAndScope": [
+    "Page requires auth.protect for a signed-in provider subject.",
+    "The API and database operation separately check the current active Platform Owner grant for platform-selected academy context.",
+    "Academy Owner plan-change acceptance remains in the supported Academy Owner path; no Platform Owner authority is inferred from presentation."
+  ],
+  "supportedSelectedContext": [
+    "Current plan/subscription status, plan proposal/review, invoices and payments, usage/limits, finance and selected commercial history are shown through existing checked handlers.",
+    "The current four focused tabs group plan/subscription, invoice/payment, usage/limits and finance/records tasks.",
+    "Current local routes preserve academy, origin, section and invoice context through navigation and return."
+  ],
+  "existingEvidence": [
+    "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json: Node 24 route matrix for both locales, five widths, Light/Dark, selected billing navigation, history, return, role denial and no protected projection.",
+    "docs/07-handoff/evidence/apex-phase11-s02-invitation-2026-12-23/receipt.json: Node 24 connected synthetic billing and prepaid proof/recovery/settlement/archive flows with current review source inputs.",
+    "docs/07-handoff/evidence/apex-phase11-platform-billing-2026-12-22/comparison.md: matched billing composition and data-lifecycle/history gap record."
+  ],
+  "open": [
+    "No authorized data-lifecycle request/review action is present.",
+    "No renewal-terms preview is mapped to an existing task/action.",
+    "Commercial history does not show the original actor/title/detail timeline.",
+    "Full row/action denominator, hosted identity, device, human and Owner acceptance remain open."
+  ],
+  "decision": "Preserve the current permission-checked tasks and focused layout. Do not add a data request, renewal preview or actor history without an approved action and corresponding authorized data projection."
+}

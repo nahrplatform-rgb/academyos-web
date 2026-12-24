@@ -108,8 +108,8 @@ try {
     await expect(name).toHaveValue('Saved academy');
     assert.equal((await reads()).some(item => item.action === 'plan_change_context'), false, 'plan terms are loaded only on request');
     await expect(page.getByText(t('Measurement unavailable', 'بيانات القياس غير متاحة'))).toBeVisible();
-    if (!baseline) await expect(page.getByText(t('This preference can be saved, but automatic notification delivery is not yet available. It does not control critical notices.',
-      'يمكن حفظ هذا التفضيل، لكن إرسال الإشعارات تلقائياً غير متاح بعد. لا يتحكم هذا الخيار في الإشعارات الأساسية.'))).toBeVisible();
+    if (!baseline) await expect(page.getByText(t('Saving this preference does not confirm delivery or change critical notices.',
+      'حفظ هذا التفضيل لا يؤكد التسليم ولا يغيّر الإشعارات الأساسية.'))).toBeVisible();
 
     await name.fill('My unsaved academy');
     await email.fill('mine@example.invalid');

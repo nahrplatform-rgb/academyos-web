@@ -1,0 +1,52 @@
+{
+  "recordedAtUtc": "2026-12-19T20:55:21.586Z",
+  "result": "passed",
+  "origin": "http://localhost:3000",
+  "route": "/ar",
+  "routeStatus": 200,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "atRest": {
+    "waitMs": 1200,
+    "chapterBefore": 0,
+    "progressBefore": 0,
+    "chapterAfterWait": 0,
+    "progressAfterWait": 0
+  },
+  "scrolled": {
+    "progress": 39,
+    "chapter": 1,
+    "meaning": "The visible percentage follows document scroll position."
+  },
+  "reducedMotion": {
+    "mode": "reduced",
+    "chapter": 1,
+    "scrollNote": "02 / الحركة",
+    "meaning": "The actual Reduce motion control switches to the static presentation."
+  },
+  "blockedExternalRequests": [
+    {
+      "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+      "method": "POST",
+      "path": "/v1/environment"
+    }
+  ],
+  "pageErrors": [],
+  "screenshots": [
+    "landing-ar-rest.png",
+    "landing-ar-scroll-39.png",
+    "landing-ar-reduced-motion.png"
+  ],
+  "sourceSha256": {
+    "scripts/apex/test_landing_motion.mjs": "d700960d2305c67b98e2b26c0a3a553cccdcd6aa1227fbbea0db64bf89752c25",
+    "apps/web/src/components/apex/apex-cinematic-landing.tsx": "b92253418535c54a10b252b97081fbf2b8dd0b84ab6fdb9fd3982ab653e84c07",
+    "apps/web/src/app/globals.css": "b95bd2d799dc7522a5a9e675d33ec054f26672eac2eb6c7d7ace1a6ee095d92f"
+  },
+  "limits": [
+    "Anonymous local route only. No sign-in, account, invitation or business action.",
+    "Configured Clerk GET assets only. All other external requests and all non-GET requests were blocked before transmission.",
+    "This test verifies idle, scroll and reduced-motion behavior. It does not measure refresh-rate smoothness or physical-device rendering."
+  ]
+}

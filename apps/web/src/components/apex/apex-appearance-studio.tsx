@@ -11,7 +11,7 @@ import {
 import {
   ALL_PRESETS,
   COLOR_SLOTS,
-  useApexAppearance,
+  type useApexAppearance,
   type AppearanceContrast,
   type AppearanceDensity,
   type AppearanceMaterial,
@@ -26,7 +26,7 @@ export interface ApexAppearanceStudioProps {
   locale: string;
   open: boolean;
   onClose: () => void;
-  syncAccount?: boolean;
+  studio: ReturnType<typeof useApexAppearance>;
 }
 
 const PRESET_ORDER: readonly AppearancePresetKey[] = [
@@ -82,7 +82,7 @@ export function ApexAppearanceStudio({
   locale,
   open,
   onClose,
-  syncAccount = false,
+  studio,
 }: ApexAppearanceStudioProps) {
   const ar = locale === 'ar';
   const titleId = useId();
@@ -94,6 +94,9 @@ export function ApexAppearanceStudio({
 
   const {
     appearance,
+    sync,
+    retryAccount,
+    storageFailed,
     savedAppearances,
     activeSavedId,
     setAppearance,
@@ -105,7 +108,7 @@ export function ApexAppearanceStudio({
     saveNewAppearance,
     updateSavedAppearance,
     deleteSavedAppearance,
-  } = useApexAppearance({ syncAccount, hydrateAccount: syncAccount && open });
+  } = studio;
 
   const [draftName, setDraftName] = useState('');
   const [notice, setNotice] = useState('');
@@ -256,9 +259,13 @@ export function ApexAppearanceStudio({
   };
 
   const currentPreset = presetInfo[appearance.key];
+  const storageFailure = ar
+    ? 'تعذّر حفظ التغيير في هذا المتصفح. تحقّق من مساحة التخزين وحاول مجدداً.'
+    : 'Could not save the change on this browser. Check browser storage and try again.';
 
   function handleSaveNew() {
     const res = saveNewAppearance(draftName);
+    if (res.reason === 'storage') return setNotice(storageFailure);
     if (res.ok) {
       setNotice(ar ? 'تم الحفظ في هذا المتصفح.' : 'Saved on this browser.');
       return;
@@ -279,6 +286,7 @@ export function ApexAppearanceStudio({
   function handleUpdateSelected() {
     if (!activeSavedId) return;
     const res = updateSavedAppearance(activeSavedId, draftName);
+    if (res.reason === 'storage') return setNotice(storageFailure);
     if (res.ok) {
       setNotice(ar ? 'تم تحديث المظهر المحدد.' : 'Saved on this browser.');
       return;
@@ -331,6 +339,15 @@ export function ApexAppearanceStudio({
         </button>
       </header>
 
+      {(sync === 'readFailed' || sync === 'saveFailed') && (
+        <div className="studio-sync" role="alert">
+          <span>{sync === 'readFailed'
+            ? ar ? 'تعذّر تحميل مظاهر حسابك. يمكنك معاينة التغييرات.' : 'Could not load your appearances. You can still preview changes.'
+            : ar ? 'تعذّر تأكيد المظهر في حسابك. قد يختلف المظهر على الأجهزة الأخرى.' : 'Account sync could not be confirmed. Other devices may show a different appearance.'}</span>
+          <button type="button" className="btn small" onClick={retryAccount}>{ar ? 'إعادة المحاولة' : 'Retry'}</button>
+        </div>
+      )}
+      {storageFailed && <p className="studio-sync" role="status">{storageFailure}</p>}
       <div className="studio-body">
         <div className="studio-preview">
           <div className="sp-copy">
@@ -665,6 +682,7 @@ export function ApexAppearanceStudio({
             <span>{ar ? 'على هذا المتصفح' : 'On this browser'}</span>
           </div>
 
+          <fieldset className="studio-library" disabled={sync === 'loading' || sync === 'readFailed'}>
           <div className="personal-list">
             {savedAppearances.length ? (
               savedAppearances.map((item) => {
@@ -708,7 +726,10 @@ export function ApexAppearanceStudio({
                           type="button"
                           className="btn small"
                           onClick={() => {
-                            deleteSavedAppearance(item.id);
+                            if (!deleteSavedAppearance(item.id)) {
+                              setNotice(storageFailure);
+                              return;
+                            }
                             setConfirmDeleteId(null);
                             setNotice(
                               ar
@@ -752,7 +773,9 @@ export function ApexAppearanceStudio({
                   </div>
                 );
               })
-            ) : (
+            ) : sync === 'loading' ? (
+              <div role="status">{ar ? 'جارٍ تحميل المظاهر…' : 'Loading appearances…'}</div>
+            ) : sync === 'readFailed' ? null : (
               <div className="personal-empty">
                 {ar
                   ? 'لا توجد مظاهر محفوظة بعد. احفظ تشكيلتك المفضلة أدناه.'
@@ -791,6 +814,7 @@ export function ApexAppearanceStudio({
             </button>
           ) : null}
 
+          </fieldset>
           <p className="studio-notice" role="status">
             {notice}
           </p>

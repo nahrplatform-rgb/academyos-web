@@ -622,7 +622,11 @@ function OwnerPublication({ locale, academy, program, subject, initialJob }: Pro
                 disabled={api.busy || readFailed || !ack || !!job.blocked || job.state !== 'ready'}
                 onClick={() => run(() => command({ action: 'change', job: job.job, version: job.version, act: 'activate' }, job.job))}
               >
-                {job.kind === 'publish' ? t(`Publish ${count(job.changes)} dates together`, `نشر ${count(job.changes)} تاريخاً معاً`) : t(`Withdraw ${count(job.changes)} dates together`, `سحب ${count(job.changes)} تاريخاً معاً`)}
+                {job.kind === 'publish'
+                  ? job.changes === 1 ? t('Publish one date', 'نشر تاريخ واحد')
+                    : t(`Publish ${count(job.changes)} dates together`, `نشر ${count(job.changes)} تاريخاً معاً`)
+                  : job.changes === 1 ? t('Withdraw one date', 'سحب تاريخ واحد')
+                    : t(`Withdraw ${count(job.changes)} dates together`, `سحب ${count(job.changes)} تاريخاً معاً`)}
               </Button>
             </>
           )}
@@ -710,8 +714,8 @@ function OwnerPublication({ locale, academy, program, subject, initialJob }: Pro
           <div><dt>{t('Blocked', 'متعارض')}</dt><dd>{count(job.blocked)}</dd></div>
         </dl>
         {exactTask
-          ? <p>{t(`${count(job.prepared)} of ${count(job.total)} dates checked`, `فُحص ${count(job.prepared)} من ${count(job.total)} تاريخاً`)}</p>
-          : <p>{job.changes} {t('changes together', 'تغييراً معاً')} · {job.total - job.changes} {t('unchanged', 'دون تغيير')} · {job.prepared}/{job.total} {t('prepared', 'مجهز')} · {job.blocked} {t('blocked', 'متعارض')}</p>}
+          ? <p>{t(`${count(job.prepared)} of ${count(job.total)} ${job.total === 1 ? 'date' : 'dates'} checked`, `فُحص ${count(job.prepared)} من ${count(job.total)} تاريخاً`)}</p>
+          : <p>{job.changes === 1 ? t('One change', 'تغيير واحد') : t(`${job.changes} changes together`, `${job.changes} تغييراً معاً`)} · {job.total - job.changes} {t('unchanged', 'دون تغيير')} · {job.prepared}/{job.total} {t('prepared', 'مجهز')} · {job.blocked} {t('blocked', 'متعارض')}</p>}
         <p>
           {job.state === 'committed'
             ? t('All included changes committed together. This is the operation record; current date summaries may differ.', 'حُفظت كل التغييرات المشمولة معاً. هذا سجل العملية؛ قد تختلف ملخصات التواريخ الحالية.')
