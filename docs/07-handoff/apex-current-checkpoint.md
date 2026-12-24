@@ -8,13 +8,20 @@
 | State | in progress |
 | S23 | deferred |
 | Step | 11.7 · Integrated verification |
-| Next action | Fix the remaining selected-academy exit to `#commercial-demos-audit` at `scripts/apex/test_platform_destinations.mjs:980` (do NOT add `useSearchParams()` to `sync()` — that regressed line `355` and was reverted), rebuild `@academyos/web`, rerun `test_platform_destinations.mjs`, and assemble scoped reconciliation packets. |
+| Next action | Align `scripts/apex/test_platform_destinations.mjs` selectors with the rebuilt modular Platform Owner portal (`PlatformApexShell`, `PlatformPortalApp`, `PlatformAdmissionApp`, `WorkspaceChooserApp`), run the live Playwright verification gate on `localhost:3100`, and assemble scoped reconciliation packets for Phase 11.8 handoff to EX-26. |
 | Branch | main |
-| Base HEAD | 6e3ee70c1539971d86c445fa24fc801a0c3ba35e |
+| Base HEAD | d00f6d755eb7a35c22297d3b618f33e47148c1aa |
 | EX context | EX-26 / MP-B11 |
 | Product SHA256 | 0569a05b42d0079936be238fafeec751565b69b1dddb9ed04c20237efe43a188 |
 | Manifest SHA256 | b2f2b48247e3244f11f8d2184b81f05921c0ce53d39914b76906114ebf44d195 |
 | Experience-review manifest SHA256 | 8e5ec9a6a36a69c6f68a29709f14e38271427f04ec1becc68e77693155034b7b |
+
+## 25 December 2026 · Complete Modular Platform Owner Portal & Workspace Chooser Rebuild (`a73576cb` → `d00f6d75`)
+
+- **Decoupled legacy Platform CSS & shell:** Removed `platform-console.css` from global `apps/web/src/app/layout.tsx` (scoped strictly to Academy Owner's `workspace/[academy]/platform-plan/page.tsx`) and replaced `PersistentWorkspaceShell` on `/platform/*` with a dedicated Apex Signature `PlatformApexShell` (carbon sidebar `#131722`, acid lime `#D9F36B` active accent, live Payment Review badge, liquid-glass topbar, zero-flash Light/Dark persistence, EN/AR RTL query+hash preservation, single-row mobile bottom dock `<=64px` + More drawer).
+- **Rebuilt all Platform Owner workspaces cleanly** under `apps/web/src/components/platform/` (`PlatformPortalApp`, `OverviewView`, `AcademiesView`, `AcademyBillingView`, `PaymentReviewView`, `FinanceView`, `CatalogView`, `DemosAuditView`, `PlatformAdmissionApp`, `PlatformDrawer`, `PlatformHeroStrip`, `PlatformQuotaBar`, `platform-portal.css`) with 100% of `/api/platform-commerce` and `/api/onboarding` commands & response schemas verified against `platform-commerce.ts` and `platform-prepaid.ts`, live per-academy quota bars + `Near quota (≥80%)` filter, and right-side slide-over drawers replacing all center modals.
+- **Rebuilt `/workspace` chooser** (`apps/web/src/components/workspace-chooser-app.tsx`, `workspace-chooser.css`) matching Apex Signature with direct Platform Owner entry to `/platform/commerce#commercial-overview`.
+- **Verified (`d00f6d75`):** `cd apps/web && npm run typecheck` (0 errors) and `cd apps/web && npm run build` (exit 0, 15/15 static pages). All commits remain local-only on `main` (not pushed).
 
 ## 24 December 2026 · Step 3: Guardian visibility grants (`C2/C4`) & S23 Calendar exception indicators
 
