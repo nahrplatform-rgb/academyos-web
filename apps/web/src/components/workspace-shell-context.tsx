@@ -1203,7 +1203,7 @@ export function PersistentWorkspaceShell({
   const mediaPath = academy && (pathname === `/${locale}/workspace/${academy}/gallery` ||
     pathname?.startsWith(`/${locale}/workspace/${academy}/class-media/`));
   const navigationHints = hasMountedRouteShell ? routeMeta.navigation : [];
-  const platformCommercePath = !academy && pathname === `/${effectiveLocale}/platform/commerce`;
+  const platformCommercePath = !academy && (pathname === `/${effectiveLocale}/platform` || pathname === `/${effectiveLocale}/platform/commerce`);
   const platformCommercialNavigation = hasMountedRouteShell && routeMeta.role === 'platform' &&
     platformCommercePath &&
     navigationHints.some(item => item.href.includes('#commercial-'));

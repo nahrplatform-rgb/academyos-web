@@ -128,9 +128,16 @@ export function platformNavigation(locale: string, pathname: string | null): Nav
   const ar = locale === 'ar';
   const base = `/${locale}/platform`;
   const commerce = `${base}/commerce`;
+  const workspaceGroup = ar ? 'مساحة العمل' : 'Workspace';
+  const businessGroup = ar ? 'الأعمال' : 'Business';
   return [
-    { href: base, label: ar ? 'قبول الأكاديمية' : 'Academy admission', current: pathname === base },
-    { href: commerce, label: ar ? 'فوترة المنصة' : 'Platform billing', current: pathname === commerce },
+    { href: base, label: ar ? 'قبول الأكاديمية' : 'Academy admission', group: workspaceGroup, current: pathname === base },
+    { href: `${commerce}#commercial-overview`, label: ar ? 'نظرة عامة على الأعمال' : 'Business overview', group: businessGroup, current: pathname === commerce },
+    { href: `${commerce}#commercial-academies`, label: ar ? 'الأكاديميات' : 'Academies', group: businessGroup },
+    { href: `${commerce}#commercial-payment-review`, label: ar ? 'مراجعة الدفع' : 'Payment review', group: businessGroup },
+    { href: `${commerce}#commercial-finance`, label: ar ? 'المالية' : 'Finance', group: businessGroup },
+    { href: `${commerce}#commercial-catalog`, label: ar ? 'كتالوج المنتجات' : 'Product catalog', group: businessGroup },
+    { href: `${commerce}#commercial-demos-audit`, label: ar ? 'العروض والتدقيق' : 'Demos and audit', group: businessGroup },
   ];
 }
 
