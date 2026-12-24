@@ -441,7 +441,7 @@ export default function PlatformOwnerCommercialOverview({ data, base, locale, t,
           <span className="po-pill" data-tone={data.pendingCount > 0 ? 'warning' : 'success'}><bdi>{data.pendingCount}</bdi></span>
         </div>
         {data.claims.length === 0
-          ? <div className="po-empty-state"><p>{t('No claims awaiting review.', 'لا توجد طلبات تنتظر المراجعة.')}</p></div>
+          ? <div className="po-empty-state"><strong>{t('All caught up', 'كل شيء محدث')}</strong><p>{t('No claims awaiting review.', 'لا توجد طلبات تنتظر المراجعة.')}</p></div>
           : <ul className="po-queue-list" style={rowsStyle}>{data.claims.map(item => <li key={item.id} className="po-queue-row portfolio-attention-row">
             <span className="po-queue-row-main">
               <a href={open(item.academy, item.prepaid ? item.invoice : undefined, queueOrigin)}
@@ -469,7 +469,7 @@ export default function PlatformOwnerCommercialOverview({ data, base, locale, t,
           <span className="po-pill" data-tone={data.outstandingCount > 0 ? 'neutral' : 'success'}><bdi>{data.outstandingCount}</bdi></span>
         </div>
         {data.outstanding.length === 0
-          ? <div className="po-empty-state"><p>{t('No outstanding invoices.', 'لا توجد فواتير غير مسددة.')}</p></div>
+          ? <div className="po-empty-state"><strong>{t('No open balances', 'لا توجد أرصدة مفتوحة')}</strong><p>{t('No outstanding invoices.', 'لا توجد فواتير غير مسددة.')}</p></div>
           : <ul className="po-queue-list" style={rowsStyle}>{data.outstanding.map(item => <li key={item.id} className="po-queue-row portfolio-attention-row">
             <span className="po-queue-row-main">
               <a href={open(item.academy, item.prepaid ? item.id : undefined, queueOrigin)}
@@ -530,26 +530,30 @@ function CommercialFinance({ amount, t, read }: {
   if (state === 'failed' || !summary) return <div><p role="alert">{t('Platform finance summary is unavailable.', 'ملخص مالية المنصة غير متاح.')}</p>
     <Button onClick={() => { setState('loading'); setAttempt(value => value + 1); }}>{t('Try again', 'حاول مجدداً')}</Button></div>;
 
-  const metrics: [string, string][] = [
+  const unitLabel = t('fictional units', 'وحدة افتراضية');
+  const formatNum = (minor: number) => (minor / 100).toFixed(2);
+  const metrics: [string, string, string][] = [
     [
       t('Net MRR', 'صافي الإيراد الشهري المتكرر'),
-      `${amount(summary.mrr.netMrr)} (${summary.mrr.activeSubscriptions} ${t('active subscriptions', 'اشتراك نشط')})`,
+      formatNum(summary.mrr.netMrr),
+      `${unitLabel} · ${summary.mrr.activeSubscriptions} ${t('active subscriptions', 'اشتراك نشط')}`,
     ],
-    [t('Invoiced', 'المفوتر'), amount(summary.invoicedTotal)],
-    [t('Confirmed cash', 'النقد المؤكد'), amount(summary.confirmedCashTotal)],
-    [t('Applied to invoices', 'المخصص للفواتير'), amount(summary.appliedToInvoicesTotal)],
-    [t('Unapplied credit', 'الرصيد غير المخصص'), amount(summary.unappliedCreditRemaining)],
-    [t('Refunded', 'المسترد'), amount(summary.refundedTotal)],
-    [t('Unpaid outstanding', 'المتبقي غير المدفوع'), amount(summary.unpaidOutstandingTotal)],
-    [t('Financial retention', 'مدة الاحتفاظ المالي'), `${summary.financialRetentionYears} ${t('years', 'سنوات')}`],
+    [t('Confirmed cash', 'النقد المؤكد'), formatNum(summary.confirmedCashTotal), unitLabel],
+    [t('Unpaid outstanding', 'المتبقي غير المدفوع'), formatNum(summary.unpaidOutstandingTotal), unitLabel],
+    [t('Financial retention', 'مدة الاحتفاظ المالي'), String(summary.financialRetentionYears), t('years', 'سنوات')],
+    [t('Invoiced', 'المفوتر'), formatNum(summary.invoicedTotal), unitLabel],
+    [t('Applied to invoices', 'المخصص للفواتير'), formatNum(summary.appliedToInvoicesTotal), unitLabel],
+    [t('Unapplied credit', 'الرصيد غير المخصص'), formatNum(summary.unappliedCreditRemaining), unitLabel],
+    [t('Refunded', 'المسترد'), formatNum(summary.refundedTotal), unitLabel],
   ];
 
-  return <div style={{ display: 'grid', gap: '0.75rem', paddingBlockStart: '0.5rem' }}>
+  return <div style={{ display: 'grid', gap: '0.85rem', paddingBlockStart: '0.35rem' }}>
     <p className="po-note">{t('Totals are separated and do not mix invoiced amounts, confirmed cash, unapplied credits, or refunds.', 'المجاميع مفصولة بدقة ولا تخلط بين المفوتر والنقد المؤكد والأرصدة غير المخصصة والاستردادات.')}</p>
     <dl className="apex-mrr-strip apex-kpi-strip" style={{ marginBlock: 0 }}>
-      {metrics.map(([label, value]) => <div key={label}>
-        <dt style={{ fontSize: '12px', color: 'var(--muted)' }}>{label}</dt>
-        <dd style={{ margin: '0.2rem 0 0', fontSize: '1.08rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}><bdi>{value}</bdi></dd>
+      {metrics.map(([label, value, caption]) => <div key={label}>
+        <dt style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--muted)' }}>{label}</dt>
+        <dd style={{ margin: '0.2rem 0 0', fontSize: '1.45rem', lineHeight: 1.15, fontWeight: 750, fontVariantNumeric: 'tabular-nums' }}><bdi>{value}</bdi></dd>
+        <dd style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', opacity: 0.78 }}><bdi>{caption}</bdi></dd>
       </div>)}
     </dl>
   </div>;
