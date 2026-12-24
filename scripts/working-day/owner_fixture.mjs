@@ -293,7 +293,8 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         {source:'/prepared-workspace',headers:[{key:'X-AcademyOS-Public-Shell',value:'workspace-v1'}]}`:''}]}};`);
     await put('public/brand/academy-mark.svg', await readFile(join(root, 'apps/web/public/brand/academy-mark.svg')));
     await put('app/globals.css',await readFile(join(root,'apps/web/src/app/globals.css'),'utf8'));
-    await put('app/layout.jsx',"import './globals.css';export default function Layout({children}){return <html lang='en'><body>{children}</body></html>}");
+    await put('app/platform-console.css',await readFile(join(root,'apps/web/src/app/platform-console.css'),'utf8'));
+    await put('app/layout.jsx',"import './globals.css';import './platform-console.css';export default function Layout({children}){return <html lang='en'><body>{children}</body></html>}");
     await put('fixture-client.jsx',client.outputFiles[0].text);
     const clientImports = (source, entry) => source.replace(
       /from ['"](?:@clerk\/nextjs|@\/components\/(?:ui\/toast|ui\/confirm-dialog|workspace-shell-context))['"]/g,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { validateStaging, STAGING_ORIGIN } from "@/lib/config";
 import "./globals.css";
+import "./platform-console.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? STAGING_ORIGIN),

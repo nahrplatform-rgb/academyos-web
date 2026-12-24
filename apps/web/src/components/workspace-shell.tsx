@@ -22,6 +22,7 @@ const useIsomorphicLayoutEffect =
 
 function PersistentShellRouteBridge(props: WorkspaceShellProps) {
   const bridge = useWorkspaceShellBridge()!;
+  const { syncRoute, clearRoute } = bridge;
   const routeId = useId();
   const {
     locale,
@@ -60,9 +61,9 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
       prefetch,
       hasExplicitNullAccount: account === null,
     };
-    bridge.syncRoute(routeId, meta, onNavigate);
+    syncRoute(routeId, meta, onNavigate);
   }, [
-    bridge,
+    syncRoute,
     routeId,
     locale,
     context,
@@ -83,9 +84,9 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
 
   useEffect(() => {
     return () => {
-      bridge.clearRoute(routeId);
+      clearRoute(routeId);
     };
-  }, [bridge, routeId]);
+  }, [clearRoute, routeId]);
 
   return (
     <>

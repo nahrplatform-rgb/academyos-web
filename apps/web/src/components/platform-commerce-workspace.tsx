@@ -558,7 +558,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const target = new URL(event.currentTarget.href);
     if (target.pathname !== window.location.pathname || target.search || !target.hash.startsWith('#commercial-')) return;
-    if (academy) {
+    if (academyRef.current) {
       event.preventDefault();
       window.history.pushState(null, '', `${target.pathname}${target.hash}`);
       setContext(null);
@@ -574,7 +574,7 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     setDestination(commercialDestination(target.hash));
     setQueueFilter(paymentQueueFilterFromHash(target.hash));
     setLegacyAuditOpen(isLegacyCommercialAudit(target.hash));
-  }, [academy, platform]);
+  }, [platform]);
   const changeAcademy = (selectedAcademy: string, originFrom?: string, invoiceId?: string) => {
     if (!selectedAcademy || selectedAcademy === academy) return;
     const nextReturnDestination = originFrom
@@ -691,7 +691,11 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
         window.history.pushState(null, '', `${base}?${params.toString()}#academy-billing`);
         setShowSelectedBilling(true);
         setAcademyDetailSection('plan');
-        requestAnimationFrame(() => document.getElementById('academy-billing-title')?.focus({ preventScroll: true }));
+        requestAnimationFrame(() => {
+          const title = document.getElementById('academy-billing-title');
+          title?.focus({ preventScroll: true });
+          title?.scrollIntoView({ block: 'start' });
+        });
       }}>{t('Open full billing details', 'فتح تفاصيل الفوترة كاملة')}</Button>
     </div>
     {context && <CommercialAuditDisclosure
@@ -1043,12 +1047,10 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
         {!platform && !context.subscription && <p className="apex-plan-card">{t('No plan has been assigned to this academy yet.', 'لم تُعيَّن خطة لهذه الأكاديمية بعد.')}</p>}
         {context.subscription && (!platform || academyDetailSection === 'plan') && <>
           {platform && <section className="apex-plan-card platform-owner-plan-summary" style={{ display: 'grid', gap: '0.65rem' }}>
-          <div className="po-card-header">
-            <h2>{t('Current plan', 'الخطة الحالية')}</h2>
-            <span className="po-pill" data-tone={context.subscription.status === 'active' ? 'success' : context.subscription.status === 'restricted' ? 'error' : ['due', 'grace'].includes(context.subscription.status) ? 'warning' : 'info'}>
-              {labels[context.subscription.status] ?? context.subscription.status}
-            </span>
-          </div>
+          <h2>{t('Current plan', 'الخطة الحالية')}</h2>
+          <span className="po-pill" data-tone={context.subscription.status === 'active' ? 'success' : context.subscription.status === 'restricted' ? 'error' : ['due', 'grace'].includes(context.subscription.status) ? 'warning' : 'info'}>
+            {labels[context.subscription.status] ?? context.subscription.status}
+          </span>
           <div className="apex-kpi-strip">
             <div><small>{t('Status', 'الحالة')}</small><strong>{labels[context.subscription.status] ?? context.subscription.status}</strong></div>
             <div><small>{t('Monthly price', 'السعر الشهري')}</small><strong><bdi>{formatMoney(context.subscription.price)}</bdi></strong><small>{t('fictional units', 'وحدة افتراضية')}</small></div>
