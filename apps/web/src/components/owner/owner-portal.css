@@ -572,10 +572,39 @@
   color: var(--ao-muted) !important;
 }
 
-/* Strip duplicate legacy Calendar | Programs tabs inside sub-pages */
-.ao-canvas .apex-tabs { display: none !important; }
+/* Restyle legacy sub-page .apex-tabs (e.g. Attendance: Scanner / Corrections / Settings) as Apex pill tabs */
+.ao-canvas .apex-tabs {
+  display: inline-flex !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border-radius: 12px !important;
+  background: var(--ao-subtle) !important;
+  border: 1px solid var(--ao-border) !important;
+  margin-bottom: 16px !important;
+  flex-wrap: wrap !important;
+}
+.ao-canvas .apex-tabs a,
+.ao-canvas .apex-tabs button {
+  padding: 6px 13px !important;
+  border-radius: 8px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ao-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.ao-canvas .apex-tabs a[aria-current='page'],
+.ao-canvas .apex-tabs button[aria-pressed='true'],
+.ao-canvas .apex-tabs .active,
+.ao-canvas .apex-tabs .primary {
+  background: var(--ao-surface) !important;
+  color: var(--ao-ink) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14) !important;
+}
 
-/* Crisp dark-mode link contrast, clean <dl> grids, and subtle heading focus */
+/* Crisp dark-mode link contrast, paired <dl> key-value rows, and subtle heading focus */
 .ao-canvas a:not(.ao-btn):not(.ao-pill-tab):not(.ao-kpi):not(.ao-nav-item):not(.ao-top-pill) {
   color: #2563eb;
   text-decoration: none;
@@ -590,8 +619,9 @@
 
 .ao-canvas dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px 16px;
+  grid-template-columns: minmax(110px, max-content) 1fr;
+  gap: 8px 18px;
+  align-items: baseline;
   margin: 0;
 }
 .ao-canvas dt {
@@ -602,13 +632,35 @@
   color: var(--ao-muted);
 }
 .ao-canvas dd {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 13.5px;
   font-weight: 700;
   color: var(--ao-ink);
 }
 .ao-drawer-head h2:focus:not(:focus-visible) {
   outline: none;
+}
+
+/* Clean spacing for Attendance Scanner & Staff Check-in forms */
+.ao-canvas .journey-card label {
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ao-ink);
+  max-width: 440px;
+}
+.ao-canvas .journey-card details {
+  border: 1px solid var(--ao-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--ao-subtle);
+}
+.ao-canvas .journey-card summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ao-ink);
 }
 
 .ao-canvas .workspace-table {

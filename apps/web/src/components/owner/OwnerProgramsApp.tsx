@@ -363,15 +363,9 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
         dir={ar ? 'rtl' : 'ltr'}
         closeLabel={t('Close', 'إغلاق')}
         footer={selected ? (
-          <>
-            <Link href={`${base}/programs/${selected.id}/publish`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
-              {t('Open publication workflow →', 'فتح مسار النشر ←')}
-            </Link>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <Link href={`${base}/programs/${selected.id}/plan`} className="ao-btn">{t('Plan roster', 'تخطيط القائمة')}</Link>
-              <Link href={`${base}/programs/${selected.id}`} className="ao-btn">{t('Program details', 'تفاصيل البرنامج')}</Link>
-            </div>
-          </>
+          <Link href={`${base}/programs/${selected.id}`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
+            {t('Manage program (Coach, Roster & Publish) →', 'إدارة البرنامج (المدرب، القائمة والنشر) ←')}
+          </Link>
         ) : undefined}
       >
         {selected && (
