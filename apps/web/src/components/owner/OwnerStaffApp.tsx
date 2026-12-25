@@ -516,7 +516,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                           {t('Retry', 'إعادة إرسال')}
                         </button>
                       )}
-                      <Link href={`/${locale}/workspace/${academy}/trainer-pay`} className="ao-btn ao-btn--sm">
+                      <Link href={`/${locale}/workspace/${academy}/trainer-compensation`} className="ao-btn ao-btn--sm">
                         {t('Pay', 'الرواتب')}
                       </Link>
                       <button type="button" className="ao-btn ao-btn--sm" onClick={openDrawer}>
