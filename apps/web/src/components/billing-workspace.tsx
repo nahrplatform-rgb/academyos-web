@@ -10,6 +10,7 @@ import { useConfirmDialog } from './ui/confirm-dialog';
 import { SkeletonPage } from './ui/skeleton';
 import { Button, Input, Select } from './ui/controls';
 import { WorkspaceReadFailure, type WorkspaceCapability, type WorkspaceReadOwner } from '@/lib/workspace-read-owner';
+import GuardianPaymentProofPanel from './guardian-payment-proof-panel';
 
 type Person = {
   id: string;
@@ -2067,6 +2068,14 @@ function Billing({
               </table>
             </div>
           </section>
+        )}
+        {family && (
+          <GuardianPaymentProofPanel
+            locale={locale}
+            academy={academy}
+            playerId={ledger?.player}
+            linkId={link || undefined}
+          />
         )}
           </>
         )}

@@ -8,6 +8,7 @@ import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime
 import { WorkspaceReadFailure } from '@/lib/workspace-read-owner';
 import { useToast } from '../ui/toast';
 import OwnerDrawer from './OwnerDrawer';
+import OwnerBillingDeskPanel from './OwnerBillingDeskPanel';
 
 type Person = { id: string; name: string; granted?: boolean; account?: boolean };
 type BillingSection = 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile';
@@ -582,6 +583,12 @@ export default function OwnerBillingApp({
           </button>
         </div>
       </div>
+
+      <OwnerBillingDeskPanel
+        locale={locale}
+        academy={academy}
+        onStatementChange={() => void loadPlayers(true)}
+      />
 
       {/* Segmented section tabs */}
       <div className="ao-pill-tabs" style={{ marginBottom: 18 }}>

@@ -71,6 +71,15 @@ reads.add("p5_waitlist_list_v1");
 writes.add("t4_update_profile_v1");
 writes.add("p5_update_v1");
 writes.add("p5_waitlist_manage_v1");
+reads.add("b21_desk_context_v1");
+reads.add("b21_guardian_proofs_v1");
+writes.add("b21_save_plan_v1");
+writes.add("b21_save_offer_v1");
+writes.add("b21_set_self_pay_v1");
+writes.add("b21_assign_subscription_v1");
+writes.add("b21_freeze_subscription_v1");
+writes.add("b21_submit_proof_v1");
+writes.add("b21_review_proof_v1");
 
 export class GatewayError extends Error {
   constructor(public code: "denied" | "limited" | "unavailable", public http: number) { super(code); }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T12:58:12+00:00",
+  "generated_at": "2026-12-25T14:52:16+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -12,12 +12,12 @@
       "Trainer": 5,
       "Workspace Hub": 2
     },
-    "api_routes": 41,
-    "components": 113,
-    "lib_modules": 88,
-    "sql_functions_total": 342,
-    "sql_functions_active": 342,
-    "sql_functions_referenced": 189,
+    "api_routes": 42,
+    "components": 115,
+    "lib_modules": 89,
+    "sql_functions_total": 351,
+    "sql_functions_active": 351,
+    "sql_functions_referenced": 198,
     "uncalled_api_routes": 4,
     "readonly_candidate_apis": 3
   },
@@ -1175,6 +1175,7 @@
       ],
       "all_components": [
         "components/owner/OwnerBillingApp.tsx",
+        "components/owner/OwnerBillingDeskPanel.tsx",
         "components/owner/OwnerDrawer.tsx",
         "components/register-account-context.tsx",
         "components/ui/toast.tsx",
@@ -1182,6 +1183,7 @@
       ],
       "api_calls": [
         "/api/billing",
+        "/api/billing-desk",
         "/api/development",
         "/api/experience",
         "/api/guardians",
@@ -1192,6 +1194,9 @@
         "/api/trainers"
       ],
       "actions": [
+        "assign_subscription",
+        "desk_context",
+        "freeze_subscription",
         "generationPreview",
         "generationProcess",
         "generationRun",
@@ -1202,9 +1207,23 @@
         "payers",
         "players",
         "preview",
-        "statement"
+        "review_proof",
+        "save_offer",
+        "save_plan",
+        "set_self_pay",
+        "statement",
+        "submit_proof"
       ],
       "rpcs": [
+        "b21_assign_subscription_v1",
+        "b21_desk_context_v1",
+        "b21_freeze_subscription_v1",
+        "b21_guardian_proofs_v1",
+        "b21_review_proof_v1",
+        "b21_save_offer_v1",
+        "b21_save_plan_v1",
+        "b21_set_self_pay_v1",
+        "b21_submit_proof_v1",
         "e14_command_v1",
         "e14_context_v1",
         "e14_detail_v1",
@@ -1843,6 +1862,7 @@
       ],
       "all_components": [
         "components/billing-workspace.tsx",
+        "components/guardian-payment-proof-panel.tsx",
         "components/owner/owner-apex-context.tsx",
         "components/register-account-context.tsx",
         "components/ui/confirm-dialog.tsx",
@@ -1856,6 +1876,7 @@
       ],
       "api_calls": [
         "/api/billing",
+        "/api/billing-desk",
         "/api/development",
         "/api/experience",
         "/api/guardians",
@@ -1873,14 +1894,25 @@
         "generationRun",
         "generationStart",
         "grant",
+        "guardian_proofs",
         "issue",
         "operation",
         "owner_current_calendar",
         "preview",
         "receipt",
-        "statement"
+        "statement",
+        "submit_proof"
       ],
       "rpcs": [
+        "b21_assign_subscription_v1",
+        "b21_desk_context_v1",
+        "b21_freeze_subscription_v1",
+        "b21_guardian_proofs_v1",
+        "b21_review_proof_v1",
+        "b21_save_offer_v1",
+        "b21_save_plan_v1",
+        "b21_set_self_pay_v1",
+        "b21_submit_proof_v1",
         "e14_command_v1",
         "e14_context_v1",
         "e14_detail_v1",
@@ -4386,6 +4418,55 @@
         "apps/web/src/lib/workspace-read-owner.ts"
       ]
     },
+    "/api/billing-desk": {
+      "route": "/api/billing-desk",
+      "file": "apps/web/src/app/api/billing-desk/route.ts",
+      "methods": [
+        "POST"
+      ],
+      "imports": [
+        "lib/billing-desk.ts",
+        "lib/config.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts"
+      ],
+      "lib_deps": [
+        "lib/billing-desk.ts",
+        "lib/config.ts",
+        "lib/experience-format.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts",
+        "lib/onboarding.ts"
+      ],
+      "actions": [
+        "assign_subscription",
+        "desk_context",
+        "freeze_subscription",
+        "guardian_proofs",
+        "review_proof",
+        "save_offer",
+        "save_plan",
+        "set_self_pay",
+        "submit_proof"
+      ],
+      "rpcs": [
+        "b21_assign_subscription_v1",
+        "b21_desk_context_v1",
+        "b21_freeze_subscription_v1",
+        "b21_guardian_proofs_v1",
+        "b21_review_proof_v1",
+        "b21_save_offer_v1",
+        "b21_save_plan_v1",
+        "b21_set_self_pay_v1",
+        "b21_submit_proof_v1"
+      ],
+      "callers": [
+        "/[locale]/workspace/[academy]/billing",
+        "/[locale]/workspace/[academy]/guardian/billing",
+        "apps/web/src/components/guardian-payment-proof-panel.tsx",
+        "apps/web/src/components/owner/OwnerBillingDeskPanel.tsx"
+      ]
+    },
     "/api/build-info": {
       "route": "/api/build-info",
       "file": "apps/web/src/app/api/build-info/route.ts",
@@ -6310,6 +6391,7 @@
     "components/billing-workspace.tsx": {
       "path": "apps/web/src/components/billing-workspace.tsx",
       "imports": [
+        "components/guardian-payment-proof-panel.tsx",
         "components/ui/confirm-dialog.tsx",
         "components/ui/controls.tsx",
         "components/ui/skeleton.tsx",
@@ -6566,6 +6648,23 @@
         "/prepared-workspace"
       ]
     },
+    "components/guardian-payment-proof-panel.tsx": {
+      "path": "apps/web/src/components/guardian-payment-proof-panel.tsx",
+      "imports": [
+        "components/ui/toast.tsx"
+      ],
+      "api_calls": [
+        "/api/billing-desk"
+      ],
+      "rpcs": [],
+      "actions": [
+        "guardian_proofs",
+        "submit_proof"
+      ],
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/guardian/billing"
+      ]
+    },
     "components/guardian-privacy-workspace.tsx": {
       "path": "apps/web/src/components/guardian-privacy-workspace.tsx",
       "imports": [
@@ -6801,6 +6900,7 @@
     "components/owner/OwnerBillingApp.tsx": {
       "path": "apps/web/src/components/owner/OwnerBillingApp.tsx",
       "imports": [
+        "components/owner/OwnerBillingDeskPanel.tsx",
         "components/owner/OwnerDrawer.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx",
@@ -6821,6 +6921,29 @@
         "players",
         "preview",
         "statement"
+      ],
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/billing"
+      ]
+    },
+    "components/owner/OwnerBillingDeskPanel.tsx": {
+      "path": "apps/web/src/components/owner/OwnerBillingDeskPanel.tsx",
+      "imports": [
+        "components/ui/toast.tsx"
+      ],
+      "api_calls": [
+        "/api/billing-desk"
+      ],
+      "rpcs": [],
+      "actions": [
+        "assign_subscription",
+        "desk_context",
+        "freeze_subscription",
+        "review_proof",
+        "save_offer",
+        "save_plan",
+        "set_self_pay",
+        "submit_proof"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/billing"
@@ -8675,6 +8798,36 @@
         "roster"
       ]
     },
+    "lib/billing-desk.ts": {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "imports": [
+        "lib/experience-format.ts",
+        "lib/onboarding.ts"
+      ],
+      "api_calls": [],
+      "rpcs": [
+        "b21_assign_subscription_v1",
+        "b21_desk_context_v1",
+        "b21_freeze_subscription_v1",
+        "b21_guardian_proofs_v1",
+        "b21_review_proof_v1",
+        "b21_save_offer_v1",
+        "b21_save_plan_v1",
+        "b21_set_self_pay_v1",
+        "b21_submit_proof_v1"
+      ],
+      "actions": [
+        "assign_subscription",
+        "desk_context",
+        "freeze_subscription",
+        "guardian_proofs",
+        "review_proof",
+        "save_offer",
+        "save_plan",
+        "set_self_pay",
+        "submit_proof"
+      ]
+    },
     "lib/billing-notification-test-delivery.ts": {
       "path": "apps/web/src/lib/billing-notification-test-delivery.ts",
       "imports": [
@@ -9117,6 +9270,15 @@
         "b11_detail_v1",
         "b11_links_v1",
         "b11_schedule_v1",
+        "b21_assign_subscription_v1",
+        "b21_desk_context_v1",
+        "b21_freeze_subscription_v1",
+        "b21_guardian_proofs_v1",
+        "b21_review_proof_v1",
+        "b21_save_offer_v1",
+        "b21_save_plan_v1",
+        "b21_set_self_pay_v1",
+        "b21_submit_proof_v1",
         "bootstrap_identity_v1",
         "c12_context_v1",
         "c12_decide_v1",
@@ -10327,6 +10489,132 @@
       "callers": [
         "api:/api/guardian-training",
         "lib:apps/web/src/lib/guardian-training.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_assign_subscription_v1": {
+      "name": "b21_assign_subscription_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_desk_context_v1": {
+      "name": "b21_desk_context_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_freeze_subscription_v1": {
+      "name": "b21_freeze_subscription_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_guardian_proofs_v1": {
+      "name": "b21_guardian_proofs_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_review_proof_v1": {
+      "name": "b21_review_proof_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_save_offer_v1": {
+      "name": "b21_save_offer_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_save_plan_v1": {
+      "name": "b21_save_plan_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_set_self_pay_v1": {
+      "name": "b21_set_self_pay_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_submit_proof_v1": {
+      "name": "b21_submit_proof_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "migrations": [
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
