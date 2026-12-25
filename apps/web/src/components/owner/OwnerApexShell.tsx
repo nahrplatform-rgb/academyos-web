@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PersistentWorkspaceShell } from '../workspace-shell-context';
+import { OwnerApexShellProvider } from './owner-apex-context';
 import './owner-portal.css';
 
 type Props = {
@@ -69,35 +70,30 @@ const OWNER_NAV: OwnerNavItem[] = [
   },
 ];
 
-function isRebuiltOwnerPath(rest: string): boolean {
-  if (rest === 'home' || rest.startsWith('home/')) return true;
-  if (rest === 'calendar' || rest.startsWith('calendar/')) return true;
-  if (rest === 'staff' || rest.startsWith('staff/')) return true;
-  if (rest === 'players') return true;
-  if (/^players\/[^/]+\/guardians$/.test(rest)) return true;
-  if (rest === 'programs') return true;
-  if (rest === 'development') return true;
-  if (rest === 'billing') return true;
-  if (rest === 'trainer-compensation') return true;
-  if (rest === 'platform-plan') return true;
-  if (rest === 'support') return true;
-  if (rest === 'gallery') return true;
-  return false;
+function isOwnerPortalPath(rest: string, fromParam: string | null): boolean {
+  if (rest === 'trainer' || rest.startsWith('trainer/')) return false;
+  if (rest === 'guardian' || rest.startsWith('guardian/')) return false;
+  if ((rest === 'attendance' || rest.startsWith('attendance/')) && fromParam?.startsWith('trainer')) {
+    return false;
+  }
+  return true;
 }
 
 /**
- * Clean role- & wave-aware shell router for /workspace/[academy]/*:
- * - Rebuilt Academy Owner routes mount OwnerApexShell (216px / 64px carbon rail).
- * - Trainer, Guardian, and not-yet-rebuilt routes keep PersistentWorkspaceShell
- *   so zero routes ever render a double sidebar.
+ * Clean role-aware shell router for /workspace/[academy]/*:
+ * - ALL Academy Owner routes & sub-routes mount OwnerApexShell (216px / 64px carbon rail)
+ *   and provide OwnerApexShellProvider so legacy nested WorkspaceShell/WorkspacePanes
+ *   render frameless + slide-over drawer with zero double sidebars.
+ * - Trainer and Guardian routes remain on PersistentWorkspaceShell.
  */
 export default function OwnerApexShell({ locale, academy, account, children }: Props) {
   const pathname = usePathname() ?? `/${locale}/workspace/${academy}/home`;
+  const searchParams = useSearchParams();
   const base = `/${locale}/workspace/${academy}`;
   const rest = pathname.slice(base.length).replace(/^\//, '');
-  const isRebuiltOwnerRoute = isRebuiltOwnerPath(rest);
+  const isOwnerRoute = isOwnerPortalPath(rest, searchParams.get('from'));
 
-  if (!isRebuiltOwnerRoute) {
+  if (!isOwnerRoute) {
     return (
       <PersistentWorkspaceShell locale={locale} academy={academy} account={account}>
         {children}
@@ -106,9 +102,11 @@ export default function OwnerApexShell({ locale, academy, account, children }: P
   }
 
   return (
-    <OwnerShellChrome locale={locale} academy={academy} pathname={pathname} account={account}>
-      {children}
-    </OwnerShellChrome>
+    <OwnerApexShellProvider>
+      <OwnerShellChrome locale={locale} academy={academy} pathname={pathname} account={account}>
+        {children}
+      </OwnerShellChrome>
+    </OwnerApexShellProvider>
   );
 }
 
@@ -159,7 +157,9 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
   };
 
   const rest = pathname.slice(base.length).replace(/^\//, '');
-  const activeKey = OWNER_NAV.find(i => rest === i.seg || rest.startsWith(`${i.seg}/`))?.key ?? 'home';
+  const activeKey =
+    OWNER_NAV.find(i => rest === i.seg || rest.startsWith(`${i.seg}/`))?.key ??
+    (rest.startsWith('attendance') ? 'calendar' : rest.startsWith('class-media') ? 'gallery' : rest.startsWith('commercial') ? 'platform-plan' : 'home');
   const activeItem = OWNER_NAV.find(i => i.key === activeKey) ?? OWNER_NAV[0];
   const otherLocale = ar ? 'en' : 'ar';
   const languageHref = `${pathname.replace(new RegExp(`^/${locale}`), `/${otherLocale}`)}${search}`;

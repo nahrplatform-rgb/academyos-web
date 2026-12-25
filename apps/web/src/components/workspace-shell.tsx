@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { WorkspaceLayoutProvider } from "./workspace-layout";
+import { useIsInsideOwnerApexShell } from "./owner/owner-apex-context";
 import {
   WorkspaceShellFrame,
   useIsInsidePersistentShell,
@@ -97,7 +98,11 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
 }
 
 export default function WorkspaceShell(props: WorkspaceShellProps) {
+  const insideOwnerApex = useIsInsideOwnerApexShell();
   const insidePersistent = useIsInsidePersistentShell();
+  if (insideOwnerApex) {
+    return <>{props.children}</>;
+  }
   if (insidePersistent) {
     return <PersistentShellRouteBridge {...props} />;
   }

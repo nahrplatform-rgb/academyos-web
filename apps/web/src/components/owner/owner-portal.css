@@ -443,3 +443,114 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   flex-wrap: wrap; margin-bottom: 16px;
 }
+
+/* --- Seamless Apex Signature Styling for Academy Owner Sub-Pages ---
+ * Covers /programs/[id]/plan, /programs/[id]/publish, /programs/[id]/[day],
+ * /players/[id], /players/[id]/card, /attendance/*, /class-media/[event], /workspace/[academy]
+ */
+.ao-subpage { display: grid; gap: 16px; min-inline-size: 0; }
+
+.ao-canvas .journey-card,
+.ao-canvas .apex-planning-card,
+.ao-canvas .apex-focus-card {
+  background: var(--ao-surface) !important;
+  color: var(--ao-ink) !important;
+  border: 1px solid var(--ao-border) !important;
+  border-radius: 18px !important;
+  padding: 20px 22px !important;
+  box-shadow: none !important;
+}
+
+.ao-canvas .apex-studio-head,
+.ao-canvas .apex-hero-band,
+.ao-canvas .workspace-hero-band,
+.ao-canvas .journey-card > header,
+.ao-canvas .publication-header,
+.ao-canvas .program-header-band {
+  background: linear-gradient(155deg, #131722 0%, #1b2235 100%) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 18px !important;
+  padding: 20px 24px !important;
+  margin-bottom: 16px !important;
+}
+
+.ao-canvas .apex-studio-head h1,
+.ao-canvas .apex-hero-band h1,
+.ao-canvas .apex-hero-band h2,
+.ao-canvas .workspace-hero-band h1 {
+  color: #ffffff !important;
+  letter-spacing: -0.03em;
+  margin: 4px 0 0;
+}
+
+.ao-canvas .apex-studio-head p,
+.ao-canvas .apex-hero-band p {
+  color: rgba(248, 250, 252, 0.72) !important;
+}
+
+.ao-canvas .workspace-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent !important;
+  color: var(--ao-ink) !important;
+}
+.ao-canvas .workspace-table th {
+  text-align: start;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ao-muted) !important;
+  background: var(--ao-subtle) !important;
+  padding: 10px 12px !important;
+  border-bottom: 1px solid var(--ao-border) !important;
+}
+.ao-canvas .workspace-table td {
+  padding: 12px !important;
+  border-bottom: 1px solid var(--ao-border) !important;
+  color: var(--ao-ink) !important;
+}
+.ao-canvas .workspace-table tbody tr:hover td {
+  background: var(--ao-hover) !important;
+}
+
+.ao-canvas .button.primary,
+.ao-canvas button.primary,
+.ao-canvas .btn.primary {
+  background: #131722 !important;
+  color: #ffffff !important;
+  border: 1px solid #131722 !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+[data-theme='dark'] .ao-canvas .button.primary,
+[data-theme='dark'] .ao-canvas button.primary,
+[data-theme='dark'] .ao-canvas .btn.primary {
+  background: var(--ao-lime) !important;
+  color: var(--ao-lime-ink) !important;
+  border-color: var(--ao-lime) !important;
+}
+
+.ao-canvas .button:not(.primary),
+.ao-canvas .btn:not(.primary) {
+  background: var(--ao-surface) !important;
+  color: var(--ao-ink) !important;
+  border: 1px solid var(--ao-border-strong) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.ao-canvas .button:not(.primary):hover:not(:disabled),
+.ao-canvas .btn:not(.primary):hover:not(:disabled) {
+  background: var(--ao-hover) !important;
+}
+
+.ao-canvas .apex-recovery-panel,
+.ao-canvas .journey-card input,
+.ao-canvas .journey-card select,
+.ao-canvas .journey-card textarea {
+  background: var(--ao-surface);
+  color: var(--ao-ink);
+  border-color: var(--ao-border-strong);
+  border-radius: 10px;
+}

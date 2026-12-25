@@ -4,6 +4,7 @@ import { Button } from './ui/controls';
 import {inspectorDefault,inspectorMax,inspectorMin,useWorkspaceLayout} from './workspace-layout';
 import WorkspaceSeparator from './workspace-separator';
 import WorkspacePanelIcon from './workspace-panel-icon';
+import { useIsInsideOwnerApexShell } from './owner/owner-apex-context';
 
 const NARROW_VIEWPORT_QUERY = '(max-width: 1279px)';
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -71,6 +72,7 @@ export default function WorkspacePanes({
   canForward?: boolean;
   onForward?: () => void;
 }) {
+  const insideOwnerApex = useIsInsideOwnerApexShell();
   const {preferences,update}=useWorkspaceLayout();
   const frame=useRef<HTMLDivElement>(null),inspectorId=useId();
   const [maximum,setMaximum]=useState(inspectorMax);
@@ -143,6 +145,63 @@ export default function WorkspacePanes({
     });
   }
   if (plain) return <>{children}</>;
+  if (insideOwnerApex) {
+    const showDrawer = Boolean(selected || task);
+    return (
+      <div className="ao-subpage">
+        {paneActions && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>{paneActions}</div>}
+        <div>{children}</div>
+        {showDrawer && (
+          <>
+            <div className="ao-drawer-backdrop" aria-hidden="true" onClick={back} />
+            <aside
+              id={inspectorId}
+              className="ao-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label={title}
+              dir={arabic ? 'rtl' : 'ltr'}
+            >
+              <header className="ao-drawer-head">
+                <div style={{ minInlineSize: 0 }}>
+                  <h2 ref={heading} tabIndex={-1}>{title}</h2>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {canForward && onForward && (
+                    <button type="button" className="ao-btn ao-btn--sm" disabled={blocked} onClick={onForward}>→</button>
+                  )}
+                  <button
+                    type="button"
+                    className="ao-btn ao-btn--ghost ao-btn--sm"
+                    disabled={blocked}
+                    aria-label={backLabel ?? (arabic ? 'إغلاق' : 'Close')}
+                    onClick={back}
+                  >
+                    ×
+                  </button>
+                </div>
+              </header>
+              <div className="ao-drawer-body">
+                {history && history.length > 0 && (
+                  <nav style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 12, color: 'var(--ao-muted)' }}>
+                    {history.map((item, idx) => (
+                      <span key={item.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        {idx > 0 && <span aria-hidden="true">/</span>}
+                        <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" disabled={blocked} onClick={item.onSelect}>
+                          {item.label}
+                        </button>
+                      </span>
+                    ))}
+                  </nav>
+                )}
+                {inspector}
+              </div>
+            </aside>
+          </>
+        )}
+      </div>
+    );
+  }
   const narrow=modalOnPhone&&phone;
   const hideLabel=arabic?'إخفاء التفاصيل':'Hide details';
   const showLabel=arabic?'إظهار التفاصيل':'Show details';
