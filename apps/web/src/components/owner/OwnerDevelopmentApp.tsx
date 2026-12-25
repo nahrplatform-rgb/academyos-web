@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
-import type { FeedbackDetail, FeedbackSummary } from '@/lib/development';
+import type { FeedbackDetail, FeedbackHistory, FeedbackSummary } from '@/lib/development';
+import { useWorkspaceSubject } from '../workspace-runtime';
 import OwnerDrawer from './OwnerDrawer';
 
 type QueuePayload = {
@@ -37,6 +38,8 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const { showToast } = useToast();
+  const subject = useWorkspaceSubject() ?? 'owner';
+  const storageKey = `academyos:owner-dev:${subject}:${academy}`;
 
   const [scope, setScope] = useState<'submitted' | 'all'>('submitted');
   const [items, setItems] = useState<FeedbackSummary[]>([]);
@@ -46,8 +49,10 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
   const [error, setError] = useState('');
 
   const [detail, setDetail] = useState<FeedbackDetail | null>(null);
+  const [history, setHistory] = useState<FeedbackHistory[]>([]);
   const [reason, setReason] = useState('');
   const [actionKind, setActionKind] = useState<'return' | 'withdraw' | null>(null);
+  const [pendingOp, setPendingOp] = useState<{ event: string; player: string; operation: string } | null>(null);
 
   const loadQueue = useCallback(async (append = false, nextScope?: 'submitted' | 'all') => {
     const activeScope = nextScope ?? scope;
@@ -74,9 +79,17 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
     setBusy(true);
     setActionKind(null);
     setReason('');
+    setHistory([]);
     try {
-      const d = await devApi<FeedbackDetail>({ action: 'detail', academy, event, player });
-      setDetail(d);
+      const [d, h] = await Promise.allSettled([
+        devApi<FeedbackDetail>({ action: 'detail', academy, event, player }),
+        devApi<{ items?: FeedbackHistory[] }>({ action: 'history', academy, event, player }),
+      ]);
+      if (d.status !== 'fulfilled') throw new Error('unavailable');
+      setDetail(d.value);
+      if (h.status === 'fulfilled' && Array.isArray(h.value?.items)) {
+        setHistory(h.value.items);
+      }
     } catch {
       showToast(t('Could not load feedback details.', 'تعذر تحميل تفاصيل التقييم.'), 'error');
     } finally {
@@ -86,8 +99,30 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
 
   useEffect(() => {
     void loadQueue(false, scope);
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+      if (raw && typeof raw.operation === 'string' && typeof raw.event === 'string' && typeof raw.player === 'string') {
+        setPendingOp(raw);
+      }
+    } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [academy, scope]);
+  }, [academy, scope, storageKey]);
+
+  const reconcile = async () => {
+    if (!pendingOp || busy) return;
+    setBusy(true);
+    try {
+      await devApi({ action: 'operation', academy, event: pendingOp.event, player: pendingOp.player, operation: pendingOp.operation });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
+      showToast(t('Original decision reconciled.', 'تم التحقق من القرار الأصلي.'), 'success');
+      await loadQueue(false, scope);
+    } catch {
+      showToast(t('Still checking original operation — do not duplicate.', 'لا يزال التحقق جارياً — لا تكرر العملية.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (initialEvent && initialPlayer) {
@@ -96,9 +131,12 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
   }, [initialEvent, initialPlayer, openDetail]);
 
   const runDecision = async (command: 'publish' | 'return' | 'withdraw') => {
-    if (!detail) return;
+    if (!detail || pendingOp) return;
     setBusy(true);
+    const opRecord = { event: detail.event, player: detail.player, operation: crypto.randomUUID() };
     try {
+      sessionStorage.setItem(storageKey, JSON.stringify(opRecord));
+      setPendingOp(opRecord);
       await devApi({
         action: 'command',
         academy,
@@ -109,8 +147,10 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
         fields: {},
         language: detail.language ?? (ar ? 'ar' : 'en'),
         reason: command === 'publish' ? '' : reason.trim(),
-        operation: crypto.randomUUID(),
+        operation: opRecord.operation,
       });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
       showToast(
         command === 'publish'
           ? t('Feedback published to family.', 'تم نشر التقييم لولي الأمر.')
@@ -124,7 +164,7 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
       setReason('');
       await loadQueue(false, scope);
     } catch {
-      showToast(t('Could not apply review decision.', 'تعذر تنفيذ قرار المراجعة.'), 'error');
+      showToast(t('Decision did not confirm — check original operation.', 'لم يتأكد القرار — تحقق من العملية الأصلية.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -146,6 +186,18 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
           </button>
         </div>
       </header>
+
+      {pendingOp && (
+        <div className="ao-alert" role="alert">
+          <div>
+            <strong>{t('Check the original operation', 'التحقق من العملية الأصلية')}</strong>
+            <div style={{ fontSize: 12 }}><bdi>{pendingOp.operation}</bdi></div>
+          </div>
+          <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy} onClick={() => void reconcile()}>
+            {t('Check original operation', 'التحقق من العملية الأصلية')}
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="ao-alert" role="alert">
@@ -265,6 +317,19 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
                   </button>
                   <button type="button" className="ao-btn ao-btn--sm" onClick={() => setActionKind(null)}>{t('Cancel', 'إلغاء')}</button>
                 </div>
+              </div>
+            )}
+
+            {history.length > 0 && (
+              <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
+                <div className="ao-kpi-label">{t('REVISION HISTORY', 'سجل المراجعات')}</div>
+                {history.map(h => (
+                  <div key={`${h.version}-${h.revision}`} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 12.5 }}>
+                    <div style={{ fontWeight: 700 }}>{h.kind} · v{h.version}</div>
+                    <div style={{ color: 'var(--ao-muted)', marginTop: 2 }}><bdi>{h.created_at.slice(0, 16).replace('T', ' ')}</bdi></div>
+                    {h.reason && <div style={{ marginTop: 4 }}>{h.reason}</div>}
+                  </div>
+                ))}
               </div>
             )}
           </>

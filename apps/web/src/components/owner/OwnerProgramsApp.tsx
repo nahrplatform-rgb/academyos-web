@@ -145,14 +145,27 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
     if (!ctx || !progName.trim() || !progFrom || !progTo || rules.length === 0) return;
     setBusy(true);
     try {
-      const res = await programsApi<PreviewPayload>({
+      const def = buildDef();
+      let res = await programsApi<PreviewPayload>({
         action: 'preview',
         academy,
-        definition: buildDef(),
+        definition: def,
         context: ctx.version,
         window: 0,
         receipt: null,
       });
+      // Chain signed preview receipts through every window for multi-month programs
+      const totalWindows = Math.min(Math.max(res.windows ?? 1, 1), 60);
+      for (let w = 1; w < totalWindows; w++) {
+        res = await programsApi<PreviewPayload>({
+          action: 'preview',
+          academy,
+          definition: def,
+          context: ctx.version,
+          window: w,
+          receipt: res.receipt,
+        });
+      }
       setPreview(res);
       setCreateStep(2);
     } catch {

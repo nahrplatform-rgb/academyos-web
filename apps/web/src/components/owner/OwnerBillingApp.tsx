@@ -247,7 +247,12 @@ export default function OwnerBillingApp({
     setSelectedPayer(null);
     setStatement(null);
     setPayers([]);
-    setDrawer('statement');
+    const targetTab: 'statement' | 'assign' | 'issue' | 'receipt' | 'credit' =
+      section === 'bills' ? 'issue'
+      : section === 'receipts' ? 'receipt'
+      : section === 'corrections' ? 'credit'
+      : 'statement';
+    setDrawer(targetTab);
     setDetailLoading(true);
     setError('');
     try {
@@ -274,7 +279,27 @@ export default function OwnerBillingApp({
       setError(err instanceof WorkspaceReadFailure ? err.code : 'unavailable');
       setDetailLoading(false);
     }
-  }, [readOwner, loadStatement]);
+  }, [readOwner, loadStatement, section]);
+
+  const exportStatementCsv = () => {
+    if (!statement || !selectedPlayer) return;
+    const esc = (v: unknown) => {
+      const s = String(v ?? '');
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const header = ['Date', 'Kind', 'Period', 'Method', 'Detail', 'Amount'].map(esc).join(',');
+    const rows = statement.items.map(item =>
+      [item.date, item.kind, item.period ?? '', item.method ?? '', item.detail ?? '', money(item.amount)].map(esc).join(','),
+    );
+    const blob = new Blob([`${header}\n${rows.join('\n')}\n`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `statement-${selectedPlayer.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const runMutation = async (
     action: string,
@@ -760,6 +785,13 @@ export default function OwnerBillingApp({
 
                 {drawer === 'statement' && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {statement && statement.items.length > 0 && (
+                      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                        <button type="button" className="ao-btn ao-btn--sm" onClick={exportStatementCsv}>
+                          {t('Export CSV', 'تصدير CSV')}
+                        </button>
+                      </div>
+                    )}
                     {!statement || statement.items.length === 0 ? (
                       <div className="ao-empty">{t('No billing entries yet.', 'لا توجد قيود فواتير بعد.')}</div>
                     ) : (

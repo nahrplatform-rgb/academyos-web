@@ -108,7 +108,10 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   const [pendingOp, setPendingOp] = useState<string | null>(null);
 
   // Drawer state
-  const [drawer, setDrawer] = useState<'none' | 'terms' | 'payout' | 'adjust' | 'approve'>('none');
+  const [drawer, setDrawer] = useState<'none' | 'terms' | 'payout' | 'adjust' | 'approve' | 'extra'>('none');
+  const [extraEvent, setExtraEvent] = useState('');
+  const [extraReason, setExtraReason] = useState('');
+  const [adjRequestId, setAdjRequestId] = useState('');
 
   // Terms form
   const [basis, setBasis] = useState<'session' | 'fixed' | 'hybrid'>('session');
@@ -354,11 +357,30 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           <div className="ao-card-head">
             <div>
               <h2 className="ao-card-title">{t('Active & historical pay terms', 'شروط الأجر الحالية والسابقة')}</h2>
-              <p className="ao-subtitle">{selectedTrainer?.name ?? t('Select a trainer above', 'اختر مدرباً من الأعلى')}</p>
+              <p className="ao-subtitle">
+                {selectedTrainer?.name ?? t('Select a trainer above', 'اختر مدرباً من الأعلى')}
+                {context?.defaultFrequency ? ` · ${t('Academy default', 'افتراضي الأكاديمية')}: ${context.defaultFrequency}` : ''}
+              </p>
             </div>
-            <button type="button" className="ao-btn ao-btn-primary" disabled={!staffId} onClick={() => setDrawer('terms')}>
-              {t('Add pay terms', 'إضافة شروط أجر')}
-            </button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="ao-btn"
+                disabled={busy}
+                onClick={() =>
+                  void runCommand('default', {
+                    frequency: context?.defaultFrequency === 'week' ? 'month' : 'week',
+                  })
+                }
+              >
+                {context?.defaultFrequency === 'week'
+                  ? t('Switch default to monthly', 'تحويل الافتراضي إلى شهري')
+                  : t('Switch default to weekly', 'تحويل الافتراضي إلى أسبوعي')}
+              </button>
+              <button type="button" className="ao-btn ao-btn-primary" disabled={!staffId} onClick={() => setDrawer('terms')}>
+                {t('Add pay terms', 'إضافة شروط أجر')}
+              </button>
+            </div>
           </div>
           {(context?.terms ?? []).length === 0 ? (
             <div className="ao-empty">{t('No pay terms recorded for this trainer.', 'لا توجد شروط أجر مسجلة لهذا المدرب.')}</div>
@@ -394,6 +416,9 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
               <h2 className="ao-card-title">{t('Session coverage confirmation', 'تأكيد تغطية الحصص')}</h2>
               <p className="ao-subtitle">{t('Mark each session present or absent before preparing the payroll run.', 'حدد حضور أو غياب المدرب لكل حصة قبل تجهيز المسير.')}</p>
             </div>
+            <button type="button" className="ao-btn" disabled={!staffId || (context?.events ?? []).length === 0} onClick={() => setDrawer('extra')}>
+              {t('+ Add extra session', '+ إضافة حصة إضافية')}
+            </button>
           </div>
           {(context?.events ?? []).length === 0 ? (
             <div className="ao-empty">{t('No sessions in this period.', 'لا توجد حصص في هذه الفترة.')}</div>
@@ -498,25 +523,56 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           {!run ? (
             <div className="ao-empty">{t('No payroll run prepared for this trainer and month yet.', 'لم يتم تجهيز مسير لهذا المدرب والشهر بعد.')}</div>
           ) : (
-            <div className="ao-table-wrap">
-              <table className="ao-table">
-                <thead>
-                  <tr>
-                    <th>{t('Date', 'التاريخ')}</th>
-                    <th>{t('Session / Line', 'الحصة / البند')}</th>
-                    <th>{t('Amount', 'المبلغ')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {run.lines.map(l => (
-                    <tr key={l.id}>
-                      <td><bdi>{l.day}</bdi></td>
-                      <td>{l.name}</td>
-                      <td><strong><bdi>{money(l.amount)}</bdi></strong></td>
-                    </tr>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {(run.requests?.length ?? 0) > 0 && (
+                <div className="ao-alert" style={{ display: 'grid', gap: 8 }}>
+                  <strong>{t('Trainer correction requests', 'طلبات تعديل من المدرب')} ({run.requests.length})</strong>
+                  {run.requests.map(req => (
+                    <div key={req.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <span>{req.reason} · <em>{req.status}</em></span>
+                      <button
+                        type="button"
+                        className="ao-btn ao-btn--sm"
+                        onClick={() => { setAdjLine(req.line); setAdjRequestId(req.id); setDrawer('adjust'); }}
+                      >
+                        {t('Adjust line', 'تعديل البند')}
+                      </button>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+              )}
+
+              {(run.exceptions?.length ?? 0) > 0 && (
+                <div className="ao-alert" style={{ display: 'grid', gap: 6 }}>
+                  <strong>{t('Coverage exceptions', 'استثناءات التغطية')} ({run.exceptions!.length})</strong>
+                  {run.exceptions!.map(ex => (
+                    <div key={ex.id} style={{ fontSize: 12.5 }}>
+                      <bdi>{ex.day}</bdi> · {ex.name} ({ex.status})
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="ao-table-wrap">
+                <table className="ao-table">
+                  <thead>
+                    <tr>
+                      <th>{t('Date', 'التاريخ')}</th>
+                      <th>{t('Session / Line', 'الحصة / البند')}</th>
+                      <th>{t('Amount', 'المبلغ')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {run.lines.map(l => (
+                      <tr key={l.id}>
+                        <td><bdi>{l.day}</bdi></td>
+                        <td>{l.name}</td>
+                        <td><strong><bdi>{money(l.amount)}</bdi></strong></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </section>
@@ -708,12 +764,56 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
             onClick={() =>
               void runCommand(
                 'adjust',
-                { line: adjLine, amount: minor(adjAmt, true), reason: adjReason.trim() },
-                () => { setAdjAmt(''); setAdjReason(''); setDrawer('none'); },
+                {
+                  line: adjLine,
+                  amount: minor(adjAmt, true),
+                  reason: adjReason.trim(),
+                  ...(adjRequestId ? { request: adjRequestId } : {}),
+                },
+                () => { setAdjAmt(''); setAdjReason(''); setAdjRequestId(''); setDrawer('none'); },
               )
             }
           >
             {t('Save adjustment', 'حفظ التعديل')}
+          </button>
+        </div>
+      </OwnerDrawer>
+
+      {/* Extra Session Drawer */}
+      <OwnerDrawer
+        open={drawer === 'extra'}
+        onClose={() => setDrawer('none')}
+        locale={locale}
+        title={t('Add extra session coverage', 'إضافة تغطية حصة إضافية')}
+        subtitle={selectedTrainer?.name}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <label className="ao-field">
+            <span>{t('Session', 'الحصة')}</span>
+            <select className="ao-input" value={extraEvent} onChange={e => setExtraEvent(e.target.value)}>
+              <option value="">{t('Select session…', 'اختر حصة…')}</option>
+              {(context?.events ?? []).map(ev => (
+                <option key={ev.id} value={ev.id}>{ev.day} · {ev.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="ao-field">
+            <span>{t('Reason (required)', 'السبب (مطلوب)')}</span>
+            <input className="ao-input" value={extraReason} onChange={e => setExtraReason(e.target.value)} />
+          </label>
+          <button
+            type="button"
+            className="ao-btn ao-btn-primary"
+            disabled={busy || !staffId || !extraEvent || !extraReason.trim()}
+            onClick={() =>
+              void runCommand(
+                'extra',
+                { event: extraEvent, staff: staffId, reason: extraReason.trim() },
+                () => { setExtraEvent(''); setExtraReason(''); setDrawer('none'); },
+              )
+            }
+          >
+            {t('Record extra session', 'تسجيل الحصة الإضافية')}
           </button>
         </div>
       </OwnerDrawer>

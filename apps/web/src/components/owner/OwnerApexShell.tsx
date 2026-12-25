@@ -116,16 +116,25 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
   const base = `/${locale}/workspace/${academy}`;
 
   const [academyName, setAcademyName] = useState(t('Academy workspace', 'مساحة الأكاديمية'));
-  const [search, setSearch] = useState('');
+  const [searchAndHash, setSearchAndHash] = useState('');
   const [dark, setDark] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
-    setSearch(window.location.search || '');
+    setSearchAndHash(`${window.location.search || ''}${window.location.hash || ''}`);
+    const nameKey = `academyos:ao-name:${academy}`;
+    try {
+      const cachedName = sessionStorage.getItem(nameKey);
+      if (cachedName) setAcademyName(cachedName);
+    } catch { /* ignore */ }
     const onName = (e: Event) => {
       const name = (e as CustomEvent<string>).detail;
-      if (typeof name === 'string' && name.trim()) setAcademyName(name.trim());
+      if (typeof name === 'string' && name.trim()) {
+        const clean = name.trim();
+        setAcademyName(clean);
+        try { sessionStorage.setItem(nameKey, clean); } catch { /* ignore */ }
+      }
     };
     window.addEventListener('academyos:ao-name', onName);
     try {
@@ -139,7 +148,7 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
       setDark(document.documentElement.dataset.theme === 'dark');
     }
     return () => window.removeEventListener('academyos:ao-name', onName);
-  }, [pathname]);
+  }, [academy, pathname]);
 
   const toggleTheme = () => {
     const next = !dark;
@@ -162,7 +171,7 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
     (rest.startsWith('attendance') ? 'calendar' : rest.startsWith('class-media') ? 'gallery' : rest.startsWith('commercial') ? 'platform-plan' : 'home');
   const activeItem = OWNER_NAV.find(i => i.key === activeKey) ?? OWNER_NAV[0];
   const otherLocale = ar ? 'en' : 'ar';
-  const languageHref = `${pathname.replace(new RegExp(`^/${locale}`), `/${otherLocale}`)}${search}`;
+  const languageHref = `${pathname.replace(new RegExp(`^/${locale}`), `/${otherLocale}`)}${searchAndHash}`;
 
   const renderItem = (item: OwnerNavItem) => (
     <Link

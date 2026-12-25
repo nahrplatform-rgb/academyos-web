@@ -54,6 +54,18 @@ type SettingsContext = {
   revision: number;
   profile: { billingName: string; billingEmail: string };
   preferences: { billingReminders: boolean };
+  cancellation?: { paidThrough: string | null; canCancel: boolean; cancelledAt: string | null; effectiveOn: string | null };
+};
+type ExportJob = { id: string; scopes: string[]; status: string; expiresAt: string; createdAt: string };
+type ExportStatus = {
+  retention?: { state: string; readOnlyStartsOn: string | null; archiveStartsOn: string | null; deleteEligibleOn: string | null };
+  exports?: ExportJob[];
+};
+
+const formatBytes = (bytes: number) => {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB';
+  if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(2)} GB`;
+  return `${(bytes / 1_000_000).toFixed(bytes >= 10_000_000 ? 0 : 1)} MB`;
 };
 
 const money = (v: number) => (v / 100).toFixed(2);
@@ -96,6 +108,8 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
   const [ctx, setCtx] = useState<Context | null>(null);
   const [planChanges, setPlanChanges] = useState<PlanChange[]>([]);
   const [settings, setSettings] = useState<SettingsContext | null>(null);
+  const [exportStatus, setExportStatus] = useState<ExportStatus | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -129,9 +143,10 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
       const data = await commerceApi<Context>({ action: 'context', view: 'owner', academy });
       if (!mounted.current) return;
       setCtx(data);
-      const [pcRes, setRes] = await Promise.allSettled([
+      const [pcRes, setRes, expRes] = await Promise.allSettled([
         commerceApi<{ requests: PlanChange[] }>({ action: 'plan_change_context', academy }),
         commerceApi<SettingsContext>({ action: 'owner_settings_context', academy }),
+        commerceApi<ExportStatus>({ action: 'owner_export_status', academy }),
       ]);
       if (!mounted.current) return;
       if (pcRes.status === 'fulfilled' && Array.isArray(pcRes.value.requests)) {
@@ -142,6 +157,9 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
         setBillingName(setRes.value.profile?.billingName ?? '');
         setBillingEmail(setRes.value.profile?.billingEmail ?? '');
         setBillingReminders(Boolean(setRes.value.preferences?.billingReminders));
+      }
+      if (expRes.status === 'fulfilled' && expRes.value) {
+        setExportStatus(expRes.value);
       }
     } catch (err) {
       if (!mounted.current) return;
@@ -294,11 +312,14 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
                   const used = res?.used ?? 0;
                   const eff = res?.effective ?? res?.base ?? 0;
                   const pct = eff > 0 ? Math.min(100, Math.round((used / eff) * 100)) : 0;
+                  const isStorage = key === 'storage';
+                  const usedLabel = isStorage ? formatBytes(used) : String(used);
+                  const effLabel = eff > 0 ? (isStorage ? formatBytes(eff) : String(eff)) : '∞';
                   return (
                     <div key={key}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
                         <span style={{ textTransform: 'capitalize' }}>{key}</span>
-                        <span><bdi>{used} / {eff || '∞'}</bdi></span>
+                        <span><bdi>{usedLabel} / {effLabel}</bdi></span>
                       </div>
                       <div style={{ height: 8, borderRadius: 999, background: 'var(--ao-bg-subtle)', overflow: 'hidden' }}>
                         <div
@@ -419,6 +440,42 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
           >
             {t('Save billing settings', 'حفظ إعدادات الفوترة')}
           </button>
+
+          {settings?.cancellation?.canCancel && (
+            <div style={{ marginTop: 12, paddingTop: 14, borderTop: '1px solid var(--ao-border)' }}>
+              <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 6 }}>
+                {t('Cancel renewal', 'إلغاء التجديد')}
+              </div>
+              <p className="ao-subtitle" style={{ marginBottom: 10 }}>
+                {t('Your academy remains active through the current paid period.', 'تبقى الأكاديمية نشطة حتى نهاية الفترة المدفوعة الحالية.')}
+              </p>
+              {!confirmCancel ? (
+                <button type="button" className="ao-btn" onClick={() => setConfirmCancel(true)}>
+                  {t('Request renewal cancellation', 'طلب إلغاء التجديد')}
+                </button>
+              ) : (
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="ao-btn ao-btn-primary"
+                    disabled={busy}
+                    onClick={() =>
+                      void runCommand(
+                        'owner_cancel_renewal',
+                        { revision: settings.revision },
+                        () => { setConfirmCancel(false); setDrawer('none'); },
+                      )
+                    }
+                  >
+                    {t('Confirm cancellation', 'تأكيد الإلغاء')}
+                  </button>
+                  <button type="button" className="ao-btn" onClick={() => setConfirmCancel(false)}>
+                    {t('Keep renewal', 'إبقاء التجديد')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </OwnerDrawer>
 
@@ -446,10 +503,28 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
             type="button"
             className="ao-btn ao-btn-primary"
             disabled={busy || exportScopes.length === 0}
-            onClick={() => void runCommand('owner_request_export', { scopes: exportScopes }, () => setDrawer('none'))}
+            onClick={() => void runCommand('owner_request_export', { scopes: exportScopes })}
           >
             {t('Request export', 'طلب التصدير')}
           </button>
+
+          {exportStatus?.retention && (
+            <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: 'var(--ao-bg-subtle)', border: '1px solid var(--ao-border)', fontSize: 12.5 }}>
+              <strong>{t('Retention state', 'حالة الاحتفاظ')}:</strong> {exportStatus.retention.state}
+            </div>
+          )}
+
+          {(exportStatus?.exports ?? []).length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+              <div className="ao-kpi-label">{t('RECENT EXPORTS', 'التصديرات الأخيرة')}</div>
+              {(exportStatus?.exports ?? []).map(job => (
+                <div key={job.id} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 12.5 }}>
+                  <div style={{ fontWeight: 700 }}>{job.status} · <bdi>{job.createdAt.slice(0, 10)}</bdi></div>
+                  <div style={{ color: 'var(--ao-muted)', marginTop: 2 }}>{job.scopes.join(', ')}</div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </OwnerDrawer>
     </>
