@@ -318,16 +318,18 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
     }
   };
 
+  const needsDelivery = (i: Appointment) =>
+    (i.state === 'pending' || i.state === 'invited') && ['queued', 'failed', 'blocked', 'sending'].includes(i.delivery);
   const activeCount = items.filter(i => i.state === 'active' || i.state === 'accepted').length;
   const pendingCount = items.filter(i => i.state === 'pending' || i.state === 'invited').length;
-  const deliveryCount = items.filter(i => ['queued', 'failed', 'blocked', 'sending'].includes(i.delivery)).length;
+  const deliveryCount = items.filter(needsDelivery).length;
 
   const q = query.trim().toLowerCase();
   const visible = items.filter(i => {
     if (q && !`${i.display_name} ${i.recipient} ${i.branch_name}`.toLowerCase().includes(q)) return false;
     if (filter === 'active') return i.state === 'active' || i.state === 'accepted';
     if (filter === 'pending') return i.state === 'pending' || i.state === 'invited';
-    if (filter === 'delivery') return ['queued', 'failed', 'blocked', 'sending'].includes(i.delivery);
+    if (filter === 'delivery') return needsDelivery(i);
     return true;
   });
 
@@ -350,7 +352,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
           </p>
         </div>
         <div className="ao-actions">
-          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(false)}>
+          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(false, true)}>
             {t('Refresh', 'تحديث')}
           </button>
           <button
@@ -379,7 +381,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
       {error && (
         <div className="ao-alert" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <span>{error === 'denied' ? t('You do not have permission to manage staff.', 'ليس لديك صلاحية لإدارة الموظفين.') : t('Could not load staff directory.', 'تعذر تحميل دليل المدربين.')}</span>
-          {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load(false)}>{t('Try again', 'حاول مجدداً')}</button>}
+          {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load(false, true)}>{t('Try again', 'حاول مجدداً')}</button>}
         </div>
       )}
 
@@ -442,7 +444,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                 const tones = ['indigo', 'emerald', 'sky', 'amber', 'violet'] as const;
                 const cleanPhone = (item.phone ?? '').replace(/\D/g, '');
                 const canReactivate = item.state === 'ended' || item.state === 'revoked' || item.state === 'expired';
-                const canRetry = ['queued', 'failed', 'blocked', 'sending'].includes(item.delivery);
+                const canRetry = needsDelivery(item);
                 const openDrawer = () => {
                   setConfirmKind(null);
                   setReason('');
@@ -468,7 +470,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                           <span className={`ao-pill ao-pill--${item.state === 'active' || item.state === 'accepted' ? 'ok' : item.state === 'revoked' || item.state === 'ended' ? 'bad' : 'warn'}`}>
                             {item.state}
                           </span>
-                          {item.delivery !== 'accepted' && (
+                          {canRetry && (
                             <span className="ao-pill ao-pill--neutral">{item.delivery}</span>
                           )}
                         </div>
@@ -639,7 +641,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                   {t('Reactivate trainer', 'إعادة تفعيل المدرب')}
                 </button>
               )}
-              {['queued', 'failed', 'blocked', 'sending'].includes(selected.delivery) && (
+              {needsDelivery(selected) && (
                 <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void runLifecycle('retry', selected)}>
                   {t('Retry delivery', 'إعادة الإرسال')}
                 </button>
