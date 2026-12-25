@@ -138,8 +138,10 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
         setEditActive(Boolean(d.active));
         setEditPerms({ ...DEFAULT_PERMISSIONS, ...(d.permissions ?? {}) });
       })
-      .catch(() => {
-        // Keep drawer usable even if details fail.
+      .catch(err => {
+        if (!active) return;
+        const msg = err instanceof Error ? err.message : 'unavailable';
+        showToast(t(`Could not load coach details (${msg}).`, `تعذر تحميل بيانات المدرب (${msg}).`), 'error');
       })
       .finally(() => {
         if (active) setDetailsLoading(false);
@@ -147,7 +149,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
     return () => {
       active = false;
     };
-  }, [academy, selectedId]);
+  }, [academy, selectedId, showToast, t]);
 
   const saveCoachProfile = async (invitationId: string) => {
     if (!editName.trim()) return;
@@ -173,8 +175,9 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
       setEditPerms({ ...DEFAULT_PERMISSIONS, ...updated.permissions });
       setItems(prev => prev.map(i => (i.id === invitationId ? { ...i, display_name: updated.displayName } : i)));
       showToast(t('Coach profile and permissions saved.', 'تم حفظ ملف المدرب وصلاحياته.'), 'success');
-    } catch {
-      showToast(t('Could not save coach changes. Try again.', 'تعذر حفظ تعديلات المدرب. حاول مجدداً.'), 'error');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'unavailable';
+      showToast(t(`Could not save coach changes (${msg}).`, `تعذر حفظ تعديلات المدرب (${msg}).`), 'error');
     } finally {
       setEditSaving(false);
     }
@@ -412,7 +415,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                 const initials = item.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'TR';
                 const tones = ['indigo', 'emerald', 'sky', 'amber', 'violet'] as const;
                 return (
-                <button key={item.id} type="button" className="ao-row" onClick={() => { setConfirmKind(null); setReason(''); setSelectedId(item.id); }}>
+                <button key={item.id} type="button" className="ao-row" onClick={() => { setConfirmKind(null); setReason(''); setEditName(item.display_name); setSelectedId(item.id); }}>
                   <div className="ao-row-left">
                     <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
                     <div>

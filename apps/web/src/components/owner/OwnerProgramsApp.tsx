@@ -132,13 +132,15 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
         setEligiblePlayers(elig);
         setWaitlistPlayerId(elig[0]?.id ?? '');
       })
-      .catch(() => {
-        // Keep inspector usable even if waitlist lookup fails.
+      .catch(err => {
+        if (!active) return;
+        const msg = err instanceof Error ? err.message : 'unavailable';
+        showToast(t(`Could not load program settings (${msg}).`, `تعذر تحميل إعدادات البرنامج (${msg}).`), 'error');
       });
     return () => {
       active = false;
     };
-  }, [academy, selectedId]);
+  }, [academy, selectedId, showToast, t]);
 
   const saveProgramEdit = async (programId: string) => {
     if (!editProgName.trim()) return;
@@ -163,8 +165,9 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
         prev.map(p => (p.id === programId ? { ...p, definition: { ...p.definition, name: updated.name }, version: updated.version } : p)),
       );
       showToast(t('Program updated.', 'تم تحديث البرنامج.'), 'success');
-    } catch {
-      showToast(t('Could not save program changes.', 'تعذر حفظ تعديلات البرنامج.'), 'error');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'unavailable';
+      showToast(t(`Could not save program changes (${msg}).`, `تعذر حفظ تعديلات البرنامج (${msg}).`), 'error');
     } finally {
       setEditProgSaving(false);
     }
@@ -239,6 +242,8 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
 
   const inspectProgram = useCallback(async (id: string, win = 0) => {
     setSelectedId(id);
+    const existing = items.find(p => p.id === id);
+    if (existing) setEditProgName(existing.definition.name);
     setSelectedWindow(win);
     setSelectedDates([]);
     setDatesLoading(true);

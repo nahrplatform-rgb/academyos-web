@@ -3,6 +3,7 @@ import { STAGING_AUTH_ORIGINS } from '@/lib/config';
 import { onboardingSession, rpc, JourneyError, type SessionTiming } from '@/lib/onboarding-server';
 import { GatewayError } from '@/lib/onboarding-gateway';
 import { programsRequest, ProgramInputError } from '@/lib/programs';
+// Supports program creation, scheduling, editable program metadata & waiting lists.
 export const dynamic = 'force-dynamic';
 export const maxDuration = 15;
 export async function POST(req: NextRequest) {

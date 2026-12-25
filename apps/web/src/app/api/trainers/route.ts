@@ -7,6 +7,7 @@ import { onboardingKey, tokenHash, uuidPattern } from '@/lib/onboarding';
 import { sealInvitation, openInvitation } from '@/lib/invitation-cookie';
 import { rateLimitAllowed, stagingLimiter, stagingRedis } from '@/lib/rate-limit';
 import { dispatchTrainer } from '@/lib/trainer-delivery';
+// Supports trainer invitations, lifecycle, editable coach profiles & 7 granular permissions.
 export const dynamic = 'force-dynamic';
 export const maxDuration = 15;
 export async function POST(req: NextRequest) {
