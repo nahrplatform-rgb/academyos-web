@@ -13,9 +13,6 @@ import type { CorrectionDetail, CorrectionHistory, CorrectionRow } from '@/lib/c
 import OwnerDrawer from './OwnerDrawer';
 
 type AttendanceTab = 'scan' | 'corrections' | 'settings';
-type StaffMember = { id: string; name: string; card?: string | null };
-type StaffArrival = { id: string; staff: string; staffName?: string; arrivedAt?: string; status?: string };
-type StaffContext = { staff?: StaffMember[]; arrivals?: StaffArrival[]; events?: Array<{ id: string; name: string; day: string }> };
 
 async function postJson<T>(url: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch(url, {
@@ -53,7 +50,6 @@ export default function OwnerAttendanceHubApp({
   const [ctx, setCtx] = useState<QrContext | null>(null);
   const [day, setDay] = useState(initialDay || new Date().toISOString().slice(0, 10));
   const [sessions, setSessions] = useState<QrSession[]>([]);
-  const [staffCtx, setStaffCtx] = useState<StaffContext | null>(null);
   const [corrections, setCorrections] = useState<CorrectionRow[]>([]);
   const [corrScope, setCorrScope] = useState<'pending' | 'all'>('pending');
 
@@ -67,12 +63,6 @@ export default function OwnerAttendanceHubApp({
   const [cameraOn, setCameraOn] = useState(false);
   const [trainerBlocked, setTrainerBlocked] = useState(false);
   const trainerRef = useRef<TrainerArrivalHandle | null>(null);
-
-  // Staff QR check-in state
-  const [staffQr, setStaffQr] = useState('');
-  const [manualStaffId, setManualStaffId] = useState('');
-  const [manualEventId, setManualEventId] = useState('');
-  const [manualReason, setManualReason] = useState('');
 
   // Settings form state
   const [winTargetEvent, setWinTargetEvent] = useState('');
@@ -97,7 +87,7 @@ export default function OwnerAttendanceHubApp({
       setWinBefore(String(qCtx.settings.before));
       setWinAfter(String(qCtx.settings.after));
 
-      const [sessRes, corrRes, stRes] = await Promise.allSettled([
+      const [sessRes, corrRes] = await Promise.allSettled([
         postJson<{ items: QrSession[] }>('/api/qr', {
           action: 'sessions',
           academy,
@@ -114,16 +104,10 @@ export default function OwnerAttendanceHubApp({
           after_at: null,
           after_id: null,
         }),
-        postJson<StaffContext>('/api/trainer-compensation', {
-          action: 'staff_context',
-          academy,
-          branch: qCtx.branch,
-        }),
       ]);
 
       if (sessRes.status === 'fulfilled') setSessions(sessRes.value.items ?? []);
       if (corrRes.status === 'fulfilled') setCorrections(corrRes.value.items ?? []);
-      if (stRes.status === 'fulfilled') setStaffCtx(stRes.value);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -193,53 +177,6 @@ export default function OwnerAttendanceHubApp({
       showToast(t(`Marked ${match.name} present.`, `تم تسجيل حضور ${match.name}.`), 'success');
       setPlayerQr('');
       setQrMatches([]);
-      await loadHub(day, corrScope);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleStaffQrArrival = async () => {
-    if (!ctx || !staffQrPattern.test(staffQr.trim()) || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      await postJson('/api/trainer-compensation', {
-        action: 'staff_arrival',
-        academy,
-        operation: crypto.randomUUID(),
-        branch: ctx.branch,
-        code: staffQr.trim(),
-        event: null,
-      });
-      showToast(t('Trainer arrival recorded.', 'تم تسجيل حضور المدرب.'), 'success');
-      setStaffQr('');
-      await loadHub(day, corrScope);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleManualStaffArrival = async () => {
-    if (!ctx || !manualStaffId || !manualEventId || !manualReason.trim() || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      await postJson('/api/trainer-compensation', {
-        action: 'staff_arrival',
-        academy,
-        operation: crypto.randomUUID(),
-        branch: ctx.branch,
-        staff: manualStaffId,
-        event: manualEventId,
-        reason: manualReason.trim(),
-      });
-      showToast(t('Manual trainer arrival recorded.', 'تم تسجيل وصول المدرب يدوياً.'), 'success');
-      setManualReason('');
       await loadHub(day, corrScope);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -561,103 +498,32 @@ export default function OwnerAttendanceHubApp({
             </section>
           </div>
 
-          {/* RIGHT: Trainer Check-in & Arrivals */}
+          {/* RIGHT: Coach Check-in, QR Cards & Payroll Coverage */}
           <section className="ao-panel">
             <div className="ao-panel-head">
               <div>
-                <h2>{t('Coach check-in', 'حضور المدربين')}</h2>
-                <p>{t('Scan a coach QR card or record a manual arrival for payroll coverage.', 'امسح بطاقة المدرب أو سجل وصوله يدوياً لتغطية المستحقات.')}</p>
+                <h2>{t('Coach check-in & QR cards', 'حضور المدربين وبطاقات QR')}</h2>
+                <p>{t('Scan a coach QR card, record manual arrivals, issue coach cards, or verify payroll coverage.', 'امسح بطاقة المدرب أو سجل وصوله يدوياً أو أصدر بطاقات المدربين وتأكد من تغطية الحصص.')}</p>
               </div>
             </div>
             <div className="ao-panel-body">
-              <label className="ao-field">
-                <span>{t('Coach QR card', 'بطاقة QR للمدرب')}</span>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <input
-                    className="ao-input"
-                    style={{ flex: 1 }}
-                    placeholder="aos:staff:1:..."
-                    value={staffQr}
-                    onChange={e => setStaffQr(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="ao-btn ao-btn--primary ao-btn--sm"
-                    disabled={busy || !staffQrPattern.test(staffQr.trim())}
-                    onClick={() => void handleStaffQrArrival()}
-                  >
-                    {t('Check in', 'تسجيل')}
-                  </button>
-                </div>
-              </label>
-
-              {(staffCtx?.staff?.length ?? 0) > 0 && (
-                <details style={{ border: '1px solid var(--ao-border)', borderRadius: 12, padding: '10px 12px', background: 'var(--ao-subtle)' }}>
-                  <summary style={{ cursor: 'pointer', fontSize: 12.5, fontWeight: 600 }}>
-                    {t('Manual coach arrival', 'تسجيل وصول يدوي للمدرب')}
-                  </summary>
-                  <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
-                    <select className="ao-input" value={manualStaffId} onChange={e => setManualStaffId(e.target.value)}>
-                      <option value="">{t('Select coach…', 'اختر مدرباً…')}</option>
-                      {(staffCtx?.staff ?? []).map(st => (
-                        <option key={st.id} value={st.id}>{st.name}</option>
-                      ))}
-                    </select>
-                    <select className="ao-input" value={manualEventId} onChange={e => setManualEventId(e.target.value)}>
-                      <option value="">{t('Select session…', 'اختر حصة…')}</option>
-                      {sessions.map(s => (
-                        <option key={s.id} value={s.id}>{s.projection.name}</option>
-                      ))}
-                    </select>
-                    <input className="ao-input" placeholder={t('Reason (required)', 'السبب (مطلوب)')} value={manualReason} onChange={e => setManualReason(e.target.value)} />
-                    <button
-                      type="button"
-                      className="ao-btn ao-btn--primary ao-btn--sm"
-                      disabled={busy || !manualStaffId || !manualEventId || !manualReason.trim()}
-                      onClick={() => void handleManualStaffArrival()}
-                    >
-                      {t('Record arrival', 'حفظ الوصول')}
-                    </button>
-                  </div>
-                </details>
-              )}
-
-              {(staffCtx?.arrivals?.length ?? 0) > 0 && (
-                <div style={{ display: 'grid', gap: 6 }}>
-                  <div className="ao-kpi-label">{t('RECENT COACH ARRIVALS', 'وصولات المدربين الأخيرة')}</div>
-                  {(staffCtx?.arrivals ?? []).slice(0, 6).map(a => (
-                    <div key={a.id} className="ao-kv" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <strong style={{ fontSize: 12.5 }}>{a.staffName ?? a.staff.slice(0, 8)}</strong>
-                      <span className="ao-pill ao-pill--ok">{a.status ?? t('Checked in', 'تم الوصول')}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
               {ctx && (
-                <details style={{ border: '1px solid var(--ao-border)', borderRadius: 12, padding: '10px 12px', background: 'var(--ao-subtle)' }}>
-                  <summary style={{ cursor: 'pointer', fontSize: 12.5, fontWeight: 600 }}>
-                    {t('Coach QR cards & payroll coverage verification', 'بطاقات QR للمدربين وتأكيد تغطية الحصص')}
-                  </summary>
-                  <div style={{ marginTop: 10 }}>
-                    <TrainerArrivalPanel
-                      ref={trainerRef}
-                      academy={academy}
-                      branch={ctx.branch}
-                      branchName={ctx.branch_name}
-                      timezone={ctx.timezone}
-                      subject={subject}
-                      arabic={ar}
-                      events={sessions.map(s => ({
-                        id: s.id,
-                        name: s.projection.name,
-                        starts_at: s.starts_at,
-                        ends_at: s.ends_at,
-                      }))}
-                      onBlocked={setTrainerBlocked}
-                    />
-                  </div>
-                </details>
+                <TrainerArrivalPanel
+                  ref={trainerRef}
+                  academy={academy}
+                  branch={ctx.branch}
+                  branchName={ctx.branch_name}
+                  timezone={ctx.timezone}
+                  subject={subject}
+                  arabic={ar}
+                  events={sessions.map(s => ({
+                    id: s.id,
+                    name: s.projection.name,
+                    starts_at: s.starts_at,
+                    ends_at: s.ends_at,
+                  }))}
+                  onBlocked={setTrainerBlocked}
+                />
               )}
             </div>
           </section>

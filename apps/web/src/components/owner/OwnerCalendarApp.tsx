@@ -786,6 +786,31 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                           </div>
                         );
                       })}
+                      {sessionPlan.more && selectedSession && (
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn--sm"
+                          disabled={planLoading}
+                          onClick={async () => {
+                            const lastId = sessionPlan.players.at(-1)?.id ?? null;
+                            if (!lastId) return;
+                            setPlanLoading(true);
+                            try {
+                              const next = await planPost<DatePlan>({
+                                action: 'read',
+                                program: selectedSession.program,
+                                day: selectedSession.day,
+                                after: lastId,
+                              });
+                              setSessionPlan(prev => prev ? { ...next, players: [...prev.players, ...next.players] } : next);
+                            } finally {
+                              setPlanLoading(false);
+                            }
+                          }}
+                        >
+                          {t('Load more enrolled players', 'تحميل المزيد من اللاعبين')}
+                        </button>
+                      )}
                     </div>
                   )}
 

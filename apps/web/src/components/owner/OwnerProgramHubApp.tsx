@@ -1054,6 +1054,32 @@ export default function OwnerProgramHubApp({
                       </div>
                     );
                   })}
+                  {sessionPlan.more && sessionDay && (
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn--sm"
+                      disabled={sessionLoading}
+                      onClick={async () => {
+                        const lastId = sessionPlan.players.at(-1)?.id ?? null;
+                        if (!lastId) return;
+                        setSessionLoading(true);
+                        try {
+                          const next = await postJson<DatePlan>('/api/planning', {
+                            action: 'read',
+                            academy,
+                            program: programId,
+                            day: sessionDay,
+                            after: lastId,
+                          });
+                          setSessionPlan(prev => prev ? { ...next, players: [...prev.players, ...next.players] } : next);
+                        } finally {
+                          setSessionLoading(false);
+                        }
+                      }}
+                    >
+                      {t('Load more enrolled players', 'تحميل المزيد من اللاعبين')}
+                    </button>
+                  )}
                 </div>
               )}
 

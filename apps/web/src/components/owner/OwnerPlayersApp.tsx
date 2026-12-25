@@ -103,6 +103,7 @@ export default function OwnerPlayersApp({
 
   // All-in-One Player Inspector state
   const [selectedId, setSelectedId] = useState<string | null>(initialPlayer ?? null);
+  const [deepLinkPlayer, setDeepLinkPlayer] = useState<PlayerRow | null>(null);
   const [inspectorTab, setInspectorTab] = useState<'profile' | 'guardians' | 'qr' | 'billing'>('profile');
   const [editName, setEditName] = useState('');
   const [editAltName, setEditAltName] = useState('');
@@ -242,15 +243,28 @@ export default function OwnerPlayersApp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, listMode]);
 
-  // Auto-open inspector if deep-linked via ?player=<id>
+  // Auto-open inspector if deep-linked via ?player=<id> (even if player is beyond page 1)
   useEffect(() => {
-    if (!initialPlayer || autoOpened.current || items.length === 0) return;
+    if (!initialPlayer || autoOpened.current || loading) return;
+    autoOpened.current = true;
     const match = items.find(p => p.id === initialPlayer);
     if (match) {
-      autoOpened.current = true;
       void loadPlayerDetails(match, true);
+      return;
     }
-  }, [initialPlayer, items, loadPlayerDetails]);
+    // Player is beyond page 1 — resolve name/branch from QR card endpoint and open drawer directly
+    void postJson<QrCard>('/api/qr', { action: 'card', academy, player: initialPlayer })
+      .then(card => {
+        const stub: PlayerRow = {
+          id: initialPlayer,
+          display_name: card.name,
+          branch_name: card.branch,
+        };
+        setDeepLinkPlayer(stub);
+        void loadPlayerDetails(stub, true);
+      })
+      .catch(() => { /* invalid or out-of-scope player id */ });
+  }, [academy, initialPlayer, items, loadPlayerDetails, loading]);
 
   const reconcile = async () => {
     if (!pendingOp) return;
@@ -484,7 +498,9 @@ export default function OwnerPlayersApp({
     }
   };
 
-  const selected = selectedId ? items.find(p => p.id === selectedId) ?? null : null;
+  const selected = selectedId
+    ? items.find(p => p.id === selectedId) ?? (deepLinkPlayer?.id === selectedId ? deepLinkPlayer : null)
+    : null;
 
   return (
     <div className="ao-app">
