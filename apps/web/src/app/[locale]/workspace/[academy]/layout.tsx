@@ -2,7 +2,6 @@ import { auth } from '@clerk/nextjs/server';
 import { UserButton } from '@clerk/nextjs';
 import { notFound } from 'next/navigation';
 import WorkspaceRuntime from '@/components/workspace-runtime';
-import { AppearancePaint } from '@/components/apex/appearance-paint';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog';
 import OwnerApexShell from '@/components/owner/OwnerApexShell';
@@ -23,21 +22,18 @@ export default async function Layout({
   const { userId } = await auth.protect();
   const hasAuth = authenticationConfigured(process.env);
   return (
-    <>
-      {userId && <AppearancePaint subject={userId} />}
-      <WorkspaceRuntime academy={academy} serverSubject={userId} locale={locale}>
-        <ToastProvider locale={locale}>
-          <ConfirmDialogProvider locale={locale}>
-            <OwnerApexShell
-              locale={locale}
-              academy={academy}
-              account={hasAuth ? <UserButton /> : null}
-            >
-              {children}
-            </OwnerApexShell>
-          </ConfirmDialogProvider>
-        </ToastProvider>
-      </WorkspaceRuntime>
-    </>
+    <WorkspaceRuntime academy={academy} serverSubject={userId} locale={locale}>
+      <ToastProvider locale={locale}>
+        <ConfirmDialogProvider locale={locale}>
+          <OwnerApexShell
+            locale={locale}
+            academy={academy}
+            account={hasAuth ? <UserButton /> : null}
+          >
+            {children}
+          </OwnerApexShell>
+        </ConfirmDialogProvider>
+      </ToastProvider>
+    </WorkspaceRuntime>
   );
 }

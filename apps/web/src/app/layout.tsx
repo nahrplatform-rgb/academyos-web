@@ -14,8 +14,8 @@ const preHydrationScript = `(function(){try{
 var r=document.documentElement;
 var lm=/^\\/(ar|en)(?:\\/|$)/.exec(location.pathname);
 if(lm){var loc=lm[1];r.lang=loc;r.dir=loc==='ar'?'rtl':'ltr';}
-var pt=localStorage.getItem('academyos:po-theme');
-if(pt==='dark'||pt==='light'){r.dataset.theme=pt;}
+var pt=localStorage.getItem('academyos:ao-theme')||localStorage.getItem('academyos:po-theme');
+if(pt==='dark'||pt==='light'){r.dataset.theme=pt;r.style.colorScheme=pt;}
 }catch(e){}})();`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
