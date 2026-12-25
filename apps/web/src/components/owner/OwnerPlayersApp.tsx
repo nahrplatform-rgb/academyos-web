@@ -144,6 +144,7 @@ export default function OwnerPlayersApp({
   const [newAltName, setNewAltName] = useState('');
   const [newContact, setNewContact] = useState('');
   const [candidates, setCandidates] = useState<PlayerRow[]>([]);
+  const [candidateRevision, setCandidateRevision] = useState<number>(0);
   const [confirmDifferent, setConfirmDifferent] = useState(false);
 
   const [pendingOp, setPendingOp] = useState<string | null>(null);
@@ -342,12 +343,14 @@ export default function OwnerPlayersApp({
     if (!newName.trim()) return;
     setBusy(true);
     try {
-      const res = await postJson<{ items?: PlayerRow[] }>('/api/people', { action: 'candidates', academy, name: newName.trim() });
+      const res = await postJson<{ items?: PlayerRow[]; revision?: number }>('/api/people', { action: 'candidates', academy, name: newName.trim() });
       setCandidates(Array.isArray(res.items) ? res.items : []);
+      setCandidateRevision(typeof res.revision === 'number' ? res.revision : 0);
       setConfirmDifferent(false);
       setCreateStep(2);
     } catch {
       setCandidates([]);
+      setCandidateRevision(0);
       setCreateStep(2);
     } finally {
       setBusy(false);
@@ -369,7 +372,7 @@ export default function OwnerPlayersApp({
         name: newName.trim(),
         alternateName: newAltName.trim(),
         contact: newContact.trim().toLowerCase(),
-        revision: meta.revision,
+        revision: candidateRevision,
         different: candidates.length > 0 ? confirmDifferent : true,
       });
       sessionStorage.removeItem(storageKey);
@@ -518,10 +521,17 @@ export default function OwnerPlayersApp({
 
   const saveNames = async (player: PlayerRow) => {
     const version = profileRecord?.version ?? player.version;
-    if (!version || !meta || !editName.trim()) return;
+    if (!version || !editName.trim()) return;
     setBusy(true);
     const op = crypto.randomUUID();
     try {
+      // Fetch the exact per-name revision required by i2_correct_player_names_v1
+      const cand = await postJson<{ revision?: number }>('/api/people', {
+        action: 'candidates',
+        academy,
+        name: editName.trim(),
+      });
+      const nameRevision = typeof cand.revision === 'number' ? cand.revision : 0;
       sessionStorage.setItem(storageKey, JSON.stringify({ op }));
       setPendingOp(op);
       await postJson('/api/people', {
@@ -532,7 +542,7 @@ export default function OwnerPlayersApp({
         version,
         name: editName.trim(),
         alternateName: editAltName.trim(),
-        revision: meta.revision,
+        revision: nameRevision,
         different: true,
       });
       sessionStorage.removeItem(storageKey);
