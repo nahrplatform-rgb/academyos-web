@@ -104,10 +104,22 @@ export default function OwnerPlayersApp({
   // All-in-One Player Inspector state
   const [selectedId, setSelectedId] = useState<string | null>(initialPlayer ?? null);
   const [deepLinkPlayer, setDeepLinkPlayer] = useState<PlayerRow | null>(null);
+  const [profileRecord, setProfileRecord] = useState<PlayerRow | null>(null);
+  const [privateVersion, setPrivateVersion] = useState<number>(0);
   const [inspectorTab, setInspectorTab] = useState<'profile' | 'guardians' | 'qr' | 'billing'>('profile');
   const [editName, setEditName] = useState('');
   const [editAltName, setEditAltName] = useState('');
   const [privateDetails, setPrivateDetails] = useState<PrivateProfile | null>(null);
+  const [privForm, setPrivForm] = useState({
+    primaryPhone: '',
+    dateOfBirth: '',
+    schoolName: '',
+    address: '',
+    emergencyName: '',
+    emergencyPhone: '',
+    medicalNotes: '',
+    legacyId: '',
+  });
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [guardians, setGuardians] = useState<LinkedGuardian[]>([]);
   const [qrCard, setQrCard] = useState<QrCard | null>(null);
@@ -169,9 +181,21 @@ export default function OwnerPlayersApp({
   const loadPlayerDetails = useCallback(async (p: PlayerRow, resetTab = true) => {
     setSelectedId(p.id);
     if (resetTab) setInspectorTab('profile');
+    setProfileRecord(null);
     setEditName(p.display_name);
     setEditAltName(p.alternate_name ?? '');
     setPrivateDetails(null);
+    setPrivateVersion(0);
+    setPrivForm({
+      primaryPhone: '',
+      dateOfBirth: '',
+      schoolName: '',
+      address: '',
+      emergencyName: '',
+      emergencyPhone: '',
+      medicalNotes: '',
+      legacyId: '',
+    });
     setPhotoUrl(null);
     setGuardians([]);
     setQrCard(null);
@@ -184,14 +208,17 @@ export default function OwnerPlayersApp({
     }
     setDetailLoading(true);
     try {
-      const [privRes, photoRes, guardRes, cardRes] = await Promise.allSettled([
-        privateProfiles
-          ? postJson<{ fields?: PrivateProfile } & PrivateProfile>('/api/people', {
-              action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
-              academy,
-              player: p.id,
-            })
-          : Promise.resolve(null),
+      const [profRes, privRes, photoRes, guardRes, cardRes] = await Promise.allSettled([
+        postJson<PlayerRow>('/api/people', {
+          action: 'profile',
+          academy,
+          player: p.id,
+        }),
+        postJson<{ fields?: PrivateProfile; version?: number } & PrivateProfile>('/api/people', {
+          action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
+          academy,
+          player: p.id,
+        }),
         privateProfiles
           ? postJson<{ image?: string | null; photo_base64?: string | null }>('/api/people', {
               action: 'privatePhoto',
@@ -210,8 +237,25 @@ export default function OwnerPlayersApp({
           player: p.id,
         }),
       ]);
+      if (profRes.status === 'fulfilled' && profRes.value) {
+        setProfileRecord(profRes.value);
+        setEditName(profRes.value.display_name ?? p.display_name);
+        setEditAltName(profRes.value.alternate_name ?? '');
+      }
       if (privRes.status === 'fulfilled' && privRes.value) {
-        setPrivateDetails((privRes.value.fields ?? privRes.value) as PrivateProfile);
+        const fields = (privRes.value.fields ?? privRes.value) as PrivateProfile;
+        setPrivateDetails(fields);
+        setPrivateVersion(typeof privRes.value.version === 'number' ? privRes.value.version : 0);
+        setPrivForm({
+          primaryPhone: fields.primaryPhone ?? '',
+          dateOfBirth: fields.dateOfBirth ?? '',
+          schoolName: fields.schoolName ?? '',
+          address: fields.address ?? '',
+          emergencyName: fields.emergencyName ?? '',
+          emergencyPhone: fields.emergencyPhone ?? '',
+          medicalNotes: fields.medicalNotes ?? '',
+          legacyId: fields.legacyId ?? '',
+        });
       }
       if (photoRes.status === 'fulfilled' && photoRes.value) {
         const img = photoRes.value.image ?? photoRes.value.photo_base64 ?? null;
@@ -335,8 +379,46 @@ export default function OwnerPlayersApp({
     }
   };
 
+  const savePrivateDetails = async (player: PlayerRow) => {
+    setBusy(true);
+    try {
+      const changes: Record<string, string | null> = lifecycleTrial
+        ? {
+            primaryPhone: privForm.primaryPhone.trim() || null,
+            dateOfBirth: privForm.dateOfBirth.trim() || null,
+            schoolName: privForm.schoolName.trim() || null,
+            address: privForm.address.trim() || null,
+            emergencyName: privForm.emergencyName.trim() || null,
+            emergencyPhone: privForm.emergencyPhone.trim() || null,
+            medicalNotes: privForm.medicalNotes.trim() || null,
+            legacyId: privForm.legacyId.trim() || null,
+          }
+        : {
+            schoolName: privForm.schoolName.trim() || null,
+            address: privForm.address.trim() || null,
+            medicalNotes: privForm.medicalNotes.trim() || null,
+            legacyId: privForm.legacyId.trim() || null,
+          };
+      await postJson('/api/people', {
+        action: lifecycleTrial ? 'saveExtendedPrivateProfile' : 'savePrivateProfile',
+        academy,
+        player: player.id,
+        op: crypto.randomUUID(),
+        version: privateVersion,
+        changes,
+      });
+      showToast(t('Player profile details saved.', 'تم حفظ بيانات ملف اللاعب.'), 'success');
+      await loadPlayerDetails(player, false);
+    } catch {
+      showToast(t('Could not save private profile details.', 'تعذر حفظ بيانات الملف الخاص.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const toggleArchive = async (player: PlayerRow) => {
-    if (!player.version) return;
+    const version = profileRecord?.version ?? player.version;
+    if (!version) return;
     setBusy(true);
     const op = crypto.randomUUID();
     try {
@@ -347,13 +429,13 @@ export default function OwnerPlayersApp({
         academy,
         player: player.id,
         op,
-        version: player.version,
-        archived: !player.archived,
+        version,
+        archived: !(profileRecord?.archived ?? player.archived),
       });
       sessionStorage.removeItem(storageKey);
       setPendingOp(null);
       setSelectedId(null);
-      showToast(player.archived ? t('Player restored.', 'تمت استعادة اللاعب.') : t('Player archived.', 'تمت أرشفة اللاعب.'), 'success');
+      showToast((profileRecord?.archived ?? player.archived) ? t('Player restored to active.', 'تم تفعيل واستعادة اللاعب.') : t('Player archived.', 'تمت أرشفة اللاعب.'), 'success');
       readOwner.invalidatePath('/api/people');
       await load(false, undefined, undefined, true);
     } catch {
@@ -364,7 +446,8 @@ export default function OwnerPlayersApp({
   };
 
   const saveNames = async (player: PlayerRow) => {
-    if (!player.version || !meta || !editName.trim()) return;
+    const version = profileRecord?.version ?? player.version;
+    if (!version || !meta || !editName.trim()) return;
     setBusy(true);
     const op = crypto.randomUUID();
     try {
@@ -375,7 +458,7 @@ export default function OwnerPlayersApp({
         academy,
         player: player.id,
         op,
-        version: player.version,
+        version,
         name: editName.trim(),
         alternateName: editAltName.trim(),
         revision: meta.revision,
@@ -386,6 +469,7 @@ export default function OwnerPlayersApp({
       showToast(t('Player name updated.', 'تم تحديث اسم اللاعب.'), 'success');
       readOwner.invalidatePath('/api/people');
       await load(false, undefined, undefined, true);
+      await loadPlayerDetails({ ...player, display_name: editName.trim(), alternate_name: editAltName.trim() }, false);
     } catch {
       showToast(t('Name update did not confirm — check original operation.', 'لم يتأكد التحديث — تحقق من العملية الأصلية.'), 'error');
     } finally {
@@ -675,43 +759,103 @@ export default function OwnerPlayersApp({
                   </div>
                 )}
                 <div className="ao-kv-grid">
-                  <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{selected.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}</div></div>
-                  <div className="ao-kv"><div className="ao-kv-k">{t('Member #', 'رقم العضو')}</div><div className="ao-kv-v"><bdi>{selected.academy_member_number ?? '—'}</bdi></div></div>
-                  <div className="ao-kv"><div className="ao-kv-k">{t('Alternate name', 'الاسم البديل')}</div><div className="ao-kv-v"><bdi>{selected.alternate_name || '—'}</bdi></div></div>
-                  <div className="ao-kv"><div className="ao-kv-k">{t('Contact', 'التواصل')}</div><div className="ao-kv-v"><bdi>{selected.contact_email || '—'}</bdi></div></div>
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{(profileRecord?.archived ?? selected.archived) ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}</div></div>
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Member #', 'رقم العضو')}</div><div className="ao-kv-v"><bdi>{profileRecord?.academy_member_number ?? selected.academy_member_number ?? '—'}</bdi></div></div>
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Alternate name', 'الاسم البديل')}</div><div className="ao-kv-v"><bdi>{profileRecord?.alternate_name || selected.alternate_name || '—'}</bdi></div></div>
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Contact', 'التواصل')}</div><div className="ao-kv-v"><bdi>{profileRecord?.contact_email || selected.contact_email || '—'}</bdi></div></div>
                 </div>
                 {detailLoading ? (
                   <div style={{ display: 'grid', gap: 8 }}>
                     <div className="ao-skel" style={{ height: 48 }} />
                     <div className="ao-skel" style={{ height: 48 }} />
                   </div>
-                ) : privateDetails && (
-                  <div className="ao-kv-grid">
-                    {privateDetails.dateOfBirth && <div className="ao-kv"><div className="ao-kv-k">{t('Date of birth', 'تاريخ الميلاد')}</div><div className="ao-kv-v"><bdi>{privateDetails.dateOfBirth}</bdi></div></div>}
-                    {privateDetails.primaryPhone && <div className="ao-kv"><div className="ao-kv-k">{t('Phone', 'الهاتف')}</div><div className="ao-kv-v"><bdi>{privateDetails.primaryPhone}</bdi></div></div>}
-                    {privateDetails.schoolName && <div className="ao-kv"><div className="ao-kv-k">{t('School', 'المدرسة')}</div><div className="ao-kv-v">{privateDetails.schoolName}</div></div>}
-                    {privateDetails.emergencyName && <div className="ao-kv"><div className="ao-kv-k">{t('Emergency', 'الطوارئ')}</div><div className="ao-kv-v">{privateDetails.emergencyName}{privateDetails.emergencyPhone ? ` · ${privateDetails.emergencyPhone}` : ''}</div></div>}
-                    {privateDetails.medicalNotes && <div className="ao-kv" style={{ gridColumn: '1 / -1' }}><div className="ao-kv-k">{t('Medical notes', 'ملاحظات طبية')}</div><div style={{ fontSize: 12.5, marginTop: 4 }}>{privateDetails.medicalNotes}</div></div>}
-                  </div>
-                )}
+                ) : (
+                  <>
+                    {/* Edit Player Names */}
+                    {(nameCorrections || Boolean(profileRecord?.version ?? selected.version)) && (
+                      <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+                        <div className="ao-kv-k">{t('Edit player names', 'تعديل أسماء اللاعب')}</div>
+                        <input className="ao-input" value={editName} maxLength={160} onChange={e => setEditName(e.target.value)} placeholder={t('Display name', 'الاسم المعروض')} />
+                        <input className="ao-input" value={editAltName} maxLength={160} onChange={e => setEditAltName(e.target.value)} placeholder={t('Alternate / Arabic name (optional)', 'الاسم البديل (اختياري)')} />
+                        <div>
+                          <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || !editName.trim() || !(profileRecord?.version ?? selected.version)} onClick={() => void saveNames(selected)}>
+                            {t('Save name', 'حفظ الاسم')}
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
-                {nameCorrections && selected.version && (
-                  <details style={{ border: '1px solid var(--ao-border)', borderRadius: 12, padding: '10px 12px', background: 'var(--ao-subtle)' }}>
-                    <summary style={{ cursor: 'pointer', fontSize: 12.5, fontWeight: 600 }}>{t('Edit player names', 'تعديل أسماء اللاعب')}</summary>
-                    <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
-                      <input className="ao-input" value={editName} maxLength={160} onChange={e => setEditName(e.target.value)} placeholder={t('Display name', 'الاسم المعروض')} />
-                      <input className="ao-input" value={editAltName} maxLength={160} onChange={e => setEditAltName(e.target.value)} placeholder={t('Alternate name (optional)', 'الاسم البديل (اختياري)')} />
-                      <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || !editName.trim()} onClick={() => void saveNames(selected)}>
-                        {t('Save name correction', 'حفظ التصحيح')}
-                      </button>
-                    </div>
-                  </details>
-                )}
+                    {/* Edit Private Profile Details */}
+                    {(privateProfiles || privateDetails !== null) && (
+                      <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+                        <div className="ao-kv-k">{t('Personal & emergency details', 'البيانات الشخصية والطوارئ')}</div>
+                        {lifecycleTrial && (
+                          <div className="ao-kv-grid">
+                            <label className="ao-field">
+                              <span>{t('Phone', 'الهاتف')}</span>
+                              <input className="ao-input" maxLength={40} value={privForm.primaryPhone} onChange={e => setPrivForm(f => ({ ...f, primaryPhone: e.target.value }))} />
+                            </label>
+                            <label className="ao-field">
+                              <span>{t('Date of birth', 'تاريخ الميلاد')}</span>
+                              <input className="ao-input" type="date" value={privForm.dateOfBirth} onChange={e => setPrivForm(f => ({ ...f, dateOfBirth: e.target.value }))} />
+                            </label>
+                          </div>
+                        )}
+                        <div className="ao-kv-grid">
+                          <label className="ao-field">
+                            <span>{t('School', 'المدرسة')}</span>
+                            <input className="ao-input" maxLength={160} value={privForm.schoolName} onChange={e => setPrivForm(f => ({ ...f, schoolName: e.target.value }))} />
+                          </label>
+                          <label className="ao-field">
+                            <span>{t('Academy / legacy ID', 'الرقم المرجعي')}</span>
+                            <input className="ao-input" maxLength={80} value={privForm.legacyId} onChange={e => setPrivForm(f => ({ ...f, legacyId: e.target.value }))} />
+                          </label>
+                        </div>
+                        {lifecycleTrial && (
+                          <div className="ao-kv-grid">
+                            <label className="ao-field">
+                              <span>{t('Emergency contact', 'جهة الطوارئ')}</span>
+                              <input className="ao-input" maxLength={160} value={privForm.emergencyName} onChange={e => setPrivForm(f => ({ ...f, emergencyName: e.target.value }))} />
+                            </label>
+                            <label className="ao-field">
+                              <span>{t('Emergency phone', 'هاتف الطوارئ')}</span>
+                              <input className="ao-input" maxLength={40} value={privForm.emergencyPhone} onChange={e => setPrivForm(f => ({ ...f, emergencyPhone: e.target.value }))} />
+                            </label>
+                          </div>
+                        )}
+                        <label className="ao-field">
+                          <span>{t('Address', 'العنوان')}</span>
+                          <input className="ao-input" maxLength={300} value={privForm.address} onChange={e => setPrivForm(f => ({ ...f, address: e.target.value }))} />
+                        </label>
+                        <label className="ao-field">
+                          <span>{t('Medical notes', 'ملاحظات طبية')}</span>
+                          <textarea className="ao-input" rows={2} maxLength={500} value={privForm.medicalNotes} onChange={e => setPrivForm(f => ({ ...f, medicalNotes: e.target.value }))} />
+                        </label>
+                        <div>
+                          <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy} onClick={() => void savePrivateDetails(selected)}>
+                            {t('Save profile details', 'حفظ بيانات الملف')}
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
-                {lifecycleTrial && selected.version && (
-                  <button type="button" className="ao-btn" disabled={busy} onClick={() => void toggleArchive(selected)}>
-                    {selected.archived ? t('Restore player to active roster', 'استعادة اللاعب للقائمة النشطة') : t('Archive player', 'أرشفة اللاعب')}
-                  </button>
+                    {/* Activate / Archive Player */}
+                    {Boolean(profileRecord?.version ?? selected.version) && (
+                      <div className="ao-kv" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                        <div>
+                          <div className="ao-kv-k">{t('Membership status', 'حالة العضوية')}</div>
+                          <div style={{ fontSize: 12, color: 'var(--ao-muted)', marginTop: 2 }}>
+                            {(profileRecord?.archived ?? selected.archived)
+                              ? t('This player is archived. Restore to make them active again.', 'هذا اللاعب مؤرشف. استعده لتفعيله مجدداً.')
+                              : t('Archive this player to pause enrollment without deleting history.', 'أرشف هذا اللاعب لإيقاف التسجيل دون حذف السجل.')}
+                          </div>
+                        </div>
+                        <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void toggleArchive(selected)}>
+                          {(profileRecord?.archived ?? selected.archived) ? t('Restore / Activate', 'تفعيل واستعادة') : t('Archive player', 'أرشفة اللاعب')}
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             ) : inspectorTab === 'guardians' ? (

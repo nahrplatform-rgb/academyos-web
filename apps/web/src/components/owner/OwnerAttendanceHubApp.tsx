@@ -1,18 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import QrCamera from '../qr-camera';
-import TrainerArrivalPanel, { type TrainerArrivalHandle } from '../trainer-arrival-panel';
+import QrPrintCard from '../qr-print-card';
 import { sessionTime } from '@/lib/experience-format';
-import { qrCodePattern, staffQrPattern, type QrContext, type QrMatch, type QrSession } from '@/lib/qr-attendance';
+import { newQrCode, qrCodePattern, staffQrPattern, type QrContext, type QrMatch, type QrSession } from '@/lib/qr-attendance';
 import type { CorrectionDetail, CorrectionHistory, CorrectionRow } from '@/lib/corrections';
 import OwnerDrawer from './OwnerDrawer';
 
 type AttendanceTab = 'scan' | 'corrections' | 'settings';
+type StaffSlot = { id: string; name: string; starts_at: string; ends_at: string; coverageVersion?: number; actual?: string };
+type StaffPerson = { id: string; name: string; card: string | null };
+type StaffArrival = { id: string; staff: string; capturedAt: string; cardActive: boolean; candidates: StaffSlot[] };
+type StaffContext = { staff: StaffPerson[]; arrivals: StaffArrival[]; now: string };
 
 async function postJson<T>(url: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch(url, {
@@ -61,8 +65,20 @@ export default function OwnerAttendanceHubApp({
   const [playerQr, setPlayerQr] = useState('');
   const [qrMatches, setQrMatches] = useState<QrMatch[]>([]);
   const [cameraOn, setCameraOn] = useState(false);
-  const [trainerBlocked, setTrainerBlocked] = useState(false);
-  const trainerRef = useRef<TrainerArrivalHandle | null>(null);
+
+  // Native Apex Coach Attendance state
+  const [coachTab, setCoachTab] = useState<'checkin' | 'cards' | 'verify'>('checkin');
+  const [staffCtx, setStaffCtx] = useState<StaffContext | null>(null);
+  const [staffQr, setStaffQr] = useState('');
+  const [staffChoices, setStaffChoices] = useState<StaffSlot[]>([]);
+  const [staffScanToken, setStaffScanToken] = useState('');
+  const [selectedStaffId, setSelectedStaffId] = useState('');
+  const [manualEventId, setManualEventId] = useState('');
+  const [manualReason, setManualReason] = useState('');
+  const [issuedCoachCard, setIssuedCoachCard] = useState<{ name: string; code: string } | null>(null);
+  const [selectedArrivalId, setSelectedArrivalId] = useState('');
+  const [coverageMap, setCoverageMap] = useState<Record<string, string>>({});
+  const [verifyReason, setVerifyReason] = useState('');
 
   // Settings form state
   const [winTargetEvent, setWinTargetEvent] = useState('');
@@ -87,7 +103,7 @@ export default function OwnerAttendanceHubApp({
       setWinBefore(String(qCtx.settings.before));
       setWinAfter(String(qCtx.settings.after));
 
-      const [sessRes, corrRes] = await Promise.allSettled([
+      const [sessRes, corrRes, staffRes] = await Promise.allSettled([
         postJson<{ items: QrSession[] }>('/api/qr', {
           action: 'sessions',
           academy,
@@ -104,10 +120,16 @@ export default function OwnerAttendanceHubApp({
           after_at: null,
           after_id: null,
         }),
+        postJson<StaffContext>('/api/trainer-compensation', {
+          action: 'staff_context',
+          academy,
+          branch: qCtx.branch,
+        }),
       ]);
 
       if (sessRes.status === 'fulfilled') setSessions(sessRes.value.items ?? []);
       if (corrRes.status === 'fulfilled') setCorrections(corrRes.value.items ?? []);
+      if (staffRes.status === 'fulfilled') setStaffCtx(staffRes.value);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -148,10 +170,128 @@ export default function OwnerAttendanceHubApp({
     }
   };
 
+  const handleCoachQrScan = async (codeOverride?: string, chosenEvent?: string) => {
+    const code = (codeOverride ?? staffQr).trim();
+    if (!ctx || !staffQrPattern.test(code) || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await postJson<{ arrival?: string; choices?: StaffSlot[] }>('/api/trainer-compensation', {
+        action: 'staff_arrival',
+        academy,
+        operation: crypto.randomUUID(),
+        branch: ctx.branch,
+        code,
+        ...(chosenEvent ? { event: chosenEvent } : {}),
+      });
+      if (res.choices && res.choices.length > 0) {
+        setStaffScanToken(code);
+        setStaffChoices(res.choices);
+        setCoachTab('checkin');
+      } else {
+        setStaffQr('');
+        setStaffChoices([]);
+        setStaffScanToken('');
+        if (res.arrival) setSelectedArrivalId(res.arrival);
+        showToast(t('Coach arrival recorded.', 'تم تسجيل وصول المدرب.'), 'success');
+        await loadHub(day, corrScope);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleManualCoachArrival = async () => {
+    if (!ctx || !selectedStaffId || !manualEventId || !manualReason.trim() || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await postJson<{ arrival?: string }>('/api/trainer-compensation', {
+        action: 'staff_arrival',
+        academy,
+        operation: crypto.randomUUID(),
+        branch: ctx.branch,
+        staff: selectedStaffId,
+        event: manualEventId,
+        reason: manualReason.trim(),
+      });
+      setManualReason('');
+      if (res.arrival) setSelectedArrivalId(res.arrival);
+      showToast(t('Manual coach arrival recorded.', 'تم تسجيل وصول المدرب يدوياً.'), 'success');
+      await loadHub(day, corrScope);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCoachCardAction = async (staff: StaffPerson, revoke = false) => {
+    if (!ctx || busy) return;
+    setBusy(true);
+    setError('');
+    const freshCode = revoke ? null : newQrCode().replace('aos:qr:', 'aos:staff:');
+    try {
+      await postJson('/api/trainer-compensation', {
+        action: 'staff_card',
+        academy,
+        operation: crypto.randomUUID(),
+        branch: ctx.branch,
+        staff: staff.id,
+        expected: staff.card,
+        code: freshCode,
+      });
+      setIssuedCoachCard(freshCode ? { name: staff.name, code: freshCode } : null);
+      showToast(
+        revoke ? t('Coach QR card revoked.', 'تم إلغاء بطاقة المدرب.') : t('Coach QR card issued.', 'تم إصدار بطاقة QR للمدرب.'),
+        'success',
+      );
+      await loadHub(day, corrScope);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleVerifyCoverage = async (arrival: StaffArrival) => {
+    if (!ctx || busy) return;
+    const selectedSlots = arrival.candidates.filter(slot => coverageMap[slot.id]);
+    if (selectedSlots.length === 0) return;
+    setBusy(true);
+    setError('');
+    try {
+      await postJson('/api/trainer-compensation', {
+        action: 'staff_verify',
+        academy,
+        operation: crypto.randomUUID(),
+        branch: ctx.branch,
+        arrival: arrival.id,
+        reason: verifyReason.trim(),
+        coverage: selectedSlots.map(slot => ({
+          event: slot.id,
+          staff: coverageMap[slot.id],
+          version: slot.coverageVersion ?? 0,
+        })),
+      });
+      setCoverageMap({});
+      setVerifyReason('');
+      showToast(t('Coach payroll coverage verified.', 'تم تأكيد تغطية المدرب للمستحقات.'), 'success');
+      await loadHub(day, corrScope);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleCameraCode = (scanned: string) => {
     const clean = scanned.trim();
     if (staffQrPattern.test(clean)) {
-      trainerRef.current?.scan(clean);
+      setStaffQr(clean);
+      void handleCoachQrScan(clean);
       return;
     }
     if (qrCodePattern.test(clean)) {
@@ -454,7 +594,7 @@ export default function OwnerAttendanceHubApp({
                   <div className="ao-kv">
                     <QrCamera
                       enabled={cameraOn}
-                      paused={busy || trainerBlocked || qrMatches.length > 0}
+                      paused={busy || staffChoices.length > 0 || qrMatches.length > 0}
                       context={`${academy}:${day}`}
                       arabic={ar}
                       onCode={handleCameraCode}
@@ -498,32 +638,205 @@ export default function OwnerAttendanceHubApp({
             </section>
           </div>
 
-          {/* RIGHT: Coach Check-in, QR Cards & Payroll Coverage */}
+          {/* RIGHT: 100% Native Apex Coach Check-in, QR Cards & Coverage */}
           <section className="ao-panel">
             <div className="ao-panel-head">
               <div>
-                <h2>{t('Coach check-in & QR cards', 'حضور المدربين وبطاقات QR')}</h2>
-                <p>{t('Scan a coach QR card, record manual arrivals, issue coach cards, or verify payroll coverage.', 'امسح بطاقة المدرب أو سجل وصوله يدوياً أو أصدر بطاقات المدربين وتأكد من تغطية الحصص.')}</p>
+                <h2>{t('Coach attendance & QR', 'حضور المدربين وبطاقات QR')}</h2>
+                <p>{t('Check in coaches, issue printable QR cards, and verify session coverage.', 'سجّل حضور المدربين، أصدر بطاقات QR، وتأكد من تغطية الحصص.')}</p>
               </div>
             </div>
-            <div className="ao-panel-body ao-trainer-embed">
-              {ctx && (
-                <TrainerArrivalPanel
-                  ref={trainerRef}
-                  academy={academy}
-                  branch={ctx.branch}
-                  branchName={ctx.branch_name}
-                  timezone={ctx.timezone}
-                  subject={subject}
-                  arabic={ar}
-                  events={sessions.map(s => ({
-                    id: s.id,
-                    name: s.projection.name,
-                    starts_at: s.starts_at,
-                    ends_at: s.ends_at,
-                  }))}
-                  onBlocked={setTrainerBlocked}
-                />
+            <div className="ao-panel-body">
+              <div className="ao-tabs" role="tablist">
+                <button type="button" role="tab" className="ao-tab" aria-selected={coachTab === 'checkin'} onClick={() => setCoachTab('checkin')}>
+                  {t('Check-in', 'الحضور')}
+                </button>
+                <button type="button" role="tab" className="ao-tab" aria-selected={coachTab === 'cards'} onClick={() => setCoachTab('cards')}>
+                  {t('QR Cards', 'البطاقات')} ({staffCtx?.staff.length ?? 0})
+                </button>
+                <button type="button" role="tab" className="ao-tab" aria-selected={coachTab === 'verify'} onClick={() => setCoachTab('verify')}>
+                  {t('Verify', 'التحقق')} ({staffCtx?.arrivals.length ?? 0})
+                </button>
+              </div>
+
+              {coachTab === 'checkin' ? (
+                <div style={{ display: 'grid', gap: 12 }}>
+                  <label className="ao-field">
+                    <span>{t('Coach QR token', 'رمز QR للمدرب')}</span>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <input
+                        className="ao-input"
+                        style={{ flex: 1 }}
+                        placeholder="aos:staff:1:..."
+                        value={staffQr}
+                        onChange={e => setStaffQr(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="ao-btn ao-btn--primary ao-btn--sm"
+                        disabled={busy || !staffQrPattern.test(staffQr.trim())}
+                        onClick={() => void handleCoachQrScan()}
+                      >
+                        {t('Check in', 'تسجيل')}
+                      </button>
+                    </div>
+                  </label>
+
+                  {staffChoices.length > 0 && (
+                    <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+                      <div className="ao-kv-k">{t('Choose starting session', 'اختر جلسة البداية')}</div>
+                      {staffChoices.map(slot => (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          className="ao-btn ao-btn--sm"
+                          style={{ justifyContent: 'space-between' }}
+                          disabled={busy}
+                          onClick={() => void handleCoachQrScan(staffScanToken, slot.id)}
+                        >
+                          <span>{slot.name}</span>
+                          <span>{t('Select', 'اختيار')}</span>
+                        </button>
+                      ))}
+                      <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" onClick={() => { setStaffChoices([]); setStaffScanToken(''); }}>
+                        {t('Cancel', 'إلغاء')}
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+                    <div className="ao-kv-k">{t('Manual coach arrival', 'تسجيل وصول يدوي')}</div>
+                    {(staffCtx?.staff.length ?? 0) === 0 ? (
+                      <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+                        {t('No active coaches in this branch yet.', 'لا يوجد مدربون نشطون في هذا الفرع بعد.')}
+                      </div>
+                    ) : (
+                      <>
+                        <select className="ao-select" value={selectedStaffId} onChange={e => setSelectedStaffId(e.target.value)}>
+                          <option value="">{t('Select coach…', 'اختر مدرباً…')}</option>
+                          {(staffCtx?.staff ?? []).map(st => <option key={st.id} value={st.id}>{st.name}</option>)}
+                        </select>
+                        <select className="ao-select" value={manualEventId} onChange={e => setManualEventId(e.target.value)}>
+                          <option value="">{t('Select session…', 'اختر حصة…')}</option>
+                          {sessions.map(s => <option key={s.id} value={s.id}>{s.projection.name}</option>)}
+                        </select>
+                        <input
+                          className="ao-input"
+                          placeholder={t('Reason (required)…', 'السبب (مطلوب)…')}
+                          maxLength={300}
+                          value={manualReason}
+                          onChange={e => setManualReason(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn--primary ao-btn--sm"
+                          disabled={busy || !selectedStaffId || !manualEventId || !manualReason.trim()}
+                          onClick={() => void handleManualCoachArrival()}
+                        >
+                          {t('Record manual arrival', 'حفظ الوصول اليدوي')}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ) : coachTab === 'cards' ? (
+                <div style={{ display: 'grid', gap: 12 }}>
+                  {(staffCtx?.staff.length ?? 0) === 0 ? (
+                    <div className="ao-empty" style={{ padding: 14 }}>
+                      {t('Appoint coaches in Staff & Trainers to issue QR cards.', 'عيّن المدربين في قسم المدربين لإصدار بطاقات QR.')}
+                    </div>
+                  ) : (
+                    <>
+                      <select className="ao-select" value={selectedStaffId} onChange={e => { setSelectedStaffId(e.target.value); setIssuedCoachCard(null); }}>
+                        <option value="">{t('Select coach…', 'اختر مدرباً…')}</option>
+                        {(staffCtx?.staff ?? []).map(st => (
+                          <option key={st.id} value={st.id}>
+                            {st.name} {st.card ? `(${t('Active card', 'بطاقة نشطة')})` : `(${t('No card', 'بدون بطاقة')})`}
+                          </option>
+                        ))}
+                      </select>
+                      {(() => {
+                        const chosen = staffCtx?.staff.find(s => s.id === selectedStaffId);
+                        if (!chosen) return null;
+                        return (
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy} onClick={() => void handleCoachCardAction(chosen, false)}>
+                              {chosen.card ? t('Replace QR card', 'استبدال البطاقة') : t('Issue QR card', 'إصدار بطاقة QR')}
+                            </button>
+                            {chosen.card && (
+                              <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void handleCoachCardAction(chosen, true)}>
+                                {t('Revoke card', 'إلغاء البطاقة')}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })()}
+                      {issuedCoachCard && ctx && (
+                        <div className="ao-kv">
+                          <QrPrintCard code={issuedCoachCard.code} name={issuedCoachCard.name} branch={ctx.branch_name} arabic={ar} />
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gap: 12 }}>
+                  {(staffCtx?.arrivals.length ?? 0) === 0 ? (
+                    <div className="ao-empty" style={{ padding: 14 }}>
+                      {t('No saved coach arrivals to verify yet.', 'لا توجد وصولات مدربين محفوظة للتحقق منها بعد.')}
+                    </div>
+                  ) : (
+                    <>
+                      <select className="ao-select" value={selectedArrivalId} onChange={e => { setSelectedArrivalId(e.target.value); setCoverageMap({}); }}>
+                        <option value="">{t('Select a saved arrival…', 'اختر وصولاً محفوظاً…')}</option>
+                        {(staffCtx?.arrivals ?? []).map(arr => {
+                          const who = staffCtx?.staff.find(s => s.id === arr.staff)?.name ?? t('Coach', 'مدرب');
+                          return <option key={arr.id} value={arr.id}>{who} · {arr.capturedAt.slice(0, 16).replace('T', ' ')}</option>;
+                        })}
+                      </select>
+                      {(() => {
+                        const arr = staffCtx?.arrivals.find(a => a.id === selectedArrivalId);
+                        if (!arr) return null;
+                        const picked = arr.candidates.filter(c => coverageMap[c.id]);
+                        const needsReason = picked.some(c => c.coverageVersion || coverageMap[c.id] !== arr.staff);
+                        return (
+                          <div className="ao-kv" style={{ display: 'grid', gap: 10 }}>
+                            <div className="ao-kv-k">{t('Confirm completed sessions', 'تأكيد الحصص المكتملة')}</div>
+                            {arr.candidates.map(slot => (
+                              <label key={slot.id} className="ao-field">
+                                <span>{slot.name}</span>
+                                <select
+                                  className="ao-select"
+                                  disabled={busy || !arr.cardActive || (staffCtx ? Date.parse(slot.ends_at) > Date.parse(staffCtx.now) : false)}
+                                  value={coverageMap[slot.id] ?? ''}
+                                  onChange={e => setCoverageMap(prev => ({ ...prev, [slot.id]: e.target.value }))}
+                                >
+                                  <option value="">{t('Leave unchanged', 'دون تعديل')}</option>
+                                  {(staffCtx?.staff ?? []).map(st => <option key={st.id} value={st.id}>{st.name}</option>)}
+                                </select>
+                              </label>
+                            ))}
+                            <input
+                              className="ao-input"
+                              placeholder={t('Substitution or correction reason…', 'سبب الاستبدال أو التصحيح…')}
+                              maxLength={300}
+                              value={verifyReason}
+                              onChange={e => setVerifyReason(e.target.value)}
+                            />
+                            <button
+                              type="button"
+                              className="ao-btn ao-btn--primary ao-btn--sm"
+                              disabled={busy || !arr.cardActive || picked.length === 0 || (needsReason && !verifyReason.trim())}
+                              onClick={() => void handleVerifyCoverage(arr)}
+                            >
+                              {t('Confirm coverage', 'تأكيد التغطية')}
+                            </button>
+                          </div>
+                        );
+                      })()}
+                    </>
+                  )}
+                </div>
               )}
             </div>
           </section>

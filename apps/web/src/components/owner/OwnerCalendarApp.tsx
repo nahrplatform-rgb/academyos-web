@@ -760,8 +760,11 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                         <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('Type at least 2 characters to search.', 'اكتب حرفين على الأقل للبحث.')}</div>
                       )}
                       {trainerLoaded && trainerChoices.length === 0 && (
-                        <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
-                          {t('No eligible active coach found for this branch/date.', 'لا يوجد مدرب نشط مؤهل لهذا الفرع/التاريخ.')}
+                        <div style={{ display: 'grid', gap: 6, fontSize: 12, color: 'var(--ao-muted)' }}>
+                          <span>{t('No eligible active coach in this branch yet.', 'لا يوجد مدرب نشط مؤهل في هذا الفرع بعد.')}</span>
+                          <Link href={`${base}/staff`} className="ao-btn ao-btn--sm" style={{ width: 'fit-content' }}>
+                            {t('+ Appoint a coach in Staff & Trainers →', '+ تعيين مدرب في قسم المدربين ←')}
+                          </Link>
                         </div>
                       )}
                       {trainerChoices.slice(0, 5).map(c => (

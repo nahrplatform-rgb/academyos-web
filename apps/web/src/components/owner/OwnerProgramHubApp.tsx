@@ -88,6 +88,7 @@ export default function OwnerProgramHubApp({
   const [planCap, setPlanCap] = useState('18');
   const [trainerQuery, setTrainerQuery] = useState('');
   const [trainerChoices, setTrainerChoices] = useState<Candidate[]>([]);
+  const [bulkTrainerLoaded, setBulkTrainerLoaded] = useState(false);
   const [selectedTrainer, setSelectedTrainer] = useState<Candidate | null>(null);
   const [playerQuery, setPlayerQuery] = useState('');
   const [playerChoices, setPlayerChoices] = useState<Candidate[]>([]);
@@ -327,6 +328,8 @@ export default function OwnerProgramHubApp({
 
   // Bulk assign candidate search
   const searchCandidates = async (kind: 'trainer' | 'player', q: string) => {
+    const trimmed = q.trim();
+    if (trimmed.length === 1) return;
     try {
       const res = await postJson<{ items?: Candidate[] }>('/api/program-planning', {
         action: 'candidates',
@@ -334,12 +337,12 @@ export default function OwnerProgramHubApp({
         program: programId,
         day: planFrom || record?.definition?.from || '',
         kind,
-        query: q.trim(),
+        query: trimmed,
       });
-      if (kind === 'trainer') setTrainerChoices(res.items ?? []);
+      if (kind === 'trainer') { setTrainerChoices(res.items ?? []); setBulkTrainerLoaded(true); }
       else setPlayerChoices(res.items ?? []);
     } catch {
-      if (kind === 'trainer') setTrainerChoices([]);
+      if (kind === 'trainer') { setTrainerChoices([]); setBulkTrainerLoaded(true); }
       else setPlayerChoices([]);
     }
   };
@@ -551,6 +554,7 @@ export default function OwnerProgramHubApp({
     const targetFrom = fromDate || planFrom || record?.definition?.from || '';
     if (fromDate) setPlanFrom(fromDate);
     if (toDate) setPlanTo(toDate);
+    setBulkTrainerLoaded(false);
     setDrawer('assign');
     if (targetFrom) {
       void Promise.all([
@@ -561,7 +565,7 @@ export default function OwnerProgramHubApp({
           day: targetFrom,
           kind: 'trainer',
           query: '',
-        }).then(r => setTrainerChoices(r.items ?? [])).catch(() => {}),
+        }).then(r => { setTrainerChoices(r.items ?? []); setBulkTrainerLoaded(true); }).catch(() => { setBulkTrainerLoaded(true); }),
         postJson<{ items?: Candidate[] }>('/api/program-planning', {
           action: 'candidates',
           academy,
@@ -1024,8 +1028,11 @@ export default function OwnerProgramHubApp({
                     <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('Type at least 2 characters to search.', 'اكتب حرفين على الأقل للبحث.')}</div>
                   )}
                   {sTrainerLoaded && sTrainerChoices.length === 0 && (
-                    <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
-                      {t('No eligible active coach found for this branch/date. Check Staff & Trainers.', 'لا يوجد مدرب نشط مؤهل لهذا الفرع/التاريخ. راجع قسم المدربين.')}
+                    <div style={{ display: 'grid', gap: 6, fontSize: 12, color: 'var(--ao-muted)' }}>
+                      <span>{t('No eligible active coach in this branch yet.', 'لا يوجد مدرب نشط مؤهل في هذا الفرع بعد.')}</span>
+                      <Link href={`${base}/staff`} className="ao-btn ao-btn--sm" style={{ width: 'fit-content' }}>
+                        {t('+ Appoint a coach in Staff & Trainers →', '+ تعيين مدرب في قسم المدربين ←')}
+                      </Link>
                     </div>
                   )}
                   {sTrainerChoices.slice(0, 6).map(c => (
@@ -1175,13 +1182,24 @@ export default function OwnerProgramHubApp({
           <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
             <div className="ao-kv-k">{t('Coach (required to publish)', 'المدرب (مطلوب للنشر)')}</div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <input className="ao-input" style={{ flex: 1 }} placeholder={t('Type coach name…', 'اكتب اسم المدرب…')} value={trainerQuery} onChange={e => setTrainerQuery(e.target.value)} />
-              <button type="button" className="ao-btn ao-btn--sm" onClick={() => void searchCandidates('trainer', trainerQuery)}>{t('Find', 'بحث')}</button>
+              <input className="ao-input" style={{ flex: 1 }} placeholder={t('Type coach name (2+ chars)…', 'اكتب اسم المدرب (حرفان+)…')} value={trainerQuery} onChange={e => setTrainerQuery(e.target.value)} />
+              <button type="button" className="ao-btn ao-btn--sm" disabled={trainerQuery.trim().length === 1} onClick={() => void searchCandidates('trainer', trainerQuery)}>{t('Find', 'بحث')}</button>
             </div>
+            {trainerQuery.trim().length === 1 && (
+              <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('Type at least 2 characters to search.', 'اكتب حرفين على الأقل للبحث.')}</div>
+            )}
             {selectedTrainer && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
                 <strong>✓ {selectedTrainer.name}</strong>
                 <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" onClick={() => setSelectedTrainer(null)}>×</button>
+              </div>
+            )}
+            {bulkTrainerLoaded && trainerChoices.length === 0 && !selectedTrainer && (
+              <div style={{ display: 'grid', gap: 6, fontSize: 12, color: 'var(--ao-muted)' }}>
+                <span>{t('No eligible active coach in this branch yet.', 'لا يوجد مدرب نشط مؤهل في هذا الفرع بعد.')}</span>
+                <Link href={`${base}/staff`} className="ao-btn ao-btn--sm" style={{ width: 'fit-content' }}>
+                  {t('+ Appoint a coach in Staff & Trainers →', '+ تعيين مدرب في قسم المدربين ←')}
+                </Link>
               </div>
             )}
             {trainerChoices.map(c => (
