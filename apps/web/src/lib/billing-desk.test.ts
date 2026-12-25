@@ -113,8 +113,42 @@ describe('Wave 1 Billing Desk Validators & Gateway', () => {
       'b21_freeze_subscription_v1',
       'b21_submit_proof_v1',
       'b21_review_proof_v1',
+      'b21_save_payment_settings_v1',
+      'b21_manage_subscription_v1',
+      'b21_direct_entry_v1',
     ]) {
       assert.equal(gatewayRequest(`https://snpphkenmvmhpjstbeul.supabase.co/rest/v1/rpc/${w}`, { method: 'POST' }).mutating, true);
     }
+
+    const ps = billingDeskRequest({
+      action: 'save_payment_settings',
+      academy: A,
+      op: OP,
+      instapay_handle: 'academy@instapay',
+      vodafone_cash: '01001234567',
+      bank_iban: 'EG380019000500000000263180002',
+    });
+    assert.equal(ps.rpc, 'b21_save_payment_settings_v1');
+
+    const ren = billingDeskRequest({
+      action: 'manage_subscription',
+      academy: A,
+      op: OP,
+      subscription: SUB,
+      act: 'renew',
+    });
+    assert.equal(ren.rpc, 'b21_manage_subscription_v1');
+
+    const dir = billingDeskRequest({
+      action: 'direct_entry',
+      academy: A,
+      op: OP,
+      player: PLAYER,
+      kind: 'receipt',
+      amount: 50000,
+      method: 'instapay',
+      reference: 'IPN-777',
+    });
+    assert.equal(dir.rpc, 'b21_direct_entry_v1');
   });
 });

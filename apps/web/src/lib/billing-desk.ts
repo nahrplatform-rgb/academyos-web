@@ -178,6 +178,66 @@ export function billingDeskRequest(input: unknown): { rpc: string; args: Record<
       };
     }
 
+    case 'save_payment_settings':
+      return {
+        rpc: 'b21_save_payment_settings_v1',
+        args: {
+          a,
+          op: id(b.op),
+          p_instapay: optStr(b.instapay_handle, 120),
+          p_vodafone: optStr(b.vodafone_cash, 40),
+          p_iban: optStr(b.bank_iban, 64),
+          p_instructions: optStr(b.payment_instructions, 500),
+        },
+        mutating: true,
+      };
+
+    case 'manage_subscription': {
+      const act = b.act;
+      if (act !== 'renew' && act !== 'change_plan' && act !== 'cancel' && act !== 'toggle_auto_renew') {
+        throw new BillingDeskInputError();
+      }
+      if (act === 'change_plan' && !b.new_plan) throw new BillingDeskInputError();
+      if (act === 'toggle_auto_renew' && typeof b.auto_renew !== 'boolean') throw new BillingDeskInputError();
+      return {
+        rpc: 'b21_manage_subscription_v1',
+        args: {
+          a,
+          op: id(b.op),
+          p_sub: id(b.subscription),
+          p_act: act,
+          p_new_plan: optId(b.new_plan),
+          p_auto_renew: typeof b.auto_renew === 'boolean' ? b.auto_renew : null,
+        },
+        mutating: true,
+      };
+    }
+
+    case 'direct_entry': {
+      const kind = b.kind;
+      const method = b.method ?? 'cash';
+      if (kind !== 'charge' && kind !== 'receipt' && kind !== 'credit' && kind !== 'refund') {
+        throw new BillingDeskInputError();
+      }
+      if (method !== 'instapay' && method !== 'vodafone_cash' && method !== 'cash' && method !== 'bank_transfer' && method !== 'ledger') {
+        throw new BillingDeskInputError();
+      }
+      return {
+        rpc: 'b21_direct_entry_v1',
+        args: {
+          a,
+          op: id(b.op),
+          p_player: id(b.player),
+          p_kind: kind,
+          p_amount: int(b.amount, 1, 1_000_000_000),
+          p_method: method,
+          p_ref: optStr(b.reference, 120),
+          p_note: optStr(b.note, 500),
+        },
+        mutating: true,
+      };
+    }
+
     default:
       throw new BillingDeskInputError();
   }

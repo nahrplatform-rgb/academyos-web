@@ -8,7 +8,12 @@ import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime
 import { WorkspaceReadFailure } from '@/lib/workspace-read-owner';
 import { useToast } from '../ui/toast';
 import OwnerDrawer from './OwnerDrawer';
-import OwnerBillingDeskPanel, { deskApi, type DeskContext } from './OwnerBillingDeskPanel';
+import OwnerBillingDeskPanel, {
+  buildWhatsAppReminderUrl,
+  deskApi,
+  openPrintableReceipt,
+  type DeskContext,
+} from './OwnerBillingDeskPanel';
 
 type Person = { id: string; name: string; granted?: boolean; account?: boolean };
 type BillingSection = 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile';
@@ -169,6 +174,14 @@ export default function OwnerBillingApp({
   const [corrTargetId, setCorrTargetId] = useState('');
   const [corrAmount, setCorrAmount] = useState('');
   const [corrReason, setCorrReason] = useState('');
+
+  // Direct player-first payment/charge form (works with or without a Guardian linked)
+  const [directPlayer, setDirectPlayer] = useState<Person | null>(null);
+  const [directKind, setDirectKind] = useState<'receipt' | 'charge' | 'credit'>('receipt');
+  const [directMethod, setDirectMethod] = useState<'cash' | 'instapay' | 'vodafone_cash' | 'bank_transfer'>('cash');
+  const [directAmount, setDirectAmount] = useState('');
+  const [directRef, setDirectRef] = useState('');
+  const [directNote, setDirectNote] = useState('');
 
   // Batch generation states
   const [batchMonth, setBatchMonth] = useState(() => new Date().toISOString().slice(0, 7));
@@ -536,14 +549,6 @@ export default function OwnerBillingApp({
   const bills = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'bill'), [statement]);
   const allocations = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'allocation'), [statement]);
 
-  const tabs: Array<{ id: BillingSection; label: string }> = [
-    { id: 'fees', label: t('Fees & Payers', 'الرسوم والدافعون') },
-    { id: 'bills', label: t('Monthly Bills', 'الفواتير الشهرية') },
-    { id: 'receipts', label: t('Receipts', 'الإيصالات') },
-    { id: 'corrections', label: t('Credits & Reversals', 'الائتمانات والتعديلات') },
-    { id: 'reconcile', label: t('Recovery', 'الاستعادة') },
-  ];
-
   const switchSection = (next: BillingSection) => {
     setSection(next);
     router.replace(`/${locale}/workspace/${academy}/billing?section=${next}`, { scroll: false });
@@ -568,8 +573,28 @@ export default function OwnerBillingApp({
   }, [academy]);
 
   useEffect(() => {
-    void loadDesk();
-  }, [loadDesk]);
+    let active = true;
+    deskApi<DeskContext>(academy, { action: 'desk_context' })
+      .then(data => {
+        if (active) setDeskCtx(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [academy]);
+
+  const visiblePlayers = useMemo(() => {
+    const deskById = new Map((deskCtx?.players ?? []).map(p => [p.id, p]));
+    return filteredPlayers
+      .map(pl => ({ pl, meta: deskById.get(pl.id) }))
+      .filter(({ meta }) => {
+        if (accountFilter === 'overdue') return (meta?.due_minor ?? 0) > 0;
+        if (accountFilter === 'selfpay') return Boolean(meta?.self_pay_enabled);
+        if (accountFilter === 'noplan') return !meta?.active_plan_name;
+        return true;
+      });
+  }, [accountFilter, deskCtx, filteredPlayers]);
 
   const toggleSelfPayQuick = useCallback(
     async (playerId: string, enabled: boolean) => {
@@ -588,6 +613,55 @@ export default function OwnerBillingApp({
       }
     },
     [academy, loadDesk, showToast, t],
+  );
+
+  const submitDirectEntry = useCallback(
+    async (targetPlayer: Person) => {
+      const amt = minor(directAmount);
+      if (!Number.isFinite(amt) || amt < 1) return;
+      setBusy(true);
+      try {
+        await deskApi(academy, {
+          action: 'direct_entry',
+          op: crypto.randomUUID(),
+          player: targetPlayer.id,
+          kind: directKind,
+          amount: amt,
+          method: directKind === 'receipt' ? directMethod : 'desk',
+          reference: directRef.trim(),
+          note: directNote.trim(),
+        });
+        if (directKind === 'receipt') {
+          openPrintableReceipt({
+            locale,
+            playerName: targetPlayer.name,
+            amountMinor: amt,
+            method: directMethod,
+            reference: directRef.trim() || 'DESK',
+            date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            note: directNote.trim(),
+          });
+        }
+        setDirectAmount('');
+        setDirectRef('');
+        setDirectNote('');
+        setDirectPlayer(null);
+        await loadDesk();
+        showToast(
+          directKind === 'receipt'
+            ? t('Payment recorded and balance updated.', 'تم تسجيل الدفع وتحديث الرصيد.')
+            : directKind === 'charge'
+              ? t('Charge added to player balance.', 'تمت إضافة الرسوم إلى رصيد اللاعب.')
+              : t('Credit applied to player balance.', 'تمت إضافة الخصم إلى رصيد اللاعب.'),
+          'success',
+        );
+      } catch {
+        showToast(t('Could not save billing entry.', 'تعذر حفظ القيد المالي.'), 'error');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [academy, directAmount, directKind, directMethod, directNote, directRef, loadDesk, locale, showToast, t],
   );
 
   return (
@@ -670,7 +744,11 @@ export default function OwnerBillingApp({
         <div className="ao-kpi glacier" style={{ cursor: 'pointer' }} onClick={() => setDeskTab('catalog')}>
           <div className="ao-kpi-label">{t('ACTIVE SUBSCRIPTIONS', 'الاشتراكات النشطة')}</div>
           <div className="ao-kpi-val">{(deskCtx?.subscriptions ?? []).filter(s => s.status === 'active' || s.status === 'frozen').length}</div>
-          <div className="ao-kpi-sub">{t(`${(deskCtx?.plans ?? []).filter(p => p.active).length} active plan(s)`, `${(deskCtx?.plans ?? []).filter(p => p.active).length} باقة نشطة`)}</div>
+          <div className="ao-kpi-sub">
+            {(deskCtx?.totals?.expiring_count ?? 0) > 0
+              ? t(`${deskCtx?.totals?.expiring_count} expiring soon`, `${deskCtx?.totals?.expiring_count} ينتهي قريباً`)
+              : t(`${(deskCtx?.plans ?? []).filter(p => p.active).length} active plan(s)`, `${(deskCtx?.plans ?? []).filter(p => p.active).length} باقة نشطة`)}
+          </div>
         </div>
       </section>
 
@@ -780,80 +858,145 @@ export default function OwnerBillingApp({
                 <div className="ao-skel" style={{ height: 48 }} />
                 <div className="ao-skel" style={{ height: 48 }} />
               </div>
-            ) : (() => {
-              const deskById = new Map((deskCtx?.players ?? []).map(p => [p.id, p]));
-              const visible = filteredPlayers.filter(pl => {
-                const meta = deskById.get(pl.id);
-                if (accountFilter === 'overdue') return (meta?.due_minor ?? 0) > 0;
-                if (accountFilter === 'selfpay') return Boolean(meta?.self_pay_enabled);
-                if (accountFilter === 'noplan') return !meta?.active_plan_name;
-                return true;
-              });
-              if (visible.length === 0) {
-                return (
-                  <div className="ao-empty">
-                    {t('No matching player accounts.', 'لا توجد حسابات لاعبين مطابقة.')}
-                  </div>
-                );
-              }
-              return (
-                <div className="ao-table-wrap">
-                  <table className="ao-table">
-                    <thead>
-                      <tr>
-                        <th>{t('Player', 'اللاعب')}</th>
-                        <th>{t('Plan / Self-Pay', 'الباقة / الدفع الذاتي')}</th>
-                        <th>{t('Balance Due', 'المستحق')}</th>
-                        <th>{t('Actions', 'الإجراءات')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visible.map(pl => {
-                        const meta = deskById.get(pl.id);
-                        const due = meta?.due_minor ?? 0;
-                        return (
-                          <tr key={pl.id} onClick={() => void openPlayer(pl)} style={{ cursor: 'pointer' }}>
-                            <td>
-                              <div style={{ fontWeight: 700 }}>{pl.name}</div>
-                            </td>
-                            <td onClick={e => e.stopPropagation()}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 12.5 }}>
-                                <span>{meta?.active_plan_name ?? t('No plan', 'بلا باقة')}</span>
-                                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, cursor: 'pointer', color: 'var(--ao-muted)' }}>
-                                  <input
-                                    type="checkbox"
-                                    disabled={busy}
-                                    checked={Boolean(meta?.self_pay_enabled)}
-                                    onChange={e => void toggleSelfPayQuick(pl.id, e.target.checked)}
-                                  />
-                                  <span>{t('Self-pay', 'دفع ذاتي')}</span>
-                                </label>
-                              </div>
-                            </td>
-                            <td>
-                              <strong style={{ color: due > 0 ? '#dc2626' : 'inherit' }}>{money(due)}</strong>
-                            </td>
-                            <td>
-                              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} onClick={e => e.stopPropagation()}>
-                                <button type="button" className="ao-btn" onClick={() => void openPlayer(pl)}>
-                                  {t('Open statement', 'فتح الكشف')}
-                                </button>
-                                <Link
-                                  href={`/${locale}/workspace/${academy}/players/${pl.id}/guardians`}
+            ) : visiblePlayers.length === 0 ? (
+              <div className="ao-empty">
+                {t('No matching player accounts.', 'لا توجد حسابات لاعبين مطابقة.')}
+              </div>
+            ) : (
+              <div className="ao-table-wrap">
+                <table className="ao-table">
+                  <thead>
+                    <tr>
+                      <th>{t('Player', 'اللاعب')}</th>
+                      <th>{t('Plan / Self-Pay', 'الباقة / الدفع الذاتي')}</th>
+                      <th>{t('Balance Due', 'المستحق')}</th>
+                      <th>{t('Actions', 'الإجراءات')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visiblePlayers.map(({ pl, meta }) => {
+                      const due = meta?.due_minor ?? 0;
+                      const payerBadge = meta?.self_pay_enabled
+                        ? t('Self-pay', 'دفع ذاتي')
+                        : meta?.guardian_label
+                          ? `${t('Parent', 'ولي الأمر')}: ${meta.guardian_label}`
+                          : t('Direct / Desk', 'حساب مباشر');
+                      return (
+                        <tr key={pl.id} onClick={() => void openPlayer(pl)} style={{ cursor: 'pointer' }}>
+                          <td>
+                            <div style={{ fontWeight: 700 }}>{pl.name}</div>
+                            <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{payerBadge}</div>
+                          </td>
+                          <td onClick={e => e.stopPropagation()}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 12.5 }}>
+                              <span>{meta?.active_plan_name ?? t('No plan', 'بلا باقة')}</span>
+                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, cursor: 'pointer', color: 'var(--ao-muted)' }}>
+                                <input
+                                  type="checkbox"
+                                  disabled={busy}
+                                  checked={Boolean(meta?.self_pay_enabled)}
+                                  onChange={e => void toggleSelfPayQuick(pl.id, e.target.checked)}
+                                />
+                                <span>{t('Self-pay', 'دفع ذاتي')}</span>
+                              </label>
+                            </div>
+                          </td>
+                          <td>
+                            <strong style={{ color: due > 0 ? '#dc2626' : 'inherit' }}>{money(due)}</strong>
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} onClick={e => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                className="ao-btn ao-btn-primary"
+                                style={{ padding: '5px 10px', fontSize: 12 }}
+                                onClick={() => {
+                                  setDirectPlayer(directPlayer?.id === pl.id ? null : pl);
+                                  setDirectKind('receipt');
+                                  setDirectAmount(due > 0 ? money(due) : '');
+                                }}
+                              >
+                                {t('Record payment', 'تسجيل دفع')}
+                              </button>
+                              {due > 0 && (
+                                <a
+                                  href={buildWhatsAppReminderUrl({
+                                    locale,
+                                    playerName: pl.name,
+                                    amountMinor: due,
+                                    paymentSettings: deskCtx?.paymentSettings,
+                                  })}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   className="ao-btn"
+                                  style={{ padding: '5px 10px', fontSize: 12 }}
                                 >
-                                  {t('Guardians', 'أولياء الأمور')}
-                                </Link>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                                  {t('WhatsApp', 'واتساب')}
+                                </a>
+                              )}
+                              <button type="button" className="ao-btn" style={{ padding: '5px 10px', fontSize: 12 }} onClick={() => void openPlayer(pl)}>
+                                {t('Open statement', 'فتح الكشف')}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {directPlayer && (
+              <div style={{ marginTop: 14, padding: 14, borderRadius: 12, border: '1px solid var(--ao-border)', background: 'var(--ao-bg-subtle)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <strong>{t(`Quick Entry — ${directPlayer.name}`, `قيد سريع — ${directPlayer.name}`)}</strong>
+                  <button type="button" className="ao-btn" style={{ padding: '3px 8px', fontSize: 12 }} onClick={() => setDirectPlayer(null)}>
+                    {t('Close', 'إغلاق')}
+                  </button>
                 </div>
-              );
-            })()}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span>{t('Type', 'النوع')}</span>
+                    <select className="ao-input" value={directKind} onChange={e => setDirectKind(e.target.value as 'receipt' | 'charge' | 'credit')}>
+                      <option value="receipt">{t('Payment received', 'سداد مستلم')}</option>
+                      <option value="charge">{t('Add charge / fee', 'إضافة رسوم')}</option>
+                      <option value="credit">{t('Discount / credit', 'خصم / رصيد')}</option>
+                    </select>
+                  </label>
+                  {directKind === 'receipt' && (
+                    <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                      <span>{t('Method', 'الطريقة')}</span>
+                      <select className="ao-input" value={directMethod} onChange={e => setDirectMethod(e.target.value as 'cash' | 'instapay' | 'vodafone_cash' | 'bank_transfer')}>
+                        <option value="cash">{t('Cash', 'كاش')}</option>
+                        <option value="instapay">InstaPay</option>
+                        <option value="vodafone_cash">Vodafone Cash</option>
+                        <option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option>
+                      </select>
+                    </label>
+                  )}
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span>{t('Amount', 'المبلغ')}</span>
+                    <input className="ao-input" style={{ width: 110 }} type="number" step="0.01" placeholder="600.00" value={directAmount} onChange={e => setDirectAmount(e.target.value)} />
+                  </label>
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span>{t('Reference (optional)', 'مرجع (اختياري)')}</span>
+                    <input className="ao-input" style={{ width: 140 }} placeholder="Cash / IPN" value={directRef} onChange={e => setDirectRef(e.target.value)} />
+                  </label>
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span>{t('Note', 'ملاحظة')}</span>
+                    <input className="ao-input" style={{ width: 150 }} value={directNote} onChange={e => setDirectNote(e.target.value)} />
+                  </label>
+                  <button
+                    type="button"
+                    className="ao-btn ao-btn-primary"
+                    disabled={busy || !directAmount}
+                    onClick={() => void submitDirectEntry(directPlayer)}
+                  >
+                    {directKind === 'receipt' ? t('Save & Print Receipt', 'حفظ وطباعة الإيصال') : t('Save entry', 'حفظ القيد')}
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
 
           <OwnerBillingDeskPanel
@@ -888,8 +1031,39 @@ export default function OwnerBillingApp({
             <div>
               <div className="ao-kpi-label" style={{ marginBottom: 8 }}>{t('GUARDIANS & PAYER AUTHORITY', 'أولياء الأمور وصلاحية الدافع')}</div>
               {payers.length === 0 ? (
-                <div className="ao-empty" style={{ padding: 14 }}>
-                  {t('No guardians linked yet.', 'لا يوجد أولياء أمور مرتبطون بعد.')}
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <div className="ao-empty" style={{ padding: 12, textAlign: 'start' }}>
+                    <div style={{ fontWeight: 600, marginBottom: 4 }}>
+                      {t('Direct / Self-Pay Billing Account', 'حساب فوترة مباشر / دفع ذاتي')}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--ao-muted)', marginBottom: 8 }}>
+                      {t(
+                        'No guardian is required. You can record cash/InstaPay payments or charges right here, or optionally link a parent.',
+                        'لا يشترط ربط ولي أمر. يمكنك تسجيل الدفعات أو الرسوم هنا مباشرة، أو ربط ولي أمر اختيارياً.',
+                      )}
+                    </div>
+                    {selectedPlayer && (
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn-primary"
+                          onClick={() => {
+                            setDirectPlayer(selectedPlayer);
+                            setDirectKind('receipt');
+                            setDrawer('none');
+                          }}
+                        >
+                          {t('Record payment / charge', 'تسجيل دفع أو رسوم')}
+                        </button>
+                        <Link
+                          href={`/${locale}/workspace/${academy}/players/${selectedPlayer.id}/guardians`}
+                          className="ao-btn"
+                        >
+                          {t('Link a guardian →', 'ربط ولي أمر →')}
+                        </Link>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

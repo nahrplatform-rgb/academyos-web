@@ -28,6 +28,7 @@ export type DeskSub = {
   player_id: string;
   player_name: string;
   self_pay_enabled: boolean;
+  plan_id?: string;
   plan_name: string;
   plan_kind: string;
   payer_kind: 'guardian' | 'self';
@@ -40,6 +41,7 @@ export type DeskSub = {
   sessions_total: number | null;
   sessions_used: number;
   amount_minor: number;
+  auto_renew?: boolean;
 };
 
 export type DeskProof = {
@@ -71,9 +73,31 @@ export type DeskPlayer = {
   display_name: string;
   self_pay_enabled: boolean;
   has_guardian_payer?: boolean;
+  guardian_label?: string | null;
   due_minor?: number;
   active_plan_name?: string | null;
   subscription_status?: string | null;
+};
+
+export type DeskPaymentSettings = {
+  instapay_handle: string;
+  vodafone_cash: string;
+  bank_iban: string;
+  payment_instructions: string;
+};
+
+export type DeskExpiring = {
+  id: string;
+  player_id: string;
+  player_name: string;
+  plan_name: string;
+  plan_kind: string;
+  status: string;
+  ends_on: string | null;
+  sessions_total: number | null;
+  sessions_used: number;
+  amount_minor: number;
+  auto_renew?: boolean;
 };
 
 export type DeskContext = {
@@ -83,15 +107,99 @@ export type DeskContext = {
   proofs: DeskProof[];
   overdue: DeskOverdue[];
   players: DeskPlayer[];
+  paymentSettings?: DeskPaymentSettings;
+  expiringSoon?: DeskExpiring[];
   totals?: {
     total_due_minor: number;
     collected_month_minor: number;
     overdue_count: number;
+    expiring_count?: number;
   };
 };
 
 const money = (minor: number) =>
   (minor / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const escHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function buildWhatsAppReminderUrl(params: {
+  locale: string;
+  playerName: string;
+  amountMinor: number;
+  paymentSettings?: DeskPaymentSettings;
+  reason?: string;
+}): string {
+  const ar = params.locale === 'ar';
+  const amt = money(params.amountMinor);
+  const ps = params.paymentSettings;
+  const payParts: string[] = [];
+  if (ps?.instapay_handle) payParts.push(`InstaPay: ${ps.instapay_handle}`);
+  if (ps?.vodafone_cash) payParts.push(`Vodafone Cash: ${ps.vodafone_cash}`);
+  if (ps?.bank_iban) payParts.push(`IBAN: ${ps.bank_iban}`);
+  const payLine = payParts.length > 0 ? `\n${payParts.join(' | ')}` : '';
+  const text = ar
+    ? `مرحباً، تذكير بسداد رصيد اللاعب ${params.playerName} بمبلغ ${amt}${params.reason ? ` (${params.reason})` : ''}.${payLine}`
+    : `Hello, friendly reminder for ${params.playerName}'s academy balance of ${amt}${params.reason ? ` (${params.reason})` : ''}.${payLine}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+export function openPrintableReceipt(params: {
+  locale: string;
+  playerName: string;
+  amountMinor: number;
+  method: string;
+  reference: string;
+  date: string;
+  note?: string;
+}) {
+  const ar = params.locale === 'ar';
+  const win = window.open('', '_blank', 'width=640,height=720');
+  if (!win) return;
+  const html = `<!doctype html>
+<html lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}">
+<head>
+<meta charset="utf-8" />
+<title>${ar ? 'إيصال سداد' : 'Payment Receipt'}</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 32px; color: #0f172a; }
+  .box { max-width: 520px; margin: 0 auto; border: 1px solid #cbd5e1; border-radius: 14px; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  .sub { color: #64748b; font-size: 13px; margin-bottom: 18px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+  td { padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+  td:last-child { text-align: end; font-weight: 600; }
+  .total { font-size: 18px; font-weight: 800; }
+  @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h1>${ar ? 'إيصال سداد الأكاديمية' : 'Academy Payment Receipt'}</h1>
+      <span class="badge">${ar ? 'معتمد' : 'APPROVED'}</span>
+    </div>
+    <div class="sub">${escHtml(params.date)}</div>
+    <table>
+      <tr><td>${ar ? 'اللاعب' : 'Player'}</td><td>${escHtml(params.playerName)}</td></tr>
+      <tr><td>${ar ? 'طريقة الدفع' : 'Method'}</td><td>${escHtml(params.method)}</td></tr>
+      <tr><td>${ar ? 'رقم المرجع' : 'Reference #'}</td><td>${escHtml(params.reference)}</td></tr>
+      ${params.note ? `<tr><td>${ar ? 'ملاحظة' : 'Note'}</td><td>${escHtml(params.note)}</td></tr>` : ''}
+      <tr><td class="total">${ar ? 'المبلغ المدفوع' : 'Amount Paid'}</td><td class="total">${escHtml(money(params.amountMinor))}</td></tr>
+    </table>
+    <div class="no-print" style="margin-top:20px;text-align:end;">
+      <button onclick="window.print()" style="padding:8px 16px;border-radius:8px;border:1px solid #0f172a;background:#0f172a;color:#fff;cursor:pointer;">
+        ${ar ? 'طباعة / حفظ PDF' : 'Print / Save PDF'}
+      </button>
+    </div>
+  </div>
+</body>
+</html>`;
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+}
 
 export async function deskApi<T>(academy: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch('/api/billing-desk', {
@@ -162,6 +270,21 @@ export default function OwnerBillingDeskPanel({
   const [proofMethod, setProofMethod] = useState<'instapay' | 'vodafone_cash' | 'cash' | 'bank_transfer'>('instapay');
   const [proofAmount, setProofAmount] = useState('');
   const [proofRef, setProofRef] = useState('');
+
+  // Change plan inline
+  const [changePlanSubId, setChangePlanSubId] = useState<string | null>(null);
+  const [changePlanId, setChangePlanId] = useState('');
+
+  // Academy payment settings (nullable local overrides so no useEffect sync is needed)
+  const [instapayInput, setInstapayInput] = useState<string | null>(null);
+  const [vodafoneInput, setVodafoneInput] = useState<string | null>(null);
+  const [ibanInput, setIbanInput] = useState<string | null>(null);
+  const [instructionsInput, setInstructionsInput] = useState<string | null>(null);
+
+  const instapayVal = instapayInput ?? ctx?.paymentSettings?.instapay_handle ?? '';
+  const vodafoneVal = vodafoneInput ?? ctx?.paymentSettings?.vodafone_cash ?? '';
+  const ibanVal = ibanInput ?? ctx?.paymentSettings?.bank_iban ?? '';
+  const instructionsVal = instructionsInput ?? ctx?.paymentSettings?.payment_instructions ?? '';
 
   const activePlans = (ctx?.plans ?? []).filter(p => p.active);
   const effectiveAssignPlayer = assignPlayer || ctx?.players[0]?.id || '';
@@ -270,6 +393,63 @@ export default function OwnerBillingDeskPanel({
       showToast(freeze ? t('Subscription frozen.', 'تم تجميد الاشتراك.') : t('Subscription resumed.', 'تم استئناف الاشتراك.'), 'success');
     } catch {
       showToast(t('Could not update freeze status.', 'تعذر تحديث حالة التجميد.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const manageSub = async (
+    subId: string,
+    subAction: 'renew' | 'change_plan' | 'cancel' | 'toggle_auto_renew',
+    extra?: { plan?: string; auto_renew?: boolean },
+  ) => {
+    setBusy(true);
+    try {
+      await deskApi(academy, {
+        action: 'manage_subscription',
+        op: crypto.randomUUID(),
+        subscription: subId,
+        sub_action: subAction,
+        ...extra,
+      });
+      setChangePlanSubId(null);
+      await onReload();
+      onStatementChange?.();
+      const msg =
+        subAction === 'renew'
+          ? t('Subscription renewed.', 'تم تجديد الاشتراك.')
+          : subAction === 'change_plan'
+            ? t('Plan updated.', 'تم تغيير الباقة.')
+            : subAction === 'cancel'
+              ? t('Subscription cancelled.', 'تم إلغاء الاشتراك.')
+              : t('Auto-renew updated.', 'تم تحديث التجديد التلقائي.');
+      showToast(msg, 'success');
+    } catch {
+      showToast(t('Could not update subscription.', 'تعذر تحديث الاشتراك.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const savePaymentSettings = async () => {
+    setBusy(true);
+    try {
+      await deskApi(academy, {
+        action: 'save_payment_settings',
+        op: crypto.randomUUID(),
+        instapay_handle: instapayVal.trim(),
+        vodafone_cash: vodafoneVal.trim(),
+        bank_iban: ibanVal.trim(),
+        payment_instructions: instructionsVal.trim(),
+      });
+      setInstapayInput(null);
+      setVodafoneInput(null);
+      setIbanInput(null);
+      setInstructionsInput(null);
+      await onReload();
+      showToast(t('Academy payment details saved.', 'تم حفظ بيانات الدفع للأكاديمية.'), 'success');
+    } catch {
+      showToast(t('Could not save payment details.', 'تعذر حفظ بيانات الدفع.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -413,6 +593,44 @@ export default function OwnerBillingDeskPanel({
           </div>
         )}
 
+        {(ctx?.expiringSoon ?? []).length > 0 && (
+          <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, border: '1px solid rgba(234, 88, 12, 0.35)', background: 'rgba(255, 237, 213, 0.35)' }}>
+            <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8 }}>
+              {t(`Expiring Soon (${ctx?.expiringSoon?.length ?? 0})`, `اشتراكات تنتهي قريباً (${ctx?.expiringSoon?.length ?? 0})`)}
+            </div>
+            <div style={{ display: 'grid', gap: 6 }}>
+              {(ctx?.expiringSoon ?? []).map(ex => (
+                <div key={ex.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
+                  <span>
+                    <strong>{ex.player_name}</strong> · {ex.plan_name}
+                    {ex.sessions_total ? ` (${ex.sessions_used}/${ex.sessions_total} ${t('sessions', 'حصة')})` : ex.ends_on ? ` · ${t('ends', 'ينتهي')} ${ex.ends_on}` : ''}
+                  </span>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button type="button" className="ao-btn ao-btn-primary" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void manageSub(ex.id, 'renew')}>
+                      {t('Renew', 'تجديد')}
+                    </button>
+                    <a
+                      href={buildWhatsAppReminderUrl({
+                        locale,
+                        playerName: ex.player_name,
+                        amountMinor: ex.amount_minor,
+                        paymentSettings: ctx?.paymentSettings,
+                        reason: ex.plan_name,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ao-btn"
+                      style={{ padding: '4px 10px', fontSize: 12 }}
+                    >
+                      {t('WhatsApp', 'واتساب')}
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {(ctx?.subscriptions ?? []).length === 0 ? (
           <div className="ao-empty">
             {activePlans.length === 0
@@ -428,20 +646,75 @@ export default function OwnerBillingDeskPanel({
                     <strong>{s.player_name}</strong> · {s.plan_name} ({money(s.amount_minor)})
                     <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
                       {s.payer_kind === 'self' ? t('Self-pay', 'دفع ذاتي') : t('Parent-paid', 'ولي الأمر')} · {s.status}
+                      {s.ends_on ? ` · ${t('until', 'حتى')} ${s.ends_on}` : ''}
                       {s.sessions_total ? ` · ${s.sessions_used}/${s.sessions_total} ${t('sessions', 'حصة')}` : ''}
                       {s.status === 'frozen' && s.frozen_from ? ` · ${s.frozen_from} → ${s.frozen_to}` : ''}
                     </div>
                   </div>
-                  {s.status === 'frozen' ? (
-                    <button type="button" className="ao-btn" disabled={busy} onClick={() => void toggleFreeze(s, false)}>
-                      {t('Resume', 'استئناف')}
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {s.status !== 'cancelled' && (
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--ao-muted)', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          disabled={busy}
+                          checked={s.auto_renew !== false}
+                          onChange={e => void manageSub(s.id, 'toggle_auto_renew', { auto_renew: e.target.checked })}
+                        />
+                        <span>{t('Auto-renew', 'تجديد تلقائي')}</span>
+                      </label>
+                    )}
+                    <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void manageSub(s.id, 'renew')}>
+                      {t('Renew', 'تجديد')}
                     </button>
-                  ) : (
-                    <button type="button" className="ao-btn" disabled={busy} onClick={() => setFreezeSubId(s.id)}>
-                      {t('Freeze', 'تجميد')}
-                    </button>
-                  )}
+                    {activePlans.length > 1 && s.status !== 'cancelled' && (
+                      <button
+                        type="button"
+                        className="ao-btn"
+                        style={{ padding: '4px 10px', fontSize: 12 }}
+                        disabled={busy}
+                        onClick={() => {
+                          setChangePlanSubId(changePlanSubId === s.id ? null : s.id);
+                          setChangePlanId(activePlans.find(p => p.id !== s.plan_id)?.id ?? activePlans[0]?.id ?? '');
+                        }}
+                      >
+                        {t('Change plan', 'تغيير الباقة')}
+                      </button>
+                    )}
+                    {s.status === 'frozen' ? (
+                      <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void toggleFreeze(s, false)}>
+                        {t('Resume', 'استئناف')}
+                      </button>
+                    ) : s.status === 'active' ? (
+                      <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => setFreezeSubId(s.id)}>
+                        {t('Freeze', 'تجميد')}
+                      </button>
+                    ) : null}
+                    {s.status !== 'cancelled' && (
+                      <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void manageSub(s.id, 'cancel')}>
+                        {t('Cancel', 'إلغاء')}
+                      </button>
+                    )}
+                  </div>
                 </div>
+                {changePlanSubId === s.id && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
+                    <select className="ao-input" value={changePlanId} onChange={e => setChangePlanId(e.target.value)}>
+                      {activePlans.map(p => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} ({money(p.amount)})
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn-primary"
+                      disabled={busy || !changePlanId}
+                      onClick={() => void manageSub(s.id, 'change_plan', { plan: changePlanId })}
+                    >
+                      {t('Save plan', 'حفظ الباقة')}
+                    </button>
+                  </div>
+                )}
                 {freezeSubId === s.id && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
                     <input className="ao-input" type="date" value={freezeFrom} onChange={e => setFreezeFrom(e.target.value)} />
@@ -518,7 +791,7 @@ export default function OwnerBillingDeskPanel({
                     {pr.status} · {pr.created_at.slice(0, 16).replace('T', ' ')} {pr.note ? `· ${pr.note}` : ''}
                   </div>
                 </div>
-                {pr.status === 'pending' && (
+                {pr.status === 'pending' ? (
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={() => void reviewProof(pr, 'approved')}>
                       {t('Approve & Post', 'اعتماد وترحيل')}
@@ -527,7 +800,25 @@ export default function OwnerBillingDeskPanel({
                       {t('Reject', 'رفض')}
                     </button>
                   </div>
-                )}
+                ) : pr.status === 'approved' ? (
+                  <button
+                    type="button"
+                    className="ao-btn"
+                    onClick={() =>
+                      openPrintableReceipt({
+                        locale,
+                        playerName: pr.player_name,
+                        amountMinor: pr.amount_minor,
+                        method: pr.method,
+                        reference: pr.reference,
+                        date: pr.created_at.slice(0, 16).replace('T', ' '),
+                        note: pr.note,
+                      })
+                    }
+                  >
+                    {t('Print Receipt', 'طباعة الإيصال')}
+                  </button>
+                ) : null}
               </div>
             ))}
           </div>
@@ -537,7 +828,43 @@ export default function OwnerBillingDeskPanel({
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
+    <div style={{ display: 'grid', gap: 16 }}>
+      <section className="ao-card" style={{ display: 'grid', gap: 12 }}>
+        <div>
+          <h2 className="ao-card-title">{t('Academy Payment Details (Shown to Parents & Self-Pay Players)', 'بيانات الدفع للأكاديمية (تظهر لأولياء الأمور واللاعبين)')}</h2>
+          <p className="ao-subtitle">
+            {t(
+              'Enter your InstaPay handle, Vodafone Cash number, or Bank IBAN so families know where to transfer.',
+              'أدخل حساب إنستاباي أو رقم فودافون كاش أو رقم الحساب البنكي لتسهيل التحويل.',
+            )}
+          </p>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
+          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+            <span>InstaPay</span>
+            <input className="ao-input" placeholder="academy@instapay" value={instapayVal} onChange={e => setInstapayInput(e.target.value)} />
+          </label>
+          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+            <span>Vodafone Cash</span>
+            <input className="ao-input" placeholder="010XXXXXXXX" value={vodafoneVal} onChange={e => setVodafoneInput(e.target.value)} />
+          </label>
+          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+            <span>{t('Bank IBAN', 'رقم الحساب / IBAN')}</span>
+            <input className="ao-input" placeholder="EG..." value={ibanVal} onChange={e => setIbanInput(e.target.value)} />
+          </label>
+          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+            <span>{t('Instructions', 'تعليمات إضافية')}</span>
+            <input className="ao-input" placeholder={t('Write player name in transfer note', 'اكتب اسم اللاعب في ملاحظة التحويل')} value={instructionsVal} onChange={e => setInstructionsInput(e.target.value)} />
+          </label>
+        </div>
+        <div>
+          <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={() => void savePaymentSettings()}>
+            {t('Save payment details', 'حفظ بيانات الدفع')}
+          </button>
+        </div>
+      </section>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
       <section className="ao-card" style={{ display: 'grid', gap: 12 }}>
         <div>
           <h2 className="ao-card-title">{t('Plans, Session Packs & One-Off Fees', 'الباقات وحزم الحصص والرسوم')}</h2>
@@ -606,6 +933,7 @@ export default function OwnerBillingDeskPanel({
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

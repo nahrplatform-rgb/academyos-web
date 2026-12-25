@@ -80,6 +80,9 @@ writes.add("b21_assign_subscription_v1");
 writes.add("b21_freeze_subscription_v1");
 writes.add("b21_submit_proof_v1");
 writes.add("b21_review_proof_v1");
+writes.add("b21_save_payment_settings_v1");
+writes.add("b21_manage_subscription_v1");
+writes.add("b21_direct_entry_v1");
 
 export class GatewayError extends Error {
   constructor(public code: "denied" | "limited" | "unavailable", public http: number) { super(code); }

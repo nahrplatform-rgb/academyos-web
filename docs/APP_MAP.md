@@ -1,6 +1,6 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T14:52:16+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T16:14:27+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary
@@ -11,8 +11,8 @@
 | API routes | 42 |
 | Components | 115 |
 | Lib modules | 89 |
-| SQL functions (active / total) | 351 / 351 |
-| SQL functions referenced by app | 198 |
+| SQL functions (active / total) | 355 / 355 |
+| SQL functions referenced by app | 201 |
 
 ### Routes by Portal
 
@@ -37,7 +37,7 @@
 | `/[locale]/workspace/[academy]/attendance/corrections` | — | — | 0 |
 | `/[locale]/workspace/[academy]/attendance/scan` | — | — | 0 |
 | `/[locale]/workspace/[academy]/attendance/settings` | — | — | 0 |
-| `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, billing-desk, development, experience (+6) | 88 |
+| `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, billing-desk, development, experience (+6) | 91 |
 | `/[locale]/workspace/[academy]/calendar` | OwnerCalendarApp | billing, development, experience, guardians (+7) | 82 |
 | `/[locale]/workspace/[academy]/class-media/[event]` | class-media-workspace | billing, class-media, development, experience (+6) | 84 |
 | `/[locale]/workspace/[academy]/commercial` | — | — | 0 |
@@ -74,7 +74,7 @@
 | --- | --- | --- | ---: |
 | `/[locale]/guardian-invitation` | guardian-workspace | billing, development, experience, guardians (+5) | 79 |
 | `/[locale]/workspace/[academy]/guardian` | guardian-workspace | billing, development, experience, guardians (+5) | 79 |
-| `/[locale]/workspace/[academy]/guardian/billing` | billing-workspace | billing, billing-desk, development, experience (+6) | 88 |
+| `/[locale]/workspace/[academy]/guardian/billing` | billing-workspace | billing, billing-desk, development, experience (+6) | 91 |
 | `/[locale]/workspace/[academy]/guardian/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 82 |
 | `/[locale]/workspace/[academy]/guardian/development` | — | — | 0 |
 | `/[locale]/workspace/[academy]/guardian/home` | experience-workspace | billing, development, experience, guardians (+7) | 82 |
@@ -128,7 +128,7 @@
 | `/api/appearance` | GET,PUT | — | 2 | 2 |
 | `/api/attendance` | POST | correction_context, correction_decide, correction_detail, correction_history, correction_list (+7) | 12 | 4 |
 | `/api/billing` | POST | assign, credit, generationPreview, generationProcess, generationRun (+11) | 8 | 30 |
-| `/api/billing-desk` | POST | assign_subscription, desk_context, freeze_subscription, guardian_proofs, review_proof (+4) | 9 | 4 |
+| `/api/billing-desk` | POST | assign_subscription, desk_context, direct_entry, freeze_subscription, guardian_proofs (+7) | 12 | 4 |
 | `/api/build-info` | GET | — | 0 | 0 |
 | `/api/class-media` | GET,POST,PUT | assemble, cleanup, consent, context, delete (+5) | 5 | 5 |
 | `/api/cron/commercial-lifecycle` | GET | cron_commercial_lifecycle | 3 | 0 |
@@ -172,7 +172,7 @@
 
 - **API routes with no detected frontend caller (4):** `/api/local-runtime`, `/api/platform-commerce/billing-notification-test`, `/api/setup/email`, `/api/setup/verify`
 - **APIs with list/profile actions but no update/edit/toggle action (3):** `/api/guardians`, `/api/program-planning`, `/api/publication`
-- **Active SQL functions not referenced directly by app (153):** run `python3 scripts/query_app_map.py --gaps` for details (includes triggers/helpers/internal RPCs).
+- **Active SQL functions not referenced directly by app (154):** run `python3 scripts/query_app_map.py --gaps` for details (includes triggers/helpers/internal RPCs).
 
 ## Common Queries
 

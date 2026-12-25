@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T14:52:16+00:00",
+  "generated_at": "2026-12-25T16:14:27+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -15,9 +15,9 @@
     "api_routes": 42,
     "components": 115,
     "lib_modules": 89,
-    "sql_functions_total": 351,
-    "sql_functions_active": 351,
-    "sql_functions_referenced": 198,
+    "sql_functions_total": 355,
+    "sql_functions_active": 355,
+    "sql_functions_referenced": 201,
     "uncalled_api_routes": 4,
     "readonly_candidate_apis": 3
   },
@@ -33,7 +33,7 @@
       "/api/program-planning",
       "/api/publication"
     ],
-    "unused_sql_functions_count": 153,
+    "unused_sql_functions_count": 154,
     "unused_sql_functions_sample": [
       "a10_guard_published_roster",
       "a10_guard_session",
@@ -45,6 +45,7 @@
       "audit_platform_grant",
       "b11_item",
       "b11_player",
+      "b21_on_attendance_present",
       "c12_access",
       "c12_assignment_revision",
       "c12_authority_changed",
@@ -73,8 +74,7 @@
       "g3_guardian",
       "g3_lock",
       "i2_normalize",
-      "i2_owner",
-      "i2_register_player"
+      "i2_owner"
     ]
   },
   "routes": {
@@ -1196,12 +1196,14 @@
       "actions": [
         "assign_subscription",
         "desk_context",
+        "direct_entry",
         "freeze_subscription",
         "generationPreview",
         "generationProcess",
         "generationRun",
         "generationStart",
         "grant",
+        "manage_subscription",
         "operation",
         "owner_current_calendar",
         "payers",
@@ -1209,6 +1211,7 @@
         "preview",
         "review_proof",
         "save_offer",
+        "save_payment_settings",
         "save_plan",
         "set_self_pay",
         "statement",
@@ -1217,10 +1220,13 @@
       "rpcs": [
         "b21_assign_subscription_v1",
         "b21_desk_context_v1",
+        "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
+        "b21_manage_subscription_v1",
         "b21_review_proof_v1",
         "b21_save_offer_v1",
+        "b21_save_payment_settings_v1",
         "b21_save_plan_v1",
         "b21_set_self_pay_v1",
         "b21_submit_proof_v1",
@@ -1906,10 +1912,13 @@
       "rpcs": [
         "b21_assign_subscription_v1",
         "b21_desk_context_v1",
+        "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
+        "b21_manage_subscription_v1",
         "b21_review_proof_v1",
         "b21_save_offer_v1",
+        "b21_save_payment_settings_v1",
         "b21_save_plan_v1",
         "b21_set_self_pay_v1",
         "b21_submit_proof_v1",
@@ -4441,10 +4450,13 @@
       "actions": [
         "assign_subscription",
         "desk_context",
+        "direct_entry",
         "freeze_subscription",
         "guardian_proofs",
+        "manage_subscription",
         "review_proof",
         "save_offer",
+        "save_payment_settings",
         "save_plan",
         "set_self_pay",
         "submit_proof"
@@ -4452,10 +4464,13 @@
       "rpcs": [
         "b21_assign_subscription_v1",
         "b21_desk_context_v1",
+        "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
+        "b21_manage_subscription_v1",
         "b21_review_proof_v1",
         "b21_save_offer_v1",
+        "b21_save_payment_settings_v1",
         "b21_save_plan_v1",
         "b21_set_self_pay_v1",
         "b21_submit_proof_v1"
@@ -6911,6 +6926,8 @@
       ],
       "rpcs": [],
       "actions": [
+        "desk_context",
+        "direct_entry",
         "generationPreview",
         "generationProcess",
         "generationRun",
@@ -6920,6 +6937,7 @@
         "payers",
         "players",
         "preview",
+        "set_self_pay",
         "statement"
       ],
       "used_by_routes": [
@@ -6937,12 +6955,12 @@
       "rpcs": [],
       "actions": [
         "assign_subscription",
-        "desk_context",
         "freeze_subscription",
+        "manage_subscription",
         "review_proof",
         "save_offer",
+        "save_payment_settings",
         "save_plan",
-        "set_self_pay",
         "submit_proof"
       ],
       "used_by_routes": [
@@ -8808,10 +8826,13 @@
       "rpcs": [
         "b21_assign_subscription_v1",
         "b21_desk_context_v1",
+        "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
+        "b21_manage_subscription_v1",
         "b21_review_proof_v1",
         "b21_save_offer_v1",
+        "b21_save_payment_settings_v1",
         "b21_save_plan_v1",
         "b21_set_self_pay_v1",
         "b21_submit_proof_v1"
@@ -8819,10 +8840,13 @@
       "actions": [
         "assign_subscription",
         "desk_context",
+        "direct_entry",
         "freeze_subscription",
         "guardian_proofs",
+        "manage_subscription",
         "review_proof",
         "save_offer",
+        "save_payment_settings",
         "save_plan",
         "set_self_pay",
         "submit_proof"
@@ -9272,10 +9296,13 @@
         "b11_schedule_v1",
         "b21_assign_subscription_v1",
         "b21_desk_context_v1",
+        "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
+        "b21_manage_subscription_v1",
         "b21_review_proof_v1",
         "b21_save_offer_v1",
+        "b21_save_payment_settings_v1",
         "b21_save_plan_v1",
         "b21_set_self_pay_v1",
         "b21_submit_proof_v1",
@@ -10509,9 +10536,25 @@
     "b21_desk_context_v1": {
       "name": "b21_desk_context_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
       "migrations": [
-        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+        "supabase/migrations/20261225175000_wave1_billing_desk_reconcile.sql",
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_direct_entry_v1": {
+      "name": "b21_direct_entry_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "migrations": [
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -10537,9 +10580,10 @@
     "b21_guardian_proofs_v1": {
       "name": "b21_guardian_proofs_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
       "migrations": [
-        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -10548,12 +10592,37 @@
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
+    "b21_manage_subscription_v1": {
+      "name": "b21_manage_subscription_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "migrations": [
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_on_attendance_present": {
+      "name": "b21_on_attendance_present",
+      "schema": "academy",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "migrations": [
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+      ],
+      "dropped_in": null,
+      "callers": []
+    },
     "b21_review_proof_v1": {
       "name": "b21_review_proof_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
       "migrations": [
-        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -10568,6 +10637,20 @@
       "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
       "migrations": [
         "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_save_payment_settings_v1": {
+      "name": "b21_save_payment_settings_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "migrations": [
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -11364,9 +11447,10 @@
     "f21_review": {
       "name": "f21_review",
       "schema": "academy",
-      "latest_migration": "supabase/migrations/20261121195423_ex21_family_billing.sql",
+      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
       "migrations": [
-        "supabase/migrations/20261121195423_ex21_family_billing.sql"
+        "supabase/migrations/20261121195423_ex21_family_billing.sql",
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
       ],
       "dropped_in": null,
       "callers": []
