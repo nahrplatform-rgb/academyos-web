@@ -76,6 +76,11 @@ export function workspaceNavigation(
                   label: t('Billing', 'الفواتير'),
                   module: 'family' as const,
                 },
+                {
+                  href: `${base}/guardian/privacy`,
+                  label: t('Privacy & data', 'الخصوصية والبيانات'),
+                  module: 'family' as const,
+                },
               ]
             : []),
           ...(role === 'trainer'

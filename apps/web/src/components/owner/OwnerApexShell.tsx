@@ -69,6 +69,10 @@ const OWNER_NAV: OwnerNavItem[] = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>,
   },
   {
+    key: 'reports', seg: 'reports', labelEn: 'Reports & Privacy', labelAr: 'التقارير والخصوصية', group: 'more',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M18 20V10M12 20V4M6 20v-6" /></svg>,
+  },
+  {
     key: 'support', seg: 'support', labelEn: 'Support', labelAr: 'الدعم', group: 'more',
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" /></svg>,
   },
