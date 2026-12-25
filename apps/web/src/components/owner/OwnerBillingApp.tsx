@@ -185,8 +185,8 @@ export default function OwnerBillingApp({
     return () => { mounted.current = false; };
   }, [storageKey]);
 
-  const loadPlayers = useCallback(async () => {
-    setLoading(true);
+  const loadPlayers = useCallback(async (forceFresh = false) => {
+    if (players.length === 0) setLoading(true);
     setError('');
     try {
       const ac = new AbortController();
@@ -198,7 +198,7 @@ export default function OwnerBillingApp({
           '/api/billing',
           { action: 'players', ...(after ? { after } : {}) },
           ac.signal,
-          { forceFresh: true },
+          { forceFresh: forceFresh || i > 0 },
         );
         items.push(...(page.items ?? []));
         if (!page.more) break;
@@ -214,25 +214,44 @@ export default function OwnerBillingApp({
     } finally {
       if (mounted.current) setLoading(false);
     }
-  }, [readOwner]);
+  }, [players.length, readOwner]);
 
   useEffect(() => {
-    void loadPlayers();
-  }, [loadPlayers]);
+    void loadPlayers(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [academy]);
 
   const loadStatement = useCallback(async (linkId: string) => {
     setDetailLoading(true);
     try {
       const ac = new AbortController();
-      const first = await readOwner.read<Statement>(
-        'owner',
-        '/api/billing',
-        { action: 'statement', link: linkId },
-        ac.signal,
-        { forceFresh: true },
-      );
+      let after: string | undefined;
+      let snapshot: string | undefined;
+      let first: Statement | null = null;
+      const allItems: Entry[] = [];
+      for (let i = 0; i < 15; i++) {
+        const page = await readOwner.read<Statement>(
+          'owner',
+          '/api/billing',
+          {
+            action: 'statement',
+            link: linkId,
+            ...(after ? { after } : {}),
+            ...(snapshot ? { snapshot } : {}),
+          },
+          ac.signal,
+          { forceFresh: true },
+        );
+        if (!first) {
+          first = page;
+          snapshot = page.snapshot;
+        }
+        allItems.push(...(page.items ?? []));
+        if (!page.next) break;
+        after = page.next;
+      }
       if (!mounted.current) return;
-      setStatement(first);
+      setStatement(first ? { ...first, items: allItems } : null);
     } catch (err) {
       if (!mounted.current) return;
       setStatement(null);
@@ -411,10 +430,20 @@ export default function OwnerBillingApp({
     setBatchRun(null);
     try {
       const scope: GenerationScopeMember[] = [];
-      for (const pl of players.slice(0, 50)) {
-        const res = await billingApi<{ items: Person[] }>(academy, { action: 'payers', player: pl.id });
-        const granted = (res.items ?? []).find(p => p.granted);
-        if (granted) scope.push({ player: pl.id, link: granted.id, name: pl.name, payer: granted.name });
+      const slice = players.slice(0, 50);
+      // Bounded parallel batches of 6 instead of sequential 50-request waterfall
+      for (let i = 0; i < slice.length; i += 6) {
+        const chunk = slice.slice(i, i + 6);
+        const results = await Promise.all(
+          chunk.map(pl =>
+            billingApi<{ items: Person[] }>(academy, { action: 'payers', player: pl.id })
+              .then(res => ({ pl, granted: (res.items ?? []).find(p => p.granted) }))
+              .catch(() => ({ pl, granted: undefined })),
+          ),
+        );
+        for (const r of results) {
+          if (r.granted) scope.push({ player: r.pl.id, link: r.granted.id, name: r.pl.name, payer: r.granted.name });
+        }
       }
       setBatchScope(scope);
       if (scope.length > 0) {
@@ -514,7 +543,7 @@ export default function OwnerBillingApp({
           >
             {t('Monthly batch bills', 'دفعة الفواتير الشهرية')}
           </button>
-          <button type="button" className="ao-btn" onClick={() => void loadPlayers()} disabled={loading}>
+          <button type="button" className="ao-btn" onClick={() => void loadPlayers(true)} disabled={loading}>
             {t('Refresh', 'تحديث')}
           </button>
         </div>
@@ -633,7 +662,11 @@ export default function OwnerBillingApp({
           </div>
 
           {loading ? (
-            <div className="ao-empty">{t('Loading player accounts…', 'جارٍ تحميل حسابات اللاعبين…')}</div>
+            <div style={{ display: 'grid', gap: 10 }}>
+              <div className="ao-skel" style={{ height: 48 }} />
+              <div className="ao-skel" style={{ height: 48 }} />
+              <div className="ao-skel" style={{ height: 48 }} />
+            </div>
           ) : filteredPlayers.length === 0 ? (
             <div className="ao-empty">
               {t('No players found.', 'لا يوجد لاعبون.')}{' '}
@@ -688,7 +721,11 @@ export default function OwnerBillingApp({
         subtitle={selectedPayer ? `${t('Payer', 'الدافع')}: ${selectedPayer.name}` : t('Select or grant a payer', 'اختر أو فعّل دافعاً')}
       >
         {detailLoading ? (
-          <div className="ao-empty">{t('Loading statement…', 'جارٍ تحميل الكشف…')}</div>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div className="ao-skel" style={{ height: 64 }} />
+            <div className="ao-skel" style={{ height: 52 }} />
+            <div className="ao-skel" style={{ height: 52 }} />
+          </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* Payers selector & grant */}

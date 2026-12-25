@@ -133,7 +133,15 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
         if (parsed?.operation) setPendingOp(parsed.operation);
       }
     } catch { /* ignore */ }
-    return () => { mounted.current = false; };
+    const errText = (code: string) => ({
+    sign_in_required: t('Session expired. Sign in again.', 'انتهت الجلسة. سجّل الدخول مجدداً.'),
+    denied: t('Plan settings access is unavailable.', 'الوصول إلى إعدادات الخطة غير متاح.'),
+    invalid: t('Check the entered details and try again.', 'تحقق من البيانات المدخلة وحاول مجدداً.'),
+    conflict: t('This record changed elsewhere. Refresh and review.', 'تغير السجل في مكان آخر. حدّث للمراجعة.'),
+    unknown: t('Outcome unknown. Reconcile the original operation before retrying.', 'النتيجة غير معروفة. طابق العملية الأصلية.'),
+  })[code] ?? t('Could not complete the plan request. Try again.', 'تعذر إتمام الطلب. حاول مجدداً.');
+
+  return () => { mounted.current = false; };
   }, [storageKey]);
 
   const load = useCallback(async () => {
@@ -223,6 +231,14 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
   const resources = ctx?.capacity?.resources;
   const allExportScopes = ['players', 'guardians', 'attendance', 'schedules', 'billing', 'staff', 'notes', 'media_manifest'];
 
+  const errText = (code: string) => ({
+    sign_in_required: t('Session expired. Sign in again.', 'انتهت الجلسة. سجّل الدخول مجدداً.'),
+    denied: t('Plan settings access is unavailable.', 'الوصول إلى إعدادات الخطة غير متاح.'),
+    invalid: t('Check the entered details and try again.', 'تحقق من البيانات المدخلة وحاول مجدداً.'),
+    conflict: t('This record changed elsewhere. Refresh and review.', 'تغير السجل في مكان آخر. حدّث للمراجعة.'),
+    unknown: t('Outcome unknown. Reconcile the original operation before retrying.', 'النتيجة غير معروفة. طابق العملية الأصلية.'),
+  })[code] ?? t('Could not complete the plan request. Try again.', 'تعذر إتمام الطلب. حاول مجدداً.');
+
   return (
     <>
       <div className="ao-page-head">
@@ -291,13 +307,17 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
 
       {error && (
         <div className="ao-alert" role="alert">
-          <span>{error}</span>
+          <span>{errText(error)}</span>
           <button type="button" className="ao-btn" onClick={() => setError('')}>{t('Dismiss', 'إغلاق')}</button>
         </div>
       )}
 
       {loading ? (
-        <div className="ao-card"><div className="ao-empty">{t('Loading platform plan…', 'جارٍ تحميل خطة المنصة…')}</div></div>
+        <div className="ao-card" style={{ display: 'grid', gap: 10 }}>
+          <div className="ao-skel" style={{ height: 52 }} />
+          <div className="ao-skel" style={{ height: 52 }} />
+          <div className="ao-skel" style={{ height: 52 }} />
+        </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
           {/* Quotas & Capacity */}
@@ -315,7 +335,15 @@ export default function OwnerPlatformPlanApp({ locale, academy }: { locale: stri
                   const isStorage = key === 'storage';
                   const usedLabel = isStorage ? formatBytes(used) : String(used);
                   const effLabel = eff > 0 ? (isStorage ? formatBytes(eff) : String(eff)) : '∞';
-                  return (
+                  const errText = (code: string) => ({
+    sign_in_required: t('Session expired. Sign in again.', 'انتهت الجلسة. سجّل الدخول مجدداً.'),
+    denied: t('Plan settings access is unavailable.', 'الوصول إلى إعدادات الخطة غير متاح.'),
+    invalid: t('Check the entered details and try again.', 'تحقق من البيانات المدخلة وحاول مجدداً.'),
+    conflict: t('This record changed elsewhere. Refresh and review.', 'تغير السجل في مكان آخر. حدّث للمراجعة.'),
+    unknown: t('Outcome unknown. Reconcile the original operation before retrying.', 'النتيجة غير معروفة. طابق العملية الأصلية.'),
+  })[code] ?? t('Could not complete the plan request. Try again.', 'تعذر إتمام الطلب. حاول مجدداً.');
+
+  return (
                     <div key={key}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
                         <span style={{ textTransform: 'capitalize' }}>{key}</span>

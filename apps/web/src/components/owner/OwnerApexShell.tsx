@@ -37,6 +37,10 @@ const OWNER_NAV: OwnerNavItem[] = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>,
   },
   {
+    key: 'attendance', seg: 'attendance/scan', labelEn: 'Attendance & QR', labelAr: 'الحضور وQR', group: 'day',
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>,
+  },
+  {
     key: 'players', seg: 'players', labelEn: 'Players', labelAr: 'اللاعبون', group: 'people',
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>,
   },
@@ -167,9 +171,26 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
 
   const rest = pathname.slice(base.length).replace(/^\//, '');
   const activeKey =
-    OWNER_NAV.find(i => rest === i.seg || rest.startsWith(`${i.seg}/`))?.key ??
-    (rest.startsWith('attendance') ? 'calendar' : rest.startsWith('class-media') ? 'gallery' : rest.startsWith('commercial') ? 'platform-plan' : 'home');
+    OWNER_NAV.find(i => rest === i.seg || rest.startsWith(`${i.seg}/`) || (i.key === 'attendance' && (rest === 'attendance' || rest.startsWith('attendance/'))))?.key ??
+    (rest.startsWith('class-media') ? 'gallery' : rest.startsWith('commercial') ? 'platform-plan' : 'home');
   const activeItem = OWNER_NAV.find(i => i.key === activeKey) ?? OWNER_NAV[0];
+
+  // Derive 3rd-level breadcrumb & back link for nested sub-routes
+  const subCrumb = (() => {
+    if (/^programs\/[^/]+\/publish$/.test(rest)) return { label: t('Publish dates', 'نشر التواريخ'), backHref: `${base}/programs` };
+    if (/^programs\/[^/]+\/plan$/.test(rest)) return { label: t('Plan roster', 'تخطيط القائمة'), backHref: `${base}/programs` };
+    if (/^programs\/[^/]+\/[^/]+\/change$/.test(rest)) return { label: t('Session change', 'تغيير الحصة'), backHref: `${base}/programs` };
+    if (/^programs\/[^/]+\/[^/]+$/.test(rest)) return { label: t('Date plan', 'تخطيط اليوم'), backHref: `${base}/programs` };
+    if (/^programs\/[^/]+$/.test(rest)) return { label: t('Program details', 'تفاصيل البرنامج'), backHref: `${base}/programs` };
+    if (/^players\/[^/]+\/guardians$/.test(rest)) return { label: t('Guardians & visibility', 'أولياء الأمور والصلاحيات'), backHref: `${base}/players` };
+    if (/^players\/[^/]+\/card$/.test(rest)) return { label: t('Member card', 'بطاقة العضو'), backHref: `${base}/players` };
+    if (/^players\/[^/]+$/.test(rest)) return { label: t('Player profile', 'ملف اللاعب'), backHref: `${base}/players` };
+    if (rest === 'attendance/corrections') return { label: t('Corrections', 'التصحيحات'), backHref: `${base}/attendance/scan` };
+    if (rest === 'attendance/settings') return { label: t('Settings', 'الإعدادات'), backHref: `${base}/attendance/scan` };
+    if (/^attendance\/[^/]+$/.test(rest) && rest !== 'attendance/scan') return { label: t('Live register', 'سجل الحضور'), backHref: `${base}/calendar` };
+    if (/^class-media\/[^/]+$/.test(rest)) return { label: t('Class album', 'ألبوم الحصة'), backHref: `${base}/gallery` };
+    return null;
+  })();
   const otherLocale = ar ? 'en' : 'ar';
   const languageHref = `${pathname.replace(new RegExp(`^/${locale}`), `/${otherLocale}`)}${searchAndHash}`;
 
@@ -237,14 +258,6 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
         </nav>
 
         <div className="ao-rail-footer">
-          <div className="ao-rail-utils">
-            <button type="button" className="ao-rail-btn" onClick={toggleTheme}>
-              {dark ? '☀' : '◐'} {t('Theme', 'المظهر')}
-            </button>
-            <a className="ao-rail-btn" href={languageHref}>
-              🌐 {ar ? 'EN' : 'عربي'}
-            </a>
-          </div>
           {account && <div className="ao-rail-account">{account}</div>}
         </div>
       </aside>
@@ -252,8 +265,22 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
       <div className="ao-main">
         <header className="ao-topbar">
           <div className="ao-topbar-left">
+            {subCrumb && (
+              <Link href={subCrumb.backHref} className="ao-top-pill" style={{ paddingInline: 9 }}>
+                {ar ? '→' : '←'}
+              </Link>
+            )}
             <span className="ao-crumb"><bdi>{academyName}</bdi> /</span>
-            <span className="ao-topbar-title">{t(activeItem.labelEn, activeItem.labelAr)}</span>
+            {subCrumb ? (
+              <>
+                <Link href={subCrumb.backHref} className="ao-crumb" style={{ textDecoration: 'none' }}>
+                  {t(activeItem.labelEn, activeItem.labelAr)} /
+                </Link>
+                <span className="ao-topbar-title">{subCrumb.label}</span>
+              </>
+            ) : (
+              <span className="ao-topbar-title">{t(activeItem.labelEn, activeItem.labelAr)}</span>
+            )}
           </div>
           <div className="ao-topbar-right">
             <button type="button" className="ao-top-pill" onClick={toggleTheme} aria-label={t('Toggle theme', 'تبديل المظهر')}>

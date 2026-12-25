@@ -65,11 +65,14 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<CalendarSession | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (forceFresh = false) => {
+    if (!data) setLoading(true);
     setError('');
     try {
-      const payload = await fetchExperience<OwnerHomePayload>({ action: 'owner_home', academy });
+      const ac = new AbortController();
+      const payload = subject
+        ? await reader.read<OwnerHomePayload>('owner', '/api/experience', { action: 'owner_home' }, ac.signal, { forceFresh })
+        : await fetchExperience<OwnerHomePayload>({ action: 'owner_home', academy });
       setData(payload);
       if (payload.context?.academy_name) {
         window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: payload.context.academy_name }));
@@ -79,11 +82,12 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [academy]);
+  }, [academy, data, reader, subject]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [academy]);
 
   const todayItems: CalendarSession[] = data?.panels?.today?.items ?? [];
   const publishedToday = todayItems.filter(s => s.state !== 'cancelled' && s.published);
@@ -98,7 +102,10 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
     if (task.kind === 'correction') return `${base}/attendance/corrections`;
     if (task.kind === 'publication' && task.program) return `${base}/programs/${task.program}/publish`;
     if (task.kind === 'program' && task.program) return `${base}/programs/${task.program}`;
-    if (task.kind === 'feedback') return `${base}/development`;
+    if (task.kind === 'feedback') {
+      if (task.event && task.player) return `${base}/development?event=${task.event}&player=${task.player}`;
+      return `${base}/development`;
+    }
     return `${base}/calendar`;
   };
 
@@ -119,7 +126,7 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
           </p>
         </div>
         <div className="ao-actions">
-          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load()}>
+          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(true)}>
             {t('Refresh', 'تحديث')}
           </button>
           <Link href={`${base}/calendar`} className="ao-btn ao-btn--primary">
@@ -183,29 +190,29 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
               )}
             </div>
 
-            <div className="ao-kpi ao-kpi--lilac">
+            <Link href={`${base}/calendar?view=day`} className="ao-kpi ao-kpi--lilac" style={{ textDecoration: 'none' }}>
               <span className="ao-kpi-lbl">{t("Today's sessions", 'حصص اليوم')}</span>
               <div className="ao-kpi-val"><bdi>{todayItems.length}</bdi></div>
               <span className="ao-kpi-sub">{publishedToday.length} {t('published', 'منشورة')}</span>
-            </div>
+            </Link>
 
-            <div className="ao-kpi ao-kpi--champagne">
+            <Link href={`${base}/calendar?filter=missing`} className="ao-kpi ao-kpi--champagne" style={{ textDecoration: 'none' }}>
               <span className="ao-kpi-lbl">{t('Missing register', 'سجل مفقود')}</span>
               <div className="ao-kpi-val"><bdi>{missingRegister.length}</bdi></div>
               <span className="ao-kpi-sub">{t('Started · unmarked', 'بدأت ولم تُسجّل')}</span>
-            </div>
+            </Link>
 
-            <div className="ao-kpi ao-kpi--glacier">
+            <Link href={`${base}/calendar?filter=draft`} className="ao-kpi ao-kpi--glacier" style={{ textDecoration: 'none' }}>
               <span className="ao-kpi-lbl">{t('Unpublished / draft', 'مسودات')}</span>
               <div className="ao-kpi-val"><bdi>{draftToday.length}</bdi></div>
               <span className="ao-kpi-sub">{t('Not visible to families', 'غير مرئية للأسر')}</span>
-            </div>
+            </Link>
 
-            <div className="ao-kpi ao-kpi--mint">
+            <Link href={`${base}/development`} className="ao-kpi ao-kpi--mint" style={{ textDecoration: 'none' }}>
               <span className="ao-kpi-lbl">{t('Pending tasks', 'مهام معلّقة')}</span>
               <div className="ao-kpi-val"><bdi>{allTasks.length}</bdi></div>
               <span className="ao-kpi-sub">{t('Across operations', 'عبر العمليات')}</span>
-            </div>
+            </Link>
           </div>
 
           <div className="ao-split">

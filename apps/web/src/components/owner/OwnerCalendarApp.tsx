@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useOwnerWorkspaceDevice } from '../owner-workspace-device';
@@ -39,6 +40,8 @@ async function fetchExperience<T>(body: Record<string, unknown>): Promise<T> {
 export default function OwnerCalendarApp({ locale, academy, anchor, prepared = false }: Props) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const subject = useWorkspaceSubject() ?? '';
   const reader = useWorkspaceReadOwner(subject, academy);
   const base = `/${locale}/workspace/${academy}`;
@@ -51,11 +54,27 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
     anchor,
   });
 
-  const [mode, setMode] = useState<CalMode>('month');
-  const [periodAnchor, setPeriodAnchor] = useState<string>(isCivilDay(anchor) ? anchor : '');
-  const [selectedDay, setSelectedDay] = useState<string | null>(isCivilDay(anchor) ? anchor : null);
-  const [filter, setFilter] = useState<ExceptionFilter>('all');
+  const urlView = searchParams.get('view');
+  const urlFilter = searchParams.get('filter');
+  const urlDate = searchParams.get('date');
+  const [mode, setModeState] = useState<CalMode>(urlView === 'week' || urlView === 'day' ? urlView : 'month');
+  const [periodAnchor, setPeriodAnchor] = useState<string>(isCivilDay(urlDate) ? urlDate : isCivilDay(anchor) ? anchor : '');
+  const [selectedDay, setSelectedDay] = useState<string | null>(isCivilDay(urlDate) ? urlDate : isCivilDay(anchor) ? anchor : null);
+  const [filter, setFilterState] = useState<ExceptionFilter>(
+    urlFilter === 'missing' || urlFilter === 'draft' || urlFilter === 'cancelled' ? urlFilter : 'all',
+  );
   const [query, setQuery] = useState('');
+
+  const syncUrl = useCallback((nextMode: CalMode, nextFilter: ExceptionFilter, nextDate?: string | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('view', nextMode);
+    if (nextFilter !== 'all') params.set('filter', nextFilter); else params.delete('filter');
+    if (nextDate && isCivilDay(nextDate)) params.set('date', nextDate); else params.delete('date');
+    router.replace(`${base}/calendar?${params.toString()}`, { scroll: false });
+  }, [base, router, searchParams]);
+
+  const setMode = (next: CalMode) => { setModeState(next); syncUrl(next, filter, selectedDay); };
+  const setFilter = (next: ExceptionFilter) => { setFilterState(next); syncUrl(mode, next, selectedDay); };
 
   const [projection, setProjection] = useState<CalendarProjection | null>(null);
   const [items, setItems] = useState<CalendarSession[]>([]);
@@ -231,6 +250,9 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
             {t('Today', 'اليوم')}
           </button>
           <button type="button" className="ao-btn ao-btn--sm" aria-label={t('Next period', 'الفترة التالية')} onClick={() => shiftPeriod(1)}>›</button>
+          <Link href={`${base}/programs`} className="ao-btn ao-btn--primary ao-btn--sm">
+            {t('Programs →', 'البرامج ←')}
+          </Link>
         </div>
       </header>
 

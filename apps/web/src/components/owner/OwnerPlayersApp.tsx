@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useWorkspaceSubject } from '../workspace-runtime';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import OwnerDrawer from './OwnerDrawer';
@@ -16,6 +16,26 @@ type PlayerRow = {
   contact_email?: string;
   alternate_name?: string;
   academy_member_number?: string;
+};
+
+type PrivateProfile = {
+  legacyId?: string | null;
+  address?: string | null;
+  schoolName?: string | null;
+  nationalId?: string | null;
+  medicalNotes?: string | null;
+  dateOfBirth?: string | null;
+  primaryPhone?: string | null;
+  emergencyName?: string | null;
+  emergencyPhone?: string | null;
+};
+
+type LinkedGuardian = {
+  id: string;
+  recipient: string;
+  state: string;
+  training_enabled?: boolean;
+  development_enabled?: boolean;
 };
 
 type PeoplePage = {
@@ -60,6 +80,7 @@ export default function OwnerPlayersApp({
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const subject = useWorkspaceSubject() ?? 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
   const storageKey = `academyos:owner-people:${subject}:${academy}`;
@@ -74,9 +95,13 @@ export default function OwnerPlayersApp({
   const [error, setError] = useState('');
 
   const [selectedId, setSelectedId] = useState<string | null>(initialPlayer ?? null);
-  const [inspectorTab, setInspectorTab] = useState<'overview' | 'actions'>('overview');
+  const [inspectorTab, setInspectorTab] = useState<'overview' | 'guardians' | 'actions'>('overview');
   const [editName, setEditName] = useState('');
   const [editAltName, setEditAltName] = useState('');
+  const [privateDetails, setPrivateDetails] = useState<PrivateProfile | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [guardians, setGuardians] = useState<LinkedGuardian[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   // Register drawer (2-step with duplicate candidate check)
   const [createOpen, setCreateOpen] = useState(false);
@@ -89,20 +114,26 @@ export default function OwnerPlayersApp({
 
   const [pendingOp, setPendingOp] = useState<string | null>(null);
 
-  const load = useCallback(async (append = false, searchOverride?: string, modeOverride?: 'active' | 'archived') => {
+  const load = useCallback(async (append = false, searchOverride?: string, modeOverride?: 'active' | 'archived', forceFresh = false) => {
     const activeMode = modeOverride ?? listMode;
     const activeQuery = (searchOverride ?? query).trim();
     if (activeQuery.length === 1) return; // server validator rejects 1-char NFKC query
-    setLoading(true);
+    if (!append && items.length === 0) setLoading(true);
     setError('');
     try {
       const after = append ? items.at(-1)?.id : undefined;
-      const data = await peopleApi<PeoplePage>({
-        action: activeMode === 'archived' ? 'archivedList' : 'list',
-        academy,
-        query: activeQuery,
-        ...(after ? { after } : {}),
-      });
+      const ac = new AbortController();
+      const data = await readOwner.read<PeoplePage>(
+        'owner',
+        '/api/people',
+        {
+          action: activeMode === 'archived' ? 'archivedList' : 'list',
+          query: activeQuery,
+          ...(after ? { after } : {}),
+        },
+        ac.signal,
+        { forceFresh: forceFresh || append },
+      );
       setItems(prev => (append ? [...prev, ...data.items] : data.items));
       setMore(Boolean(data.more));
       setMeta({ academy_name: data.academy_name, branch_id: data.branch_id, branch_name: data.branch_name, revision: data.revision });
@@ -114,7 +145,51 @@ export default function OwnerPlayersApp({
     } finally {
       setLoading(false);
     }
-  }, [academy, items, listMode, query]);
+  }, [items, listMode, query, readOwner]);
+
+  const inspectPlayer = useCallback(async (p: PlayerRow) => {
+    setSelectedId(p.id);
+    setInspectorTab('overview');
+    setEditName(p.display_name);
+    setEditAltName(p.alternate_name ?? '');
+    setPrivateDetails(null);
+    setPhotoUrl(null);
+    setGuardians([]);
+    setDetailLoading(true);
+    try {
+      const ac = new AbortController();
+      const [privRes, photoRes, guardRes] = await Promise.allSettled([
+        peopleApi<{ fields?: PrivateProfile } & PrivateProfile>({
+          action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
+          academy,
+          player: p.id,
+        }),
+        peopleApi<{ image?: string | null; photo_base64?: string | null }>({
+          action: 'privatePhoto',
+          academy,
+          player: p.id,
+        }),
+        readOwner.read<{ items?: LinkedGuardian[] }>(
+          'owner',
+          '/api/guardians',
+          { action: 'owner-list', player: p.id },
+          ac.signal,
+        ),
+      ]);
+      if (privRes.status === 'fulfilled' && privRes.value) {
+        setPrivateDetails((privRes.value.fields ?? privRes.value) as PrivateProfile);
+      }
+      if (photoRes.status === 'fulfilled' && photoRes.value) {
+        const img = photoRes.value.image ?? photoRes.value.photo_base64 ?? null;
+        if (img) setPhotoUrl(img.startsWith('data:') ? img : `data:image/jpeg;base64,${img}`);
+      }
+      if (guardRes.status === 'fulfilled' && Array.isArray(guardRes.value?.items)) {
+        setGuardians(guardRes.value.items);
+      }
+    } finally {
+      setDetailLoading(false);
+    }
+  }, [academy, lifecycleTrial, readOwner]);
 
   useEffect(() => {
     void load(false, '', listMode);
@@ -350,12 +425,7 @@ export default function OwnerPlayersApp({
                   key={p.id}
                   type="button"
                   className="ao-row"
-                  onClick={() => {
-                    setSelectedId(p.id);
-                    setInspectorTab('overview');
-                    setEditName(p.display_name);
-                    setEditAltName(p.alternate_name ?? '');
-                  }}
+                  onClick={() => void inspectPlayer(p)}
                 >
                   <div>
                     <div className="ao-row-title">
@@ -411,7 +481,10 @@ export default function OwnerPlayersApp({
           <>
             <div className="ao-tabs" role="tablist">
               <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'overview'} onClick={() => setInspectorTab('overview')}>
-                {t('Overview', 'نظرة عامة')}
+                {t('Profile', 'الملف')}
+              </button>
+              <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'guardians'} onClick={() => setInspectorTab('guardians')}>
+                {t('Guardians', 'أولياء الأمور')} ({guardians.length})
               </button>
               <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'actions'} onClick={() => setInspectorTab('actions')}>
                 {t('Actions', 'إجراءات')}
@@ -419,11 +492,53 @@ export default function OwnerPlayersApp({
             </div>
 
             {inspectorTab === 'overview' ? (
-              <div className="ao-kv-grid">
-                <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{selected.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}</div></div>
-                <div className="ao-kv"><div className="ao-kv-k">{t('Member #', 'رقم العضو')}</div><div className="ao-kv-v"><bdi>{selected.academy_member_number ?? '—'}</bdi></div></div>
-                <div className="ao-kv"><div className="ao-kv-k">{t('Alternate name', 'الاسم البديل')}</div><div className="ao-kv-v"><bdi>{selected.alternate_name || '—'}</bdi></div></div>
-                <div className="ao-kv"><div className="ao-kv-k">{t('Contact', 'التواصل')}</div><div className="ao-kv-v"><bdi>{selected.contact_email || '—'}</bdi></div></div>
+              <div style={{ display: 'grid', gap: 12 }}>
+                {photoUrl && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <img src={photoUrl} alt={selected.display_name} style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', border: '1px solid var(--ao-border)' }} />
+                    <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>{t('Verified academy member photo', 'صورة العضو المعتمدة')}</div>
+                  </div>
+                )}
+                <div className="ao-kv-grid">
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{selected.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}</div></div>
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Member #', 'رقم العضو')}</div><div className="ao-kv-v"><bdi>{selected.academy_member_number ?? '—'}</bdi></div></div>
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Alternate name', 'الاسم البديل')}</div><div className="ao-kv-v"><bdi>{selected.alternate_name || '—'}</bdi></div></div>
+                  <div className="ao-kv"><div className="ao-kv-k">{t('Contact', 'التواصل')}</div><div className="ao-kv-v"><bdi>{selected.contact_email || '—'}</bdi></div></div>
+                </div>
+                {detailLoading ? (
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    <div className="ao-skel" style={{ height: 48 }} />
+                    <div className="ao-skel" style={{ height: 48 }} />
+                  </div>
+                ) : privateDetails && (
+                  <div className="ao-kv-grid">
+                    {privateDetails.dateOfBirth && <div className="ao-kv"><div className="ao-kv-k">{t('Date of birth', 'تاريخ الميلاد')}</div><div className="ao-kv-v"><bdi>{privateDetails.dateOfBirth}</bdi></div></div>}
+                    {privateDetails.primaryPhone && <div className="ao-kv"><div className="ao-kv-k">{t('Phone', 'الهاتف')}</div><div className="ao-kv-v"><bdi>{privateDetails.primaryPhone}</bdi></div></div>}
+                    {privateDetails.schoolName && <div className="ao-kv"><div className="ao-kv-k">{t('School', 'المدرسة')}</div><div className="ao-kv-v">{privateDetails.schoolName}</div></div>}
+                    {privateDetails.emergencyName && <div className="ao-kv"><div className="ao-kv-k">{t('Emergency', 'الطوارئ')}</div><div className="ao-kv-v">{privateDetails.emergencyName}{privateDetails.emergencyPhone ? ` · ${privateDetails.emergencyPhone}` : ''}</div></div>}
+                    {privateDetails.medicalNotes && <div className="ao-kv" style={{ gridColumn: '1 / -1' }}><div className="ao-kv-k">{t('Medical notes', 'ملاحظات طبية')}</div><div style={{ fontSize: 12.5, marginTop: 4 }}>{privateDetails.medicalNotes}</div></div>}
+                  </div>
+                )}
+              </div>
+            ) : inspectorTab === 'guardians' ? (
+              <div style={{ display: 'grid', gap: 10 }}>
+                {detailLoading ? (
+                  <div className="ao-skel" style={{ height: 64 }} />
+                ) : guardians.length === 0 ? (
+                  <div className="ao-empty" style={{ padding: 14 }}>{t('No guardians linked to this player yet.', 'لا يوجد أولياء أمور مرتبطون بهذا اللاعب بعد.')}</div>
+                ) : (
+                  guardians.map(g => (
+                    <div key={g.id} className="ao-kv" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 13 }}><bdi>{g.recipient}</bdi></div>
+                        <div style={{ fontSize: 11.5, color: 'var(--ao-muted)', marginTop: 2 }}>
+                          {t('Training', 'التدريب')}: {g.training_enabled ? t('On', 'مفعّل') : t('Off', 'متوقف')} · {t('Progress', 'التطور')}: {g.development_enabled ? t('On', 'مفعّل') : t('Off', 'متوقف')}
+                        </div>
+                      </div>
+                      <span className={`ao-pill ${g.state === 'active' || g.state === 'accepted' ? 'ao-pill--ok' : 'ao-pill--warn'}`}>{g.state}</span>
+                    </div>
+                  ))
+                )}
               </div>
             ) : (
               <div style={{ display: 'grid', gap: 14 }}>

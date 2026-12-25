@@ -1,7 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useWorkspaceSubject } from '../workspace-runtime';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import OwnerDrawer from './OwnerDrawer';
@@ -49,7 +50,9 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const subject = useWorkspaceSubject() ?? 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
+  const base = `/${locale}/workspace/${academy}`;
   const storageKey = `academyos:owner-staff:${subject}:${academy}`;
 
   const [items, setItems] = useState<Appointment[]>([]);
@@ -71,16 +74,19 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
   const [confirmKind, setConfirmKind] = useState<'end' | 'revoke' | null>(null);
   const [pendingOp, setPendingOp] = useState<string | null>(null);
 
-  const load = useCallback(async (append = false) => {
-    setLoading(true);
+  const load = useCallback(async (append = false, forceFresh = false) => {
+    if (!append && items.length === 0) setLoading(true);
     setError('');
     try {
       const after = append ? items.at(-1)?.id : undefined;
-      const data = await trainersApi<OwnerListPayload>({
-        action: 'owner-list',
-        academy,
-        ...(after ? { after } : {}),
-      });
+      const ac = new AbortController();
+      const data = await readOwner.read<OwnerListPayload>(
+        'owner',
+        '/api/trainers',
+        { action: 'owner-list', ...(after ? { after } : {}) },
+        ac.signal,
+        { forceFresh: forceFresh || append },
+      );
       const next = Array.isArray(data.items) ? data.items : [];
       setItems(prev => (append ? [...prev, ...next] : next));
       setMore(Boolean(data.more));
@@ -90,7 +96,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [academy, items]);
+  }, [items, readOwner]);
 
   useEffect(() => {
     void load(false);
@@ -332,6 +338,11 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
         subtitle={selected?.recipient}
         dir={ar ? 'rtl' : 'ltr'}
         closeLabel={t('Close', 'إغلاق')}
+        footer={selected ? (
+          <Link href={`${base}/trainer-compensation`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
+            {t('Open Trainer Pay & Coverage →', 'فتح مستحقات وتغطية المدرب ←')}
+          </Link>
+        ) : undefined}
       >
         {selected && (
           <>

@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useWorkspaceSubject } from '../workspace-runtime';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import type {
   ProgramContext,
+  ProgramDate,
   ProgramDefinition,
   ProgramRecord,
   ProgramReviewReceipt,
@@ -50,6 +51,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const subject = useWorkspaceSubject() ?? 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
   const storageKey = `academyos:owner-programs:${subject}:${academy}`;
@@ -61,6 +63,8 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedDates, setSelectedDates] = useState<ProgramDate[]>([]);
+  const [datesLoading, setDatesLoading] = useState(false);
 
   // Create program 2-step drawer
   const [createOpen, setCreateOpen] = useState(false);
@@ -81,16 +85,19 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
     ? ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
     : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  const load = useCallback(async (append = false) => {
-    setLoading(true);
+  const load = useCallback(async (append = false, forceFresh = false) => {
+    if (!append && items.length === 0) setLoading(true);
     setError('');
     try {
       const after = append ? items.at(-1)?.id : undefined;
-      const data = await programsApi<ProgramsListPayload>({
-        action: 'list',
-        academy,
-        ...(after ? { after } : {}),
-      });
+      const ac = new AbortController();
+      const data = await readOwner.read<ProgramsListPayload>(
+        'owner',
+        '/api/programs',
+        { action: 'list', ...(after ? { after } : {}) },
+        ac.signal,
+        { forceFresh: forceFresh || append },
+      );
       setCtx(data.context);
       setItems(prev => (append ? [...prev, ...data.items] : data.items));
       setMore(Boolean(data.more));
@@ -105,7 +112,27 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [academy, items, progSportId]);
+  }, [items, progSportId, readOwner]);
+
+  const inspectProgram = useCallback(async (id: string) => {
+    setSelectedId(id);
+    setSelectedDates([]);
+    setDatesLoading(true);
+    try {
+      const ac = new AbortController();
+      const res = await readOwner.read<{ dates?: ProgramDate[] }>(
+        'owner',
+        '/api/programs',
+        { action: 'read', program: id, window: 0 },
+        ac.signal,
+      );
+      setSelectedDates(Array.isArray(res?.dates) ? res.dates : []);
+    } catch {
+      setSelectedDates([]);
+    } finally {
+      setDatesLoading(false);
+    }
+  }, [readOwner]);
 
   useEffect(() => {
     void load(false);
@@ -298,7 +325,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
           ) : (
             <div className="ao-list">
               {items.map(p => (
-                <button key={p.id} type="button" className="ao-row" onClick={() => setSelectedId(p.id)}>
+                <button key={p.id} type="button" className="ao-row" onClick={() => void inspectProgram(p.id)}>
                   <div>
                     <div className="ao-row-title"><bdi>{p.definition.name}</bdi></div>
                     <div className="ao-row-sub">
@@ -350,6 +377,8 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
             <div className="ao-kv-grid">
               <div className="ao-kv"><div className="ao-kv-k">{t('State', 'الحالة')}</div><div className="ao-kv-v">{selected.state}</div></div>
               <div className="ao-kv"><div className="ao-kv-k">{t('Sessions', 'الحصص')}</div><div className="ao-kv-v"><bdi>{selected.prepared} / {selected.total}</bdi></div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Sport', 'الرياضة')}</div><div className="ao-kv-v">{ar ? (selected.sport_name_ar ?? selected.sport_name ?? '—') : (selected.sport_name ?? '—')}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Timezone', 'المنطقة الزمنية')}</div><div className="ao-kv-v"><bdi>{selected.timezone}</bdi></div></div>
             </div>
             <div className="ao-kv" style={{ display: 'grid', gap: 6 }}>
               <div className="ao-kv-k">{t('Weekly schedule rules', 'قواعد الجدول الأسبوعي')}</div>
@@ -359,6 +388,49 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
                   <span><bdi>{r.start} – {r.end}</bdi></span>
                 </div>
               ))}
+            </div>
+            <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div className="ao-kv-k">{t('Scheduled dates (Window 1)', 'التواريخ المجدولة (النافذة 1)')}</div>
+                <span style={{ fontSize: 11, color: 'var(--ao-muted)' }}><bdi>{selectedDates.length}</bdi></span>
+              </div>
+              {datesLoading ? (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <div className="ao-skel" style={{ height: 34 }} />
+                  <div className="ao-skel" style={{ height: 34 }} />
+                </div>
+              ) : selectedDates.length === 0 ? (
+                <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>{t('No dates prepared in this window yet.', 'لا توجد تواريخ جاهزة في هذه النافذة بعد.')}</div>
+              ) : (
+                <div style={{ display: 'grid', gap: 6, maxHeight: 240, overflowY: 'auto' }}>
+                  {selectedDates.map(d => (
+                    <Link
+                      key={d.date}
+                      href={`${base}/programs/${selected.id}/${d.date}`}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '8px 10px',
+                        borderRadius: 9,
+                        border: '1px solid var(--ao-border)',
+                        background: 'var(--ao-surface)',
+                        textDecoration: 'none',
+                        color: 'inherit',
+                        fontSize: 12.5,
+                      }}
+                    >
+                      <div>
+                        <strong style={{ textDecoration: d.canceled ? 'line-through' : undefined }}><bdi>{d.date}</bdi></strong>
+                        <span style={{ color: 'var(--ao-muted)', marginInlineStart: 8 }}><bdi>{d.start}–{d.end}</bdi></span>
+                      </div>
+                      <span className={`ao-pill ${d.canceled ? 'ao-pill--bad' : 'ao-pill--info'}`}>
+                        {d.canceled ? t('Cancelled', 'ملغى') : t('Plan →', 'تخطيط ←')}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
             {selected.state !== 'ready' && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

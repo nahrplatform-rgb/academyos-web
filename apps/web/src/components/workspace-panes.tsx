@@ -146,30 +146,29 @@ export default function WorkspacePanes({
   }
   if (plain) return <>{children}</>;
   if (insideOwnerApex) {
-    const showDrawer = Boolean(selected || task);
+    const showInspector = Boolean(selected || task);
     return (
-      <div className="ao-subpage">
-        {paneActions && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>{paneActions}</div>}
-        <div>{children}</div>
-        {showDrawer && (
-          <>
-            <div className="ao-drawer-backdrop" aria-hidden="true" onClick={back} />
-            <aside
-              id={inspectorId}
-              className="ao-drawer"
-              role="dialog"
-              aria-modal="true"
-              aria-label={title}
-              dir={arabic ? 'rtl' : 'ltr'}
-            >
-              <header className="ao-drawer-head">
-                <div style={{ minInlineSize: 0 }}>
-                  <h2 ref={heading} tabIndex={-1}>{title}</h2>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {canForward && onForward && (
-                    <button type="button" className="ao-btn ao-btn--sm" disabled={blocked} onClick={onForward}>→</button>
-                  )}
+      <div className={`ao-subpage-split${showInspector ? ' ao-subpage-split--open' : ''}`}>
+        <div className="ao-subpage">
+          {paneActions && <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 4 }}>{paneActions}</div>}
+          {children}
+        </div>
+        {showInspector && (
+          <aside
+            id={inspectorId}
+            className="ao-subpage-inspector"
+            aria-label={title}
+            dir={arabic ? 'rtl' : 'ltr'}
+          >
+            <header className="ao-drawer-head">
+              <div style={{ minInlineSize: 0 }}>
+                <h2 ref={heading} tabIndex={-1}>{title}</h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {canForward && onForward && (
+                  <button type="button" className="ao-btn ao-btn--sm" disabled={blocked} onClick={onForward}>→</button>
+                )}
+                {onBack && (
                   <button
                     type="button"
                     className="ao-btn ao-btn--ghost ao-btn--sm"
@@ -179,25 +178,25 @@ export default function WorkspacePanes({
                   >
                     ×
                   </button>
-                </div>
-              </header>
-              <div className="ao-drawer-body">
-                {history && history.length > 0 && (
-                  <nav style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 12, color: 'var(--ao-muted)' }}>
-                    {history.map((item, idx) => (
-                      <span key={item.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        {idx > 0 && <span aria-hidden="true">/</span>}
-                        <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" disabled={blocked} onClick={item.onSelect}>
-                          {item.label}
-                        </button>
-                      </span>
-                    ))}
-                  </nav>
                 )}
-                {inspector}
               </div>
-            </aside>
-          </>
+            </header>
+            <div className="ao-drawer-body">
+              {history && history.length > 0 && (
+                <nav style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 12, color: 'var(--ao-muted)' }}>
+                  {history.map((item, idx) => (
+                    <span key={item.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                      {idx > 0 && <span aria-hidden="true">/</span>}
+                      <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" disabled={blocked} onClick={item.onSelect}>
+                        {item.label}
+                      </button>
+                    </span>
+                  ))}
+                </nav>
+              )}
+              {inspector}
+            </div>
+          </aside>
         )}
       </div>
     );

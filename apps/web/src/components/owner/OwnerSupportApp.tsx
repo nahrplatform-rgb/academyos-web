@@ -61,11 +61,18 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    const errText = (code: string) => ({
+    denied: t('Support access is unavailable.', 'الوصول إلى الدعم غير متاح.'),
+    invalid: t('Check the subject and message and try again.', 'تحقق من الموضوع والرسالة وحاول مجدداً.'),
+    conflict: t('This ticket changed elsewhere. Refresh and review.', 'تغيرت التذكرة في مكان آخر. حدّث للمراجعة.'),
+    stale: t('This ticket was updated elsewhere. Reloaded latest state.', 'تُحدّثت التذكرة في مكان آخر.'),
+  })[code] ?? t('Could not complete support request. Try again.', 'تعذر إتمام طلب الدعم. حاول مجدداً.');
+
+  return () => { mounted.current = false; };
   }, []);
 
-  const loadTickets = useCallback(async () => {
-    setLoading(true);
+  const loadTickets = useCallback(async (forceFresh = false) => {
+    if (tickets.length === 0) setLoading(true);
     setError('');
     try {
       const ac = new AbortController();
@@ -74,7 +81,7 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
         '/api/support',
         { action: 'list_tickets', academy_id: academy },
         ac.signal,
-        { forceFresh: true },
+        { forceFresh },
       );
       if (!mounted.current) return;
       setTickets(Array.isArray(data) ? data : []);
@@ -84,11 +91,12 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
     } finally {
       if (mounted.current) setLoading(false);
     }
-  }, [academy, readOwner]);
+  }, [academy, readOwner, tickets.length]);
 
   useEffect(() => {
-    void loadTickets();
-  }, [loadTickets]);
+    void loadTickets(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [academy]);
 
   const openThread = useCallback(async (ticket: Ticket) => {
     setSelected(ticket);
@@ -199,6 +207,13 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
   const resolvedCount = tickets.filter(x => x.status === 'resolved').length;
   const visible = tickets.filter(x => (filter === 'all' ? true : filter === 'resolved' ? x.status === 'resolved' : x.status !== 'resolved'));
 
+  const errText = (code: string) => ({
+    denied: t('Support access is unavailable.', 'الوصول إلى الدعم غير متاح.'),
+    invalid: t('Check the subject and message and try again.', 'تحقق من الموضوع والرسالة وحاول مجدداً.'),
+    conflict: t('This ticket changed elsewhere. Refresh and review.', 'تغيرت التذكرة في مكان آخر. حدّث للمراجعة.'),
+    stale: t('This ticket was updated elsewhere. Reloaded latest state.', 'تُحدّثت التذكرة في مكان آخر.'),
+  })[code] ?? t('Could not complete support request. Try again.', 'تعذر إتمام طلب الدعم. حاول مجدداً.');
+
   return (
     <>
       <div className="ao-page-head">
@@ -210,7 +225,7 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
           </p>
         </div>
         <div className="ao-head-actions">
-          <button type="button" className="ao-btn" onClick={() => void loadTickets()} disabled={loading}>
+          <button type="button" className="ao-btn" onClick={() => void loadTickets(true)} disabled={loading}>
             {t('Refresh', 'تحديث')}
           </button>
           <button type="button" className="ao-btn ao-btn-primary" onClick={() => setDrawer('create')}>
@@ -248,7 +263,7 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
 
       {error && (
         <div className="ao-alert" role="alert">
-          <span>{error}</span>
+          <span>{errText(error)}</span>
           <button type="button" className="ao-btn" onClick={() => setError('')}>{t('Dismiss', 'إغلاق')}</button>
         </div>
       )}
@@ -269,7 +284,10 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
         </div>
 
         {loading ? (
-          <div className="ao-empty">{t('Loading support tickets…', 'جارٍ تحميل تذاكر الدعم…')}</div>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div className="ao-skel" style={{ height: 48 }} />
+            <div className="ao-skel" style={{ height: 48 }} />
+          </div>
         ) : visible.length === 0 ? (
           <div className="ao-empty">{t('No support tickets in this view.', 'لا توجد تذاكر دعم في هذا العرض.')}</div>
         ) : (
@@ -337,7 +355,10 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
         subtitle={selected ? `${t('Status', 'الحالة')}: ${selected.status}` : undefined}
       >
         {threadLoading ? (
-          <div className="ao-empty">{t('Loading messages…', 'جارٍ تحميل الرسائل…')}</div>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div className="ao-skel" style={{ height: 64 }} />
+            <div className="ao-skel" style={{ height: 64 }} />
+          </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

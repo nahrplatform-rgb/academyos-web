@@ -307,12 +307,80 @@
 .ao-kv-v { font-size: 0.92rem; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; color: var(--ao-ink); }
 .ao-alert { padding: 12px 14px; border-radius: 12px; background: var(--ao-warn-bg); color: var(--ao-warn-ink); font-size: 12.5px; }
 
-/* --- Right-Side Drawer --- */
-.ao-drawer-backdrop { position: fixed; inset: 0; background: rgba(10, 14, 24, 0.34); backdrop-filter: blur(2px); z-index: 60; }
+/* --- Right-Side Drawer with Smooth Motion --- */
+@keyframes aoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes aoSlideInEnd {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes aoSlideInStart {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes aoPanelRise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes aoShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.ao-app { animation: aoPanelRise 0.2s ease-out; }
+
+.ao-skel {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--ao-subtle) 25%, var(--ao-hover) 50%, var(--ao-subtle) 75%);
+  background-size: 200% 100%;
+  animation: aoShimmer 1.3s ease-in-out infinite;
+}
+
+.ao-drawer-backdrop {
+  position: fixed; inset: 0; background: rgba(10, 14, 24, 0.34);
+  backdrop-filter: blur(2px); z-index: 60;
+  animation: aoFadeIn 0.16s ease-out;
+}
 .ao-drawer {
-  position: fixed; inset-block: 0; inset-inline-end: 0; width: min(440px, 100vw);
+  position: fixed; inset-block: 0; inset-inline-end: 0; width: min(460px, 100vw);
   background: var(--ao-surface); color: var(--ao-ink); border-inline-start: 1px solid var(--ao-border);
   box-shadow: 0 24px 60px rgba(10, 14, 24, 0.3); display: flex; flex-direction: column; z-index: 65;
+  animation: aoSlideInEnd 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ao-drawer[dir='rtl'] { animation-name: aoSlideInStart; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ao-app, .ao-drawer-backdrop, .ao-drawer, .ao-skel { animation: none !important; transition: none !important; }
+}
+
+/* --- Non-blocking Inline Split for Legacy Sub-Pages --- */
+.ao-subpage-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.ao-subpage-split--open {
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 400px);
+}
+.ao-subpage-inspector {
+  position: sticky;
+  top: 74px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  background: var(--ao-surface);
+  color: var(--ao-ink);
+  border: 1px solid var(--ao-border);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  animation: aoPanelRise 0.18s ease-out;
+}
+@media (max-width: 1120px) {
+  .ao-subpage-split--open { grid-template-columns: minmax(0, 1fr); }
+  .ao-subpage-inspector { position: static; max-height: none; }
 }
 .ao-drawer-head { padding: 16px 20px; border-bottom: 1px solid var(--ao-border); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .ao-drawer-head h2 { margin: 4px 0 0; font-size: 1.1rem; font-weight: 700; color: var(--ao-ink); }
@@ -463,31 +531,33 @@
 
 .ao-canvas .apex-studio-head,
 .ao-canvas .apex-hero-band,
-.ao-canvas .workspace-hero-band,
-.ao-canvas .journey-card > header,
-.ao-canvas .publication-header,
-.ao-canvas .program-header-band {
-  background: linear-gradient(155deg, #131722 0%, #1b2235 100%) !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 18px !important;
-  padding: 20px 24px !important;
-  margin-bottom: 16px !important;
+.ao-canvas .workspace-hero-band {
+  background: transparent !important;
+  color: var(--ao-ink) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 0 12px !important;
+  margin-bottom: 12px !important;
 }
 
 .ao-canvas .apex-studio-head h1,
 .ao-canvas .apex-hero-band h1,
 .ao-canvas .apex-hero-band h2,
 .ao-canvas .workspace-hero-band h1 {
-  color: #ffffff !important;
+  color: var(--ao-ink) !important;
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+  font-weight: 800;
   letter-spacing: -0.03em;
   margin: 4px 0 0;
 }
 
 .ao-canvas .apex-studio-head p,
 .ao-canvas .apex-hero-band p {
-  color: rgba(248, 250, 252, 0.72) !important;
+  color: var(--ao-muted) !important;
 }
+
+/* Strip duplicate legacy Calendar | Programs tabs inside sub-pages */
+.ao-canvas .apex-tabs { display: none !important; }
 
 .ao-canvas .workspace-table {
   width: 100%;

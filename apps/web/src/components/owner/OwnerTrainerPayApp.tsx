@@ -96,6 +96,8 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   const [section, setSection] = useState<'terms' | 'coverage' | 'run' | 'statement'>(
     reqSection === 'coverage' || reqSection === 'run' || reqSection === 'statement' ? reqSection : 'terms',
   );
+  const [periodMode, setPeriodMode] = useState<'month' | 'week'>('month');
+  const [periodDay, setPeriodDay] = useState(() => new Date().toISOString().slice(0, 10));
   const [month, setMonth] = useState(() => {
     const m = searchParams.get('month');
     return m && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : new Date().toISOString().slice(0, 7);
@@ -106,6 +108,16 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pendingOp, setPendingOp] = useState<string | null>(null);
+
+  const errText = (code: string) => ({
+    sign_in_required: t('Session expired. Please sign in again.', 'انتهت الجلسة. سجّل الدخول مجدداً.'),
+    denied: t('Trainer compensation access is unavailable.', 'الوصول إلى مستحقات المدربين غير متاح.'),
+    invalid: t('Check the entered rate, date, or reference.', 'تحقق من الأجر أو التاريخ أو المرجع.'),
+    conflict: t('The saved record changed elsewhere. Refresh and review.', 'تغير السجل في مكان آخر. حدّث للمراجعة.'),
+    review_required: t('Coverage changed after preparation. Refresh the run first.', 'تغيرت التغطية بعد التجهيز. أعد تجهيز المسير.'),
+    limited: t('Too many requests. Wait briefly and retry.', 'طلبات كثيرة. انتظر قليلاً وحاول مجدداً.'),
+    unknown: t('Outcome unknown. Reconcile the original operation before retrying.', 'النتيجة غير معروفة. طابق العملية الأصلية قبل الإعادة.'),
+  })[code] ?? t('Could not complete the request. Try again.', 'تعذر إتمام الطلب. حاول مجدداً.');
 
   // Drawer state
   const [drawer, setDrawer] = useState<'none' | 'terms' | 'payout' | 'adjust' | 'approve' | 'extra'>('none');
@@ -145,18 +157,21 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
     return () => { mounted.current = false; };
   }, [storageKey]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (append = false) => {
+    const after = append ? context?.next : null;
+    if (append && !after) return;
+    if (!append && !context) setLoading(true);
     setError('');
     try {
       const data = await compApi<Context>(academy, {
         action: 'context',
         view: 'owner',
-        month,
+        ...(periodMode === 'week' ? { period: periodDay } : { month }),
         ...(staffId ? { staff: staffId } : {}),
+        ...(after ? { after } : {}),
       });
       if (!mounted.current) return;
-      setContext(data);
+      setContext(prev => (append && prev ? { ...data, events: [...prev.events, ...data.events] } : data));
       if (!staffId && data.staff.length > 0) {
         setStaffId(data.staff[0].id);
       }
@@ -166,11 +181,12 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
     } finally {
       if (mounted.current) setLoading(false);
     }
-  }, [academy, month, staffId]);
+  }, [academy, context, month, periodDay, periodMode, staffId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [academy, month, periodDay, periodMode, staffId]);
 
   const runCommand = async (action: string, fields: Record<string, unknown>, onSuccess?: () => void) => {
     if (busy || pendingOp) return;
@@ -271,13 +287,19 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           </p>
         </div>
         <div className="ao-head-actions">
-          <input
-            type="month"
-            className="ao-input"
-            style={{ width: 'auto' }}
-            value={month}
-            onChange={e => setMonth(e.target.value)}
-          />
+          <div className="ao-tabs">
+            <button type="button" className="ao-tab" aria-selected={periodMode === 'month'} onClick={() => setPeriodMode('month')}>
+              {t('Month', 'شهري')}
+            </button>
+            <button type="button" className="ao-tab" aria-selected={periodMode === 'week'} onClick={() => setPeriodMode('week')}>
+              {t('Week', 'أسبوعي')}
+            </button>
+          </div>
+          {periodMode === 'month' ? (
+            <input type="month" className="ao-input" style={{ width: 'auto' }} value={month} onChange={e => setMonth(e.target.value)} />
+          ) : (
+            <input type="date" className="ao-input" style={{ width: 'auto' }} value={periodDay} onChange={e => setPeriodDay(e.target.value)} />
+          )}
           <select
             className="ao-input"
             style={{ width: 'auto', minWidth: 180 }}
@@ -345,13 +367,17 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
 
       {error && (
         <div className="ao-alert" role="alert">
-          <span>{error}</span>
+          <span>{errText(error)}</span>
           <button type="button" className="ao-btn" onClick={() => setError('')}>{t('Dismiss', 'إغلاق')}</button>
         </div>
       )}
 
       {loading ? (
-        <div className="ao-card"><div className="ao-empty">{t('Loading trainer compensation…', 'جارٍ تحميل مستحقات المدربين…')}</div></div>
+        <div className="ao-card" style={{ display: 'grid', gap: 10 }}>
+          <div className="ao-skel" style={{ height: 48 }} />
+          <div className="ao-skel" style={{ height: 48 }} />
+          <div className="ao-skel" style={{ height: 48 }} />
+        </div>
       ) : section === 'terms' ? (
         <section className="ao-card">
           <div className="ao-card-head">
@@ -503,7 +529,12 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                 type="button"
                 className="ao-btn"
                 disabled={busy || !staffId}
-                onClick={() => void runCommand('prepare', { staff: staffId, month })}
+                onClick={() =>
+                  void runCommand(
+                    'prepare',
+                    periodMode === 'week' ? { staff: staffId, period: periodDay } : { staff: staffId, month },
+                  )
+                }
               >
                 {run ? t('Refresh run', 'إعادة التجهيز') : t('Prepare run', 'تجهيز المسير')}
               </button>
