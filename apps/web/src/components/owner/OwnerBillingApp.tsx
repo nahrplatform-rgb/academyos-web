@@ -1,0 +1,1047 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useUser } from '@clerk/nextjs';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
+import { WorkspaceReadFailure } from '@/lib/workspace-read-owner';
+import { useToast } from '../ui/toast';
+import OwnerDrawer from './OwnerDrawer';
+
+type Person = { id: string; name: string; granted?: boolean; account?: boolean };
+type BillingSection = 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile';
+type Entry = {
+  seq: string;
+  id: string;
+  kind: 'bill' | 'receipt' | 'allocation' | 'credit' | 'unapply';
+  amount: number;
+  date: string;
+  bill?: string | null;
+  source?: string | null;
+  period?: string | null;
+  detail?: string | null;
+  start?: string | null;
+  end?: string | null;
+  due?: string | null;
+  method?: string | null;
+};
+type Statement = {
+  name: string;
+  player: string;
+  snapshot: string;
+  next: string | null;
+  total: number;
+  totals: { due: number; unapplied: number; net: number };
+  items: Entry[];
+};
+type PreviewResult = {
+  month: string;
+  review: string;
+  amount: number;
+  start?: string;
+  end?: string;
+  due?: string;
+  plan?: string;
+};
+type GenerationScopeMember = { player: string; link: string; name: string; payer: string };
+type GenerationPreviewItem = {
+  ordinal: number;
+  player: string;
+  link: string;
+  state: 'ready' | 'blocked';
+  code: string | null;
+  amount?: number;
+  start?: string;
+  end?: string;
+  due?: string;
+  plan?: string;
+};
+type GenerationPreview = {
+  month: string;
+  review: string;
+  expected: number;
+  ready: number;
+  unresolved: number;
+  items: GenerationPreviewItem[];
+};
+type GenerationRunItem = Omit<GenerationPreviewItem, 'state'> & {
+  state: 'ready' | 'blocked' | 'retryable' | 'issued';
+  bill: string | null;
+  snapshot: GenerationPreviewItem;
+};
+type GenerationRun = {
+  id: string;
+  month: string;
+  state: 'complete' | 'partial' | 'ready' | 'needs_attention';
+  expected: number;
+  completed: number;
+  failed: number;
+  items: GenerationRunItem[];
+};
+type Original = { player: string; link: string; operation: string };
+
+const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const money = (v: number) => (v / 100).toFixed(2);
+function minor(value: string): number {
+  const decimal = value
+    .trim()
+    .replace(/[٠-٩۰-۹]/g, d => String(d.charCodeAt(0) - (d <= '٩' ? 0x660 : 0x6f0)))
+    .replace('٫', '.');
+  if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(decimal)) return NaN;
+  const [whole, fraction = ''] = decimal.split('.');
+  const amt = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  return amt > 0 && amt <= 1_000_000_000 ? amt : NaN;
+}
+
+async function billingApi<T>(academy: string, body: Record<string, unknown>): Promise<T> {
+  const res = await fetch('/api/billing', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ academy, ...body }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !Object.hasOwn(json, 'data')) {
+    const code = res.status === 401 ? 'sign_in_required' : typeof json.error === 'string' ? json.error : 'unavailable';
+    throw new Error(code);
+  }
+  return json.data as T;
+}
+
+export default function OwnerBillingApp({
+  locale,
+  academy,
+  section: initialSection = 'fees',
+}: {
+  locale: string;
+  academy: string;
+  section?: BillingSection;
+}) {
+  const ar = locale === 'ar';
+  const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
+  const router = useRouter();
+  const { showToast } = useToast();
+  const serverSubject = useWorkspaceSubject();
+  const { user } = useUser();
+  const subject = serverSubject ?? user?.id ?? 'anonymous';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
+  const storageKey = `academyos:billing:op:${subject}:${academy}`;
+
+  const [section, setSection] = useState<BillingSection>(initialSection);
+  const [players, setPlayers] = useState<Person[]>([]);
+  const [search, setSearch] = useState('');
+  const [selectedPlayer, setSelectedPlayer] = useState<Person | null>(null);
+  const [payers, setPayers] = useState<Person[]>([]);
+  const [selectedPayer, setSelectedPayer] = useState<Person | null>(null);
+  const [statement, setStatement] = useState<Statement | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [pendingOp, setPendingOp] = useState<Original | null>(null);
+
+  // Drawer mode
+  const [drawer, setDrawer] = useState<'none' | 'statement' | 'assign' | 'issue' | 'receipt' | 'credit' | 'unapply' | 'batch'>('none');
+
+  // Form states
+  const [feeStart, setFeeStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [feeEnd, setFeeEnd] = useState('');
+  const [feeAmount, setFeeAmount] = useState('');
+
+  const [issueMonth, setIssueMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [issuePreview, setIssuePreview] = useState<PreviewResult | null>(null);
+
+  const [rcDate, setRcDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [rcMethod, setRcMethod] = useState<'cash' | 'bank'>('cash');
+  const [rcRef, setRcRef] = useState('');
+  const [rcAmount, setRcAmount] = useState('');
+  const [rcBillId, setRcBillId] = useState('');
+
+  const [corrTargetId, setCorrTargetId] = useState('');
+  const [corrAmount, setCorrAmount] = useState('');
+  const [corrReason, setCorrReason] = useState('');
+
+  // Batch generation states
+  const [batchMonth, setBatchMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [batchScope, setBatchScope] = useState<GenerationScopeMember[]>([]);
+  const [batchPreview, setBatchPreview] = useState<GenerationPreview | null>(null);
+  const [batchRun, setBatchRun] = useState<GenerationRun | null>(null);
+
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && uuidPattern.test(parsed.player) && uuidPattern.test(parsed.link) && uuidPattern.test(parsed.operation)) {
+          setPendingOp(parsed);
+        }
+      }
+    } catch { /* ignore */ }
+    return () => { mounted.current = false; };
+  }, [storageKey]);
+
+  const loadPlayers = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const ac = new AbortController();
+      const items: Person[] = [];
+      let after: string | undefined;
+      for (let i = 0; i < 20; i++) {
+        const page = await readOwner.read<{ items: Person[]; more: boolean }>(
+          'owner',
+          '/api/billing',
+          { action: 'players', ...(after ? { after } : {}) },
+          ac.signal,
+          { forceFresh: true },
+        );
+        items.push(...(page.items ?? []));
+        if (!page.more) break;
+        after = page.items.at(-1)?.id;
+        if (!after) break;
+      }
+      if (!mounted.current) return;
+      setPlayers(items);
+    } catch (err) {
+      if (!mounted.current) return;
+      const code = err instanceof WorkspaceReadFailure ? err.code : err instanceof Error ? err.message : 'unavailable';
+      setError(code);
+    } finally {
+      if (mounted.current) setLoading(false);
+    }
+  }, [readOwner]);
+
+  useEffect(() => {
+    void loadPlayers();
+  }, [loadPlayers]);
+
+  const loadStatement = useCallback(async (linkId: string) => {
+    setDetailLoading(true);
+    try {
+      const ac = new AbortController();
+      const first = await readOwner.read<Statement>(
+        'owner',
+        '/api/billing',
+        { action: 'statement', link: linkId },
+        ac.signal,
+        { forceFresh: true },
+      );
+      if (!mounted.current) return;
+      setStatement(first);
+    } catch (err) {
+      if (!mounted.current) return;
+      setStatement(null);
+      setError(err instanceof WorkspaceReadFailure ? err.code : 'unavailable');
+    } finally {
+      if (mounted.current) setDetailLoading(false);
+    }
+  }, [readOwner]);
+
+  const openPlayer = useCallback(async (player: Person) => {
+    setSelectedPlayer(player);
+    setSelectedPayer(null);
+    setStatement(null);
+    setPayers([]);
+    setDrawer('statement');
+    setDetailLoading(true);
+    setError('');
+    try {
+      const ac = new AbortController();
+      const page = await readOwner.read<{ items: Person[]; more: boolean }>(
+        'owner',
+        '/api/billing',
+        { action: 'payers', player: player.id },
+        ac.signal,
+        { forceFresh: true },
+      );
+      if (!mounted.current) return;
+      const list = page.items ?? [];
+      setPayers(list);
+      const granted = list.find(p => p.granted) ?? list[0] ?? null;
+      if (granted) {
+        setSelectedPayer(granted);
+        await loadStatement(granted.id);
+      } else {
+        setDetailLoading(false);
+      }
+    } catch (err) {
+      if (!mounted.current) return;
+      setError(err instanceof WorkspaceReadFailure ? err.code : 'unavailable');
+      setDetailLoading(false);
+    }
+  }, [readOwner, loadStatement]);
+
+  const runMutation = async (
+    action: string,
+    payload: Record<string, unknown>,
+    onSuccess?: () => void,
+  ) => {
+    if (!selectedPlayer || !selectedPayer || busy || pendingOp) return;
+    const op: Original = { player: selectedPlayer.id, link: selectedPayer.id, operation: crypto.randomUUID() };
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(op));
+    } catch { /* ignore */ }
+    setPendingOp(op);
+    setBusy(true);
+    setError('');
+    try {
+      await billingApi(academy, { action, player: op.player, link: op.link, operation: op.operation, ...payload });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
+      showToast(t('Billing update saved.', 'تم حفظ تحديث الفواتير.'), 'success');
+      await loadStatement(selectedPayer.id);
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['sign_in_required', 'denied', 'invalid', 'conflict', 'review_required', 'limited'].includes(code)) {
+        sessionStorage.removeItem(storageKey);
+        setPendingOp(null);
+        setError(code);
+      } else {
+        setError('unknown');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reconcileOp = async () => {
+    if (!pendingOp || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await billingApi(academy, {
+        action: 'operation',
+        player: pendingOp.player,
+        link: pendingOp.link,
+        operation: pendingOp.operation,
+      });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
+      showToast(t('Original operation reconciled.', 'تمت مطابقة العملية الأصلية.'), 'success');
+      if (selectedPayer) await loadStatement(selectedPayer.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleGrant = async (payer: Person, enabled: boolean) => {
+    if (!selectedPlayer || busy || pendingOp) return;
+    setSelectedPayer(payer);
+    const op: Original = { player: selectedPlayer.id, link: payer.id, operation: crypto.randomUUID() };
+    try { sessionStorage.setItem(storageKey, JSON.stringify(op)); } catch { /* ignore */ }
+    setPendingOp(op);
+    setBusy(true);
+    setError('');
+    try {
+      await billingApi(academy, { action: 'grant', player: op.player, link: op.link, operation: op.operation, enabled });
+      sessionStorage.removeItem(storageKey);
+      setPendingOp(null);
+      showToast(enabled ? t('Payer authority enabled.', 'تم تفعيل صلاحية الدافع.') : t('Payer authority paused.', 'تم إيقاف صلاحية الدافع.'), 'success');
+      await openPlayer(selectedPlayer);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['sign_in_required', 'denied', 'invalid', 'conflict'].includes(code)) {
+        sessionStorage.removeItem(storageKey);
+        setPendingOp(null);
+        setError(code);
+      } else {
+        setError('unknown');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePreviewBill = async () => {
+    if (!selectedPlayer || !selectedPayer) return;
+    setBusy(true);
+    setError('');
+    try {
+      const data = await billingApi<PreviewResult>(academy, {
+        action: 'preview',
+        player: selectedPlayer.id,
+        link: selectedPayer.id,
+        month: issueMonth,
+      });
+      setIssuePreview(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePrepareBatchScope = async () => {
+    setBusy(true);
+    setError('');
+    setBatchPreview(null);
+    setBatchRun(null);
+    try {
+      const scope: GenerationScopeMember[] = [];
+      for (const pl of players.slice(0, 50)) {
+        const res = await billingApi<{ items: Person[] }>(academy, { action: 'payers', player: pl.id });
+        const granted = (res.items ?? []).find(p => p.granted);
+        if (granted) scope.push({ player: pl.id, link: granted.id, name: pl.name, payer: granted.name });
+      }
+      setBatchScope(scope);
+      if (scope.length > 0) {
+        const preview = await billingApi<GenerationPreview>(academy, {
+          action: 'generationPreview',
+          month: batchMonth,
+          scope: scope.map(s => ({ player: s.player, link: s.link })),
+        });
+        setBatchPreview(preview);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleStartBatch = async () => {
+    if (!batchPreview || batchScope.length === 0) return;
+    setBusy(true);
+    setError('');
+    try {
+      const run = await billingApi<GenerationRun>(academy, {
+        action: 'generationStart',
+        month: batchPreview.month,
+        scope: batchScope.map(s => ({ player: s.player, link: s.link })),
+        review: batchPreview.review,
+        operation: crypto.randomUUID(),
+      });
+      setBatchRun(run);
+      const processed = await billingApi<GenerationRun>(academy, {
+        action: 'generationProcess',
+        run: run.id,
+      });
+      setBatchRun(processed);
+      showToast(t('Monthly batch bills processed.', 'تمت معالجة دفعة الفواتير الشهرية.'), 'success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const filteredPlayers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return players;
+    return players.filter(p => p.name.toLowerCase().includes(q));
+  }, [players, search]);
+
+  const bills = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'bill'), [statement]);
+  const allocations = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'allocation'), [statement]);
+
+  const tabs: Array<{ id: BillingSection; label: string }> = [
+    { id: 'fees', label: t('Fees & Payers', 'الرسوم والدافعون') },
+    { id: 'bills', label: t('Monthly Bills', 'الفواتير الشهرية') },
+    { id: 'receipts', label: t('Receipts', 'الإيصالات') },
+    { id: 'corrections', label: t('Credits & Reversals', 'الائتمانات والتعديلات') },
+    { id: 'reconcile', label: t('Recovery', 'الاستعادة') },
+  ];
+
+  const switchSection = (next: BillingSection) => {
+    setSection(next);
+    router.replace(`/${locale}/workspace/${academy}/billing?section=${next}`, { scroll: false });
+  };
+
+  const errText = (code: string) => ({
+    sign_in_required: t('Session expired. Sign in again.', 'انتهت الجلسة. سجّل الدخول مجدداً.'),
+    denied: t('Billing access is unavailable.', 'الوصول إلى الفواتير غير متاح.'),
+    invalid: t('Check the entered amount, date, or reference.', 'تحقق من المبلغ أو التاريخ أو المرجع.'),
+    conflict: t('This record changed elsewhere. Reload and review.', 'تغير السجل في مكان آخر. أعد التحميل للمراجعة.'),
+    review_required: t('Preview expired because billing data changed. Preview again.', 'انتهت صلاحية المعاينة. أعد المعاينة.'),
+    unknown: t('Outcome unknown. Reconcile the original operation before retrying.', 'النتيجة غير معروفة. طابق العملية الأصلية قبل الإعادة.'),
+  })[code] ?? t('Could not complete billing request. Try again.', 'تعذر إتمام طلب الفوترة. حاول مجدداً.');
+
+  return (
+    <>
+      <div className="ao-page-head">
+        <div>
+          <p className="ao-eyebrow">{t('MONEY & ACCOUNTS', 'المالية والحسابات')}</p>
+          <h1>{t('Family Billing', 'فواتير العائلات')}</h1>
+          <p className="ao-subtitle">
+            {t(
+              'Manage payer authority, monthly tuition fees, receipts, credits, and batch billing runs.',
+              'إدارة صلاحيات الدافعين والرسوم الشهرية والإيصالات والائتمانات ودفعات الفوترة.',
+            )}
+          </p>
+        </div>
+        <div className="ao-head-actions">
+          <button
+            type="button"
+            className="ao-btn ao-btn-primary"
+            onClick={() => {
+              setBatchPreview(null);
+              setBatchRun(null);
+              setDrawer('batch');
+            }}
+          >
+            {t('Monthly batch bills', 'دفعة الفواتير الشهرية')}
+          </button>
+          <button type="button" className="ao-btn" onClick={() => void loadPlayers()} disabled={loading}>
+            {t('Refresh', 'تحديث')}
+          </button>
+        </div>
+      </div>
+
+      {/* Segmented section tabs */}
+      <div className="ao-pill-tabs" style={{ marginBottom: 18 }}>
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`ao-pill-tab ${section === tab.id ? 'active' : ''}`}
+            onClick={() => switchSection(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* KPI strip */}
+      <section className="ao-bento">
+        <div className="ao-hero-card">
+          <div className="ao-kpi-label" style={{ color: 'rgba(255,255,255,0.68)' }}>
+            {t('BILLABLE PLAYERS', 'اللاعبون القابلون للفوترة')}
+          </div>
+          <div className="ao-hero-val">{players.length}</div>
+          <div className="ao-kpi-sub" style={{ color: 'rgba(255,255,255,0.68)' }}>
+            {t('Select any player to inspect statement & act', 'اختر أي لاعب لعرض الكشف واتخاذ إجراء')}
+          </div>
+        </div>
+        <div className="ao-kpi lilac">
+          <div className="ao-kpi-label">{t('ACTIVE SECTION', 'القسم النشط')}</div>
+          <div className="ao-kpi-val" style={{ fontSize: 20 }}>
+            {tabs.find(x => x.id === section)?.label}
+          </div>
+          <div className="ao-kpi-sub">{t('URL-synced workspace view', 'عرض متزامن مع الرابط')}</div>
+        </div>
+        <div className="ao-kpi mint">
+          <div className="ao-kpi-label">{t('RECOVERY STATUS', 'حالة الاستعادة')}</div>
+          <div className="ao-kpi-val" style={{ fontSize: 20 }}>
+            {pendingOp ? t('1 Pending', '١ معلقة') : t('Clear', 'سليمة')}
+          </div>
+          <div className="ao-kpi-sub">
+            {pendingOp ? t('Reconcile before new writes', 'طابق قبل أي حفظ جديد') : t('No interrupted writes', 'لا توجد عمليات مقطوعة')}
+          </div>
+        </div>
+        <div className="ao-kpi glacier">
+          <div className="ao-kpi-label">{t('SELECTED STATEMENT', 'الكشف المحدد')}</div>
+          <div className="ao-kpi-val" style={{ fontSize: 22 }}>
+            {statement ? money(statement.totals.net) : '—'}
+          </div>
+          <div className="ao-kpi-sub">
+            {selectedPlayer ? selectedPlayer.name : t('No player selected', 'لم يتم اختيار لاعب')}
+          </div>
+        </div>
+      </section>
+
+      {pendingOp && (
+        <div className="ao-alert" role="alert">
+          <div>
+            <strong>{t('Unconfirmed billing operation', 'عملية فوترة غير مؤكدة')}</strong>
+            <div style={{ fontSize: 12, marginTop: 2 }}>
+              <bdi>{pendingOp.operation}</bdi>
+            </div>
+          </div>
+          <button type="button" className="ao-btn ao-btn-primary" onClick={() => void reconcileOp()} disabled={busy}>
+            {t('Check original operation', 'التحقق من العملية الأصلية')}
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <div className="ao-alert" role="alert">
+          <span>{errText(error)}</span>
+          <button type="button" className="ao-btn" onClick={() => setError('')}>
+            {t('Dismiss', 'إغلاق')}
+          </button>
+        </div>
+      )}
+
+      {section === 'reconcile' ? (
+        <section className="ao-card">
+          <h2 className="ao-card-title">{t('Operation recovery', 'استعادة العمليات')}</h2>
+          <p className="ao-subtitle" style={{ marginBottom: 14 }}>
+            {t(
+              'If a billing write was interrupted by a network drop, AcademyOS holds its idempotency key so you can verify whether it committed without double-charging.',
+              'إذا انقطعت عملية فوترة بسبب الشبكة، يحتفظ النظام بمفتاح العملية للتحقق دون تكرار الخصم.',
+            )}
+          </p>
+          {pendingOp ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <code style={{ fontSize: 12 }}><bdi>{pendingOp.operation}</bdi></code>
+              <button type="button" className="ao-btn ao-btn-primary" onClick={() => void reconcileOp()} disabled={busy}>
+                {t('Reconcile now', 'مطابقة الآن')}
+              </button>
+            </div>
+          ) : (
+            <div className="ao-empty">{t('No interrupted billing operations on this device.', 'لا توجد عمليات فوترة مقطوعة على هذا الجهاز.')}</div>
+          )}
+        </section>
+      ) : (
+        <section className="ao-card">
+          <div className="ao-card-head">
+            <div>
+              <h2 className="ao-card-title">{t('Player accounts', 'حسابات اللاعبين')}</h2>
+              <p className="ao-subtitle">{t('Click any player to open their payer authority, fee schedule, bills, and receipts.', 'اضغط على أي لاعب لفتح صلاحية الدافع والرسوم والفواتير والإيصالات.')}</p>
+            </div>
+            <input
+              type="search"
+              className="ao-input"
+              style={{ maxWidth: 260 }}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder={t('Search players…', 'ابحث عن لاعب…')}
+            />
+          </div>
+
+          {loading ? (
+            <div className="ao-empty">{t('Loading player accounts…', 'جارٍ تحميل حسابات اللاعبين…')}</div>
+          ) : filteredPlayers.length === 0 ? (
+            <div className="ao-empty">
+              {t('No players found.', 'لا يوجد لاعبون.')}{' '}
+              <Link href={`/${locale}/workspace/${academy}/players`} style={{ color: 'var(--ao-accent)', fontWeight: 600 }}>
+                {t('Manage players', 'إدارة اللاعبين')}
+              </Link>
+            </div>
+          ) : (
+            <div className="ao-table-wrap">
+              <table className="ao-table">
+                <thead>
+                  <tr>
+                    <th>{t('Player', 'اللاعب')}</th>
+                    <th>{t('Actions', 'الإجراءات')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPlayers.map(pl => (
+                    <tr key={pl.id} onClick={() => void openPlayer(pl)} style={{ cursor: 'pointer' }}>
+                      <td>
+                        <div style={{ fontWeight: 700 }}>{pl.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}><bdi>{pl.id.slice(0, 8)}</bdi></div>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} onClick={e => e.stopPropagation()}>
+                          <button type="button" className="ao-btn" onClick={() => void openPlayer(pl)}>
+                            {t('Open statement', 'فتح الكشف')}
+                          </button>
+                          <Link
+                            href={`/${locale}/workspace/${academy}/players/${pl.id}/guardians`}
+                            className="ao-btn"
+                          >
+                            {t('Guardians', 'أولياء الأمور')}
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Statement & Actions Right Drawer */}
+      <OwnerDrawer
+        open={drawer !== 'none' && drawer !== 'batch'}
+        onClose={() => setDrawer('none')}
+        locale={locale}
+        title={selectedPlayer?.name ?? t('Player billing', 'فواتير اللاعب')}
+        subtitle={selectedPayer ? `${t('Payer', 'الدافع')}: ${selectedPayer.name}` : t('Select or grant a payer', 'اختر أو فعّل دافعاً')}
+      >
+        {detailLoading ? (
+          <div className="ao-empty">{t('Loading statement…', 'جارٍ تحميل الكشف…')}</div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Payers selector & grant */}
+            <div>
+              <div className="ao-kpi-label" style={{ marginBottom: 8 }}>{t('GUARDIANS & PAYER AUTHORITY', 'أولياء الأمور وصلاحية الدافع')}</div>
+              {payers.length === 0 ? (
+                <div className="ao-empty" style={{ padding: 14 }}>
+                  {t('No guardians linked yet.', 'لا يوجد أولياء أمور مرتبطون بعد.')}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {payers.map(p => (
+                    <div
+                      key={p.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 10,
+                        padding: '10px 12px',
+                        borderRadius: 12,
+                        border: selectedPayer?.id === p.id ? '1.5px solid var(--ao-accent)' : '1px solid var(--ao-border)',
+                        background: 'var(--ao-bg-subtle)',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedPayer(p);
+                          void loadStatement(p.id);
+                        }}
+                        style={{ background: 'none', border: 'none', textAlign: 'start', cursor: 'pointer', flex: 1, color: 'inherit' }}
+                      >
+                        <div style={{ fontWeight: 700, fontSize: 13.5 }}>{p.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
+                          {p.granted ? t('Authorized payer', 'دافع مصرح له') : t('Not authorized as payer', 'غير مصرح كدافع')}
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        className={`ao-btn ${p.granted ? '' : 'ao-btn-primary'}`}
+                        disabled={busy || Boolean(pendingOp)}
+                        onClick={() => void handleToggleGrant(p, !p.granted)}
+                      >
+                        {p.granted ? t('Pause payer', 'إيقاف') : t('Grant payer', 'تفعيل كدافع')}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {selectedPayer && (
+              <>
+                {/* Statement summary */}
+                {statement && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                    <div className="ao-kpi champagne" style={{ padding: 12 }}>
+                      <div className="ao-kpi-label">{t('DUE', 'المستحق')}</div>
+                      <div style={{ fontSize: 18, fontWeight: 800 }}><bdi>{money(statement.totals.due)}</bdi></div>
+                    </div>
+                    <div className="ao-kpi mint" style={{ padding: 12 }}>
+                      <div className="ao-kpi-label">{t('UNAPPLIED', 'غير مخصص')}</div>
+                      <div style={{ fontSize: 18, fontWeight: 800 }}><bdi>{money(statement.totals.unapplied)}</bdi></div>
+                    </div>
+                    <div className="ao-kpi glacier" style={{ padding: 12 }}>
+                      <div className="ao-kpi-label">{t('NET', 'الصافي')}</div>
+                      <div style={{ fontSize: 18, fontWeight: 800 }}><bdi>{money(statement.totals.net)}</bdi></div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Action switchers inside drawer */}
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <button type="button" className={`ao-pill-tab ${drawer === 'statement' ? 'active' : ''}`} onClick={() => setDrawer('statement')}>
+                    {t('Ledger', 'السجل')}
+                  </button>
+                  <button type="button" className={`ao-pill-tab ${drawer === 'assign' ? 'active' : ''}`} onClick={() => setDrawer('assign')}>
+                    {t('Set fee', 'تعيين رسم')}
+                  </button>
+                  <button type="button" className={`ao-pill-tab ${drawer === 'issue' ? 'active' : ''}`} onClick={() => { setIssuePreview(null); setDrawer('issue'); }}>
+                    {t('Issue bill', 'إصدار فاتورة')}
+                  </button>
+                  <button type="button" className={`ao-pill-tab ${drawer === 'receipt' ? 'active' : ''}`} onClick={() => setDrawer('receipt')}>
+                    {t('Record receipt', 'تسجيل إيصال')}
+                  </button>
+                  <button type="button" className={`ao-pill-tab ${drawer === 'credit' ? 'active' : ''}`} onClick={() => setDrawer('credit')}>
+                    {t('Credit', 'ائتمان')}
+                  </button>
+                  <button type="button" className={`ao-pill-tab ${drawer === 'unapply' ? 'active' : ''}`} onClick={() => setDrawer('unapply')}>
+                    {t('Unapply', 'إلغاء تخصيص')}
+                  </button>
+                </div>
+
+                {drawer === 'statement' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {!statement || statement.items.length === 0 ? (
+                      <div className="ao-empty">{t('No billing entries yet.', 'لا توجد قيود فواتير بعد.')}</div>
+                    ) : (
+                      statement.items.map(item => (
+                        <div
+                          key={`${item.seq}-${item.id}`}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            padding: '10px 12px',
+                            borderRadius: 12,
+                            border: '1px solid var(--ao-border)',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: 13 }}>
+                              {item.kind.toUpperCase()} {item.period ? `· ${item.period}` : ''}
+                            </div>
+                            <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
+                              <bdi>{item.date}</bdi> {item.detail ? `· ${item.detail}` : ''} {item.method ? `· ${item.method}` : ''}
+                            </div>
+                          </div>
+                          <div style={{ fontWeight: 800, fontSize: 14 }}>
+                            <bdi>{money(item.amount)}</bdi>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {drawer === 'assign' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <label className="ao-field">
+                      <span>{t('Monthly fee amount', 'قيمة الرسم الشهري')}</span>
+                      <input className="ao-input" value={feeAmount} onChange={e => setFeeAmount(e.target.value)} placeholder="500.00" />
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Effective start date', 'تاريخ البدء')}</span>
+                      <input type="date" className="ao-input" value={feeStart} onChange={e => setFeeStart(e.target.value)} />
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Optional end date', 'تاريخ الانتهاء (اختياري)')}</span>
+                      <input type="date" className="ao-input" value={feeEnd} onChange={e => setFeeEnd(e.target.value)} />
+                    </label>
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn-primary"
+                      disabled={busy || Number.isNaN(minor(feeAmount))}
+                      onClick={() =>
+                        void runMutation(
+                          'assign',
+                          { start: feeStart, end: feeEnd || null, amount: minor(feeAmount) },
+                          () => { setFeeAmount(''); setDrawer('statement'); },
+                        )
+                      }
+                    >
+                      {t('Save fee assignment', 'حفظ الرسم')}
+                    </button>
+                  </div>
+                )}
+
+                {drawer === 'issue' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <label className="ao-field">
+                      <span>{t('Billing month', 'شهر الفاتورة')}</span>
+                      <input type="month" className="ao-input" value={issueMonth} onChange={e => { setIssueMonth(e.target.value); setIssuePreview(null); }} />
+                    </label>
+                    <button type="button" className="ao-btn" disabled={busy} onClick={() => void handlePreviewBill()}>
+                      {t('Preview bill', 'معاينة الفاتورة')}
+                    </button>
+                    {issuePreview && (
+                      <div className="ao-card" style={{ padding: 14 }}>
+                        <div style={{ fontWeight: 700 }}>{t('Preview ready', 'المعاينة جاهزة')}</div>
+                        <div style={{ fontSize: 13, marginTop: 6 }}>
+                          {t('Amount', 'المبلغ')}: <strong><bdi>{money(issuePreview.amount)}</bdi></strong>
+                        </div>
+                        {issuePreview.due && (
+                          <div style={{ fontSize: 12, color: 'var(--ao-muted)', marginTop: 2 }}>
+                            {t('Due', 'الاستحقاق')}: <bdi>{issuePreview.due}</bdi>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn-primary"
+                          style={{ marginTop: 12, width: '100%' }}
+                          disabled={busy}
+                          onClick={() =>
+                            void runMutation(
+                              'issue',
+                              { month: issueMonth, review: issuePreview.review },
+                              () => { setIssuePreview(null); setDrawer('statement'); },
+                            )
+                          }
+                        >
+                          {t('Confirm & issue bill', 'تأكيد وإصدار الفاتورة')}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {drawer === 'receipt' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <label className="ao-field">
+                      <span>{t('Amount received', 'المبلغ المستلم')}</span>
+                      <input className="ao-input" value={rcAmount} onChange={e => setRcAmount(e.target.value)} placeholder="500.00" />
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Received date', 'تاريخ الاستلام')}</span>
+                      <input type="date" className="ao-input" value={rcDate} onChange={e => setRcDate(e.target.value)} />
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Payment method', 'طريقة الدفع')}</span>
+                      <select className="ao-input" value={rcMethod} onChange={e => setRcMethod(e.target.value as 'cash' | 'bank')}>
+                        <option value="cash">{t('Cash', 'نقدي')}</option>
+                        <option value="bank">{t('Bank transfer', 'تحويل بنكي')}</option>
+                      </select>
+                    </label>
+                    <label className="ao-field">
+                      <span>{rcMethod === 'bank' ? t('Transfer reference (required)', 'مرجع التحويل (مطلوب)') : t('Reference (optional)', 'المرجع (اختياري)')}</span>
+                      <input className="ao-input" value={rcRef} onChange={e => setRcRef(e.target.value)} />
+                    </label>
+                    {bills.length > 0 && (
+                      <label className="ao-field">
+                        <span>{t('Allocate to bill (optional)', 'تخصيص لفاتورة (اختياري)')}</span>
+                        <select className="ao-input" value={rcBillId} onChange={e => setRcBillId(e.target.value)}>
+                          <option value="">{t('Leave unapplied', 'اتركه غير مخصص')}</option>
+                          {bills.map(b => (
+                            <option key={b.id} value={b.id}>
+                              {b.period ?? b.date} · {money(b.amount)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn-primary"
+                      disabled={busy || Number.isNaN(minor(rcAmount)) || (rcMethod === 'bank' && !rcRef.trim())}
+                      onClick={() => {
+                        const amt = minor(rcAmount);
+                        const allocationsPayload = rcBillId ? [{ bill: rcBillId, amount: amt }] : [];
+                        void runMutation(
+                          'receipt',
+                          { received: rcDate, method: rcMethod, reference: rcRef.trim(), amount: amt, allocations: allocationsPayload },
+                          () => { setRcAmount(''); setRcRef(''); setRcBillId(''); setDrawer('statement'); },
+                        );
+                      }}
+                    >
+                      {t('Record receipt', 'تسجيل الإيصال')}
+                    </button>
+                  </div>
+                )}
+
+                {drawer === 'credit' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <label className="ao-field">
+                      <span>{t('Bill to credit', 'الفاتورة')}</span>
+                      <select className="ao-input" value={corrTargetId} onChange={e => setCorrTargetId(e.target.value)}>
+                        <option value="">{t('Select bill…', 'اختر فاتورة…')}</option>
+                        {bills.map(b => (
+                          <option key={b.id} value={b.id}>{b.period ?? b.date} · {money(b.amount)}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Credit amount', 'مبلغ الائتمان')}</span>
+                      <input className="ao-input" value={corrAmount} onChange={e => setCorrAmount(e.target.value)} placeholder="100.00" />
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Reason (required)', 'السبب (مطلوب)')}</span>
+                      <input className="ao-input" value={corrReason} onChange={e => setCorrReason(e.target.value)} />
+                    </label>
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn-primary"
+                      disabled={busy || !corrTargetId || Number.isNaN(minor(corrAmount)) || !corrReason.trim()}
+                      onClick={() =>
+                        void runMutation(
+                          'credit',
+                          { bill: corrTargetId, amount: minor(corrAmount), reason: corrReason.trim() },
+                          () => { setCorrAmount(''); setCorrReason(''); setCorrTargetId(''); setDrawer('statement'); },
+                        )
+                      }
+                    >
+                      {t('Apply credit', 'تطبيق الائتمان')}
+                    </button>
+                  </div>
+                )}
+
+                {drawer === 'unapply' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <label className="ao-field">
+                      <span>{t('Allocation to unapply', 'التخصيص المراد إلغاؤه')}</span>
+                      <select className="ao-input" value={corrTargetId} onChange={e => setCorrTargetId(e.target.value)}>
+                        <option value="">{t('Select allocation…', 'اختر تخصيصاً…')}</option>
+                        {allocations.map(a => (
+                          <option key={a.id} value={a.id}>{a.date} · {money(a.amount)}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Amount to unapply', 'المبلغ')}</span>
+                      <input className="ao-input" value={corrAmount} onChange={e => setCorrAmount(e.target.value)} placeholder="100.00" />
+                    </label>
+                    <label className="ao-field">
+                      <span>{t('Reason (required)', 'السبب (مطلوب)')}</span>
+                      <input className="ao-input" value={corrReason} onChange={e => setCorrReason(e.target.value)} />
+                    </label>
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn-primary"
+                      disabled={busy || !corrTargetId || Number.isNaN(minor(corrAmount)) || !corrReason.trim()}
+                      onClick={() =>
+                        void runMutation(
+                          'unapply',
+                          { allocation: corrTargetId, amount: minor(corrAmount), reason: corrReason.trim() },
+                          () => { setCorrAmount(''); setCorrReason(''); setCorrTargetId(''); setDrawer('statement'); },
+                        )
+                      }
+                    >
+                      {t('Unapply allocation', 'إلغاء التخصيص')}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </OwnerDrawer>
+
+      {/* Monthly Batch Generation Right Drawer */}
+      <OwnerDrawer
+        open={drawer === 'batch'}
+        onClose={() => setDrawer('none')}
+        locale={locale}
+        title={t('Monthly batch billing', 'دفعة الفواتير الشهرية')}
+        subtitle={t('Preview and issue monthly bills for authorized payers.', 'معاينة وإصدار الفواتير الشهرية للدافعين المصرح لهم.')}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <label className="ao-field">
+            <span>{t('Target billing month', 'شهر الفوترة')}</span>
+            <input type="month" className="ao-input" value={batchMonth} onChange={e => { setBatchMonth(e.target.value); setBatchPreview(null); setBatchRun(null); }} />
+          </label>
+          <button type="button" className="ao-btn ao-btn-primary" disabled={busy || players.length === 0} onClick={() => void handlePrepareBatchScope()}>
+            {busy ? t('Preparing preview…', 'جارٍ التجهيز…') : t('Preview eligible accounts', 'معاينة الحسابات المؤهلة')}
+          </button>
+
+          {batchPreview && (
+            <div className="ao-card" style={{ padding: 14 }}>
+              <div style={{ fontWeight: 700, marginBottom: 6 }}>
+                {t('Preview summary', 'ملخص المعاينة')} · <bdi>{batchPreview.month}</bdi>
+              </div>
+              <div style={{ fontSize: 13, color: 'var(--ao-muted)' }}>
+                {t('Ready', 'جاهز')}: <strong>{batchPreview.ready}</strong> · {t('Blocked', 'محظور')}: <strong>{batchPreview.unresolved}</strong> · {t('Total', 'الإجمالي')}: <strong>{batchPreview.expected}</strong>
+              </div>
+              {batchPreview.ready > 0 && !batchRun && (
+                <button
+                  type="button"
+                  className="ao-btn ao-btn-primary"
+                  style={{ marginTop: 12, width: '100%' }}
+                  disabled={busy}
+                  onClick={() => void handleStartBatch()}
+                >
+                  {t('Start & process batch', 'بدء ومعالجة الدفعة')}
+                </button>
+              )}
+            </div>
+          )}
+
+          {batchRun && (
+            <div className="ao-card" style={{ padding: 14 }}>
+              <div style={{ fontWeight: 700 }}>{t('Batch result', 'نتيجة الدفعة')}: {batchRun.state}</div>
+              <div style={{ fontSize: 13, color: 'var(--ao-muted)', marginTop: 4 }}>
+                {t('Issued', 'تم الإصدار')}: {batchRun.completed} / {batchRun.expected} · {t('Failed', 'فشل')}: {batchRun.failed}
+              </div>
+            </div>
+          )}
+        </div>
+      </OwnerDrawer>
+    </>
+  );
+}

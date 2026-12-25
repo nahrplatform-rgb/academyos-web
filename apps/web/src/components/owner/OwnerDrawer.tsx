@@ -8,8 +8,9 @@ type OwnerDrawerProps = {
   eyebrow?: string;
   title: string;
   subtitle?: string;
+  locale?: string;
   dir?: 'ltr' | 'rtl';
-  closeLabel: string;
+  closeLabel?: string;
   children: ReactNode;
   footer?: ReactNode;
 };
@@ -20,11 +21,14 @@ export default function OwnerDrawer({
   eyebrow,
   title,
   subtitle,
-  dir = 'ltr',
+  locale,
+  dir,
   closeLabel,
   children,
   footer,
 }: OwnerDrawerProps) {
+  const resolvedDir = dir ?? (locale === 'ar' ? 'rtl' : 'ltr');
+  const resolvedCloseLabel = closeLabel ?? (locale === 'ar' ? 'إغلاق' : 'Close');
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const prevFocus = useRef<HTMLElement | null>(null);
 
@@ -47,14 +51,14 @@ export default function OwnerDrawer({
   return (
     <>
       <div className="ao-drawer-backdrop" aria-hidden="true" onClick={onClose} />
-      <aside className="ao-drawer" role="dialog" aria-modal="true" aria-label={title} dir={dir}>
+      <aside className="ao-drawer" role="dialog" aria-modal="true" aria-label={title} dir={resolvedDir}>
         <header className="ao-drawer-head">
           <div style={{ minInlineSize: 0 }}>
             {eyebrow && <span className="ao-eyebrow">{eyebrow}</span>}
             <h2>{title}</h2>
             {subtitle && <div className="ao-row-sub">{subtitle}</div>}
           </div>
-          <button ref={closeRef} type="button" className="ao-btn ao-btn--ghost ao-btn--sm" aria-label={closeLabel} onClick={onClose}>×</button>
+          <button ref={closeRef} type="button" className="ao-btn ao-btn--ghost ao-btn--sm" aria-label={resolvedCloseLabel} onClick={onClose}>×</button>
         </header>
         <div className="ao-drawer-body">{children}</div>
         {footer && <footer className="ao-drawer-foot">{footer}</footer>}

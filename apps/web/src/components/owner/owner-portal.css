@@ -16,6 +16,8 @@
   --ao-glass: rgba(244, 246, 250, 0.84);
   --ao-surface: #ffffff;
   --ao-subtle: #f8f9fc;
+  --ao-bg-subtle: #f8f9fc;
+  --ao-accent: #4f46e5;
   --ao-hover: #f1f4f9;
   --ao-ink: #111827;
   --ao-muted: #5b6476;
@@ -44,6 +46,8 @@
   --ao-glass: rgba(12, 16, 24, 0.84);
   --ao-surface: #141a26;
   --ao-subtle: #192030;
+  --ao-bg-subtle: #192030;
+  --ao-accent: #d9f36b;
   --ao-hover: #1e273a;
   --ao-ink: #f3f6fc;
   --ao-muted: #9ca7bc;
@@ -358,4 +362,84 @@
     display: grid; gap: 8px; border-top: 1px solid var(--ao-border);
   }
   .ao-mobile-drawer .ao-nav-item { color: var(--ao-ink); }
+}
+
+/* --- Shared Wave 2-4 Layout, Table, Form & Badge Primitives --- */
+.ao-page-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
+}
+.ao-page-head h1 {
+  margin: 2px 0 0; font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  font-weight: 800; letter-spacing: -0.03em; color: var(--ao-ink);
+}
+.ao-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.ao-btn-primary { background: #131722; color: #ffffff; border-color: #131722; }
+.ao-btn-primary:hover:not(:disabled) { background: #1e2538; }
+[data-theme='dark'] .ao-btn-primary { background: var(--ao-lime); color: var(--ao-lime-ink); border-color: var(--ao-lime); }
+[data-theme='dark'] .ao-btn-primary:hover:not(:disabled) { filter: brightness(0.94); }
+
+.ao-bento {
+  display: grid; grid-template-columns: minmax(240px, 1.4fr) repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px; margin-bottom: 18px;
+}
+.ao-kpi.lilac { background: var(--ao-lilac); color: var(--ao-lilac-ink); }
+.ao-kpi.champagne { background: var(--ao-champagne); color: var(--ao-champagne-ink); }
+.ao-kpi.glacier { background: var(--ao-glacier); color: var(--ao-glacier-ink); }
+.ao-kpi.mint { background: var(--ao-mint); color: var(--ao-mint-ink); }
+.ao-kpi-label { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.85; }
+
+.ao-card {
+  background: var(--ao-surface); border: 1px solid var(--ao-border);
+  border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; min-inline-size: 0;
+}
+.ao-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.ao-card-title { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--ao-ink); }
+
+.ao-pill-tabs {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px;
+  background: var(--ao-subtle); border: 1px solid var(--ao-border); flex-wrap: wrap;
+}
+.ao-pill-tab {
+  padding: 6px 13px; border-radius: 8px; border: 0; background: transparent;
+  color: var(--ao-muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.ao-pill-tab.active {
+  background: var(--ao-surface); color: var(--ao-ink);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.ao-table-wrap { width: 100%; overflow-x: auto; }
+.ao-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ao-table th {
+  text-align: start; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--ao-muted); padding: 10px 12px;
+  border-bottom: 1px solid var(--ao-border);
+}
+.ao-table td {
+  padding: 12px; border-bottom: 1px solid var(--ao-border);
+  color: var(--ao-ink); vertical-align: middle;
+}
+.ao-table tbody tr:last-child td { border-bottom: 0; }
+.ao-table tbody tr:hover td { background: var(--ao-hover); }
+
+.ao-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  text-transform: capitalize;
+}
+.ao-badge.ok { background: var(--ao-ok-bg); color: var(--ao-ok-ink); }
+.ao-badge.warn { background: var(--ao-warn-bg); color: var(--ao-warn-ink); }
+.ao-badge.danger { background: var(--ao-bad-bg); color: var(--ao-bad-ink); }
+.ao-badge.muted { background: var(--ao-neutral-bg); color: var(--ao-neutral-ink); }
+
+.ao-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ao-ink); }
+.ao-field textarea.ao-input { height: auto; padding: 9px 11px; resize: vertical; font-family: inherit; }
+.ao-alert {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 16px;
 }

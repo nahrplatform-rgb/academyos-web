@@ -77,6 +77,11 @@ function isRebuiltOwnerPath(rest: string): boolean {
   if (/^players\/[^/]+\/guardians$/.test(rest)) return true;
   if (rest === 'programs') return true;
   if (rest === 'development') return true;
+  if (rest === 'billing') return true;
+  if (rest === 'trainer-compensation') return true;
+  if (rest === 'platform-plan') return true;
+  if (rest === 'support') return true;
+  if (rest === 'gallery') return true;
   return false;
 }
 

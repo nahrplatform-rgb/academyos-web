@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { auth } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
 import { uuidPattern } from '@/lib/onboarding';
-import BillingWorkspace from '@/components/billing-workspace';
+import OwnerBillingApp from '@/components/owner/OwnerBillingApp';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({
   params,
@@ -29,5 +29,5 @@ export default async function Page({
   const section = ['fees', 'bills', 'receipts', 'corrections', 'reconcile'].includes(query.section ?? '')
     ? (query.section as 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile')
     : 'fees';
-  return <BillingWorkspace {...p} section={section} />;
+  return <OwnerBillingApp {...p} section={section} />;
 }
