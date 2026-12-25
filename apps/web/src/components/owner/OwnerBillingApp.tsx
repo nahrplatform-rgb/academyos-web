@@ -139,7 +139,7 @@ export default function OwnerBillingApp({
   const [deskTab, setDeskTab] = useState<'accounts' | 'proofs' | 'catalog' | 'reconcile'>(
     initialSection === 'reconcile' ? 'reconcile' : 'accounts',
   );
-  const [accountFilter, setAccountFilter] = useState<'all' | 'overdue' | 'delayed' | 'selfpay' | 'noplan'>('all');
+  const [accountFilter, setAccountFilter] = useState<'all' | 'overdue' | 'delayed' | 'paid' | 'selfpay' | 'noplan'>('all');
   const [deskCtx, setDeskCtx] = useState<DeskContext | null>(null);
   const [players, setPlayers] = useState<Person[]>([]);
   const [search, setSearch] = useState('');
@@ -646,17 +646,23 @@ export default function OwnerBillingApp({
 
   const visiblePlayers = useMemo(() => {
     const deskById = new Map((deskCtx?.players ?? []).map(p => [p.id, p]));
-    return filteredPlayers
+    const q = search.trim().toLowerCase();
+    return players
       .map(pl => ({ pl, meta: deskById.get(pl.id) }))
-      .filter(({ meta }) => {
+      .filter(({ pl, meta }) => {
+        if (q) {
+          const hay = `${pl.name} ${meta?.active_plan_name ?? ''} ${meta?.guardian_label ?? ''} ${meta?.payment_status ?? ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         if (accountFilter === 'overdue') return (meta?.due_minor ?? 0) > 0;
         if (accountFilter === 'delayed') return (meta?.days_late ?? 0) > 0;
+        if (accountFilter === 'paid') return (meta?.due_minor ?? 0) === 0;
         if (accountFilter === 'selfpay') return Boolean(meta?.self_pay_enabled);
         if (accountFilter === 'noplan') return !meta?.active_plan_name;
         return true;
       })
       .sort((a, b) => (b.meta?.days_late ?? 0) - (a.meta?.days_late ?? 0) || (b.meta?.due_minor ?? 0) - (a.meta?.due_minor ?? 0));
-  }, [accountFilter, deskCtx, filteredPlayers]);
+  }, [accountFilter, deskCtx, players, search]);
 
   const toggleSelfPayQuick = useCallback(
     async (playerId: string, enabled: boolean) => {
@@ -889,6 +895,7 @@ export default function OwnerBillingApp({
                       ['all', t(`All (${players.length})`, `الكل (${players.length})`)],
                       ['overdue', t(`Balance Due (${deskCtx?.totals?.overdue_count ?? 0})`, `عليه رصيد (${deskCtx?.totals?.overdue_count ?? 0})`)],
                       ['delayed', t(`Delayed (${deskCtx?.totals?.delayed_count ?? 0})`, `متأخر (${deskCtx?.totals?.delayed_count ?? 0})`)],
+                      ['paid', t('Paid', 'مدفوع')],
                       ['selfpay', t('Self-Pay', 'دفع ذاتي')],
                       ['noplan', t('No Plan', 'بلا باقة')],
                     ] as const
@@ -911,7 +918,7 @@ export default function OwnerBillingApp({
                 style={{ maxWidth: 260 }}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder={t('Search players…', 'ابحث عن لاعب…')}
+                placeholder={t('Instant search player, plan, payer…', 'بحث فوري باللاعب أو الباقة أو الدافع…')}
               />
             </div>
 

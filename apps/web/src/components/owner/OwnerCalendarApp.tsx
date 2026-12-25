@@ -14,7 +14,7 @@ import type { DatePlan, PersonChoice } from '@/lib/planning';
 import OwnerDrawer from './OwnerDrawer';
 
 type CalMode = 'month' | 'week' | 'day';
-type ExceptionFilter = 'all' | 'missing' | 'draft' | 'cancelled';
+type ExceptionFilter = 'all' | 'published' | 'missing' | 'draft' | 'cancelled';
 
 type Props = {
   locale: string;
@@ -63,7 +63,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
   const [periodAnchor, setPeriodAnchor] = useState<string>(isCivilDay(urlDate) ? urlDate : isCivilDay(anchor) ? anchor : '');
   const [selectedDay, setSelectedDay] = useState<string | null>(isCivilDay(urlDate) ? urlDate : isCivilDay(anchor) ? anchor : null);
   const [filter, setFilterState] = useState<ExceptionFilter>(
-    urlFilter === 'missing' || urlFilter === 'draft' || urlFilter === 'cancelled' ? urlFilter : 'all',
+    urlFilter === 'published' || urlFilter === 'missing' || urlFilter === 'draft' || urlFilter === 'cancelled' ? urlFilter : 'all',
   );
   const [query, setQuery] = useState('');
 
@@ -291,7 +291,8 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter(s => {
-      if (q && !`${s.title} ${s.branch} ${s.sport} ${s.sport_ar}`.toLowerCase().includes(q)) return false;
+      if (q && !`${s.title} ${s.branch} ${s.sport} ${s.sport_ar} ${s.date}`.toLowerCase().includes(q)) return false;
+      if (filter === 'published') return s.state !== 'cancelled' && s.published === true;
       if (filter === 'missing') return s.state !== 'cancelled' && s.missing_register === true;
       if (filter === 'draft') return s.state !== 'cancelled' && !s.published;
       if (filter === 'cancelled') return s.state === 'cancelled';
@@ -417,6 +418,9 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
               <div className="ao-filters" role="group" aria-label={t('Filter sessions', 'تصفية الحصص')}>
                 <button type="button" className="ao-fpill" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
                   {t('All', 'الكل')} ({items.length})
+                </button>
+                <button type="button" className="ao-fpill" aria-pressed={filter === 'published'} onClick={() => setFilter('published')}>
+                  {t('Published', 'منشور')} ({items.filter(s => s.state !== 'cancelled' && s.published).length})
                 </button>
                 <button type="button" className="ao-fpill" aria-pressed={filter === 'missing'} onClick={() => setFilter('missing')}>
                   {t('Missing register', 'سجل مفقود')} ({items.filter(s => s.state !== 'cancelled' && s.missing_register).length})

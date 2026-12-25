@@ -94,6 +94,7 @@ export default function OwnerPlayersApp({
   const storageKey = `academyos:owner-people:${subject}:${academy}`;
 
   const [listMode, setListMode] = useState<'active' | 'archived'>('active');
+  const [playerFilter, setPlayerFilter] = useState<'all' | 'due' | 'delayed' | 'selfpay' | 'noplan'>('all');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<PlayerRow[]>([]);
   const [deskCtx, setDeskCtx] = useState<DeskContext | null>(null);
@@ -762,43 +763,70 @@ export default function OwnerPlayersApp({
         <SkeletonPage variant="directory" delayMs={100} label={t('Loading players…', 'جارٍ تحميل اللاعبين…')} />
       ) : (
         <section className="ao-panel">
-          <div className="ao-toolbar">
-            <div className="ao-tabs" role="tablist">
-              <button type="button" role="tab" className="ao-tab" aria-selected={listMode === 'active'} onClick={() => setListMode('active')}>
-                {t('Active', 'نشط')}
-              </button>
-              {lifecycleTrial && (
-                <button type="button" role="tab" className="ao-tab" aria-selected={listMode === 'archived'} onClick={() => setListMode('archived')}>
-                  {t('Archived', 'مؤرشف')}
+          <div className="ao-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <div className="ao-tabs" role="tablist">
+                <button type="button" role="tab" className="ao-tab" aria-selected={listMode === 'active'} onClick={() => setListMode('active')}>
+                  {t('Active', 'نشط')}
                 </button>
+                {lifecycleTrial && (
+                  <button type="button" role="tab" className="ao-tab" aria-selected={listMode === 'archived'} onClick={() => setListMode('archived')}>
+                    {t('Archived', 'مؤرشف')}
+                  </button>
+                )}
+              </div>
+              {listMode === 'active' && (
+                <div className="ao-filters" role="group" aria-label={t('Filter players', 'تصفية اللاعبين')}>
+                  {([
+                    ['all', t('All', 'الكل')],
+                    ['due', t(`Balance Due (${deskCtx?.totals?.overdue_count ?? 0})`, `عليه رصيد (${deskCtx?.totals?.overdue_count ?? 0})`)],
+                    ['delayed', t(`Delayed (${deskCtx?.totals?.delayed_count ?? 0})`, `متأخر (${deskCtx?.totals?.delayed_count ?? 0})`)],
+                    ['selfpay', t('Self-Pay', 'دفع ذاتي')],
+                    ['noplan', t('No Plan', 'بلا باقة')],
+                  ] as const).map(([k, lbl]) => (
+                    <button key={k} type="button" className="ao-fpill" aria-pressed={playerFilter === k} onClick={() => setPlayerFilter(k)}>
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
-            <form
-              style={{ display: 'flex', gap: 6 }}
-              onSubmit={e => { e.preventDefault(); void load(false, query); }}
-            >
-              <input
-                type="search"
-                className="ao-input"
-                style={{ width: 230 }}
-                placeholder={t('Search name (2+ chars)…', 'بحث بالاسم (حرفان أو أكثر)…')}
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-              />
-              <button type="submit" className="ao-btn ao-btn--sm" disabled={query.trim().length === 1}>
-                {t('Search', 'بحث')}
-              </button>
-            </form>
+            <input
+              type="search"
+              className="ao-input"
+              style={{ width: 240 }}
+              placeholder={t('Instant search name, plan, #ID…', 'بحث فوري بالاسم أو الباقة أو الرقم…')}
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+            />
           </div>
 
-          {items.length === 0 ? (
-            <div className="ao-empty">{t('No players found in this list.', 'لا يوجد لاعبون في هذه القائمة.')}</div>
-          ) : (
+          {(() => {
+            const q = query.trim().toLowerCase();
+            const deskById = new Map((deskCtx?.players ?? []).map(dp => [dp.id, dp]));
+            const visibleItems = items.filter(p => {
+              const bInfo = deskById.get(p.id);
+              if (q) {
+                const hay = `${p.display_name} ${p.alternate_name ?? ''} ${p.academy_member_number ?? ''} ${p.contact_email ?? ''} ${bInfo?.active_plan_name ?? ''} ${bInfo?.guardian_label ?? ''}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+              }
+              if (listMode === 'active') {
+                if (playerFilter === 'due') return (bInfo?.due_minor ?? 0) > 0;
+                if (playerFilter === 'delayed') return (bInfo?.days_late ?? 0) > 0;
+                if (playerFilter === 'selfpay') return Boolean(bInfo?.self_pay_enabled);
+                if (playerFilter === 'noplan') return !bInfo?.active_plan_name;
+              }
+              return true;
+            });
+            if (visibleItems.length === 0) {
+              return <div className="ao-empty">{t('No players match this search or filter.', 'لا يوجد لاعبون مطابقون للبحث أو التصفية.')}</div>;
+            }
+            return (
             <div className="ao-list">
-              {items.map((p, idx) => {
+              {visibleItems.map((p, idx) => {
                 const initials = p.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'PL';
                 const tones = ['sky', 'indigo', 'emerald', 'amber', 'violet'] as const;
-                const bInfo = (deskCtx?.players ?? []).find(dp => dp.id === p.id);
+                const bInfo = deskById.get(p.id);
                 const due = bInfo?.due_minor ?? 0;
                 const daysLate = bInfo?.days_late ?? 0;
                 const payStatus = bInfo?.payment_status ?? (due > 0 ? 'due_today' : 'paid');
@@ -891,7 +919,8 @@ export default function OwnerPlayersApp({
                 );
               })}
             </div>
-          )}
+            );
+          })()}
 
           {more && (
             <div style={{ padding: '12px 18px', borderTop: '1px solid var(--ao-border)', display: 'flex', justifyContent: 'center' }}>

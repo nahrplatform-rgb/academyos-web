@@ -89,6 +89,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const [selectedDates, setSelectedDates] = useState<ProgramDate[]>([]);
   const [datesLoading, setDatesLoading] = useState(false);
   const [search, setSearch] = useState('');
+  const [progFilter, setProgFilter] = useState<'all' | 'ready' | 'preparing' | 'paused'>('all');
 
   // Create program 2-step drawer
   const [createOpen, setCreateOpen] = useState(false);
@@ -383,10 +384,15 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const selected = selectedId ? items.find(p => p.id === selectedId) ?? null : null;
   const readyCount = items.filter(i => i.state === 'ready').length;
   const prepCount = items.filter(i => i.state === 'preparing' || i.state === 'paused').length;
+  const pausedCount = items.filter(i => i.state === 'paused').length;
   const q = search.trim().toLowerCase();
-  const visibleItems = q
-    ? items.filter(p => `${p.definition.name} ${p.sport_name ?? ''} ${p.sport_name_ar ?? ''}`.toLowerCase().includes(q))
-    : items;
+  const visibleItems = items.filter(p => {
+    if (q && !`${p.definition.name} ${p.sport_name ?? ''} ${p.sport_name_ar ?? ''} ${p.state}`.toLowerCase().includes(q)) return false;
+    if (progFilter === 'ready') return p.state === 'ready';
+    if (progFilter === 'preparing') return p.state === 'preparing';
+    if (progFilter === 'paused') return p.state === 'paused';
+    return true;
+  });
   const avatarTones = ['emerald', 'indigo', 'sky', 'amber', 'violet'] as const;
 
   return (
@@ -447,16 +453,24 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
         <SkeletonPage variant="directory" delayMs={100} label={t('Loading programs…', 'جارٍ تحميل البرامج…')} />
       ) : (
         <section className="ao-panel">
-          <div className="ao-panel-head">
-            <div>
-              <h2>{t('Training programs', 'برامج التدريب')}</h2>
-              <p>{t('Click any program to open its 4-stage Workflow (Schedule → Coach & Roster → Publish → Live).', 'اضغط على أي برنامج لفتح مسار المراحل الأربع (الجدول ← المدرب والقائمة ← النشر ← مباشر).')}</p>
+          <div className="ao-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
+            <div className="ao-filters" role="group" aria-label={t('Filter programs', 'تصفية البرامج')}>
+              {([
+                ['all', `${t('All', 'الكل')} (${items.length})`],
+                ['ready', `${t('Ready', 'جاهز')} (${readyCount})`],
+                ['preparing', `${t('Preparing', 'قيد التجهيز')} (${items.filter(i => i.state === 'preparing').length})`],
+                ['paused', `${t('Paused', 'متوقف')} (${pausedCount})`],
+              ] as const).map(([k, lbl]) => (
+                <button key={k} type="button" className="ao-fpill" aria-pressed={progFilter === k} onClick={() => setProgFilter(k)}>
+                  {lbl}
+                </button>
+              ))}
             </div>
             <input
               type="search"
               className="ao-input"
               style={{ width: 240 }}
-              placeholder={t('Search programs…', 'ابحث عن برنامج…')}
+              placeholder={t('Instant search program or sport…', 'بحث فوري بالبرنامج أو الرياضة…')}
               value={search}
               onChange={e => setSearch(e.target.value)}
             />

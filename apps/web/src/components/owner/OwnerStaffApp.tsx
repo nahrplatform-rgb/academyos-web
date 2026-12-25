@@ -28,7 +28,7 @@ type OwnerListPayload = {
   branch?: { branch_id: string; branch_name: string };
 };
 
-type FilterKey = 'all' | 'active' | 'pending' | 'delivery';
+type FilterKey = 'all' | 'active' | 'pending' | 'delivery' | 'ended';
 
 type CoachPermissions = {
   can_record_attendance: boolean;
@@ -320,16 +320,19 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
 
   const needsDelivery = (i: Appointment) =>
     (i.state === 'pending' || i.state === 'invited') && ['queued', 'failed', 'blocked', 'sending'].includes(i.delivery);
+  const isEnded = (i: Appointment) => i.state === 'ended' || i.state === 'revoked' || i.state === 'expired';
   const activeCount = items.filter(i => i.state === 'active' || i.state === 'accepted').length;
   const pendingCount = items.filter(i => i.state === 'pending' || i.state === 'invited').length;
   const deliveryCount = items.filter(needsDelivery).length;
+  const endedCount = items.filter(isEnded).length;
 
   const q = query.trim().toLowerCase();
   const visible = items.filter(i => {
-    if (q && !`${i.display_name} ${i.recipient} ${i.branch_name}`.toLowerCase().includes(q)) return false;
+    if (q && !`${i.display_name} ${i.recipient} ${i.branch_name} ${i.phone ?? ''} ${i.specialty ?? ''}`.toLowerCase().includes(q)) return false;
     if (filter === 'active') return i.state === 'active' || i.state === 'accepted';
     if (filter === 'pending') return i.state === 'pending' || i.state === 'invited';
     if (filter === 'delivery') return needsDelivery(i);
+    if (filter === 'ended') return isEnded(i);
     return true;
   });
 
@@ -419,6 +422,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                 ['active', `${t('Active', 'نشط')} (${activeCount})`],
                 ['pending', `${t('Pending', 'معلّق')} (${pendingCount})`],
                 ['delivery', `${t('Delivery', 'التسليم')} (${deliveryCount})`],
+                ['ended', `${t('Ended', 'منتهي')} (${endedCount})`],
               ] as [FilterKey, string][]).map(([k, lbl]) => (
                 <button key={k} type="button" className="ao-fpill" aria-pressed={filter === k} onClick={() => setFilter(k)}>
                   {lbl}
@@ -429,7 +433,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
               type="search"
               className="ao-input"
               style={{ width: 230 }}
-              placeholder={t('Search trainer or email…', 'بحث بالاسم أو البريد…')}
+              placeholder={t('Instant search name, email, phone, specialty…', 'بحث فوري بالاسم أو البريد أو الهاتف أو التخصص…')}
               value={query}
               onChange={e => setQuery(e.target.value)}
             />
