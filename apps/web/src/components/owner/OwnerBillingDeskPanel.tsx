@@ -76,7 +76,16 @@ export type DeskPlayer = {
   guardian_label?: string | null;
   due_minor?: number;
   active_plan_name?: string | null;
+  active_plan_kind?: string | null;
+  plan_amount_minor?: number | null;
   subscription_status?: string | null;
+  period_start?: string | null;
+  period_end?: string | null;
+  sessions_total?: number | null;
+  sessions_used?: number | null;
+  due_on?: string | null;
+  days_late?: number;
+  payment_status?: 'paid' | 'due_soon' | 'due_today' | 'grace_late' | 'overdue' | 'frozen';
 };
 
 export type DeskPaymentSettings = {
@@ -84,6 +93,7 @@ export type DeskPaymentSettings = {
   vodafone_cash: string;
   bank_iban: string;
   payment_instructions: string;
+  grace_days?: number;
 };
 
 export type DeskExpiring = {
@@ -113,7 +123,9 @@ export type DeskContext = {
     total_due_minor: number;
     collected_month_minor: number;
     overdue_count: number;
+    delayed_count?: number;
     expiring_count?: number;
+    grace_days?: number;
   };
 };
 
@@ -280,11 +292,13 @@ export default function OwnerBillingDeskPanel({
   const [vodafoneInput, setVodafoneInput] = useState<string | null>(null);
   const [ibanInput, setIbanInput] = useState<string | null>(null);
   const [instructionsInput, setInstructionsInput] = useState<string | null>(null);
+  const [graceInput, setGraceInput] = useState<string | null>(null);
 
   const instapayVal = instapayInput ?? ctx?.paymentSettings?.instapay_handle ?? '';
   const vodafoneVal = vodafoneInput ?? ctx?.paymentSettings?.vodafone_cash ?? '';
   const ibanVal = ibanInput ?? ctx?.paymentSettings?.bank_iban ?? '';
   const instructionsVal = instructionsInput ?? ctx?.paymentSettings?.payment_instructions ?? '';
+  const graceVal = graceInput ?? String(ctx?.paymentSettings?.grace_days ?? 5);
 
   const activePlans = (ctx?.plans ?? []).filter(p => p.active);
   const effectiveAssignPlayer = assignPlayer || ctx?.players[0]?.id || '';
@@ -409,8 +423,9 @@ export default function OwnerBillingDeskPanel({
         action: 'manage_subscription',
         op: crypto.randomUUID(),
         subscription: subId,
-        sub_action: subAction,
-        ...extra,
+        act: subAction,
+        ...(extra?.plan ? { new_plan: extra.plan } : {}),
+        ...(typeof extra?.auto_renew === 'boolean' ? { auto_renew: extra.auto_renew } : {}),
       });
       setChangePlanSubId(null);
       await onReload();
@@ -441,11 +456,13 @@ export default function OwnerBillingDeskPanel({
         vodafone_cash: vodafoneVal.trim(),
         bank_iban: ibanVal.trim(),
         payment_instructions: instructionsVal.trim(),
+        grace_days: Math.max(0, Math.min(30, Number.parseInt(graceVal, 10) || 0)),
       });
       setInstapayInput(null);
       setVodafoneInput(null);
       setIbanInput(null);
       setInstructionsInput(null);
+      setGraceInput(null);
       await onReload();
       showToast(t('Academy payment details saved.', 'تم حفظ بيانات الدفع للأكاديمية.'), 'success');
     } catch {
@@ -855,6 +872,10 @@ export default function OwnerBillingDeskPanel({
           <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
             <span>{t('Instructions', 'تعليمات إضافية')}</span>
             <input className="ao-input" placeholder={t('Write player name in transfer note', 'اكتب اسم اللاعب في ملاحظة التحويل')} value={instructionsVal} onChange={e => setInstructionsInput(e.target.value)} />
+          </label>
+          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+            <span>{t('Grace period (days)', 'فترة السماح (أيام)')}</span>
+            <input className="ao-input" type="number" min={0} max={30} value={graceVal} onChange={e => setGraceInput(e.target.value)} />
           </label>
         </div>
         <div>

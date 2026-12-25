@@ -1,6 +1,6 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T16:14:27+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T16:36:39+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary

@@ -188,16 +188,18 @@ export function billingDeskRequest(input: unknown): { rpc: string; args: Record<
           p_vodafone: optStr(b.vodafone_cash, 40),
           p_iban: optStr(b.bank_iban, 64),
           p_instructions: optStr(b.payment_instructions, 500),
+          p_grace_days: b.grace_days === undefined || b.grace_days === null ? 5 : int(b.grace_days, 0, 30),
         },
         mutating: true,
       };
 
     case 'manage_subscription': {
-      const act = b.act;
+      const act = b.act ?? b.sub_action;
+      const newPlan = b.new_plan ?? b.plan;
       if (act !== 'renew' && act !== 'change_plan' && act !== 'cancel' && act !== 'toggle_auto_renew') {
         throw new BillingDeskInputError();
       }
-      if (act === 'change_plan' && !b.new_plan) throw new BillingDeskInputError();
+      if (act === 'change_plan' && !newPlan) throw new BillingDeskInputError();
       if (act === 'toggle_auto_renew' && typeof b.auto_renew !== 'boolean') throw new BillingDeskInputError();
       return {
         rpc: 'b21_manage_subscription_v1',
@@ -206,7 +208,7 @@ export function billingDeskRequest(input: unknown): { rpc: string; args: Record<
           op: id(b.op),
           p_sub: id(b.subscription),
           p_act: act,
-          p_new_plan: optId(b.new_plan),
+          p_new_plan: optId(newPlan),
           p_auto_renew: typeof b.auto_renew === 'boolean' ? b.auto_renew : null,
         },
         mutating: true,

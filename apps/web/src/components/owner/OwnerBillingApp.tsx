@@ -139,7 +139,7 @@ export default function OwnerBillingApp({
   const [deskTab, setDeskTab] = useState<'accounts' | 'proofs' | 'catalog' | 'reconcile'>(
     initialSection === 'reconcile' ? 'reconcile' : 'accounts',
   );
-  const [accountFilter, setAccountFilter] = useState<'all' | 'overdue' | 'selfpay' | 'noplan'>('all');
+  const [accountFilter, setAccountFilter] = useState<'all' | 'overdue' | 'delayed' | 'selfpay' | 'noplan'>('all');
   const [deskCtx, setDeskCtx] = useState<DeskContext | null>(null);
   const [players, setPlayers] = useState<Person[]>([]);
   const [search, setSearch] = useState('');
@@ -590,10 +590,12 @@ export default function OwnerBillingApp({
       .map(pl => ({ pl, meta: deskById.get(pl.id) }))
       .filter(({ meta }) => {
         if (accountFilter === 'overdue') return (meta?.due_minor ?? 0) > 0;
+        if (accountFilter === 'delayed') return (meta?.days_late ?? 0) > 0;
         if (accountFilter === 'selfpay') return Boolean(meta?.self_pay_enabled);
         if (accountFilter === 'noplan') return !meta?.active_plan_name;
         return true;
-      });
+      })
+      .sort((a, b) => (b.meta?.days_late ?? 0) - (a.meta?.days_late ?? 0) || (b.meta?.due_minor ?? 0) - (a.meta?.due_minor ?? 0));
   }, [accountFilter, deskCtx, filteredPlayers]);
 
   const toggleSelfPayQuick = useCallback(
@@ -627,7 +629,7 @@ export default function OwnerBillingApp({
           player: targetPlayer.id,
           kind: directKind,
           amount: amt,
-          method: directKind === 'receipt' ? directMethod : 'desk',
+          method: directKind === 'receipt' ? directMethod : 'ledger',
           reference: directRef.trim(),
           note: directNote.trim(),
         });
@@ -825,7 +827,8 @@ export default function OwnerBillingApp({
                   {(
                     [
                       ['all', t(`All (${players.length})`, `الكل (${players.length})`)],
-                      ['overdue', t(`Overdue (${deskCtx?.totals?.overdue_count ?? 0})`, `متأخر (${deskCtx?.totals?.overdue_count ?? 0})`)],
+                      ['overdue', t(`Balance Due (${deskCtx?.totals?.overdue_count ?? 0})`, `عليه رصيد (${deskCtx?.totals?.overdue_count ?? 0})`)],
+                      ['delayed', t(`Delayed (${deskCtx?.totals?.delayed_count ?? 0})`, `متأخر (${deskCtx?.totals?.delayed_count ?? 0})`)],
                       ['selfpay', t('Self-Pay', 'دفع ذاتي')],
                       ['noplan', t('No Plan', 'بلا باقة')],
                     ] as const
@@ -868,7 +871,8 @@ export default function OwnerBillingApp({
                   <thead>
                     <tr>
                       <th>{t('Player', 'اللاعب')}</th>
-                      <th>{t('Plan / Self-Pay', 'الباقة / الدفع الذاتي')}</th>
+                      <th>{t('Plan & Period', 'الباقة والفترة')}</th>
+                      <th>{t('Due Date & Status', 'موعد الاستحقاق والحالة')}</th>
                       <th>{t('Balance Due', 'المستحق')}</th>
                       <th>{t('Actions', 'الإجراءات')}</th>
                     </tr>
@@ -876,11 +880,47 @@ export default function OwnerBillingApp({
                   <tbody>
                     {visiblePlayers.map(({ pl, meta }) => {
                       const due = meta?.due_minor ?? 0;
+                      const daysLate = meta?.days_late ?? 0;
+                      const status = meta?.payment_status ?? (due > 0 ? 'due_today' : 'paid');
                       const payerBadge = meta?.self_pay_enabled
                         ? t('Self-pay', 'دفع ذاتي')
                         : meta?.guardian_label
                           ? `${t('Parent', 'ولي الأمر')}: ${meta.guardian_label}`
                           : t('Direct / Desk', 'حساب مباشر');
+
+                      const badgeStyle: Record<string, { bg: string; fg: string; label: string }> = {
+                        overdue: {
+                          bg: 'rgba(220, 38, 38, 0.12)',
+                          fg: '#b91c1c',
+                          label: t(`Delayed ${daysLate}d`, `متأخر ${daysLate} يوم`),
+                        },
+                        grace_late: {
+                          bg: 'rgba(217, 119, 6, 0.14)',
+                          fg: '#b45309',
+                          label: t(`Late ${daysLate}d (grace)`, `متأخر ${daysLate} يوم (سماح)`),
+                        },
+                        due_today: {
+                          bg: 'rgba(234, 88, 12, 0.12)',
+                          fg: '#c2410c',
+                          label: t('Due today', 'مستحق اليوم'),
+                        },
+                        due_soon: {
+                          bg: 'rgba(37, 99, 235, 0.1)',
+                          fg: '#1d4ed8',
+                          label: t('Upcoming', 'قريباً'),
+                        },
+                        frozen: {
+                          bg: 'rgba(100, 116, 139, 0.14)',
+                          fg: '#475569',
+                          label: t('Frozen', 'مجمد'),
+                        },
+                        paid: {
+                          bg: 'rgba(22, 163, 74, 0.12)',
+                          fg: '#15803d',
+                          label: t('Paid', 'مدفوع'),
+                        },
+                      };
+                      const pill = badgeStyle[status] ?? badgeStyle.paid;
                       return (
                         <tr key={pl.id} onClick={() => void openPlayer(pl)} style={{ cursor: 'pointer' }}>
                           <td>
@@ -888,17 +928,57 @@ export default function OwnerBillingApp({
                             <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{payerBadge}</div>
                           </td>
                           <td onClick={e => e.stopPropagation()}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 12.5 }}>
-                              <span>{meta?.active_plan_name ?? t('No plan', 'بلا باقة')}</span>
-                              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, cursor: 'pointer', color: 'var(--ao-muted)' }}>
-                                <input
-                                  type="checkbox"
-                                  disabled={busy}
-                                  checked={Boolean(meta?.self_pay_enabled)}
-                                  onChange={e => void toggleSelfPayQuick(pl.id, e.target.checked)}
-                                />
-                                <span>{t('Self-pay', 'دفع ذاتي')}</span>
-                              </label>
+                            <div style={{ display: 'grid', gap: 3, fontSize: 12.5 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span style={{ fontWeight: meta?.active_plan_name ? 600 : 400 }}>
+                                  {meta?.active_plan_name
+                                    ? `${meta.active_plan_name}${meta.plan_amount_minor ? ` · ${money(meta.plan_amount_minor)}` : ''}`
+                                    : t('No plan', 'بلا باقة')}
+                                </span>
+                                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, cursor: 'pointer', color: 'var(--ao-muted)' }}>
+                                  <input
+                                    type="checkbox"
+                                    disabled={busy}
+                                    checked={Boolean(meta?.self_pay_enabled)}
+                                    onChange={e => void toggleSelfPayQuick(pl.id, e.target.checked)}
+                                  />
+                                  <span>{t('Self-pay', 'دفع ذاتي')}</span>
+                                </label>
+                              </div>
+                              {meta?.period_start && (
+                                <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
+                                  {meta.sessions_total
+                                    ? `${meta.sessions_used ?? 0}/${meta.sessions_total} ${t('sessions', 'حصة')}`
+                                    : meta.period_end
+                                      ? `${meta.period_start} → ${meta.period_end}`
+                                      : `${t('From', 'من')} ${meta.period_start}`}
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                          <td>
+                            <div style={{ display: 'grid', gap: 3 }}>
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  width: 'fit-content',
+                                  padding: '2px 8px',
+                                  borderRadius: 999,
+                                  fontSize: 11.5,
+                                  fontWeight: 700,
+                                  background: pill.bg,
+                                  color: pill.fg,
+                                }}
+                              >
+                                {pill.label}
+                              </span>
+                              <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
+                                {due > 0 && meta?.due_on
+                                  ? `${t('Due', 'استحقاق')}: ${meta.due_on}`
+                                  : meta?.due_on
+                                    ? `${t('Next due', 'القادم')}: ${meta.due_on}`
+                                    : '—'}
+                              </div>
                             </div>
                           </td>
                           <td>

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T16:14:27+00:00",
+  "generated_at": "2026-12-25T16:36:39+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -10522,9 +10522,10 @@
     "b21_assign_subscription_v1": {
       "name": "b21_assign_subscription_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "latest_migration": "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
       "migrations": [
-        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+        "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -10536,11 +10537,12 @@
     "b21_desk_context_v1": {
       "name": "b21_desk_context_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "latest_migration": "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
       "migrations": [
         "supabase/migrations/20261225165000_wave1_billing_desk.sql",
         "supabase/migrations/20261225175000_wave1_billing_desk_reconcile.sql",
-        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+        "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -10648,9 +10650,10 @@
     "b21_save_payment_settings_v1": {
       "name": "b21_save_payment_settings_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "latest_migration": "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
       "migrations": [
-        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+        "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql"
       ],
       "dropped_in": null,
       "callers": [
