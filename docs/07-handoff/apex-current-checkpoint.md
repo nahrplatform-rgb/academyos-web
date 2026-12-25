@@ -8,13 +8,22 @@
 | State | in progress |
 | S23 | deferred |
 | Step | 11.7 · Integrated verification |
-| Next action | Align `scripts/apex/test_platform_destinations.mjs` selectors with the rebuilt modular Platform Owner portal (`PlatformApexShell`, `PlatformPortalApp`, `PlatformAdmissionApp`, `WorkspaceChooserApp`), run the live Playwright verification gate on `localhost:3100`, and assemble scoped reconciliation packets for Phase 11.8 handoff to EX-26. |
+| Next action | Inspect the rebuilt Academy Owner portal (`Home`, `Calendar`, `Staff`, `Players`, `Guardians`, `Programs`, `Development`, `Family Billing`, `Trainer Pay`, `Platform Plan`, `Support`, `Gallery`) live on `localhost:3000`, then run focused Playwright verification across EN/AR RTL and Light/Dark before assembling scoped reconciliation packets for Phase 11.8 handoff to EX-26. |
 | Branch | main |
-| Base HEAD | d00f6d755eb7a35c22297d3b618f33e47148c1aa |
+| Base HEAD | 76092e862dabe5a5c1284ea0d15046e17b86a291 |
 | EX context | EX-26 / MP-B11 |
 | Product SHA256 | 0569a05b42d0079936be238fafeec751565b69b1dddb9ed04c20237efe43a188 |
 | Manifest SHA256 | b2f2b48247e3244f11f8d2184b81f05921c0ce53d39914b76906114ebf44d195 |
 | Experience-review manifest SHA256 | 8e5ec9a6a36a69c6f68a29709f14e38271427f04ec1becc68e77693155034b7b |
+
+## 25 December 2026 · Complete Ground-Up Academy Owner Portal Rebuild (Waves 1–4: `27b5d596` → `76092e86`)
+
+- **Shared Apex Signature Owner Shell (`OwnerApexShell`, `OwnerDrawer`, `owner-portal.css`):** Sleek `216px` deep carbon sidebar collapsible to `64px` icon rail, acid lime `#D9F36B` active state, liquid-glass topbar, single-row mobile bottom dock (`<=64px`) + More drawer, zero-flash Light/Dark parity, and EN/AR RTL mirroring. Uses `isRebuiltOwnerPath()` allowlist so Trainer, Guardian, and offline Field Attendance subroutes remain safely on `PersistentWorkspaceShell` with zero double sidebars.
+- **Wave 1 (`27b5d596`) — Home & Full-Featured Calendar:** Rebuilt `/home` (`OwnerHomeApp`) and `/calendar` (`OwnerCalendarApp`) with Month 7-col grid, Week 7-day board, Day timeline, Schedule Intelligence Briefing with S23 read-only `Missing register` / `Unpublished` indicators, offline `useOwnerWorkspaceDevice` support, and `CalendarRosterDisclosure` in right-side drawer.
+- **Wave 2 (`7b419aed`, `8c5973cc`) — Staff, Players & Guardians:** Rebuilt `/staff` (`OwnerStaffApp`), `/players` (`OwnerPlayersApp`), and `/players/[player]/guardians` (`OwnerPlayerGuardiansApp` preserving C2/C4 per-child visibility grants strictly separate from Payer authority).
+- **Wave 3 (`4be23ae3`) — Programs & Development:** Rebuilt `/programs` (`OwnerProgramsApp` with 2-step signed receipt creation & lifecycle transitions) and `/development` (`OwnerDevelopmentApp` review queue with publish/return/withdraw drawer).
+- **Wave 4 (`76092e86`) — Family Billing, Trainer Pay, Platform Plan, Support & Gallery:** Rebuilt `/billing` (`OwnerBillingApp` with payer grants, fee schedules, bills, receipts, credits/unapply, batch generation, and `op` recovery), `/trainer-compensation` (`OwnerTrainerPayApp` with pay terms, session coverage, payroll runs, payouts, and PDF payslip export), `/platform-plan` (`OwnerPlatformPlanApp` with quotas, payment proofs, plan change proposals, billing settings, and data export — eliminating the final `platform-console.css` import in the entire app), `/support` (`OwnerSupportApp`), and `/gallery` (`OwnerGalleryApp`).
+- **Verified (`76092e86`):** `cd apps/web && npm run typecheck` (0 errors), `cd apps/web && npm run build` (exit 0, 15/15 static pages), and zero remaining `platform-console.css` imports across `apps/web/src/`. All commits remain local-only on `main` (not pushed).
 
 ## 25 December 2026 · Complete Modular Platform Owner Portal & Workspace Chooser Rebuild (`a73576cb` → `d00f6d75`)
 
