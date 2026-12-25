@@ -151,6 +151,28 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
     };
   }, [academy, selectedId, showToast, t]);
 
+  const reactivateTrainer = async (item: { id: string; version: number }) => {
+    setBusy(true);
+    try {
+      await trainersApi({
+        action: 'reactivate',
+        academy,
+        op: crypto.randomUUID(),
+        invitation: item.id,
+        version: item.version,
+        reason: 'Reactivated by owner',
+      });
+      setEditActive(true);
+      await load(false, true);
+      showToast(t('Trainer reactivated successfully.', 'تمت إعادة تفعيل المدرب بنجاح.'), 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'unavailable';
+      showToast(t(`Could not reactivate trainer (${msg}).`, `تعذرت إعادة تفعيل المدرب (${msg}).`), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const saveCoachProfile = async (invitationId: string) => {
     if (!editName.trim()) return;
     setEditSaving(true);
@@ -541,6 +563,16 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
             </div>
 
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+              {(selected.state === 'ended' || selected.state === 'revoked' || selected.state === 'expired') && (
+                <button
+                  type="button"
+                  className="ao-btn ao-btn--primary ao-btn--sm"
+                  disabled={busy}
+                  onClick={() => void reactivateTrainer(selected)}
+                >
+                  {t('Reactivate trainer', 'إعادة تفعيل المدرب')}
+                </button>
+              )}
               {['queued', 'failed', 'blocked', 'sending'].includes(selected.delivery) && (
                 <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void runLifecycle('retry', selected)}>
                   {t('Retry delivery', 'إعادة الإرسال')}

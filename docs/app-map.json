@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T16:45:33+00:00",
+  "generated_at": "2026-12-25T16:50:05+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -12,12 +12,12 @@
       "Trainer": 5,
       "Workspace Hub": 2
     },
-    "api_routes": 42,
+    "api_routes": 43,
     "components": 115,
-    "lib_modules": 89,
-    "sql_functions_total": 356,
-    "sql_functions_active": 356,
-    "sql_functions_referenced": 202,
+    "lib_modules": 90,
+    "sql_functions_total": 362,
+    "sql_functions_active": 362,
+    "sql_functions_referenced": 205,
     "uncalled_api_routes": 4,
     "readonly_candidate_apis": 3
   },
@@ -33,7 +33,7 @@
       "/api/program-planning",
       "/api/publication"
     ],
-    "unused_sql_functions_count": 154,
+    "unused_sql_functions_count": 157,
     "unused_sql_functions_sample": [
       "a10_guard_published_roster",
       "a10_guard_session",
@@ -231,9 +231,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -384,9 +386,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -587,9 +591,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -777,9 +783,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -969,9 +977,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -1119,9 +1129,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -1299,9 +1311,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -1432,9 +1446,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -1557,9 +1573,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -1694,9 +1712,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -1847,9 +1867,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -1992,9 +2014,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -2134,9 +2158,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -2288,9 +2314,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -2387,6 +2415,7 @@
         "/api/development",
         "/api/experience",
         "/api/guardians",
+        "/api/ops",
         "/api/people",
         "/api/planning",
         "/api/programs",
@@ -2399,6 +2428,7 @@
         "owner_current_calendar",
         "owner_home",
         "read",
+        "readiness",
         "reconcile",
         "review",
         "save"
@@ -2446,6 +2476,7 @@
         "i2_save_private_profile_v1",
         "i2_save_private_profile_v2",
         "i2_set_player_archived_v1",
+        "o2_readiness_v1",
         "p5_create_v1",
         "p5_dates_v1",
         "p5_list_v1",
@@ -2471,9 +2502,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -2587,9 +2620,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -2750,9 +2785,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -2885,9 +2922,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -3006,9 +3045,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -3167,6 +3208,7 @@
         "operation",
         "owner-list",
         "owner_current_calendar",
+        "reactivate",
         "staff-details",
         "update-profile"
       ],
@@ -3238,9 +3280,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -3354,9 +3398,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -3481,9 +3527,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -3610,9 +3658,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -3752,9 +3802,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -3889,9 +3941,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -4031,9 +4085,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -4246,9 +4302,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
@@ -4971,9 +5029,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1"
       ],
@@ -5054,6 +5114,36 @@
         "apps/web/src/components/onboarding-workspace.tsx",
         "apps/web/src/components/platform/PlatformAdmissionApp.tsx",
         "apps/web/src/components/workspace-chooser-app.tsx"
+      ]
+    },
+    "/api/ops": {
+      "route": "/api/ops",
+      "file": "apps/web/src/app/api/ops/route.ts",
+      "methods": [
+        "POST"
+      ],
+      "imports": [
+        "lib/config.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts",
+        "lib/ops.ts"
+      ],
+      "lib_deps": [
+        "lib/config.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts",
+        "lib/onboarding.ts",
+        "lib/ops.ts"
+      ],
+      "actions": [
+        "readiness"
+      ],
+      "rpcs": [
+        "o2_readiness_v1"
+      ],
+      "callers": [
+        "/[locale]/workspace/[academy]/home",
+        "apps/web/src/components/owner/OwnerHomeApp.tsx"
       ]
     },
     "/api/people": {
@@ -6138,9 +6228,11 @@
         "appoint",
         "end",
         "exchange",
+        "my-permissions",
         "operation",
         "owner-list",
         "profile",
+        "reactivate",
         "reconcile-accept",
         "retry",
         "review",
@@ -6152,9 +6244,11 @@
         "t4_command_v1",
         "t4_delivery_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1"
       ],
@@ -7097,11 +7191,13 @@
         "lib/experience-projections.ts"
       ],
       "api_calls": [
-        "/api/experience"
+        "/api/experience",
+        "/api/ops"
       ],
       "rpcs": [],
       "actions": [
-        "owner_home"
+        "owner_home",
+        "readiness"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/home"
@@ -7336,6 +7432,7 @@
         "appoint",
         "operation",
         "owner-list",
+        "reactivate",
         "staff-details",
         "update-profile"
       ],
@@ -9383,6 +9480,7 @@
         "m1_save_setup_v1",
         "m1_setup_v1",
         "my_academy_memberships_v1",
+        "o2_readiness_v1",
         "p26_decide_v1",
         "p26_list_v1",
         "p26_operation_v1",
@@ -9437,9 +9535,11 @@
         "support_resolve_v1",
         "t4_command_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1",
         "t9_operation_v1",
@@ -9505,6 +9605,19 @@
       "api_calls": [],
       "rpcs": [],
       "actions": []
+    },
+    "lib/ops.ts": {
+      "path": "apps/web/src/lib/ops.ts",
+      "imports": [
+        "lib/onboarding.ts"
+      ],
+      "api_calls": [],
+      "rpcs": [
+        "o2_readiness_v1"
+      ],
+      "actions": [
+        "readiness"
+      ]
     },
     "lib/owner-register-pilot.ts": {
       "path": "apps/web/src/lib/owner-register-pilot.ts",
@@ -10141,9 +10254,11 @@
       "rpcs": [
         "t4_command_v1",
         "t4_invitation_v1",
+        "t4_my_permissions_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_reactivate_v1",
         "t4_staff_details_v1",
         "t4_update_profile_v1"
       ],
@@ -10151,9 +10266,11 @@
         "accept",
         "appoint",
         "end",
+        "my-permissions",
         "operation",
         "owner-list",
         "profile",
+        "reactivate",
         "reconcile-accept",
         "retry",
         "review",
@@ -12090,6 +12207,20 @@
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
+    "o2_readiness_v1": {
+      "name": "o2_readiness_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql",
+      "migrations": [
+        "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/ops",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/ops.ts"
+      ]
+    },
     "p26_decide_v1": {
       "name": "p26_decide_v1",
       "schema": "public",
@@ -13137,6 +13268,36 @@
         "lib:apps/web/src/lib/trainer-delivery.ts"
       ]
     },
+    "t4_enforce_attendance_perm_fn": {
+      "name": "t4_enforce_attendance_perm_fn",
+      "schema": "academy",
+      "latest_migration": "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql",
+      "migrations": [
+        "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql"
+      ],
+      "dropped_in": null,
+      "callers": []
+    },
+    "t4_enforce_eval_perm_fn": {
+      "name": "t4_enforce_eval_perm_fn",
+      "schema": "academy",
+      "latest_migration": "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql",
+      "migrations": [
+        "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql"
+      ],
+      "dropped_in": null,
+      "callers": []
+    },
+    "t4_has_permission": {
+      "name": "t4_has_permission",
+      "schema": "academy",
+      "latest_migration": "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql",
+      "migrations": [
+        "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql"
+      ],
+      "dropped_in": null,
+      "callers": []
+    },
     "t4_invitation_v1": {
       "name": "t4_invitation_v1",
       "schema": "public",
@@ -13161,6 +13322,21 @@
       ],
       "dropped_in": null,
       "callers": []
+    },
+    "t4_my_permissions_v1": {
+      "name": "t4_my_permissions_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql",
+      "migrations": [
+        "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/jobs/trainers",
+        "api:/api/trainers",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/trainers.ts"
+      ]
     },
     "t4_operation_v1": {
       "name": "t4_operation_v1",
@@ -13198,6 +13374,21 @@
       "latest_migration": "supabase/migrations/20261025123233_i2c_synthetic_trainer_appointments.sql",
       "migrations": [
         "supabase/migrations/20261025123233_i2c_synthetic_trainer_appointments.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/jobs/trainers",
+        "api:/api/trainers",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/trainers.ts"
+      ]
+    },
+    "t4_reactivate_v1": {
+      "name": "t4_reactivate_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql",
+      "migrations": [
+        "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql"
       ],
       "dropped_in": null,
       "callers": [

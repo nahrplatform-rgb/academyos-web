@@ -61,6 +61,12 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
   const base = `/${locale}/workspace/${academy}`;
 
   const [data, setData] = useState<OwnerHomePayload | null>(null);
+  const [readiness, setReadiness] = useState<{
+    completed: number;
+    total: number;
+    all_done: boolean;
+    steps: Array<{ key: string; done: boolean }>;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<CalendarSession | null>(null);
@@ -87,6 +93,24 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
   useEffect(() => {
     void load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [academy]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/ops', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ action: 'readiness', academy }),
+    })
+      .then(r => r.json().catch(() => null))
+      .then(json => {
+        if (active && json?.data) setReadiness(json.data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [academy]);
 
   const todayItems: CalendarSession[] = data?.panels?.today?.items ?? [];
@@ -155,6 +179,49 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
           <span>{t('Initial academy setup is still incomplete.', 'الإعداد الأولي للأكاديمية لم يكتمل بعد.')}</span>
           <Link href={base} className="ao-btn ao-btn--primary ao-btn--sm">{t('Complete setup', 'إكمال الإعداد')}</Link>
         </div>
+      )}
+
+      {readiness && !readiness.all_done && (
+        <section className="ao-panel" style={{ marginBottom: 16 }}>
+          <div className="ao-panel-body" style={{ display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <strong>
+                {t(`Academy Setup Checklist (${readiness.completed}/${readiness.total})`, `قائمة جاهزية الأكاديمية (${readiness.completed}/${readiness.total})`)}
+              </strong>
+              <span style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+                {t('Complete these steps to launch smoothly.', 'أكمل هذه الخطوات لتشغيل الأكاديمية بسلاسة.')}
+              </span>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {readiness.steps.map(step => {
+                const meta: Record<string, { en: string; ar: string; href: string }> = {
+                  branch: { en: 'Branch setup', ar: 'إعداد الفرع', href: `${base}/calendar` },
+                  program: { en: 'Create program', ar: 'إنشاء برنامج', href: `${base}/programs` },
+                  trainer: { en: 'Activate trainer', ar: 'تفعيل مدرب', href: `${base}/staff` },
+                  player: { en: 'Add player', ar: 'إضافة لاعب', href: `${base}/players` },
+                  billing_plan: { en: 'Create billing plan', ar: 'إنشاء باقة اشتراك', href: `${base}/billing` },
+                  published_session: { en: 'Publish session', ar: 'نشر حصة', href: `${base}/calendar` },
+                };
+                const item = meta[step.key];
+                if (!item) return null;
+                return (
+                  <Link
+                    key={step.key}
+                    href={item.href}
+                    className="ao-btn ao-btn--sm"
+                    style={{
+                      opacity: step.done ? 0.65 : 1,
+                      textDecoration: step.done ? 'line-through' : 'none',
+                    }}
+                  >
+                    {step.done ? '✓ ' : '○ '}
+                    {ar ? item.ar : item.en}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
       )}
 
       {loading && !data ? (

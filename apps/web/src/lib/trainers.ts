@@ -38,6 +38,21 @@ export function trainerRequest(body: unknown): {
             rpc = 't4_staff_details_v1';
             args = { a: id(b.academy), invitation: id(b.invitation) };
             break;
+        case 'my-permissions':
+            keys = ['action', 'academy'];
+            rpc = 't4_my_permissions_v1';
+            args = { a: id(b.academy) };
+            break;
+        case 'reactivate': {
+            keys = ['action', 'academy', 'op', 'invitation', 'version', 'reason'];
+            rpc = 't4_reactivate_v1';
+            if (!Number.isSafeInteger(b.version) || (b.version as number) < 1)
+                throw new TrainerInputError();
+            const r = b.reason == null ? 'Reactivated by owner' : text(b.reason, 240);
+            args = { a: id(b.academy), op: id(b.op), invitation: id(b.invitation), expected_version: b.version, reason: r };
+            mutating = true;
+            break;
+        }
         case 'update-profile': {
             keys = ['action', 'academy', 'op', 'invitation', 'name', 'phone', 'specialty', 'bio', 'active', 'permissions'];
             rpc = 't4_update_profile_v1';
