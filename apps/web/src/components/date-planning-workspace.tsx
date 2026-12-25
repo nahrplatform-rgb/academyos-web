@@ -866,8 +866,8 @@ function PlanningJourney({
         >
           <header className="task-header apex-studio-head">
             <div>
-              <h1>{t('Draft dates', 'تواريخ المسودات')}</h1>
-              <p>{t('Private Owner planning · no publication, fees or notifications.', 'تخطيط خاص للمالك · لا نشر أو رسوم أو إشعارات.')}</p>
+              <h1>{selected ? t('Session plan', 'خطة الحصة') : t('Draft dates', 'تواريخ المسودات')}</h1>
+              <p>{selected ? t('Inspect or update coach, capacity, roster, and attendance status for this training date.', 'معاينة أو تحديث المدرب والسعة والقائمة وحالة الحضور لهذا التاريخ.') : t('Private Owner planning · no publication, fees or notifications.', 'تخطيط خاص للمالك · لا نشر أو رسوم أو إشعارات.')}</p>
             </div>
           </header>
           {denied ? (

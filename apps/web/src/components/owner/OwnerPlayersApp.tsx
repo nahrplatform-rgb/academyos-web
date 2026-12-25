@@ -426,29 +426,36 @@ export default function OwnerPlayersApp({
             <div className="ao-empty">{t('No players found in this list.', 'لا يوجد لاعبون في هذه القائمة.')}</div>
           ) : (
             <div className="ao-list">
-              {items.map(p => (
+              {items.map((p, idx) => {
+                const initials = p.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'PL';
+                const tones = ['sky', 'indigo', 'emerald', 'amber', 'violet'] as const;
+                return (
                 <button
                   key={p.id}
                   type="button"
                   className="ao-row"
                   onClick={() => void inspectPlayer(p)}
                 >
-                  <div>
-                    <div className="ao-row-title">
-                      <bdi>{p.display_name}</bdi>
-                      {p.alternate_name ? <span style={{ color: 'var(--ao-muted)', fontWeight: 400 }}> · <bdi>{p.alternate_name}</bdi></span> : null}
-                    </div>
-                    <div className="ao-row-sub">
-                      {p.branch_name}
-                      {p.academy_member_number ? <> · #<bdi>{p.academy_member_number}</bdi></> : null}
-                      {p.contact_email ? <> · <bdi>{p.contact_email}</bdi></> : null}
+                  <div className="ao-row-left">
+                    <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
+                    <div>
+                      <div className="ao-row-title">
+                        <bdi>{p.display_name}</bdi>
+                        {p.alternate_name ? <span style={{ color: 'var(--ao-muted)', fontWeight: 400 }}> · <bdi>{p.alternate_name}</bdi></span> : null}
+                      </div>
+                      <div className="ao-row-sub">
+                        {p.branch_name}
+                        {p.academy_member_number ? <> · #<bdi>{p.academy_member_number}</bdi></> : null}
+                        {p.contact_email ? <> · <bdi>{p.contact_email}</bdi></> : null}
+                      </div>
                     </div>
                   </div>
                   <span className={`ao-pill ao-pill--${p.archived ? 'neutral' : 'ok'}`}>
                     {p.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}
                   </span>
                 </button>
-              ))}
+                );
+              })}
             </div>
           )}
 

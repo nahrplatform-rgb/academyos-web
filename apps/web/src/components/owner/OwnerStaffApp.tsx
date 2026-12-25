@@ -302,11 +302,17 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
             <div className="ao-empty">{t('No trainers match this filter.', 'لا يوجد مدربون مطابقون للتصفية.')}</div>
           ) : (
             <div className="ao-list">
-              {visible.map(item => (
+              {visible.map((item, idx) => {
+                const initials = item.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'TR';
+                const tones = ['indigo', 'emerald', 'sky', 'amber', 'violet'] as const;
+                return (
                 <button key={item.id} type="button" className="ao-row" onClick={() => { setConfirmKind(null); setReason(''); setSelectedId(item.id); }}>
-                  <div>
-                    <div className="ao-row-title"><bdi>{item.display_name}</bdi></div>
-                    <div className="ao-row-sub"><bdi>{item.recipient}</bdi> · {item.branch_name}</div>
+                  <div className="ao-row-left">
+                    <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
+                    <div>
+                      <div className="ao-row-title"><bdi>{item.display_name}</bdi></div>
+                      <div className="ao-row-sub"><bdi>{item.recipient}</bdi> · {item.branch_name}</div>
+                    </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span className={`ao-pill ao-pill--${item.state === 'active' || item.state === 'accepted' ? 'ok' : item.state === 'revoked' || item.state === 'ended' ? 'bad' : 'warn'}`}>
@@ -315,7 +321,8 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                     <span className="ao-pill ao-pill--neutral">{item.delivery}</span>
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           )}
 

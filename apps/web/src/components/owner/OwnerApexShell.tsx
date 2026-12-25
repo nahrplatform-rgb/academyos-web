@@ -245,19 +245,19 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
         </div>
 
         <nav className="ao-nav-scroll">
-          <div>
+          <div className="ao-nav-group-day">
             <div className="ao-nav-group">{t('Working day', 'يوم العمل')}</div>
             <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'day').map(renderItem)}</div>
           </div>
-          <div>
+          <div className="ao-nav-group-people">
             <div className="ao-nav-group">{t('People', 'الأفراد')}</div>
             <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'people').map(renderItem)}</div>
           </div>
-          <div>
+          <div className="ao-nav-group-money">
             <div className="ao-nav-group">{t('Money', 'المالية')}</div>
             <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'money').map(renderItem)}</div>
           </div>
-          <div>
+          <div className="ao-nav-group-more">
             <div className="ao-nav-group">{t('Operations', 'العمليات')}</div>
             <div className="ao-nav-list">{OWNER_NAV.filter(i => i.group === 'more').map(renderItem)}</div>
           </div>

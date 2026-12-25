@@ -359,9 +359,31 @@ export default function OwnerProgramHubApp({
   });
 
   const openAssignFor = (fromDate?: string, toDate?: string) => {
+    const targetFrom = fromDate || planFrom || record?.definition.from || '';
     if (fromDate) setPlanFrom(fromDate);
     if (toDate) setPlanTo(toDate);
     setDrawer('assign');
+    // Auto-load initial coaches & players immediately so Owner can pick in 1 tap
+    if (targetFrom) {
+      void Promise.all([
+        postJson<{ items?: Candidate[] }>('/api/program-planning', {
+          action: 'candidates',
+          academy,
+          program: programId,
+          day: targetFrom,
+          kind: 'trainer',
+          query: '',
+        }).then(r => setTrainerChoices(r.items ?? [])).catch(() => {}),
+        postJson<{ items?: Candidate[] }>('/api/program-planning', {
+          action: 'candidates',
+          academy,
+          program: programId,
+          day: targetFrom,
+          kind: 'player',
+          query: '',
+        }).then(r => setPlayerChoices(r.items ?? [])).catch(() => {}),
+      ]);
+    }
   };
 
   return (
@@ -751,6 +773,11 @@ export default function OwnerProgramHubApp({
         }
       >
         <div style={{ display: 'grid', gap: 12 }}>
+          <div className="ao-kv" style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+            {pubKind === 'publish'
+              ? t('Publishing makes ready sessions (with an assigned coach) visible to coaches and families for attendance.', 'النشر يظهر الحصص الجاهزة (التي لها مدرب معيّن) للمدربين والأسر لتسجيل الحضور.')
+              : t('Withdrawing returns published sessions in this range back to private draft. Sessions with recorded attendance stay protected.', 'السحب يعيد الحصص المنشورة في هذا النطاق إلى مسودة خاصة. الحصص التي بها حضور مسجل تبقى محمية.')}
+          </div>
           <label className="ao-field">
             <span>{t('From date', 'من تاريخ')}</span>
             <input type="date" className="ao-input" value={pubFrom} onChange={e => setPubFrom(e.target.value)} />

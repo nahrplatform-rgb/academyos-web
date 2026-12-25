@@ -66,6 +66,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const [selectedWindow, setSelectedWindow] = useState(0);
   const [selectedDates, setSelectedDates] = useState<ProgramDate[]>([]);
   const [datesLoading, setDatesLoading] = useState(false);
+  const [search, setSearch] = useState('');
 
   // Create program 2-step drawer
   const [createOpen, setCreateOpen] = useState(false);
@@ -256,6 +257,11 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const selected = selectedId ? items.find(p => p.id === selectedId) ?? null : null;
   const readyCount = items.filter(i => i.state === 'ready').length;
   const prepCount = items.filter(i => i.state === 'preparing' || i.state === 'paused').length;
+  const q = search.trim().toLowerCase();
+  const visibleItems = q
+    ? items.filter(p => `${p.definition.name} ${p.sport_name ?? ''} ${p.sport_name_ar ?? ''}`.toLowerCase().includes(q))
+    : items;
+  const avatarTones = ['emerald', 'indigo', 'sky', 'amber', 'violet'] as const;
 
   return (
     <div className="ao-app">
@@ -318,28 +324,54 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
           <div className="ao-panel-head">
             <div>
               <h2>{t('Training programs', 'برامج التدريب')}</h2>
-              <p>{t('Click any program to inspect schedule rules or open planning and publication.', 'انقر على أي برنامج لمعاينة القواعد أو فتح التخطيط والنشر.')}</p>
+              <p>{t('Click any program to open its 3-step Coach, Roster & Publish workspace.', 'اضغط على أي برنامج لفتح مساحة المدرب والقائمة والنشر مباشرة.')}</p>
             </div>
+            <input
+              type="search"
+              className="ao-input"
+              style={{ width: 240 }}
+              placeholder={t('Search programs…', 'ابحث عن برنامج…')}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
           </div>
 
-          {items.length === 0 ? (
-            <div className="ao-empty">{t('No training programs created yet.', 'لم تُنشأ برامج تدريبية بعد.')}</div>
+          {visibleItems.length === 0 ? (
+            <div className="ao-empty">{t('No training programs match your search.', 'لا توجد برامج تدريبية مطابقة للبحث.')}</div>
           ) : (
             <div className="ao-list">
-              {items.map(p => (
-                <button key={p.id} type="button" className="ao-row" onClick={() => void inspectProgram(p.id)}>
-                  <div>
-                    <div className="ao-row-title"><bdi>{p.definition.name}</bdi></div>
-                    <div className="ao-row-sub">
-                      <bdi>{p.definition.from} → {p.definition.to}</bdi> · {p.prepared}/{p.total} {t('sessions', 'حصة')}
-                      {p.sport_name ? ` · ${ar ? (p.sport_name_ar ?? p.sport_name) : p.sport_name}` : ''}
+              {visibleItems.map((p, idx) => {
+                const initials = p.definition.name.trim().slice(0, 2).toUpperCase();
+                const tone = avatarTones[idx % avatarTones.length];
+                return (
+                  <div key={p.id} className="ao-row" style={{ cursor: 'default' }}>
+                    <Link
+                      href={`${base}/programs/${p.id}`}
+                      style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minInlineSize: 0, textDecoration: 'none', color: 'inherit' }}
+                    >
+                      <span className={`ao-avatar ao-avatar--${tone}`} aria-hidden="true">{initials}</span>
+                      <div style={{ minInlineSize: 0 }}>
+                        <div className="ao-row-title"><bdi>{p.definition.name}</bdi></div>
+                        <div className="ao-row-sub">
+                          <bdi>{p.definition.from} → {p.definition.to}</bdi> · {p.prepared}/{p.total} {t('sessions', 'حصة')}
+                          {p.sport_name ? ` · ${ar ? (p.sport_name_ar ?? p.sport_name) : p.sport_name}` : ''}
+                        </div>
+                      </div>
+                    </Link>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                      <span className={`ao-pill ao-pill--${p.state === 'ready' ? 'ok' : p.state === 'failed' ? 'bad' : 'warn'}`}>
+                        {p.state === 'ready' ? t('Schedule ready', 'الجدول جاهز') : p.state}
+                      </span>
+                      <button type="button" className="ao-btn ao-btn--sm" onClick={() => void inspectProgram(p.id)}>
+                        {t('Preview', 'معاينة')}
+                      </button>
+                      <Link href={`${base}/programs/${p.id}`} className="ao-btn ao-btn--primary ao-btn--sm">
+                        {t('Open →', 'فتح ←')}
+                      </Link>
                     </div>
                   </div>
-                  <span className={`ao-pill ao-pill--${p.state === 'ready' ? 'ok' : p.state === 'failed' ? 'bad' : 'warn'}`}>
-                    {p.state}
-                  </span>
-                </button>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -442,7 +474,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
                         <span style={{ color: 'var(--ao-muted)', marginInlineStart: 8 }}><bdi>{d.start}–{d.end}</bdi></span>
                       </div>
                       <span className={`ao-pill ${d.canceled ? 'ao-pill--bad' : 'ao-pill--info'}`}>
-                        {d.canceled ? t('Cancelled', 'ملغى') : t('Plan →', 'تخطيط ←')}
+                        {d.canceled ? t('Cancelled', 'ملغى') : t('Inspect →', 'معاينة ←')}
                       </span>
                     </Link>
                   ))}
