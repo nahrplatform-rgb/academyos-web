@@ -94,6 +94,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
   const [editTrainer, setEditTrainer] = useState<PersonChoice | null>(null);
   const [trainerQ, setTrainerQ] = useState('');
   const [trainerChoices, setTrainerChoices] = useState<PersonChoice[]>([]);
+  const [trainerLoaded, setTrainerLoaded] = useState(false);
   const [playerQ, setPlayerQ] = useState('');
   const [playerChoices, setPlayerChoices] = useState<PersonChoice[]>([]);
   const [addPlayers, setAddPlayers] = useState<PersonChoice[]>([]);
@@ -152,19 +153,21 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
 
   const searchPlanCandidates = async (kind: 'trainer' | 'player', q: string) => {
     if (!selectedSession) return;
+    const trimmed = q.trim();
+    if (trimmed.length === 1) return;
     try {
       const res = await planPost<{ items?: PersonChoice[] }>({
         action: 'candidates',
         program: selectedSession.program,
         day: selectedSession.day,
         kind,
-        query: q.trim(),
+        query: trimmed,
         after: null,
       });
-      if (kind === 'trainer') setTrainerChoices(res.items ?? []);
+      if (kind === 'trainer') { setTrainerChoices(res.items ?? []); setTrainerLoaded(true); }
       else setPlayerChoices(res.items ?? []);
     } catch {
-      if (kind === 'trainer') setTrainerChoices([]);
+      if (kind === 'trainer') { setTrainerChoices([]); setTrainerLoaded(true); }
       else setPlayerChoices([]);
     }
   };
@@ -683,7 +686,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
             <Link href={`${base}/programs/${selectedSession.program}`} className="ao-btn" style={{ width: '100%' }}>
               {t('Open program workflow', 'فتح مسار البرنامج')}
             </Link>
-            {selectedSession.state !== 'cancelled' && (
+            {selectedSession.state !== 'cancelled' && !sessionPlan?.attendance_locked && (
               <Link href={`${base}/programs/${selectedSession.program}/${selectedSession.day}/change`} className="ao-btn" style={{ width: '100%' }}>
                 {t('Change or cancel session', 'تعديل أو إلغاء الحصة')}
               </Link>
@@ -750,9 +753,17 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                         {editTrainer && <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" onClick={() => setEditTrainer(null)}>×</button>}
                       </div>
                       <div style={{ display: 'flex', gap: 6 }}>
-                        <input className="ao-input" style={{ flex: 1 }} placeholder={t('Search coach…', 'ابحث عن مدرب…')} value={trainerQ} onChange={e => setTrainerQ(e.target.value)} />
-                        <button type="button" className="ao-btn ao-btn--sm" onClick={() => void searchPlanCandidates('trainer', trainerQ)}>{t('Find', 'بحث')}</button>
+                        <input className="ao-input" style={{ flex: 1 }} placeholder={t('Search coach (2+ chars)…', 'ابحث عن مدرب (حرفان+)…')} value={trainerQ} onChange={e => setTrainerQ(e.target.value)} />
+                        <button type="button" className="ao-btn ao-btn--sm" disabled={trainerQ.trim().length === 1} onClick={() => void searchPlanCandidates('trainer', trainerQ)}>{t('Find', 'بحث')}</button>
                       </div>
+                      {trainerQ.trim().length === 1 && (
+                        <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('Type at least 2 characters to search.', 'اكتب حرفين على الأقل للبحث.')}</div>
+                      )}
+                      {trainerLoaded && trainerChoices.length === 0 && (
+                        <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+                          {t('No eligible active coach found for this branch/date.', 'لا يوجد مدرب نشط مؤهل لهذا الفرع/التاريخ.')}
+                        </div>
+                      )}
                       {trainerChoices.slice(0, 5).map(c => (
                         <button key={c.id} type="button" className="ao-btn ao-btn--sm" style={{ justifyContent: 'space-between' }} onClick={() => setEditTrainer(c)}>
                           <span>{c.name}</span><span>{editTrainer?.id === c.id ? '✓' : t('Select', 'اختيار')}</span>
@@ -769,11 +780,15 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                     <div style={{ display: 'grid', gap: 6 }}>
                       {sessionPlan.players.map(pl => {
                         const removing = removeIds.includes(pl.id);
+                        const initials = pl.name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'PL';
                         return (
-                          <div key={pl.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
-                            <span style={{ textDecoration: removing ? 'line-through' : undefined, opacity: removing ? 0.55 : 1 }}>
-                              <bdi>{pl.name}</bdi>
-                            </span>
+                          <div key={pl.id} className="ao-enrolled-row">
+                            <div className="ao-enrolled-left">
+                              <span className="ao-mini-avatar" aria-hidden="true">{initials}</span>
+                              <span style={{ fontWeight: 600, textDecoration: removing ? 'line-through' : undefined, opacity: removing ? 0.55 : 1 }}>
+                                <bdi>{pl.name}</bdi>
+                              </span>
+                            </div>
                             {editMode && (
                               <button
                                 type="button"

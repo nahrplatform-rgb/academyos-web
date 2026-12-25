@@ -203,18 +203,22 @@
   height: 35px; padding: 0 13px; border-radius: 10px;
   border: 1px solid var(--ao-border-strong); background: var(--ao-surface);
   color: var(--ao-ink); font-size: 12.5px; font-weight: 600;
-  cursor: pointer; text-decoration: none;
+  cursor: pointer; text-decoration: none !important;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   white-space: nowrap; transition: 0.12s ease;
 }
-.ao-btn:hover:not(:disabled) { background: var(--ao-hover); }
+.ao-btn:hover:not(:disabled) { background: var(--ao-hover); text-decoration: none !important; }
 .ao-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .ao-btn--primary { background: #131722; color: #ffffff; border-color: #131722; }
+.ao-btn--primary:hover:not(:disabled) { background: #232a3b; color: #ffffff; }
 [data-theme='dark'] .ao-btn--primary { background: var(--ao-lime); color: var(--ao-lime-ink); border-color: var(--ao-lime); }
+[data-theme='dark'] .ao-btn--primary:hover:not(:disabled) { background: #e3f784; color: var(--ao-lime-ink); }
 .ao-btn--lime { background: var(--ao-lime); color: var(--ao-lime-ink); border-color: transparent; }
+.ao-btn--lime:hover:not(:disabled) { background: #cae855; color: var(--ao-lime-ink); }
 .ao-btn--sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
 .ao-btn--ghost { background: transparent; border-color: transparent; color: var(--ao-muted); }
 .ao-btn--ghost:hover:not(:disabled) { background: var(--ao-hover); color: var(--ao-ink); }
+.ao-drawer-head .ao-btn:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 
 .ao-input, .ao-select {
   height: 34px; padding: 0 11px; border-radius: 10px;
@@ -540,14 +544,48 @@
 .ao-pill-tabs {
   display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px;
   background: var(--ao-subtle); border: 1px solid var(--ao-border); flex-wrap: wrap;
+  width: fit-content;
 }
 .ao-pill-tab {
-  padding: 6px 13px; border-radius: 8px; border: 0; background: transparent;
+  padding: 6px 14px; border-radius: 8px; border: 0; background: transparent;
   color: var(--ao-muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  text-decoration: none !important; transition: 0.12s ease;
 }
+.ao-pill-tab:hover { color: var(--ao-ink); }
 .ao-pill-tab.active {
-  background: var(--ao-surface); color: var(--ao-ink);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  background: #131722; color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+[data-theme='dark'] .ao-pill-tab.active {
+  background: var(--ao-lime); color: var(--ao-lime-ink);
+}
+
+/* --- Enrolled player card rows inside Session Drawers --- */
+.ao-enrolled-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 10px;
+  background: var(--ao-surface); border: 1px solid var(--ao-border);
+  font-size: 13px;
+}
+.ao-enrolled-left { display: flex; align-items: center; gap: 9px; min-inline-size: 0; }
+.ao-mini-avatar {
+  width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 10.5px; font-weight: 800;
+  background: var(--ao-lilac); color: var(--ao-lilac-ink);
+}
+
+/* --- Seamless embed for TrainerArrivalPanel inside Attendance Hub --- */
+.ao-trainer-embed .journey-card,
+.ao-trainer-embed section {
+  background: transparent !important; border: 0 !important;
+  box-shadow: none !important; padding: 0 !important; margin: 0 !important;
+}
+.ao-trainer-embed .journey-card > header { display: none; }
+.ao-trainer-embed .field-grid,
+.ao-trainer-embed .stack { display: grid; gap: 10px; }
+.ao-trainer-embed details {
+  border: 1px solid var(--ao-border); border-radius: 11px;
+  padding: 10px 12px; background: var(--ao-subtle);
 }
 
 .ao-table-wrap { width: 100%; overflow-x: auto; }

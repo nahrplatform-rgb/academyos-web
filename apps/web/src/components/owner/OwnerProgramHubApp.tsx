@@ -76,6 +76,7 @@ export default function OwnerProgramHubApp({
   const [sTrainer, setSTrainer] = useState<PersonChoice | null>(null);
   const [sTrainerQ, setSTrainerQ] = useState('');
   const [sTrainerChoices, setSTrainerChoices] = useState<PersonChoice[]>([]);
+  const [sTrainerLoaded, setSTrainerLoaded] = useState(false);
   const [sPlayerQ, setSPlayerQ] = useState('');
   const [sPlayerChoices, setSPlayerChoices] = useState<PersonChoice[]>([]);
   const [sAdd, setSAdd] = useState<PersonChoice[]>([]);
@@ -223,6 +224,7 @@ export default function OwnerProgramHubApp({
     setSTrainerQ('');
     setSPlayerQ('');
     setSTrainerChoices([]);
+    setSTrainerLoaded(false);
     setSPlayerChoices([]);
     setDrawer('session');
     setSessionLoading(true);
@@ -247,7 +249,7 @@ export default function OwnerProgramHubApp({
             kind: 'trainer',
             query: '',
             after: null,
-          }).then(r => setSTrainerChoices(r.items ?? [])).catch(() => {}),
+          }).then(r => { setSTrainerChoices(r.items ?? []); setSTrainerLoaded(true); }).catch(() => { setSTrainerLoaded(true); }),
           postJson<{ items?: PersonChoice[] }>('/api/planning', {
             action: 'candidates',
             academy,
@@ -268,6 +270,8 @@ export default function OwnerProgramHubApp({
 
   const searchSessionCandidates = async (kind: 'trainer' | 'player', q: string) => {
     if (!sessionDay) return;
+    const trimmed = q.trim();
+    if (trimmed.length === 1) return;
     try {
       const res = await postJson<{ items?: PersonChoice[] }>('/api/planning', {
         action: 'candidates',
@@ -275,13 +279,13 @@ export default function OwnerProgramHubApp({
         program: programId,
         day: sessionDay,
         kind,
-        query: q.trim(),
+        query: trimmed,
         after: null,
       });
-      if (kind === 'trainer') setSTrainerChoices(res.items ?? []);
+      if (kind === 'trainer') { setSTrainerChoices(res.items ?? []); setSTrainerLoaded(true); }
       else setSPlayerChoices(res.items ?? []);
     } catch {
-      if (kind === 'trainer') setSTrainerChoices([]);
+      if (kind === 'trainer') { setSTrainerChoices([]); setSTrainerLoaded(true); }
       else setSPlayerChoices([]);
     }
   };
@@ -595,7 +599,7 @@ export default function OwnerProgramHubApp({
           <Link href={`${base}/programs`} className="ao-btn ao-btn--sm">
             {ar ? '→ كل البرامج' : '← All programs'}
           </Link>
-          {scheduleReady && (
+          {scheduleReady && currentStage !== 2 && (
             <button type="button" className="ao-btn ao-btn--sm" onClick={() => openAssignFor(record?.definition?.from, record?.definition?.to)}>
               {t('Bulk assign', 'تعيين جماعي')}
             </button>
@@ -621,7 +625,10 @@ export default function OwnerProgramHubApp({
           onClick={() => setFilter('all')}
         >
           <span className="ao-kpi-lbl">{t('1 · SCHEDULE', '١ · الجدول')}</span>
-          <div className="ao-kpi-val"><bdi>{scheduleReady ? activeSessions.length : `${record?.prepared ?? 0}/${record?.total ?? 0}`}</bdi> {t('sessions', 'حصة')}</div>
+          <div className="ao-kpi-val">
+            <bdi>{scheduleReady ? activeSessions.length : `${record?.prepared ?? 0}/${record?.total ?? 0}`}</bdi>{' '}
+            {scheduleReady && activeSessions.length === 1 ? t('session', 'حصة') : t('sessions', 'حصص')}
+          </div>
           <span className="ao-kpi-sub">
             {scheduleReady ? t('✓ Schedule generated', '✓ تم إنشاء الجدول') : t('● Needs generation', '● بانتظار التوليد')}
           </span>
@@ -854,7 +861,7 @@ export default function OwnerProgramHubApp({
                           {d.trainer ?? t('No coach assigned yet', 'لم يُعيّن مدرب بعد')}
                         </div>
                         <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
-                          <bdi>{d.roster_count ?? 0}/{d.capacity ?? '—'}</bdi> {t('players · click to view roster', 'لاعب · اضغط لعرض القائمة')}
+                          <bdi>{d.roster_count ?? 0}/{d.capacity ?? '—'}</bdi> {t('players', 'لاعب')}
                         </div>
                       </td>
                       <td>
@@ -897,9 +904,11 @@ export default function OwnerProgramHubApp({
                               {t('Withdraw', 'سحب')}
                             </button>
                           )}
-                          <Link href={`${base}/programs/${programId}/${d.day}/change`} className="ao-btn ao-btn--ghost ao-btn--sm">
-                            {t('Move / Cancel', 'تعديل / إلغاء')}
-                          </Link>
+                          {!d.canceled && (
+                            <Link href={`${base}/programs/${programId}/${d.day}/change`} className="ao-btn ao-btn--sm">
+                              {t('Move / Cancel', 'تعديل / إلغاء')}
+                            </Link>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -954,7 +963,7 @@ export default function OwnerProgramHubApp({
                 {t('Open attendance register →', 'فتح سجل الحضور ←')}
               </Link>
             )}
-            {sessionDay && (
+            {sessionDay && !sessionPlan.attendance_locked && !sessionPlan.canceled && (
               <Link href={`${base}/programs/${programId}/${sessionDay}/change`} className="ao-btn" style={{ width: '100%' }}>
                 {t('Move or cancel this session', 'تعديل أو إلغاء هذه الحصة')}
               </Link>
@@ -1005,12 +1014,20 @@ export default function OwnerProgramHubApp({
                     <input
                       className="ao-input"
                       style={{ flex: 1 }}
-                      placeholder={t('Search coach…', 'ابحث عن مدرب…')}
+                      placeholder={t('Search coach (2+ chars)…', 'ابحث عن مدرب (حرفان+)…')}
                       value={sTrainerQ}
                       onChange={e => setSTrainerQ(e.target.value)}
                     />
-                    <button type="button" className="ao-btn ao-btn--sm" onClick={() => void searchSessionCandidates('trainer', sTrainerQ)}>{t('Find', 'بحث')}</button>
+                    <button type="button" className="ao-btn ao-btn--sm" disabled={sTrainerQ.trim().length === 1} onClick={() => void searchSessionCandidates('trainer', sTrainerQ)}>{t('Find', 'بحث')}</button>
                   </div>
+                  {sTrainerQ.trim().length === 1 && (
+                    <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('Type at least 2 characters to search.', 'اكتب حرفين على الأقل للبحث.')}</div>
+                  )}
+                  {sTrainerLoaded && sTrainerChoices.length === 0 && (
+                    <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+                      {t('No eligible active coach found for this branch/date. Check Staff & Trainers.', 'لا يوجد مدرب نشط مؤهل لهذا الفرع/التاريخ. راجع قسم المدربين.')}
+                    </div>
+                  )}
                   {sTrainerChoices.slice(0, 6).map(c => (
                     <button key={c.id} type="button" className="ao-btn ao-btn--sm" style={{ justifyContent: 'space-between' }} onClick={() => setSTrainer(c)}>
                       <span>{c.name}</span>
@@ -1037,11 +1054,15 @@ export default function OwnerProgramHubApp({
                 <div style={{ display: 'grid', gap: 6 }}>
                   {sessionPlan.players.map(pl => {
                     const markedForRemoval = sRemove.includes(pl.id);
+                    const initials = pl.name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'PL';
                     return (
-                      <div key={pl.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
-                        <span style={{ textDecoration: markedForRemoval ? 'line-through' : undefined, opacity: markedForRemoval ? 0.55 : 1 }}>
-                          <bdi>{pl.name}</bdi>
-                        </span>
+                      <div key={pl.id} className="ao-enrolled-row">
+                        <div className="ao-enrolled-left">
+                          <span className="ao-mini-avatar" aria-hidden="true">{initials}</span>
+                          <span style={{ fontWeight: 600, textDecoration: markedForRemoval ? 'line-through' : undefined, opacity: markedForRemoval ? 0.55 : 1 }}>
+                            <bdi>{pl.name}</bdi>
+                          </span>
+                        </div>
                         {!sessionLocked && (
                           <button
                             type="button"

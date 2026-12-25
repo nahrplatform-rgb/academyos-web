@@ -506,7 +506,7 @@ export default function OwnerAttendanceHubApp({
                 <p>{t('Scan a coach QR card, record manual arrivals, issue coach cards, or verify payroll coverage.', 'امسح بطاقة المدرب أو سجل وصوله يدوياً أو أصدر بطاقات المدربين وتأكد من تغطية الحصص.')}</p>
               </div>
             </div>
-            <div className="ao-panel-body">
+            <div className="ao-panel-body ao-trainer-embed">
               {ctx && (
                 <TrainerArrivalPanel
                   ref={trainerRef}
