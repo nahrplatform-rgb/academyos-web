@@ -61,10 +61,10 @@ type Props = {
   nameCorrections?: boolean;
 };
 
-async function postJson<T>(url: string, body: Record<string, unknown>): Promise<T> {
+async function postJson<T>(url: string, body: Record<string, unknown>, extraHeaders?: Record<string, string>): Promise<T> {
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...extraHeaders },
     cache: 'no-store',
     signal: AbortSignal.timeout(15000),
     body: JSON.stringify(body),
@@ -119,8 +119,12 @@ export default function OwnerPlayersApp({
     emergencyPhone: '',
     medicalNotes: '',
     legacyId: '',
+    nationalId: '',
   });
+  const [nationalIdPresent, setNationalIdPresent] = useState(false);
+  const [nationalIdRevealed, setNationalIdRevealed] = useState(false);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoVersion, setPhotoVersion] = useState<number>(0);
   const [guardians, setGuardians] = useState<LinkedGuardian[]>([]);
   const [qrCard, setQrCard] = useState<QrCard | null>(null);
   const [issuedQrCode, setIssuedQrCode] = useState<string | null>(null);
@@ -195,8 +199,12 @@ export default function OwnerPlayersApp({
       emergencyPhone: '',
       medicalNotes: '',
       legacyId: '',
+      nationalId: '',
     });
+    setNationalIdPresent(false);
+    setNationalIdRevealed(false);
     setPhotoUrl(null);
+    setPhotoVersion(0);
     setGuardians([]);
     setQrCard(null);
     if (resetTab) {
@@ -214,13 +222,13 @@ export default function OwnerPlayersApp({
           academy,
           player: p.id,
         }),
-        postJson<{ fields?: PrivateProfile; version?: number } & PrivateProfile>('/api/people', {
+        postJson<{ fields?: PrivateProfile; version?: number; nationalIdPresent?: boolean } & PrivateProfile>('/api/people', {
           action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
           academy,
           player: p.id,
         }),
         privateProfiles
-          ? postJson<{ image?: string | null; photo_base64?: string | null }>('/api/people', {
+          ? postJson<{ image?: string | null; photo_base64?: string | null; version?: number }>('/api/people', {
               action: 'privatePhoto',
               academy,
               player: p.id,
@@ -246,6 +254,7 @@ export default function OwnerPlayersApp({
         const fields = (privRes.value.fields ?? privRes.value) as PrivateProfile;
         setPrivateDetails(fields);
         setPrivateVersion(typeof privRes.value.version === 'number' ? privRes.value.version : 0);
+        setNationalIdPresent(Boolean(privRes.value.nationalIdPresent));
         setPrivForm({
           primaryPhone: fields.primaryPhone ?? '',
           dateOfBirth: fields.dateOfBirth ?? '',
@@ -255,9 +264,11 @@ export default function OwnerPlayersApp({
           emergencyPhone: fields.emergencyPhone ?? '',
           medicalNotes: fields.medicalNotes ?? '',
           legacyId: fields.legacyId ?? '',
+          nationalId: fields.nationalId ?? '',
         });
       }
       if (photoRes.status === 'fulfilled' && photoRes.value) {
+        setPhotoVersion(typeof photoRes.value.version === 'number' ? photoRes.value.version : 0);
         const img = photoRes.value.image ?? photoRes.value.photo_base64 ?? null;
         if (img) setPhotoUrl(img.startsWith('data:') ? img : `data:image/jpeg;base64,${img}`);
       }
@@ -379,6 +390,64 @@ export default function OwnerPlayersApp({
     }
   };
 
+  const revealNationalId = async (player: PlayerRow) => {
+    setBusy(true);
+    try {
+      const res = await postJson<{ nationalId?: string | null; version?: number }>('/api/people', {
+        action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
+        academy,
+        player: player.id,
+        revealId: true,
+      });
+      setNationalIdRevealed(true);
+      setPrivForm(f => ({ ...f, nationalId: res.nationalId ?? '' }));
+      if (typeof res.version === 'number') setPrivateVersion(res.version);
+    } catch {
+      showToast(t('Could not reveal national ID.', 'تعذر عرض الرقم القومي.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const uploadOrRemovePhoto = async (player: PlayerRow, file: File | null) => {
+    setBusy(true);
+    try {
+      let base64: string | null = null;
+      if (file) {
+        if (file.size > 512 * 1024) {
+          showToast(t('Photo must be 512 KB or smaller (JPEG, PNG, or WebP).', 'يجب أن يكون حجم الصورة 512 كيلوبايت أو أقل.'), 'error');
+          setBusy(false);
+          return;
+        }
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result ?? ''));
+          reader.onerror = () => reject(new Error('read_failed'));
+          reader.readAsDataURL(file);
+        });
+        base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      }
+      await postJson(
+        '/api/people',
+        {
+          action: 'savePrivatePhoto',
+          academy,
+          player: player.id,
+          op: crypto.randomUUID(),
+          version: photoVersion,
+          image: base64,
+        },
+        { 'x-academyos-photo-upload': '1' },
+      );
+      showToast(file ? t('Player photo saved.', 'تم حفظ صورة اللاعب.') : t('Player photo removed.', 'تمت إزالة صورة اللاعب.'), 'success');
+      await loadPlayerDetails(player, false);
+    } catch {
+      showToast(t('Could not update player photo. Use JPEG, PNG, or WebP under 512 KB.', 'تعذر تحديث الصورة. استخدم JPEG أو PNG أو WebP أقل من 512 كيلوبايت.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const savePrivateDetails = async (player: PlayerRow) => {
     setBusy(true);
     try {
@@ -392,12 +461,14 @@ export default function OwnerPlayersApp({
             emergencyPhone: privForm.emergencyPhone.trim() || null,
             medicalNotes: privForm.medicalNotes.trim() || null,
             legacyId: privForm.legacyId.trim() || null,
+            ...(nationalIdRevealed || privForm.nationalId.trim() ? { nationalId: privForm.nationalId.trim() || null } : {}),
           }
         : {
             schoolName: privForm.schoolName.trim() || null,
             address: privForm.address.trim() || null,
             medicalNotes: privForm.medicalNotes.trim() || null,
             legacyId: privForm.legacyId.trim() || null,
+            ...(nationalIdRevealed || privForm.nationalId.trim() ? { nationalId: privForm.nationalId.trim() || null } : {}),
           };
       await postJson('/api/people', {
         action: lifecycleTrial ? 'saveExtendedPrivateProfile' : 'savePrivateProfile',
@@ -752,10 +823,42 @@ export default function OwnerPlayersApp({
 
             {inspectorTab === 'profile' ? (
               <div style={{ display: 'grid', gap: 12 }}>
-                {photoUrl && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <img src={photoUrl} alt={selected.display_name} style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', border: '1px solid var(--ao-border)' }} />
-                    <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>{t('Verified academy member photo', 'صورة العضو المعتمدة')}</div>
+                {privateProfiles && (
+                  <div className="ao-kv" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      {photoUrl ? (
+                        <img src={photoUrl} alt={selected.display_name} style={{ width: 52, height: 52, borderRadius: 14, objectFit: 'cover', border: '1px solid var(--ao-border)' }} />
+                      ) : (
+                        <span className="ao-avatar ao-avatar--indigo" style={{ width: 52, height: 52, fontSize: 16 }} aria-hidden="true">
+                          {selected.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'PL'}
+                        </span>
+                      )}
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 13 }}>{t('Member photo', 'صورة العضو')}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('JPEG, PNG or WebP · max 512 KB', 'JPEG أو PNG أو WebP · حد أقصى 512 ك.ب')}</div>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <label className="ao-btn ao-btn--sm" style={{ cursor: busy ? 'not-allowed' : 'pointer' }}>
+                        {photoUrl ? t('Replace photo', 'تغيير الصورة') : t('Upload photo', 'رفع صورة')}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={busy}
+                          style={{ display: 'none' }}
+                          onChange={e => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            if (f) void uploadOrRemovePhoto(selected, f);
+                          }}
+                        />
+                      </label>
+                      {photoUrl && (
+                        <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" disabled={busy} onClick={() => void uploadOrRemovePhoto(selected, null)}>
+                          {t('Remove', 'حذف')}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
                 <div className="ao-kv-grid">
@@ -827,6 +930,19 @@ export default function OwnerPlayersApp({
                           <span>{t('Address', 'العنوان')}</span>
                           <input className="ao-input" maxLength={300} value={privForm.address} onChange={e => setPrivForm(f => ({ ...f, address: e.target.value }))} />
                         </label>
+                        <div className="ao-field">
+                          <span>{t('National ID', 'الرقم القومي')}</span>
+                          {nationalIdPresent && !nationalIdRevealed ? (
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                              <span style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>{t('Saved (masked for privacy)', 'محفوظ (مخفي للخصوصية)')}</span>
+                              <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void revealNationalId(selected)}>
+                                {t('Reveal / edit', 'إظهار / تعديل')}
+                              </button>
+                            </div>
+                          ) : (
+                            <input className="ao-input" maxLength={80} placeholder={t('Enter national ID (optional)…', 'أدخل الرقم القومي (اختياري)…')} value={privForm.nationalId} onChange={e => setPrivForm(f => ({ ...f, nationalId: e.target.value }))} />
+                          )}
+                        </div>
                         <label className="ao-field">
                           <span>{t('Medical notes', 'ملاحظات طبية')}</span>
                           <textarea className="ao-input" rows={2} maxLength={500} value={privForm.medicalNotes} onChange={e => setPrivForm(f => ({ ...f, medicalNotes: e.target.value }))} />
