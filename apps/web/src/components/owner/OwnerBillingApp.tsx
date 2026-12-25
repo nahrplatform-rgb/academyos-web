@@ -446,6 +446,31 @@ export default function OwnerBillingApp({
     }
   };
 
+  const handleBulkAutoRenew = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const res = await deskApi<{ renewed_count: number; total_charged: number }>(academy, {
+        action: 'bulk_renew_due',
+        op: crypto.randomUUID(),
+      });
+      await loadDesk();
+      showToast(
+        res.renewed_count > 0
+          ? t(
+              `Renewed ${res.renewed_count} due subscription(s) (${money(res.total_charged)} charged).`,
+              `تم تجديد ${res.renewed_count} اشتراك مستحق (بإجمالي ${money(res.total_charged)}).`,
+            )
+          : t('No auto-renew subscriptions are due yet.', 'لا توجد اشتراكات تجديد تلقائي مستحقة حالياً.'),
+        'success',
+      );
+    } catch {
+      showToast(t('Could not run bulk auto-renew.', 'تعذر تشغيل التجديد التلقائي الجماعي.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handlePrepareBatchScope = async () => {
     setBusy(true);
     setError('');
@@ -1639,6 +1664,25 @@ export default function OwnerBillingApp({
         subtitle={t('Preview and issue monthly bills for authorized payers.', 'معاينة وإصدار الفواتير الشهرية للدافعين المصرح لهم.')}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="ao-card" style={{ padding: 14, display: 'grid', gap: 8 }}>
+            <div style={{ fontWeight: 700, fontSize: 13.5 }}>
+              {t('Auto-Renew Subscriptions (Direct & Self-Pay)', 'التجديد التلقائي للاشتراكات (المباشر والذاتي)')}
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+              {t(
+                'Renew all active auto-renew plans whose period ended or session pack finished, and post their opening prepaid charge in one click.',
+                'جدّد جميع الاشتراكات المنتهية المفعّل بها التجديد التلقائي ورحّل رسوم الفترة الجديدة بضغطة واحدة.',
+              )}
+            </div>
+            <div>
+              <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={() => void handleBulkAutoRenew()}>
+                {busy ? t('Renewing…', 'جارٍ التجديد…') : t('Renew all due auto-renew plans', 'تجديد جميع الاشتراكات المستحقة')}
+              </button>
+            </div>
+          </div>
+
+          <hr style={{ border: 'none', borderTop: '1px solid var(--ao-border)', margin: '2px 0' }} />
+
           <label className="ao-field">
             <span>{t('Target billing month', 'شهر الفوترة')}</span>
             <input type="month" className="ao-input" value={batchMonth} onChange={e => { setBatchMonth(e.target.value); setBatchPreview(null); setBatchRun(null); }} />

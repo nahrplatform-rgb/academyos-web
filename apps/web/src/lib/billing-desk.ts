@@ -240,6 +240,17 @@ export function billingDeskRequest(input: unknown): { rpc: string; args: Record<
       };
     }
 
+    case 'bulk_renew_due':
+      return {
+        rpc: 'b21_bulk_renew_due_v1',
+        args: {
+          a,
+          op: id(b.op),
+          p_as_of: b.as_of === undefined || b.as_of === null ? null : day(b.as_of),
+        },
+        mutating: true,
+      };
+
     default:
       throw new BillingDeskInputError();
   }

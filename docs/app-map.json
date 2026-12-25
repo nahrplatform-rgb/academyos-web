@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T16:36:39+00:00",
+  "generated_at": "2026-12-25T16:45:33+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -15,9 +15,9 @@
     "api_routes": 42,
     "components": 115,
     "lib_modules": 89,
-    "sql_functions_total": 355,
-    "sql_functions_active": 355,
-    "sql_functions_referenced": 201,
+    "sql_functions_total": 356,
+    "sql_functions_active": 356,
+    "sql_functions_referenced": 202,
     "uncalled_api_routes": 4,
     "readonly_candidate_apis": 3
   },
@@ -1195,6 +1195,7 @@
       ],
       "actions": [
         "assign_subscription",
+        "bulk_renew_due",
         "desk_context",
         "direct_entry",
         "freeze_subscription",
@@ -1219,6 +1220,7 @@
       ],
       "rpcs": [
         "b21_assign_subscription_v1",
+        "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
@@ -1911,6 +1913,7 @@
       ],
       "rpcs": [
         "b21_assign_subscription_v1",
+        "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
@@ -4449,6 +4452,7 @@
       ],
       "actions": [
         "assign_subscription",
+        "bulk_renew_due",
         "desk_context",
         "direct_entry",
         "freeze_subscription",
@@ -4463,6 +4467,7 @@
       ],
       "rpcs": [
         "b21_assign_subscription_v1",
+        "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
@@ -6926,6 +6931,7 @@
       ],
       "rpcs": [],
       "actions": [
+        "bulk_renew_due",
         "desk_context",
         "direct_entry",
         "generationPreview",
@@ -8825,6 +8831,7 @@
       "api_calls": [],
       "rpcs": [
         "b21_assign_subscription_v1",
+        "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
@@ -8839,6 +8846,7 @@
       ],
       "actions": [
         "assign_subscription",
+        "bulk_renew_due",
         "desk_context",
         "direct_entry",
         "freeze_subscription",
@@ -9295,6 +9303,7 @@
         "b11_links_v1",
         "b11_schedule_v1",
         "b21_assign_subscription_v1",
+        "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
         "b21_freeze_subscription_v1",
@@ -10534,15 +10543,30 @@
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
+    "b21_bulk_renew_due_v1": {
+      "name": "b21_bulk_renew_due_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225185000_wave1e_bulk_auto_renew.sql",
+      "migrations": [
+        "supabase/migrations/20261225185000_wave1e_bulk_auto_renew.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
     "b21_desk_context_v1": {
       "name": "b21_desk_context_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
+      "latest_migration": "supabase/migrations/20261225184500_wave1d_direct_history.sql",
       "migrations": [
         "supabase/migrations/20261225165000_wave1_billing_desk.sql",
         "supabase/migrations/20261225175000_wave1_billing_desk_reconcile.sql",
         "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
-        "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql"
+        "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
+        "supabase/migrations/20261225184500_wave1d_direct_history.sql"
       ],
       "dropped_in": null,
       "callers": [

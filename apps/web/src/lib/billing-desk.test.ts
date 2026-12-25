@@ -116,6 +116,7 @@ describe('Wave 1 Billing Desk Validators & Gateway', () => {
       'b21_save_payment_settings_v1',
       'b21_manage_subscription_v1',
       'b21_direct_entry_v1',
+      'b21_bulk_renew_due_v1',
     ]) {
       assert.equal(gatewayRequest(`https://snpphkenmvmhpjstbeul.supabase.co/rest/v1/rpc/${w}`, { method: 'POST' }).mutating, true);
     }

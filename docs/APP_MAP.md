@@ -1,6 +1,6 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T16:36:39+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T16:45:33+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary
@@ -11,8 +11,8 @@
 | API routes | 42 |
 | Components | 115 |
 | Lib modules | 89 |
-| SQL functions (active / total) | 355 / 355 |
-| SQL functions referenced by app | 201 |
+| SQL functions (active / total) | 356 / 356 |
+| SQL functions referenced by app | 202 |
 
 ### Routes by Portal
 
@@ -37,7 +37,7 @@
 | `/[locale]/workspace/[academy]/attendance/corrections` | — | — | 0 |
 | `/[locale]/workspace/[academy]/attendance/scan` | — | — | 0 |
 | `/[locale]/workspace/[academy]/attendance/settings` | — | — | 0 |
-| `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, billing-desk, development, experience (+6) | 91 |
+| `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, billing-desk, development, experience (+6) | 92 |
 | `/[locale]/workspace/[academy]/calendar` | OwnerCalendarApp | billing, development, experience, guardians (+7) | 82 |
 | `/[locale]/workspace/[academy]/class-media/[event]` | class-media-workspace | billing, class-media, development, experience (+6) | 84 |
 | `/[locale]/workspace/[academy]/commercial` | — | — | 0 |
@@ -74,7 +74,7 @@
 | --- | --- | --- | ---: |
 | `/[locale]/guardian-invitation` | guardian-workspace | billing, development, experience, guardians (+5) | 79 |
 | `/[locale]/workspace/[academy]/guardian` | guardian-workspace | billing, development, experience, guardians (+5) | 79 |
-| `/[locale]/workspace/[academy]/guardian/billing` | billing-workspace | billing, billing-desk, development, experience (+6) | 91 |
+| `/[locale]/workspace/[academy]/guardian/billing` | billing-workspace | billing, billing-desk, development, experience (+6) | 92 |
 | `/[locale]/workspace/[academy]/guardian/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 82 |
 | `/[locale]/workspace/[academy]/guardian/development` | — | — | 0 |
 | `/[locale]/workspace/[academy]/guardian/home` | experience-workspace | billing, development, experience, guardians (+7) | 82 |
@@ -128,7 +128,7 @@
 | `/api/appearance` | GET,PUT | — | 2 | 2 |
 | `/api/attendance` | POST | correction_context, correction_decide, correction_detail, correction_history, correction_list (+7) | 12 | 4 |
 | `/api/billing` | POST | assign, credit, generationPreview, generationProcess, generationRun (+11) | 8 | 30 |
-| `/api/billing-desk` | POST | assign_subscription, desk_context, direct_entry, freeze_subscription, guardian_proofs (+7) | 12 | 4 |
+| `/api/billing-desk` | POST | assign_subscription, bulk_renew_due, desk_context, direct_entry, freeze_subscription (+8) | 13 | 4 |
 | `/api/build-info` | GET | — | 0 | 0 |
 | `/api/class-media` | GET,POST,PUT | assemble, cleanup, consent, context, delete (+5) | 5 | 5 |
 | `/api/cron/commercial-lifecycle` | GET | cron_commercial_lifecycle | 3 | 0 |

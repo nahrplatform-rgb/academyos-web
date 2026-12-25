@@ -1,4 +1,4 @@
-// Wave 1A + 1B Billing Desk API (plans, offers, subscriptions, proofs, payment settings, direct ledger)
+// Wave 1A-1E Billing Desk API (plans, offers, subscriptions, proofs, payment settings, direct ledger, bulk auto-renew)
 import { NextRequest, NextResponse } from 'next/server';
 import { STAGING_AUTH_ORIGINS } from '@/lib/config';
 import { GatewayError } from '@/lib/onboarding-gateway';
