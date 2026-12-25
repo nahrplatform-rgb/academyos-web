@@ -575,6 +575,42 @@
 /* Strip duplicate legacy Calendar | Programs tabs inside sub-pages */
 .ao-canvas .apex-tabs { display: none !important; }
 
+/* Crisp dark-mode link contrast, clean <dl> grids, and subtle heading focus */
+.ao-canvas a:not(.ao-btn):not(.ao-pill-tab):not(.ao-kpi):not(.ao-nav-item):not(.ao-top-pill) {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+.ao-canvas a:not(.ao-btn):not(.ao-pill-tab):not(.ao-kpi):not(.ao-nav-item):not(.ao-top-pill):hover {
+  text-decoration: underline;
+}
+[data-theme='dark'] .ao-canvas a:not(.ao-btn):not(.ao-pill-tab):not(.ao-kpi):not(.ao-nav-item):not(.ao-top-pill) {
+  color: #93c5fd;
+}
+
+.ao-canvas dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.ao-canvas dt {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ao-muted);
+}
+.ao-canvas dd {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ao-ink);
+}
+.ao-drawer-head h2:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .ao-canvas .workspace-table {
   width: 100%;
   border-collapse: collapse;

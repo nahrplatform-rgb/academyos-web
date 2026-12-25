@@ -179,8 +179,14 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
   const subCrumb = (() => {
     if (/^programs\/[^/]+\/publish$/.test(rest)) return { label: t('Publish dates', 'نشر التواريخ'), backHref: `${base}/programs` };
     if (/^programs\/[^/]+\/plan$/.test(rest)) return { label: t('Plan roster', 'تخطيط القائمة'), backHref: `${base}/programs` };
-    if (/^programs\/[^/]+\/[^/]+\/change$/.test(rest)) return { label: t('Session change', 'تغيير الحصة'), backHref: `${base}/programs` };
-    if (/^programs\/[^/]+\/[^/]+$/.test(rest)) return { label: t('Date plan', 'تخطيط اليوم'), backHref: `${base}/programs` };
+    if (/^programs\/([^/]+)\/[^/]+\/change$/.test(rest)) {
+      const progId = rest.split('/')[1];
+      return { label: t('Session change', 'تغيير الحصة'), backHref: `${base}/programs/${progId}` };
+    }
+    if (/^programs\/([^/]+)\/[^/]+$/.test(rest)) {
+      const progId = rest.split('/')[1];
+      return { label: t('Date plan', 'تخطيط اليوم'), backHref: `${base}/programs/${progId}` };
+    }
     if (/^programs\/[^/]+$/.test(rest)) return { label: t('Program details', 'تفاصيل البرنامج'), backHref: `${base}/programs` };
     if (/^players\/[^/]+\/guardians$/.test(rest)) return { label: t('Guardians & visibility', 'أولياء الأمور والصلاحيات'), backHref: `${base}/players` };
     if (/^players\/[^/]+\/card$/.test(rest)) return { label: t('Member card', 'بطاقة العضو'), backHref: `${base}/players` };

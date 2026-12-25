@@ -146,7 +146,32 @@ export default function WorkspacePanes({
   }
   if (plain) return <>{children}</>;
   if (insideOwnerApex) {
-    const showInspector = Boolean(selected || task);
+    if (task) {
+      return (
+        <div className="ao-subpage">
+          {children}
+          <section className="ao-panel" aria-label={title} dir={arabic ? 'rtl' : 'ltr'}>
+            <header className="ao-drawer-head">
+              <div style={{ minInlineSize: 0 }}>
+                <h2 ref={heading} tabIndex={-1}>{title}</h2>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {canForward && onForward && (
+                  <button type="button" className="ao-btn ao-btn--sm" disabled={blocked} onClick={onForward}>→</button>
+                )}
+                {onBack && (
+                  <button type="button" className="ao-btn ao-btn--sm" disabled={blocked} onClick={back}>
+                    {backLabel ?? (arabic ? 'رجوع' : 'Back')}
+                  </button>
+                )}
+              </div>
+            </header>
+            <div className="ao-panel-body">{inspector}</div>
+          </section>
+        </div>
+      );
+    }
+    const showInspector = Boolean(selected);
     return (
       <div className={`ao-subpage-split${showInspector ? ' ao-subpage-split--open' : ''}`}>
         <div className="ao-subpage">
