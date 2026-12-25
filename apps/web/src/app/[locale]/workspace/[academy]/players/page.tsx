@@ -22,6 +22,7 @@ export default async function Page({ params, searchParams }: {
         locale={locale}
         academy={academy}
         initialPlayer={initialPlayer}
+        privateProfiles={process.env.APP_ENV === 'staging' && process.env.PLAYER_PRIVATE_PROFILE_TRIAL === 'true'}
         lifecycleTrial={process.env.APP_ENV === 'staging' && process.env.PLAYER_PROFILE_LIFECYCLE_TRIAL === 'true'}
         nameCorrections={process.env.APP_ENV === 'staging' && process.env.PLAYER_NAME_CORRECTION_TRIAL === 'true'}
       />

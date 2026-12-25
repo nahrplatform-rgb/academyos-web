@@ -11,6 +11,7 @@ type OwnerDrawerProps = {
   locale?: string;
   dir?: 'ltr' | 'rtl';
   closeLabel?: string;
+  dirty?: boolean;
   children: ReactNode;
   footer?: ReactNode;
 };
@@ -24,6 +25,7 @@ export default function OwnerDrawer({
   locale,
   dir,
   closeLabel,
+  dirty = false,
   children,
   footer,
 }: OwnerDrawerProps) {
@@ -50,7 +52,7 @@ export default function OwnerDrawer({
 
   return (
     <>
-      <div className="ao-drawer-backdrop" aria-hidden="true" onClick={onClose} />
+      <div className="ao-drawer-backdrop" aria-hidden="true" onClick={() => { if (!dirty) onClose(); }} />
       <aside className="ao-drawer" role="dialog" aria-modal="true" aria-label={title} dir={resolvedDir}>
         <header className="ao-drawer-head">
           <div style={{ minInlineSize: 0 }}>

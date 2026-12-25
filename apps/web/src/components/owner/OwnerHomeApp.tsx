@@ -126,10 +126,14 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
           </p>
         </div>
         <div className="ao-actions">
-          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(true)}>
+          <Link href={`${base}/players`} className="ao-btn ao-btn--sm">{t('+ Player', '+ لاعب')}</Link>
+          <Link href={`${base}/programs`} className="ao-btn ao-btn--sm">{t('+ Program', '+ برنامج')}</Link>
+          <Link href={`${base}/billing?section=receipts`} className="ao-btn ao-btn--sm">{t('Record payment', 'تسجيل دفعة')}</Link>
+          <Link href={`${base}/attendance/scan`} className="ao-btn ao-btn--sm">{t('QR Scan', 'مسح QR')}</Link>
+          <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => void load(true)}>
             {t('Refresh', 'تحديث')}
           </button>
-          <Link href={`${base}/calendar`} className="ao-btn ao-btn--primary">
+          <Link href={`${base}/calendar`} className="ao-btn ao-btn--primary ao-btn--sm">
             {t('Open calendar →', 'فتح التقويم ←')}
           </Link>
         </div>

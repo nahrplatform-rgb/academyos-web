@@ -51,6 +51,7 @@ type Props = {
   locale: string;
   academy: string;
   initialPlayer?: string;
+  privateProfiles?: boolean;
   lifecycleTrial?: boolean;
   nameCorrections?: boolean;
 };
@@ -74,6 +75,7 @@ export default function OwnerPlayersApp({
   locale,
   academy,
   initialPlayer,
+  privateProfiles = false,
   lifecycleTrial = false,
   nameCorrections = false,
 }: Props) {
@@ -159,16 +161,20 @@ export default function OwnerPlayersApp({
     try {
       const ac = new AbortController();
       const [privRes, photoRes, guardRes] = await Promise.allSettled([
-        peopleApi<{ fields?: PrivateProfile } & PrivateProfile>({
-          action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
-          academy,
-          player: p.id,
-        }),
-        peopleApi<{ image?: string | null; photo_base64?: string | null }>({
-          action: 'privatePhoto',
-          academy,
-          player: p.id,
-        }),
+        privateProfiles
+          ? peopleApi<{ fields?: PrivateProfile } & PrivateProfile>({
+              action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
+              academy,
+              player: p.id,
+            })
+          : Promise.resolve(null),
+        privateProfiles
+          ? peopleApi<{ image?: string | null; photo_base64?: string | null }>({
+              action: 'privatePhoto',
+              academy,
+              player: p.id,
+            })
+          : Promise.resolve(null),
         readOwner.read<{ items?: LinkedGuardian[] }>(
           'owner',
           '/api/guardians',
@@ -189,7 +195,7 @@ export default function OwnerPlayersApp({
     } finally {
       setDetailLoading(false);
     }
-  }, [academy, lifecycleTrial, readOwner]);
+  }, [academy, lifecycleTrial, privateProfiles, readOwner]);
 
   useEffect(() => {
     void load(false, '', listMode);

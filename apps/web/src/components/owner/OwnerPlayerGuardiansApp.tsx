@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useWorkspaceSubject } from '../workspace-runtime';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import OwnerDrawer from './OwnerDrawer';
@@ -50,6 +50,7 @@ export default function OwnerPlayerGuardiansApp({ locale, academy, player }: Pro
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const subject = useWorkspaceSubject() ?? 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
   const storageKey = `academyos:owner-guardians:${subject}:${academy}:${player}`;
@@ -73,17 +74,19 @@ export default function OwnerPlayerGuardiansApp({ locale, academy, player }: Pro
 
   const [pendingOp, setPendingOp] = useState<string | null>(null);
 
-  const load = useCallback(async (append = false) => {
-    setLoading(true);
+  const load = useCallback(async (append = false, forceFresh = false) => {
+    if (!append && items.length === 0) setLoading(true);
     setError('');
     try {
       const after = append ? items.at(-1)?.id : undefined;
-      const data = await guardiansApi<GuardianListPayload>({
-        action: 'owner-list',
-        academy,
-        player,
-        ...(after ? { after } : {}),
-      });
+      const ac = new AbortController();
+      const data = await readOwner.read<GuardianListPayload>(
+        'owner',
+        '/api/guardians',
+        { action: 'owner-list', player, ...(after ? { after } : {}) },
+        ac.signal,
+        { forceFresh: forceFresh || append },
+      );
       const next = Array.isArray(data.items) ? data.items : [];
       setItems(prev => (append ? [...prev, ...next] : next));
       setMore(Boolean(data.more));
@@ -93,7 +96,7 @@ export default function OwnerPlayerGuardiansApp({ locale, academy, player }: Pro
     } finally {
       setLoading(false);
     }
-  }, [academy, items, player]);
+  }, [items, player, readOwner]);
 
   useEffect(() => {
     void load(false);

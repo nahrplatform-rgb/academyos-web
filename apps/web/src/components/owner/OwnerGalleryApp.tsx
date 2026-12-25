@@ -94,7 +94,11 @@ export default function OwnerGalleryApp({ locale, academy }: { locale: string; a
 
       <section className="ao-card">
         {loading && !data ? (
-          <div className="ao-empty">{t('Loading private class albums…', 'جارٍ تحميل ألبومات الحصص…')}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="ao-skel" style={{ height: 184, borderRadius: 16 }} />
+            ))}
+          </div>
         ) : !data || data.classes.length === 0 ? (
           <div className="ao-empty">{t('No class photo albums available yet.', 'لا توجد ألبومات صور للحصص بعد.')}</div>
         ) : (

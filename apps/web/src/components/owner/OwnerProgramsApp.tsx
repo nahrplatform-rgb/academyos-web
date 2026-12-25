@@ -63,6 +63,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedWindow, setSelectedWindow] = useState(0);
   const [selectedDates, setSelectedDates] = useState<ProgramDate[]>([]);
   const [datesLoading, setDatesLoading] = useState(false);
 
@@ -114,8 +115,9 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
     }
   }, [items, progSportId, readOwner]);
 
-  const inspectProgram = useCallback(async (id: string) => {
+  const inspectProgram = useCallback(async (id: string, win = 0) => {
     setSelectedId(id);
+    setSelectedWindow(win);
     setSelectedDates([]);
     setDatesLoading(true);
     try {
@@ -123,7 +125,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
       const res = await readOwner.read<{ dates?: ProgramDate[] }>(
         'owner',
         '/api/programs',
-        { action: 'read', program: id, window: 0 },
+        { action: 'read', program: id, window: win },
         ac.signal,
       );
       setSelectedDates(Array.isArray(res?.dates) ? res.dates : []);
@@ -390,9 +392,30 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
               ))}
             </div>
             <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div className="ao-kv-k">{t('Scheduled dates (Window 1)', 'التواريخ المجدولة (النافذة 1)')}</div>
-                <span style={{ fontSize: 11, color: 'var(--ao-muted)' }}><bdi>{selectedDates.length}</bdi></span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <div className="ao-kv-k">
+                  {t('Scheduled dates', 'التواريخ المجدولة')} · {t('Window', 'النافذة')} <bdi>{selectedWindow + 1}/{Math.max(selected.windows, 1)}</bdi>
+                </div>
+                {selected.windows > 1 && (
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn--sm"
+                      disabled={datesLoading || selectedWindow <= 0}
+                      onClick={() => void inspectProgram(selected.id, selectedWindow - 1)}
+                    >
+                      {ar ? '›' : '‹'}
+                    </button>
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn--sm"
+                      disabled={datesLoading || selectedWindow + 1 >= selected.windows}
+                      onClick={() => void inspectProgram(selected.id, selectedWindow + 1)}
+                    >
+                      {ar ? '‹' : '›'}
+                    </button>
+                  </div>
+                )}
               </div>
               {datesLoading ? (
                 <div style={{ display: 'grid', gap: 6 }}>

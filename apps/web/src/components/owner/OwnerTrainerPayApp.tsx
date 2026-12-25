@@ -514,6 +514,13 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
               </table>
             </div>
           )}
+          {context?.next && (
+            <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center' }}>
+              <button type="button" className="ao-btn" disabled={loading || busy} onClick={() => void load(true)}>
+                {t('Load more sessions', 'تحميل المزيد من الحصص')}
+              </button>
+            </div>
+          )}
         </section>
       ) : section === 'run' ? (
         <section className="ao-card">

@@ -223,7 +223,7 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
             onClick={toggleCollapsed}
             aria-label={collapsed ? t('Expand sidebar', 'توسيع القائمة') : t('Collapse sidebar', 'طي القائمة')}
           >
-            {collapsed ? '»' : '«'}
+            {ar ? (collapsed ? '«' : '»') : (collapsed ? '»' : '«')}
           </button>
         </div>
 

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import type { FeedbackDetail, FeedbackHistory, FeedbackSummary } from '@/lib/development';
-import { useWorkspaceSubject } from '../workspace-runtime';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import OwnerDrawer from './OwnerDrawer';
 
 type QueuePayload = {
@@ -39,6 +39,7 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const { showToast } = useToast();
   const subject = useWorkspaceSubject() ?? 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
   const storageKey = `academyos:owner-dev:${subject}:${academy}`;
 
   const [scope, setScope] = useState<'submitted' | 'all'>('submitted');
@@ -54,18 +55,20 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
   const [actionKind, setActionKind] = useState<'return' | 'withdraw' | null>(null);
   const [pendingOp, setPendingOp] = useState<{ event: string; player: string; operation: string } | null>(null);
 
-  const loadQueue = useCallback(async (append = false, nextScope?: 'submitted' | 'all') => {
+  const loadQueue = useCallback(async (append = false, nextScope?: 'submitted' | 'all', forceFresh = false) => {
     const activeScope = nextScope ?? scope;
-    setLoading(true);
+    if (!append && items.length === 0) setLoading(true);
     setError('');
     try {
       const after = append ? items.at(-1)?.id : undefined;
-      const data = await devApi<QueuePayload>({
-        action: 'queue',
-        academy,
-        scope: activeScope,
-        ...(after ? { after } : {}),
-      });
+      const ac = new AbortController();
+      const data = await readOwner.read<QueuePayload>(
+        'owner',
+        '/api/development',
+        { action: 'queue', scope: activeScope, ...(after ? { after } : {}) },
+        ac.signal,
+        { forceFresh: forceFresh || append },
+      );
       setItems(prev => (append ? [...prev, ...data.items] : data.items));
       setMore(Boolean(data.more));
     } catch (err) {
@@ -73,7 +76,7 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
     } finally {
       setLoading(false);
     }
-  }, [academy, items, scope]);
+  }, [items, readOwner, scope]);
 
   const openDetail = useCallback(async (event: string, player: string) => {
     setBusy(true);

@@ -105,8 +105,11 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
       }
 
       if (!result) {
+        const ac = new AbortController();
         if (!targetAnchor && !appendCursor) {
-          const cur = await fetchExperience<CurrentCalendarProjection>({ action: 'owner_current_calendar', academy, view: apiView });
+          const cur = subject
+            ? await reader.read<CurrentCalendarProjection>('owner', '/api/experience', { action: 'owner_current_calendar', view: apiView }, ac.signal)
+            : await fetchExperience<CurrentCalendarProjection>({ action: 'owner_current_calendar', academy, view: apiView });
           if ('setup_required' in cur && cur.setup_required) {
             setError('setup_required');
             setLoading(false);
@@ -120,13 +123,15 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
           const effectiveAnchor = targetAnchor || projection?.context.today || '';
           const first = apiView === 'month' ? monthGridStart(effectiveAnchor) : effectiveAnchor;
           const last = addCivilDays(first, apiView === 'week' ? 6 : 41);
-          result = await fetchExperience<CalendarProjection>({
-            action: 'owner_calendar',
-            academy,
-            from: first,
-            to: last,
-            cursor: appendCursor,
-          });
+          result = subject && !appendCursor
+            ? await reader.read<CalendarProjection>('owner', '/api/experience', { action: 'owner_calendar', from: first, to: last, cursor: null }, ac.signal)
+            : await fetchExperience<CalendarProjection>({
+                action: 'owner_calendar',
+                academy,
+                from: first,
+                to: last,
+                cursor: appendCursor,
+              });
         }
       }
 
@@ -239,7 +244,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
               </button>
             ))}
           </div>
-          <button type="button" className="ao-btn ao-btn--sm" aria-label={t('Previous period', 'الفترة السابقة')} onClick={() => shiftPeriod(-1)}>‹</button>
+          <button type="button" className="ao-btn ao-btn--sm" aria-label={t('Previous period', 'الفترة السابقة')} onClick={() => shiftPeriod(-1)}>{ar ? '›' : '‹'}</button>
           <button
             type="button"
             className="ao-btn ao-btn--sm"
@@ -249,7 +254,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
           >
             {t('Today', 'اليوم')}
           </button>
-          <button type="button" className="ao-btn ao-btn--sm" aria-label={t('Next period', 'الفترة التالية')} onClick={() => shiftPeriod(1)}>›</button>
+          <button type="button" className="ao-btn ao-btn--sm" aria-label={t('Next period', 'الفترة التالية')} onClick={() => shiftPeriod(1)}>{ar ? '‹' : '›'}</button>
           <Link href={`${base}/programs`} className="ao-btn ao-btn--primary ao-btn--sm">
             {t('Programs →', 'البرامج ←')}
           </Link>

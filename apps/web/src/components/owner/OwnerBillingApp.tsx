@@ -158,7 +158,7 @@ export default function OwnerBillingApp({
   const [rcMethod, setRcMethod] = useState<'cash' | 'bank'>('cash');
   const [rcRef, setRcRef] = useState('');
   const [rcAmount, setRcAmount] = useState('');
-  const [rcBillId, setRcBillId] = useState('');
+  const [rcAllocations, setRcAllocations] = useState<Record<string, string>>({});
 
   const [corrTargetId, setCorrTargetId] = useState('');
   const [corrAmount, setCorrAmount] = useState('');
@@ -169,6 +169,8 @@ export default function OwnerBillingApp({
   const [batchScope, setBatchScope] = useState<GenerationScopeMember[]>([]);
   const [batchPreview, setBatchPreview] = useState<GenerationPreview | null>(null);
   const [batchRun, setBatchRun] = useState<GenerationRun | null>(null);
+  const [savedBatchId, setSavedBatchId] = useState<string | null>(null);
+  const batchStorageKey = `academyos:billing:batch:${subject}:${academy}`;
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -181,9 +183,11 @@ export default function OwnerBillingApp({
           setPendingOp(parsed);
         }
       }
+      const bId = sessionStorage.getItem(batchStorageKey);
+      if (bId && uuidPattern.test(bId)) setSavedBatchId(bId);
     } catch { /* ignore */ }
     return () => { mounted.current = false; };
-  }, [storageKey]);
+  }, [batchStorageKey, storageKey]);
 
   const loadPlayers = useCallback(async (forceFresh = false) => {
     if (players.length === 0) setLoading(true);
@@ -473,13 +477,43 @@ export default function OwnerBillingApp({
         review: batchPreview.review,
         operation: crypto.randomUUID(),
       });
+      try { sessionStorage.setItem(batchStorageKey, run.id); } catch { /* ignore */ }
+      setSavedBatchId(run.id);
       setBatchRun(run);
       const processed = await billingApi<GenerationRun>(academy, {
         action: 'generationProcess',
         run: run.id,
       });
       setBatchRun(processed);
+      if (processed.state === 'complete') {
+        try { sessionStorage.removeItem(batchStorageKey); } catch { /* ignore */ }
+        setSavedBatchId(null);
+      }
       showToast(t('Monthly batch bills processed.', 'تمت معالجة دفعة الفواتير الشهرية.'), 'success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResumeBatch = async (runId: string) => {
+    setBusy(true);
+    setError('');
+    try {
+      const current = await billingApi<GenerationRun>(academy, { action: 'generationRun', run: runId });
+      setBatchRun(current);
+      if (current.state !== 'complete') {
+        const processed = await billingApi<GenerationRun>(academy, { action: 'generationProcess', run: runId });
+        setBatchRun(processed);
+        if (processed.state === 'complete') {
+          try { sessionStorage.removeItem(batchStorageKey); } catch { /* ignore */ }
+          setSavedBatchId(null);
+        }
+      } else {
+        try { sessionStorage.removeItem(batchStorageKey); } catch { /* ignore */ }
+        setSavedBatchId(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -954,17 +988,29 @@ export default function OwnerBillingApp({
                       <input className="ao-input" value={rcRef} onChange={e => setRcRef(e.target.value)} />
                     </label>
                     {bills.length > 0 && (
-                      <label className="ao-field">
-                        <span>{t('Allocate to bill (optional)', 'تخصيص لفاتورة (اختياري)')}</span>
-                        <select className="ao-input" value={rcBillId} onChange={e => setRcBillId(e.target.value)}>
-                          <option value="">{t('Leave unapplied', 'اتركه غير مخصص')}</option>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div className="ao-kpi-label">{t('ALLOCATE TO BILLS (OPTIONAL · MULTI-BILL SPLIT)', 'تخصيص للفواتير (اختياري · تقسيم متعدد)')}</div>
+                        <div style={{ display: 'grid', gap: 6, maxHeight: 170, overflowY: 'auto' }}>
                           {bills.map(b => (
-                            <option key={b.id} value={b.id}>
-                              {b.period ?? b.date} · {money(b.amount)}
-                            </option>
+                            <div key={b.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 10px', borderRadius: 10, border: '1px solid var(--ao-border)', background: 'var(--ao-bg-subtle)' }}>
+                              <div style={{ fontSize: 12.5 }}>
+                                <strong><bdi>{b.period ?? b.date}</bdi></strong>
+                                <span style={{ color: 'var(--ao-muted)', marginInlineStart: 6 }}><bdi>{money(b.amount)}</bdi></span>
+                              </div>
+                              <input
+                                className="ao-input"
+                                style={{ width: 96, height: 30, fontSize: 12 }}
+                                placeholder="0.00"
+                                value={rcAllocations[b.id] ?? ''}
+                                onChange={e => setRcAllocations(prev => ({ ...prev, [b.id]: e.target.value }))}
+                              />
+                            </div>
                           ))}
-                        </select>
-                      </label>
+                        </div>
+                      </div>
+                    )}
+                    {rcMethod === 'bank' && !rcRef.trim() && (
+                      <div className="ao-hint ao-hint--warn">{t('Bank transfers require a reference number.', 'التحويل البنكي يتطلب رقم مرجع.')}</div>
                     )}
                     <button
                       type="button"
@@ -972,11 +1018,18 @@ export default function OwnerBillingApp({
                       disabled={busy || Number.isNaN(minor(rcAmount)) || (rcMethod === 'bank' && !rcRef.trim())}
                       onClick={() => {
                         const amt = minor(rcAmount);
-                        const allocationsPayload = rcBillId ? [{ bill: rcBillId, amount: amt }] : [];
+                        const allocationsPayload = Object.entries(rcAllocations)
+                          .map(([bill, val]) => ({ bill, amount: minor(val) }))
+                          .filter(x => !Number.isNaN(x.amount) && x.amount > 0);
+                        const allocTotal = allocationsPayload.reduce((s, x) => s + x.amount, 0);
+                        if (allocTotal > amt) {
+                          setError('invalid');
+                          return;
+                        }
                         void runMutation(
                           'receipt',
                           { received: rcDate, method: rcMethod, reference: rcRef.trim(), amount: amt, allocations: allocationsPayload },
-                          () => { setRcAmount(''); setRcRef(''); setRcBillId(''); setDrawer('statement'); },
+                          () => { setRcAmount(''); setRcRef(''); setRcAllocations({}); setDrawer('statement'); },
                         );
                       }}
                     >
@@ -1101,12 +1154,32 @@ export default function OwnerBillingApp({
             </div>
           )}
 
+          {savedBatchId && !batchRun && (
+            <div className="ao-alert" style={{ marginBottom: 0 }}>
+              <span>{t('An unfinished batch run was found.', 'توجد دفعة فواتير غير مكتملة.')}</span>
+              <button type="button" className="ao-btn ao-btn-primary ao-btn--sm" disabled={busy} onClick={() => void handleResumeBatch(savedBatchId)}>
+                {t('Resume batch', 'استئناف الدفعة')}
+              </button>
+            </div>
+          )}
+
           {batchRun && (
             <div className="ao-card" style={{ padding: 14 }}>
               <div style={{ fontWeight: 700 }}>{t('Batch result', 'نتيجة الدفعة')}: {batchRun.state}</div>
               <div style={{ fontSize: 13, color: 'var(--ao-muted)', marginTop: 4 }}>
                 {t('Issued', 'تم الإصدار')}: {batchRun.completed} / {batchRun.expected} · {t('Failed', 'فشل')}: {batchRun.failed}
               </div>
+              {batchRun.state !== 'complete' && (
+                <button
+                  type="button"
+                  className="ao-btn ao-btn-primary ao-btn--sm"
+                  style={{ marginTop: 10 }}
+                  disabled={busy}
+                  onClick={() => void handleResumeBatch(batchRun.id)}
+                >
+                  {t('Continue processing', 'متابعة المعالجة')}
+                </button>
+              )}
             </div>
           )}
         </div>
