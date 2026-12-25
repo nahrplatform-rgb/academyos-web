@@ -54,7 +54,7 @@ begin
     join academy.trainer_people p on p.id = v.staff_id
     join academy.branches b on b.id = v.branch_id
     left join academy.trainer_assignments z on z.invitation_id = v.id
-    left join academy.trainer_permissions tp on tp.invitation_id = v.id and tp.academy_id = a
+    left join academy.trainer_permissions tp on tp.staff_id = p.id and tp.academy_id = a
     where v.academy_id = a
       and (after_id is null or v.id > after_id)
       and (inspect_id is null or v.id = inspect_id)

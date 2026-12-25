@@ -106,8 +106,7 @@ begin
   select tp.* into p
   from academy.trainer_people pe
   join academy.identities i on i.id = pe.identity_id
-  join academy.trainer_invitations ti on ti.staff_id = pe.id and ti.academy_id = pe.academy_id
-  join academy.trainer_permissions tp on tp.invitation_id = ti.id and tp.academy_id = a
+  join academy.trainer_permissions tp on tp.staff_id = pe.id and tp.academy_id = a
   where pe.academy_id = a and i.clerk_subject = s
   limit 1;
 
