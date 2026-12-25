@@ -546,6 +546,41 @@ export default function OwnerBillingApp({
     return players.filter(p => p.name.toLowerCase().includes(q));
   }, [players, search]);
 
+  const selectedPlayerDirectEntries = useMemo(
+    () => (selectedPlayer ? (deskCtx?.directEntries ?? []).filter(e => e.player_id === selectedPlayer.id) : []),
+    [deskCtx, selectedPlayer],
+  );
+
+  const selectedPlayerDirectTotals = useMemo(() => {
+    let charged = 0;
+    let paid = 0;
+    for (const e of selectedPlayerDirectEntries) {
+      if (e.kind === 'charge' || e.kind === 'refund') charged += e.amount_minor;
+      else paid += e.amount_minor;
+    }
+    return { charged, paid, balance: Math.max(0, charged - paid) };
+  }, [selectedPlayerDirectEntries]);
+
+  const exportDirectHistoryCsv = useCallback(() => {
+    if (!selectedPlayer || selectedPlayerDirectEntries.length === 0) return;
+    const esc = (v: unknown) => {
+      const s = String(v ?? '');
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const header = ['Date', 'Type', 'Method', 'Reference', 'Note', 'Amount'].map(esc).join(',');
+    const rows = selectedPlayerDirectEntries.map(item =>
+      [item.posted_on, item.kind, item.method, item.reference, item.note, money(item.amount_minor)].map(esc).join(','),
+    );
+    const blob = new Blob([`\uFEFF${header}\n${rows.join('\n')}\n`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `payment-history-${selectedPlayer.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [selectedPlayer, selectedPlayerDirectEntries]);
+
   const bills = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'bill'), [statement]);
   const allocations = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'allocation'), [statement]);
 
@@ -1097,7 +1132,11 @@ export default function OwnerBillingApp({
         onClose={() => setDrawer('none')}
         locale={locale}
         title={selectedPlayer?.name ?? t('Player billing', 'فواتير اللاعب')}
-        subtitle={selectedPayer ? `${t('Payer', 'الدافع')}: ${selectedPayer.name}` : t('Select or grant a payer', 'اختر أو فعّل دافعاً')}
+        subtitle={
+          selectedPayer
+            ? `${t('Payer', 'الدافع')}: ${selectedPayer.name}`
+            : t('Direct / Self-Pay Billing History', 'سجل الفوترة والدفع المباشر')
+        }
       >
         {detailLoading ? (
           <div style={{ display: 'grid', gap: 10 }}>
@@ -1111,15 +1150,15 @@ export default function OwnerBillingApp({
             <div>
               <div className="ao-kpi-label" style={{ marginBottom: 8 }}>{t('GUARDIANS & PAYER AUTHORITY', 'أولياء الأمور وصلاحية الدافع')}</div>
               {payers.length === 0 ? (
-                <div style={{ display: 'grid', gap: 10 }}>
+                <div style={{ display: 'grid', gap: 12 }}>
                   <div className="ao-empty" style={{ padding: 12, textAlign: 'start' }}>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>
                       {t('Direct / Self-Pay Billing Account', 'حساب فوترة مباشر / دفع ذاتي')}
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--ao-muted)', marginBottom: 8 }}>
                       {t(
-                        'No guardian is required. You can record cash/InstaPay payments or charges right here, or optionally link a parent.',
-                        'لا يشترط ربط ولي أمر. يمكنك تسجيل الدفعات أو الرسوم هنا مباشرة، أو ربط ولي أمر اختيارياً.',
+                        'No guardian is required. Record cash/InstaPay payments or charges directly, or optionally link a parent.',
+                        'لا يشترط ربط ولي أمر. يمكنك تسجيل الدفعات أو الرسوم مباشرة، أو ربط ولي أمر اختيارياً.',
                       )}
                     </div>
                     {selectedPlayer && (
@@ -1187,6 +1226,106 @@ export default function OwnerBillingApp({
                 </div>
               )}
             </div>
+
+            {selectedPlayer && (selectedPlayerDirectEntries.length > 0 || payers.length === 0) && (
+              <div style={{ display: 'grid', gap: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <div className="ao-kpi-label">{t('PAYMENT & CHARGE HISTORY', 'سجل المدفوعات والرسوم')}</div>
+                  {selectedPlayerDirectEntries.length > 0 && (
+                    <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} onClick={exportDirectHistoryCsv}>
+                      {t('Export CSV', 'تصدير CSV')}
+                    </button>
+                  )}
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                  <div className="ao-kpi champagne" style={{ padding: 12 }}>
+                    <div className="ao-kpi-label">{t('CHARGED', 'الرسوم')}</div>
+                    <div style={{ fontSize: 17, fontWeight: 800 }}><bdi>{money(selectedPlayerDirectTotals.charged)}</bdi></div>
+                  </div>
+                  <div className="ao-kpi mint" style={{ padding: 12 }}>
+                    <div className="ao-kpi-label">{t('PAID', 'المدفوع')}</div>
+                    <div style={{ fontSize: 17, fontWeight: 800 }}><bdi>{money(selectedPlayerDirectTotals.paid)}</bdi></div>
+                  </div>
+                  <div className="ao-kpi glacier" style={{ padding: 12 }}>
+                    <div className="ao-kpi-label">{t('BALANCE', 'المتبقي')}</div>
+                    <div style={{ fontSize: 17, fontWeight: 800, color: selectedPlayerDirectTotals.balance > 0 ? '#dc2626' : 'inherit' }}>
+                      <bdi>{money(selectedPlayerDirectTotals.balance)}</bdi>
+                    </div>
+                  </div>
+                </div>
+
+                {selectedPlayerDirectEntries.length === 0 ? (
+                  <div className="ao-empty" style={{ padding: 12 }}>
+                    {t('No charges or payments recorded yet for this player.', 'لا توجد رسوم أو مدفوعات مسجلة لهذا اللاعب بعد.')}
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    {selectedPlayerDirectEntries.map(entry => {
+                      const isPayment = entry.kind === 'receipt' || entry.kind === 'credit';
+                      const label =
+                        entry.kind === 'receipt'
+                          ? t('Payment received', 'سداد مستلم')
+                          : entry.kind === 'charge'
+                            ? t('Plan / Fee charge', 'رسوم / اشتراك')
+                            : entry.kind === 'credit'
+                              ? t('Discount / credit', 'خصم / رصيد')
+                              : t('Refund', 'استرداد');
+                      return (
+                        <div
+                          key={entry.id}
+                          style={{
+                            padding: '10px 12px',
+                            borderRadius: 10,
+                            border: '1px solid var(--ao-border)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 10,
+                            fontSize: 13,
+                          }}
+                        >
+                          <div style={{ display: 'grid', gap: 2 }}>
+                            <div style={{ fontWeight: 700 }}>{label}</div>
+                            <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
+                              {entry.posted_on}
+                              {entry.method && entry.method !== 'ledger' ? ` · ${entry.method}` : ''}
+                              {entry.reference ? ` · ${entry.reference}` : ''}
+                              {entry.note ? ` · ${entry.note}` : ''}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <strong style={{ color: isPayment ? '#15803d' : '#0f172a' }}>
+                              <bdi>{isPayment ? '-' : '+'}{money(entry.amount_minor)}</bdi>
+                            </strong>
+                            {entry.kind === 'receipt' && (
+                              <button
+                                type="button"
+                                className="ao-btn"
+                                style={{ padding: '3px 8px', fontSize: 11.5 }}
+                                onClick={() =>
+                                  openPrintableReceipt({
+                                    locale,
+                                    playerName: selectedPlayer.name,
+                                    amountMinor: entry.amount_minor,
+                                    method: entry.method,
+                                    reference: entry.reference || 'DESK',
+                                    date: entry.posted_on,
+                                    note: entry.note,
+                                  })
+                                }
+                              >
+                                {t('Receipt', 'إيصال')}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {selectedPayer && (
               <>

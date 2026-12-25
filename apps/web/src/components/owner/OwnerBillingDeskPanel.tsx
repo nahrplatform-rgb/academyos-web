@@ -110,11 +110,25 @@ export type DeskExpiring = {
   auto_renew?: boolean;
 };
 
+export type DeskDirectEntry = {
+  id: string;
+  player_id: string;
+  kind: 'charge' | 'receipt' | 'credit' | 'refund';
+  amount_minor: number;
+  method: string;
+  reference: string;
+  note: string;
+  posted_on: string;
+  due_on?: string | null;
+  created_at: string;
+};
+
 export type DeskContext = {
   plans: DeskPlan[];
   offers: DeskOffer[];
   subscriptions: DeskSub[];
   proofs: DeskProof[];
+  directEntries?: DeskDirectEntry[];
   overdue: DeskOverdue[];
   players: DeskPlayer[];
   paymentSettings?: DeskPaymentSettings;
