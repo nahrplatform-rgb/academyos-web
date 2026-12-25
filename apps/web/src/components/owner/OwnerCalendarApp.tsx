@@ -12,6 +12,7 @@ import { addCivilDays, monthGridStart, shiftMonth, sessionTime, isCivilDay } fro
 import type { CalendarCursor, CalendarProjection, CalendarSession, CurrentCalendarProjection } from '@/lib/experience-projections';
 import type { DatePlan, PersonChoice } from '@/lib/planning';
 import OwnerDrawer from './OwnerDrawer';
+import OwnerCalendarOpsDrawers from './OwnerCalendarOpsDrawers';
 
 type CalMode = 'month' | 'week' | 'day';
 type ExceptionFilter = 'all' | 'published' | 'missing' | 'draft' | 'cancelled';
@@ -66,6 +67,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
     urlFilter === 'published' || urlFilter === 'missing' || urlFilter === 'draft' || urlFilter === 'cancelled' ? urlFilter : 'all',
   );
   const [query, setQuery] = useState('');
+  const [opsDrawer, setOpsDrawer] = useState<'none' | 'branches' | 'extra'>('none');
 
   const syncUrl = useCallback((nextMode: CalMode, nextFilter: ExceptionFilter, nextDate?: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -366,11 +368,17 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
           </span>
           <h1 className="ao-title">{t('Training calendar', 'تقويم التدريب')}</h1>
           <p className="ao-subtitle">
-            {t('Month grid, 7-day week board, day timeline, schedule intelligence and S23 read-only exceptions.', 'شبكة الشهر، لوحة الأسبوع، جدول اليوم، تحليل الجدول ومؤشرات الاستثناءات للقراءة فقط.')}
+            {t('Month grid, 7-day week board, day timeline, branches & pitches, and attendance alerts.', 'شبكة الشهر، لوحة الأسبوع، جدول اليوم، الفروع والملاعب وتنبيهات الحضور.')}
           </p>
         </div>
 
         <div className="ao-actions">
+          <button type="button" className="ao-btn ao-btn--sm" onClick={() => setOpsDrawer('branches')}>
+            {t('Branches & Pitches', 'الفروع والملاعب')}
+          </button>
+          <button type="button" className="ao-btn ao-btn--sm" onClick={() => setOpsDrawer('extra')}>
+            {t('+ Extra session', '+ حصة إضافية')}
+          </button>
           <div className="ao-tabs" role="tablist" aria-label={t('Calendar view', 'عرض التقويم')}>
             {(['month', 'week', 'day'] as CalMode[]).map(m => (
               <button key={m} type="button" role="tab" className="ao-tab" aria-selected={mode === m} onClick={() => setMode(m)}>
@@ -408,6 +416,17 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
           {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void loadPeriod(periodAnchor, null)}>{t('Try again', 'حاول مجدداً')}</button>}
         </div>
       )}
+
+      <OwnerCalendarOpsDrawers
+        locale={locale}
+        academy={academy}
+        openDrawer={opsDrawer}
+        onClose={() => setOpsDrawer('none')}
+        onCalendarChange={() => {
+          reader.invalidatePath('/api/experience');
+          if (periodAnchor) void loadPeriod(periodAnchor, null);
+        }}
+      />
 
       {loading && !projection ? (
         <SkeletonPage variant="calendar" delayMs={100} label={t('Loading training calendar…', 'جارٍ تحميل تقويم التدريب…')} />

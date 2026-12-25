@@ -1,6 +1,6 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T16:50:05+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T18:11:46+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary
@@ -9,10 +9,10 @@
 | --- | ---: |
 | Page routes | 52 |
 | API routes | 43 |
-| Components | 115 |
+| Components | 116 |
 | Lib modules | 90 |
-| SQL functions (active / total) | 362 / 362 |
-| SQL functions referenced by app | 205 |
+| SQL functions (active / total) | 367 / 367 |
+| SQL functions referenced by app | 210 |
 
 ### Routes by Portal
 
@@ -38,14 +38,14 @@
 | `/[locale]/workspace/[academy]/attendance/scan` | — | — | 0 |
 | `/[locale]/workspace/[academy]/attendance/settings` | — | — | 0 |
 | `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, billing-desk, development, experience (+6) | 94 |
-| `/[locale]/workspace/[academy]/calendar` | OwnerCalendarApp | billing, development, experience, guardians (+7) | 84 |
+| `/[locale]/workspace/[academy]/calendar` | OwnerCalendarApp | billing, development, experience, guardians (+8) | 90 |
 | `/[locale]/workspace/[academy]/class-media/[event]` | class-media-workspace | billing, class-media, development, experience (+6) | 86 |
 | `/[locale]/workspace/[academy]/commercial` | — | — | 0 |
 | `/[locale]/workspace/[academy]/development` | OwnerDevelopmentApp | billing, development, experience, guardians (+5) | 81 |
 | `/[locale]/workspace/[academy]/gallery` | OwnerGalleryApp | class-media | 5 |
-| `/[locale]/workspace/[academy]/home` | OwnerHomeApp | billing, development, experience, guardians (+6) | 82 |
+| `/[locale]/workspace/[academy]/home` | OwnerHomeApp | billing, development, experience, guardians (+6) | 87 |
 | `/[locale]/workspace/[academy]/platform-plan` | OwnerPlatformPlanApp | billing, development, experience, guardians (+6) | 104 |
-| `/[locale]/workspace/[academy]/players` | OwnerPlayersApp | billing, development, experience, guardians (+6) | 89 |
+| `/[locale]/workspace/[academy]/players` | OwnerPlayersApp | billing, billing-desk, development, experience (+7) | 102 |
 | `/[locale]/workspace/[academy]/players/[player]` | — | — | 0 |
 | `/[locale]/workspace/[academy]/players/[player]/card` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs` | OwnerProgramsApp | billing, development, experience, guardians (+5) | 81 |
@@ -128,7 +128,7 @@
 | `/api/appearance` | GET,PUT | — | 2 | 2 |
 | `/api/attendance` | POST | correction_context, correction_decide, correction_detail, correction_history, correction_list (+7) | 12 | 4 |
 | `/api/billing` | POST | assign, credit, generationPreview, generationProcess, generationRun (+11) | 8 | 30 |
-| `/api/billing-desk` | POST | assign_subscription, bulk_renew_due, desk_context, direct_entry, freeze_subscription (+8) | 13 | 4 |
+| `/api/billing-desk` | POST | assign_subscription, bulk_renew_due, desk_context, direct_entry, freeze_subscription (+8) | 13 | 6 |
 | `/api/build-info` | GET | — | 0 | 0 |
 | `/api/class-media` | GET,POST,PUT | assemble, cleanup, consent, context, delete (+5) | 5 | 5 |
 | `/api/cron/commercial-lifecycle` | GET | cron_commercial_lifecycle | 3 | 0 |
@@ -143,7 +143,7 @@
 | `/api/jobs/trainers` | POST | — | 10 | 0 |
 | `/api/local-runtime` | GET | — | 0 | 0 |
 | `/api/onboarding` | POST | accept, context, create, exchange, operation (+7) | 9 | 7 |
-| `/api/ops` | POST | readiness | 1 | 2 |
+| `/api/ops` | POST | cancel_extra_session, ops_context, readiness, save_branch, save_extra_session (+1) | 6 | 4 |
 | `/api/people` | POST | archivedList, candidates, correctNames, create, extendedPrivateProfile (+10) | 16 | 30 |
 | `/api/planning` | POST | candidates, dates, read, reconcile, review (+1) | 6 | 38 |
 | `/api/platform-commerce` | POST | addon_add, addon_remove, apply_benefit_migration, assign, benefit_migration_apply (+35) | 23 | 9 |

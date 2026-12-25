@@ -1,4 +1,4 @@
-// Wave 2 Academy Operations API (readiness checklist, branches/pitches, extra sessions)
+// Wave 2A + 2B Academy Operations API (readiness, branches, pitches/facilities, extra/makeup sessions)
 import { NextRequest, NextResponse } from 'next/server';
 import { STAGING_AUTH_ORIGINS } from '@/lib/config';
 import { GatewayError } from '@/lib/onboarding-gateway';

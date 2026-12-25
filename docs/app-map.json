@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T16:50:05+00:00",
+  "generated_at": "2026-12-25T18:11:46+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -13,11 +13,11 @@
       "Workspace Hub": 2
     },
     "api_routes": 43,
-    "components": 115,
+    "components": 116,
     "lib_modules": 90,
-    "sql_functions_total": 362,
-    "sql_functions_active": 362,
-    "sql_functions_referenced": 205,
+    "sql_functions_total": 367,
+    "sql_functions_active": 367,
+    "sql_functions_referenced": 210,
     "uncalled_api_routes": 4,
     "readonly_candidate_apis": 3
   },
@@ -1337,6 +1337,7 @@
       "all_components": [
         "components/owner-workspace-device.tsx",
         "components/owner/OwnerCalendarApp.tsx",
+        "components/owner/OwnerCalendarOpsDrawers.tsx",
         "components/owner/OwnerDrawer.tsx",
         "components/register-account-context.tsx",
         "components/schedule-briefing.tsx",
@@ -1350,6 +1351,7 @@
         "/api/development",
         "/api/experience",
         "/api/guardians",
+        "/api/ops",
         "/api/people",
         "/api/planning",
         "/api/programs",
@@ -1360,11 +1362,13 @@
       ],
       "actions": [
         "approval_required",
+        "cancel_extra_session",
         "candidates",
         "current",
         "dates",
         "following",
         "manifest",
+        "ops_context",
         "owner_calendar",
         "owner_current_calendar",
         "page",
@@ -1375,7 +1379,10 @@
         "reconcile",
         "recover",
         "review",
-        "save"
+        "save",
+        "save_branch",
+        "save_extra_session",
+        "save_facility"
       ],
       "rpcs": [
         "a10_register_v1",
@@ -1421,6 +1428,12 @@
         "i2_save_private_profile_v1",
         "i2_save_private_profile_v2",
         "i2_set_player_archived_v1",
+        "o2_cancel_extra_session_v1",
+        "o2_ops_context_v1",
+        "o2_readiness_v1",
+        "o2_save_branch_v1",
+        "o2_save_extra_session_v1",
+        "o2_save_facility_v1",
         "p5_create_v1",
         "p5_dates_v1",
         "p5_list_v1",
@@ -2476,7 +2489,12 @@
         "i2_save_private_profile_v1",
         "i2_save_private_profile_v2",
         "i2_set_player_archived_v1",
+        "o2_cancel_extra_session_v1",
+        "o2_ops_context_v1",
         "o2_readiness_v1",
+        "o2_save_branch_v1",
+        "o2_save_extra_session_v1",
+        "o2_save_facility_v1",
         "p5_create_v1",
         "p5_dates_v1",
         "p5_list_v1",
@@ -2667,6 +2685,7 @@
         "components/owner/OwnerPlayersApp.tsx"
       ],
       "all_components": [
+        "components/owner/OwnerBillingDeskPanel.tsx",
         "components/owner/OwnerDrawer.tsx",
         "components/owner/OwnerPlayersApp.tsx",
         "components/qr-print-card.tsx",
@@ -2678,6 +2697,7 @@
       ],
       "api_calls": [
         "/api/billing",
+        "/api/billing-desk",
         "/api/development",
         "/api/experience",
         "/api/guardians",
@@ -2690,6 +2710,7 @@
       ],
       "actions": [
         "appoint",
+        "assign_subscription",
         "candidates",
         "capture",
         "card",
@@ -2697,19 +2718,40 @@
         "context",
         "correctNames",
         "create",
+        "desk_context",
+        "freeze_subscription",
+        "manage_subscription",
         "owner-list",
         "owner_current_calendar",
         "privatePhoto",
         "profile",
         "reconcile",
         "resolve",
+        "review_proof",
         "savePrivatePhoto",
+        "save_offer",
+        "save_payment_settings",
+        "save_plan",
         "sessions",
         "set-visibility",
         "setArchived",
+        "submit_proof",
         "window_change"
       ],
       "rpcs": [
+        "b21_assign_subscription_v1",
+        "b21_bulk_renew_due_v1",
+        "b21_desk_context_v1",
+        "b21_direct_entry_v1",
+        "b21_freeze_subscription_v1",
+        "b21_guardian_proofs_v1",
+        "b21_manage_subscription_v1",
+        "b21_review_proof_v1",
+        "b21_save_offer_v1",
+        "b21_save_payment_settings_v1",
+        "b21_save_plan_v1",
+        "b21_set_self_pay_v1",
+        "b21_submit_proof_v1",
         "e14_command_v1",
         "e14_context_v1",
         "e14_detail_v1",
@@ -3571,9 +3613,11 @@
       ],
       "actions": [
         "context",
+        "coverage",
         "operation",
         "owner_current_calendar",
-        "payslip"
+        "payslip",
+        "prepare"
       ],
       "rpcs": [
         "c22_command_v1",
@@ -4541,8 +4585,10 @@
       "callers": [
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/guardian/billing",
+        "/[locale]/workspace/[academy]/players",
         "apps/web/src/components/guardian-payment-proof-panel.tsx",
-        "apps/web/src/components/owner/OwnerBillingDeskPanel.tsx"
+        "apps/web/src/components/owner/OwnerBillingDeskPanel.tsx",
+        "apps/web/src/components/owner/OwnerPlayersApp.tsx"
       ]
     },
     "/api/build-info": {
@@ -5130,19 +5176,32 @@
       ],
       "lib_deps": [
         "lib/config.ts",
+        "lib/experience-format.ts",
         "lib/onboarding-gateway.ts",
         "lib/onboarding-server.ts",
         "lib/onboarding.ts",
         "lib/ops.ts"
       ],
       "actions": [
-        "readiness"
+        "cancel_extra_session",
+        "ops_context",
+        "readiness",
+        "save_branch",
+        "save_extra_session",
+        "save_facility"
       ],
       "rpcs": [
-        "o2_readiness_v1"
+        "o2_cancel_extra_session_v1",
+        "o2_ops_context_v1",
+        "o2_readiness_v1",
+        "o2_save_branch_v1",
+        "o2_save_extra_session_v1",
+        "o2_save_facility_v1"
       ],
       "callers": [
+        "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/home",
+        "apps/web/src/components/owner/OwnerCalendarOpsDrawers.tsx",
         "apps/web/src/components/owner/OwnerHomeApp.tsx"
       ]
     },
@@ -7064,13 +7123,15 @@
         "submit_proof"
       ],
       "used_by_routes": [
-        "/[locale]/workspace/[academy]/billing"
+        "/[locale]/workspace/[academy]/billing",
+        "/[locale]/workspace/[academy]/players"
       ]
     },
     "components/owner/OwnerCalendarApp.tsx": {
       "path": "apps/web/src/components/owner/OwnerCalendarApp.tsx",
       "imports": [
         "components/owner-workspace-device.tsx",
+        "components/owner/OwnerCalendarOpsDrawers.tsx",
         "components/owner/OwnerDrawer.tsx",
         "components/schedule-briefing.tsx",
         "components/ui/skeleton.tsx",
@@ -7091,6 +7152,27 @@
         "owner_current_calendar",
         "read",
         "save"
+      ],
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/calendar"
+      ]
+    },
+    "components/owner/OwnerCalendarOpsDrawers.tsx": {
+      "path": "apps/web/src/components/owner/OwnerCalendarOpsDrawers.tsx",
+      "imports": [
+        "components/owner/OwnerDrawer.tsx",
+        "components/ui/toast.tsx"
+      ],
+      "api_calls": [
+        "/api/ops"
+      ],
+      "rpcs": [],
+      "actions": [
+        "cancel_extra_session",
+        "ops_context",
+        "save_branch",
+        "save_extra_session",
+        "save_facility"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/calendar"
@@ -7270,6 +7352,7 @@
     "components/owner/OwnerPlayersApp.tsx": {
       "path": "apps/web/src/components/owner/OwnerPlayersApp.tsx",
       "imports": [
+        "components/owner/OwnerBillingDeskPanel.tsx",
         "components/owner/OwnerDrawer.tsx",
         "components/qr-print-card.tsx",
         "components/ui/skeleton.tsx",
@@ -7278,6 +7361,7 @@
         "lib/qr-attendance.ts"
       ],
       "api_calls": [
+        "/api/billing-desk",
         "/api/guardians",
         "/api/people",
         "/api/qr"
@@ -7290,6 +7374,7 @@
         "card_change",
         "correctNames",
         "create",
+        "desk_context",
         "owner-list",
         "privatePhoto",
         "profile",
@@ -7478,8 +7563,10 @@
       "rpcs": [],
       "actions": [
         "context",
+        "coverage",
         "operation",
-        "payslip"
+        "payslip",
+        "prepare"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/trainer-compensation"
@@ -9480,7 +9567,12 @@
         "m1_save_setup_v1",
         "m1_setup_v1",
         "my_academy_memberships_v1",
+        "o2_cancel_extra_session_v1",
+        "o2_ops_context_v1",
         "o2_readiness_v1",
+        "o2_save_branch_v1",
+        "o2_save_extra_session_v1",
+        "o2_save_facility_v1",
         "p26_decide_v1",
         "p26_list_v1",
         "p26_operation_v1",
@@ -9609,14 +9701,25 @@
     "lib/ops.ts": {
       "path": "apps/web/src/lib/ops.ts",
       "imports": [
+        "lib/experience-format.ts",
         "lib/onboarding.ts"
       ],
       "api_calls": [],
       "rpcs": [
-        "o2_readiness_v1"
+        "o2_cancel_extra_session_v1",
+        "o2_ops_context_v1",
+        "o2_readiness_v1",
+        "o2_save_branch_v1",
+        "o2_save_extra_session_v1",
+        "o2_save_facility_v1"
       ],
       "actions": [
-        "readiness"
+        "cancel_extra_session",
+        "ops_context",
+        "readiness",
+        "save_branch",
+        "save_extra_session",
+        "save_facility"
       ]
     },
     "lib/owner-register-pilot.ts": {
@@ -12207,12 +12310,82 @@
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
+    "o2_cancel_extra_session_v1": {
+      "name": "o2_cancel_extra_session_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql",
+      "migrations": [
+        "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/ops",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/ops.ts"
+      ]
+    },
+    "o2_ops_context_v1": {
+      "name": "o2_ops_context_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql",
+      "migrations": [
+        "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/ops",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/ops.ts"
+      ]
+    },
     "o2_readiness_v1": {
       "name": "o2_readiness_v1",
       "schema": "public",
       "latest_migration": "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql",
       "migrations": [
         "supabase/migrations/20261225190000_wave2a_trainer_reactivate_permissions_readiness.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/ops",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/ops.ts"
+      ]
+    },
+    "o2_save_branch_v1": {
+      "name": "o2_save_branch_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql",
+      "migrations": [
+        "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/ops",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/ops.ts"
+      ]
+    },
+    "o2_save_extra_session_v1": {
+      "name": "o2_save_extra_session_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql",
+      "migrations": [
+        "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/ops",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/ops.ts"
+      ]
+    },
+    "o2_save_facility_v1": {
+      "name": "o2_save_facility_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql",
+      "migrations": [
+        "supabase/migrations/20261225201000_wave2b_branches_facilities_extra_sessions.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -13356,9 +13529,10 @@
     "t4_owner_list_v1": {
       "name": "t4_owner_list_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261025123233_i2c_synthetic_trainer_appointments.sql",
+      "latest_migration": "supabase/migrations/20261225191000_wave2a_staff_list_enrichment.sql",
       "migrations": [
-        "supabase/migrations/20261025123233_i2c_synthetic_trainer_appointments.sql"
+        "supabase/migrations/20261025123233_i2c_synthetic_trainer_appointments.sql",
+        "supabase/migrations/20261225191000_wave2a_staff_list_enrichment.sql"
       ],
       "dropped_in": null,
       "callers": [
