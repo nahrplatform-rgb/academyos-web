@@ -81,90 +81,101 @@ async function fetchFamilyBilling(
   asOf: string,
 ): Promise<ReportEnvelope> {
   try {
-    const grants: Array<{ id: string; player?: string; name?: string; payer?: string }> = [];
-    let after: string | null = null;
+    // 1. Enumerate all billing-eligible players for the academy (Owner-scoped RPC).
+    const players: Array<{ id: string; name: string }> = [];
+    let playerAfter: string | null = null;
     let pagesFetched = 0;
     let truncated = false;
 
     while (pagesFetched < MAX_PAGES_PER_SOURCE) {
-      const page = (await rpc(client, 'f21_grants_v1', { a: academy, after_id: after })) as {
-        items?: Array<{ id?: string; link?: string; player?: string; name?: string; payer?: string }>;
-        next?: string | null;
+      const page = (await rpc(client, 'f21_players_v1', { a: academy, after_id: playerAfter })) as {
+        items?: Array<{ id: string; name: string }>;
+        more?: boolean;
       };
       pagesFetched += 1;
       const items = Array.isArray(page?.items) ? page.items : [];
       for (const item of items) {
-        const linkId = item.link ?? item.id;
-        if (linkId) {
-          grants.push({
-            id: linkId,
-            player: item.player,
-            name: item.name,
-            payer: item.payer,
-          });
-        }
-        if (grants.length >= MAX_STATEMENTS_PER_REPORT) {
+        if (item?.id) players.push({ id: item.id, name: item.name ?? '—' });
+        if (players.length >= MAX_STATEMENTS_PER_REPORT) {
           truncated = true;
           break;
         }
       }
-      if (truncated || !page?.next) break;
-      after = page.next;
+      if (truncated || !page?.more || items.length === 0) break;
+      playerAfter = items[items.length - 1]?.id ?? null;
+      if (!playerAfter) break;
     }
 
+    // 2. For each player, fetch their payer links (f21_payers_v1) and reconcile statements.
     const statements: FamilyStatementInput[] = [];
-    for (const grant of grants) {
-      let stmtAfter: string | null = null;
-      let snapshot: string | null = null;
-      let stmtPages = 0;
-      const allItems: FamilyStatementInput['items'] = [];
-      let playerName = grant.name ?? '—';
-      let playerId = grant.player ?? '';
-      let totals = { due: 0, unapplied: 0, net: 0 };
-
-      while (stmtPages < MAX_PAGES_PER_SOURCE) {
-        const st = (await rpc(client, 'f21_statement_v1', {
-          a: academy,
-          l: grant.id,
-          after_seq: stmtAfter,
-          snapshot_seq: snapshot,
-        })) as {
-          name?: string;
-          player?: string;
-          snapshot?: string;
-          next?: string | null;
-          totals?: { due?: number; unapplied?: number; net?: number };
-          items?: FamilyStatementInput['items'];
-        };
-        pagesFetched += 1;
-        stmtPages += 1;
-        if (st?.name) playerName = st.name;
-        if (st?.player) playerId = st.player;
-        if (st?.snapshot) snapshot = st.snapshot;
-        if (st?.totals) {
-          totals = {
-            due: Number(st.totals.due ?? 0),
-            unapplied: Number(st.totals.unapplied ?? 0),
-            net: Number(st.totals.net ?? 0),
-          };
-        }
-        if (Array.isArray(st?.items)) {
-          allItems.push(...st.items);
-        }
-        if (!st?.next) break;
-        stmtAfter = st.next;
+    for (const player of players) {
+      if (statements.length >= MAX_STATEMENTS_PER_REPORT) {
+        truncated = true;
+        break;
       }
-      if (stmtPages >= MAX_PAGES_PER_SOURCE) truncated = true;
+      const payersPage = (await rpc(client, 'f21_payers_v1', {
+        a: academy,
+        p: player.id,
+        after_id: null,
+      })) as {
+        items?: Array<{ id: string; name?: string; account?: boolean; granted?: boolean }>;
+      };
+      pagesFetched += 1;
+      const payers = (Array.isArray(payersPage?.items) ? payersPage.items : []).filter(
+        p => p?.id && (p.account || p.granted),
+      );
 
-      statements.push({
-        linkId: grant.id,
-        playerId,
-        playerName,
-        payerName: grant.payer ?? '—',
-        snapshot: snapshot ?? '0',
-        totals,
-        items: allItems,
-      });
+      for (const payer of payers) {
+        let stmtAfter: string | null = null;
+        let snapshot: string | null = null;
+        let stmtPages = 0;
+        const allItems: FamilyStatementInput['items'] = [];
+        let playerName = player.name;
+        let totals = { due: 0, unapplied: 0, net: 0 };
+
+        while (stmtPages < MAX_PAGES_PER_SOURCE) {
+          const st = (await rpc(client, 'f21_statement_v1', {
+            a: academy,
+            l: payer.id,
+            after_seq: stmtAfter,
+            snapshot_seq: snapshot,
+          })) as {
+            name?: string;
+            player?: string;
+            snapshot?: string;
+            next?: string | null;
+            totals?: { due?: number; unapplied?: number; net?: number };
+            items?: FamilyStatementInput['items'];
+          };
+          pagesFetched += 1;
+          stmtPages += 1;
+          if (st?.name) playerName = st.name;
+          if (st?.snapshot) snapshot = st.snapshot;
+          if (st?.totals) {
+            totals = {
+              due: Number(st.totals.due ?? 0),
+              unapplied: Number(st.totals.unapplied ?? 0),
+              net: Number(st.totals.net ?? 0),
+            };
+          }
+          if (Array.isArray(st?.items)) {
+            allItems.push(...st.items);
+          }
+          if (!st?.next) break;
+          stmtAfter = st.next;
+        }
+        if (stmtPages >= MAX_PAGES_PER_SOURCE) truncated = true;
+
+        statements.push({
+          linkId: payer.id,
+          playerId: player.id,
+          playerName,
+          payerName: payer.name ?? '—',
+          snapshot: snapshot ?? '0',
+          totals,
+          items: allItems,
+        });
+      }
     }
 
     return reconcileFamilyBillingReport(statements, period, timezone, asOf, {
@@ -298,7 +309,13 @@ async function fetchAttendanceExceptions(
 
     let openCorrections: number | null = null;
     try {
-      const corr = (await rpc(client, 'c12_list_v1', { a: academy, state: 'pending', after_id: null })) as {
+      const corr = (await rpc(client, 'c12_list_v1', {
+        a: academy,
+        ev: null,
+        scope: 'pending',
+        after_at: null,
+        after_id: null,
+      })) as {
         items?: unknown[];
       };
       pagesFetched += 1;
@@ -385,26 +402,31 @@ async function fetchCommercialPlan(
   asOf: string,
 ): Promise<ReportEnvelope> {
   try {
-    const ctx = (await rpc(client, 'x23_context_v1', { a: academy })) as {
-      subscription?: { status?: string; plan_name?: string; period_end?: string; retention_state?: string } | null;
-      invoices?: Array<{
-        id: string;
-        amount?: number;
-        issued_on?: string;
-        due_on?: string;
-        status?: string;
-        period_start?: string;
-        period_end?: string;
-      }>;
-      settlements?: Array<{ id: string; invoice_id?: string; amount?: number; confirmed_at?: string }>;
-      refunds?: Array<{ id: string; amount?: number; status?: string; method?: string; created_at?: string }>;
-      exports?: Array<{ id: string; status?: string; scopes?: string[]; created_at?: string; expires_at?: string }>;
-    };
+    const [ctx, expCtx] = await Promise.all([
+      rpc(client, 'x23_context_v1', { a: academy, v: 'owner' }) as Promise<{
+        subscription?: { status?: string; plan?: string; plan_name?: string; period_end?: string; retention_state?: string } | null;
+        invoices?: Array<{
+          id: string;
+          amount?: number;
+          issued_on?: string;
+          due_on?: string;
+          status?: string;
+          period_start?: string;
+          period_end?: string;
+        }>;
+        settlements?: Array<{ id: string; invoice_id?: string; amount?: number; confirmed_at?: string }>;
+        refunds?: Array<{ id: string; amount?: number; status?: string; method?: string; created_at?: string }>;
+      }>,
+      rpc(client, 'x23_context_v1', { a: academy, v: 'owner_export_status' }).catch(() => null) as Promise<{
+        retention?: { state?: string } | null;
+        exports?: Array<{ id: string; status?: string; scopes?: string[]; created_at?: string; expires_at?: string }>;
+      } | null>,
+    ]);
 
     const invoices = Array.isArray(ctx?.invoices) ? ctx.invoices : [];
     const settlements = Array.isArray(ctx?.settlements) ? ctx.settlements : [];
     const refunds = Array.isArray(ctx?.refunds) ? ctx.refunds : [];
-    const exportsList = Array.isArray(ctx?.exports) ? ctx.exports : [];
+    const exportsList = Array.isArray(expCtx?.exports) ? expCtx.exports : [];
 
     const totalInvoicedMinor = invoices.reduce((s, i) => s + Number(i.amount ?? 0), 0);
     const totalSettledMinor = settlements.reduce((s, i) => s + Number(i.amount ?? 0), 0);
@@ -449,12 +471,12 @@ async function fetchCommercialPlan(
           },
         },
       ],
-      completeness: { complete: true, pagesFetched: 1, totalRecords: rows.length, truncated: false },
+      completeness: { complete: true, pagesFetched: 2, totalRecords: rows.length, truncated: false },
       status: 'ok',
       summary: {
-        planName: ctx?.subscription?.plan_name ?? '—',
+        planName: ctx?.subscription?.plan_name ?? ctx?.subscription?.plan ?? '—',
         subscriptionStatus: ctx?.subscription?.status ?? 'none',
-        retentionState: ctx?.subscription?.retention_state ?? 'active',
+        retentionState: expCtx?.retention?.state ?? ctx?.subscription?.retention_state ?? 'active',
         invoiceCount: invoices.length,
         totalInvoicedMinor,
         totalSettledMinor,

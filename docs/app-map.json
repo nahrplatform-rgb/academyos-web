@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T12:41:52+00:00",
+  "generated_at": "2026-12-25T12:46:24+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -2975,6 +2975,8 @@
         "e14_links_v1",
         "e14_queue_v1",
         "f21_grants_v1",
+        "f21_payers_v1",
+        "f21_players_v1",
         "f21_statement_v1",
         "p26_decide_v1",
         "p26_list_v1",
@@ -5626,7 +5628,8 @@
         "c12_list_v1",
         "c22_context_v1",
         "e14_queue_v1",
-        "f21_grants_v1",
+        "f21_payers_v1",
+        "f21_players_v1",
         "f21_statement_v1",
         "x15_owner_calendar_v1",
         "x15_owner_home_v1",
@@ -10837,7 +10840,6 @@
       "dropped_in": null,
       "callers": [
         "api:/api/privacy",
-        "api:/api/reports",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
@@ -10864,6 +10866,7 @@
       ],
       "dropped_in": null,
       "callers": [
+        "api:/api/reports",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
@@ -10876,6 +10879,7 @@
       ],
       "dropped_in": null,
       "callers": [
+        "api:/api/reports",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },

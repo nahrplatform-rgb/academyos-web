@@ -292,11 +292,11 @@ export async function POST(req: NextRequest) {
       let exportJobs: Array<{ id: string; status: string; scopes: string[]; created_at?: string; expires_at?: string }> = [];
       let retentionState = 'active';
       try {
-        const x23 = (await rpc(client, 'x23_context_v1', { a: parsed.academy })) as {
-          subscription?: { retention_state?: string } | null;
+        const x23 = (await rpc(client, 'x23_context_v1', { a: parsed.academy, v: 'owner_export_status' })) as {
+          retention?: { state?: string } | null;
           exports?: Array<{ id: string; status: string; scopes: string[]; created_at?: string; expires_at?: string }>;
         };
-        retentionState = x23?.subscription?.retention_state ?? 'active';
+        retentionState = x23?.retention?.state ?? 'active';
         exportJobs = Array.isArray(x23?.exports) ? x23.exports : [];
       } catch {
         // Commercial context optional.

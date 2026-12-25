@@ -1,6 +1,6 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T12:41:52+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T12:46:24+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary
@@ -54,7 +54,7 @@
 | `/[locale]/workspace/[academy]/programs/[program]/[day]/change` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/plan` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/publish` | — | — | 0 |
-| `/[locale]/workspace/[academy]/reports` | OwnerReportsApp | privacy, reports | 18 |
+| `/[locale]/workspace/[academy]/reports` | OwnerReportsApp | privacy, reports | 20 |
 | `/[locale]/workspace/[academy]/staff` | OwnerStaffApp | billing, development, experience, guardians (+5) | 74 |
 | `/[locale]/workspace/[academy]/support` | OwnerSupportApp | billing, development, experience, guardians (+5) | 74 |
 | `/[locale]/workspace/[academy]/trainer-compensation` | OwnerTrainerPayApp | billing, development, experience, guardians (+6) | 89 |
@@ -156,7 +156,7 @@
 | `/api/register-dispatch` | POST | history, mark, reconcile, register, roster | 13 | 1 |
 | `/api/register-download` | POST | manifest, page | 6 | 4 |
 | `/api/register-key` | POST | prepare, recover | 2 | 4 |
-| `/api/reports` | POST | attendance_exceptions, build_request_packet, churn_risk, commercial_plan, evaluations (+20) | 8 | 2 |
+| `/api/reports` | POST | attendance_exceptions, build_request_packet, churn_risk, commercial_plan, evaluations (+20) | 9 | 2 |
 | `/api/session-changes` | POST | read, reconcile, review, save | 4 | 2 |
 | `/api/setup/email` | POST | — | 0 | 0 |
 | `/api/setup/verify` | GET,POST | — | 0 | 0 |
