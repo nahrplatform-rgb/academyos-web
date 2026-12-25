@@ -16,6 +16,10 @@ type Appointment = {
   expires_at: string;
   display_name: string;
   branch_name: string;
+  phone?: string;
+  specialty?: string;
+  active?: boolean;
+  permissions_count?: number;
 };
 
 type OwnerListPayload = {
@@ -436,22 +440,84 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
               {visible.map((item, idx) => {
                 const initials = item.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'TR';
                 const tones = ['indigo', 'emerald', 'sky', 'amber', 'violet'] as const;
+                const cleanPhone = (item.phone ?? '').replace(/\D/g, '');
+                const canReactivate = item.state === 'ended' || item.state === 'revoked' || item.state === 'expired';
+                const canRetry = ['queued', 'failed', 'blocked', 'sending'].includes(item.delivery);
+                const openDrawer = () => {
+                  setConfirmKind(null);
+                  setReason('');
+                  setEditName(item.display_name);
+                  setSelectedId(item.id);
+                };
                 return (
-                <button key={item.id} type="button" className="ao-row" onClick={() => { setConfirmKind(null); setReason(''); setEditName(item.display_name); setSelectedId(item.id); }}>
-                  <div className="ao-row-left">
-                    <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
-                    <div>
-                      <div className="ao-row-title"><bdi>{item.display_name}</bdi></div>
-                      <div className="ao-row-sub"><bdi>{item.recipient}</bdi> · {item.branch_name}</div>
+                  <div
+                    key={item.id}
+                    className="ao-row"
+                    role="button"
+                    tabIndex={0}
+                    style={{ cursor: 'pointer' }}
+                    onClick={openDrawer}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(); } }}
+                  >
+                    <div className="ao-row-left">
+                      <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
+                      <div>
+                        <div className="ao-row-title" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <bdi>{item.display_name}</bdi>
+                          {item.specialty ? <span className="ao-pill ao-pill--neutral">{item.specialty}</span> : null}
+                          <span className={`ao-pill ao-pill--${item.state === 'active' || item.state === 'accepted' ? 'ok' : item.state === 'revoked' || item.state === 'ended' ? 'bad' : 'warn'}`}>
+                            {item.state}
+                          </span>
+                          {item.delivery !== 'accepted' && (
+                            <span className="ao-pill ao-pill--neutral">{item.delivery}</span>
+                          )}
+                        </div>
+                        <div className="ao-row-sub">
+                          <bdi>{item.recipient}</bdi> · {item.branch_name}
+                          {item.phone ? <> · <bdi>{item.phone}</bdi></> : null}
+                          {typeof item.permissions_count === 'number' ? <> · {item.permissions_count}/7 {t('permissions', 'صلاحيات')}</> : null}
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }} onClick={e => e.stopPropagation()}>
+                      {canReactivate && (
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn--primary ao-btn--sm"
+                          disabled={busy}
+                          onClick={() => void reactivateTrainer(item)}
+                        >
+                          {t('Reactivate', 'إعادة تفعيل')}
+                        </button>
+                      )}
+                      {cleanPhone.length >= 8 && (
+                        <a
+                          href={`https://wa.me/${cleanPhone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ao-btn ao-btn--sm"
+                        >
+                          {t('WhatsApp', 'واتساب')}
+                        </a>
+                      )}
+                      {canRetry && (
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn--sm"
+                          disabled={busy}
+                          onClick={() => void runLifecycle('retry', item)}
+                        >
+                          {t('Retry', 'إعادة إرسال')}
+                        </button>
+                      )}
+                      <Link href={`/${locale}/workspace/${academy}/trainer-pay`} className="ao-btn ao-btn--sm">
+                        {t('Pay', 'الرواتب')}
+                      </Link>
+                      <button type="button" className="ao-btn ao-btn--sm" onClick={openDrawer}>
+                        {t('Edit', 'تعديل')}
+                      </button>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <span className={`ao-pill ao-pill--${item.state === 'active' || item.state === 'accepted' ? 'ok' : item.state === 'revoked' || item.state === 'ended' ? 'bad' : 'warn'}`}>
-                      {item.state}
-                    </span>
-                    <span className="ao-pill ao-pill--neutral">{item.delivery}</span>
-                  </div>
-                </button>
                 );
               })}
             </div>

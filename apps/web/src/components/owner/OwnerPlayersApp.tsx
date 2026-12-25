@@ -8,6 +8,7 @@ import { SkeletonPage } from '../ui/skeleton';
 import QrPrintCard from '../qr-print-card';
 import { newQrCode, type QrCard } from '@/lib/qr-attendance';
 import OwnerDrawer from './OwnerDrawer';
+import { buildWhatsAppReminderUrl, type DeskContext } from './OwnerBillingDeskPanel';
 
 type PlayerRow = {
   id: string;
@@ -95,6 +96,7 @@ export default function OwnerPlayersApp({
   const [listMode, setListMode] = useState<'active' | 'archived'>('active');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<PlayerRow[]>([]);
+  const [deskCtx, setDeskCtx] = useState<DeskContext | null>(null);
   const [meta, setMeta] = useState<{ academy_name: string; branch_id: string; branch_name: string; revision: number } | null>(null);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -298,6 +300,24 @@ export default function OwnerPlayersApp({
     } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, listMode]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/billing-desk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ action: 'desk_context', academy }),
+    })
+      .then(r => r.json().catch(() => null))
+      .then(json => {
+        if (active && json?.data) setDeskCtx(json.data as DeskContext);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [academy]);
 
   // Auto-open inspector if deep-linked via ?player=<id> (even if player is beyond page 1)
   useEffect(() => {
@@ -718,6 +738,20 @@ export default function OwnerPlayersApp({
           <span className="ao-kpi-sub">{listMode === 'active' ? t('Active roster', 'القائمة النشطة') : t('Archived roster', 'القائمة المؤرشفة')}</span>
         </div>
         <div className="ao-kpi ao-kpi--mint">
+          <span className="ao-kpi-lbl">{t('Active plans', 'الاشتراكات النشطة')}</span>
+          <div className="ao-kpi-val"><bdi>{(deskCtx?.players ?? []).filter(p => Boolean(p.active_plan_name)).length}</bdi></div>
+          <span className="ao-kpi-sub">{t('Players on a monthly plan or pack', 'لاعبون على باقة نشطة')}</span>
+        </div>
+        <div className="ao-kpi ao-kpi--champagne">
+          <span className="ao-kpi-lbl">{t('Balance due', 'حسابات مستحقة')}</span>
+          <div className="ao-kpi-val"><bdi>{deskCtx?.totals?.overdue_count ?? 0}</bdi></div>
+          <span className="ao-kpi-sub">
+            {deskCtx?.totals?.delayed_count
+              ? t(`${deskCtx.totals.delayed_count} delayed`, `${deskCtx.totals.delayed_count} متأخر`)
+              : t('All up to date', 'الكل منتظم')}
+          </span>
+        </div>
+        <div className="ao-kpi ao-kpi--glacier">
           <span className="ao-kpi-lbl">{t('Branch', 'الفرع')}</span>
           <div className="ao-kpi-val" style={{ fontSize: '1.15rem' }}>{meta?.branch_name ?? '—'}</div>
           <span className="ao-kpi-sub">{meta?.academy_name ?? '—'}</span>
@@ -764,31 +798,96 @@ export default function OwnerPlayersApp({
               {items.map((p, idx) => {
                 const initials = p.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'PL';
                 const tones = ['sky', 'indigo', 'emerald', 'amber', 'violet'] as const;
+                const bInfo = (deskCtx?.players ?? []).find(dp => dp.id === p.id);
+                const due = bInfo?.due_minor ?? 0;
+                const daysLate = bInfo?.days_late ?? 0;
+                const payStatus = bInfo?.payment_status ?? (due > 0 ? 'due_today' : 'paid');
+                const payerTag = bInfo?.self_pay_enabled
+                  ? t('Self-pay', 'دفع ذاتي')
+                  : bInfo?.guardian_label
+                    ? `${t('Parent', 'ولي الأمر')}: ${bInfo.guardian_label}`
+                    : t('Direct', 'مباشر');
+                const payPillTone =
+                  payStatus === 'overdue' ? 'bad'
+                  : payStatus === 'grace_late' || payStatus === 'due_today' ? 'warn'
+                  : payStatus === 'paid' ? 'ok'
+                  : 'neutral';
+                const payPillLabel =
+                  payStatus === 'overdue' ? t(`Delayed ${daysLate}d`, `متأخر ${daysLate}ي`)
+                  : payStatus === 'grace_late' ? t(`Late ${daysLate}d`, `سماح ${daysLate}ي`)
+                  : payStatus === 'due_today' ? t('Due today', 'مستحق اليوم')
+                  : payStatus === 'frozen' ? t('Frozen', 'مجمد')
+                  : t('Paid', 'مدفوع');
+                const openTab = (tab: 'profile' | 'guardians' | 'qr' | 'billing') => {
+                  void loadPlayerDetails(p, false);
+                  setInspectorTab(tab);
+                };
                 return (
-                  <button
+                  <div
                     key={p.id}
-                    type="button"
                     className="ao-row"
+                    role="button"
+                    tabIndex={0}
+                    style={{ cursor: 'pointer' }}
                     onClick={() => void loadPlayerDetails(p, true)}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void loadPlayerDetails(p, true); } }}
                   >
                     <div className="ao-row-left">
                       <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
                       <div>
-                        <div className="ao-row-title">
+                        <div className="ao-row-title" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <bdi>{p.display_name}</bdi>
                           {p.alternate_name ? <span style={{ color: 'var(--ao-muted)', fontWeight: 400 }}> · <bdi>{p.alternate_name}</bdi></span> : null}
+                          <span className={`ao-pill ao-pill--${p.archived ? 'neutral' : 'ok'}`}>
+                            {p.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}
+                          </span>
+                          {!p.archived && bInfo && (
+                            <span className={`ao-pill ao-pill--${payPillTone}`}>
+                              {payPillLabel}{due > 0 ? ` · ${(due / 100).toFixed(2)}` : ''}
+                            </span>
+                          )}
                         </div>
                         <div className="ao-row-sub">
-                          {p.branch_name}
+                          {payerTag}
+                          {' · '}
+                          {bInfo?.active_plan_name
+                            ? `${bInfo.active_plan_name}${bInfo.plan_amount_minor ? ` (${(bInfo.plan_amount_minor / 100).toFixed(2)})` : ''}`
+                            : t('No plan', 'بلا باقة')}
                           {p.academy_member_number ? <> · #<bdi>{p.academy_member_number}</bdi></> : null}
-                          {p.contact_email ? <> · <bdi>{p.contact_email}</bdi></> : null}
+                          {bInfo?.due_on ? <> · {due > 0 ? t('Due', 'استحقاق') : t('Next', 'القادم')}: {bInfo.due_on}</> : null}
                         </div>
                       </div>
                     </div>
-                    <span className={`ao-pill ao-pill--${p.archived ? 'neutral' : 'ok'}`}>
-                      {p.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}
-                    </span>
-                  </button>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }} onClick={e => e.stopPropagation()}>
+                      <button type="button" className="ao-btn ao-btn--sm" onClick={() => openTab('profile')}>
+                        {t('Profile', 'الملف')}
+                      </button>
+                      <button type="button" className="ao-btn ao-btn--sm" onClick={() => openTab('guardians')}>
+                        {t('Guardians', 'أولياء الأمور')}
+                      </button>
+                      <button type="button" className="ao-btn ao-btn--sm" onClick={() => openTab('qr')}>
+                        QR
+                      </button>
+                      <Link href={`${base}/billing`} className="ao-btn ao-btn--sm">
+                        {t('Billing', 'الفواتير')}
+                      </Link>
+                      {due > 0 && (
+                        <a
+                          href={buildWhatsAppReminderUrl({
+                            locale,
+                            playerName: p.display_name,
+                            amountMinor: due,
+                            paymentSettings: deskCtx?.paymentSettings,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ao-btn ao-btn--sm"
+                        >
+                          {t('WhatsApp', 'واتساب')}
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>
