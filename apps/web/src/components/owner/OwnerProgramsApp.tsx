@@ -324,7 +324,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
           <div className="ao-panel-head">
             <div>
               <h2>{t('Training programs', 'برامج التدريب')}</h2>
-              <p>{t('Click any program to open its 3-step Coach, Roster & Publish workspace.', 'اضغط على أي برنامج لفتح مساحة المدرب والقائمة والنشر مباشرة.')}</p>
+              <p>{t('Click any program to open its 4-stage Workflow (Schedule → Coach & Roster → Publish → Live).', 'اضغط على أي برنامج لفتح مسار المراحل الأربع (الجدول ← المدرب والقائمة ← النشر ← مباشر).')}</p>
             </div>
             <input
               type="search"

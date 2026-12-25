@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { AppearancePaint } from './apex/appearance-paint';
 import { WorkspaceSubjectContext as SubjectContext } from './register-account-context';
 import { useParams } from 'next/navigation';
 import {
@@ -128,7 +127,6 @@ export default function WorkspaceRuntime({
 
   return (
     <SubjectContext value={activeSubject}>
-      {serverSubject && <AppearancePaint subject={serverSubject} />}
       <ScopedRuntime
         key={`${activeSubject}:${academy}`}
         subject={activeSubject}

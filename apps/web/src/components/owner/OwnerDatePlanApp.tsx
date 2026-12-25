@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { useWorkspaceSubject } from '../workspace-runtime';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import type { DatePlan, PersonChoice } from '@/lib/planning';
@@ -38,6 +38,7 @@ export default function OwnerDatePlanApp({
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const subject = useWorkspaceSubject() ?? 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
   const opKey = `academyos:date-plan-op:${subject}:${academy}:${program}:${day}`;
@@ -146,6 +147,8 @@ export default function OwnerDatePlanApp({
       setPendingOp(null);
       setEditOpen(false);
       showToast(t('Session plan updated.', 'تم تحديث خطة الحصة.'), 'success');
+      readOwner.invalidatePath('/api/programs');
+      readOwner.invalidatePath('/api/experience');
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');

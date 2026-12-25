@@ -5,17 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
-import type { QrCard } from '@/lib/qr-attendance';
-
-function generateQrToken(): string {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  const b64 = btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-  return `aos:qr:1:${b64}`;
-}
+import QrPrintCard from '../qr-print-card';
+import { newQrCode, type QrCard } from '@/lib/qr-attendance';
 
 async function qrApi<T>(body: Record<string, unknown>): Promise<T> {
   const res = await fetch('/api/qr', {
@@ -50,6 +41,7 @@ export default function OwnerPlayerCardApp({
   const opKey = `academyos:qr-card-op:${subject}:${academy}:${player}`;
 
   const [card, setCard] = useState<QrCard | null>(null);
+  const [issuedCode, setIssuedCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -79,6 +71,7 @@ export default function OwnerPlayerCardApp({
   const changeCard = async (choice: 'issue' | 'replace' | 'revoke') => {
     if (!card || busy) return;
     const op = crypto.randomUUID();
+    const freshCode = choice === 'revoke' ? null : newQrCode();
     setBusy(true);
     setError('');
     try {
@@ -90,11 +83,12 @@ export default function OwnerPlayerCardApp({
         player,
         choice,
         version: card.version,
-        code: choice === 'revoke' ? null : generateQrToken(),
+        code: freshCode,
         op,
       });
       sessionStorage.removeItem(opKey);
       setPendingOp(null);
+      setIssuedCode(freshCode);
       showToast(
         choice === 'revoke'
           ? t('Member QR card revoked.', 'تم إلغاء بطاقة QR.')
@@ -167,23 +161,29 @@ export default function OwnerPlayerCardApp({
       ) : card && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18, maxWidth: 860 }}>
           {/* Printable Member Card Preview */}
-          <div className="ao-hero-card" style={{ minHeight: 220 }}>
-            <div className="ao-hero-top">
-              <span>ACADEMYOS MEMBER PASS</span>
-              <span className="ao-hero-badge">{card.active ? t('Active', 'نشطة') : t('No active card', 'غير مفعّلة')}</span>
-            </div>
-            <div>
-              <div className="ao-hero-val"><bdi>{card.name}</bdi></div>
-              <div className="ao-hero-meta">{card.branch}</div>
-            </div>
-            {card.active && card.card ? (
-              <div style={{ padding: '10px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', fontSize: 11.5, wordBreak: 'break-all' }}>
-                <div style={{ opacity: 0.7, marginBottom: 4 }}>{t('Attendance QR token', 'رمز الحضور QR')}</div>
-                <code><bdi>{card.card}</bdi></code>
-              </div>
+          <div className="ao-panel" style={{ padding: 18, display: 'grid', gap: 14, alignContent: 'start' }}>
+            {issuedCode ? (
+              <QrPrintCard
+                code={issuedCode}
+                name={card.name}
+                branch={card.branch}
+                arabic={ar}
+              />
             ) : (
-              <div style={{ fontSize: 12.5, opacity: 0.72 }}>
-                {t('Issue a QR card so coaches can check this player in with a single scan.', 'أصدر بطاقة QR ليتمكن المدربون من تسجيل حضور اللاعب بمسحة واحدة.')}
+              <div className="ao-hero-card" style={{ minHeight: 220 }}>
+                <div className="ao-hero-top">
+                  <span>ACADEMYOS MEMBER PASS</span>
+                  <span className="ao-hero-badge">{card.active ? t('Active', 'نشطة') : t('No active card', 'غير مفعّلة')}</span>
+                </div>
+                <div>
+                  <div className="ao-hero-val"><bdi>{card.name}</bdi></div>
+                  <div className="ao-hero-meta">{card.branch}</div>
+                </div>
+                <div style={{ fontSize: 12.5, opacity: 0.78 }}>
+                  {card.active
+                    ? t('Active QR card on file. For security, issued QR codes are rendered only at creation time. Click Replace QR card to generate a fresh printable SVG.', 'توجد بطاقة QR نشطة. لأسباب أمنية يُعرض رمز QR عند الإصدار فقط. اضغط استبدال البطاقة لإصدار رمز جديد قابل للطباعة.')
+                    : t('Issue a QR card so coaches can check this player in with a single scan.', 'أصدر بطاقة QR ليتمكن المدربون من تسجيل حضور اللاعب بمسحة واحدة.')}
+                </div>
               </div>
             )}
           </div>

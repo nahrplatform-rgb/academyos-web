@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { useWorkspaceSubject } from '../workspace-runtime';
+import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import type { ProgramContext, ProgramRecord } from '@/lib/programs';
 import type { ProgramProposal } from '@/lib/program-planning';
 import type { PublicationDate, PublicationJob } from '@/lib/publication';
+import type { DatePlan, PersonChoice } from '@/lib/planning';
 import OwnerDrawer from './OwnerDrawer';
 
 type HubTab = 'dates' | 'plan' | 'publish';
@@ -45,6 +46,7 @@ export default function OwnerProgramHubApp({
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const subject = useWorkspaceSubject() ?? 'owner';
+  const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
 
@@ -60,13 +62,26 @@ export default function OwnerProgramHubApp({
   const [error, setError] = useState('');
 
   // Drawer states
-  const [drawer, setDrawer] = useState<'none' | 'assign' | 'plan-review' | 'pub-range' | 'pub-review'>(
+  const [drawer, setDrawer] = useState<'none' | 'session' | 'assign' | 'plan-review' | 'pub-range' | 'pub-review'>(
     initialTab === 'plan' ? 'assign' : 'none',
   );
   const [activePlanJob, setActivePlanJob] = useState<ProgramProposal | null>(null);
   const [activePubJob, setActivePubJob] = useState<PublicationJob | null>(null);
 
-  // Assign coach & roster form
+  // Inline Single-Session Roster & Coach Drawer state
+  const [sessionDay, setSessionDay] = useState<string | null>(null);
+  const [sessionPlan, setSessionPlan] = useState<DatePlan | null>(null);
+  const [sessionLoading, setSessionLoading] = useState(false);
+  const [sCap, setSCap] = useState('18');
+  const [sTrainer, setSTrainer] = useState<PersonChoice | null>(null);
+  const [sTrainerQ, setSTrainerQ] = useState('');
+  const [sTrainerChoices, setSTrainerChoices] = useState<PersonChoice[]>([]);
+  const [sPlayerQ, setSPlayerQ] = useState('');
+  const [sPlayerChoices, setSPlayerChoices] = useState<PersonChoice[]>([]);
+  const [sAdd, setSAdd] = useState<PersonChoice[]>([]);
+  const [sRemove, setSRemove] = useState<string[]>([]);
+
+  // Bulk Assign coach & roster form
   const [planFrom, setPlanFrom] = useState('');
   const [planTo, setPlanTo] = useState('');
   const [planCap, setPlanCap] = useState('18');
@@ -96,45 +111,52 @@ export default function OwnerProgramHubApp({
     setLoading(true);
     setError('');
     try {
-      const readRes = await postJson<{ context: ProgramContext; program: ProgramRecord }>(
+      const readRes = await postJson<{ context: ProgramContext; program: ProgramRecord | null }>(
         '/api/programs',
         { action: 'read', academy, program: programId, window: 0 },
       );
-      setCtx(readRes.context);
-      setRecord(readRes.program);
+      setCtx(readRes.context ?? null);
+      const prog = readRes.program ?? null;
+      setRecord(prog);
       if (readRes.context?.academy_name) {
         window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: readRes.context.academy_name }));
       }
-      const defFrom = readRes.program?.definition?.from ?? '';
-      const defTo = readRes.program?.definition?.to ?? '';
+      const defFrom = prog?.definition?.from ?? '';
+      const defTo = prog?.definition?.to ?? '';
       setPlanFrom(prev => prev || defFrom);
       setPlanTo(prev => prev || defTo);
       setPubFrom(prev => prev || defFrom);
       setPubTo(prev => prev || defTo);
 
-      // Load ALL paginated session dates (e.g. 40+ sessions) cleanly
-      const allDates: PublicationDate[] = [];
-      let afterDay: string | undefined;
-      for (let page = 0; page < 15; page++) {
-        const pageRes = await postJson<{ items?: PublicationDate[]; more?: boolean }>('/api/publication', {
-          action: 'dates',
-          academy,
-          program: programId,
-          ...(afterDay ? { after_day: afterDay } : {}),
-        });
-        const rows = pageRes.items ?? [];
-        allDates.push(...rows);
-        if (!pageRes.more || rows.length === 0) break;
-        afterDay = rows.at(-1)?.day;
-      }
-      setSessions(allDates);
+      // Only query publication & planning tables once program schedule is 'ready'
+      if (prog?.state === 'ready') {
+        const allDates: PublicationDate[] = [];
+        let afterDay: string | undefined;
+        for (let page = 0; page < 15; page++) {
+          const pageRes = await postJson<{ items?: PublicationDate[]; more?: boolean }>('/api/publication', {
+            action: 'dates',
+            academy,
+            program: programId,
+            ...(afterDay ? { after_day: afterDay } : {}),
+          });
+          const rows = Array.isArray(pageRes.items) ? pageRes.items : [];
+          allDates.push(...rows);
+          if (!pageRes.more || rows.length === 0) break;
+          afterDay = rows.at(-1)?.day;
+        }
+        setSessions(allDates);
 
-      const [pJobsRes, plJobsRes] = await Promise.allSettled([
-        postJson<{ items?: PubJobSummary[] }>('/api/publication', { action: 'jobs', academy, program: programId }),
-        postJson<{ items?: PlanJobSummary[] }>('/api/program-planning', { action: 'list', academy, program: programId }),
-      ]);
-      if (pJobsRes.status === 'fulfilled') setPubJobs(pJobsRes.value.items ?? []);
-      if (plJobsRes.status === 'fulfilled') setPlanJobs(plJobsRes.value.items ?? []);
+        const [pJobsRes, plJobsRes] = await Promise.allSettled([
+          postJson<{ items?: PubJobSummary[] }>('/api/publication', { action: 'jobs', academy, program: programId }),
+          postJson<{ items?: PlanJobSummary[] }>('/api/program-planning', { action: 'list', academy, program: programId }),
+        ]);
+        if (pJobsRes.status === 'fulfilled') setPubJobs(Array.isArray(pJobsRes.value?.items) ? pJobsRes.value.items : []);
+        if (plJobsRes.status === 'fulfilled') setPlanJobs(Array.isArray(plJobsRes.value?.items) ? plJobsRes.value.items : []);
+      } else {
+        setSessions([]);
+        setPubJobs([]);
+        setPlanJobs([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -153,13 +175,160 @@ export default function OwnerProgramHubApp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, programId]);
 
+  // Stage 1: Finish generating schedule dates if program is still preparing/paused
+  const finishSchedule = async () => {
+    if (!record || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      let current = record;
+      if (current.state === 'paused') {
+        const res = await postJson<{ program: ProgramRecord }>('/api/programs', {
+          action: 'step',
+          academy,
+          program: programId,
+          version: current.version,
+          step: 'resume',
+        });
+        if (res.program) current = res.program;
+      }
+      for (let i = 0; i < 30 && current.state === 'preparing'; i++) {
+        const nextStep = current.completed < current.windows ? 'prepare' : 'finalize';
+        const res = await postJson<{ program: ProgramRecord }>('/api/programs', {
+          action: 'step',
+          academy,
+          program: programId,
+          version: current.version,
+          step: nextStep,
+        });
+        if (res.program) current = res.program;
+        else break;
+      }
+      showToast(t('Program schedule is ready.', 'جدول البرنامج جاهز الآن.'), 'success');
+      readOwner.invalidatePath('/api/programs');
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Inline Single-Session Inspector (check who is in this session & edit coach/players)
+  const openSessionInspector = async (day: string) => {
+    setSessionDay(day);
+    setSessionPlan(null);
+    setSAdd([]);
+    setSRemove([]);
+    setSTrainerQ('');
+    setSPlayerQ('');
+    setSTrainerChoices([]);
+    setSPlayerChoices([]);
+    setDrawer('session');
+    setSessionLoading(true);
+    try {
+      const data = await postJson<DatePlan>('/api/planning', {
+        action: 'read',
+        academy,
+        program: programId,
+        day,
+        after: null,
+      });
+      setSessionPlan(data);
+      setSCap(String(data.capacity ?? 18));
+      setSTrainer(data.trainer ?? null);
+      if (!data.published && !data.canceled && !data.attendance_locked) {
+        void Promise.all([
+          postJson<{ items?: PersonChoice[] }>('/api/planning', {
+            action: 'candidates',
+            academy,
+            program: programId,
+            day,
+            kind: 'trainer',
+            query: '',
+            after: null,
+          }).then(r => setSTrainerChoices(r.items ?? [])).catch(() => {}),
+          postJson<{ items?: PersonChoice[] }>('/api/planning', {
+            action: 'candidates',
+            academy,
+            program: programId,
+            day,
+            kind: 'player',
+            query: '',
+            after: null,
+          }).then(r => setSPlayerChoices(r.items ?? [])).catch(() => {}),
+        ]);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setSessionLoading(false);
+    }
+  };
+
+  const searchSessionCandidates = async (kind: 'trainer' | 'player', q: string) => {
+    if (!sessionDay) return;
+    try {
+      const res = await postJson<{ items?: PersonChoice[] }>('/api/planning', {
+        action: 'candidates',
+        academy,
+        program: programId,
+        day: sessionDay,
+        kind,
+        query: q.trim(),
+        after: null,
+      });
+      if (kind === 'trainer') setSTrainerChoices(res.items ?? []);
+      else setSPlayerChoices(res.items ?? []);
+    } catch {
+      if (kind === 'trainer') setSTrainerChoices([]);
+      else setSPlayerChoices([]);
+    }
+  };
+
+  const saveSessionPlan = async () => {
+    if (!sessionPlan || !sessionDay || busy) return;
+    const capacity = Number(sCap);
+    if (!Number.isSafeInteger(capacity) || capacity < 1) {
+      setError('invalid');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await postJson('/api/planning', {
+        action: 'save',
+        academy,
+        program: programId,
+        day: sessionDay,
+        schedule_version: sessionPlan.schedule_version ?? 1,
+        version: sessionPlan.version,
+        capacity,
+        trainer: sTrainer?.id ?? null,
+        add: sAdd.map(p => p.id),
+        remove: sRemove,
+        op: crypto.randomUUID(),
+      });
+      showToast(t('Session coach & roster updated.', 'تم تحديث المدرب وقائمة اللاعبين للحصة.'), 'success');
+      readOwner.invalidatePath('/api/programs');
+      readOwner.invalidatePath('/api/experience');
+      await loadAll();
+      await openSessionInspector(sessionDay);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Bulk assign candidate search
   const searchCandidates = async (kind: 'trainer' | 'player', q: string) => {
     try {
       const res = await postJson<{ items?: Candidate[] }>('/api/program-planning', {
         action: 'candidates',
         academy,
         program: programId,
-        day: planFrom || record?.definition.from || '',
+        day: planFrom || record?.definition?.from || '',
         kind,
         query: q.trim(),
       });
@@ -173,12 +342,13 @@ export default function OwnerProgramHubApp({
 
   // Auto-chain create -> prepare silently so Owner goes straight to Review -> Confirm
   const createAndPreparePlan = async () => {
-    if (!record || !planFrom || !planTo || busy) return;
+    const defRules = record?.definition?.rules ?? [];
+    if (!record || defRules.length === 0 || !planFrom || !planTo || busy) return;
     const cap = Number(planCap);
     if (!Number.isSafeInteger(cap) || cap < 1) return;
     const op = crypto.randomUUID();
     const rules: Record<string, { capacity: number; trainer: string | null; players?: string[] }> = {};
-    for (const r of record.definition.rules) {
+    for (const r of defRules) {
       rules[String(r.day)] = {
         capacity: cap,
         trainer: selectedTrainer?.id ?? null,
@@ -202,7 +372,6 @@ export default function OwnerProgramHubApp({
       sessionStorage.removeItem(planOpKey);
       setPendingPlanOp(null);
 
-      // Silently prepare all chunks until ready
       for (let i = 0; i < 20 && job.state === 'preparing'; i++) {
         job = await postJson<ProgramProposal>('/api/program-planning', {
           action: 'change',
@@ -249,6 +418,8 @@ export default function OwnerProgramHubApp({
           : t('Draft discarded.', 'تم إلغاء المسودة.'),
         'success',
       );
+      readOwner.invalidatePath('/api/programs');
+      readOwner.invalidatePath('/api/experience');
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -259,8 +430,9 @@ export default function OwnerProgramHubApp({
 
   // Auto-chain create -> prepare silently for Publish / Withdraw
   const createAndPreparePub = async (kind: 'publish' | 'withdraw', fromDate: string, toDate: string) => {
-    if (!record || !fromDate || !toDate || busy) return;
-    const weekdays = Array.from(new Set(record.definition.rules.map(r => r.day)));
+    const defRules = record?.definition?.rules ?? [];
+    if (!record || defRules.length === 0 || !fromDate || !toDate || busy) return;
+    const weekdays = Array.from(new Set(defRules.map(r => r.day)));
     const op = crypto.randomUUID();
     setBusy(true);
     setError('');
@@ -327,6 +499,8 @@ export default function OwnerProgramHubApp({
           : t('Cancelled.', 'تم الإلغاء.'),
         'success',
       );
+      readOwner.invalidatePath('/api/programs');
+      readOwner.invalidatePath('/api/experience');
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -345,6 +519,8 @@ export default function OwnerProgramHubApp({
     empty: t('No sessions in this range need changes.', 'لا توجد حصص تحتاج لتغيير في هذا النطاق.'),
   })[code] ?? t('Could not complete program action. Try again.', 'تعذر إتمام إجراء البرنامج. حاول مجدداً.');
 
+  const scheduleReady = record?.state === 'ready';
+  const defRules = record?.definition?.rules ?? [];
   const activeSessions = sessions.filter(d => !d.canceled);
   const assignedCount = activeSessions.filter(d => Boolean(d.trainer)).length;
   const readyDraftCount = activeSessions.filter(d => Boolean(d.trainer) && !d.published).length;
@@ -358,12 +534,20 @@ export default function OwnerProgramHubApp({
     return true;
   });
 
+  // Determine current active workflow stage (1..4)
+  const currentStage: 1 | 2 | 3 | 4 = !scheduleReady
+    ? 1
+    : needsCoachCount > 0
+      ? 2
+      : readyDraftCount > 0
+        ? 3
+        : 4;
+
   const openAssignFor = (fromDate?: string, toDate?: string) => {
-    const targetFrom = fromDate || planFrom || record?.definition.from || '';
+    const targetFrom = fromDate || planFrom || record?.definition?.from || '';
     if (fromDate) setPlanFrom(fromDate);
     if (toDate) setPlanTo(toDate);
     setDrawer('assign');
-    // Auto-load initial coaches & players immediately so Owner can pick in 1 tap
     if (targetFrom) {
       void Promise.all([
         postJson<{ items?: Candidate[] }>('/api/program-planning', {
@@ -386,19 +570,24 @@ export default function OwnerProgramHubApp({
     }
   };
 
+  const sessionLocked = Boolean(sessionPlan?.attendance_locked || sessionPlan?.published || sessionPlan?.canceled);
+
   return (
     <div className="ao-app">
       <header className="ao-header">
         <div>
           <span className="ao-eyebrow">
-            {ctx ? `${ctx.branch_name} · ${ar ? (record?.sport_name_ar ?? ctx.sport_name_ar) : (record?.sport_name ?? ctx.sport_name)}` : t('Training program', 'برنامج التدريب')}
+            {ctx ? `${ctx.branch_name} · ${ar ? (record?.sport_name_ar ?? ctx.sport_name_ar) : (record?.sport_name ?? ctx.sport_name)}` : t('Training program workflow', 'مسار برنامج التدريب')}
           </span>
-          <h1 className="ao-title"><bdi>{record?.definition.name ?? t('Program', 'البرنامج')}</bdi></h1>
+          <h1 className="ao-title"><bdi>{record?.definition?.name ?? t('Program', 'البرنامج')}</bdi></h1>
           <p className="ao-subtitle">
-            {record ? (
-              <><bdi>{record.definition.from} → {record.definition.to}</bdi> · {record.definition.rules.map(r => `${dayNames[r.day]} ${r.start}–${r.end}`).join(' · ')}</>
+            {record?.definition ? (
+              <>
+                <bdi>{record.definition.from} → {record.definition.to}</bdi>
+                {defRules.length > 0 && <> · {defRules.map(r => `${dayNames[r.day] ?? ''} ${r.start}–${r.end}`).join(' · ')}</>}
+              </>
             ) : (
-              t('Assign a coach & player roster, then publish sessions to make them live.', 'عيّن المدرب وقائمة اللاعبين ثم انشر الحصص لتصبح فعّالة.')
+              t('Follow the 4-stage workflow: Schedule → Coach & Roster → Publish → Live.', 'اتبع مسار المراحل الأربع: الجدول ← المدرب والقائمة ← النشر ← مباشر.')
             )}
           </p>
         </div>
@@ -406,12 +595,9 @@ export default function OwnerProgramHubApp({
           <Link href={`${base}/programs`} className="ao-btn ao-btn--sm">
             {ar ? '→ كل البرامج' : '← All programs'}
           </Link>
-          <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={!record} onClick={() => openAssignFor(record?.definition.from, record?.definition.to)}>
-            {t('Assign coach & roster', 'تعيين المدرب والقائمة')}
-          </button>
-          {readyDraftCount > 0 && (
-            <button type="button" className="ao-btn ao-btn--lime ao-btn--sm" disabled={busy || !record} onClick={() => { setPubKind('publish'); setDrawer('pub-range'); }}>
-              {t(`Publish ready (${readyDraftCount})`, `نشر الجاهز (${readyDraftCount})`)}
+          {scheduleReady && (
+            <button type="button" className="ao-btn ao-btn--sm" onClick={() => openAssignFor(record?.definition?.from, record?.definition?.to)}>
+              {t('Bulk assign', 'تعيين جماعي')}
             </button>
           )}
           {publishedCount > 0 && (
@@ -422,46 +608,140 @@ export default function OwnerProgramHubApp({
         </div>
       </header>
 
-      {/* Simple 3-Step Readiness Bar */}
-      <div className="ao-hero-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
-        <div className="ao-kpi ao-kpi--lilac">
-          <span className="ao-kpi-lbl">{t('STEP 1 · SCHEDULE', 'الخطوة ١ · الجدول')}</span>
-          <div className="ao-kpi-val"><bdi>{activeSessions.length}</bdi> {t('sessions', 'حصة')}</div>
-          <span className="ao-kpi-sub">{record?.state === 'ready' ? t('✓ Dates generated', '✓ تم إنشاء التواريخ') : (record?.state ?? '—')}</span>
-        </div>
+      {/* INTERACTIVE 4-STAGE WORKFLOW RAIL */}
+      <div className="ao-hero-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))' }}>
+        <button
+          type="button"
+          className="ao-kpi ao-kpi--lilac"
+          style={{
+            textAlign: 'start',
+            cursor: 'pointer',
+            outline: currentStage === 1 ? '2px solid var(--ao-accent)' : undefined,
+          }}
+          onClick={() => setFilter('all')}
+        >
+          <span className="ao-kpi-lbl">{t('1 · SCHEDULE', '١ · الجدول')}</span>
+          <div className="ao-kpi-val"><bdi>{scheduleReady ? activeSessions.length : `${record?.prepared ?? 0}/${record?.total ?? 0}`}</bdi> {t('sessions', 'حصة')}</div>
+          <span className="ao-kpi-sub">
+            {scheduleReady ? t('✓ Schedule generated', '✓ تم إنشاء الجدول') : t('● Needs generation', '● بانتظار التوليد')}
+          </span>
+        </button>
 
         <button
           type="button"
           className="ao-kpi ao-kpi--champagne"
-          style={{ textAlign: 'start', cursor: 'pointer' }}
-          onClick={() => openAssignFor(record?.definition.from, record?.definition.to)}
+          style={{
+            textAlign: 'start',
+            cursor: scheduleReady ? 'pointer' : 'default',
+            outline: currentStage === 2 ? '2px solid var(--ao-accent)' : undefined,
+          }}
+          onClick={() => { if (scheduleReady) setFilter(needsCoachCount > 0 ? 'needs_coach' : 'all'); }}
         >
-          <span className="ao-kpi-lbl">{t('STEP 2 · COACH & ROSTER', 'الخطوة ٢ · المدرب والقائمة')}</span>
+          <span className="ao-kpi-lbl">{t('2 · COACH & ROSTER', '٢ · المدرب والقائمة')}</span>
           <div className="ao-kpi-val"><bdi>{assignedCount} / {activeSessions.length}</bdi></div>
           <span className="ao-kpi-sub">
-            {needsCoachCount > 0
-              ? t(`Click to assign coach to ${needsCoachCount} sessions →`, `اضغط لتعيين مدرب لـ ${needsCoachCount} حصة ←`)
-              : t('✓ All sessions have a coach', '✓ كل الحصص لها مدرب')}
+            {!scheduleReady
+              ? t('○ Waiting for schedule', '○ بانتظار الجدول')
+              : needsCoachCount > 0
+                ? t(`● ${needsCoachCount} need a coach`, `● ${needsCoachCount} بحاجة لمدرب`)
+                : t('✓ All sessions staffed', '✓ كل الحصص لها مدرب')}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="ao-kpi ao-kpi--glacier"
+          style={{
+            textAlign: 'start',
+            cursor: scheduleReady ? 'pointer' : 'default',
+            outline: currentStage === 3 ? '2px solid var(--ao-accent)' : undefined,
+          }}
+          onClick={() => { if (scheduleReady) setFilter(readyDraftCount > 0 ? 'ready_draft' : 'all'); }}
+        >
+          <span className="ao-kpi-lbl">{t('3 · PUBLISH', '٣ · النشر')}</span>
+          <div className="ao-kpi-val"><bdi>{readyDraftCount}</bdi> {t('ready', 'جاهز')}</div>
+          <span className="ao-kpi-sub">
+            {readyDraftCount > 0
+              ? t('● Ready to publish', '● جاهزة للنشر')
+              : publishedCount > 0 && needsCoachCount === 0
+                ? t('✓ All published', '✓ تم النشر بالكامل')
+                : t('○ Assign coach first', '○ عيّن مدرباً أولاً')}
           </span>
         </button>
 
         <button
           type="button"
           className="ao-kpi ao-kpi--mint"
-          style={{ textAlign: 'start', cursor: readyDraftCount > 0 ? 'pointer' : 'default' }}
-          onClick={() => { if (readyDraftCount > 0) { setPubKind('publish'); setDrawer('pub-range'); } }}
+          style={{
+            textAlign: 'start',
+            cursor: scheduleReady ? 'pointer' : 'default',
+            outline: currentStage === 4 ? '2px solid var(--ao-accent)' : undefined,
+          }}
+          onClick={() => { if (scheduleReady) setFilter(publishedCount > 0 ? 'published' : 'all'); }}
         >
-          <span className="ao-kpi-lbl">{t('STEP 3 · LIVE / PUBLISHED', 'الخطوة ٣ · منشور للأسرة والمدرب')}</span>
+          <span className="ao-kpi-lbl">{t('4 · LIVE & ATTENDANCE', '٤ · مباشر والحضور')}</span>
           <div className="ao-kpi-val"><bdi>{publishedCount} / {activeSessions.length}</bdi></div>
           <span className="ao-kpi-sub">
-            {readyDraftCount > 0
-              ? t(`${readyDraftCount} ready to publish now →`, `${readyDraftCount} جاهزة للنشر الآن ←`)
-              : publishedCount === activeSessions.length && activeSessions.length > 0
-                ? t('✓ All sessions live', '✓ كل الحصص منشورة')
-                : t('Assign a coach first to publish', 'عيّن مدرباً أولاً قبل النشر')}
+            {publishedCount > 0
+              ? t('✓ Visible to coaches & families', '✓ ظاهر للمدربين والأسر')
+              : t('○ None published yet', '○ لا توجد حصص منشورة بعد')}
           </span>
         </button>
       </div>
+
+      {/* SMART "NEXT STEP" WORKFLOW ACTION BANNER */}
+      {!loading && record && (
+        <section
+          className="ao-panel"
+          style={{
+            padding: '14px 18px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            borderInlineStart: '4px solid var(--ao-accent)',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ao-muted)' }}>
+              {t(`Next step · Stage ${currentStage} of 4`, `الخطوة التالية · المرحلة ${currentStage} من ٤`)}
+            </div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>
+              {currentStage === 1
+                ? t('Finish generating this program’s session dates before assigning coaches.', 'أكمل توليد تواريخ الحصص لهذا البرنامج قبل تعيين المدربين.')
+                : currentStage === 2
+                  ? t(`${needsCoachCount} session(s) need a coach & player roster before they can be published.`, `${needsCoachCount} حصة تحتاج لمدرب وقائمة لاعبين قبل النشر.`)
+                  : currentStage === 3
+                    ? t(`${readyDraftCount} session(s) have a coach assigned and are ready to publish to coaches & families.`, `${readyDraftCount} حصة جاهزة ولها مدرب معيّن ويمكن نشرها الآن.`)
+                    : t('All active sessions are live. Click any session below to inspect its roster or open Attendance.', 'كل الحصص النشطة منشورة الآن. اضغط على أي حصة أدناه لمعاينة القائمة أو فتح الحضور.')}
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {currentStage === 1 && (
+              <button type="button" className="ao-btn ao-btn--primary" disabled={busy} onClick={() => void finishSchedule()}>
+                {busy ? <><span className="ao-spin" /> {t('Generating…', 'جارٍ التوليد…')}</> : t('Finish generating schedule →', 'إكمال توليد الجدول ←')}
+              </button>
+            )}
+            {currentStage === 2 && (
+              <button type="button" className="ao-btn ao-btn--primary" onClick={() => openAssignFor(record.definition?.from, record.definition?.to)}>
+                {t('Assign coach & players →', 'تعيين المدرب واللاعبين ←')}
+              </button>
+            )}
+            {currentStage === 3 && (
+              <button type="button" className="ao-btn ao-btn--lime" disabled={busy} onClick={() => { setPubKind('publish'); setDrawer('pub-range'); }}>
+                {t(`Publish ready (${readyDraftCount}) →`, `نشر الجاهز (${readyDraftCount}) ←`)}
+              </button>
+            )}
+            {currentStage === 4 && (
+              <>
+                <Link href={`${base}/calendar`} className="ao-btn ao-btn--sm">{t('View on Calendar', 'عرض في التقويم')}</Link>
+                <Link href={`${base}/attendance/scan`} className="ao-btn ao-btn--primary ao-btn--sm">{t('Open Attendance & QR →', 'فتح الحضور وQR ←')}</Link>
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       {pendingPlanOp && (
         <div className="ao-alert" role="alert">
@@ -514,9 +794,15 @@ export default function OwnerProgramHubApp({
         </div>
       )}
 
-      {/* ONE Unified Sessions Table */}
+      {/* UNIFIED SESSIONS TABLE — Click any row to inspect Coach & Enrolled Players inline */}
       {loading && !record ? (
-        <SkeletonPage variant="table" delayMs={100} label={t('Loading program…', 'جارٍ تحميل البرنامج…')} />
+        <SkeletonPage variant="table" delayMs={100} label={t('Loading program workflow…', 'جارٍ تحميل مسار البرنامج…')} />
+      ) : !scheduleReady ? (
+        <section className="ao-panel">
+          <div className="ao-empty">
+            {t('Generate the schedule dates above to view and manage individual sessions.', 'أكمل توليد التواريخ أعلاه لعرض وإدارة الحصص الفردية.')}
+          </div>
+        </section>
       ) : (
         <section className="ao-panel">
           <div className="ao-toolbar">
@@ -531,7 +817,7 @@ export default function OwnerProgramHubApp({
                 {t('Ready to publish', 'جاهز للنشر')} ({readyDraftCount})
               </button>
               <button type="button" className="ao-fpill" aria-pressed={filter === 'published'} onClick={() => setFilter('published')}>
-                {t('Published', 'منشور')} ({publishedCount})
+                {t('Live / Published', 'منشور')} ({publishedCount})
               </button>
             </div>
             <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => void loadAll()}>
@@ -549,12 +835,16 @@ export default function OwnerProgramHubApp({
                     <th>{t('Date & Time', 'التاريخ والوقت')}</th>
                     <th>{t('Coach & Roster', 'المدرب والقائمة')}</th>
                     <th>{t('Status', 'الحالة')}</th>
-                    <th>{t('Next Step', 'الخطوة التالية')}</th>
+                    <th>{t('Actions', 'الإجراءات')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleSessions.map(d => (
-                    <tr key={d.day}>
+                    <tr
+                      key={d.day}
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => void openSessionInspector(d.day)}
+                    >
                       <td>
                         <strong style={{ textDecoration: d.canceled ? 'line-through' : undefined }}><bdi>{d.day}</bdi></strong>
                         <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}><bdi>{d.start} – {d.finish}</bdi></div>
@@ -564,7 +854,7 @@ export default function OwnerProgramHubApp({
                           {d.trainer ?? t('No coach assigned yet', 'لم يُعيّن مدرب بعد')}
                         </div>
                         <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
-                          <bdi>{d.roster_count ?? 0}/{d.capacity ?? '—'}</bdi> {t('players', 'لاعب')}
+                          <bdi>{d.roster_count ?? 0}/{d.capacity ?? '—'}</bdi> {t('players · click to view roster', 'لاعب · اضغط لعرض القائمة')}
                         </div>
                       </td>
                       <td>
@@ -572,23 +862,21 @@ export default function OwnerProgramHubApp({
                           {d.canceled
                             ? t('Cancelled', 'ملغى')
                             : d.published
-                              ? t('Published', 'منشور')
+                              ? t('Live', 'منشور')
                               : d.trainer
                                 ? t('Ready draft', 'جاهز للنشر')
                                 : t('Needs coach', 'بحاجة لمدرب')}
                         </span>
                       </td>
-                      <td>
+                      <td onClick={e => e.stopPropagation()}>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          {!d.canceled && !d.published && !d.trainer && (
-                            <button
-                              type="button"
-                              className="ao-btn ao-btn--primary ao-btn--sm"
-                              onClick={() => openAssignFor(d.day, d.day)}
-                            >
-                              {t('Assign coach', 'تعيين مدرب')}
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            className="ao-btn ao-btn--sm"
+                            onClick={() => void openSessionInspector(d.day)}
+                          >
+                            {t('Roster & coach', 'القائمة والمدرب')}
+                          </button>
                           {!d.canceled && !d.published && d.trainer && (
                             <button
                               type="button"
@@ -609,9 +897,6 @@ export default function OwnerProgramHubApp({
                               {t('Withdraw', 'سحب')}
                             </button>
                           )}
-                          <Link href={`${base}/programs/${programId}/${d.day}`} className="ao-btn ao-btn--sm">
-                            {t('Details', 'التفاصيل')}
-                          </Link>
                           <Link href={`${base}/programs/${programId}/${d.day}/change`} className="ao-btn ao-btn--ghost ao-btn--sm">
                             {t('Move / Cancel', 'تعديل / إلغاء')}
                           </Link>
@@ -626,7 +911,7 @@ export default function OwnerProgramHubApp({
         </section>
       )}
 
-      {/* Collapsible History & Saved Drafts (keeps main UI calm) */}
+      {/* Collapsible Activity History */}
       {(planJobs.length > 0 || pubJobs.length > 0) && (
         <details style={{ border: '1px solid var(--ao-border)', borderRadius: 14, padding: '12px 16px', background: 'var(--ao-surface)' }}>
           <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--ao-muted)' }}>
@@ -635,13 +920,13 @@ export default function OwnerProgramHubApp({
           <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
             {planJobs.map(j => (
               <div key={j.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-                <span>{t('Coach & roster update', 'تحديث المدرب والقائمة')} · <bdi>{j.id.slice(0, 8)}</bdi></span>
+                <span>{t('Coach & roster update', 'تحديث المدرب والقائمة')} · <bdi>{(j.id ?? '').slice(0, 8)}</bdi></span>
                 <span className="ao-pill ao-pill--neutral">{j.state}</span>
               </div>
             ))}
             {pubJobs.map(j => (
               <div key={j.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
-                <span>{j.kind === 'publish' ? t('Publish batch', 'نشر') : t('Withdraw batch', 'سحب')} · <bdi>{j.id.slice(0, 8)}</bdi></span>
+                <span>{j.kind === 'publish' ? t('Publish batch', 'نشر') : t('Withdraw batch', 'سحب')} · <bdi>{(j.id ?? '').slice(0, 8)}</bdi></span>
                 <span className="ao-pill ao-pill--neutral">{j.state}</span>
               </div>
             ))}
@@ -649,13 +934,174 @@ export default function OwnerProgramHubApp({
         </details>
       )}
 
-      {/* Drawer: Assign Coach & Roster */}
+      {/* DRAWER 1: INLINE SINGLE-SESSION ROSTER & COACH INSPECTOR */}
+      <OwnerDrawer
+        open={drawer === 'session'}
+        onClose={() => setDrawer('none')}
+        locale={locale}
+        eyebrow={t('Session roster & coach', 'قائمة ومدرب الحصة')}
+        title={sessionPlan?.name ?? record?.definition?.name ?? t('Session', 'الحصة')}
+        subtitle={sessionPlan ? `${sessionPlan.scheduled_day ?? sessionPlan.day} · ${sessionPlan.start}–${sessionPlan.end}` : sessionDay ?? undefined}
+        footer={sessionPlan ? (
+          <div style={{ display: 'grid', gap: 8 }}>
+            {!sessionLocked && (
+              <button type="button" className="ao-btn ao-btn--primary" style={{ width: '100%' }} disabled={busy} onClick={() => void saveSessionPlan()}>
+                {busy ? <><span className="ao-spin" /> {t('Saving…', 'جارٍ الحفظ…')}</> : t('Save coach & roster', 'حفظ المدرب والقائمة')}
+              </button>
+            )}
+            {sessionPlan.attendance_event && (
+              <Link href={`${base}/attendance/${sessionPlan.attendance_event}`} className="ao-btn ao-btn--lime" style={{ width: '100%' }}>
+                {t('Open attendance register →', 'فتح سجل الحضور ←')}
+              </Link>
+            )}
+            {sessionDay && (
+              <Link href={`${base}/programs/${programId}/${sessionDay}/change`} className="ao-btn" style={{ width: '100%' }}>
+                {t('Move or cancel this session', 'تعديل أو إلغاء هذه الحصة')}
+              </Link>
+            )}
+          </div>
+        ) : undefined}
+      >
+        {sessionLoading && !sessionPlan ? (
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div className="ao-skel" style={{ height: 64 }} />
+            <div className="ao-skel" style={{ height: 120 }} />
+          </div>
+        ) : sessionPlan && (
+          <div style={{ display: 'grid', gap: 14 }}>
+            <div className="ao-kv-grid">
+              <div className="ao-kv">
+                <div className="ao-kv-k">{t('Status', 'الحالة')}</div>
+                <div className="ao-kv-v">{sessionPlan.canceled ? t('Cancelled', 'ملغى') : sessionPlan.published ? t('Live / Published', 'منشور') : t('Draft', 'مسودة')}</div>
+              </div>
+              <div className="ao-kv">
+                <div className="ao-kv-k">{t('Roster / capacity', 'القائمة / السعة')}</div>
+                <div className="ao-kv-v"><bdi>{sessionPlan.count} / {sessionPlan.capacity ?? '—'}</bdi></div>
+              </div>
+            </div>
+
+            {sessionLocked && (
+              <div className="ao-kv" style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+                {sessionPlan.attendance_locked
+                  ? t('Attendance has been recorded for this session, so coach & roster are locked.', 'تم تسجيل حضور لهذه الحصة، لذا المدرب والقائمة مقفلان.')
+                  : sessionPlan.published
+                    ? t('This session is live. Withdraw it back to draft if you need to change its coach or roster.', 'هذه الحصة منشورة. اسحبها إلى مسودة إذا أردت تعديل المدرب أو القائمة.')
+                    : t('This session is cancelled.', 'هذه الحصة ملغاة.')}
+              </div>
+            )}
+
+            {/* Coach section */}
+            <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+              <div className="ao-kv-k">{t('Assigned coach', 'المدرب المعيّن')}</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong>{sTrainer?.name ?? t('No coach assigned', 'لم يُعيّن مدرب')}</strong>
+                {!sessionLocked && sTrainer && (
+                  <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" onClick={() => setSTrainer(null)}>×</button>
+                )}
+              </div>
+              {!sessionLocked && (
+                <>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <input
+                      className="ao-input"
+                      style={{ flex: 1 }}
+                      placeholder={t('Search coach…', 'ابحث عن مدرب…')}
+                      value={sTrainerQ}
+                      onChange={e => setSTrainerQ(e.target.value)}
+                    />
+                    <button type="button" className="ao-btn ao-btn--sm" onClick={() => void searchSessionCandidates('trainer', sTrainerQ)}>{t('Find', 'بحث')}</button>
+                  </div>
+                  {sTrainerChoices.slice(0, 6).map(c => (
+                    <button key={c.id} type="button" className="ao-btn ao-btn--sm" style={{ justifyContent: 'space-between' }} onClick={() => setSTrainer(c)}>
+                      <span>{c.name}</span>
+                      <span>{sTrainer?.id === c.id ? '✓' : t('Select', 'اختيار')}</span>
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+
+            {!sessionLocked && (
+              <label className="ao-field">
+                <span>{t('Max players (capacity)', 'الحد الأقصى للاعبين')}</span>
+                <input type="number" min={1} max={200} className="ao-input" value={sCap} onChange={e => setSCap(e.target.value)} />
+              </label>
+            )}
+
+            {/* Enrolled players section */}
+            <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+              <div className="ao-kv-k">{t('Enrolled players', 'اللاعبون المسجلون')} ({sessionPlan.players.length})</div>
+              {sessionPlan.players.length === 0 ? (
+                <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>{t('No players enrolled in this session yet.', 'لا يوجد لاعبون مسجلون في هذه الحصة بعد.')}</div>
+              ) : (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  {sessionPlan.players.map(pl => {
+                    const markedForRemoval = sRemove.includes(pl.id);
+                    return (
+                      <div key={pl.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                        <span style={{ textDecoration: markedForRemoval ? 'line-through' : undefined, opacity: markedForRemoval ? 0.55 : 1 }}>
+                          <bdi>{pl.name}</bdi>
+                        </span>
+                        {!sessionLocked && (
+                          <button
+                            type="button"
+                            className="ao-btn ao-btn--ghost ao-btn--sm"
+                            onClick={() => setSRemove(prev => prev.includes(pl.id) ? prev.filter(x => x !== pl.id) : [...prev, pl.id])}
+                          >
+                            {markedForRemoval ? t('Undo', 'تراجع') : t('Remove', 'إزالة')}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {!sessionLocked && (
+                <div style={{ display: 'grid', gap: 8, paddingTop: 8, borderTop: '1px solid var(--ao-border)' }}>
+                  <div className="ao-kv-k">{t('Add players to this session', 'إضافة لاعبين لهذه الحصة')}</div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <input
+                      className="ao-input"
+                      style={{ flex: 1 }}
+                      placeholder={t('Search player…', 'ابحث عن لاعب…')}
+                      value={sPlayerQ}
+                      onChange={e => setSPlayerQ(e.target.value)}
+                    />
+                    <button type="button" className="ao-btn ao-btn--sm" onClick={() => void searchSessionCandidates('player', sPlayerQ)}>{t('Find', 'بحث')}</button>
+                  </div>
+                  {sAdd.length > 0 && (
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {sAdd.map(pl => (
+                        <button key={pl.id} type="button" className="ao-fpill" onClick={() => setSAdd(prev => prev.filter(x => x.id !== pl.id))}>
+                          + {pl.name} ×
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {sPlayerChoices
+                    .filter(c => !sessionPlan.players.some(p => p.id === c.id) && !sAdd.some(a => a.id === c.id))
+                    .slice(0, 8)
+                    .map(c => (
+                      <button key={c.id} type="button" className="ao-btn ao-btn--sm" style={{ justifyContent: 'space-between' }} onClick={() => setSAdd(prev => [...prev, c])}>
+                        <span>{c.name}</span>
+                        <span>+ {t('Add', 'إضافة')}</span>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </OwnerDrawer>
+
+      {/* DRAWER 2: BULK ASSIGN COACH & ROSTER */}
       <OwnerDrawer
         open={drawer === 'assign'}
         onClose={() => setDrawer('none')}
         locale={locale}
         dirty={Boolean(selectedTrainer || selectedPlayers.length > 0)}
-        eyebrow={t('Step 2 · Coach & Roster', 'الخطوة ٢ · المدرب والقائمة')}
+        eyebrow={t('Stage 2 · Bulk Coach & Roster', 'المرحلة ٢ · تعيين جماعي')}
         title={t('Assign coach & players', 'تعيين المدرب واللاعبين')}
         footer={
           <button type="button" className="ao-btn ao-btn--primary" style={{ width: '100%' }} disabled={busy || !planFrom || !planTo} onClick={() => void createAndPreparePlan()}>
@@ -722,7 +1168,7 @@ export default function OwnerProgramHubApp({
         </div>
       </OwnerDrawer>
 
-      {/* Drawer: Confirm Coach & Roster Assignment */}
+      {/* DRAWER 3: CONFIRM BULK ASSIGNMENT */}
       <OwnerDrawer
         open={drawer === 'plan-review' && Boolean(activePlanJob)}
         onClose={() => setDrawer('none')}
@@ -747,11 +1193,11 @@ export default function OwnerProgramHubApp({
               <div className="ao-kv"><div className="ao-kv-k">{t('Sessions ready', 'حصص جاهزة')}</div><div className="ao-kv-v"><bdi>{activePlanJob.prepared}/{activePlanJob.total}</bdi></div></div>
               <div className="ao-kv"><div className="ao-kv-k">{t('Conflicts', 'تعارضات')}</div><div className="ao-kv-v"><bdi>{activePlanJob.blocked}</bdi></div></div>
             </div>
-            {activePlanJob.items.map(it => (
+            {(activePlanJob.items ?? []).map(it => (
               <div key={it.day} className="ao-kv" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <strong><bdi>{it.day}</bdi></strong>
-                  <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{it.trainer_name ?? t('Unassigned', 'غير معين')} · {t('Cap', 'السعة')} {it.rule.capacity}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{it.trainer_name ?? t('Unassigned', 'غير معين')} · {t('Cap', 'السعة')} {it.rule?.capacity ?? '—'}</div>
                 </div>
                 <span className={`ao-pill ${it.problem ? 'ao-pill--bad' : 'ao-pill--ok'}`}>{it.problem ?? t('Ready', 'جاهز')}</span>
               </div>
@@ -760,11 +1206,12 @@ export default function OwnerProgramHubApp({
         )}
       </OwnerDrawer>
 
-      {/* Drawer: Publish / Withdraw Range */}
+      {/* DRAWER 4: PUBLISH / WITHDRAW RANGE */}
       <OwnerDrawer
         open={drawer === 'pub-range'}
         onClose={() => setDrawer('none')}
         locale={locale}
+        eyebrow={t('Stage 3 · Publish', 'المرحلة ٣ · النشر')}
         title={pubKind === 'publish' ? t('Publish ready sessions', 'نشر الحصص الجاهزة') : t('Withdraw published sessions', 'سحب الحصص المنشورة')}
         footer={
           <button type="button" className="ao-btn ao-btn--primary" style={{ width: '100%' }} disabled={busy || !pubFrom || !pubTo} onClick={() => void createAndPreparePub(pubKind, pubFrom, pubTo)}>
@@ -789,7 +1236,7 @@ export default function OwnerProgramHubApp({
         </div>
       </OwnerDrawer>
 
-      {/* Drawer: Confirm Publish / Withdraw */}
+      {/* DRAWER 5: CONFIRM PUBLISH / WITHDRAW */}
       <OwnerDrawer
         open={drawer === 'pub-review' && Boolean(activePubJob)}
         onClose={() => setDrawer('none')}
@@ -814,7 +1261,7 @@ export default function OwnerProgramHubApp({
               <div className="ao-kv"><div className="ao-kv-k">{t('Sessions to update', 'حصص للتحديث')}</div><div className="ao-kv-v"><bdi>{activePubJob.changes}/{activePubJob.total}</bdi></div></div>
               <div className="ao-kv"><div className="ao-kv-k">{t('Blocked', 'محظور')}</div><div className="ao-kv-v"><bdi>{activePubJob.blocked}</bdi></div></div>
             </div>
-            {activePubJob.items.map(it => (
+            {(activePubJob.items ?? []).map(it => (
               <div key={it.day} className="ao-kv" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <strong><bdi>{it.day}</bdi></strong>

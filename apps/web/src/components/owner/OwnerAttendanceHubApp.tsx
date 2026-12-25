@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
+import QrCamera from '../qr-camera';
+import TrainerArrivalPanel, { type TrainerArrivalHandle } from '../trainer-arrival-panel';
 import { sessionTime } from '@/lib/experience-format';
 import { qrCodePattern, staffQrPattern, type QrContext, type QrMatch, type QrSession } from '@/lib/qr-attendance';
 import type { CorrectionDetail, CorrectionHistory, CorrectionRow } from '@/lib/corrections';
@@ -62,6 +64,9 @@ export default function OwnerAttendanceHubApp({
   // Player QR check-in state
   const [playerQr, setPlayerQr] = useState('');
   const [qrMatches, setQrMatches] = useState<QrMatch[]>([]);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [trainerBlocked, setTrainerBlocked] = useState(false);
+  const trainerRef = useRef<TrainerArrivalHandle | null>(null);
 
   // Staff QR check-in state
   const [staffQr, setStaffQr] = useState('');
@@ -135,8 +140,9 @@ export default function OwnerAttendanceHubApp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, day, corrScope]);
 
-  const handleResolvePlayerQr = async () => {
-    if (!ctx || !qrCodePattern.test(playerQr.trim()) || sessions.length === 0 || busy) return;
+  const handleResolvePlayerQr = async (codeOverride?: string) => {
+    const code = (codeOverride ?? playerQr).trim();
+    if (!ctx || !qrCodePattern.test(code) || sessions.length === 0 || busy) return;
     setBusy(true);
     setError('');
     try {
@@ -145,7 +151,7 @@ export default function OwnerAttendanceHubApp({
         academy,
         branch: ctx.branch,
         events: sessions.slice(0, 25).map(s => s.id),
-        code: playerQr.trim(),
+        code,
       });
       setQrMatches(Array.isArray(matches) ? matches : []);
       if (!Array.isArray(matches) || matches.length === 0) {
@@ -155,6 +161,18 @@ export default function OwnerAttendanceHubApp({
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleCameraCode = (scanned: string) => {
+    const clean = scanned.trim();
+    if (staffQrPattern.test(clean)) {
+      trainerRef.current?.scan(clean);
+      return;
+    }
+    if (qrCodePattern.test(clean)) {
+      setPlayerQr(clean);
+      void handleResolvePlayerQr(clean);
     }
   };
 
@@ -479,15 +497,34 @@ export default function OwnerAttendanceHubApp({
               )}
             </section>
 
-            {/* Player QR Check-in */}
+            {/* Player QR Check-in + Live Camera */}
             <section className="ao-panel">
               <div className="ao-panel-head">
                 <div>
-                  <h2>{t('Player QR check-in', 'تسجيل حضور اللاعب بـ QR')}</h2>
-                  <p>{t('Paste or scan a player QR token (aos:qr:1:…) to mark attendance for today’s sessions.', 'امسح أو الصق رمز QR للاعب لتسجيل حضوره فوراً.')}</p>
+                  <h2>{t('Player & coach QR scanner', 'ماسح QR للاعبين والمدربين')}</h2>
+                  <p>{t('Use the device camera or paste a QR token (aos:qr:1:…) to check in instantly.', 'استخدم كاميرا الجهاز أو الصق رمز QR لتسجيل الحضور فوراً.')}</p>
                 </div>
+                <button
+                  type="button"
+                  className={`ao-btn ao-btn--sm ${cameraOn ? '' : 'ao-btn--primary'}`}
+                  onClick={() => setCameraOn(v => !v)}
+                >
+                  {cameraOn ? t('Stop camera', 'إيقاف الكاميرا') : t('Open camera scanner', 'فتح كاميرا المسح')}
+                </button>
               </div>
               <div className="ao-panel-body">
+                {cameraOn && (
+                  <div className="ao-kv">
+                    <QrCamera
+                      enabled={cameraOn}
+                      paused={busy || trainerBlocked || qrMatches.length > 0}
+                      context={`${academy}:${day}`}
+                      arabic={ar}
+                      onCode={handleCameraCode}
+                      onStop={() => setCameraOn(false)}
+                    />
+                  </div>
+                )}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <input
                     className="ao-input"
@@ -595,6 +632,32 @@ export default function OwnerAttendanceHubApp({
                     </div>
                   ))}
                 </div>
+              )}
+
+              {ctx && (
+                <details style={{ border: '1px solid var(--ao-border)', borderRadius: 12, padding: '10px 12px', background: 'var(--ao-subtle)' }}>
+                  <summary style={{ cursor: 'pointer', fontSize: 12.5, fontWeight: 600 }}>
+                    {t('Coach QR cards & payroll coverage verification', 'بطاقات QR للمدربين وتأكيد تغطية الحصص')}
+                  </summary>
+                  <div style={{ marginTop: 10 }}>
+                    <TrainerArrivalPanel
+                      ref={trainerRef}
+                      academy={academy}
+                      branch={ctx.branch}
+                      branchName={ctx.branch_name}
+                      timezone={ctx.timezone}
+                      subject={subject}
+                      arabic={ar}
+                      events={sessions.map(s => ({
+                        id: s.id,
+                        name: s.projection.name,
+                        starts_at: s.starts_at,
+                        ends_at: s.ends_at,
+                      }))}
+                      onBlocked={setTrainerBlocked}
+                    />
+                  </div>
+                </details>
               )}
             </div>
           </section>

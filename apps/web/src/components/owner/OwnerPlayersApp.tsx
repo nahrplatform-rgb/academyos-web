@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
+import QrPrintCard from '../qr-print-card';
+import { newQrCode, type QrCard } from '@/lib/qr-attendance';
 import OwnerDrawer from './OwnerDrawer';
 
 type PlayerRow = {
@@ -34,6 +36,9 @@ type LinkedGuardian = {
   id: string;
   recipient: string;
   state: string;
+  delivery?: string;
+  version?: number;
+  link_id?: string | null;
   training_enabled?: boolean;
   development_enabled?: boolean;
 };
@@ -56,8 +61,8 @@ type Props = {
   nameCorrections?: boolean;
 };
 
-async function peopleApi<T>(body: Record<string, unknown>): Promise<T> {
-  const res = await fetch('/api/people', {
+async function postJson<T>(url: string, body: Record<string, unknown>): Promise<T> {
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
@@ -96,14 +101,24 @@ export default function OwnerPlayersApp({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  // All-in-One Player Inspector state
   const [selectedId, setSelectedId] = useState<string | null>(initialPlayer ?? null);
-  const [inspectorTab, setInspectorTab] = useState<'overview' | 'guardians' | 'actions'>('overview');
+  const [inspectorTab, setInspectorTab] = useState<'profile' | 'guardians' | 'qr' | 'billing'>('profile');
   const [editName, setEditName] = useState('');
   const [editAltName, setEditAltName] = useState('');
   const [privateDetails, setPrivateDetails] = useState<PrivateProfile | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [guardians, setGuardians] = useState<LinkedGuardian[]>([]);
+  const [qrCard, setQrCard] = useState<QrCard | null>(null);
+  const [issuedQrCode, setIssuedQrCode] = useState<string | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+
+  // Inline Guardian invite & lifecycle state
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [visEdits, setVisEdits] = useState<Record<string, { training: boolean; dev: boolean }>>({});
+  const [endReasonFor, setEndReasonFor] = useState<{ id: string; kind: 'revoke' | 'end' } | null>(null);
+  const [endReason, setEndReason] = useState('');
 
   // Register drawer (2-step with duplicate candidate check)
   const [createOpen, setCreateOpen] = useState(false);
@@ -115,11 +130,12 @@ export default function OwnerPlayersApp({
   const [confirmDifferent, setConfirmDifferent] = useState(false);
 
   const [pendingOp, setPendingOp] = useState<string | null>(null);
+  const autoOpened = useRef(false);
 
   const load = useCallback(async (append = false, searchOverride?: string, modeOverride?: 'active' | 'archived', forceFresh = false) => {
     const activeMode = modeOverride ?? listMode;
     const activeQuery = (searchOverride ?? query).trim();
-    if (activeQuery.length === 1) return; // server validator rejects 1-char NFKC query
+    if (activeQuery.length === 1) return;
     if (!append && items.length === 0) setLoading(true);
     setError('');
     try {
@@ -149,38 +165,49 @@ export default function OwnerPlayersApp({
     }
   }, [items, listMode, query, readOwner]);
 
-  const inspectPlayer = useCallback(async (p: PlayerRow) => {
+  const loadPlayerDetails = useCallback(async (p: PlayerRow, resetTab = true) => {
     setSelectedId(p.id);
-    setInspectorTab('overview');
+    if (resetTab) setInspectorTab('profile');
     setEditName(p.display_name);
     setEditAltName(p.alternate_name ?? '');
     setPrivateDetails(null);
     setPhotoUrl(null);
     setGuardians([]);
+    setQrCard(null);
+    if (resetTab) {
+      setIssuedQrCode(null);
+      setInviteOpen(false);
+      setInviteEmail('');
+      setEndReasonFor(null);
+      setEndReason('');
+    }
     setDetailLoading(true);
     try {
-      const ac = new AbortController();
-      const [privRes, photoRes, guardRes] = await Promise.allSettled([
+      const [privRes, photoRes, guardRes, cardRes] = await Promise.allSettled([
         privateProfiles
-          ? peopleApi<{ fields?: PrivateProfile } & PrivateProfile>({
+          ? postJson<{ fields?: PrivateProfile } & PrivateProfile>('/api/people', {
               action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
               academy,
               player: p.id,
             })
           : Promise.resolve(null),
         privateProfiles
-          ? peopleApi<{ image?: string | null; photo_base64?: string | null }>({
+          ? postJson<{ image?: string | null; photo_base64?: string | null }>('/api/people', {
               action: 'privatePhoto',
               academy,
               player: p.id,
             })
           : Promise.resolve(null),
-        readOwner.read<{ items?: LinkedGuardian[] }>(
-          'owner',
-          '/api/guardians',
-          { action: 'owner-list', player: p.id },
-          ac.signal,
-        ),
+        postJson<{ items?: LinkedGuardian[] }>('/api/guardians', {
+          action: 'owner-list',
+          academy,
+          player: p.id,
+        }),
+        postJson<QrCard>('/api/qr', {
+          action: 'card',
+          academy,
+          player: p.id,
+        }),
       ]);
       if (privRes.status === 'fulfilled' && privRes.value) {
         setPrivateDetails((privRes.value.fields ?? privRes.value) as PrivateProfile);
@@ -190,12 +217,21 @@ export default function OwnerPlayersApp({
         if (img) setPhotoUrl(img.startsWith('data:') ? img : `data:image/jpeg;base64,${img}`);
       }
       if (guardRes.status === 'fulfilled' && Array.isArray(guardRes.value?.items)) {
-        setGuardians(guardRes.value.items);
+        const list = guardRes.value.items;
+        setGuardians(list);
+        const nextVis: Record<string, { training: boolean; dev: boolean }> = {};
+        for (const g of list) {
+          nextVis[g.id] = { training: Boolean(g.training_enabled), dev: Boolean(g.development_enabled) };
+        }
+        setVisEdits(nextVis);
+      }
+      if (cardRes.status === 'fulfilled' && cardRes.value) {
+        setQrCard(cardRes.value);
       }
     } finally {
       setDetailLoading(false);
     }
-  }, [academy, lifecycleTrial, privateProfiles, readOwner]);
+  }, [academy, lifecycleTrial, privateProfiles]);
 
   useEffect(() => {
     void load(false, '', listMode);
@@ -206,15 +242,25 @@ export default function OwnerPlayersApp({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, listMode]);
 
+  // Auto-open inspector if deep-linked via ?player=<id>
+  useEffect(() => {
+    if (!initialPlayer || autoOpened.current || items.length === 0) return;
+    const match = items.find(p => p.id === initialPlayer);
+    if (match) {
+      autoOpened.current = true;
+      void loadPlayerDetails(match, true);
+    }
+  }, [initialPlayer, items, loadPlayerDetails]);
+
   const reconcile = async () => {
     if (!pendingOp) return;
     setBusy(true);
     try {
-      await peopleApi({ action: 'reconcile', academy, op: pendingOp });
+      await postJson('/api/people', { action: 'reconcile', academy, op: pendingOp });
       sessionStorage.removeItem(storageKey);
       setPendingOp(null);
       showToast(t('Original operation reconciled.', 'تم التحقق من العملية الأصلية.'), 'success');
-      await load(false);
+      await load(false, undefined, undefined, true);
     } catch {
       showToast(t('Still checking original operation — do not duplicate.', 'لا يزال التحقق جارياً — لا تكرر العملية.'), 'error');
     } finally {
@@ -227,7 +273,7 @@ export default function OwnerPlayersApp({
     if (!newName.trim()) return;
     setBusy(true);
     try {
-      const res = await peopleApi<{ items?: PlayerRow[] }>({ action: 'candidates', academy, name: newName.trim() });
+      const res = await postJson<{ items?: PlayerRow[] }>('/api/people', { action: 'candidates', academy, name: newName.trim() });
       setCandidates(Array.isArray(res.items) ? res.items : []);
       setConfirmDifferent(false);
       setCreateStep(2);
@@ -246,7 +292,7 @@ export default function OwnerPlayersApp({
     try {
       sessionStorage.setItem(storageKey, JSON.stringify({ op }));
       setPendingOp(op);
-      await peopleApi({
+      await postJson('/api/people', {
         action: 'create',
         academy,
         branch: meta.branch_id,
@@ -266,7 +312,8 @@ export default function OwnerPlayersApp({
       setNewContact('');
       setCandidates([]);
       showToast(t('Player registered.', 'تم تسجيل اللاعب.'), 'success');
-      await load(false);
+      readOwner.invalidatePath('/api/people');
+      await load(false, undefined, undefined, true);
     } catch {
       showToast(t('Registration did not confirm — check original operation.', 'لم يتأكد التسجيل — تحقق من العملية الأصلية.'), 'error');
     } finally {
@@ -281,7 +328,7 @@ export default function OwnerPlayersApp({
     try {
       sessionStorage.setItem(storageKey, JSON.stringify({ op }));
       setPendingOp(op);
-      await peopleApi({
+      await postJson('/api/people', {
         action: 'setArchived',
         academy,
         player: player.id,
@@ -293,7 +340,8 @@ export default function OwnerPlayersApp({
       setPendingOp(null);
       setSelectedId(null);
       showToast(player.archived ? t('Player restored.', 'تمت استعادة اللاعب.') : t('Player archived.', 'تمت أرشفة اللاعب.'), 'success');
-      await load(false);
+      readOwner.invalidatePath('/api/people');
+      await load(false, undefined, undefined, true);
     } catch {
       showToast(t('Could not confirm archive change — check original operation.', 'تعذر تأكيد التغيير — تحقق من العملية الأصلية.'), 'error');
     } finally {
@@ -308,7 +356,7 @@ export default function OwnerPlayersApp({
     try {
       sessionStorage.setItem(storageKey, JSON.stringify({ op }));
       setPendingOp(op);
-      await peopleApi({
+      await postJson('/api/people', {
         action: 'correctNames',
         academy,
         player: player.id,
@@ -322,9 +370,115 @@ export default function OwnerPlayersApp({
       sessionStorage.removeItem(storageKey);
       setPendingOp(null);
       showToast(t('Player name updated.', 'تم تحديث اسم اللاعب.'), 'success');
-      await load(false);
+      readOwner.invalidatePath('/api/people');
+      await load(false, undefined, undefined, true);
     } catch {
       showToast(t('Name update did not confirm — check original operation.', 'لم يتأكد التحديث — تحقق من العملية الأصلية.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Inline Guardian actions
+  const inviteGuardian = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!selected || !inviteEmail.trim() || busy) return;
+    setBusy(true);
+    try {
+      await postJson('/api/guardians', {
+        action: 'appoint',
+        academy,
+        player: selected.id,
+        invitation: crypto.randomUUID(),
+        op: crypto.randomUUID(),
+        email: inviteEmail.trim().toLowerCase(),
+        confirmed: true,
+      });
+      setInviteEmail('');
+      setInviteOpen(false);
+      showToast(t('Guardian invitation sent.', 'تم إرسال دعوة ولي الأمر.'), 'success');
+      await loadPlayerDetails(selected, false);
+    } catch {
+      showToast(t('Could not send guardian invitation. Check email and try again.', 'تعذر إرسال الدعوة. تحقق من البريد وحاول مجدداً.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveGuardianVisibility = async (g: LinkedGuardian) => {
+    if (!selected || !g.link_id || busy) return;
+    const ed = visEdits[g.id] ?? { training: Boolean(g.training_enabled), dev: Boolean(g.development_enabled) };
+    setBusy(true);
+    try {
+      await postJson('/api/guardians', {
+        action: 'set-visibility',
+        academy,
+        link: g.link_id,
+        op: crypto.randomUUID(),
+        training_enabled: ed.training,
+        development_enabled: ed.dev,
+      });
+      showToast(t('Guardian visibility saved.', 'تم حفظ صلاحيات العرض لولي الأمر.'), 'success');
+      await loadPlayerDetails(selected, false);
+    } catch {
+      showToast(t('Could not save visibility settings.', 'تعذر حفظ صلاحيات العرض.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runGuardianLifecycle = async (kind: 'retry' | 'revoke' | 'end', g: LinkedGuardian) => {
+    if (!selected || g.version == null || busy) return;
+    if (kind !== 'retry' && !endReason.trim()) return;
+    setBusy(true);
+    try {
+      await postJson('/api/guardians', {
+        action: kind,
+        academy,
+        invitation: g.id,
+        op: crypto.randomUUID(),
+        version: g.version,
+        ...(kind === 'retry' ? {} : { reason: endReason.trim() }),
+      });
+      setEndReasonFor(null);
+      setEndReason('');
+      showToast(t('Guardian link updated.', 'تم تحديث علاقة ولي الأمر.'), 'success');
+      await loadPlayerDetails(selected, false);
+    } catch {
+      showToast(t('Could not update guardian link.', 'تعذر تحديث علاقة ولي الأمر.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Inline QR Card actions
+  const changePlayerCard = async (choice: 'issue' | 'replace' | 'revoke') => {
+    if (!selected || !qrCard || busy) return;
+    setBusy(true);
+    const freshCode = choice === 'revoke' ? null : newQrCode();
+    try {
+      await postJson('/api/qr', {
+        action: 'card_change',
+        academy,
+        player: selected.id,
+        choice,
+        version: qrCard.version,
+        code: freshCode,
+        op: crypto.randomUUID(),
+      });
+      setIssuedQrCode(freshCode);
+      showToast(
+        choice === 'revoke'
+          ? t('Member QR card revoked.', 'تم إلغاء بطاقة QR.')
+          : choice === 'replace'
+            ? t('New QR card issued (previous card revoked).', 'تم إصدار بطاقة QR جديدة وإلغاء السابقة.')
+            : t('Member QR card issued.', 'تم إصدار بطاقة QR للاعب.'),
+        'success',
+      );
+      const updated = await postJson<QrCard>('/api/qr', { action: 'card', academy, player: selected.id });
+      setQrCard(updated);
+    } catch {
+      showToast(t('Could not update QR card. Try again.', 'تعذر تحديث بطاقة QR. حاول مجدداً.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -339,11 +493,11 @@ export default function OwnerPlayersApp({
           <span className="ao-eyebrow">{meta?.branch_name ?? t('Academy roster', 'سجل الأكاديمية')}</span>
           <h1 className="ao-title">{t('Players', 'اللاعبون')}</h1>
           <p className="ao-subtitle">
-            {t('Search players, inspect profiles, manage guardian visibility and register new members.', 'ابحث في اللاعبين، افحص الملفات، أدِر صلاحيات أولياء الأمور وسجّل أعضاء جدد.')}
+            {t('Manage player profiles, guardians, QR cards and billing from one workspace.', 'أدِر ملفات اللاعبين وأولياء الأمور وبطاقات QR والفواتير من مكان واحد.')}
           </p>
         </div>
         <div className="ao-actions">
-          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(false)}>
+          <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(false, undefined, undefined, true)}>
             {t('Refresh', 'تحديث')}
           </button>
           <button
@@ -372,7 +526,7 @@ export default function OwnerPlayersApp({
       {error && (
         <div className="ao-alert" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <span>{error === 'denied' ? t('You do not have permission to view players.', 'ليس لديك صلاحية لعرض اللاعبين.') : t('Could not load players directory.', 'تعذر تحميل دليل اللاعبين.')}</span>
-          {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load(false)}>{t('Try again', 'حاول مجدداً')}</button>}
+          {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load(false, undefined, undefined, true)}>{t('Try again', 'حاول مجدداً')}</button>}
         </div>
       )}
 
@@ -430,30 +584,30 @@ export default function OwnerPlayersApp({
                 const initials = p.display_name.trim().split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase() || 'PL';
                 const tones = ['sky', 'indigo', 'emerald', 'amber', 'violet'] as const;
                 return (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="ao-row"
-                  onClick={() => void inspectPlayer(p)}
-                >
-                  <div className="ao-row-left">
-                    <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
-                    <div>
-                      <div className="ao-row-title">
-                        <bdi>{p.display_name}</bdi>
-                        {p.alternate_name ? <span style={{ color: 'var(--ao-muted)', fontWeight: 400 }}> · <bdi>{p.alternate_name}</bdi></span> : null}
-                      </div>
-                      <div className="ao-row-sub">
-                        {p.branch_name}
-                        {p.academy_member_number ? <> · #<bdi>{p.academy_member_number}</bdi></> : null}
-                        {p.contact_email ? <> · <bdi>{p.contact_email}</bdi></> : null}
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="ao-row"
+                    onClick={() => void loadPlayerDetails(p, true)}
+                  >
+                    <div className="ao-row-left">
+                      <span className={`ao-avatar ao-avatar--${tones[idx % tones.length]}`} aria-hidden="true">{initials}</span>
+                      <div>
+                        <div className="ao-row-title">
+                          <bdi>{p.display_name}</bdi>
+                          {p.alternate_name ? <span style={{ color: 'var(--ao-muted)', fontWeight: 400 }}> · <bdi>{p.alternate_name}</bdi></span> : null}
+                        </div>
+                        <div className="ao-row-sub">
+                          {p.branch_name}
+                          {p.academy_member_number ? <> · #<bdi>{p.academy_member_number}</bdi></> : null}
+                          {p.contact_email ? <> · <bdi>{p.contact_email}</bdi></> : null}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <span className={`ao-pill ao-pill--${p.archived ? 'neutral' : 'ok'}`}>
-                    {p.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}
-                  </span>
-                </button>
+                    <span className={`ao-pill ao-pill--${p.archived ? 'neutral' : 'ok'}`}>
+                      {p.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}
+                    </span>
+                  </button>
                 );
               })}
             </div>
@@ -469,42 +623,34 @@ export default function OwnerPlayersApp({
         </section>
       )}
 
-      {/* RIGHT DRAWER: PLAYER INSPECTOR */}
+      {/* ALL-IN-ONE 4-TAB PLAYER COMMAND PANEL */}
       <OwnerDrawer
         open={Boolean(selected)}
-        onClose={() => setSelectedId(null)}
-        eyebrow={t('Player inspector', 'معاينة اللاعب')}
+        onClose={() => { setSelectedId(null); setIssuedQrCode(null); }}
+        eyebrow={t('Player command panel', 'لوحة إدارة اللاعب')}
         title={selected?.display_name ?? ''}
         subtitle={selected ? `${selected.branch_name}${selected.academy_member_number ? ` · #${selected.academy_member_number}` : ''}` : undefined}
         dir={ar ? 'rtl' : 'ltr'}
         closeLabel={t('Close', 'إغلاق')}
-        footer={selected ? (
-          <>
-            <Link href={`${base}/players/${selected.id}/guardians`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
-              {t('Manage guardians & visibility →', 'إدارة أولياء الأمور والصلاحيات ←')}
-            </Link>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <Link href={`${base}/players/${selected.id}`} className="ao-btn">{t('Full profile', 'الملف الكامل')}</Link>
-              <Link href={`${base}/players/${selected.id}/card`} className="ao-btn">{t('Member card', 'بطاقة العضو')}</Link>
-            </div>
-          </>
-        ) : undefined}
       >
         {selected && (
-          <>
+          <div style={{ display: 'grid', gap: 14 }}>
             <div className="ao-tabs" role="tablist">
-              <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'overview'} onClick={() => setInspectorTab('overview')}>
+              <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'profile'} onClick={() => setInspectorTab('profile')}>
                 {t('Profile', 'الملف')}
               </button>
               <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'guardians'} onClick={() => setInspectorTab('guardians')}>
                 {t('Guardians', 'أولياء الأمور')} ({guardians.length})
               </button>
-              <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'actions'} onClick={() => setInspectorTab('actions')}>
-                {t('Actions', 'إجراءات')}
+              <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'qr'} onClick={() => setInspectorTab('qr')}>
+                {t('QR Card', 'بطاقة QR')}
+              </button>
+              <button type="button" role="tab" className="ao-tab" aria-selected={inspectorTab === 'billing'} onClick={() => setInspectorTab('billing')}>
+                {t('Billing', 'الفواتير')}
               </button>
             </div>
 
-            {inspectorTab === 'overview' ? (
+            {inspectorTab === 'profile' ? (
               <div style={{ display: 'grid', gap: 12 }}>
                 {photoUrl && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -532,47 +678,217 @@ export default function OwnerPlayersApp({
                     {privateDetails.medicalNotes && <div className="ao-kv" style={{ gridColumn: '1 / -1' }}><div className="ao-kv-k">{t('Medical notes', 'ملاحظات طبية')}</div><div style={{ fontSize: 12.5, marginTop: 4 }}>{privateDetails.medicalNotes}</div></div>}
                   </div>
                 )}
-              </div>
-            ) : inspectorTab === 'guardians' ? (
-              <div style={{ display: 'grid', gap: 10 }}>
-                {detailLoading ? (
-                  <div className="ao-skel" style={{ height: 64 }} />
-                ) : guardians.length === 0 ? (
-                  <div className="ao-empty" style={{ padding: 14 }}>{t('No guardians linked to this player yet.', 'لا يوجد أولياء أمور مرتبطون بهذا اللاعب بعد.')}</div>
-                ) : (
-                  guardians.map(g => (
-                    <div key={g.id} className="ao-kv" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: 13 }}><bdi>{g.recipient}</bdi></div>
-                        <div style={{ fontSize: 11.5, color: 'var(--ao-muted)', marginTop: 2 }}>
-                          {t('Training', 'التدريب')}: {g.training_enabled ? t('On', 'مفعّل') : t('Off', 'متوقف')} · {t('Progress', 'التطور')}: {g.development_enabled ? t('On', 'مفعّل') : t('Off', 'متوقف')}
-                        </div>
-                      </div>
-                      <span className={`ao-pill ${g.state === 'active' || g.state === 'accepted' ? 'ao-pill--ok' : 'ao-pill--warn'}`}>{g.state}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gap: 14 }}>
+
                 {nameCorrections && selected.version && (
-                  <div className="ao-kv" style={{ display: 'grid', gap: 10 }}>
-                    <div className="ao-kv-k">{t('Correct player names', 'تصحيح أسماء اللاعب')}</div>
-                    <input className="ao-input" value={editName} maxLength={160} onChange={e => setEditName(e.target.value)} placeholder={t('Display name', 'الاسم المعروض')} />
-                    <input className="ao-input" value={editAltName} maxLength={160} onChange={e => setEditAltName(e.target.value)} placeholder={t('Alternate name (optional)', 'الاسم البديل (اختياري)')} />
-                    <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || !editName.trim()} onClick={() => void saveNames(selected)}>
-                      {t('Save name correction', 'حفظ التصحيح')}
-                    </button>
-                  </div>
+                  <details style={{ border: '1px solid var(--ao-border)', borderRadius: 12, padding: '10px 12px', background: 'var(--ao-subtle)' }}>
+                    <summary style={{ cursor: 'pointer', fontSize: 12.5, fontWeight: 600 }}>{t('Edit player names', 'تعديل أسماء اللاعب')}</summary>
+                    <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+                      <input className="ao-input" value={editName} maxLength={160} onChange={e => setEditName(e.target.value)} placeholder={t('Display name', 'الاسم المعروض')} />
+                      <input className="ao-input" value={editAltName} maxLength={160} onChange={e => setEditAltName(e.target.value)} placeholder={t('Alternate name (optional)', 'الاسم البديل (اختياري)')} />
+                      <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || !editName.trim()} onClick={() => void saveNames(selected)}>
+                        {t('Save name correction', 'حفظ التصحيح')}
+                      </button>
+                    </div>
+                  </details>
                 )}
+
                 {lifecycleTrial && selected.version && (
                   <button type="button" className="ao-btn" disabled={busy} onClick={() => void toggleArchive(selected)}>
                     {selected.archived ? t('Restore player to active roster', 'استعادة اللاعب للقائمة النشطة') : t('Archive player', 'أرشفة اللاعب')}
                   </button>
                 )}
               </div>
+            ) : inspectorTab === 'guardians' ? (
+              <div style={{ display: 'grid', gap: 12 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+                    {t('Training & progress visibility is granted per child.', 'تُمنح صلاحيات عرض التدريب والتطور لكل طفل على حدة.')}
+                  </span>
+                  <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" onClick={() => setInviteOpen(v => !v)}>
+                    {inviteOpen ? t('Cancel', 'إلغاء') : t('+ Invite guardian', '+ دعوة ولي أمر')}
+                  </button>
+                </div>
+
+                {inviteOpen && (
+                  <form onSubmit={e => void inviteGuardian(e)} className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+                    <div className="ao-kv-k">{t('Invite guardian by email', 'دعوة ولي أمر بالبريد الإلكتروني')}</div>
+                    <input
+                      className="ao-input"
+                      type="email"
+                      required
+                      maxLength={254}
+                      placeholder="guardian@example.invalid"
+                      value={inviteEmail}
+                      onChange={e => setInviteEmail(e.target.value)}
+                    />
+                    <button type="submit" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || !inviteEmail.trim()}>
+                      {busy ? <><span className="ao-spin" /> {t('Sending…', 'جارٍ الإرسال…')}</> : t('Send guardian invitation', 'إرسال الدعوة')}
+                    </button>
+                  </form>
+                )}
+
+                {detailLoading ? (
+                  <div className="ao-skel" style={{ height: 64 }} />
+                ) : guardians.length === 0 ? (
+                  <div className="ao-empty" style={{ padding: 14 }}>
+                    {t('No guardians linked to this player yet.', 'لا يوجد أولياء أمور مرتبطون بهذا اللاعب بعد.')}
+                  </div>
+                ) : (
+                  guardians.map(g => {
+                    const ed = visEdits[g.id] ?? { training: Boolean(g.training_enabled), dev: Boolean(g.development_enabled) };
+                    const active = g.state === 'active' || g.state === 'accepted';
+                    const pending = g.state === 'pending' || g.state === 'invited';
+                    return (
+                      <div key={g.id} className="ao-kv" style={{ display: 'grid', gap: 10 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                          <strong style={{ fontSize: 13 }}><bdi>{g.recipient}</bdi></strong>
+                          <span className={`ao-pill ${active ? 'ao-pill--ok' : pending ? 'ao-pill--warn' : 'ao-pill--neutral'}`}>{g.state}</span>
+                        </div>
+
+                        {g.link_id && active && (
+                          <div style={{ display: 'grid', gap: 6, paddingTop: 6, borderTop: '1px solid var(--ao-border)' }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
+                              <input
+                                type="checkbox"
+                                checked={ed.training}
+                                onChange={e => setVisEdits(prev => ({ ...prev, [g.id]: { ...ed, training: e.target.checked } }))}
+                              />
+                              {t('Show training schedule & attendance', 'عرض جدول التدريب والحضور')}
+                            </label>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
+                              <input
+                                type="checkbox"
+                                checked={ed.dev}
+                                onChange={e => setVisEdits(prev => ({ ...prev, [g.id]: { ...ed, dev: e.target.checked } }))}
+                              />
+                              {t('Show development & progress notes', 'عرض ملاحظات التطور والأداء')}
+                            </label>
+                            <div>
+                              <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy} onClick={() => void saveGuardianVisibility(g)}>
+                                {t('Save visibility', 'حفظ الصلاحيات')}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {pending && (
+                            <>
+                              <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void runGuardianLifecycle('retry', g)}>
+                                {t('Resend invite', 'إعادة الإرسال')}
+                              </button>
+                              <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => { setEndReasonFor({ id: g.id, kind: 'revoke' }); setEndReason(''); }}>
+                                {t('Revoke', 'إلغاء الدعوة')}
+                              </button>
+                            </>
+                          )}
+                          {active && (
+                            <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => { setEndReasonFor({ id: g.id, kind: 'end' }); setEndReason(''); }}>
+                              {t('End access', 'إنهاء الوصول')}
+                            </button>
+                          )}
+                        </div>
+
+                        {endReasonFor?.id === g.id && (
+                          <div style={{ display: 'grid', gap: 6, paddingTop: 6, borderTop: '1px solid var(--ao-border)' }}>
+                            <input
+                              className="ao-input"
+                              placeholder={t('Reason (required)…', 'السبب (مطلوب)…')}
+                              value={endReason}
+                              onChange={e => setEndReason(e.target.value)}
+                            />
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button
+                                type="button"
+                                className="ao-btn ao-btn--primary ao-btn--sm"
+                                disabled={busy || !endReason.trim()}
+                                onClick={() => void runGuardianLifecycle(endReasonFor.kind, g)}
+                              >
+                                {t('Confirm', 'تأكيد')}
+                              </button>
+                              <button type="button" className="ao-btn ao-btn--sm" onClick={() => setEndReasonFor(null)}>
+                                {t('Cancel', 'إلغاء')}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            ) : inspectorTab === 'qr' ? (
+              <div style={{ display: 'grid', gap: 12 }}>
+                {detailLoading && !qrCard ? (
+                  <div className="ao-skel" style={{ height: 120 }} />
+                ) : (
+                  <>
+                    <div className="ao-kv-grid">
+                      <div className="ao-kv">
+                        <div className="ao-kv-k">{t('QR Card Status', 'حالة بطاقة QR')}</div>
+                        <div className="ao-kv-v">{qrCard?.active ? t('Active', 'نشطة') : t('Not issued', 'غير صادرة')}</div>
+                      </div>
+                      <div className="ao-kv">
+                        <div className="ao-kv-k">{t('Version', 'الإصدار')}</div>
+                        <div className="ao-kv-v"><bdi>v{qrCard?.version ?? 0}</bdi></div>
+                      </div>
+                    </div>
+
+                    {issuedQrCode && (
+                      <div className="ao-kv">
+                        <QrPrintCard
+                          code={issuedQrCode}
+                          name={selected.display_name}
+                          branch={selected.branch_name}
+                          arabic={ar}
+                        />
+                      </div>
+                    )}
+
+                    {qrCard?.active && !issuedQrCode && (
+                      <div className="ao-kv" style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+                        {t('An active QR card is already issued. For security, issued codes are shown only once at creation. If the player lost their card, click Replace to issue a fresh scannable QR.', 'توجد بطاقة QR نشطة بالفعل. لأسباب أمنية يُعرض الرمز مرة واحدة عند الإصدار. عند فقدان البطاقة اضغط استبدال لإصدار بطاقة جديدة قابلة للطباعة.')}
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {!qrCard?.active ? (
+                        <button type="button" className="ao-btn ao-btn--primary" disabled={busy || !qrCard} onClick={() => void changePlayerCard('issue')}>
+                          {busy ? <><span className="ao-spin" /> {t('Issuing…', 'جارٍ الإصدار…')}</> : t('Issue QR card', 'إصدار بطاقة QR')}
+                        </button>
+                      ) : (
+                        <>
+                          <button type="button" className="ao-btn ao-btn--primary" disabled={busy} onClick={() => void changePlayerCard('replace')}>
+                            {t('Replace QR card', 'استبدال البطاقة')}
+                          </button>
+                          <button type="button" className="ao-btn" disabled={busy} onClick={() => void changePlayerCard('revoke')}>
+                            {t('Revoke card', 'إلغاء البطاقة')}
+                          </button>
+                        </>
+                      )}
+                      <Link href={`${base}/players/${selected.id}/card`} className="ao-btn ao-btn--sm">
+                        {t('Full print view ↗', 'عرض الطباعة الكامل ↗')}
+                      </Link>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: 12 }}>
+                <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+                  <div className="ao-kv-k">{t('Family billing & payer authority', 'فواتير الأسرة وصلاحية الدفع')}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+                    {t('Payer assignment, charges, receipts and adjustments are managed in Family Billing and kept strictly separate from guardian training visibility.', 'تُدار صلاحيات الدافع والفواتير والإيصالات في فواتير الأسرة بشكل مستقل تماماً عن صلاحيات عرض التدريب.')}
+                  </div>
+                  <div>
+                    <Link href={`${base}/billing`} className="ao-btn ao-btn--primary ao-btn--sm">
+                      {t('Open Family billing →', 'فتح فواتير الأسرة ←')}
+                    </Link>
+                  </div>
+                </div>
+              </div>
             )}
-          </>
+          </div>
         )}
       </OwnerDrawer>
 

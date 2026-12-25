@@ -5,11 +5,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useOwnerWorkspaceDevice } from '../owner-workspace-device';
-import CalendarRosterDisclosure from '../calendar-roster-disclosure';
+import { useToast } from '../ui/toast';
 import { scheduledLoad } from '../schedule-briefing';
 import { SkeletonPage } from '../ui/skeleton';
 import { addCivilDays, monthGridStart, shiftMonth, sessionTime, isCivilDay } from '@/lib/experience-format';
 import type { CalendarCursor, CalendarProjection, CalendarSession, CurrentCalendarProjection } from '@/lib/experience-projections';
+import type { DatePlan, PersonChoice } from '@/lib/planning';
 import OwnerDrawer from './OwnerDrawer';
 
 type CalMode = 'month' | 'week' | 'day';
@@ -44,6 +45,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
   const searchParams = useSearchParams();
   const subject = useWorkspaceSubject() ?? '';
   const reader = useWorkspaceReadOwner(subject, academy);
+  const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
 
   const device = useOwnerWorkspaceDevice({
@@ -84,6 +86,134 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedSession, setSelectedSession] = useState<CalendarSession | null>(null);
+  const [sessionPlan, setSessionPlan] = useState<DatePlan | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planBusy, setPlanBusy] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [editCap, setEditCap] = useState('18');
+  const [editTrainer, setEditTrainer] = useState<PersonChoice | null>(null);
+  const [trainerQ, setTrainerQ] = useState('');
+  const [trainerChoices, setTrainerChoices] = useState<PersonChoice[]>([]);
+  const [playerQ, setPlayerQ] = useState('');
+  const [playerChoices, setPlayerChoices] = useState<PersonChoice[]>([]);
+  const [addPlayers, setAddPlayers] = useState<PersonChoice[]>([]);
+  const [removeIds, setRemoveIds] = useState<string[]>([]);
+
+  const planPost = useCallback(async <T,>(body: Record<string, unknown>): Promise<T> => {
+    const res = await fetch('/api/planning', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ academy, ...body }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json || typeof json !== 'object' || !('data' in json)) {
+      throw new Error(typeof json?.error === 'string' ? json.error : 'unavailable');
+    }
+    return json.data as T;
+  }, [academy]);
+
+  // Auto-load coach & enrolled roster whenever a Calendar session is inspected
+  useEffect(() => {
+    if (!selectedSession) {
+      setSessionPlan(null);
+      setEditMode(false);
+      return;
+    }
+    let live = true;
+    setPlanLoading(true);
+    setSessionPlan(null);
+    setEditMode(false);
+    setAddPlayers([]);
+    setRemoveIds([]);
+    setTrainerChoices([]);
+    setPlayerChoices([]);
+    void planPost<DatePlan>({
+      action: 'read',
+      program: selectedSession.program,
+      day: selectedSession.day,
+      after: null,
+    })
+      .then(data => {
+        if (!live) return;
+        setSessionPlan(data);
+        setEditCap(String(data.capacity ?? 18));
+        setEditTrainer(data.trainer ?? null);
+      })
+      .catch(() => {
+        if (live) setSessionPlan(null);
+      })
+      .finally(() => {
+        if (live) setPlanLoading(false);
+      });
+    return () => { live = false; };
+  }, [planPost, selectedSession]);
+
+  const searchPlanCandidates = async (kind: 'trainer' | 'player', q: string) => {
+    if (!selectedSession) return;
+    try {
+      const res = await planPost<{ items?: PersonChoice[] }>({
+        action: 'candidates',
+        program: selectedSession.program,
+        day: selectedSession.day,
+        kind,
+        query: q.trim(),
+        after: null,
+      });
+      if (kind === 'trainer') setTrainerChoices(res.items ?? []);
+      else setPlayerChoices(res.items ?? []);
+    } catch {
+      if (kind === 'trainer') setTrainerChoices([]);
+      else setPlayerChoices([]);
+    }
+  };
+
+  const openInlineEdit = () => {
+    setEditMode(true);
+    void searchPlanCandidates('trainer', '');
+    void searchPlanCandidates('player', '');
+  };
+
+  const saveInlinePlan = async () => {
+    if (!selectedSession || !sessionPlan || planBusy) return;
+    const capacity = Number(editCap);
+    if (!Number.isSafeInteger(capacity) || capacity < 1) return;
+    setPlanBusy(true);
+    try {
+      await planPost({
+        action: 'save',
+        program: selectedSession.program,
+        day: selectedSession.day,
+        schedule_version: sessionPlan.schedule_version ?? 1,
+        version: sessionPlan.version,
+        capacity,
+        trainer: editTrainer?.id ?? null,
+        add: addPlayers.map(p => p.id),
+        remove: removeIds,
+        op: crypto.randomUUID(),
+      });
+      showToast(t('Session coach & roster saved.', 'تم حفظ المدرب وقائمة اللاعبين.'), 'success');
+      setEditMode(false);
+      setAddPlayers([]);
+      setRemoveIds([]);
+      reader.invalidatePath('/api/experience');
+      const fresh = await planPost<DatePlan>({
+        action: 'read',
+        program: selectedSession.program,
+        day: selectedSession.day,
+        after: null,
+      });
+      setSessionPlan(fresh);
+      setEditCap(String(fresh.capacity ?? 18));
+      setEditTrainer(fresh.trainer ?? null);
+      if (periodAnchor) void loadPeriod(periodAnchor, null);
+    } catch {
+      showToast(t('Could not save session roster. Try again.', 'تعذر حفظ القائمة. حاول مجدداً.'), 'error');
+    } finally {
+      setPlanBusy(false);
+    }
+  };
 
   const apiView: 'month' | 'week' = mode === 'week' ? 'week' : 'month';
 
@@ -539,7 +669,12 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
         dir={ar ? 'rtl' : 'ltr'}
         closeLabel={t('Close inspector', 'إغلاق المعاينة')}
         footer={selectedSession ? (
-          <>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {editMode && sessionPlan && !sessionPlan.published && !sessionPlan.canceled && !sessionPlan.attendance_locked && (
+              <button type="button" className="ao-btn ao-btn--primary" style={{ width: '100%' }} disabled={planBusy} onClick={() => void saveInlinePlan()}>
+                {planBusy ? <><span className="ao-spin" /> {t('Saving…', 'جارٍ الحفظ…')}</> : t('Save coach & roster', 'حفظ المدرب والقائمة')}
+              </button>
+            )}
             {selectedSession.published && selectedSession.state !== 'cancelled' && (
               <Link href={`${base}/attendance/${selectedSession.id}`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
                 {t('Open attendance register →', 'فتح سجل الحضور ←')}
@@ -553,16 +688,16 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                 {t('Change or cancel session', 'تعديل أو إلغاء الحصة')}
               </Link>
             )}
-          </>
+          </div>
         ) : undefined}
       >
         {selectedSession && (
-          <>
+          <div style={{ display: 'grid', gap: 12 }}>
             <div className="ao-kv-grid">
-              <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{selectedSession.state === 'cancelled' ? t('Cancelled', 'ملغى') : selectedSession.published ? t('Published', 'منشور') : t('Unpublished', 'مسودة')}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{selectedSession.state === 'cancelled' ? t('Cancelled', 'ملغى') : selectedSession.published ? t('Published', 'منشور') : t('Draft', 'مسودة')}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Coach', 'المدرب')}</div><div className="ao-kv-v">{sessionPlan?.trainer?.name ?? (planLoading ? '…' : t('Unassigned', 'غير معين'))}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Roster / capacity', 'القائمة / السعة')}</div><div className="ao-kv-v"><bdi>{sessionPlan?.count ?? selectedSession.roster_count ?? '—'}{(sessionPlan?.capacity ?? selectedSession.capacity) ? ` / ${sessionPlan?.capacity ?? selectedSession.capacity}` : ''}</bdi></div></div>
               <div className="ao-kv"><div className="ao-kv-k">{t('Sport', 'الرياضة')}</div><div className="ao-kv-v">{ar ? selectedSession.sport_ar : selectedSession.sport}</div></div>
-              <div className="ao-kv"><div className="ao-kv-k">{t('Roster / capacity', 'القائمة / السعة')}</div><div className="ao-kv-v"><bdi>{selectedSession.roster_count ?? '—'}{selectedSession.capacity ? ` / ${selectedSession.capacity}` : ''}</bdi></div></div>
-              <div className="ao-kv"><div className="ao-kv-k">{t('Branch', 'الفرع')}</div><div className="ao-kv-v">{selectedSession.branch}</div></div>
             </div>
 
             {selectedSession.missing_register && (
@@ -575,20 +710,115 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
             {!selectedSession.published && selectedSession.state !== 'cancelled' && (
               <div className="ao-alert">
                 <strong>{t('Unpublished draft', 'مسودة غير منشورة')}</strong>
-                <div style={{ marginTop: 4 }}>{t('Publish this session in the program workflow so trainers and guardians can see it.', 'انشر هذه الحصة في مسار البرنامج لتظهر للمدربين وأولياء الأمور.')}</div>
+                <div style={{ marginTop: 4 }}>{t('Assign coach & roster below, then publish in the Program Workflow so coaches and families can see it.', 'عيّن المدرب والقائمة أدناه ثم انشر الحصة من مسار البرنامج.')}</div>
               </div>
             )}
 
-            <div className="ao-kv">
-              <CalendarRosterDisclosure
-                key={`${academy}:${selectedSession.program}:${selectedSession.day}`}
-                locale={locale}
-                program={selectedSession.program}
-                day={selectedSession.day}
-                reader={reader}
-              />
+            {/* Auto-loaded Enrolled Players & Inline Draft Editor */}
+            <div className="ao-kv" style={{ display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                <div className="ao-kv-k">
+                  {t('Who is in this session', 'المسجلون في هذه الحصة')} ({sessionPlan?.players.length ?? 0})
+                </div>
+                {sessionPlan && !sessionPlan.published && !sessionPlan.canceled && !sessionPlan.attendance_locked && !editMode && (
+                  <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" onClick={openInlineEdit}>
+                    {t('Edit coach & roster', 'تعديل المدرب والقائمة')}
+                  </button>
+                )}
+              </div>
+
+              {planLoading ? (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <div className="ao-skel" style={{ height: 32 }} />
+                  <div className="ao-skel" style={{ height: 32 }} />
+                </div>
+              ) : !sessionPlan ? (
+                <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+                  {t('Roster preview is unavailable offline or for this scope.', 'معاينة القائمة غير متاحة حالياً.')}
+                </div>
+              ) : (
+                <>
+                  {editMode && (
+                    <div style={{ display: 'grid', gap: 8, paddingBottom: 10, borderBottom: '1px solid var(--ao-border)' }}>
+                      <label className="ao-field">
+                        <span>{t('Max players', 'الحد الأقصى')}</span>
+                        <input type="number" min={1} max={200} className="ao-input" value={editCap} onChange={e => setEditCap(e.target.value)} />
+                      </label>
+                      <div className="ao-kv-k">{t('Change coach', 'تغيير المدرب')}</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                        <strong>{editTrainer?.name ?? t('Unassigned', 'غير معين')}</strong>
+                        {editTrainer && <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" onClick={() => setEditTrainer(null)}>×</button>}
+                      </div>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <input className="ao-input" style={{ flex: 1 }} placeholder={t('Search coach…', 'ابحث عن مدرب…')} value={trainerQ} onChange={e => setTrainerQ(e.target.value)} />
+                        <button type="button" className="ao-btn ao-btn--sm" onClick={() => void searchPlanCandidates('trainer', trainerQ)}>{t('Find', 'بحث')}</button>
+                      </div>
+                      {trainerChoices.slice(0, 5).map(c => (
+                        <button key={c.id} type="button" className="ao-btn ao-btn--sm" style={{ justifyContent: 'space-between' }} onClick={() => setEditTrainer(c)}>
+                          <span>{c.name}</span><span>{editTrainer?.id === c.id ? '✓' : t('Select', 'اختيار')}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {sessionPlan.players.length === 0 ? (
+                    <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
+                      {t('No players enrolled in this session yet.', 'لا يوجد لاعبون مسجلون في هذه الحصة بعد.')}
+                    </div>
+                  ) : (
+                    <div style={{ display: 'grid', gap: 6 }}>
+                      {sessionPlan.players.map(pl => {
+                        const removing = removeIds.includes(pl.id);
+                        return (
+                          <div key={pl.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
+                            <span style={{ textDecoration: removing ? 'line-through' : undefined, opacity: removing ? 0.55 : 1 }}>
+                              <bdi>{pl.name}</bdi>
+                            </span>
+                            {editMode && (
+                              <button
+                                type="button"
+                                className="ao-btn ao-btn--ghost ao-btn--sm"
+                                onClick={() => setRemoveIds(prev => prev.includes(pl.id) ? prev.filter(x => x !== pl.id) : [...prev, pl.id])}
+                              >
+                                {removing ? t('Undo', 'تراجع') : t('Remove', 'إزالة')}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {editMode && (
+                    <div style={{ display: 'grid', gap: 8, paddingTop: 8, borderTop: '1px solid var(--ao-border)' }}>
+                      <div className="ao-kv-k">{t('Add players', 'إضافة لاعبين')}</div>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <input className="ao-input" style={{ flex: 1 }} placeholder={t('Search player…', 'ابحث عن لاعب…')} value={playerQ} onChange={e => setPlayerQ(e.target.value)} />
+                        <button type="button" className="ao-btn ao-btn--sm" onClick={() => void searchPlanCandidates('player', playerQ)}>{t('Find', 'بحث')}</button>
+                      </div>
+                      {addPlayers.length > 0 && (
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {addPlayers.map(pl => (
+                            <button key={pl.id} type="button" className="ao-fpill" onClick={() => setAddPlayers(prev => prev.filter(x => x.id !== pl.id))}>
+                              + {pl.name} ×
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {playerChoices
+                        .filter(c => !sessionPlan.players.some(p => p.id === c.id) && !addPlayers.some(a => a.id === c.id))
+                        .slice(0, 6)
+                        .map(c => (
+                          <button key={c.id} type="button" className="ao-btn ao-btn--sm" style={{ justifyContent: 'space-between' }} onClick={() => setAddPlayers(prev => [...prev, c])}>
+                            <span>{c.name}</span><span>+ {t('Add', 'إضافة')}</span>
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
-          </>
+          </div>
         )}
       </OwnerDrawer>
     </div>
