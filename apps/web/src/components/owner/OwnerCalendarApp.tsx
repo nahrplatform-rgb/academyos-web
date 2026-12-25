@@ -305,6 +305,15 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
               />
             </div>
 
+            <div className="ao-cal-legend" aria-label={t('Calendar legend', 'دليل الألوان')}>
+              <span className="ao-cal-legend-item"><span className="ao-cal-dot" style={{ background: '#10b981' }} />{t('Football / Live', 'كرة قدم / منشور')}</span>
+              <span className="ao-cal-legend-item"><span className="ao-cal-dot" style={{ background: '#0ea5e9' }} />{t('Swimming / Aquatics', 'سباحة')}</span>
+              <span className="ao-cal-legend-item"><span className="ao-cal-dot" style={{ background: '#818cf8' }} />{t('Other sport', 'رياضة أخرى')}</span>
+              <span className="ao-cal-legend-item"><span className="ao-cal-dot" style={{ background: '#f59e0b' }} />{t('Missing register', 'سجل مفقود')}</span>
+              <span className="ao-cal-legend-item"><span className="ao-cal-dot" style={{ background: '#8b5cf6' }} />{t('Private draft', 'مسودة')}</span>
+              <span className="ao-cal-legend-item"><span className="ao-cal-dot" style={{ background: '#f43f5e' }} />{t('Cancelled', 'ملغى')}</span>
+            </div>
+
             {/* MONTH 7-COLUMN GRID */}
             {mode === 'month' && (
               <>
@@ -312,15 +321,25 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                   {weekdayLabels.map(lbl => <div key={lbl}>{lbl}</div>)}
                 </div>
                 <div className="ao-cal-grid">
-                  {monthDays.map(dayStr => {
+                  {monthDays.map((dayStr, idx) => {
                     const dayItems = filtered.filter(s => s.date === dayStr);
                     const inMonth = dayStr.startsWith(activeMonth);
                     const isToday = dayStr === today;
                     const isSel = dayStr === selectedDay;
+                    const isWeekend = idx % 7 === 5 || idx % 7 === 6;
+                    const chipCls = (s: CalendarSession) => {
+                      if (s.state === 'cancelled') return 'ao-chip ao-chip--cancelled';
+                      if (!s.published) return 'ao-chip ao-chip--draft';
+                      if (s.missing_register) return 'ao-chip ao-chip--warn';
+                      const sp = `${s.sport ?? ''} ${s.title ?? ''}`.toLowerCase();
+                      if (sp.includes('swim') || sp.includes('aqua') || sp.includes('سباح')) return 'ao-chip ao-chip--sky';
+                      if (sp.includes('foot') || sp.includes('soccer') || sp.includes('كرة')) return 'ao-chip';
+                      return 'ao-chip ao-chip--indigo';
+                    };
                     return (
                       <div
                         key={dayStr}
-                        className={`ao-cal-cell${!inMonth ? ' ao-cal-cell--outside' : ''}${isSel ? ' ao-cal-cell--selected' : ''}`}
+                        className={`ao-cal-cell${!inMonth ? ' ao-cal-cell--outside' : ''}${isWeekend ? ' ao-cal-cell--weekend' : ''}${isToday ? ' ao-cal-cell--today' : ''}${isSel ? ' ao-cal-cell--selected' : ''}`}
                         onClick={() => setSelectedDay(dayStr)}
                       >
                         <div className="ao-cal-day-num">
@@ -331,7 +350,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                           <button
                             key={`${s.program}:${s.day}`}
                             type="button"
-                            className={`ao-chip${s.state === 'cancelled' ? ' ao-chip--cancelled' : !s.published ? ' ao-chip--draft' : s.missing_register ? ' ao-chip--warn' : ''}`}
+                            className={chipCls(s)}
                             onClick={e => { e.stopPropagation(); setSelectedSession(s); }}
                           >
                             <bdi>{sessionTime(locale, s.timezone, s.starts_at, s.ends_at).time}</bdi> {s.title}
@@ -352,6 +371,15 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
               <div className="ao-week-grid">
                 {weekDays.map(dayStr => {
                   const dayItems = filtered.filter(s => s.date === dayStr);
+                  const weekCls = (s: CalendarSession) => {
+                    if (s.state === 'cancelled') return 'ao-week-card ao-week-card--cancelled';
+                    if (!s.published) return 'ao-week-card ao-week-card--draft';
+                    if (s.missing_register) return 'ao-week-card ao-week-card--warn';
+                    const sp = `${s.sport ?? ''} ${s.title ?? ''}`.toLowerCase();
+                    if (sp.includes('swim') || sp.includes('aqua') || sp.includes('سباح')) return 'ao-week-card ao-week-card--sky';
+                    if (sp.includes('foot') || sp.includes('soccer') || sp.includes('كرة')) return 'ao-week-card';
+                    return 'ao-week-card ao-week-card--indigo';
+                  };
                   return (
                     <div key={dayStr} className="ao-week-col">
                       <div className="ao-week-head">
@@ -361,7 +389,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                       {dayItems.length === 0 ? (
                         <span style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('No sessions', 'لا توجد حصص')}</span>
                       ) : dayItems.map(s => (
-                        <button key={`${s.program}:${s.day}`} type="button" className="ao-week-card" onClick={() => setSelectedSession(s)}>
+                        <button key={`${s.program}:${s.day}`} type="button" className={weekCls(s)} onClick={() => setSelectedSession(s)}>
                           <strong style={{ fontSize: 12 }}><bdi>{s.title}</bdi></strong>
                           <span style={{ fontSize: 11, color: 'var(--ao-muted)' }}><bdi>{sessionTime(locale, s.timezone, s.starts_at, s.ends_at).time}</bdi> · {s.branch}</span>
                           <span className={`ao-pill ao-pill--${s.state === 'cancelled' ? 'bad' : !s.published ? 'neutral' : s.missing_register ? 'warn' : 'ok'}`} style={{ marginTop: 2 }}>

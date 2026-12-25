@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import {auth}from'@clerk/nextjs/server';
 import {notFound}from'next/navigation';
-import CorrectionWorkspace from'@/components/correction-workspace';
+import OwnerAttendanceHubApp from'@/components/owner/OwnerAttendanceHubApp';
 import {uuidPattern}from'@/lib/onboarding';
 export const dynamic='force-dynamic';
 export async function generateMetadata({params}:{params:Promise<{locale:string;academy:string}>}):Promise<Metadata>{
@@ -15,5 +15,5 @@ export default async function Page({params,searchParams}:{params:Promise<{locale
  if(!valid(p.academy)||q.event!==undefined&&!valid(q.event)
    ||q.player!==undefined&&(!q.event||!valid(q.player))
    ||q.request!==undefined&&(!q.event||q.player!==undefined||!valid(q.request)))notFound();
- return <CorrectionWorkspace {...p} event={q.event?.toLowerCase()} player={q.player?.toLowerCase()} initialRequest={q.request?.toLowerCase()}/>;
+ return <OwnerAttendanceHubApp locale={p.locale} academy={p.academy} initialTab="corrections"/>;
 }
