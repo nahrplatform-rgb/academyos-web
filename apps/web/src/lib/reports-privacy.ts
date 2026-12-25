@@ -556,13 +556,13 @@ export function reconcileFamilyBillingReport(
 
   return {
     reportId: 'family_billing',
-    title: { en: 'Family Billing & Collections (EX-21)', ar: 'فوترة الأسر والتحصيلات (EX-21)' },
+    title: { en: 'Family Payments', ar: 'مدفوعات الأسر' },
     calculationVersion: REPORT_CALCULATION_VERSION,
     asOf,
     timezone,
     dateBasis: {
-      en: 'Entry civil date for period totals; live snapshot sequence for current due/unapplied balances.',
-      ar: 'تاريخ القيد لحسابات الفترة؛ ولقطة التسلسل الحية للأرصدة المستحقة وغير المطبقة.',
+      en: 'Payments collected in this period and current unpaid balances.',
+      ar: 'المدفوعات المحصلة في هذه الفترة والأرصدة المستحقة الحالية.',
     },
     period,
     currencyPolicy: {
@@ -665,13 +665,13 @@ export function reconcileTrainerPayrollReport(
 
   return {
     reportId: 'trainer_payroll',
-    title: { en: 'Trainer Payroll & Coverage (EX-22)', ar: 'مستحقات المدربين والتغطية (EX-22)' },
+    title: { en: 'Coach Payroll', ar: 'رواتب المدربين' },
     calculationVersion: REPORT_CALCULATION_VERSION,
     asOf,
     timezone,
     dateBasis: {
-      en: 'Payroll periods overlapping the selected date range (c22_context_v1).',
-      ar: 'فترات الرواتب المتداخلة مع النطاق الزمني المحدد (c22_context_v1).',
+      en: 'Coach earnings, payouts, and pending items for this period.',
+      ar: 'مستحقات المدربين والمدفوعات والبنود المعلقة لهذه الفترة.',
     },
     period,
     currencyPolicy: {
@@ -782,15 +782,15 @@ export function reconcileAttendanceExceptionsReport(
   return {
     reportId: 'attendance_exceptions',
     title: {
-      en: 'Attendance & S23 Operational Exceptions',
-      ar: 'الحضور واستثناءات التشغيل (S23)',
+      en: 'Attendance & Sessions',
+      ar: 'الحضور والحصص',
     },
     calculationVersion: REPORT_CALCULATION_VERSION,
     asOf,
     timezone,
     dateBasis: {
-      en: 'Scheduled session civil date across full chunked ≤41-day windows (x15_owner_calendar_v1).',
-      ar: 'تاريخ الحصة المجدول عبر كامل النوافذ المقسمة ≤41 يوماً (x15_owner_calendar_v1).',
+      en: 'Scheduled sessions, missing attendance registers, and seats filled.',
+      ar: 'الحصص المجدولة وسجلات الحضور الناقصة ونسبة إشغال المقاعد.',
     },
     period,
     currencyPolicy: {
@@ -895,13 +895,13 @@ export function reconcileEvaluationsReport(
 
   return {
     reportId: 'evaluations',
-    title: { en: 'Published Evaluations & Development (EX-20)', ar: 'التقييمات المنشورة والتطوير (EX-20)' },
+    title: { en: 'Player Progress', ar: 'تقييمات اللاعبين' },
     calculationVersion: REPORT_CALCULATION_VERSION,
     asOf,
     timezone,
     dateBasis: {
-      en: 'Session start date for evaluations returned by e14_queue_v1 (scope: all).',
-      ar: 'تاريخ بدء الحصة للتقييمات الواردة من e14_queue_v1 (النطاق: الكل).',
+      en: 'Coach progress reports created and shared with parents.',
+      ar: 'تقارير تطور اللاعبين التي أعدها المدربون وشاركتها مع الأسر.',
     },
     period,
     currencyPolicy: {
@@ -975,13 +975,13 @@ export function deriveChurnRiskReport(
 
   return {
     reportId: 'churn_risk',
-    title: { en: 'Drop-off & Churn Risk Signals (Read-Only)', ar: 'مؤشرات مخاطر التسرب والانقطاع (للقراءة فقط)' },
+    title: { en: 'Families at Risk', ar: 'أسر تحتاج متابعة' },
     calculationVersion: REPORT_CALCULATION_VERSION,
     asOf,
     timezone,
     dateBasis: {
-      en: 'Derived read-only from EX-21 overdue/open family balances and S23 attendance register gaps.',
-      ar: 'مشتق للقراءة فقط من أرصدة EX-21 المتأخرة والمستحقة وفجوات سجلات حضور S23.',
+      en: 'Families with overdue payments or missing attendance follow-up.',
+      ar: 'الأسر التي لديها دفعات متأخرة أو تحتاج متابعة حضور.',
     },
     period,
     currencyPolicy: {

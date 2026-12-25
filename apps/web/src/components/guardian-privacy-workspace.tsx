@@ -443,11 +443,11 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
             )}
           </section>
 
-          <section style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
-            <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 10px' }}>
-              {t('Where Your Data Lives (6-Subsystem Disclosure)', 'أين تُحفظ بياناتك (إفصاح الأنظمة الستة)')}
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 }}>
+          <details style={{ padding: 14, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
+            <summary style={{ fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+              {t('Where your family data is stored', 'أين تُحفظ بيانات أسرتك')}
+            </summary>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10, marginTop: 12 }}>
               {(ctx?.subsystems ?? []).map(s => (
                 <div key={s.id} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border, rgba(148,163,184,0.22))', fontSize: 12 }}>
                   <div style={{ fontWeight: 700 }}>{ar ? s.label.ar : s.label.en}</div>
@@ -455,7 +455,7 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
                 </div>
               ))}
             </div>
-          </section>
+          </details>
         </div>
       )}
     </div>

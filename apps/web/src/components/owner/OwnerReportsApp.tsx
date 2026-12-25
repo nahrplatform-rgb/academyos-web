@@ -515,12 +515,12 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
       <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 18 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
-            {t('Reconciled Reports & Privacy Hub', 'مركز التقارير المطابقة وحوكمة الخصوصية')}
+            {t('Reports & Privacy', 'التقارير والخصوصية')}
           </h1>
-          <p style={{ margin: '4px 0 0', fontSize: 13, opacity: 0.78 }}>
+          <p style={{ margin: '4px 0 0', fontSize: 13, opacity: 0.72 }}>
             {t(
-              'Authoritative totals from live EX-21, EX-22, EX-23/30, attendance and evaluation ledgers — never silent zeros or page-only exports.',
-              'إجماليات معتمدة مباشرة من دفاتر الفوترة والرواتب والخطة التجارية والحضور والتقييمات — بلا أصفار مضللة أو تصديرات ناقصة.',
+              'Track payments, coach payroll, attendance, and parent data requests in one place.',
+              'تابع المدفوعات ورواتب المدربين والحضور وطلبات خصوصية أولياء الأمور من مكان واحد.',
             )}
           </p>
         </div>
@@ -538,7 +538,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
               color: tab === 'reports' ? '#fff' : 'inherit',
             }}
           >
-            {t('Reports Hub (6)', 'مركز التقارير (6)')}
+            {t('Reports', 'التقارير')}
           </button>
           <button
             type="button"
@@ -556,7 +556,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
               color: tab === 'privacy' ? '#fff' : 'inherit',
             }}
           >
-            {t('Privacy & Exports (D-015)', 'الخصوصية والتصديرات (D-015)')}
+            {t('Privacy & Data', 'الخصوصية والبيانات')}
           </button>
         </div>
       </header>
@@ -725,7 +725,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                         onClick={() => void openDetail(card.reportId)}
                         style={{ padding: '6px 12px', borderRadius: 7, cursor: 'pointer', fontWeight: 600, fontSize: 12 }}
                       >
-                        {t('View rows & formulas', 'عرض السجلات والمعادلات')}
+                        {t('View report', 'عرض التقرير')}
                       </button>
                       <button
                         type="button"
@@ -739,7 +739,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                         href={drilldownHref(locale, academy, card.reportId)}
                         style={{ fontSize: 12, padding: '6px 10px', textDecoration: 'underline', marginInlineStart: 'auto' }}
                       >
-                        {t('Open ledger →', 'فتح المصدر ←')}
+                        {t('Open page →', 'فتح الصفحة ←')}
                       </Link>
                     </div>
                   </article>
@@ -766,13 +766,10 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
           >
             <div>
               <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
-                {t('8-Scope Academy Export & Retention State', 'تصدير بيانات الأكاديمية (8 نطاقات) وحالة الاحتفاظ')}
+                {t('Export Full Academy Data', 'تصدير بيانات الأكاديمية بالكامل')}
               </h2>
               <p style={{ margin: '4px 0 0', fontSize: 13, opacity: 0.78 }}>
-                {t('Retention state:', 'حالة الاحتفاظ:')}{' '}
-                <strong>{privacy?.retentionState ?? '—'}</strong> ·{' '}
-                {t('Export jobs recorded:', 'مهام التصدير المسجلة:')}{' '}
-                <strong>{privacy?.exportJobs.length ?? 0}</strong>
+                {t('Download players, parents, attendance, schedules, and billing in one archive.', 'نزّل بيانات اللاعبين والأسر والحضور والجداول والفواتير في ملف واحد.')}
               </p>
             </div>
             <Link
@@ -787,41 +784,15 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                 fontSize: 13,
               }}
             >
-              {t('Run 8-Scope Academy Export', 'تشغيل تصدير 8 نطاقات')}
+              {t('Export Academy Data', 'تصدير البيانات')}
             </Link>
-          </div>
-
-          <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
-            <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 10px' }}>
-              {t('Per-Subsystem Privacy & Erasure Inventory (D-015)', 'جرد الخصوصية والحذف حسب كل نظام فرعي (D-015)')}
-            </h2>
-            {privacyLoading && !privacy ? (
-              <p style={{ opacity: 0.75 }}>{t('Loading privacy inventory…', 'جارٍ تحميل جرد الخصوصية…')}</p>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
-                {(privacy?.subsystems ?? []).map(sub => (
-                  <div
-                    key={sub.id}
-                    style={{ padding: 12, borderRadius: 8, border: '1px solid var(--border, rgba(148,163,184,0.25))' }}
-                  >
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>{ar ? sub.label.ar : sub.label.en}</div>
-                    <div style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}>
-                      {ar ? sub.dataClasses.ar : sub.dataClasses.en}
-                    </div>
-                    <div style={{ fontSize: 12, marginTop: 6, opacity: 0.9 }}>
-                      <strong>{t('Boundary:', 'حد الحذف:')}</strong> {ar ? sub.erasureBoundary.ar : sub.erasureBoundary.en}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
           <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
               <div>
                 <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
-                  {t('Guardian Privacy Requests Queue (EX-26)', 'قائمة مراجعة طلبات خصوصية أولياء الأمور (EX-26)')}
+                  {t('Parent Privacy Requests', 'طلبات خصوصية أولياء الأمور')}
                 </h2>
                 <p style={{ margin: '4px 0 0', fontSize: 12, opacity: 0.75 }}>
                   {t('Total:', 'الإجمالي:')} <strong>{privacy?.requestCounts?.total ?? 0}</strong> ·{' '}
@@ -840,17 +811,17 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
             </div>
 
             {!privacy?.durableEnabled && privacy && (
-              <p style={{ fontSize: 12, color: '#f59e0b', margin: '0 0 10px' }}>
+              <p style={{ fontSize: 12, opacity: 0.75, margin: '0 0 10px' }}>
                 {t(
-                  'Durable privacy request tables (20261225144000_ex26_privacy_requests.sql) are not yet applied on this environment.',
-                  'جداول طلبات الخصوصية الدائمة لم تُطبق بعد على قاعدة بيانات هذه البيئة.',
+                  'Parent request tracking will activate once the database update is applied.',
+                  'سيتم تفعيل سجل طلبات أولياء الأمور فور تطبيق تحديث قاعدة البيانات.',
                 )}
               </p>
             )}
 
             {(privacy?.requests ?? []).length === 0 ? (
               <p style={{ opacity: 0.72, fontSize: 13 }}>
-                {t('No guardian privacy requests submitted yet.', 'لا توجد طلبات خصوصية مقدمة من أولياء الأمور بعد.')}
+                {t('No parent privacy requests right now.', 'لا توجد طلبات خصوصية من أولياء الأمور حالياً.')}
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -882,7 +853,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                       onClick={() => openPrivacyRequest(req)}
                       style={{ padding: '6px 12px', borderRadius: 7, fontWeight: 600, fontSize: 12, cursor: 'pointer' }}
                     >
-                      {t('Review & Verify Subsystems', 'مراجعة وتوثيق الأنظمة')}
+                      {t('Review request', 'مراجعة الطلب')}
                     </button>
                   </div>
                 ))}
@@ -892,12 +863,12 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
 
           <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 10px' }}>
-              {t('Guardian Authority & Visibility Audit (C2 / C4 + Payer)', 'تدقيق صلاحيات ورؤية أولياء الأمور (C2 / C4 + الدفع)')}
+              {t('Parent Access & Permissions', 'صلاحيات أولياء الأمور')}
             </h2>
             <p style={{ fontSize: 12, opacity: 0.75, margin: '0 0 10px' }}>
               {t(
-                'Guardians can export their own verified child-scoped records and submit tracked privacy requests at /guardian/privacy.',
-                'يمكن لأولياء الأمور تصدير سجلات أبنائهم الموثقة وتقديم طلبات الخصوصية المتتابعة عبر /guardian/privacy.',
+                'Overview of what each linked parent can see and pay for.',
+                'ملخص سريع لما يمكن لكل ولي أمر مرتبط الاطلاع عليه أو دفعه.',
               )}
             </p>
             <div style={{ overflowX: 'auto' }}>
@@ -908,19 +879,19 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                       {t('Player', 'اللاعب')}
                     </th>
                     <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
-                      {t('Guardian', 'ولي الأمر')}
+                      {t('Parent', 'ولي الأمر')}
                     </th>
                     <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
-                      {t('State', 'الحالة')}
+                      {t('Status', 'الحالة')}
                     </th>
                     <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
-                      {t('Training (C2)', 'التدريب (C2)')}
+                      {t('Schedule', 'الجدول')}
                     </th>
                     <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
-                      {t('Progress (C4)', 'التطور (C4)')}
+                      {t('Progress', 'التقييمات')}
                     </th>
                     <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
-                      {t('Payer', 'الدفع')}
+                      {t('Billing', 'الفواتير')}
                     </th>
                   </tr>
                 </thead>
@@ -928,7 +899,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                   {(privacy?.guardianLinks ?? []).length === 0 ? (
                     <tr>
                       <td colSpan={6} style={{ padding: 12, opacity: 0.7 }}>
-                        {t('No guardian links found.', 'لا توجد روابط أولياء أمور.')}
+                        {t('No linked parents found.', 'لا يوجد أولياء أمور مرتبطون حالياً.')}
                       </td>
                     </tr>
                   ) : (
@@ -938,13 +909,13 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>{g.guardian_name ?? '—'}</td>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>{g.state ?? '—'}</td>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>
-                          {g.training_visibility ? t('Granted', 'ممنوحة') : t('No', 'لا')}
+                          {g.training_visibility ? t('Yes', 'نعم') : t('No', 'لا')}
                         </td>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>
-                          {g.development_visibility ? t('Granted', 'ممنوحة') : t('No', 'لا')}
+                          {g.development_visibility ? t('Yes', 'نعم') : t('No', 'لا')}
                         </td>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>
-                          {g.payer_authority ? t('Granted', 'ممنوحة') : t('No', 'لا')}
+                          {g.payer_authority ? t('Yes', 'نعم') : t('No', 'لا')}
                         </td>
                       </tr>
                     ))
@@ -953,6 +924,23 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
               </table>
             </div>
           </div>
+
+          <details style={{ padding: 14, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
+            <summary style={{ fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+              {t('Where academy data is stored (compliance reference)', 'أين تُحفظ بيانات الأكاديمية (مرجع الامتثال)')}
+            </summary>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10, marginTop: 12 }}>
+              {(privacy?.subsystems ?? []).map(sub => (
+                <div
+                  key={sub.id}
+                  style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border, rgba(148,163,184,0.22))', fontSize: 12 }}
+                >
+                  <div style={{ fontWeight: 700 }}>{ar ? sub.label.ar : sub.label.en}</div>
+                  <div style={{ opacity: 0.8, marginTop: 4 }}>{ar ? sub.erasureBoundary.ar : sub.erasureBoundary.en}</div>
+                </div>
+              ))}
+            </div>
+          </details>
         </section>
       )}
 
@@ -986,8 +974,10 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
             </div>
 
             {activeDetail.metricDefinitions.length > 0 && (
-              <div style={{ fontSize: 12, padding: 10, borderRadius: 8, background: 'rgba(148,163,184,0.08)' }}>
-                <strong>{t('Metric definitions:', 'تعريفات المؤشرات:')}</strong>
+              <details style={{ fontSize: 12, padding: 10, borderRadius: 8, background: 'rgba(148,163,184,0.08)' }}>
+                <summary style={{ fontWeight: 600, cursor: 'pointer' }}>
+                  {t('How these numbers are calculated', 'كيف تُحسب هذه الأرقام')}
+                </summary>
                 <ul style={{ margin: '6px 0 0', paddingInlineStart: 18 }}>
                   {activeDetail.metricDefinitions.map(d => (
                     <li key={d.key}>
@@ -995,7 +985,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             )}
 
             <div style={{ overflowX: 'auto' }}>

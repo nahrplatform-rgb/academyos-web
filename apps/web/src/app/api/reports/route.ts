@@ -404,83 +404,113 @@ async function fetchCommercialPlan(
   try {
     const [ctx, expCtx] = await Promise.all([
       rpc(client, 'x23_context_v1', { a: academy, v: 'owner' }) as Promise<{
-        subscription?: { status?: string; plan?: string; plan_name?: string; period_end?: string; retention_state?: string } | null;
-        invoices?: Array<{
+        subscription?: {
+          status?: string;
+          plan?: string;
+          planVersion?: number;
+          price?: number;
+          periodStart?: string;
+          periodEnd?: string;
+        } | null;
+        invoice?: {
           id: string;
           amount?: number;
-          issued_on?: string;
-          due_on?: string;
-          status?: string;
-          period_start?: string;
-          period_end?: string;
+          paid?: number;
+          balance?: number;
+          issuedOn?: string;
+          due?: string;
+          periodStart?: string;
+          periodEnd?: string;
+        } | null;
+        claims?: Array<{
+          id: string;
+          amount?: number;
+          reference?: string;
+          state?: string;
+          submittedOn?: string;
         }>;
-        settlements?: Array<{ id: string; invoice_id?: string; amount?: number; confirmed_at?: string }>;
-        refunds?: Array<{ id: string; amount?: number; status?: string; method?: string; created_at?: string }>;
       }>,
       rpc(client, 'x23_context_v1', { a: academy, v: 'owner_export_status' }).catch(() => null) as Promise<{
         retention?: { state?: string } | null;
-        exports?: Array<{ id: string; status?: string; scopes?: string[]; created_at?: string; expires_at?: string }>;
+        exports?: Array<{ id: string; status?: string; scopes?: string[]; createdAt?: string; expiresAt?: string }>;
       } | null>,
     ]);
 
-    const invoices = Array.isArray(ctx?.invoices) ? ctx.invoices : [];
-    const settlements = Array.isArray(ctx?.settlements) ? ctx.settlements : [];
-    const refunds = Array.isArray(ctx?.refunds) ? ctx.refunds : [];
+    const sub = ctx?.subscription ?? null;
+    const inv = ctx?.invoice ?? null;
+    const claims = Array.isArray(ctx?.claims) ? ctx.claims : [];
     const exportsList = Array.isArray(expCtx?.exports) ? expCtx.exports : [];
 
-    const totalInvoicedMinor = invoices.reduce((s, i) => s + Number(i.amount ?? 0), 0);
-    const totalSettledMinor = settlements.reduce((s, i) => s + Number(i.amount ?? 0), 0);
-    const totalRefundedMinor = refunds.reduce((s, r) => s + Number(r.amount ?? 0), 0);
+    const planLabel = sub?.planVersion ? `Offer v${sub.planVersion}` : sub?.status === 'active' ? 'Active Plan' : '—';
+    const totalInvoicedMinor = Number(inv?.amount ?? 0);
+    const totalSettledMinor =
+      Number(inv?.paid ?? 0) ||
+      claims.filter(c => c.state === 'accepted').reduce((s, c) => s + Number(c.amount ?? 0), 0);
+    const balanceMinor = Number(inv?.balance ?? 0);
 
-    const rows: ReportRow[] = invoices.map(inv => ({
-      invoiceId: inv.id,
-      issuedOn: inv.issued_on ?? '—',
-      dueOn: inv.due_on ?? '—',
-      periodStart: inv.period_start ?? '—',
-      periodEnd: inv.period_end ?? '—',
-      amountMinor: Number(inv.amount ?? 0),
-      status: inv.status ?? 'issued',
-    }));
+    const rows: ReportRow[] = [];
+    if (inv) {
+      rows.push({
+        invoiceId: inv.id,
+        issuedOn: inv.issuedOn ?? '—',
+        dueOn: inv.due ?? '—',
+        periodStart: inv.periodStart ?? '—',
+        periodEnd: inv.periodEnd ?? '—',
+        amountMinor: Number(inv.amount ?? 0),
+        status: balanceMinor === 0 ? 'paid' : 'open',
+      });
+    }
+    for (const c of claims) {
+      rows.push({
+        invoiceId: c.reference ?? c.id,
+        issuedOn: c.submittedOn ?? '—',
+        dueOn: '—',
+        periodStart: sub?.periodStart ?? '—',
+        periodEnd: sub?.periodEnd ?? '—',
+        amountMinor: Number(c.amount ?? 0),
+        status: c.state ?? 'submitted',
+      });
+    }
 
     return {
       reportId: 'commercial_plan',
-      title: { en: 'Academy Commercial Plan & Exports (EX-23/30)', ar: 'خطة الأكاديمية التجارية والتصديرات (EX-23/30)' },
+      title: { en: 'Academy Subscription', ar: 'اشتراك الأكاديمية' },
       calculationVersion: REPORT_CALCULATION_VERSION,
       asOf,
       timezone,
       dateBasis: {
-        en: 'Full authoritative platform billing ledger and 8-scope export job history (x23_context_v1).',
-        ar: 'دفتر فوترة المنصة المعتمد وسجل مهام التصدير ذات الثمانية نطاقات (x23_context_v1).',
+        en: 'Current subscription plan, invoices, and data exports.',
+        ar: 'الخطة الحالية والفواتير وتصديرات البيانات.',
       },
       period,
       currencyPolicy: {
-        en: 'Platform commercial minor units (1/100).',
-        ar: 'وحدات فرعية تجارية للمنصة (1/100).',
+        en: 'Academy billing currency.',
+        ar: 'عملة فوترة الأكاديمية.',
       },
       metricDefinitions: [
         {
           key: 'totalSettledMinor',
-          label: { en: 'Confirmed settlements', ar: 'التسويات المؤكدة' },
+          label: { en: 'Total paid', ar: 'إجمالي المدفوع' },
           formula: {
-            en: 'Sum of confirmed platform_settlements for this academy.',
-            ar: 'مجموع التسويات المؤكدة لهذه الأكاديمية.',
+            en: 'Confirmed subscription payments for this academy.',
+            ar: 'مدفوعات الاشتراك المؤكدة لهذه الأكاديمية.',
           },
           missingDataRule: {
-            en: 'Derived directly from x23_context_v1.',
-            ar: 'مشتق مباشرة من x23_context_v1.',
+            en: 'Shown directly from your active academy subscription.',
+            ar: 'يظهر مباشرة من اشتراك الأكاديمية النشط.',
           },
         },
       ],
       completeness: { complete: true, pagesFetched: 2, totalRecords: rows.length, truncated: false },
       status: 'ok',
       summary: {
-        planName: ctx?.subscription?.plan_name ?? ctx?.subscription?.plan ?? '—',
-        subscriptionStatus: ctx?.subscription?.status ?? 'none',
-        retentionState: expCtx?.retention?.state ?? ctx?.subscription?.retention_state ?? 'active',
-        invoiceCount: invoices.length,
+        planName: planLabel,
+        subscriptionStatus: sub?.status ?? 'none',
+        retentionState: expCtx?.retention?.state ?? 'active',
+        invoiceCount: (inv ? 1 : 0) + claims.length,
         totalInvoicedMinor,
         totalSettledMinor,
-        totalRefundedMinor,
+        balanceMinor,
         exportJobsCount: exportsList.length,
       },
       rows,
@@ -489,7 +519,7 @@ async function fetchCommercialPlan(
     rethrowIfDenied(err);
     return unavailableEnvelope(
       'commercial_plan',
-      { en: 'Academy Commercial Plan & Exports (EX-23/30)', ar: 'خطة الأكاديمية التجارية والتصديرات (EX-23/30)' },
+      { en: 'Academy Subscription', ar: 'اشتراك الأكاديمية' },
       period,
       timezone,
       asOf,
