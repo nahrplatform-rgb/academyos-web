@@ -7,14 +7,23 @@
 | Phase | 11 |
 | State | in progress |
 | S23 | deferred |
-| Step | 11.7 · Integrated verification |
-| Next action | Inspect the rebuilt Academy Owner portal (`Home`, `Calendar`, `Staff`, `Players`, `Guardians`, `Programs`, `Development`, `Family Billing`, `Trainer Pay`, `Platform Plan`, `Support`, `Gallery`) live on `localhost:3000`, then run focused Playwright verification across EN/AR RTL and Light/Dark before assembling scoped reconciliation packets for Phase 11.8 handoff to EX-26. |
+| Step | 11.7 · Academy Owner UI/UX Refinement & Verification |
+| Next action | Run signed-in EN/AR RTL, Light/Dark, and Mobile/Desktop visual verification on `localhost:3000` for the completed Academy Owner portal (`0b7ef529`), then proceed to Trainer & Guardian portal rebuilds before Phase 11.8 handoff to EX-26. |
 | Branch | main |
-| Base HEAD | 76092e862dabe5a5c1284ea0d15046e17b86a291 |
+| Base HEAD | 0b7ef529 |
 | EX context | EX-26 / MP-B11 |
 | Product SHA256 | 0569a05b42d0079936be238fafeec751565b69b1dddb9ed04c20237efe43a188 |
 | Manifest SHA256 | b2f2b48247e3244f11f8d2184b81f05921c0ce53d39914b76906114ebf44d195 |
 | Experience-review manifest SHA256 | 8e5ec9a6a36a69c6f68a29709f14e38271427f04ec1becc68e77693155034b7b |
+
+## 25 December 2026 · Academy Owner Deep Refinement, 4-Stage Program Workflow & All-in-One Players (`ee85c9d8` → `0b7ef529`)
+
+- **All Academy Owner sub-routes unified & rebuilt natively (`OwnerProgramHubApp`, `OwnerAttendanceHubApp`, `OwnerDatePlanApp`, `OwnerSessionChangeApp`, `OwnerPlayerCardApp`):** Zero legacy fallback pages left on Academy Owner routes (preserving offline `AttendanceWorkspace` at `/attendance/[event]` and onboarding at `/workspace/[academy]`).
+- **4-Stage Interactive Program Workflow (`OwnerProgramHubApp`):** Clickable 4-stage workflow rail (`1. Schedule` → `2. Coach & Roster` → `3. Publish` → `4. Live & Attendance`), smart Next Step banner, null-safe non-ready schedule generation, and clickable session rows opening an inline Session Roster & Coach drawer with >25-player pagination.
+- **Calendar Inline Session Roster & Semantic Colors (`OwnerCalendarApp`):** Semantic sport/status left accent bars, legend, auto-loaded Assigned Coach and Enrolled Players inside the Session Inspector drawer, inline draft coach/roster editing, and >25-player pagination.
+- **All-in-One 4-Tab Player Command Panel (`OwnerPlayersApp`, `OwnerPlayerCardApp`):** Removed dead circular `Full profile` link; unified `Profile`, `Guardians` (inline invite + C2/C4 toggles + retry/revoke/end), `QR Card` (real `<QrPrintCard />` SVG + download/issue/replace/revoke), and `Billing` inside one drawer with `?player=` deep-link support beyond page 1.
+- **Attendance & QR + Zero Console Errors (`OwnerAttendanceHubApp`, `workspace/[academy]/layout.tsx`, `workspace-runtime.tsx`):** Added live `<QrCamera />` scanner toggle + unified `<TrainerArrivalPanel />` (coach QR cards, arrivals, payroll coverage verification); moved `<AppearancePaint />` from client `WorkspaceRuntime` to server `layout.tsx` to eliminate React 19's `<script>` console error.
+- **Static & Build Verification (`0b7ef529`):** 0 undefined `--ao-*` CSS variables (`41/41`), 0 undefined `.ao-*` classes (`161/161`), `cd apps/web && npm run typecheck` (0 errors), `cd apps/web && npm run build` (exit 0, 15/15 static pages). All commits remain local-only on `main` (not pushed). Live signed-in browser sweep pending Owner sign-in on `localhost:3000`.
 
 ## 25 December 2026 · Complete Ground-Up Academy Owner Portal Rebuild (Waves 1–4: `27b5d596` → `76092e86`)
 
