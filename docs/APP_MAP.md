@@ -1,16 +1,16 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T11:11:28+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T11:37:06+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary
 
 | Metric | Count |
 | --- | ---: |
-| Page routes | 50 |
-| API routes | 39 |
-| Components | 111 |
-| Lib modules | 87 |
+| Page routes | 52 |
+| API routes | 41 |
+| Components | 113 |
+| Lib modules | 88 |
 | SQL functions (active / total) | 329 / 329 |
 | SQL functions referenced by app | 177 |
 
@@ -18,9 +18,9 @@
 
 | Portal | Routes |
 | --- | ---: |
-| Academy Owner | 24 |
+| Academy Owner | 25 |
 | Auth / Onboarding | 4 |
-| Guardian | 8 |
+| Guardian | 9 |
 | Platform Owner | 2 |
 | Prepared / Offline | 2 |
 | Public / Other | 3 |
@@ -54,6 +54,7 @@
 | `/[locale]/workspace/[academy]/programs/[program]/[day]/change` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/plan` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/publish` | — | — | 0 |
+| `/[locale]/workspace/[academy]/reports` | OwnerReportsApp | privacy, reports | 12 |
 | `/[locale]/workspace/[academy]/staff` | OwnerStaffApp | billing, development, experience, guardians (+5) | 74 |
 | `/[locale]/workspace/[academy]/support` | OwnerSupportApp | billing, development, experience, guardians (+5) | 74 |
 | `/[locale]/workspace/[academy]/trainer-compensation` | OwnerTrainerPayApp | billing, development, experience, guardians (+6) | 89 |
@@ -77,6 +78,7 @@
 | `/[locale]/workspace/[academy]/guardian/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 77 |
 | `/[locale]/workspace/[academy]/guardian/development` | — | — | 0 |
 | `/[locale]/workspace/[academy]/guardian/home` | experience-workspace | billing, development, experience, guardians (+7) | 77 |
+| `/[locale]/workspace/[academy]/guardian/privacy` | guardian-privacy-workspace | privacy | 7 |
 | `/[locale]/workspace/[academy]/guardian/training` | — | — | 0 |
 | `/[locale]/workspace/[academy]/players/[player]/guardians` | OwnerPlayerGuardiansApp | billing, development, experience, guardians (+5) | 74 |
 
@@ -146,6 +148,7 @@
 | `/api/platform-commerce-webhook` | POST | — | 0 | 0 |
 | `/api/platform-commerce/billing-notification-test` | POST | — | 1 | 0 |
 | `/api/platform-commerce/demo-verification` | POST | demo_request_verification | 1 | 2 |
+| `/api/privacy` | POST | build_request_packet, export_csv, guardian_context, guardian_export, hub_overview (+7) | 7 | 4 |
 | `/api/program-planning` | POST | candidates, change, context, create, list (+2) | 6 | 2 |
 | `/api/programs` | POST | create, dates, list, preview, read (+2) | 7 | 37 |
 | `/api/publication` | POST | change, context, create, dates, jobs (+4) | 9 | 2 |
@@ -153,6 +156,7 @@
 | `/api/register-dispatch` | POST | history, mark, reconcile, register, roster | 13 | 1 |
 | `/api/register-download` | POST | manifest, page | 6 | 4 |
 | `/api/register-key` | POST | prepare, recover | 2 | 4 |
+| `/api/reports` | POST | attendance_exceptions, build_request_packet, churn_risk, commercial_plan, evaluations (+13) | 8 | 2 |
 | `/api/session-changes` | POST | read, reconcile, review, save | 4 | 2 |
 | `/api/setup/email` | POST | — | 0 | 0 |
 | `/api/setup/verify` | GET,POST | — | 0 | 0 |

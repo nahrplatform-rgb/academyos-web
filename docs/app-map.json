@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-25T11:11:28+00:00",
+  "generated_at": "2026-12-25T11:37:06+00:00",
   "summary": {
-    "routes": 50,
+    "routes": 52,
     "portals": {
-      "Academy Owner": 24,
+      "Academy Owner": 25,
       "Auth / Onboarding": 4,
-      "Guardian": 8,
+      "Guardian": 9,
       "Platform Owner": 2,
       "Prepared / Offline": 2,
       "Public / Other": 3,
       "Trainer": 5,
       "Workspace Hub": 2
     },
-    "api_routes": 39,
-    "components": 111,
-    "lib_modules": 87,
+    "api_routes": 41,
+    "components": 113,
+    "lib_modules": 88,
     "sql_functions_total": 329,
     "sql_functions_active": 329,
     "sql_functions_referenced": 177,
@@ -2186,6 +2186,44 @@
         "x21_workspace_transfer_v1"
       ]
     },
+    "/[locale]/workspace/[academy]/guardian/privacy": {
+      "route": "/[locale]/workspace/[academy]/guardian/privacy",
+      "portal": "Guardian",
+      "file": "apps/web/src/app/[locale]/workspace/[academy]/guardian/privacy/page.tsx",
+      "direct_components": [
+        "components/guardian-privacy-workspace.tsx"
+      ],
+      "all_components": [
+        "components/guardian-privacy-workspace.tsx",
+        "components/ui/toast.tsx"
+      ],
+      "api_calls": [
+        "/api/privacy"
+      ],
+      "actions": [
+        "build_request_packet",
+        "export_csv",
+        "guardian_context",
+        "guardian_export",
+        "hub_overview",
+        "last_month",
+        "owner_privacy_overview",
+        "report_detail",
+        "this_month",
+        "this_week",
+        "this_year",
+        "today"
+      ],
+      "rpcs": [
+        "b11_links_v1",
+        "e14_family_list_v1",
+        "e14_links_v1",
+        "f21_grants_v1",
+        "f21_statement_v1",
+        "g3_owner_list_v1",
+        "x23_context_v1"
+      ]
+    },
     "/[locale]/workspace/[academy]/guardian/training": {
       "route": "/[locale]/workspace/[academy]/guardian/training",
       "portal": "Guardian",
@@ -2871,6 +2909,57 @@
       "api_calls": [],
       "actions": [],
       "rpcs": []
+    },
+    "/[locale]/workspace/[academy]/reports": {
+      "route": "/[locale]/workspace/[academy]/reports",
+      "portal": "Academy Owner",
+      "file": "apps/web/src/app/[locale]/workspace/[academy]/reports/page.tsx",
+      "direct_components": [
+        "components/owner/OwnerReportsApp.tsx"
+      ],
+      "all_components": [
+        "components/owner/OwnerDrawer.tsx",
+        "components/owner/OwnerReportsApp.tsx",
+        "components/ui/toast.tsx"
+      ],
+      "api_calls": [
+        "/api/privacy",
+        "/api/reports"
+      ],
+      "actions": [
+        "attendance_exceptions",
+        "build_request_packet",
+        "churn_risk",
+        "commercial_plan",
+        "evaluations",
+        "export_csv",
+        "family_billing",
+        "guardian_context",
+        "guardian_export",
+        "hub_overview",
+        "last_month",
+        "owner_privacy_overview",
+        "report_detail",
+        "this_month",
+        "this_week",
+        "this_year",
+        "today",
+        "trainer_payroll"
+      ],
+      "rpcs": [
+        "b11_links_v1",
+        "c12_list_v1",
+        "c22_context_v1",
+        "e14_family_list_v1",
+        "e14_links_v1",
+        "e14_queue_v1",
+        "f21_grants_v1",
+        "f21_statement_v1",
+        "g3_owner_list_v1",
+        "x15_owner_calendar_v1",
+        "x15_owner_home_v1",
+        "x23_context_v1"
+      ]
     },
     "/[locale]/workspace/[academy]/staff": {
       "route": "/[locale]/workspace/[academy]/staff",
@@ -5059,6 +5148,56 @@
         "apps/web/src/components/demo-conversion-flow.tsx"
       ]
     },
+    "/api/privacy": {
+      "route": "/api/privacy",
+      "file": "apps/web/src/app/api/privacy/route.ts",
+      "methods": [
+        "POST"
+      ],
+      "imports": [
+        "lib/config.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts",
+        "lib/reports-privacy.ts"
+      ],
+      "lib_deps": [
+        "lib/config.ts",
+        "lib/experience-format.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts",
+        "lib/onboarding.ts",
+        "lib/reports-privacy.ts"
+      ],
+      "actions": [
+        "build_request_packet",
+        "export_csv",
+        "guardian_context",
+        "guardian_export",
+        "hub_overview",
+        "last_month",
+        "owner_privacy_overview",
+        "report_detail",
+        "this_month",
+        "this_week",
+        "this_year",
+        "today"
+      ],
+      "rpcs": [
+        "b11_links_v1",
+        "e14_family_list_v1",
+        "e14_links_v1",
+        "f21_grants_v1",
+        "f21_statement_v1",
+        "g3_owner_list_v1",
+        "x23_context_v1"
+      ],
+      "callers": [
+        "/[locale]/workspace/[academy]/guardian/privacy",
+        "/[locale]/workspace/[academy]/reports",
+        "apps/web/src/components/guardian-privacy-workspace.tsx",
+        "apps/web/src/components/owner/OwnerReportsApp.tsx"
+      ]
+    },
     "/api/program-planning": {
       "route": "/api/program-planning",
       "file": "apps/web/src/app/api/program-planning/route.ts",
@@ -5393,6 +5532,61 @@
         "/prepared-register",
         "/prepared-workspace",
         "apps/web/src/lib/owner-register-pilot.ts"
+      ]
+    },
+    "/api/reports": {
+      "route": "/api/reports",
+      "file": "apps/web/src/app/api/reports/route.ts",
+      "methods": [
+        "POST"
+      ],
+      "imports": [
+        "lib/config.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts",
+        "lib/reports-privacy.ts"
+      ],
+      "lib_deps": [
+        "lib/config.ts",
+        "lib/experience-format.ts",
+        "lib/onboarding-gateway.ts",
+        "lib/onboarding-server.ts",
+        "lib/onboarding.ts",
+        "lib/reports-privacy.ts"
+      ],
+      "actions": [
+        "attendance_exceptions",
+        "build_request_packet",
+        "churn_risk",
+        "commercial_plan",
+        "evaluations",
+        "export_csv",
+        "family_billing",
+        "guardian_context",
+        "guardian_export",
+        "hub_overview",
+        "last_month",
+        "owner_privacy_overview",
+        "report_detail",
+        "this_month",
+        "this_week",
+        "this_year",
+        "today",
+        "trainer_payroll"
+      ],
+      "rpcs": [
+        "c12_list_v1",
+        "c22_context_v1",
+        "e14_queue_v1",
+        "f21_grants_v1",
+        "f21_statement_v1",
+        "x15_owner_calendar_v1",
+        "x15_owner_home_v1",
+        "x23_context_v1"
+      ],
+      "callers": [
+        "/[locale]/workspace/[academy]/reports",
+        "apps/web/src/components/owner/OwnerReportsApp.tsx"
       ]
     },
     "/api/session-changes": {
@@ -6165,6 +6359,25 @@
         "/prepared-workspace"
       ]
     },
+    "components/guardian-privacy-workspace.tsx": {
+      "path": "apps/web/src/components/guardian-privacy-workspace.tsx",
+      "imports": [
+        "components/ui/toast.tsx",
+        "lib/reports-privacy.ts"
+      ],
+      "api_calls": [
+        "/api/privacy"
+      ],
+      "rpcs": [],
+      "actions": [
+        "build_request_packet",
+        "guardian_context",
+        "guardian_export"
+      ],
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/guardian/privacy"
+      ]
+    },
     "components/guardian-training-workspace.tsx": {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
       "imports": [
@@ -6495,6 +6708,7 @@
         "/[locale]/workspace/[academy]/players",
         "/[locale]/workspace/[academy]/players/[player]/guardians",
         "/[locale]/workspace/[academy]/programs",
+        "/[locale]/workspace/[academy]/reports",
         "/[locale]/workspace/[academy]/staff",
         "/[locale]/workspace/[academy]/support",
         "/[locale]/workspace/[academy]/trainer-compensation"
@@ -6693,6 +6907,34 @@
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/programs"
+      ]
+    },
+    "components/owner/OwnerReportsApp.tsx": {
+      "path": "apps/web/src/components/owner/OwnerReportsApp.tsx",
+      "imports": [
+        "components/owner/OwnerDrawer.tsx",
+        "components/ui/toast.tsx",
+        "lib/reports-privacy.ts"
+      ],
+      "api_calls": [
+        "/api/privacy",
+        "/api/reports"
+      ],
+      "rpcs": [],
+      "actions": [
+        "attendance_exceptions",
+        "churn_risk",
+        "commercial_plan",
+        "evaluations",
+        "export_csv",
+        "family_billing",
+        "hub_overview",
+        "owner_privacy_overview",
+        "report_detail",
+        "trainer_payroll"
+      ],
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/reports"
       ]
     },
     "components/owner/OwnerSessionChangeApp.tsx": {
@@ -7911,10 +8153,12 @@
         "/[locale]/workspace/[academy]/development",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/billing",
+        "/[locale]/workspace/[academy]/guardian/privacy",
         "/[locale]/workspace/[academy]/platform-plan",
         "/[locale]/workspace/[academy]/players",
         "/[locale]/workspace/[academy]/players/[player]/guardians",
         "/[locale]/workspace/[academy]/programs",
+        "/[locale]/workspace/[academy]/reports",
         "/[locale]/workspace/[academy]/staff",
         "/[locale]/workspace/[academy]/support",
         "/[locale]/workspace/[academy]/trainer",
@@ -9333,6 +9577,29 @@
       "rpcs": [],
       "actions": []
     },
+    "lib/reports-privacy.ts": {
+      "path": "apps/web/src/lib/reports-privacy.ts",
+      "imports": [
+        "lib/experience-format.ts",
+        "lib/onboarding.ts"
+      ],
+      "api_calls": [],
+      "rpcs": [],
+      "actions": [
+        "build_request_packet",
+        "export_csv",
+        "guardian_context",
+        "guardian_export",
+        "hub_overview",
+        "last_month",
+        "owner_privacy_overview",
+        "report_detail",
+        "this_month",
+        "this_week",
+        "this_year",
+        "today"
+      ]
+    },
     "lib/session-changes.ts": {
       "path": "apps/web/src/lib/session-changes.ts",
       "imports": [],
@@ -9789,6 +10056,7 @@
       "dropped_in": null,
       "callers": [
         "api:/api/guardian-training",
+        "api:/api/privacy",
         "lib:apps/web/src/lib/guardian-training.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -9931,6 +10199,7 @@
       "callers": [
         "api:/api/attendance",
         "api:/api/register-dispatch",
+        "api:/api/reports",
         "lib:apps/web/src/lib/corrections.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -10019,6 +10288,7 @@
       ],
       "dropped_in": null,
       "callers": [
+        "api:/api/reports",
         "api:/api/trainer-compensation",
         "lib:apps/web/src/lib/onboarding-gateway.ts",
         "lib:apps/web/src/lib/trainer-compensation.ts"
@@ -10250,6 +10520,7 @@
       "dropped_in": null,
       "callers": [
         "api:/api/development",
+        "api:/api/privacy",
         "lib:apps/web/src/lib/development.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -10298,6 +10569,7 @@
       "dropped_in": null,
       "callers": [
         "api:/api/development",
+        "api:/api/privacy",
         "lib:apps/web/src/lib/development.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -10336,6 +10608,7 @@
       "dropped_in": null,
       "callers": [
         "api:/api/development",
+        "api:/api/reports",
         "lib:apps/web/src/lib/development.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -10497,6 +10770,8 @@
       ],
       "dropped_in": null,
       "callers": [
+        "api:/api/privacy",
+        "api:/api/reports",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
@@ -10572,6 +10847,8 @@
       "dropped_in": null,
       "callers": [
         "api:/api/billing",
+        "api:/api/privacy",
+        "api:/api/reports",
         "lib:apps/web/src/lib/billing.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -10692,6 +10969,7 @@
       "callers": [
         "api:/api/guardians",
         "api:/api/jobs/guardians",
+        "api:/api/privacy",
         "lib:apps/web/src/lib/guardians.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -12331,6 +12609,7 @@
       "dropped_in": null,
       "callers": [
         "api:/api/experience",
+        "api:/api/reports",
         "lib:apps/web/src/lib/experience-projections.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -12345,6 +12624,7 @@
       "dropped_in": null,
       "callers": [
         "api:/api/experience",
+        "api:/api/reports",
         "lib:apps/web/src/lib/experience-projections.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -12703,6 +12983,8 @@
       "dropped_in": null,
       "callers": [
         "api:/api/platform-commerce",
+        "api:/api/privacy",
+        "api:/api/reports",
         "lib:apps/web/src/lib/onboarding-gateway.ts",
         "lib:apps/web/src/lib/platform-commerce.ts",
         "lib:apps/web/src/lib/platform-prepaid.ts"
