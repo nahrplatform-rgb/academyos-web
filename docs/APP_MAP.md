@@ -1,6 +1,6 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T18:11:46+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T19:07:46+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary
@@ -11,8 +11,8 @@
 | API routes | 43 |
 | Components | 116 |
 | Lib modules | 90 |
-| SQL functions (active / total) | 367 / 367 |
-| SQL functions referenced by app | 210 |
+| SQL functions (active / total) | 369 / 369 |
+| SQL functions referenced by app | 212 |
 
 ### Routes by Portal
 
@@ -33,68 +33,68 @@
 
 | Route | Direct Components | API Calls | RPCs |
 | --- | --- | --- | ---: |
-| `/[locale]/workspace/[academy]/attendance/[event]` | attendance-workspace | attendance, billing, development, experience (+8) | 96 |
+| `/[locale]/workspace/[academy]/attendance/[event]` | attendance-workspace | attendance, billing, development, experience (+8) | 98 |
 | `/[locale]/workspace/[academy]/attendance/corrections` | — | — | 0 |
 | `/[locale]/workspace/[academy]/attendance/scan` | — | — | 0 |
 | `/[locale]/workspace/[academy]/attendance/settings` | — | — | 0 |
-| `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, billing-desk, development, experience (+6) | 94 |
-| `/[locale]/workspace/[academy]/calendar` | OwnerCalendarApp | billing, development, experience, guardians (+8) | 90 |
-| `/[locale]/workspace/[academy]/class-media/[event]` | class-media-workspace | billing, class-media, development, experience (+6) | 86 |
+| `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, billing-desk, development, experience (+6) | 96 |
+| `/[locale]/workspace/[academy]/calendar` | OwnerCalendarApp | billing, development, experience, guardians (+8) | 92 |
+| `/[locale]/workspace/[academy]/class-media/[event]` | class-media-workspace | billing, class-media, development, experience (+6) | 88 |
 | `/[locale]/workspace/[academy]/commercial` | — | — | 0 |
-| `/[locale]/workspace/[academy]/development` | OwnerDevelopmentApp | billing, development, experience, guardians (+5) | 81 |
+| `/[locale]/workspace/[academy]/development` | OwnerDevelopmentApp | billing, development, experience, guardians (+5) | 83 |
 | `/[locale]/workspace/[academy]/gallery` | OwnerGalleryApp | class-media | 5 |
-| `/[locale]/workspace/[academy]/home` | OwnerHomeApp | billing, development, experience, guardians (+6) | 87 |
-| `/[locale]/workspace/[academy]/platform-plan` | OwnerPlatformPlanApp | billing, development, experience, guardians (+6) | 104 |
-| `/[locale]/workspace/[academy]/players` | OwnerPlayersApp | billing, billing-desk, development, experience (+7) | 102 |
+| `/[locale]/workspace/[academy]/home` | OwnerHomeApp | billing, development, experience, guardians (+6) | 89 |
+| `/[locale]/workspace/[academy]/platform-plan` | OwnerPlatformPlanApp | billing, development, experience, guardians (+6) | 106 |
+| `/[locale]/workspace/[academy]/players` | OwnerPlayersApp | billing, billing-desk, development, experience (+7) | 104 |
 | `/[locale]/workspace/[academy]/players/[player]` | — | — | 0 |
 | `/[locale]/workspace/[academy]/players/[player]/card` | — | — | 0 |
-| `/[locale]/workspace/[academy]/programs` | OwnerProgramsApp | billing, development, experience, guardians (+5) | 81 |
+| `/[locale]/workspace/[academy]/programs` | OwnerProgramsApp | billing, development, experience, guardians (+5) | 83 |
 | `/[locale]/workspace/[academy]/programs/[program]` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/[day]` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/[day]/change` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/plan` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/publish` | — | — | 0 |
 | `/[locale]/workspace/[academy]/reports` | OwnerReportsApp | privacy, reports | 20 |
-| `/[locale]/workspace/[academy]/staff` | OwnerStaffApp | billing, development, experience, guardians (+5) | 81 |
-| `/[locale]/workspace/[academy]/support` | OwnerSupportApp | billing, development, experience, guardians (+5) | 81 |
-| `/[locale]/workspace/[academy]/trainer-compensation` | OwnerTrainerPayApp | billing, development, experience, guardians (+6) | 96 |
+| `/[locale]/workspace/[academy]/staff` | OwnerStaffApp | billing, development, experience, guardians (+5) | 83 |
+| `/[locale]/workspace/[academy]/support` | OwnerSupportApp | billing, development, experience, guardians (+5) | 83 |
+| `/[locale]/workspace/[academy]/trainer-compensation` | OwnerTrainerPayApp | billing, development, experience, guardians (+6) | 98 |
 
 ### Auth / Onboarding
 
 | Route | Direct Components | API Calls | RPCs |
 | --- | --- | --- | ---: |
-| `/[locale]/invitation` | onboarding-workspace | billing, development, experience, guardians (+6) | 90 |
+| `/[locale]/invitation` | onboarding-workspace | billing, development, experience, guardians (+6) | 92 |
 | `/[locale]/service-setup` | — | — | 0 |
 | `/[locale]/sign-in/[[...sign-in]]` | workspace-shell | appearance | 2 |
-| `/[locale]/trainer-invitation` | trainer-workspace | billing, development, experience, guardians (+5) | 81 |
+| `/[locale]/trainer-invitation` | trainer-workspace | billing, development, experience, guardians (+5) | 83 |
 
 ### Guardian
 
 | Route | Direct Components | API Calls | RPCs |
 | --- | --- | --- | ---: |
-| `/[locale]/guardian-invitation` | guardian-workspace | billing, development, experience, guardians (+5) | 81 |
-| `/[locale]/workspace/[academy]/guardian` | guardian-workspace | billing, development, experience, guardians (+5) | 81 |
-| `/[locale]/workspace/[academy]/guardian/billing` | billing-workspace | billing, billing-desk, development, experience (+6) | 94 |
-| `/[locale]/workspace/[academy]/guardian/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 84 |
+| `/[locale]/guardian-invitation` | guardian-workspace | billing, development, experience, guardians (+5) | 83 |
+| `/[locale]/workspace/[academy]/guardian` | guardian-workspace | billing, development, experience, guardians (+5) | 83 |
+| `/[locale]/workspace/[academy]/guardian/billing` | billing-workspace | billing, billing-desk, development, experience (+6) | 96 |
+| `/[locale]/workspace/[academy]/guardian/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 86 |
 | `/[locale]/workspace/[academy]/guardian/development` | — | — | 0 |
-| `/[locale]/workspace/[academy]/guardian/home` | experience-workspace | billing, development, experience, guardians (+7) | 84 |
+| `/[locale]/workspace/[academy]/guardian/home` | experience-workspace | billing, development, experience, guardians (+7) | 86 |
 | `/[locale]/workspace/[academy]/guardian/privacy` | guardian-privacy-workspace | privacy | 14 |
 | `/[locale]/workspace/[academy]/guardian/training` | — | — | 0 |
-| `/[locale]/workspace/[academy]/players/[player]/guardians` | OwnerPlayerGuardiansApp | billing, development, experience, guardians (+5) | 81 |
+| `/[locale]/workspace/[academy]/players/[player]/guardians` | OwnerPlayerGuardiansApp | billing, development, experience, guardians (+5) | 83 |
 
 ### Platform Owner
 
 | Route | Direct Components | API Calls | RPCs |
 | --- | --- | --- | ---: |
 | `/[locale]/platform` | PlatformAdmissionApp | onboarding, platform-commerce | 32 |
-| `/[locale]/platform/commerce` | PlatformPortalApp | billing, development, experience, guardians (+7) | 104 |
+| `/[locale]/platform/commerce` | PlatformPortalApp | billing, development, experience, guardians (+7) | 106 |
 
 ### Prepared / Offline
 
 | Route | Direct Components | API Calls | RPCs |
 | --- | --- | --- | ---: |
 | `/prepared-register` | prepared-register-startup | experience, register-download, register-key | 15 |
-| `/prepared-workspace` | prepared-workspace-startup | billing, development, experience, guardians (+7) | 89 |
+| `/prepared-workspace` | prepared-workspace-startup | billing, development, experience, guardians (+7) | 91 |
 
 ### Public / Other
 
@@ -108,10 +108,10 @@
 
 | Route | Direct Components | API Calls | RPCs |
 | --- | --- | --- | ---: |
-| `/[locale]/workspace/[academy]/trainer` | trainer-workspace | billing, development, experience, guardians (+5) | 81 |
-| `/[locale]/workspace/[academy]/trainer/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 84 |
-| `/[locale]/workspace/[academy]/trainer/compensation` | trainer-compensation-workspace | billing, development, experience, guardians (+6) | 96 |
-| `/[locale]/workspace/[academy]/trainer/home` | experience-workspace | billing, development, experience, guardians (+7) | 84 |
+| `/[locale]/workspace/[academy]/trainer` | trainer-workspace | billing, development, experience, guardians (+5) | 83 |
+| `/[locale]/workspace/[academy]/trainer/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 86 |
+| `/[locale]/workspace/[academy]/trainer/compensation` | trainer-compensation-workspace | billing, development, experience, guardians (+6) | 98 |
+| `/[locale]/workspace/[academy]/trainer/home` | experience-workspace | billing, development, experience, guardians (+7) | 86 |
 | `/[locale]/workspace/[academy]/trainer/schedule` | — | — | 0 |
 
 ### Workspace Hub
@@ -119,7 +119,7 @@
 | Route | Direct Components | API Calls | RPCs |
 | --- | --- | --- | ---: |
 | `/[locale]/workspace` | confirm-dialog, toast, workspace-chooser-app | onboarding | 14 |
-| `/[locale]/workspace/[academy]` | onboarding-workspace | billing, development, experience, guardians (+6) | 90 |
+| `/[locale]/workspace/[academy]` | onboarding-workspace | billing, development, experience, guardians (+6) | 92 |
 
 ## API Routes → Methods → Actions → RPCs
 
@@ -152,7 +152,7 @@
 | `/api/platform-commerce/demo-verification` | POST | demo_request_verification | 1 | 2 |
 | `/api/privacy` | POST | build_request_packet, export_csv, guardian_context, guardian_export, guardian_list_requests (+14) | 14 | 4 |
 | `/api/program-planning` | POST | candidates, change, context, create, list (+2) | 6 | 2 |
-| `/api/programs` | POST | create, dates, list, preview, read (+5) | 10 | 37 |
+| `/api/programs` | POST | archive, create, dates, delete, list (+7) | 12 | 37 |
 | `/api/publication` | POST | change, context, create, dates, jobs (+4) | 9 | 2 |
 | `/api/qr` | POST | capture, card, card_change, context, reconcile (+3) | 8 | 5 |
 | `/api/register-dispatch` | POST | history, mark, reconcile, register, roster | 13 | 1 |

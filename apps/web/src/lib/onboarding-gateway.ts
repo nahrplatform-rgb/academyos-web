@@ -78,6 +78,8 @@ reads.add("p5_waitlist_list_v1");
 writes.add("t4_update_profile_v1");
 writes.add("t4_reactivate_v1");
 writes.add("p5_update_v1");
+writes.add("p5_archive_v1");
+writes.add("p5_delete_v1");
 writes.add("p5_waitlist_manage_v1");
 reads.add("b21_desk_context_v1");
 reads.add("b21_guardian_proofs_v1");

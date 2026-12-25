@@ -98,6 +98,14 @@ describe('Staff & Programs Editability Validators & Gateway', () => {
       note: 'Prefers evening slot',
     });
     assert.equal(add.rpc, 'p5_waitlist_manage_v1');
+
+    const arch = programsRequest({ action: 'archive', academy: ACADEMY, op: OP, program: PROGRAM, archived: true });
+    assert.equal(arch.rpc, 'p5_archive_v1');
+    assert.equal(arch.mutating, true);
+
+    const del = programsRequest({ action: 'delete', academy: ACADEMY, op: OP, program: PROGRAM });
+    assert.equal(del.rpc, 'p5_delete_v1');
+    assert.equal(del.mutating, true);
     assert.equal(add.mutating, true);
   });
 

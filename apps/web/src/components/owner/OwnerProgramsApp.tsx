@@ -15,9 +15,17 @@ import type {
 } from '@/lib/programs';
 import OwnerDrawer from './OwnerDrawer';
 
+type EnrichedProgram = ProgramRecord & {
+  active?: boolean;
+  archived_at?: string | null;
+  published_count?: number;
+  upcoming_count?: number;
+  can_delete?: boolean;
+};
+
 type ProgramsListPayload = {
   context: ProgramContext;
-  items: ProgramRecord[];
+  items: EnrichedProgram[];
   more: boolean;
 };
 
@@ -79,17 +87,21 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const storageKey = `academyos:owner-programs:${subject}:${academy}`;
 
   const [ctx, setCtx] = useState<ProgramContext | null>(null);
-  const [items, setItems] = useState<ProgramRecord[]>([]);
+  const [items, setItems] = useState<EnrichedProgram[]>([]);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [drawerTab, setDrawerTab] = useState<'sessions' | 'waitlist' | 'settings'>('sessions');
+  const [sessionScope, setSessionScope] = useState<'upcoming' | 'past' | 'all'>('upcoming');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [selectedWindow, setSelectedWindow] = useState(0);
   const [selectedDates, setSelectedDates] = useState<ProgramDate[]>([]);
   const [datesLoading, setDatesLoading] = useState(false);
+  const [listMode, setListMode] = useState<'active' | 'archived'>('active');
   const [search, setSearch] = useState('');
-  const [progFilter, setProgFilter] = useState<'all' | 'ready' | 'preparing' | 'paused'>('all');
+  const [progFilter, setProgFilter] = useState<'all' | 'live' | 'draft' | 'completed'>('all');
 
   // Create program 2-step drawer
   const [createOpen, setCreateOpen] = useState(false);
@@ -339,7 +351,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
     try {
       sessionStorage.setItem(storageKey, JSON.stringify({ op }));
       setPendingOp(op);
-      await programsApi({
+      const created = await programsApi<{ id?: string; program?: { id: string; version: number; state: string } }>({
         action: 'create',
         academy,
         definition: buildDef(),
@@ -349,14 +361,105 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
       });
       sessionStorage.removeItem(storageKey);
       setPendingOp(null);
+      // Auto-advance preparing -> ready so Owner doesn't have to manually click Prepare -> Finalize
+      const createdId = created?.program?.id ?? created?.id;
+      let curVersion = created?.program?.version ?? 1;
+      let curState = created?.program?.state ?? 'preparing';
+      if (createdId && curState === 'preparing') {
+        try {
+          for (let i = 0; i < 30 && curState === 'preparing'; i++) {
+            const stepRes = await programsApi<{ program?: { version: number; state: string }; version?: number; state?: string }>({
+              action: 'step',
+              academy,
+              program: createdId,
+              version: curVersion,
+              step: 'prepare',
+            });
+            curVersion = stepRes?.program?.version ?? stepRes?.version ?? curVersion + 1;
+            curState = stepRes?.program?.state ?? stepRes?.state ?? 'ready';
+          }
+        } catch {
+          // Non-fatal: user can finish generating inside the Program drawer.
+        }
+      }
       setCreateOpen(false);
       setCreateStep(1);
       setProgName('');
       setPreview(null);
-      showToast(t('Program created.', 'تم إنشاء البرنامج.'), 'success');
+      showToast(t('Program created and schedule ready.', 'تم إنشاء البرنامج وتجهيز جدوله.'), 'success');
       await load(false);
+      if (createdId) {
+        setDrawerTab('sessions');
+        void inspectProgram(createdId);
+      }
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['invalid', 'denied', 'conflict', 'quota_exceeded'].includes(code)) {
+        sessionStorage.removeItem(storageKey);
+        setPendingOp(null);
+        showToast(
+          code === 'denied'
+            ? t('Program limit reached or access denied. Archive an old program or check Academy plan.', 'تم الوصول للحد الأقصى للبرامج أو الوصول غير متاح. أرشف برنامجاً قديماً أو راجع خطة الأكاديمية.')
+            : t('Check program dates, schedule rules, and name.', 'تحقق من تواريخ البرنامج وقواعد الجدول والاسم.'),
+          'error',
+        );
+      } else {
+        showToast(t('Program creation did not confirm — check original operation.', 'لم يتأكد إنشاء البرنامج — تحقق من العملية الأصلية.'), 'error');
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleArchiveProgram = async (prog: EnrichedProgram, archived: boolean) => {
+    setBusy(true);
+    try {
+      await programsApi({
+        action: 'archive',
+        academy,
+        op: crypto.randomUUID(),
+        program: prog.id,
+        archived,
+      });
+      setSelectedId(null);
+      setConfirmDeleteId(null);
+      readOwner.invalidatePath('/api/programs');
+      await load(false);
+      showToast(
+        archived ? t('Program archived.', 'تمت أرشفة البرنامج.') : t('Program restored to active.', 'تمت استعادة البرنامج.'),
+        'success',
+      );
     } catch {
-      showToast(t('Program creation did not confirm — check original operation.', 'لم يتأكد إنشاء البرنامج — تحقق من العملية الأصلية.'), 'error');
+      showToast(t('Could not update archive status.', 'تعذر تحديث حالة الأرشفة.'), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteProgramSafe = async (prog: EnrichedProgram) => {
+    setBusy(true);
+    try {
+      const res = await programsApi<{ deleted?: boolean; error?: string }>({
+        action: 'delete',
+        academy,
+        op: crypto.randomUUID(),
+        program: prog.id,
+      });
+      if (res?.error === 'has_history') {
+        showToast(
+          t('This program has attendance, payroll, or published history — archive it instead.', 'هذا البرنامج يحتوي على سجل حضور أو رواتب أو حصص منشورة — أرشفه بدلاً من حذفه.'),
+          'error',
+        );
+        setConfirmDeleteId(null);
+        return;
+      }
+      setSelectedId(null);
+      setConfirmDeleteId(null);
+      readOwner.invalidatePath('/api/programs');
+      await load(false);
+      showToast(t('Unused draft program deleted.', 'تم حذف البرنامج المسودة غير المستخدم.'), 'success');
+    } catch {
+      showToast(t('Could not delete program.', 'تعذر حذف البرنامج.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -381,16 +484,37 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
     setRules(prev => [...prev, { day, start: ruleStart, end: ruleEnd }].sort((a, b) => a.day - b.day));
   };
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const businessStatus = (p: EnrichedProgram): 'archived' | 'completed' | 'live' | 'draft' => {
+    if (p.archived_at || p.active === false) return 'archived';
+    if (p.definition.to < todayIso) return 'completed';
+    if ((p.published_count ?? 0) > 0) return 'live';
+    return 'draft';
+  };
+  const statusMeta = (st: 'archived' | 'completed' | 'live' | 'draft') =>
+    st === 'live'
+      ? { tone: 'ok', label: t('Live', 'مباشر') }
+      : st === 'completed'
+        ? { tone: 'neutral', label: t('Completed', 'مكتمل') }
+        : st === 'archived'
+          ? { tone: 'neutral', label: t('Archived', 'مؤرشف') }
+          : { tone: 'warn', label: t('Draft', 'مسودة') };
+
   const selected = selectedId ? items.find(p => p.id === selectedId) ?? null : null;
-  const readyCount = items.filter(i => i.state === 'ready').length;
-  const prepCount = items.filter(i => i.state === 'preparing' || i.state === 'paused').length;
-  const pausedCount = items.filter(i => i.state === 'paused').length;
+  const activeModeItems = items.filter(p => (listMode === 'archived' ? businessStatus(p) === 'archived' : businessStatus(p) !== 'archived'));
+  const liveCount = items.filter(i => businessStatus(i) === 'live').length;
+  const draftCount = items.filter(i => businessStatus(i) === 'draft').length;
+  const completedCount = items.filter(i => businessStatus(i) === 'completed').length;
+  const archivedCount = items.filter(i => businessStatus(i) === 'archived').length;
   const q = search.trim().toLowerCase();
-  const visibleItems = items.filter(p => {
-    if (q && !`${p.definition.name} ${p.sport_name ?? ''} ${p.sport_name_ar ?? ''} ${p.state}`.toLowerCase().includes(q)) return false;
-    if (progFilter === 'ready') return p.state === 'ready';
-    if (progFilter === 'preparing') return p.state === 'preparing';
-    if (progFilter === 'paused') return p.state === 'paused';
+  const visibleItems = activeModeItems.filter(p => {
+    const st = businessStatus(p);
+    if (q && !`${p.definition.name} ${p.sport_name ?? ''} ${p.sport_name_ar ?? ''} ${st}`.toLowerCase().includes(q)) return false;
+    if (listMode === 'active') {
+      if (progFilter === 'live') return st === 'live';
+      if (progFilter === 'draft') return st === 'draft';
+      if (progFilter === 'completed') return st === 'completed';
+    }
     return true;
   });
   const avatarTones = ['emerald', 'indigo', 'sky', 'amber', 'violet'] as const;
@@ -433,19 +557,24 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
 
       <div className="ao-hero-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
         <div className="ao-kpi ao-kpi--lilac">
-          <span className="ao-kpi-lbl">{t('Loaded programs', 'البرامج المحمّلة')}</span>
-          <div className="ao-kpi-val"><bdi>{items.length}</bdi></div>
+          <span className="ao-kpi-lbl">{t('Active programs', 'البرامج النشطة')}</span>
+          <div className="ao-kpi-val"><bdi>{items.length - archivedCount}</bdi></div>
           <span className="ao-kpi-sub">{ctx?.branch_name ?? '—'}</span>
         </div>
         <div className="ao-kpi ao-kpi--mint">
-          <span className="ao-kpi-lbl">{t('Ready', 'جاهز')}</span>
-          <div className="ao-kpi-val"><bdi>{readyCount}</bdi></div>
-          <span className="ao-kpi-sub">{t('Prepared schedules', 'جداول جاهزة')}</span>
+          <span className="ao-kpi-lbl">{t('Live', 'مباشر')}</span>
+          <div className="ao-kpi-val"><bdi>{liveCount}</bdi></div>
+          <span className="ao-kpi-sub">{t('Published to families', 'منشورة للأسر')}</span>
         </div>
         <div className="ao-kpi ao-kpi--champagne">
-          <span className="ao-kpi-lbl">{t('Preparing / Paused', 'قيد التجهيز')}</span>
-          <div className="ao-kpi-val"><bdi>{prepCount}</bdi></div>
-          <span className="ao-kpi-sub">{t('In progress', 'قيد العمل')}</span>
+          <span className="ao-kpi-lbl">{t('Drafts', 'مسودات')}</span>
+          <div className="ao-kpi-val"><bdi>{draftCount}</bdi></div>
+          <span className="ao-kpi-sub">{t('Ready to staff & publish', 'جاهزة للتعيين والنشر')}</span>
+        </div>
+        <div className="ao-kpi ao-kpi--glacier">
+          <span className="ao-kpi-lbl">{t('Archived', 'مؤرشف')}</span>
+          <div className="ao-kpi-val"><bdi>{archivedCount}</bdi></div>
+          <span className="ao-kpi-sub">{t('History preserved', 'السجل محفوظ')}</span>
         </div>
       </div>
 
@@ -454,17 +583,29 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
       ) : (
         <section className="ao-panel">
           <div className="ao-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
-            <div className="ao-filters" role="group" aria-label={t('Filter programs', 'تصفية البرامج')}>
-              {([
-                ['all', `${t('All', 'الكل')} (${items.length})`],
-                ['ready', `${t('Ready', 'جاهز')} (${readyCount})`],
-                ['preparing', `${t('Preparing', 'قيد التجهيز')} (${items.filter(i => i.state === 'preparing').length})`],
-                ['paused', `${t('Paused', 'متوقف')} (${pausedCount})`],
-              ] as const).map(([k, lbl]) => (
-                <button key={k} type="button" className="ao-fpill" aria-pressed={progFilter === k} onClick={() => setProgFilter(k)}>
-                  {lbl}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <div className="ao-tabs" role="tablist">
+                <button type="button" role="tab" className="ao-tab" aria-selected={listMode === 'active'} onClick={() => setListMode('active')}>
+                  {t('Active', 'نشط')} ({items.length - archivedCount})
                 </button>
-              ))}
+                <button type="button" role="tab" className="ao-tab" aria-selected={listMode === 'archived'} onClick={() => setListMode('archived')}>
+                  {t('Archived', 'مؤرشف')} ({archivedCount})
+                </button>
+              </div>
+              {listMode === 'active' && (
+                <div className="ao-filters" role="group" aria-label={t('Filter programs', 'تصفية البرامج')}>
+                  {([
+                    ['all', `${t('All', 'الكل')} (${items.length - archivedCount})`],
+                    ['live', `${t('Live', 'مباشر')} (${liveCount})`],
+                    ['draft', `${t('Draft', 'مسودة')} (${draftCount})`],
+                    ['completed', `${t('Completed', 'مكتمل')} (${completedCount})`],
+                  ] as const).map(([k, lbl]) => (
+                    <button key={k} type="button" className="ao-fpill" aria-pressed={progFilter === k} onClick={() => setProgFilter(k)}>
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <input
               type="search"
@@ -477,36 +618,52 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
           </div>
 
           {visibleItems.length === 0 ? (
-            <div className="ao-empty">{t('No training programs match your search.', 'لا توجد برامج تدريبية مطابقة للبحث.')}</div>
+            <div className="ao-empty">{t('No training programs match this filter.', 'لا توجد برامج تدريبية مطابقة للتصفية.')}</div>
           ) : (
             <div className="ao-list">
               {visibleItems.map((p, idx) => {
                 const initials = p.definition.name.trim().slice(0, 2).toUpperCase();
                 const tone = avatarTones[idx % avatarTones.length];
+                const st = statusMeta(businessStatus(p));
+                const openPopup = (tab: 'sessions' | 'waitlist' | 'settings' = 'sessions') => {
+                  setDrawerTab(tab);
+                  setConfirmDeleteId(null);
+                  void inspectProgram(p.id);
+                };
                 return (
-                  <div key={p.id} className="ao-row" style={{ cursor: 'default' }}>
-                    <Link
-                      href={`${base}/programs/${p.id}`}
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minInlineSize: 0, textDecoration: 'none', color: 'inherit' }}
-                    >
+                  <div
+                    key={p.id}
+                    className="ao-row"
+                    role="button"
+                    tabIndex={0}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => openPopup('sessions')}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPopup('sessions'); } }}
+                  >
+                    <div className="ao-row-left" style={{ flex: 1, minInlineSize: 0 }}>
                       <span className={`ao-avatar ao-avatar--${tone}`} aria-hidden="true">{initials}</span>
                       <div style={{ minInlineSize: 0 }}>
-                        <div className="ao-row-title"><bdi>{p.definition.name}</bdi></div>
+                        <div className="ao-row-title" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <bdi>{p.definition.name}</bdi>
+                          <span className={`ao-pill ao-pill--${st.tone}`}>{st.label}</span>
+                        </div>
                         <div className="ao-row-sub">
-                          <bdi>{p.definition.from} → {p.definition.to}</bdi> · {p.prepared}/{p.total} {t('sessions', 'حصة')}
+                          <bdi>{p.definition.from} → {p.definition.to}</bdi>
+                          {' · '}{p.published_count ?? 0}/{p.total} {t('live', 'منشورة')}
+                          {p.upcoming_count ? ` · ${p.upcoming_count} ${t('upcoming', 'قادمة')}` : ''}
                           {p.sport_name ? ` · ${ar ? (p.sport_name_ar ?? p.sport_name) : p.sport_name}` : ''}
                         </div>
                       </div>
-                    </Link>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                      <span className={`ao-pill ao-pill--${p.state === 'ready' ? 'ok' : p.state === 'failed' ? 'bad' : 'warn'}`}>
-                        {p.state === 'ready' ? t('Schedule ready', 'الجدول جاهز') : p.state}
-                      </span>
-                      <button type="button" className="ao-btn ao-btn--sm" onClick={() => void inspectProgram(p.id)}>
-                        {t('Preview', 'معاينة')}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+                      <button type="button" className="ao-btn ao-btn--sm" onClick={() => openPopup('sessions')}>
+                        {t('Quick view', 'معاينة')}
+                      </button>
+                      <button type="button" className="ao-btn ao-btn--sm" onClick={() => openPopup('settings')}>
+                        {t('Edit', 'تعديل')}
                       </button>
                       <Link href={`${base}/programs/${p.id}`} className="ao-btn ao-btn--primary ao-btn--sm">
-                        {t('Open →', 'فتح ←')}
+                        {t('Full workflow →', 'المسار الكامل ←')}
                       </Link>
                     </div>
                   </div>
@@ -525,29 +682,87 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
         </section>
       )}
 
-      {/* RIGHT DRAWER: INSPECT PROGRAM */}
+      {/* UNIFIED PROGRAM COMMAND POP-UP */}
       <OwnerDrawer
         open={Boolean(selected)}
-        onClose={() => setSelectedId(null)}
-        eyebrow={t('Program inspector', 'معاينة البرنامج')}
+        onClose={() => { setSelectedId(null); setConfirmDeleteId(null); }}
+        eyebrow={selected ? `${ctx?.branch_name ?? ''} · ${statusMeta(businessStatus(selected)).label}` : t('Program', 'البرنامج')}
         title={selected?.definition.name ?? ''}
         subtitle={selected ? `${selected.definition.from} → ${selected.definition.to}` : undefined}
         dir={ar ? 'rtl' : 'ltr'}
         closeLabel={t('Close', 'إغلاق')}
         footer={selected ? (
           <Link href={`${base}/programs/${selected.id}`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
-            {t('Manage program (Coach, Roster & Publish) →', 'إدارة البرنامج (المدرب، القائمة والنشر) ←')}
+            {t('Open Full Program Workflow (Coach, Roster & Publish) →', 'فتح مسار البرنامج الكامل (المدرب، القائمة والنشر) ←')}
           </Link>
         ) : undefined}
       >
         {selected && (
-          <>
+          <div style={{ display: 'grid', gap: 14 }}>
             <div className="ao-kv-grid">
-              <div className="ao-kv"><div className="ao-kv-k">{t('State', 'الحالة')}</div><div className="ao-kv-v">{selected.state}</div></div>
-              <div className="ao-kv"><div className="ao-kv-k">{t('Sessions', 'الحصص')}</div><div className="ao-kv-v"><bdi>{selected.prepared} / {selected.total}</bdi></div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Status', 'الحالة')}</div><div className="ao-kv-v">{statusMeta(businessStatus(selected)).label}</div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Live / Total', 'منشورة / الكل')}</div><div className="ao-kv-v"><bdi>{selected.published_count ?? 0} / {selected.total}</bdi></div></div>
+              <div className="ao-kv"><div className="ao-kv-k">{t('Upcoming', 'القادمة')}</div><div className="ao-kv-v"><bdi>{selected.upcoming_count ?? 0}</bdi></div></div>
               <div className="ao-kv"><div className="ao-kv-k">{t('Sport', 'الرياضة')}</div><div className="ao-kv-v">{ar ? (selected.sport_name_ar ?? selected.sport_name ?? '—') : (selected.sport_name ?? '—')}</div></div>
-              <div className="ao-kv"><div className="ao-kv-k">{t('Timezone', 'المنطقة الزمنية')}</div><div className="ao-kv-v"><bdi>{selected.timezone}</bdi></div></div>
             </div>
+
+            <div className="ao-tabs" role="tablist">
+              <button type="button" role="tab" className="ao-tab" aria-selected={drawerTab === 'sessions'} onClick={() => setDrawerTab('sessions')}>
+                {t('Sessions', 'الحصص')}
+              </button>
+              <button type="button" role="tab" className="ao-tab" aria-selected={drawerTab === 'waitlist'} onClick={() => setDrawerTab('waitlist')}>
+                {t(`Waitlist (${waitlist.length})`, `الانتظار (${waitlist.length})`)}
+              </button>
+              <button type="button" role="tab" className="ao-tab" aria-selected={drawerTab === 'settings'} onClick={() => setDrawerTab('settings')}>
+                {t('Settings & Archive', 'الإعدادات والأرشفة')}
+              </button>
+            </div>
+
+            {drawerTab === 'sessions' && (
+              <div style={{ display: 'grid', gap: 10 }}>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {(['upcoming', 'past', 'all'] as const).map(sc => (
+                    <button key={sc} type="button" className="ao-fpill" aria-pressed={sessionScope === sc} onClick={() => setSessionScope(sc)}>
+                      {sc === 'upcoming' ? t('Upcoming', 'القادمة') : sc === 'past' ? t('Past', 'السابقة') : t('All', 'الكل')}
+                    </button>
+                  ))}
+                </div>
+                {datesLoading ? (
+                  <div className="ao-skel" style={{ height: 56 }} />
+                ) : (() => {
+                  const filteredDates = selectedDates.filter(d => {
+                    if (sessionScope === 'upcoming') return d.date >= todayIso;
+                    if (sessionScope === 'past') return d.date < todayIso;
+                    return true;
+                  });
+                  if (filteredDates.length === 0) {
+                    return <div className="ao-empty" style={{ padding: 12 }}>{t('No sessions in this view.', 'لا توجد حصص في هذا العرض.')}</div>;
+                  }
+                  return (
+                    <div style={{ display: 'grid', gap: 6 }}>
+                      {filteredDates.map(d => (
+                        <div key={d.date} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 12.5 }}>
+                          <div>
+                            <strong><bdi>{d.date}</bdi></strong> · <bdi>{d.start}–{d.end}</bdi>
+                          </div>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <Link href={`${base}/programs/${selected.id}/${d.date}`} className="ao-btn ao-btn--sm">
+                              {t('Plan', 'تخطيط')}
+                            </Link>
+                            <Link href={`${base}/calendar?view=day&date=${d.date}`} className="ao-btn ao-btn--sm">
+                              {t('Calendar', 'التقويم')}
+                            </Link>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {drawerTab === 'settings' && (
+            <div style={{ display: 'grid', gap: 12 }}>
             <div className="ao-kv" style={{ display: 'grid', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <strong style={{ fontSize: 13 }}>{t('Edit Program', 'تعديل البرنامج')}</strong>
@@ -586,6 +801,39 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
               </button>
             </div>
 
+            <div className="ao-kv" style={{ display: 'grid', gap: 10 }}>
+              <strong style={{ fontSize: 13 }}>{t('Archive & Remove', 'الأرشفة والحذف')}</strong>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {businessStatus(selected) === 'archived' ? (
+                  <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy} onClick={() => void toggleArchiveProgram(selected, false)}>
+                    {t('Restore program', 'استعادة البرنامج')}
+                  </button>
+                ) : (
+                  <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void toggleArchiveProgram(selected, true)}>
+                    {t('Archive program', 'أرشفة البرنامج')}
+                  </button>
+                )}
+                {selected.can_delete ? (
+                  confirmDeleteId === selected.id ? (
+                    <button type="button" className="ao-btn ao-btn--sm" style={{ borderColor: '#dc2626', color: '#dc2626' }} disabled={busy} onClick={() => void deleteProgramSafe(selected)}>
+                      {t('Confirm permanent delete', 'تأكيد الحذف النهائي')}
+                    </button>
+                  ) : (
+                    <button type="button" className="ao-btn ao-btn--sm" style={{ color: '#dc2626' }} disabled={busy} onClick={() => setConfirmDeleteId(selected.id)}>
+                      {t('Delete unused draft', 'حذف المسودة')}
+                    </button>
+                  )
+                ) : (
+                  <span style={{ fontSize: 11.5, color: 'var(--ao-muted)', alignSelf: 'center' }}>
+                    {t('Has published/attendance/payroll history — archive instead of deleting.', 'يحتوي على سجل منشور أو حضور أو رواتب — أرشفه بدلاً من الحذف.')}
+                  </span>
+                )}
+              </div>
+            </div>
+            </div>
+            )}
+
+            {drawerTab === 'waitlist' && (
             <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <strong style={{ fontSize: 13 }}>{t('Waiting List', 'قائمة الانتظار')}</strong>
@@ -671,6 +919,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
                 </div>
               )}
             </div>
+            )}
 
             <div className="ao-kv" style={{ display: 'grid', gap: 6 }}>
               <div className="ao-kv-k">{t('Weekly schedule rules', 'قواعد الجدول الأسبوعي')}</div>
@@ -680,70 +929,6 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
                   <span><bdi>{r.start} – {r.end}</bdi></span>
                 </div>
               ))}
-            </div>
-            <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <div className="ao-kv-k">
-                  {t('Scheduled dates', 'التواريخ المجدولة')} · {t('Window', 'النافذة')} <bdi>{selectedWindow + 1}/{Math.max(selected.windows, 1)}</bdi>
-                </div>
-                {selected.windows > 1 && (
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    <button
-                      type="button"
-                      className="ao-btn ao-btn--sm"
-                      disabled={datesLoading || selectedWindow <= 0}
-                      onClick={() => void inspectProgram(selected.id, selectedWindow - 1)}
-                    >
-                      {ar ? '›' : '‹'}
-                    </button>
-                    <button
-                      type="button"
-                      className="ao-btn ao-btn--sm"
-                      disabled={datesLoading || selectedWindow + 1 >= selected.windows}
-                      onClick={() => void inspectProgram(selected.id, selectedWindow + 1)}
-                    >
-                      {ar ? '‹' : '›'}
-                    </button>
-                  </div>
-                )}
-              </div>
-              {datesLoading ? (
-                <div style={{ display: 'grid', gap: 6 }}>
-                  <div className="ao-skel" style={{ height: 34 }} />
-                  <div className="ao-skel" style={{ height: 34 }} />
-                </div>
-              ) : selectedDates.length === 0 ? (
-                <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>{t('No dates prepared in this window yet.', 'لا توجد تواريخ جاهزة في هذه النافذة بعد.')}</div>
-              ) : (
-                <div style={{ display: 'grid', gap: 6, maxHeight: 240, overflowY: 'auto' }}>
-                  {selectedDates.map(d => (
-                    <Link
-                      key={d.date}
-                      href={`${base}/programs/${selected.id}/${d.date}`}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        padding: '8px 10px',
-                        borderRadius: 9,
-                        border: '1px solid var(--ao-border)',
-                        background: 'var(--ao-surface)',
-                        textDecoration: 'none',
-                        color: 'inherit',
-                        fontSize: 12.5,
-                      }}
-                    >
-                      <div>
-                        <strong style={{ textDecoration: d.canceled ? 'line-through' : undefined }}><bdi>{d.date}</bdi></strong>
-                        <span style={{ color: 'var(--ao-muted)', marginInlineStart: 8 }}><bdi>{d.start}–{d.end}</bdi></span>
-                      </div>
-                      <span className={`ao-pill ${d.canceled ? 'ao-pill--bad' : 'ao-pill--info'}`}>
-                        {d.canceled ? t('Cancelled', 'ملغى') : t('Inspect →', 'معاينة ←')}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
             </div>
             {selected.state !== 'ready' && (
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -759,7 +944,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
                 <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void runStep(selected, 'finalize')}>{t('Finalize', 'إنهاء التجهيز')}</button>
               </div>
             )}
-          </>
+          </div>
         )}
       </OwnerDrawer>
 

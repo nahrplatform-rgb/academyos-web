@@ -73,6 +73,21 @@ export function programsRequest(value: unknown) {
       };
       break;
     }
+    case 'archive': {
+      keys = ['action', 'academy', 'op', 'program', 'archived'];
+      rpc = 'p5_archive_v1';
+      mutating = true;
+      if (typeof b.archived !== 'boolean') throw new ProgramInputError();
+      args = { a, op: id(b.op), program: id(b.program), archived: b.archived };
+      break;
+    }
+    case 'delete': {
+      keys = ['action', 'academy', 'op', 'program'];
+      rpc = 'p5_delete_v1';
+      mutating = true;
+      args = { a, op: id(b.op), program: id(b.program) };
+      break;
+    }
     default: throw new ProgramInputError();
   }
   exact(b, keys); return { rpc, args, mutating };

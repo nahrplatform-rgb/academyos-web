@@ -301,7 +301,7 @@ export default function OwnerProgramHubApp({
     setBusy(true);
     setError('');
     try {
-      await postJson('/api/planning', {
+      const res = await postJson<{ error?: string }>('/api/planning', {
         action: 'save',
         academy,
         program: programId,
@@ -314,6 +314,11 @@ export default function OwnerProgramHubApp({
         remove: sRemove,
         op: crypto.randomUUID(),
       });
+      if (res && typeof res.error === 'string') {
+        setError(res.error);
+        showToast(errText(res.error), 'error');
+        return;
+      }
       showToast(t('Session coach & roster updated.', 'تم تحديث المدرب وقائمة اللاعبين للحصة.'), 'success');
       readOwner.invalidatePath('/api/programs');
       readOwner.invalidatePath('/api/experience');
@@ -380,7 +385,7 @@ export default function OwnerProgramHubApp({
       setPendingPlanOp(null);
 
       for (let i = 0; i < 20 && job.state === 'preparing'; i++) {
-        job = await postJson<ProgramProposal>('/api/program-planning', {
+        job = await postJson<ProgramProposal & { error?: string }>('/api/program-planning', {
           action: 'change',
           academy,
           job: job.job,
@@ -388,12 +393,28 @@ export default function OwnerProgramHubApp({
           version: job.version,
           act: 'prepare',
         });
+        if (job && 'error' in job && typeof job.error === 'string') {
+          setError(job.error);
+          return;
+        }
       }
-      setActivePlanJob(job);
+      // Fetch full proposal details (from, to, prepared, total, blocked, items)
+      const fullJob = await postJson<ProgramProposal>('/api/program-planning', {
+        action: 'read',
+        academy,
+        job: job.job,
+        after_day: null,
+      });
+      setActivePlanJob(fullJob);
       setDrawer('plan-review');
       await loadAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'overlap', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
+        sessionStorage.removeItem(planOpKey);
+        setPendingPlanOp(null);
+      }
+      setError(code);
     } finally {
       setBusy(false);
     }
@@ -486,7 +507,39 @@ export default function OwnerProgramHubApp({
           return;
         }
       }
-      setActivePubJob(job);
+      // Fetch full job details (from, to, total, changes, blocked, items with per-session problem codes)
+      const fullJob = await postJson<PublicationJob>('/api/publication', {
+        action: 'read',
+        academy,
+        job: job.job,
+        after_day: null,
+      });
+
+      // 1-click Publish: if publishing with 0 blockers, activate immediately without an extra drawer!
+      if (kind === 'publish' && fullJob.blocked === 0 && fullJob.changes > 0) {
+        const actRes = await postJson<PublicationJob & { error?: string }>('/api/publication', {
+          action: 'change',
+          academy,
+          job: fullJob.job,
+          op: crypto.randomUUID(),
+          version: fullJob.version,
+          act: 'activate',
+        });
+        if (actRes && typeof actRes.error === 'string') {
+          setActivePubJob(fullJob);
+          setDrawer('pub-review');
+          setError(actRes.error);
+          return;
+        }
+        setDrawer('none');
+        showToast(t(`Published ${fullJob.changes} session(s) to coaches & families.`, `تم نشر ${fullJob.changes} حصة للمدربين والأسر.`), 'success');
+        readOwner.invalidatePath('/api/programs');
+        readOwner.invalidatePath('/api/experience');
+        await loadAll();
+        return;
+      }
+
+      setActivePubJob(fullJob);
       setDrawer('pub-review');
       await loadAll();
     } catch (err) {
@@ -702,8 +755,8 @@ export default function OwnerProgramHubApp({
           <span className="ao-kpi-sub">
             {!scheduleReady
               ? t('○ Waiting for schedule', '○ بانتظار الجدول')
-              : needsCoachCount > 0
-                ? t(`● ${needsCoachCount} need a coach`, `● ${needsCoachCount} بحاجة لمدرب`)
+              : assignedCount < activeSessions.length
+                ? t(`● ${activeSessions.length - assignedCount} without coach`, `● ${activeSessions.length - assignedCount} بدون مدرب`)
                 : t('✓ All sessions staffed', '✓ كل الحصص لها مدرب')}
           </span>
         </button>
@@ -952,6 +1005,11 @@ export default function OwnerProgramHubApp({
                             </button>
                           )}
                           {!d.canceled && d.published && (
+                            <Link href={`${base}/calendar?view=day&date=${d.day}`} className="ao-btn ao-btn--sm">
+                              {t('Attendance', 'الحضور')}
+                            </Link>
+                          )}
+                          {!d.canceled && d.published && d.day >= todayIso && (
                             <button
                               type="button"
                               className="ao-btn ao-btn--sm"
