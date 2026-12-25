@@ -38,6 +38,7 @@ Prioritize critical defects, then frequent friction and shared causes. Use [Phas
 - **Project context:** [docs/AI_PROJECT_CONTEXT.md](docs/AI_PROJECT_CONTEXT.md) — architecture, implemented features, components, dependencies, data model, deployment, progress, outstanding work.
 - **Decisions:** [docs/AI_DECISIONS.md](docs/AI_DECISIONS.md) — significant technical/product decisions and rationale with source references.
 - **Authoritative current state:** repository code/config/migrations + `docs/06-delivery/experience-execution.csv` + generated `docs/06-delivery/continue-academyos.md` + handoffs/receipts. Do not invent implementation details.
+- **Full-app map (all clients — Antigravity, Codex, Hermes, OpenCode):** before broad greps for routes, APIs, components, or SQL RPCs, run `python3 scripts/query_app_map.py` (`--summary`, `--route`, `--api`, `--rpc`, `--component`, `--gaps`, `--json`) or scan [docs/APP_MAP.md](docs/APP_MAP.md) (backed by `docs/app-map.json`). Re-run `python3 scripts/build_app_map.py` after adding or changing routes, API routes, or SQL migrations. Zero Docker; stdlib Python only.
 
 ## Staging auto-deploy and production promotion policy — 1 December 2026
 

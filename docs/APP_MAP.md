@@ -1,0 +1,181 @@
+# AcademyOS Full-App Map (Generated)
+
+> Generated: `2026-12-25T11:11:28+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Query instantly with `python3 scripts/query_app_map.py --help`.
+
+## Summary
+
+| Metric | Count |
+| --- | ---: |
+| Page routes | 50 |
+| API routes | 39 |
+| Components | 111 |
+| Lib modules | 87 |
+| SQL functions (active / total) | 329 / 329 |
+| SQL functions referenced by app | 177 |
+
+### Routes by Portal
+
+| Portal | Routes |
+| --- | ---: |
+| Academy Owner | 24 |
+| Auth / Onboarding | 4 |
+| Guardian | 8 |
+| Platform Owner | 2 |
+| Prepared / Offline | 2 |
+| Public / Other | 3 |
+| Trainer | 5 |
+| Workspace Hub | 2 |
+
+## Routes → Components → APIs
+
+### Academy Owner
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/[locale]/workspace/[academy]/attendance/[event]` | attendance-workspace | attendance, billing, development, experience (+8) | 89 |
+| `/[locale]/workspace/[academy]/attendance/corrections` | — | — | 0 |
+| `/[locale]/workspace/[academy]/attendance/scan` | — | — | 0 |
+| `/[locale]/workspace/[academy]/attendance/settings` | — | — | 0 |
+| `/[locale]/workspace/[academy]/billing` | OwnerBillingApp | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/calendar` | OwnerCalendarApp | billing, development, experience, guardians (+7) | 77 |
+| `/[locale]/workspace/[academy]/class-media/[event]` | class-media-workspace | billing, class-media, development, experience (+6) | 79 |
+| `/[locale]/workspace/[academy]/commercial` | — | — | 0 |
+| `/[locale]/workspace/[academy]/development` | OwnerDevelopmentApp | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/gallery` | OwnerGalleryApp | class-media | 5 |
+| `/[locale]/workspace/[academy]/home` | OwnerHomeApp | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/platform-plan` | OwnerPlatformPlanApp | billing, development, experience, guardians (+6) | 97 |
+| `/[locale]/workspace/[academy]/players` | OwnerPlayersApp | billing, development, experience, guardians (+6) | 82 |
+| `/[locale]/workspace/[academy]/players/[player]` | — | — | 0 |
+| `/[locale]/workspace/[academy]/players/[player]/card` | — | — | 0 |
+| `/[locale]/workspace/[academy]/programs` | OwnerProgramsApp | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/programs/[program]` | — | — | 0 |
+| `/[locale]/workspace/[academy]/programs/[program]/[day]` | — | — | 0 |
+| `/[locale]/workspace/[academy]/programs/[program]/[day]/change` | — | — | 0 |
+| `/[locale]/workspace/[academy]/programs/[program]/plan` | — | — | 0 |
+| `/[locale]/workspace/[academy]/programs/[program]/publish` | — | — | 0 |
+| `/[locale]/workspace/[academy]/staff` | OwnerStaffApp | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/support` | OwnerSupportApp | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/trainer-compensation` | OwnerTrainerPayApp | billing, development, experience, guardians (+6) | 89 |
+
+### Auth / Onboarding
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/[locale]/invitation` | onboarding-workspace | billing, development, experience, guardians (+6) | 83 |
+| `/[locale]/service-setup` | — | — | 0 |
+| `/[locale]/sign-in/[[...sign-in]]` | workspace-shell | appearance | 2 |
+| `/[locale]/trainer-invitation` | trainer-workspace | billing, development, experience, guardians (+5) | 74 |
+
+### Guardian
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/[locale]/guardian-invitation` | guardian-workspace | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/guardian` | guardian-workspace | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/guardian/billing` | billing-workspace | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/guardian/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 77 |
+| `/[locale]/workspace/[academy]/guardian/development` | — | — | 0 |
+| `/[locale]/workspace/[academy]/guardian/home` | experience-workspace | billing, development, experience, guardians (+7) | 77 |
+| `/[locale]/workspace/[academy]/guardian/training` | — | — | 0 |
+| `/[locale]/workspace/[academy]/players/[player]/guardians` | OwnerPlayerGuardiansApp | billing, development, experience, guardians (+5) | 74 |
+
+### Platform Owner
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/[locale]/platform` | PlatformAdmissionApp | onboarding, platform-commerce | 32 |
+| `/[locale]/platform/commerce` | PlatformPortalApp | billing, development, experience, guardians (+7) | 97 |
+
+### Prepared / Offline
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/prepared-register` | prepared-register-startup | experience, register-download, register-key | 15 |
+| `/prepared-workspace` | prepared-workspace-startup | billing, development, experience, guardians (+7) | 82 |
+
+### Public / Other
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/` | — | — | 0 |
+| `/[locale]` | apex-cinematic-landing, skeleton, workspace-launch | — | 0 |
+| `/[locale]/[...unknown]` | — | — | 0 |
+
+### Trainer
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/[locale]/workspace/[academy]/trainer` | trainer-workspace | billing, development, experience, guardians (+5) | 74 |
+| `/[locale]/workspace/[academy]/trainer/calendar` | experience-workspace | billing, development, experience, guardians (+7) | 77 |
+| `/[locale]/workspace/[academy]/trainer/compensation` | trainer-compensation-workspace | billing, development, experience, guardians (+6) | 89 |
+| `/[locale]/workspace/[academy]/trainer/home` | experience-workspace | billing, development, experience, guardians (+7) | 77 |
+| `/[locale]/workspace/[academy]/trainer/schedule` | — | — | 0 |
+
+### Workspace Hub
+
+| Route | Direct Components | API Calls | RPCs |
+| --- | --- | --- | ---: |
+| `/[locale]/workspace` | confirm-dialog, toast, workspace-chooser-app | onboarding | 14 |
+| `/[locale]/workspace/[academy]` | onboarding-workspace | billing, development, experience, guardians (+6) | 83 |
+
+## API Routes → Methods → Actions → RPCs
+
+| API Route | Methods | Actions (sample) | RPCs | Callers |
+| --- | --- | --- | ---: | ---: |
+| `/api/appearance` | GET,PUT | — | 2 | 2 |
+| `/api/attendance` | POST | correction_context, correction_decide, correction_detail, correction_history, correction_list (+7) | 12 | 4 |
+| `/api/billing` | POST | assign, credit, generationPreview, generationProcess, generationRun (+11) | 8 | 30 |
+| `/api/build-info` | GET | — | 0 | 0 |
+| `/api/class-media` | GET,POST,PUT | assemble, cleanup, consent, context, delete (+5) | 5 | 5 |
+| `/api/cron/commercial-lifecycle` | GET | cron_commercial_lifecycle | 3 | 0 |
+| `/api/development` | POST | command, context, detail, family_detail, family_list (+6) | 11 | 30 |
+| `/api/experience` | POST | owner_current_calendar | 7 | 45 |
+| `/api/guardian-training` | POST | detail, links, schedule | 3 | 1 |
+| `/api/guardians` | POST | accept, appoint, end, exchange, links (+7) | 7 | 32 |
+| `/api/health` | GET | — | 0 | 0 |
+| `/api/jobs/guardians` | POST | — | 7 | 0 |
+| `/api/jobs/invitations` | POST | — | 1 | 0 |
+| `/api/jobs/setup` | POST | — | 0 | 0 |
+| `/api/jobs/trainers` | POST | — | 6 | 0 |
+| `/api/local-runtime` | GET | — | 0 | 0 |
+| `/api/onboarding` | POST | accept, context, create, exchange, operation (+7) | 9 | 7 |
+| `/api/people` | POST | archivedList, candidates, correctNames, create, extendedPrivateProfile (+10) | 16 | 30 |
+| `/api/planning` | POST | candidates, dates, read, reconcile, review (+1) | 6 | 38 |
+| `/api/platform-commerce` | POST | addon_add, addon_remove, apply_benefit_migration, assign, benefit_migration_apply (+35) | 23 | 9 |
+| `/api/platform-commerce-webhook` | POST | — | 0 | 0 |
+| `/api/platform-commerce/billing-notification-test` | POST | — | 1 | 0 |
+| `/api/platform-commerce/demo-verification` | POST | demo_request_verification | 1 | 2 |
+| `/api/program-planning` | POST | candidates, change, context, create, list (+2) | 6 | 2 |
+| `/api/programs` | POST | create, dates, list, preview, read (+2) | 7 | 37 |
+| `/api/publication` | POST | change, context, create, dates, jobs (+4) | 9 | 2 |
+| `/api/qr` | POST | capture, card, card_change, context, reconcile (+3) | 8 | 5 |
+| `/api/register-dispatch` | POST | history, mark, reconcile, register, roster | 13 | 1 |
+| `/api/register-download` | POST | manifest, page | 6 | 4 |
+| `/api/register-key` | POST | prepare, recover | 2 | 4 |
+| `/api/session-changes` | POST | read, reconcile, review, save | 4 | 2 |
+| `/api/setup/email` | POST | — | 0 | 0 |
+| `/api/setup/verify` | GET,POST | — | 0 | 0 |
+| `/api/support` | POST | create_ticket, list_messages, list_tickets, reconcile, reopen (+2) | 7 | 30 |
+| `/api/trainer-compensation` | POST | adjust, approve, context, coverage, default (+11) | 15 | 6 |
+| `/api/trainers` | POST | accept, appoint, end, exchange, operation (+6) | 6 | 30 |
+| `/api/webhooks/clerk-email` | POST | — | 0 | 0 |
+| `/api/workspace-download` | POST | complete, manifest, page, resume | 2 | 6 |
+| `/api/workspace-key` | POST | prepare, recover | 1 | 6 |
+
+## Quick Gap Signals (Heuristic)
+
+- **API routes with no detected frontend caller (4):** `/api/local-runtime`, `/api/platform-commerce/billing-notification-test`, `/api/setup/email`, `/api/setup/verify`
+- **APIs with list/profile actions but no update/edit/toggle action (5):** `/api/guardians`, `/api/program-planning`, `/api/programs`, `/api/publication`, `/api/trainers`
+- **Active SQL functions not referenced directly by app (152):** run `python3 scripts/query_app_map.py --gaps` for details (includes triggers/helpers/internal RPCs).
+
+## Common Queries
+
+```bash
+python3 scripts/query_app_map.py --summary
+python3 scripts/query_app_map.py --route /players
+python3 scripts/query_app_map.py --api /api/trainers
+python3 scripts/query_app_map.py --rpc correct_player_names
+python3 scripts/query_app_map.py --component OwnerProgramHubApp
+python3 scripts/query_app_map.py --gaps
+```
