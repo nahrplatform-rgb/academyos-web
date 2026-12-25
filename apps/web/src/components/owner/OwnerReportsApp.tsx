@@ -167,7 +167,7 @@ function cardKpis(card: ReportEnvelope, ar: boolean): Array<{ label: BilingualTe
     case 'attendance_exceptions':
       return [
         { label: { en: 'Sessions', ar: 'الحصص' }, value: String(s.totalSessions ?? 0) },
-        { label: { en: 'Missing Registers', ar: 'سجلات ناقصة (S23)' }, value: String(s.missingRegisterCount ?? 0) },
+        { label: { en: 'Missing Registers', ar: 'سجلات حضور ناقصة' }, value: String(s.missingRegisterCount ?? 0) },
         { label: { en: 'Unpublished', ar: 'غير منشورة' }, value: String(s.draftUnpublishedCount ?? 0) },
         {
           label: { en: 'Seat Utilization', ar: 'إشغال المقاعد' },
@@ -1109,7 +1109,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <label style={{ fontSize: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <span>{t('Policy / Jurisdiction Basis (D-015)', 'الأساس القانوني / الاختصاص (D-015)')}</span>
+                <span>{t('Policy / Jurisdiction Basis', 'الأساس القانوني / الاختصاص')}</span>
                 <input
                   type="text"
                   value={policyBasis}

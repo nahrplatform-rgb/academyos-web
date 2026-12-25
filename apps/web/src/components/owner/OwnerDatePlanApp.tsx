@@ -130,7 +130,7 @@ export default function OwnerDatePlanApp({
       sessionStorage.setItem(opKey, op);
       setPendingOp(op);
       const sv = plan.schedule_version ?? 1;
-      await planApi({
+      const res = await planApi<{ error?: string }>({
         action: 'save',
         academy,
         program,
@@ -145,13 +145,32 @@ export default function OwnerDatePlanApp({
       });
       sessionStorage.removeItem(opKey);
       setPendingOp(null);
+      if (res && typeof res.error === 'string') {
+        setError(res.error);
+        showToast(
+          res.error === 'overlap'
+            ? t('Coach or player has a time conflict with another session.', 'يوجد تعارض وقت للمدرب أو أحد اللاعبين مع حصة أخرى.')
+            : res.error === 'published_locked'
+              ? t('Session is published. Withdraw it to draft first.', 'الحصة منشورة. اسحبها لمسودة أولاً.')
+              : res.error === 'full'
+                ? t('Roster exceeds session capacity.', 'عدد اللاعبين يتجاوز السعة.')
+                : t(`Could not save session plan (${res.error}).`, `تعذر حفظ خطة الحصة (${res.error}).`),
+          'error',
+        );
+        return;
+      }
       setEditOpen(false);
       showToast(t('Session plan updated.', 'تم تحديث خطة الحصة.'), 'success');
       readOwner.invalidatePath('/api/programs');
       readOwner.invalidatePath('/api/experience');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['invalid', 'denied', 'conflict', 'stale', 'overlap', 'published_locked', 'full', 'trainer_unavailable', 'duplicate'].includes(code)) {
+        sessionStorage.removeItem(opKey);
+        setPendingOp(null);
+      }
+      setError(code);
     } finally {
       setBusy(false);
     }

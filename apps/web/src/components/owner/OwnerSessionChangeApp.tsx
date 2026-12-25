@@ -90,7 +90,7 @@ export default function OwnerSessionChangeApp({
     try {
       sessionStorage.setItem(opKey, op);
       setPendingOp(op);
-      await changeApi({
+      const res = await changeApi<{ error?: string }>({
         action: 'save',
         academy,
         program,
@@ -107,6 +107,10 @@ export default function OwnerSessionChangeApp({
       });
       sessionStorage.removeItem(opKey);
       setPendingOp(null);
+      if (res && typeof res.error === 'string') {
+        setError(res.error);
+        return;
+      }
       setDrawer('none');
       setReason('');
       showToast(kind === 'move' ? t('Session rescheduled.', 'تمت إعادة جدولة الحصة.') : t('Session cancelled.', 'تم إلغاء الحصة.'), 'success');
@@ -114,14 +118,31 @@ export default function OwnerSessionChangeApp({
       readOwner.invalidatePath('/api/experience');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['invalid', 'denied', 'conflict', 'stale', 'started', 'published_locked', 'occupied', 'overlap', 'full', 'canceled', 'timezone'].includes(code)) {
+        sessionStorage.removeItem(opKey);
+        setPendingOp(null);
+      }
+      setError(code);
     } finally {
       setBusy(false);
     }
   };
 
+  const errText = (code: string) => ({
+    denied: t('Access unavailable.', 'الوصول غير متاح.'),
+    published_locked: t('This session is published. Withdraw it to draft on the Program page first before moving or cancelling.', 'هذه الحصة منشورة. اسحبها إلى مسودة من صفحة البرنامج أولاً قبل التعديل أو الإلغاء.'),
+    started: t('This session date/time has already passed and cannot be moved or cancelled.', 'تاريخ/وقت هذه الحصة مضى ولا يمكن تعديلها أو إلغاؤها.'),
+    occupied: t('This program already has another session scheduled on that target date.', 'يوجد حصة أخرى لنفس البرنامج في هذا التاريخ.'),
+    overlap: t('Coach or player has a time conflict with another session on the target date/time.', 'يوجد تعارض وقت للمدرب أو أحد اللاعبين مع حصة أخرى في الموعد الجديد.'),
+    full: t('Roster exceeds session capacity.', 'عدد اللاعبين يتجاوز السعة.'),
+    stale: t('Session changed elsewhere. Refresh and try again.', 'تغيرت الحصة في مكان آخر. حدّث الصفحة وحاول مجدداً.'),
+    canceled: t('This session is already cancelled.', 'هذه الحصة ملغاة بالفعل.'),
+    timezone: t('Invalid time for the academy timezone.', 'وقت غير صالح للمنطقة الزمنية للأكاديمية.'),
+  })[code] ?? t('Could not save schedule change. Check date, time, and reason.', 'تعذر حفظ تغيير الموعد. تحقق من التاريخ والوقت والسبب.');
+
   const plan = data?.plan ?? null;
-  const protectedSession = Boolean(plan?.attendance_locked || plan?.canceled);
+  const protectedSession = Boolean(plan?.attendance_locked || plan?.canceled || plan?.published);
 
   return (
     <div className="ao-app">
@@ -159,9 +180,21 @@ export default function OwnerSessionChangeApp({
         <div className="ao-kpi ao-kpi--lilac">
           <span className="ao-kpi-lbl">{t('Current status', 'الحالة الحالية')}</span>
           <div className="ao-kpi-val" style={{ fontSize: '1.15rem' }}>
-            {plan?.canceled ? t('Cancelled', 'ملغى') : plan?.attendance_locked ? t('Attendance protected', 'محمية بالحضور') : t('Scheduled', 'مجدول')}
+            {plan?.canceled
+              ? t('Cancelled', 'ملغى')
+              : plan?.attendance_locked
+                ? t('Attendance protected', 'محمية بالحضور')
+                : plan?.published
+                  ? t('Published (locked)', 'منشورة (مقفلة)')
+                  : t('Scheduled', 'مجدول')}
           </div>
-          <span className="ao-kpi-sub">{plan?.attendance_locked ? t('Cannot move or cancel', 'لا يمكن التعديل أو الإلغاء') : t('Eligible for changes', 'قابلة للتعديل')}</span>
+          <span className="ao-kpi-sub">
+            {plan?.attendance_locked
+              ? t('Cannot move or cancel', 'لا يمكن التعديل أو الإلغاء')
+              : plan?.published
+                ? t('Withdraw to draft on Program page first', 'اسحب النشر من صفحة البرنامج أولاً')
+                : t('Eligible for changes', 'قابلة للتعديل')}
+          </span>
         </div>
         <div className="ao-kpi ao-kpi--glacier">
           <span className="ao-kpi-lbl">{t('Coach', 'المدرب')}</span>
@@ -199,7 +232,7 @@ export default function OwnerSessionChangeApp({
 
       {error && (
         <div className="ao-alert" role="alert">
-          <span>{error === 'denied' ? t('Access unavailable.', 'الوصول غير متاح.') : t('Could not save schedule change. Check date, time, and reason.', 'تعذر حفظ تغيير الموعد.')}</span>
+          <span>{errText(error)}</span>
           <button type="button" className="ao-btn ao-btn--sm" onClick={() => setError('')}>{t('Dismiss', 'إغلاق')}</button>
         </div>
       )}

@@ -407,7 +407,7 @@ export default function OwnerProgramHubApp({
     try {
       sessionStorage.setItem(planOpKey, op);
       setPendingPlanOp(op);
-      await postJson<ProgramProposal>('/api/program-planning', {
+      const res = await postJson<ProgramProposal & { error?: string }>('/api/program-planning', {
         action: 'change',
         academy,
         job: activePlanJob.job,
@@ -417,6 +417,10 @@ export default function OwnerProgramHubApp({
       });
       sessionStorage.removeItem(planOpKey);
       setPendingPlanOp(null);
+      if (res && typeof res.error === 'string') {
+        setError(res.error);
+        return;
+      }
       setActivePlanJob(null);
       setDrawer('none');
       showToast(
@@ -429,7 +433,12 @@ export default function OwnerProgramHubApp({
       readOwner.invalidatePath('/api/experience');
       await loadAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'started', 'overlap', 'published_locked', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
+        sessionStorage.removeItem(planOpKey);
+        setPendingPlanOp(null);
+      }
+      setError(code);
     } finally {
       setBusy(false);
     }
@@ -446,7 +455,7 @@ export default function OwnerProgramHubApp({
     try {
       sessionStorage.setItem(pubOpKey, op);
       setPendingPubOp(op);
-      let job = await postJson<PublicationJob>('/api/publication', {
+      let job = await postJson<PublicationJob & { error?: string }>('/api/publication', {
         action: 'create',
         academy,
         program: programId,
@@ -458,9 +467,13 @@ export default function OwnerProgramHubApp({
       });
       sessionStorage.removeItem(pubOpKey);
       setPendingPubOp(null);
+      if (job && typeof job.error === 'string') {
+        setError(job.error);
+        return;
+      }
 
       for (let i = 0; i < 20 && job.state === 'preparing'; i++) {
-        job = await postJson<PublicationJob>('/api/publication', {
+        job = await postJson<PublicationJob & { error?: string }>('/api/publication', {
           action: 'change',
           academy,
           job: job.job,
@@ -468,12 +481,21 @@ export default function OwnerProgramHubApp({
           version: job.version,
           act: 'prepare',
         });
+        if (job && typeof job.error === 'string') {
+          setError(job.error);
+          return;
+        }
       }
       setActivePubJob(job);
       setDrawer('pub-review');
       await loadAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'started', 'overlap', 'published_locked', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
+        sessionStorage.removeItem(pubOpKey);
+        setPendingPubOp(null);
+      }
+      setError(code);
     } finally {
       setBusy(false);
     }
@@ -487,7 +509,7 @@ export default function OwnerProgramHubApp({
     try {
       sessionStorage.setItem(pubOpKey, op);
       setPendingPubOp(op);
-      await postJson<PublicationJob>('/api/publication', {
+      const res = await postJson<PublicationJob & { error?: string }>('/api/publication', {
         action: 'change',
         academy,
         job: activePubJob.job,
@@ -497,6 +519,10 @@ export default function OwnerProgramHubApp({
       });
       sessionStorage.removeItem(pubOpKey);
       setPendingPubOp(null);
+      if (res && typeof res.error === 'string') {
+        setError(res.error);
+        return;
+      }
       const wasPublish = activePubJob.kind === 'publish';
       setActivePubJob(null);
       setDrawer('none');
@@ -510,33 +536,56 @@ export default function OwnerProgramHubApp({
       readOwner.invalidatePath('/api/experience');
       await loadAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
+      const code = err instanceof Error ? err.message : 'unavailable';
+      if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'started', 'overlap', 'published_locked', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
+        sessionStorage.removeItem(pubOpKey);
+        setPendingPubOp(null);
+      }
+      setError(code);
     } finally {
       setBusy(false);
     }
   };
 
+  const problemLabel = (code: string) => ({
+    started: t('Already in the past (cannot publish)', 'تاريخ الحصة مضى (لا يمكن النشر)'),
+    overlap: t('Coach or player time conflict', 'تعارض وقت للمدرب أو لاعب'),
+    trainer_unavailable: t('Coach inactive in this branch', 'المدرب غير نشط في هذا الفرع'),
+    not_ready: t('Assign coach & capacity first', 'عيّن مدرباً وسعة أولاً'),
+    full: t('Roster exceeds capacity', 'اللاعبون يتجاوزون السعة'),
+    stale: t('Session changed — refresh', 'تغيرت الحصة — أعد التحميل'),
+    published_locked: t('Published — withdraw first', 'منشورة — اسحب النشر أولاً'),
+  })[code] ?? code;
+
   const errText = (code: string) => ({
     denied: t('Program access is unavailable.', 'الوصول إلى البرنامج غير متاح.'),
-    invalid: t('Check the selected dates, capacity, or trainer.', 'تحقق من التواريخ أو السعة أو المدرب.'),
+    invalid: t('Check the selected dates, capacity, or trainer (past dates cannot be published).', 'تحقق من التواريخ أو السعة أو المدرب (لا يمكن نشر حصص بتواريخ ماضية).'),
     conflict: t('This program changed elsewhere or a published session is locked.', 'تغير البرنامج في مكان آخر أو أن الحصة المنشورة مقفلة.'),
     plan_restricted: t('Publishing is paused. Check Academy plan to restore access.', 'النشر متوقف مؤقتاً. راجع خطة الأكاديمية.'),
     trainer_unavailable: t('Assign an active coach before publishing.', 'عيّن مدرباً نشطاً قبل النشر.'),
-    started: t('Included sessions have already started.', 'الحصص المحددة بدأت بالفعل.'),
+    started: t('This session date has already passed and cannot be published.', 'تاريخ هذه الحصة قد مضى ولا يمكن نشرها.'),
+    overlap: t('Coach or player has an overlapping session at this date and time.', 'يوجد تعارض وقت للمدرب أو أحد اللاعبين مع حصة أخرى في نفس الموعد.'),
+    published_locked: t('This session is already published. Withdraw it to draft first before editing or moving.', 'هذه الحصة منشورة بالفعل. اسحبها إلى مسودة أولاً قبل التعديل أو النقل.'),
+    not_ready: t('One or more sessions are blocked (see the review list for exact reasons).', 'توجد حصة أو أكثر غير جاهزة للنشر (راجع الأسباب في القائمة).'),
+    full: t('Enrolled players exceed the session capacity.', 'عدد اللاعبين المسجلين يتجاوز سعة الحصة.'),
+    stale: t('Session changed elsewhere. Refresh and review before retrying.', 'تغيرت الحصة في مكان آخر. حدّث الصفحة قبل المحاولة مجدداً.'),
     empty: t('No sessions in this range need changes.', 'لا توجد حصص تحتاج لتغيير في هذا النطاق.'),
   })[code] ?? t('Could not complete program action. Try again.', 'تعذر إتمام إجراء البرنامج. حاول مجدداً.');
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const isPastDraft = (d: PublicationDate) => !d.published && !d.canceled && d.day < todayIso;
 
   const scheduleReady = record?.state === 'ready';
   const defRules = record?.definition?.rules ?? [];
   const activeSessions = sessions.filter(d => !d.canceled);
   const assignedCount = activeSessions.filter(d => Boolean(d.trainer)).length;
-  const readyDraftCount = activeSessions.filter(d => Boolean(d.trainer) && !d.published).length;
+  const readyDraftCount = activeSessions.filter(d => Boolean(d.trainer) && !d.published && !isPastDraft(d)).length;
   const publishedCount = activeSessions.filter(d => d.published).length;
-  const needsCoachCount = activeSessions.filter(d => !d.trainer && !d.published).length;
+  const needsCoachCount = activeSessions.filter(d => !d.trainer && !d.published && !isPastDraft(d)).length;
 
   const visibleSessions = sessions.filter(d => {
-    if (filter === 'needs_coach') return !d.canceled && !d.trainer && !d.published;
-    if (filter === 'ready_draft') return !d.canceled && Boolean(d.trainer) && !d.published;
+    if (filter === 'needs_coach') return !d.canceled && !d.trainer && !d.published && !isPastDraft(d);
+    if (filter === 'ready_draft') return !d.canceled && Boolean(d.trainer) && !d.published && !isPastDraft(d);
     if (filter === 'published') return !d.canceled && d.published;
     return true;
   });
@@ -850,7 +899,9 @@ export default function OwnerProgramHubApp({
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleSessions.map(d => (
+                  {visibleSessions.map(d => {
+                    const past = isPastDraft(d);
+                    return (
                     <tr
                       key={d.day}
                       style={{ cursor: 'pointer' }}
@@ -869,14 +920,16 @@ export default function OwnerProgramHubApp({
                         </div>
                       </td>
                       <td>
-                        <span className={`ao-pill ${d.canceled ? 'ao-pill--bad' : d.published ? 'ao-pill--ok' : d.trainer ? 'ao-pill--info' : 'ao-pill--warn'}`}>
+                        <span className={`ao-pill ${d.canceled ? 'ao-pill--bad' : d.published ? 'ao-pill--ok' : past ? 'ao-pill--neutral' : d.trainer ? 'ao-pill--info' : 'ao-pill--warn'}`}>
                           {d.canceled
                             ? t('Cancelled', 'ملغى')
                             : d.published
                               ? t('Live', 'منشور')
-                              : d.trainer
-                                ? t('Ready draft', 'جاهز للنشر')
-                                : t('Needs coach', 'بحاجة لمدرب')}
+                              : past
+                                ? t('Past draft', 'مسودة منتهية')
+                                : d.trainer
+                                  ? t('Ready draft', 'جاهز للنشر')
+                                  : t('Needs coach', 'بحاجة لمدرب')}
                         </span>
                       </td>
                       <td onClick={e => e.stopPropagation()}>
@@ -888,7 +941,7 @@ export default function OwnerProgramHubApp({
                           >
                             {t('Roster & coach', 'القائمة والمدرب')}
                           </button>
-                          {!d.canceled && !d.published && d.trainer && (
+                          {!d.canceled && !d.published && !past && d.trainer && (
                             <button
                               type="button"
                               className="ao-btn ao-btn--lime ao-btn--sm"
@@ -908,7 +961,7 @@ export default function OwnerProgramHubApp({
                               {t('Withdraw', 'سحب')}
                             </button>
                           )}
-                          {!d.canceled && (
+                          {!d.canceled && !d.published && !past && (
                             <Link href={`${base}/programs/${programId}/${d.day}/change`} className="ao-btn ao-btn--sm">
                               {t('Move / Cancel', 'تعديل / إلغاء')}
                             </Link>
@@ -916,7 +969,8 @@ export default function OwnerProgramHubApp({
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -1264,7 +1318,9 @@ export default function OwnerProgramHubApp({
                   <strong><bdi>{it.day}</bdi></strong>
                   <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{it.trainer_name ?? t('Unassigned', 'غير معين')} · {t('Cap', 'السعة')} {it.rule?.capacity ?? '—'}</div>
                 </div>
-                <span className={`ao-pill ${it.problem ? 'ao-pill--bad' : 'ao-pill--ok'}`}>{it.problem ?? t('Ready', 'جاهز')}</span>
+                <span className={`ao-pill ${it.problem ? 'ao-pill--bad' : 'ao-pill--ok'}`}>
+                  {it.problem ? problemLabel(it.problem) : t('Ready', 'جاهز')}
+                </span>
               </div>
             ))}
           </div>
@@ -1332,7 +1388,9 @@ export default function OwnerProgramHubApp({
                   <strong><bdi>{it.day}</bdi></strong>
                   <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{it.trainer ?? t('No coach', 'بدون مدرب')} · <bdi>{it.roster_count ?? 0}/{it.capacity ?? '—'}</bdi></div>
                 </div>
-                <span className={`ao-pill ${it.problem ? 'ao-pill--bad' : 'ao-pill--ok'}`}>{it.problem ?? t('Ready', 'جاهز')}</span>
+                <span className={`ao-pill ${it.problem ? 'ao-pill--bad' : 'ao-pill--ok'}`}>
+                  {it.problem ? problemLabel(it.problem) : t('Ready', 'جاهز')}
+                </span>
               </div>
             ))}
           </div>

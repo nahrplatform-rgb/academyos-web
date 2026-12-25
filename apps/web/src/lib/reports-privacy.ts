@@ -800,7 +800,7 @@ export function reconcileAttendanceExceptionsReport(
     metricDefinitions: [
       {
         key: 'missingRegisterCount',
-        label: { en: 'Missing registers (S23)', ar: 'السجلات الناقصة (S23)' },
+        label: { en: 'Missing registers', ar: 'السجلات الناقصة' },
         formula: {
           en: 'Published non-cancelled started sessions with ≥1 rostered player lacking an attendance mark.',
           ar: 'الحصص المنشورة غير الملغاة التي بدأت ويوجد بها لاعب مسجل واحد على الأقل بلا علامة حضور.',
@@ -1049,7 +1049,7 @@ export function buildSubsystemInventory(): PrivacySubsystemItem[] {
     },
     {
       id: 'private_media',
-      label: { en: 'Private Class Media & Thumbnails (EX-25)', ar: 'وسائط الحصص الخاصة والصور المصغرة (EX-25)' },
+      label: { en: 'Private Class Media & Thumbnails', ar: 'وسائط الحصص الخاصة والصور المصغرة' },
       dataClasses: {
         en: 'Private session photos/videos, player tags, consent records.',
         ar: 'صور وفيديوهات الحصص الخاصة، وسوم اللاعبين، وسجلات الموافقة.',

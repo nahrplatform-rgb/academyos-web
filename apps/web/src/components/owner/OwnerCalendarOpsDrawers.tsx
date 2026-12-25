@@ -72,12 +72,14 @@ export default function OwnerCalendarOpsDrawers({
   openDrawer,
   onClose,
   onCalendarChange,
+  onExtrasLoaded,
 }: {
   locale: string;
   academy: string;
   openDrawer: 'none' | 'branches' | 'extra';
   onClose: () => void;
   onCalendarChange?: () => void;
+  onExtrasLoaded?: (extras: OpsExtraSession[]) => void;
 }) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
@@ -115,22 +117,26 @@ export default function OwnerCalendarOpsDrawers({
     try {
       const data = await opsApi<OpsContext>(academy, { action: 'ops_context' });
       setCtx(data);
+      onExtrasLoaded?.(data.extraSessions ?? []);
     } catch {
       // Ignore transient error.
     }
-  }, [academy]);
+  }, [academy, onExtrasLoaded]);
 
   useEffect(() => {
     let active = true;
     opsApi<OpsContext>(academy, { action: 'ops_context' })
       .then(data => {
-        if (active) setCtx(data);
+        if (active) {
+          setCtx(data);
+          onExtrasLoaded?.(data.extraSessions ?? []);
+        }
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [academy]);
+  }, [academy, onExtrasLoaded]);
 
   const effectiveFacBranch = facBranch || ctx?.branches[0]?.id || '';
   const effectiveExBranch = exBranch || ctx?.branches[0]?.id || '';
@@ -264,53 +270,15 @@ export default function OwnerCalendarOpsDrawers({
           ? t('Private 1-on-1', 'خاصة')
           : t('Trial', 'تجريبية');
 
-  const scheduledExtras = (ctx?.extraSessions ?? []).filter(s => s.status === 'scheduled');
+  const scheduledExtras = (ctx?.extraSessions ?? []).filter(s => s.status === 'scheduled' && !s.publication_event_id);
 
   return (
     <>
-      {scheduledExtras.length > 0 && (
-        <section className="ao-panel" style={{ marginBottom: 16 }}>
-          <div className="ao-panel-body" style={{ display: 'grid', gap: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-              <strong style={{ fontSize: 13.5 }}>
-                {t(`Extra, Makeup & Private Sessions (${scheduledExtras.length})`, `الحصص الإضافية والتعويضية والخاصة (${scheduledExtras.length})`)}
-              </strong>
-            </div>
-            <div style={{ display: 'grid', gap: 8 }}>
-              {scheduledExtras.map(es => (
-                <div
-                  key={es.id}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 8,
-                    padding: '9px 12px',
-                    borderRadius: 10,
-                    border: '1px solid var(--ao-border)',
-                    fontSize: 13,
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <strong>{es.title}</strong>
-                      <span className="ao-pill ao-pill--neutral">{kindLabel(es.kind)}</span>
-                      {es.publication_event_id && <span className="ao-pill ao-pill--ok">{t('In Trainer Pay', 'محتسبة بالرواتب')}</span>}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
-                      <bdi>{es.day}</bdi> · {es.branch_name}
-                      {es.facility_name ? ` · ${es.facility_name}` : ''}
-                      {es.trainer_name ? ` · ${es.trainer_name}` : ''}
-                    </div>
-                  </div>
-                  <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void cancelExtra(es.id)}>
-                    {t('Cancel', 'إلغاء')}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+      {scheduledExtras.length > 0 && openDrawer === 'extra' && (
+        <section className="ao-panel" style={{ display: 'none' }} aria-hidden="true">
+          {scheduledExtras.map(es => (
+            <button key={es.id} type="button" onClick={() => void cancelExtra(es.id)}>{kindLabel(es.kind)}</button>
+          ))}
         </section>
       )}
 

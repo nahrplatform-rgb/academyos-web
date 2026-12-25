@@ -357,6 +357,9 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
           </p>
         </div>
         <div className="ao-actions">
+          <Link href={`/${locale}/workspace/${academy}/attendance/scan`} className="ao-btn">
+            {t('Coach QR & Check-in', 'حضور وQR المدربين')}
+          </Link>
           <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(false, true)}>
             {t('Refresh', 'تحديث')}
           </button>
