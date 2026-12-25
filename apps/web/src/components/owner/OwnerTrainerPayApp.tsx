@@ -104,6 +104,16 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   });
   const [staffId, setStaffId] = useState(() => searchParams.get('staff') ?? '');
   const [context, setContext] = useState<Context | null>(null);
+  const [overviewRows, setOverviewRows] = useState<Array<{
+    staff: Staff;
+    termsLabel: string;
+    sessions: number;
+    total: number;
+    approved: number;
+    payable: number;
+    status: string;
+  }>>([]);
+  const [overviewLoading, setOverviewLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -137,7 +147,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   // Approve / Payout / Adjust forms
   const [approvalReason, setApprovalReason] = useState('');
   const [payoutAmt, setPayoutAmt] = useState('');
-  const [payoutMethod, setPayoutMethod] = useState<'cash' | 'bank'>('cash');
+  const [payoutMethod, setPayoutMethod] = useState<'cash' | 'instapay' | 'vodafone_cash' | 'bank'>('cash');
   const [payoutDate, setPayoutDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [payoutRef, setPayoutRef] = useState('');
   const [adjLine, setAdjLine] = useState('');
@@ -172,9 +182,6 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
       });
       if (!mounted.current) return;
       setContext(prev => (append && prev ? { ...data, events: [...prev.events, ...data.events] } : data));
-      if (!staffId && data.staff.length > 0) {
-        setStaffId(data.staff[0].id);
-      }
     } catch (err) {
       if (!mounted.current) return;
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -187,6 +194,86 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
     void load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, month, periodDay, periodMode, staffId]);
+
+  // Load All-Trainers Payroll Overview when "All trainers" (staffId === '') is selected
+  useEffect(() => {
+    const staffList = context?.staff ?? [];
+    if (staffId || staffList.length === 0) return;
+    let active = true;
+    Promise.all(
+      staffList.slice(0, 25).map(async st => {
+        try {
+          const res = await compApi<Context>(academy, {
+            action: 'context',
+            view: 'owner',
+            ...(periodMode === 'week' ? { period: periodDay } : { month }),
+            staff: st.id,
+          });
+          const latestTerm = res.terms?.[0];
+          const termsLabel = latestTerm
+            ? latestTerm.basis === 'fixed'
+              ? `${money(latestTerm.fixed ?? 0)} / ${latestTerm.fixedUnit ?? 'mo'}`
+              : latestTerm.basis === 'hybrid'
+                ? `${money(latestTerm.fixed ?? 0)} + ${money(latestTerm.rate ?? 0)}/sess`
+                : `${money(latestTerm.rate ?? 0)}/sess`
+            : '—';
+          return {
+            staff: st,
+            termsLabel,
+            sessions: res.events?.length ?? 0,
+            total: res.run?.total ?? 0,
+            approved: res.run?.approved ?? 0,
+            payable: res.run?.payable ?? 0,
+            status: res.run?.status ?? 'not_prepared',
+          };
+        } catch {
+          return {
+            staff: st,
+            termsLabel: '—',
+            sessions: 0,
+            total: 0,
+            approved: 0,
+            payable: 0,
+            status: 'unavailable',
+          };
+        }
+      }),
+    ).then(rows => {
+      if (!active) return;
+      setOverviewRows(rows);
+      setOverviewLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [academy, context?.staff, month, periodDay, periodMode, staffId]);
+
+  const markAllPresent = async () => {
+    const unconfirmed = (context?.events ?? []).filter(ev => !ev.coverage && (ev.assigned || staffId));
+    if (unconfirmed.length === 0 || busy || pendingOp) return;
+    setBusy(true);
+    setError('');
+    let count = 0;
+    try {
+      for (const ev of unconfirmed) {
+        await compApi(academy, {
+          action: 'coverage',
+          operation: crypto.randomUUID(),
+          event: ev.id,
+          staff: ev.assigned ?? staffId,
+          status: 'present',
+          version: 0,
+        });
+        count += 1;
+      }
+      showToast(t(`Marked ${count} session(s) present.`, `تم تأكيد حضور ${count} حصة.`), 'success');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'unavailable');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const runCommand = async (action: string, fields: Record<string, unknown>, onSuccess?: () => void) => {
     if (busy || pendingOp) return;
@@ -334,24 +421,44 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
       <section className="ao-bento">
         <div className="ao-hero-card">
           <div className="ao-kpi-label" style={{ color: 'rgba(255,255,255,0.68)' }}>{t('PAYABLE BALANCE', 'الرصيد المستحق للصرف')}</div>
-          <div className="ao-hero-val"><bdi>{run ? money(run.payable) : '0.00'}</bdi></div>
+          <div className="ao-hero-val">
+            <bdi>
+              {staffId
+                ? (run ? money(run.payable) : '0.00')
+                : money(overviewRows.reduce((acc, r) => acc + r.payable, 0))}
+            </bdi>
+          </div>
           <div className="ao-kpi-sub" style={{ color: 'rgba(255,255,255,0.68)' }}>
-            {selectedTrainer ? selectedTrainer.name : t('Select a trainer', 'اختر مدرباً')}
+            {selectedTrainer ? selectedTrainer.name : t(`All trainers (${context?.staff.length ?? 0})`, `كل المدربين (${context?.staff.length ?? 0})`)}
           </div>
         </div>
         <div className="ao-kpi lilac">
           <div className="ao-kpi-label">{t('RUN TOTAL', 'إجمالي المسير')}</div>
-          <div className="ao-kpi-val"><bdi>{run ? money(run.total) : '0.00'}</bdi></div>
-          <div className="ao-kpi-sub">{run ? run.status : t('Not prepared yet', 'لم يُجهز بعد')}</div>
+          <div className="ao-kpi-val">
+            <bdi>
+              {staffId
+                ? (run ? money(run.total) : '0.00')
+                : money(overviewRows.reduce((acc, r) => acc + r.total, 0))}
+            </bdi>
+          </div>
+          <div className="ao-kpi-sub">{staffId ? (run ? run.status : t('Not prepared yet', 'لم يُجهز بعد')) : t('Across academy', 'على مستوى الأكاديمية')}</div>
         </div>
         <div className="ao-kpi mint">
           <div className="ao-kpi-label">{t('APPROVED', 'المعتمد')}</div>
-          <div className="ao-kpi-val"><bdi>{run ? money(run.approved) : '0.00'}</bdi></div>
+          <div className="ao-kpi-val">
+            <bdi>
+              {staffId
+                ? (run ? money(run.approved) : '0.00')
+                : money(overviewRows.reduce((acc, r) => acc + r.approved, 0))}
+            </bdi>
+          </div>
           <div className="ao-kpi-sub">{t('Locked for payout', 'مقفل للصرف')}</div>
         </div>
         <div className="ao-kpi champagne">
           <div className="ao-kpi-label">{t('SESSIONS IN PERIOD', 'الحصص في الفترة')}</div>
-          <div className="ao-kpi-val">{context?.events.length ?? 0}</div>
+          <div className="ao-kpi-val">
+            {staffId ? (context?.events.length ?? 0) : overviewRows.reduce((acc, r) => acc + r.sessions, 0)}
+          </div>
           <div className="ao-kpi-sub"><bdi>{month}</bdi></div>
         </div>
       </section>
@@ -378,6 +485,58 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           <div className="ao-skel" style={{ height: 48 }} />
           <div className="ao-skel" style={{ height: 48 }} />
         </div>
+      ) : !staffId ? (
+        <section className="ao-card">
+          <div className="ao-card-head">
+            <div>
+              <h2 className="ao-card-title">{t('All Trainers Payroll Overview', 'ملخص مستحقات جميع المدربين')}</h2>
+              <p className="ao-subtitle">
+                {t('Click any trainer to manage their pay terms, session coverage, payroll run, and payouts.', 'اضغط على أي مدرب لإدارة شروط الأجر وتغطية الحصص ومسير الرواتب والصرف.')}
+              </p>
+            </div>
+          </div>
+          {overviewLoading ? (
+            <div className="ao-skel" style={{ height: 64 }} />
+          ) : overviewRows.length === 0 ? (
+            <div className="ao-empty">{t('No trainers found for this academy.', 'لا يوجد مدربون في هذه الأكاديمية.')}</div>
+          ) : (
+            <div className="ao-table-wrap">
+              <table className="ao-table">
+                <thead>
+                  <tr>
+                    <th>{t('Trainer', 'المدرب')}</th>
+                    <th>{t('Pay Terms', 'شروط الأجر')}</th>
+                    <th>{t('Sessions', 'الحصص')}</th>
+                    <th>{t('Run Total', 'الإجمالي')}</th>
+                    <th>{t('Payable', 'المستحق')}</th>
+                    <th>{t('Status', 'الحالة')}</th>
+                    <th>{t('Actions', 'الإجراءات')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {overviewRows.map(row => (
+                    <tr key={row.staff.id} style={{ cursor: 'pointer' }} onClick={() => setStaffId(row.staff.id)}>
+                      <td>
+                        <div style={{ fontWeight: 700 }}>{row.staff.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{row.staff.branch}</div>
+                      </td>
+                      <td>{row.termsLabel}</td>
+                      <td>{row.sessions}</td>
+                      <td><bdi>{money(row.total)}</bdi></td>
+                      <td><strong style={{ color: row.payable > 0 ? '#dc2626' : 'inherit' }}><bdi>{money(row.payable)}</bdi></strong></td>
+                      <td><span className="ao-badge muted">{row.status}</span></td>
+                      <td onClick={e => e.stopPropagation()}>
+                        <button type="button" className="ao-btn ao-btn-primary" style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => setStaffId(row.staff.id)}>
+                          {t('Manage', 'إدارة')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       ) : section === 'terms' ? (
         <section className="ao-card">
           <div className="ao-card-head">
@@ -442,9 +601,19 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
               <h2 className="ao-card-title">{t('Session coverage confirmation', 'تأكيد تغطية الحصص')}</h2>
               <p className="ao-subtitle">{t('Mark each session present or absent before preparing the payroll run.', 'حدد حضور أو غياب المدرب لكل حصة قبل تجهيز المسير.')}</p>
             </div>
-            <button type="button" className="ao-btn" disabled={!staffId || (context?.events ?? []).length === 0} onClick={() => setDrawer('extra')}>
-              {t('+ Add extra session', '+ إضافة حصة إضافية')}
-            </button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {(context?.events ?? []).some(ev => !ev.coverage && (ev.assigned || staffId)) && (
+                <button type="button" className="ao-btn ao-btn-primary" disabled={busy || Boolean(pendingOp)} onClick={() => void markAllPresent()}>
+                  {t(
+                    `Mark all present (${(context?.events ?? []).filter(ev => !ev.coverage && (ev.assigned || staffId)).length})`,
+                    `تأكيد حضور الكل (${(context?.events ?? []).filter(ev => !ev.coverage && (ev.assigned || staffId)).length})`,
+                  )}
+                </button>
+              )}
+              <button type="button" className="ao-btn" disabled={!staffId || (context?.events ?? []).length === 0} onClick={() => setDrawer('extra')}>
+                {t('+ Add extra session', '+ إضافة حصة إضافية')}
+              </button>
+            </div>
           </div>
           {(context?.events ?? []).length === 0 ? (
             <div className="ao-empty">{t('No sessions in this period.', 'لا توجد حصص في هذه الفترة.')}</div>
@@ -870,8 +1039,14 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           </label>
           <label className="ao-field">
             <span>{t('Method', 'طريقة الصرف')}</span>
-            <select className="ao-input" value={payoutMethod} onChange={e => setPayoutMethod(e.target.value as 'cash' | 'bank')}>
+            <select
+              className="ao-input"
+              value={payoutMethod}
+              onChange={e => setPayoutMethod(e.target.value as 'cash' | 'instapay' | 'vodafone_cash' | 'bank')}
+            >
               <option value="cash">{t('Cash', 'نقدي')}</option>
+              <option value="instapay">InstaPay</option>
+              <option value="vodafone_cash">Vodafone Cash</option>
               <option value="bank">{t('Bank transfer', 'تحويل بنكي')}</option>
             </select>
           </label>
@@ -880,20 +1055,32 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
             <input type="date" className="ao-input" value={payoutDate} onChange={e => setPayoutDate(e.target.value)} />
           </label>
           <label className="ao-field">
-            <span>{payoutMethod === 'bank' ? t('Reference (required)', 'المرجع (مطلوب)') : t('Reference (optional)', 'المرجع (اختياري)')}</span>
-            <input className="ao-input" value={payoutRef} onChange={e => setPayoutRef(e.target.value)} />
+            <span>{payoutMethod !== 'cash' ? t('Reference / Handle (required)', 'المرجع / الحساب (مطلوب)') : t('Reference (optional)', 'المرجع (اختياري)')}</span>
+            <input
+              className="ao-input"
+              value={payoutRef}
+              onChange={e => setPayoutRef(e.target.value)}
+              placeholder={payoutMethod === 'instapay' ? 'IPN-123456' : payoutMethod === 'vodafone_cash' ? '010XXXXXXXX' : ''}
+            />
           </label>
           <button
             type="button"
             className="ao-btn ao-btn-primary"
-            disabled={busy || !run || Number.isNaN(minor(payoutAmt)) || (payoutMethod === 'bank' && !payoutRef.trim())}
-            onClick={() =>
+            disabled={busy || !run || Number.isNaN(minor(payoutAmt)) || (payoutMethod !== 'cash' && !payoutRef.trim())}
+            onClick={() => {
+              const apiMethod = payoutMethod === 'cash' ? 'cash' : 'bank';
+              const refValue =
+                payoutMethod === 'instapay'
+                  ? `InstaPay: ${payoutRef.trim()}`
+                  : payoutMethod === 'vodafone_cash'
+                    ? `Vodafone Cash: ${payoutRef.trim()}`
+                    : payoutRef.trim();
               void runCommand(
                 'payout',
-                { run: run!.id, amount: minor(payoutAmt), method: payoutMethod, date: payoutDate, reference: payoutRef.trim() },
+                { run: run!.id, amount: minor(payoutAmt), method: apiMethod, date: payoutDate, reference: refValue },
                 () => { setPayoutAmt(''); setPayoutRef(''); setDrawer('none'); },
-              )
-            }
+              );
+            }}
           >
             {t('Confirm payout', 'تأكيد الصرف')}
           </button>

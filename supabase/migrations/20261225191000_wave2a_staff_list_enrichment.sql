@@ -23,6 +23,7 @@ begin
   select coalesce(jsonb_agg(to_jsonb(x)), '[]') into items from (
     select
       v.id,
+      v.staff_id,
       v.version,
       p.display_name,
       b.name as branch_name,

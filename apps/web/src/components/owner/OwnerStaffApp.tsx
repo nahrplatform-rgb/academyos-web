@@ -9,6 +9,7 @@ import OwnerDrawer from './OwnerDrawer';
 
 type Appointment = {
   id: string;
+  staff_id?: string;
   recipient: string;
   state: string;
   delivery: string;
@@ -226,6 +227,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
       setItems(prev => (append ? [...prev, ...next] : next));
       setMore(Boolean(data.more));
       if (data.branch) setBranch(data.branch);
+      setError('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -384,7 +386,10 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
       {error && (
         <div className="ao-alert" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <span>{error === 'denied' ? t('You do not have permission to manage staff.', 'ليس لديك صلاحية لإدارة الموظفين.') : t('Could not load staff directory.', 'تعذر تحميل دليل المدربين.')}</span>
-          {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load(false, true)}>{t('Try again', 'حاول مجدداً')}</button>}
+          <div style={{ display: 'flex', gap: 6 }}>
+            {error !== 'denied' && <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load(false, true)}>{t('Try again', 'حاول مجدداً')}</button>}
+            <button type="button" className="ao-btn ao-btn--sm" onClick={() => setError('')}>{t('Dismiss', 'إغلاق')}</button>
+          </div>
         </div>
       )}
 
@@ -516,7 +521,10 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                           {t('Retry', 'إعادة إرسال')}
                         </button>
                       )}
-                      <Link href={`/${locale}/workspace/${academy}/trainer-compensation`} className="ao-btn ao-btn--sm">
+                      <Link
+                        href={`/${locale}/workspace/${academy}/trainer-compensation${item.staff_id ? `?staff=${item.staff_id}` : ''}`}
+                        className="ao-btn ao-btn--sm"
+                      >
                         {t('Pay', 'الرواتب')}
                       </Link>
                       <button type="button" className="ao-btn ao-btn--sm" onClick={openDrawer}>
