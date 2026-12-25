@@ -3,7 +3,11 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useToast } from './ui/toast';
-import type { PrivacyRequestKind, PrivacySubsystemItem } from '@/lib/reports-privacy';
+import type {
+  DurablePrivacyRequest,
+  PrivacyRequestKind,
+  PrivacySubsystemItem,
+} from '@/lib/reports-privacy';
 
 type GuardianLinkSummary = {
   linkId: string;
@@ -18,17 +22,9 @@ type GuardianPrivacyContext = {
   academy: string;
   generatedAt: string;
   policyVersion: string;
+  durableEnabled: boolean;
   links: GuardianLinkSummary[];
-  subsystems: PrivacySubsystemItem[];
-};
-
-type RequestPacket = {
-  packetId: string;
-  generatedAt: string;
-  kind: PrivacyRequestKind;
-  verifiedChild: GuardianLinkSummary;
-  note: string;
-  jurisdictionNotice: string;
+  requests: DurablePrivacyRequest[];
   subsystems: PrivacySubsystemItem[];
 };
 
@@ -53,8 +49,8 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
   const [selectedLink, setSelectedLink] = useState('');
   const [kind, setKind] = useState<PrivacyRequestKind>('access_export');
   const [note, setNote] = useState('');
-  const [packet, setPacket] = useState<RequestPacket | null>(null);
-  const [packetBusy, setPacketBusy] = useState(false);
+  const [submitBusy, setSubmitBusy] = useState(false);
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -91,6 +87,24 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
     };
   }, [academy]);
 
+  const refreshRequests = useCallback(async () => {
+    try {
+      const res = await fetch('/api/privacy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ action: 'guardian_list_requests', academy }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && Array.isArray(json?.data?.items)) {
+        setCtx(prev => (prev ? { ...prev, requests: json.data.items as DurablePrivacyRequest[] } : prev));
+      }
+    } catch {
+      // Keep current list on transient refresh failure.
+    }
+  }, [academy]);
+
   const downloadChildExport = useCallback(
     async (linkId: string, format: 'json' | 'csv') => {
       setBusyLink(`${linkId}:${format}`);
@@ -125,9 +139,9 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
     [academy, loc, showToast, t],
   );
 
-  const generatePacket = useCallback(async () => {
+  const submitPrivacyRequest = useCallback(async () => {
     if (!selectedLink) return;
-    setPacketBusy(true);
+    setSubmitBusy(true);
     try {
       const res = await fetch('/api/privacy', {
         method: 'POST',
@@ -135,24 +149,66 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
         cache: 'no-store',
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
-          action: 'build_request_packet',
+          action: 'guardian_submit_request',
           academy,
+          operation: crypto.randomUUID(),
           link: selectedLink,
           kind,
           note,
-          locale: loc,
         }),
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.data) throw new Error(json?.error ?? 'unavailable');
-      setPacket(json.data as RequestPacket);
-      showToast(t('Privacy request packet generated.', 'تم إنشاء حزمة طلب الخصوصية.'), 'success');
+      const created = json.data as DurablePrivacyRequest;
+      setCtx(prev => (prev ? { ...prev, requests: [created, ...prev.requests] } : prev));
+      setNote('');
+      showToast(t('Privacy request submitted to academy owner.', 'تم إرسال طلب الخصوصية إلى مالك الأكاديمية.'), 'success');
     } catch {
-      showToast(t('Could not build privacy request packet.', 'تعذر إنشاء حزمة طلب الخصوصية.'), 'error');
+      showToast(t('Could not submit privacy request. Try again.', 'تعذر إرسال طلب الخصوصية. حاول مجدداً.'), 'error');
     } finally {
-      setPacketBusy(false);
+      setSubmitBusy(false);
     }
-  }, [academy, kind, loc, note, selectedLink, showToast, t]);
+  }, [academy, kind, note, selectedLink, showToast, t]);
+
+  const withdrawRequest = useCallback(
+    async (req: DurablePrivacyRequest) => {
+      setWithdrawingId(req.id);
+      try {
+        const res = await fetch('/api/privacy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({
+            action: 'guardian_withdraw_request',
+            academy,
+            operation: crypto.randomUUID(),
+            requestId: req.id,
+            version: req.version,
+          }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.data) {
+          if (res.status === 409) {
+            await refreshRequests();
+            showToast(t('Request changed elsewhere. Reloaded latest state.', 'تغير الطلب في مكان آخر. تم تحديث الحالة.'), 'info');
+            return;
+          }
+          throw new Error(json?.error ?? 'unavailable');
+        }
+        const updated = json.data as DurablePrivacyRequest;
+        setCtx(prev =>
+          prev ? { ...prev, requests: prev.requests.map(r => (r.id === updated.id ? updated : r)) } : prev,
+        );
+        showToast(t('Privacy request withdrawn.', 'تم سحب طلب الخصوصية.'), 'success');
+      } catch {
+        showToast(t('Could not withdraw request.', 'تعذر سحب الطلب.'), 'error');
+      } finally {
+        setWithdrawingId(null);
+      }
+    },
+    [academy, refreshRequests, showToast, t],
+  );
 
   return (
     <div style={{ padding: '20px 24px', maxWidth: 1040, margin: '0 auto' }} dir={ar ? 'rtl' : 'ltr'}>
@@ -163,8 +219,8 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, opacity: 0.78 }}>
             {t(
-              'Inspect your verified authority per child, download scoped records, and prepare privacy requests with transparent subsystem boundaries.',
-              'اطّلع على صلاحياتك الموثقة لكل طفل، نزّل سجلاته المسموح بها، وجهّز طلبات الخصوصية بحدود واضحة لكل نظام فرعي.',
+              'Inspect your verified authority per child, download scoped records, and submit tracked privacy requests with per-subsystem verification.',
+              'اطّلع على صلاحياتك الموثقة لكل طفل، نزّل سجلاته المسموح بها، وقدّم طلبات خصوصية متتابعة بتحقق لكل نظام فرعي.',
             )}
           </p>
         </div>
@@ -237,8 +293,16 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
 
           <section style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 10px' }}>
-              {t('Prepare a Privacy Request Packet', 'تجهيز حزمة طلب خصوصية')}
+              {t('Submit a Privacy Request', 'تقديم طلب خصوصية')}
             </h2>
+            {!ctx?.durableEnabled && (
+              <p style={{ fontSize: 12, color: '#f59e0b', margin: '0 0 10px' }}>
+                {t(
+                  'Durable privacy request storage is pending database migration on this environment.',
+                  'تخزين طلبات الخصوصية الدائم بانتظار تطبيق ترحيل قاعدة البيانات في هذه البيئة.',
+                )}
+              </p>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 10 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
                 <span>{t('Child', 'الطفل')}</span>
@@ -281,8 +345,8 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
             </label>
             <button
               type="button"
-              disabled={!selectedLink || packetBusy}
-              onClick={() => void generatePacket()}
+              disabled={!selectedLink || submitBusy || !ctx?.durableEnabled}
+              onClick={() => void submitPrivacyRequest()}
               style={{
                 padding: '8px 14px',
                 borderRadius: 8,
@@ -293,16 +357,88 @@ export default function GuardianPrivacyWorkspace({ locale, academy }: { locale: 
                 cursor: 'pointer',
               }}
             >
-              {packetBusy ? t('Generating…', 'جارٍ الإنشاء…') : t('Generate Verified Request Packet', 'إنشاء حزمة طلب موثقة')}
+              {submitBusy ? t('Submitting…', 'جارٍ الإرسال…') : t('Submit Privacy Request', 'إرسال طلب الخصوصية')}
             </button>
+          </section>
 
-            {packet && (
-              <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: 'rgba(148,163,184,0.08)', fontSize: 12 }}>
-                <div>
-                  <strong>{t('Packet ID:', 'معرف الحزمة:')}</strong> {packet.packetId} ·{' '}
-                  <strong>{t('Child:', 'الطفل:')}</strong> {packet.verifiedChild.playerName}
-                </div>
-                <div style={{ marginTop: 4 }}>{packet.jurisdictionNotice}</div>
+          <section style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
+                {t('My Submitted Privacy Requests', 'طلبات الخصوصية المقدمة مني')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => void refreshRequests()}
+                style={{ padding: '4px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}
+              >
+                {t('Refresh', 'تحديث')}
+              </button>
+            </div>
+            {(ctx?.requests ?? []).length === 0 ? (
+              <p style={{ opacity: 0.75, fontSize: 13 }}>
+                {t('No privacy requests submitted yet.', 'لم يتم تقديم أي طلبات خصوصية بعد.')}
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {(ctx?.requests ?? []).map(req => (
+                  <article
+                    key={req.id}
+                    style={{ padding: 12, borderRadius: 10, border: '1px solid var(--border, rgba(148,163,184,0.25))' }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                      <div>
+                        <strong>{req.playerName}</strong> · <span>{req.kind}</span>
+                        <div style={{ fontSize: 11, opacity: 0.72 }}>
+                          {req.createdAt.slice(0, 19).replace('T', ' ')} · v{req.version}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: 'rgba(27,94,63,0.16)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {req.status}
+                        </span>
+                        {(req.status === 'submitted' || req.status === 'in_review') && (
+                          <button
+                            type="button"
+                            disabled={withdrawingId === req.id}
+                            onClick={() => void withdrawRequest(req)}
+                            style={{ padding: '4px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}
+                          >
+                            {withdrawingId === req.id ? t('Withdrawing…', 'جارٍ السحب…') : t('Withdraw', 'سحب')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {req.note && <p style={{ fontSize: 12, margin: '6px 0 0' }}>{req.note}</p>}
+                    {req.decisionNote && (
+                      <p style={{ fontSize: 12, margin: '6px 0 0', opacity: 0.85 }}>
+                        <strong>{t('Academy response:', 'رد الأكاديمية:')}</strong> {req.decisionNote}
+                      </p>
+                    )}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                      {req.subsystems.map(sub => (
+                        <span
+                          key={sub.subsystem}
+                          style={{
+                            fontSize: 11,
+                            padding: '2px 7px',
+                            borderRadius: 6,
+                            border: '1px solid rgba(148,163,184,0.3)',
+                          }}
+                        >
+                          {sub.subsystem}: <strong>{sub.status}</strong>
+                        </span>
+                      ))}
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </section>

@@ -59,6 +59,13 @@ writes.add("support_create_ticket_v1");
 writes.add("support_reply_v1");
 writes.add("support_resolve_v1");
 writes.add("support_reopen_v1");
+reads.add("p26_list_v1");
+reads.add("p26_owner_overview_v1");
+reads.add("p26_operation_v1");
+writes.add("p26_submit_v1");
+writes.add("p26_withdraw_v1");
+writes.add("p26_subsystem_update_v1");
+writes.add("p26_decide_v1");
 
 export class GatewayError extends Error {
   constructor(public code: "denied" | "limited" | "unavailable", public http: number) { super(code); }

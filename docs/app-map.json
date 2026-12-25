@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T11:37:06+00:00",
+  "generated_at": "2026-12-25T12:41:52+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -15,9 +15,9 @@
     "api_routes": 41,
     "components": 113,
     "lib_modules": 88,
-    "sql_functions_total": 329,
-    "sql_functions_active": 329,
-    "sql_functions_referenced": 177,
+    "sql_functions_total": 337,
+    "sql_functions_active": 337,
+    "sql_functions_referenced": 184,
     "uncalled_api_routes": 4,
     "readonly_candidate_apis": 5
   },
@@ -35,7 +35,7 @@
       "/api/publication",
       "/api/trainers"
     ],
-    "unused_sql_functions_count": 152,
+    "unused_sql_functions_count": 153,
     "unused_sql_functions_sample": [
       "a10_guard_published_roster",
       "a10_guard_session",
@@ -2205,9 +2205,16 @@
         "export_csv",
         "guardian_context",
         "guardian_export",
+        "guardian_list_requests",
+        "guardian_submit_request",
+        "guardian_withdraw_request",
         "hub_overview",
         "last_month",
+        "owner_decide_request",
+        "owner_list_requests",
         "owner_privacy_overview",
+        "owner_update_subsystem",
+        "reconcile_operation",
         "report_detail",
         "this_month",
         "this_week",
@@ -2220,7 +2227,14 @@
         "e14_links_v1",
         "f21_grants_v1",
         "f21_statement_v1",
-        "g3_owner_list_v1",
+        "p26_decide_v1",
+        "p26_list_v1",
+        "p26_operation_v1",
+        "p26_owner_overview_v1",
+        "p26_submit_v1",
+        "p26_subsystem_update_v1",
+        "p26_withdraw_v1",
+        "x15_owner_home_v1",
         "x23_context_v1"
       ]
     },
@@ -2936,9 +2950,16 @@
         "family_billing",
         "guardian_context",
         "guardian_export",
+        "guardian_list_requests",
+        "guardian_submit_request",
+        "guardian_withdraw_request",
         "hub_overview",
         "last_month",
+        "owner_decide_request",
+        "owner_list_requests",
         "owner_privacy_overview",
+        "owner_update_subsystem",
+        "reconcile_operation",
         "report_detail",
         "this_month",
         "this_week",
@@ -2955,7 +2976,13 @@
         "e14_queue_v1",
         "f21_grants_v1",
         "f21_statement_v1",
-        "g3_owner_list_v1",
+        "p26_decide_v1",
+        "p26_list_v1",
+        "p26_operation_v1",
+        "p26_owner_overview_v1",
+        "p26_submit_v1",
+        "p26_subsystem_update_v1",
+        "p26_withdraw_v1",
         "x15_owner_calendar_v1",
         "x15_owner_home_v1",
         "x23_context_v1"
@@ -5173,9 +5200,16 @@
         "export_csv",
         "guardian_context",
         "guardian_export",
+        "guardian_list_requests",
+        "guardian_submit_request",
+        "guardian_withdraw_request",
         "hub_overview",
         "last_month",
+        "owner_decide_request",
+        "owner_list_requests",
         "owner_privacy_overview",
+        "owner_update_subsystem",
+        "reconcile_operation",
         "report_detail",
         "this_month",
         "this_week",
@@ -5188,7 +5222,14 @@
         "e14_links_v1",
         "f21_grants_v1",
         "f21_statement_v1",
-        "g3_owner_list_v1",
+        "p26_decide_v1",
+        "p26_list_v1",
+        "p26_operation_v1",
+        "p26_owner_overview_v1",
+        "p26_submit_v1",
+        "p26_subsystem_update_v1",
+        "p26_withdraw_v1",
+        "x15_owner_home_v1",
         "x23_context_v1"
       ],
       "callers": [
@@ -5564,9 +5605,16 @@
         "family_billing",
         "guardian_context",
         "guardian_export",
+        "guardian_list_requests",
+        "guardian_submit_request",
+        "guardian_withdraw_request",
         "hub_overview",
         "last_month",
+        "owner_decide_request",
+        "owner_list_requests",
         "owner_privacy_overview",
+        "owner_update_subsystem",
+        "reconcile_operation",
         "report_detail",
         "this_month",
         "this_week",
@@ -6370,9 +6418,11 @@
       ],
       "rpcs": [],
       "actions": [
-        "build_request_packet",
         "guardian_context",
-        "guardian_export"
+        "guardian_export",
+        "guardian_list_requests",
+        "guardian_submit_request",
+        "guardian_withdraw_request"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/guardian/privacy"
@@ -6929,7 +6979,9 @@
         "export_csv",
         "family_billing",
         "hub_overview",
+        "owner_decide_request",
         "owner_privacy_overview",
+        "owner_update_subsystem",
         "report_detail",
         "trainer_payroll"
       ],
@@ -8969,6 +9021,13 @@
         "m1_save_setup_v1",
         "m1_setup_v1",
         "my_academy_memberships_v1",
+        "p26_decide_v1",
+        "p26_list_v1",
+        "p26_operation_v1",
+        "p26_owner_overview_v1",
+        "p26_submit_v1",
+        "p26_subsystem_update_v1",
+        "p26_withdraw_v1",
         "p5_create_v1",
         "p5_dates_v1",
         "p5_list_v1",
@@ -9590,9 +9649,16 @@
         "export_csv",
         "guardian_context",
         "guardian_export",
+        "guardian_list_requests",
+        "guardian_submit_request",
+        "guardian_withdraw_request",
         "hub_overview",
         "last_month",
+        "owner_decide_request",
+        "owner_list_requests",
         "owner_privacy_overview",
+        "owner_update_subsystem",
+        "reconcile_operation",
         "report_detail",
         "this_month",
         "this_week",
@@ -10969,7 +11035,6 @@
       "callers": [
         "api:/api/guardians",
         "api:/api/jobs/guardians",
-        "api:/api/privacy",
         "lib:apps/web/src/lib/guardians.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
@@ -11443,6 +11508,107 @@
       "dropped_in": null,
       "callers": [
         "lib:apps/web/src/lib/memberships.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "p26_decide_v1": {
+      "name": "p26_decide_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/privacy",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "p26_list_v1": {
+      "name": "p26_list_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/privacy",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "p26_operation_v1": {
+      "name": "p26_operation_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/privacy",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "p26_owner_overview_v1": {
+      "name": "p26_owner_overview_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/privacy",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "p26_serialize_request": {
+      "name": "p26_serialize_request",
+      "schema": "academy",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": []
+    },
+    "p26_submit_v1": {
+      "name": "p26_submit_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/privacy",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "p26_subsystem_update_v1": {
+      "name": "p26_subsystem_update_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/privacy",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "p26_withdraw_v1": {
+      "name": "p26_withdraw_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225144000_ex26_privacy_requests.sql",
+      "migrations": [
+        "supabase/migrations/20261225144000_ex26_privacy_requests.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/privacy",
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
@@ -12624,6 +12790,7 @@
       "dropped_in": null,
       "callers": [
         "api:/api/experience",
+        "api:/api/privacy",
         "api:/api/reports",
         "lib:apps/web/src/lib/experience-projections.ts",
         "lib:apps/web/src/lib/onboarding-gateway.ts"

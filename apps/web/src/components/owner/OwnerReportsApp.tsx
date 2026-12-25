@@ -8,7 +8,10 @@ import {
   buildPrintableReportHtml,
   type BilingualText,
   type DateRange,
+  type DurablePrivacyRequest,
+  type PrivacySubsystemId,
   type PrivacySubsystemItem,
+  type PrivacySubsystemState,
   type QuickRangePreset,
   type ReportEnvelope,
   type ReportId,
@@ -27,14 +30,19 @@ type HubResponse = {
 type OwnerPrivacyOverview = {
   academy: string;
   generatedAt: string;
+  durableEnabled: boolean;
   retentionState: string;
+  requestCounts: { total: number; open: number; completed: number; rejected: number };
+  requests: DurablePrivacyRequest[];
   guardianLinks: Array<{
-    id?: string;
+    link_id?: string;
     player_id?: string;
     player_name?: string;
     guardian_name?: string;
     state?: string;
     training_visibility?: boolean;
+    development_visibility?: boolean;
+    payer_authority?: boolean;
   }>;
   exportJobs: Array<{
     id: string;
@@ -217,6 +225,11 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
 
   const [privacy, setPrivacy] = useState<OwnerPrivacyOverview | null>(null);
   const [privacyLoading, setPrivacyLoading] = useState(false);
+  const [selectedReq, setSelectedReq] = useState<DurablePrivacyRequest | null>(null);
+  const [decisionNote, setDecisionNote] = useState('');
+  const [policyBasis, setPolicyBasis] = useState('');
+  const [privacyActionBusy, setPrivacyActionBusy] = useState(false);
+  const [subsystemDrafts, setSubsystemDrafts] = useState<Record<string, { status: PrivacySubsystemState; note: string }>>({});
 
   const loadHub = useCallback(
     async (nextPreset: QuickRangePreset = preset, from = customFrom, to = customTo) => {
@@ -390,6 +403,109 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
       setTimeout(() => w.print(), 250);
     },
     [ar, loc, showToast, t],
+  );
+
+  const openPrivacyRequest = useCallback((req: DurablePrivacyRequest) => {
+    setSelectedReq(req);
+    setDecisionNote(req.decisionNote ?? '');
+    setPolicyBasis(req.policyBasis ?? 'd015_pending_jurisdiction');
+    const drafts: Record<string, { status: PrivacySubsystemState; note: string }> = {};
+    for (const s of req.subsystems) {
+      drafts[s.subsystem] = { status: s.status, note: s.evidenceNote ?? '' };
+    }
+    setSubsystemDrafts(drafts);
+  }, []);
+
+  const updateSubsystem = useCallback(
+    async (req: DurablePrivacyRequest, subsystem: PrivacySubsystemId) => {
+      const draft = subsystemDrafts[subsystem];
+      if (!draft) return;
+      setPrivacyActionBusy(true);
+      try {
+        const res = await fetch('/api/privacy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({
+            action: 'owner_update_subsystem',
+            academy,
+            operation: crypto.randomUUID(),
+            requestId: req.id,
+            subsystem,
+            nextStatus: draft.status,
+            evidenceNote: draft.note,
+          }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.data) throw new Error(json?.error ?? 'unavailable');
+        const updated = json.data as DurablePrivacyRequest;
+        setSelectedReq(updated);
+        setPrivacy(prev =>
+          prev ? { ...prev, requests: prev.requests.map(r => (r.id === updated.id ? updated : r)) } : prev,
+        );
+        showToast(t('Subsystem verification saved.', 'تم حفظ تحقق النظام الفرعي.'), 'success');
+      } catch {
+        showToast(t('Could not update subsystem.', 'تعذر تحديث النظام الفرعي.'), 'error');
+      } finally {
+        setPrivacyActionBusy(false);
+      }
+    },
+    [academy, showToast, subsystemDrafts, t],
+  );
+
+  const decideRequest = useCallback(
+    async (req: DurablePrivacyRequest, nextStatus: 'in_review' | 'approved' | 'completed' | 'rejected') => {
+      setPrivacyActionBusy(true);
+      try {
+        const res = await fetch('/api/privacy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(20000),
+          body: JSON.stringify({
+            action: 'owner_decide_request',
+            academy,
+            operation: crypto.randomUUID(),
+            requestId: req.id,
+            version: req.version,
+            nextStatus,
+            decisionNote,
+            policyBasis,
+          }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.data) {
+          if (json?.error === 'subsystems_incomplete') {
+            showToast(
+              t(
+                'Cannot complete: every subsystem must be verified, retention_hold, or not_applicable first.',
+                'لا يمكن الإغلاق: يجب توثيق جميع الأنظمة الفرعية الستة أولاً.',
+              ),
+              'error',
+            );
+            return;
+          }
+          if (res.status === 409) {
+            await loadPrivacy();
+            showToast(t('Request changed elsewhere. Refreshed queue.', 'تغير الطلب في مكان آخر. تم تحديث القائمة.'), 'info');
+            return;
+          }
+          throw new Error(json?.error ?? 'unavailable');
+        }
+        const updated = json.data as DurablePrivacyRequest;
+        setSelectedReq(updated);
+        setPrivacy(prev =>
+          prev ? { ...prev, requests: prev.requests.map(r => (r.id === updated.id ? updated : r)) } : prev,
+        );
+        showToast(t('Privacy request status updated.', 'تم تحديث حالة طلب الخصوصية.'), 'success');
+      } catch {
+        showToast(t('Could not update privacy request.', 'تعذر تحديث طلب الخصوصية.'), 'error');
+      } finally {
+        setPrivacyActionBusy(false);
+      }
+    },
+    [academy, decisionNote, loadPrivacy, policyBasis, showToast, t],
   );
 
   const activeColumns = useMemo(() => (activeDetail ? columnsFor(activeDetail.reportId) : []), [activeDetail]);
@@ -702,13 +818,86 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
           </div>
 
           <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <div>
+                <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
+                  {t('Guardian Privacy Requests Queue (EX-26)', 'قائمة مراجعة طلبات خصوصية أولياء الأمور (EX-26)')}
+                </h2>
+                <p style={{ margin: '4px 0 0', fontSize: 12, opacity: 0.75 }}>
+                  {t('Total:', 'الإجمالي:')} <strong>{privacy?.requestCounts?.total ?? 0}</strong> ·{' '}
+                  {t('Open:', 'مفتوح:')} <strong>{privacy?.requestCounts?.open ?? 0}</strong> ·{' '}
+                  {t('Completed:', 'مكتمل:')} <strong>{privacy?.requestCounts?.completed ?? 0}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadPrivacy()}
+                disabled={privacyLoading}
+                style={{ padding: '5px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}
+              >
+                {privacyLoading ? t('Refreshing…', 'جارٍ التحديث…') : t('Refresh', 'تحديث')}
+              </button>
+            </div>
+
+            {!privacy?.durableEnabled && privacy && (
+              <p style={{ fontSize: 12, color: '#f59e0b', margin: '0 0 10px' }}>
+                {t(
+                  'Durable privacy request tables (20261225144000_ex26_privacy_requests.sql) are not yet applied on this environment.',
+                  'جداول طلبات الخصوصية الدائمة لم تُطبق بعد على قاعدة بيانات هذه البيئة.',
+                )}
+              </p>
+            )}
+
+            {(privacy?.requests ?? []).length === 0 ? (
+              <p style={{ opacity: 0.72, fontSize: 13 }}>
+                {t('No guardian privacy requests submitted yet.', 'لا توجد طلبات خصوصية مقدمة من أولياء الأمور بعد.')}
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {(privacy?.requests ?? []).map(req => (
+                  <div
+                    key={req.id}
+                    style={{
+                      padding: 12,
+                      borderRadius: 8,
+                      border: '1px solid var(--border, rgba(148,163,184,0.25))',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 10,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 14 }}>
+                        {req.playerName} · <span>{req.kind}</span>
+                      </div>
+                      <div style={{ fontSize: 12, opacity: 0.75 }}>
+                        {req.guardianRecipient} · {req.createdAt.slice(0, 19).replace('T', ' ')} ·{' '}
+                        <strong>{req.status}</strong>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openPrivacyRequest(req)}
+                      style={{ padding: '6px 12px', borderRadius: 7, fontWeight: 600, fontSize: 12, cursor: 'pointer' }}
+                    >
+                      {t('Review & Verify Subsystems', 'مراجعة وتوثيق الأنظمة')}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ padding: 16, borderRadius: 12, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 10px' }}>
-              {t('Guardian Authority & Visibility Audit (C2 / C4)', 'تدقيق صلاحيات ورؤية أولياء الأمور (C2 / C4)')}
+              {t('Guardian Authority & Visibility Audit (C2 / C4 + Payer)', 'تدقيق صلاحيات ورؤية أولياء الأمور (C2 / C4 + الدفع)')}
             </h2>
             <p style={{ fontSize: 12, opacity: 0.75, margin: '0 0 10px' }}>
               {t(
-                'Guardians can also export their own verified child-scoped records at /guardian/privacy without exposing other families or private staff notes.',
-                'يمكن لأولياء الأمور أيضاً تصدير سجلات أبنائهم الموثقة من /guardian/privacy دون كشف بيانات أسر أخرى أو ملاحظات الموظفين الخاصة.',
+                'Guardians can export their own verified child-scoped records and submit tracked privacy requests at /guardian/privacy.',
+                'يمكن لأولياء الأمور تصدير سجلات أبنائهم الموثقة وتقديم طلبات الخصوصية المتتابعة عبر /guardian/privacy.',
               )}
             </p>
             <div style={{ overflowX: 'auto' }}>
@@ -725,25 +914,37 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                       {t('State', 'الحالة')}
                     </th>
                     <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
-                      {t('C2/C4 Visibility', 'رؤية التدريب والتطور')}
+                      {t('Training (C2)', 'التدريب (C2)')}
+                    </th>
+                    <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
+                      {t('Progress (C4)', 'التطور (C4)')}
+                    </th>
+                    <th style={{ textAlign: ar ? 'right' : 'left', padding: 8, borderBottom: '1px solid var(--border, #334155)' }}>
+                      {t('Payer', 'الدفع')}
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {(privacy?.guardianLinks ?? []).length === 0 ? (
                     <tr>
-                      <td colSpan={4} style={{ padding: 12, opacity: 0.7 }}>
+                      <td colSpan={6} style={{ padding: 12, opacity: 0.7 }}>
                         {t('No guardian links found.', 'لا توجد روابط أولياء أمور.')}
                       </td>
                     </tr>
                   ) : (
                     (privacy?.guardianLinks ?? []).map((g, idx) => (
-                      <tr key={g.id ?? idx}>
+                      <tr key={g.link_id ?? idx}>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>{g.player_name ?? '—'}</td>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>{g.guardian_name ?? '—'}</td>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>{g.state ?? '—'}</td>
                         <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>
-                          {g.training_visibility ? t('Granted', 'ممنوحة') : t('Not granted', 'غير ممنوحة')}
+                          {g.training_visibility ? t('Granted', 'ممنوحة') : t('No', 'لا')}
+                        </td>
+                        <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>
+                          {g.development_visibility ? t('Granted', 'ممنوحة') : t('No', 'لا')}
+                        </td>
+                        <td style={{ padding: 8, borderBottom: '1px solid rgba(148,163,184,0.18)' }}>
+                          {g.payer_authority ? t('Granted', 'ممنوحة') : t('No', 'لا')}
                         </td>
                       </tr>
                     ))
@@ -831,6 +1032,155 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                   )}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+      </OwnerDrawer>
+
+      <OwnerDrawer
+        open={Boolean(selectedReq)}
+        onClose={() => setSelectedReq(null)}
+        title={
+          selectedReq
+            ? `${selectedReq.playerName} · ${selectedReq.kind}`
+            : t('Privacy Request Review', 'مراجعة طلب الخصوصية')
+        }
+        subtitle={
+          selectedReq
+            ? `${selectedReq.guardianRecipient} · ${selectedReq.status} · v${selectedReq.version}`
+            : undefined
+        }
+      >
+        {selectedReq && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {selectedReq.note && (
+              <div style={{ padding: 10, borderRadius: 8, background: 'rgba(148,163,184,0.08)', fontSize: 12 }}>
+                <strong>{t('Guardian note:', 'ملاحظة ولي الأمر:')}</strong> {selectedReq.note}
+              </div>
+            )}
+
+            <div>
+              <h3 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 8px' }}>
+                {t('6-Subsystem Verification (Required Before Completion)', 'التحقق من الأنظمة الستة (مطلوب قبل الإغلاق)')}
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {selectedReq.subsystems.map(sub => {
+                  const draft = subsystemDrafts[sub.subsystem] ?? { status: sub.status, note: sub.evidenceNote };
+                  return (
+                    <div
+                      key={sub.subsystem}
+                      style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border, rgba(148,163,184,0.28))' }}
+                    >
+                      <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 6 }}>{sub.subsystem}</div>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                        <select
+                          value={draft.status}
+                          onChange={e =>
+                            setSubsystemDrafts(prev => ({
+                              ...prev,
+                              [sub.subsystem]: { ...draft, status: e.target.value as PrivacySubsystemState },
+                            }))
+                          }
+                          style={{ padding: '4px 6px', borderRadius: 6, fontSize: 12 }}
+                        >
+                          <option value="pending">pending</option>
+                          <option value="verified">verified</option>
+                          <option value="retention_hold">retention_hold</option>
+                          <option value="not_applicable">not_applicable</option>
+                          <option value="failed">failed</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={draft.note}
+                          maxLength={500}
+                          placeholder={t('Evidence / retention note', 'ملاحظة الدليل / الاحتفاظ')}
+                          onChange={e =>
+                            setSubsystemDrafts(prev => ({
+                              ...prev,
+                              [sub.subsystem]: { ...draft, note: e.target.value },
+                            }))
+                          }
+                          style={{ flex: 1, minWidth: 160, padding: '4px 8px', borderRadius: 6, fontSize: 12 }}
+                        />
+                        <button
+                          type="button"
+                          disabled={privacyActionBusy}
+                          onClick={() => void updateSubsystem(selectedReq, sub.subsystem)}
+                          style={{ padding: '4px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}
+                        >
+                          {t('Save', 'حفظ')}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <label style={{ fontSize: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span>{t('Policy / Jurisdiction Basis (D-015)', 'الأساس القانوني / الاختصاص (D-015)')}</span>
+                <input
+                  type="text"
+                  value={policyBasis}
+                  maxLength={120}
+                  onChange={e => setPolicyBasis(e.target.value)}
+                  style={{ padding: 7, borderRadius: 6, fontSize: 12 }}
+                />
+              </label>
+              <label style={{ fontSize: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span>{t('Decision / Completion Note', 'ملاحظة القرار / الإغلاق')}</span>
+                <textarea
+                  rows={2}
+                  value={decisionNote}
+                  maxLength={1000}
+                  onChange={e => setDecisionNote(e.target.value)}
+                  style={{ padding: 7, borderRadius: 6, fontSize: 12 }}
+                />
+              </label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <button
+                  type="button"
+                  disabled={privacyActionBusy}
+                  onClick={() => void decideRequest(selectedReq, 'in_review')}
+                  style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}
+                >
+                  {t('Mark In Review', 'قيد المراجعة')}
+                </button>
+                <button
+                  type="button"
+                  disabled={privacyActionBusy}
+                  onClick={() => void decideRequest(selectedReq, 'approved')}
+                  style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer' }}
+                >
+                  {t('Approve', 'اعتماد')}
+                </button>
+                <button
+                  type="button"
+                  disabled={privacyActionBusy}
+                  onClick={() => void decideRequest(selectedReq, 'completed')}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: 6,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    background: 'var(--accent, #1B5E3F)',
+                    color: '#fff',
+                    border: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t('Complete (All 6 Verified)', 'إغلاق (بعد توثيق الستة)')}
+                </button>
+                <button
+                  type="button"
+                  disabled={privacyActionBusy}
+                  onClick={() => void decideRequest(selectedReq, 'rejected')}
+                  style={{ padding: '6px 10px', borderRadius: 6, fontSize: 12, cursor: 'pointer', color: '#ef4444' }}
+                >
+                  {t('Reject', 'رفض')}
+                </button>
+              </div>
             </div>
           </div>
         )}

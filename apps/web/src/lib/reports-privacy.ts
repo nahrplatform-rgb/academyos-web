@@ -1115,6 +1115,74 @@ export function buildSubsystemInventory(): PrivacySubsystemItem[] {
   ];
 }
 
+export type PrivacySubsystemId =
+  | 'database_records'
+  | 'private_media'
+  | 'identity_provider_clerk'
+  | 'email_provider_resend'
+  | 'local_offline_replicas'
+  | 'encrypted_backups';
+
+export type PrivacySubsystemState =
+  | 'pending'
+  | 'verified'
+  | 'retention_hold'
+  | 'not_applicable'
+  | 'failed';
+
+export type PrivacyRequestStatus =
+  | 'submitted'
+  | 'in_review'
+  | 'approved'
+  | 'completed'
+  | 'rejected'
+  | 'withdrawn';
+
+export type DurablePrivacyRequest = {
+  id: string;
+  academyId: string;
+  linkId: string;
+  playerId: string;
+  playerName: string;
+  guardianRecipient: string;
+  kind: PrivacyRequestKind;
+  status: PrivacyRequestStatus;
+  policyBasis: string;
+  dueAt: string | null;
+  note: string;
+  decisionNote: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  decidedAt: string | null;
+  completedAt: string | null;
+  subsystems: Array<{
+    subsystem: PrivacySubsystemId;
+    status: PrivacySubsystemState;
+    evidenceNote: string;
+    updatedAt: string;
+  }>;
+};
+
+const VALID_SUBSYSTEMS = new Set<string>([
+  'database_records',
+  'private_media',
+  'identity_provider_clerk',
+  'email_provider_resend',
+  'local_offline_replicas',
+  'encrypted_backups',
+]);
+
+const VALID_SUBSYSTEM_STATES = new Set<string>([
+  'pending',
+  'verified',
+  'retention_hold',
+  'not_applicable',
+  'failed',
+]);
+
+const VALID_OWNER_DECISIONS = new Set<string>(['in_review', 'approved', 'completed', 'rejected']);
+
 export type ParsedPrivacyRequest =
   | { action: 'guardian_context'; academy: string }
   | { action: 'guardian_export'; academy: string; link: string; format: 'json' | 'csv'; locale: 'en' | 'ar' }
@@ -1126,39 +1194,146 @@ export type ParsedPrivacyRequest =
       kind: PrivacyRequestKind;
       note: string;
       locale: 'en' | 'ar';
+    }
+  | {
+      action: 'guardian_submit_request';
+      academy: string;
+      operation: string;
+      link: string;
+      kind: PrivacyRequestKind;
+      note: string;
+    }
+  | {
+      action: 'guardian_withdraw_request';
+      academy: string;
+      operation: string;
+      requestId: string;
+      version: number;
+    }
+  | { action: 'guardian_list_requests'; academy: string }
+  | { action: 'owner_list_requests'; academy: string }
+  | {
+      action: 'owner_decide_request';
+      academy: string;
+      operation: string;
+      requestId: string;
+      version: number;
+      nextStatus: 'in_review' | 'approved' | 'completed' | 'rejected';
+      decisionNote: string;
+      policyBasis: string | null;
+    }
+  | {
+      action: 'owner_update_subsystem';
+      academy: string;
+      operation: string;
+      requestId: string;
+      subsystem: PrivacySubsystemId;
+      nextStatus: PrivacySubsystemState;
+      evidenceNote: string;
+    }
+  | {
+      action: 'reconcile_operation';
+      academy: string;
+      operation: string;
     };
+
+function requireUuid(value: unknown, code: string): string {
+  const s = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!uuidPattern.test(s)) throw new ReportsInputError(code);
+  return s;
+}
+
+function requireNote(value: unknown, max: number, code: string): string {
+  const s = typeof value === 'string' ? value.trim() : '';
+  if (s.length > max || /[\u0000-\u001f\u007f]/.test(s)) throw new ReportsInputError(code);
+  return s;
+}
+
+function requireVersion(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isSafeInteger(n) || n < 1) throw new ReportsInputError('invalid_version');
+  return n;
+}
 
 export function parsePrivacyRequest(input: unknown): ParsedPrivacyRequest {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new ReportsInputError('invalid_body');
   }
   const body = input as Record<string, unknown>;
-  const academy = typeof body.academy === 'string' ? body.academy.trim().toLowerCase() : '';
-  if (!uuidPattern.test(academy)) {
-    throw new ReportsInputError('invalid_academy');
-  }
+  const academy = requireUuid(body.academy, 'invalid_academy');
   const action = body.action;
-  if (action === 'guardian_context' || action === 'owner_privacy_overview') {
+
+  if (
+    action === 'guardian_context' ||
+    action === 'owner_privacy_overview' ||
+    action === 'guardian_list_requests' ||
+    action === 'owner_list_requests'
+  ) {
     return { action, academy };
   }
+  if (action === 'reconcile_operation') {
+    return { action, academy, operation: requireUuid(body.operation, 'invalid_operation') };
+  }
   if (action === 'guardian_export') {
-    const link = typeof body.link === 'string' ? body.link.trim().toLowerCase() : '';
-    if (!uuidPattern.test(link)) throw new ReportsInputError('invalid_link');
+    const link = requireUuid(body.link, 'invalid_link');
     const format = body.format === 'csv' ? 'csv' : 'json';
     const locale = body.locale === 'ar' ? 'ar' : 'en';
     return { action, academy, link, format, locale };
   }
   if (action === 'build_request_packet') {
-    const link = typeof body.link === 'string' ? body.link.trim().toLowerCase() : '';
-    if (!uuidPattern.test(link)) throw new ReportsInputError('invalid_link');
+    const link = requireUuid(body.link, 'invalid_link');
     const kind = typeof body.kind === 'string' ? body.kind : '';
     if (!VALID_PRIVACY_SET.has(kind)) throw new ReportsInputError('invalid_privacy_kind');
-    const rawNote = typeof body.note === 'string' ? body.note.trim() : '';
-    if (rawNote.length > 1000 || /[\u0000-\u001f\u007f]/.test(rawNote)) {
-      throw new ReportsInputError('invalid_note');
-    }
+    const note = requireNote(body.note, 1000, 'invalid_note');
     const locale = body.locale === 'ar' ? 'ar' : 'en';
-    return { action, academy, link, kind: kind as PrivacyRequestKind, note: rawNote, locale };
+    return { action, academy, link, kind: kind as PrivacyRequestKind, note, locale };
+  }
+  if (action === 'guardian_submit_request') {
+    const operation = requireUuid(body.operation, 'invalid_operation');
+    const link = requireUuid(body.link, 'invalid_link');
+    const kind = typeof body.kind === 'string' ? body.kind : '';
+    if (!VALID_PRIVACY_SET.has(kind)) throw new ReportsInputError('invalid_privacy_kind');
+    const note = requireNote(body.note ?? '', 1000, 'invalid_note');
+    return { action, academy, operation, link, kind: kind as PrivacyRequestKind, note };
+  }
+  if (action === 'guardian_withdraw_request') {
+    return {
+      action,
+      academy,
+      operation: requireUuid(body.operation, 'invalid_operation'),
+      requestId: requireUuid(body.requestId, 'invalid_request_id'),
+      version: requireVersion(body.version),
+    };
+  }
+  if (action === 'owner_decide_request') {
+    const nextStatus = typeof body.nextStatus === 'string' ? body.nextStatus : '';
+    if (!VALID_OWNER_DECISIONS.has(nextStatus)) throw new ReportsInputError('invalid_status');
+    const policyBasisRaw = body.policyBasis == null ? null : requireNote(body.policyBasis, 120, 'invalid_policy_basis');
+    return {
+      action,
+      academy,
+      operation: requireUuid(body.operation, 'invalid_operation'),
+      requestId: requireUuid(body.requestId, 'invalid_request_id'),
+      version: requireVersion(body.version),
+      nextStatus: nextStatus as 'in_review' | 'approved' | 'completed' | 'rejected',
+      decisionNote: requireNote(body.decisionNote ?? '', 1000, 'invalid_decision_note'),
+      policyBasis: policyBasisRaw && policyBasisRaw.length > 0 ? policyBasisRaw : null,
+    };
+  }
+  if (action === 'owner_update_subsystem') {
+    const subsystem = typeof body.subsystem === 'string' ? body.subsystem : '';
+    if (!VALID_SUBSYSTEMS.has(subsystem)) throw new ReportsInputError('invalid_subsystem');
+    const nextStatus = typeof body.nextStatus === 'string' ? body.nextStatus : '';
+    if (!VALID_SUBSYSTEM_STATES.has(nextStatus)) throw new ReportsInputError('invalid_subsystem_status');
+    return {
+      action,
+      academy,
+      operation: requireUuid(body.operation, 'invalid_operation'),
+      requestId: requireUuid(body.requestId, 'invalid_request_id'),
+      subsystem: subsystem as PrivacySubsystemId,
+      nextStatus: nextStatus as PrivacySubsystemState,
+      evidenceNote: requireNote(body.evidenceNote ?? '', 500, 'invalid_evidence_note'),
+    };
   }
   throw new ReportsInputError('invalid_action');
 }

@@ -288,4 +288,69 @@ describe('EX-26 Request Validators & Privacy Inventory', () => {
     assert.equal(inventory.length, 6);
     assert.ok(inventory.some(s => s.id === 'encrypted_backups' && s.status === 'retention_exception'));
   });
+
+  it('validates durable per-role EX-26 privacy request mutations and gateway classification', async () => {
+    const { gatewayRequest } = await import('./onboarding-gateway');
+    const OP_ID = '33333333-3333-4333-8333-333333333333';
+    const REQ_ID = '44444444-4444-4444-8444-444444444444';
+
+    const sub = parsePrivacyRequest({
+      action: 'guardian_submit_request',
+      academy: ACADEMY_ID,
+      operation: OP_ID,
+      link: LINK_ID,
+      kind: 'deletion_anonymization',
+      note: 'Please erase active records.',
+    });
+    assert.equal(sub.action, 'guardian_submit_request');
+
+    const dec = parsePrivacyRequest({
+      action: 'owner_decide_request',
+      academy: ACADEMY_ID,
+      operation: OP_ID,
+      requestId: REQ_ID,
+      version: 2,
+      nextStatus: 'completed',
+      decisionNote: 'All 6 subsystems verified.',
+      policyBasis: 'egypt_pdpl_151_2020',
+    });
+    assert.equal(dec.action, 'owner_decide_request');
+
+    const upd = parsePrivacyRequest({
+      action: 'owner_update_subsystem',
+      academy: ACADEMY_ID,
+      operation: OP_ID,
+      requestId: REQ_ID,
+      subsystem: 'database_records',
+      nextStatus: 'verified',
+      evidenceNote: 'Anonymized player profile.',
+    });
+    assert.equal(upd.action, 'owner_update_subsystem');
+
+    assert.throws(
+      () =>
+        parsePrivacyRequest({
+          action: 'owner_update_subsystem',
+          academy: ACADEMY_ID,
+          operation: OP_ID,
+          requestId: REQ_ID,
+          subsystem: 'invalid_subsystem',
+          nextStatus: 'verified',
+        }),
+      ReportsInputError,
+    );
+
+    assert.equal(
+      gatewayRequest('https://snpphkenmvmhpjstbeul.supabase.co/rest/v1/rpc/p26_list_v1', { method: 'POST' }).mutating,
+      false,
+    );
+    assert.equal(
+      gatewayRequest('https://snpphkenmvmhpjstbeul.supabase.co/rest/v1/rpc/p26_submit_v1', { method: 'POST' }).mutating,
+      true,
+    );
+    assert.equal(
+      gatewayRequest('https://snpphkenmvmhpjstbeul.supabase.co/rest/v1/rpc/p26_decide_v1', { method: 'POST' }).mutating,
+      true,
+    );
+  });
 });

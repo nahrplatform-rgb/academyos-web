@@ -30,7 +30,6 @@ type GuardianLinkSummary = {
 async function resolveGuardianLinks(client: RpcClient, academy: string): Promise<GuardianLinkSummary[]> {
   const byLink = new Map<string, GuardianLinkSummary>();
 
-  // 1. Training/attendance links (b11_links_v1)
   try {
     const b11 = (await rpc(client, 'b11_links_v1', { a: academy, after_id: null })) as {
       items?: Array<{ id?: string; link?: string; player?: string; name?: string }>;
@@ -53,7 +52,6 @@ async function resolveGuardianLinks(client: RpcClient, academy: string): Promise
     }
   }
 
-  // 2. Development visibility links (e14_links_v1)
   try {
     const e14 = (await rpc(client, 'e14_links_v1', { a: academy, after_id: null })) as {
       items?: Array<{ id?: string; link?: string; player?: string; name?: string }>;
@@ -79,7 +77,6 @@ async function resolveGuardianLinks(client: RpcClient, academy: string): Promise
     // Non-fatal if development links are unavailable for this guardian.
   }
 
-  // 3. Payer authority grants (f21_grants_v1)
   try {
     const f21 = (await rpc(client, 'f21_grants_v1', { a: academy, after_id: null })) as {
       items?: Array<{ id?: string; link?: string; player?: string; name?: string }>;
@@ -106,6 +103,16 @@ async function resolveGuardianLinks(client: RpcClient, academy: string): Promise
   }
 
   return Array.from(byLink.values());
+}
+
+function outcomeStatus(result: unknown): { code: string; http: number } | null {
+  const err = (result as { error?: string } | null)?.error;
+  if (!err) return null;
+  if (err === 'not_found') return { code: 'not_found', http: 404 };
+  if (err === 'conflict' || err === 'stale' || err === 'subsystems_incomplete' || err === 'invalid_state') {
+    return { code: err, http: 409 };
+  }
+  return { code: err, http: 422 };
 }
 
 export async function POST(req: NextRequest) {
@@ -160,31 +167,127 @@ export async function POST(req: NextRequest) {
     const generatedAt = new Date().toISOString();
     const subsystems = buildSubsystemInventory();
 
+    // --- Durable per-role EX-26 RPC actions ---
+    if (parsed.action === 'guardian_list_requests') {
+      const data = await rpc(client, 'p26_list_v1', { a: parsed.academy, view: 'guardian' });
+      return respond({ data });
+    }
+
+    if (parsed.action === 'owner_list_requests') {
+      const data = await rpc(client, 'p26_list_v1', { a: parsed.academy, view: 'owner' });
+      return respond({ data });
+    }
+
+    if (parsed.action === 'guardian_submit_request') {
+      const result = await rpc(client, 'p26_submit_v1', {
+        a: parsed.academy,
+        op: parsed.operation,
+        link: parsed.link,
+        p_kind: parsed.kind,
+        p_note: parsed.note,
+      });
+      const err = outcomeStatus(result);
+      if (err) return respond({ error: err.code, data: result }, err.http);
+      return respond({ data: result });
+    }
+
+    if (parsed.action === 'guardian_withdraw_request') {
+      const result = await rpc(client, 'p26_withdraw_v1', {
+        a: parsed.academy,
+        op: parsed.operation,
+        req_id: parsed.requestId,
+        expected_version: parsed.version,
+      });
+      const err = outcomeStatus(result);
+      if (err) return respond({ error: err.code, data: result }, err.http);
+      return respond({ data: result });
+    }
+
+    if (parsed.action === 'owner_decide_request') {
+      const result = await rpc(client, 'p26_decide_v1', {
+        a: parsed.academy,
+        op: parsed.operation,
+        req_id: parsed.requestId,
+        expected_version: parsed.version,
+        next_status: parsed.nextStatus,
+        p_decision_note: parsed.decisionNote,
+        p_policy_basis: parsed.policyBasis,
+      });
+      const err = outcomeStatus(result);
+      if (err) return respond({ error: err.code, data: result }, err.http);
+      return respond({ data: result });
+    }
+
+    if (parsed.action === 'owner_update_subsystem') {
+      const result = await rpc(client, 'p26_subsystem_update_v1', {
+        a: parsed.academy,
+        op: parsed.operation,
+        req_id: parsed.requestId,
+        p_subsystem: parsed.subsystem,
+        next_status: parsed.nextStatus,
+        p_evidence_note: parsed.evidenceNote,
+      });
+      const err = outcomeStatus(result);
+      if (err) return respond({ error: err.code, data: result }, err.http);
+      return respond({ data: result });
+    }
+
+    if (parsed.action === 'reconcile_operation') {
+      const data = await rpc(client, 'p26_operation_v1', { a: parsed.academy, op: parsed.operation });
+      return respond({ data });
+    }
+
+    // --- Context & Scoped Access Exports ---
     if (parsed.action === 'guardian_context') {
       const links = await resolveGuardianLinks(client, parsed.academy);
+      let requests: unknown[] = [];
+      let durableEnabled = true;
+      try {
+        const list = (await rpc(client, 'p26_list_v1', { a: parsed.academy, view: 'guardian' })) as { items?: unknown[] };
+        requests = Array.isArray(list?.items) ? list.items : [];
+      } catch {
+        // Backward-compatible with staging before migration 20261225144000 is applied.
+        durableEnabled = false;
+      }
       return respond({
         data: {
           academy: parsed.academy,
           generatedAt,
           policyVersion: REPORT_CALCULATION_VERSION,
+          durableEnabled,
           links,
+          requests,
           subsystems,
         },
       });
     }
 
     if (parsed.action === 'owner_privacy_overview') {
-      // Strictly requires Owner authority via g3_owner_list_v1 + x23_context_v1.
-      const guardiansRes = (await rpc(client, 'g3_owner_list_v1', { a: parsed.academy })) as {
-        items?: Array<{
-          id?: string;
-          player_id?: string;
-          player_name?: string;
-          guardian_name?: string;
-          state?: string;
-          training_visibility?: boolean;
-        }>;
-      };
+      // Verify Owner authority via x15_owner_home_v1 first (backward-compatible even before p26 migration).
+      await rpc(client, 'x15_owner_home_v1', { a: parsed.academy });
+
+      let guardianLinks: Array<Record<string, unknown>> = [];
+      let requests: unknown[] = [];
+      let requestCounts = { total: 0, open: 0, completed: 0, rejected: 0 };
+      let durableEnabled = true;
+
+      try {
+        const [ov, list] = await Promise.all([
+          rpc(client, 'p26_owner_overview_v1', { a: parsed.academy }) as Promise<{
+            guardianLinks?: Array<Record<string, unknown>>;
+            requestCounts?: { total: number; open: number; completed: number; rejected: number };
+          }>,
+          rpc(client, 'p26_list_v1', { a: parsed.academy, view: 'owner' }) as Promise<{ items?: unknown[] }>,
+        ]);
+        guardianLinks = Array.isArray(ov?.guardianLinks) ? ov.guardianLinks : [];
+        if (ov?.requestCounts) requestCounts = ov.requestCounts;
+        requests = Array.isArray(list?.items) ? list.items : [];
+      } catch (err) {
+        if ((err instanceof JourneyError || err instanceof GatewayError) && (err.http === 401 || err.http === 403)) {
+          throw err;
+        }
+        durableEnabled = false;
+      }
 
       let exportJobs: Array<{ id: string; status: string; scopes: string[]; created_at?: string; expires_at?: string }> = [];
       let retentionState = 'active';
@@ -196,15 +299,18 @@ export async function POST(req: NextRequest) {
         retentionState = x23?.subscription?.retention_state ?? 'active';
         exportJobs = Array.isArray(x23?.exports) ? x23.exports : [];
       } catch {
-        // Commercial context optional for privacy overview; keep defaults.
+        // Commercial context optional.
       }
 
       return respond({
         data: {
           academy: parsed.academy,
           generatedAt,
+          durableEnabled,
           retentionState,
-          guardianLinks: Array.isArray(guardiansRes?.items) ? guardiansRes.items : [],
+          guardianLinks,
+          requestCounts,
+          requests,
           exportJobs,
           subsystems,
         },
@@ -237,7 +343,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // guardian_export: assemble strictly child-scoped authorized records only.
+    // guardian_export: strictly child-scoped authorized records only.
     let publishedEvaluations: Array<Record<string, unknown>> = [];
     if (verified.developmentVisibilityGranted) {
       try {
@@ -246,7 +352,6 @@ export async function POST(req: NextRequest) {
           link: verified.linkId,
           after_id: null,
         })) as { items?: Array<Record<string, unknown>> };
-        // Explicitly strip any private/internal fields as defense-in-depth.
         publishedEvaluations = (Array.isArray(dev?.items) ? dev.items : []).map(item => ({
           id: item.id ?? null,
           title: item.title ?? null,
