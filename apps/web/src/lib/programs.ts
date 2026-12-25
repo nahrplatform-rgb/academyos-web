@@ -40,6 +40,39 @@ export function programsRequest(value: unknown) {
     case 'read': keys = ['action', 'academy', 'program', 'window']; rpc = 'p5_read_v1'; args = { a, program: id(b.program), idx: integer(b.window) }; break;
     case 'step': keys = ['action', 'academy', 'program', 'version', 'step']; rpc = 'p5_step_v1'; mutating = true; if (typeof b.step !== 'string' || !['prepare', 'pause', 'resume', 'finalize'].includes(b.step)) throw new ProgramInputError(); args = { a, program: id(b.program), expected_version: integer(b.version, 1), act: b.step }; break;
     case 'reconcile': keys = ['action', 'academy', 'op']; rpc = 'p5_operation_v1'; mutating = true; args = { a, op: id(b.op) }; break;
+    case 'update': {
+      keys = ['action', 'academy', 'op', 'program', 'name', 'active', 'default_capacity', 'notes'];
+      rpc = 'p5_update_v1';
+      mutating = true;
+      if (typeof b.name !== 'string' || !b.name.trim() || b.name.length > 160 || typeof b.active !== 'boolean') throw new ProgramInputError();
+      const cap = b.default_capacity == null ? null : integer(b.default_capacity, 1);
+      if (cap !== null && cap > 500) throw new ProgramInputError();
+      const notes = b.notes == null ? '' : typeof b.notes === 'string' && b.notes.length <= 500 ? b.notes.trim() : (() => { throw new ProgramInputError(); })();
+      args = { a, op: id(b.op), program: id(b.program), p_name: b.name.trim(), p_active: b.active, p_default_capacity: cap, p_notes: notes };
+      break;
+    }
+    case 'waitlist-list':
+      keys = ['action', 'academy', 'program'];
+      rpc = 'p5_waitlist_list_v1';
+      args = { a, program: id(b.program) };
+      break;
+    case 'waitlist-manage': {
+      keys = ['action', 'academy', 'op', 'program', 'act', 'player', 'entry', 'note'];
+      rpc = 'p5_waitlist_manage_v1';
+      mutating = true;
+      if (b.act !== 'add' && b.act !== 'promote' && b.act !== 'remove') throw new ProgramInputError();
+      const note = b.note == null ? '' : typeof b.note === 'string' && b.note.length <= 300 ? b.note.trim() : (() => { throw new ProgramInputError(); })();
+      args = {
+        a,
+        op: id(b.op),
+        program: id(b.program),
+        act: b.act,
+        player: b.player == null ? null : id(b.player),
+        entry: b.entry == null ? null : id(b.entry),
+        p_note: note,
+      };
+      break;
+    }
     default: throw new ProgramInputError();
   }
   exact(b, keys); return { rpc, args, mutating };

@@ -89,7 +89,7 @@ Product value for this batch:
 
 ### Ready development action
 
-Start EX-26 with the approved synthetic reports and privacy-review workflow. Audit existing EX-21, EX-22 and EX-23 ledgers and privacy/export foundations, then define the first connected bilingual report and privacy request candidate.
+EX-26 local checkpoint passed and staging migration applied. Close Staff & Programs editability gaps, then advance to EX-27 (MP-B12).
 
 ### Separate release follow-up
 
@@ -108,10 +108,10 @@ Policy boundary: D-015;D-016;cross-domain prerequisites by actual report;privacy
 ## Actual delivery status for the current family
 
 - Design: Owner approved the synthetic reconciliation reports and Guardian privacy-review workflow. Preparation retained for when this batch resumes.
-- Implementation: Planned batch;not implemented by the master-plan documentation;reuse current qualified source and preserve unbuilt scope
-- Local checks: Documentation structure only;new product checks not executed
+- Implementation: Implemented bilingual (EN/AR) Owner Reconciled Reports Hub (6 authoritative reports, quick-range date pills, chunked <=41d calendar pagination, formula-safe CSV + printable PDF summaries), Guardian Privacy & Scoped Access Portal, and durable per-role privacy requests (academy.privacy_requests + 6-subsystem D-015 verification + 7 p26_* RPCs).
+- Local checks: Verified locally on main (commits 3a6df0b1, 6bfa50cb, c0bc8fdc, 0e2a0747, e5bc3ae8): 13/13 EX-26 unit tests (reports-privacy.test.ts), tsc --noEmit 0 errors, eslint 0 errors/warnings on EX-26 files, Full-App Map rebuilt (52 routes, 41 APIs, 113 components, 337 SQL RPCs), live localhost:3000 Reports Hub verified.
 - Deployment: Not deployed as this new batch;retain earlier exact-source receipts
-- Hosted verification: Not executed for this batch;prior qualified hosted/device evidence remains separate
+- Hosted verification: Migration 20261225144000_ex26_privacy_requests.sql APPLIED on academyos-staging (snpphkenmvmhpjstbeul) via Supabase MCP; web app changes remain local-only on main until Owner authorizes push/deploy.
 - Owner acceptance: Master planning requested;existing scoped approvals retained;new working acceptance not recorded
 - Independent security: Deferred by Owner for authorized synthetic staging;nonblocking,not performed;production/real-data authority separate
 

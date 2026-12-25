@@ -66,6 +66,11 @@ writes.add("p26_submit_v1");
 writes.add("p26_withdraw_v1");
 writes.add("p26_subsystem_update_v1");
 writes.add("p26_decide_v1");
+reads.add("t4_staff_details_v1");
+reads.add("p5_waitlist_list_v1");
+writes.add("t4_update_profile_v1");
+writes.add("p5_update_v1");
+writes.add("p5_waitlist_manage_v1");
 
 export class GatewayError extends Error {
   constructor(public code: "denied" | "limited" | "unavailable", public http: number) { super(code); }

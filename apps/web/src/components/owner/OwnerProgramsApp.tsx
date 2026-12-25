@@ -27,6 +27,28 @@ type PreviewPayload = {
   receipt: ProgramReviewReceipt;
 };
 
+type WaitlistEntry = {
+  id: string;
+  player_id: string;
+  player_name: string;
+  status: string;
+  note: string;
+  created_at: string;
+};
+
+type WaitlistPayload = {
+  program: {
+    id: string;
+    name: string;
+    active: boolean;
+    defaultCapacity: number | null;
+    notes: string;
+    version: number;
+  };
+  entries: WaitlistEntry[];
+  eligiblePlayers: Array<{ id: string; display_name: string }>;
+};
+
 type Props = {
   locale: string;
   academy: string;
@@ -82,6 +104,105 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const [preview, setPreview] = useState<PreviewPayload | null>(null);
 
   const [pendingOp, setPendingOp] = useState<string | null>(null);
+
+  // Editable program metadata & waiting list
+  const [editProgName, setEditProgName] = useState('');
+  const [editProgActive, setEditProgActive] = useState(true);
+  const [editProgCapacity, setEditProgCapacity] = useState('');
+  const [editProgNotes, setEditProgNotes] = useState('');
+  const [editProgSaving, setEditProgSaving] = useState(false);
+  const [waitlist, setWaitlist] = useState<WaitlistEntry[]>([]);
+  const [eligiblePlayers, setEligiblePlayers] = useState<Array<{ id: string; display_name: string }>>([]);
+  const [waitlistPlayerId, setWaitlistPlayerId] = useState('');
+  const [waitlistNote, setWaitlistNote] = useState('');
+  const [waitlistBusy, setWaitlistBusy] = useState(false);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let active = true;
+    programsApi<WaitlistPayload>({ action: 'waitlist-list', academy, program: selectedId })
+      .then(data => {
+        if (!active) return;
+        setEditProgName(data.program.name ?? '');
+        setEditProgActive(Boolean(data.program.active));
+        setEditProgCapacity(data.program.defaultCapacity == null ? '' : String(data.program.defaultCapacity));
+        setEditProgNotes(data.program.notes ?? '');
+        setWaitlist(Array.isArray(data.entries) ? data.entries : []);
+        const elig = Array.isArray(data.eligiblePlayers) ? data.eligiblePlayers : [];
+        setEligiblePlayers(elig);
+        setWaitlistPlayerId(elig[0]?.id ?? '');
+      })
+      .catch(() => {
+        // Keep inspector usable even if waitlist lookup fails.
+      });
+    return () => {
+      active = false;
+    };
+  }, [academy, selectedId]);
+
+  const saveProgramEdit = async (programId: string) => {
+    if (!editProgName.trim()) return;
+    const parsedCap = editProgCapacity.trim() === '' ? null : Number(editProgCapacity.trim());
+    if (parsedCap !== null && (!Number.isSafeInteger(parsedCap) || parsedCap < 1 || parsedCap > 500)) {
+      showToast(t('Capacity must be between 1 and 500.', 'السعة يجب أن تكون بين 1 و 500.'), 'error');
+      return;
+    }
+    setEditProgSaving(true);
+    try {
+      const updated = await programsApi<{ id: string; name: string; active: boolean; defaultCapacity: number | null; notes: string; version: number }>({
+        action: 'update',
+        academy,
+        op: crypto.randomUUID(),
+        program: programId,
+        name: editProgName.trim(),
+        active: editProgActive,
+        default_capacity: parsedCap,
+        notes: editProgNotes.trim(),
+      });
+      setItems(prev =>
+        prev.map(p => (p.id === programId ? { ...p, definition: { ...p.definition, name: updated.name }, version: updated.version } : p)),
+      );
+      showToast(t('Program updated.', 'تم تحديث البرنامج.'), 'success');
+    } catch {
+      showToast(t('Could not save program changes.', 'تعذر حفظ تعديلات البرنامج.'), 'error');
+    } finally {
+      setEditProgSaving(false);
+    }
+  };
+
+  const manageWaitlist = async (programId: string, act: 'add' | 'promote' | 'remove', entryId?: string) => {
+    if (act === 'add' && !waitlistPlayerId) return;
+    setWaitlistBusy(true);
+    try {
+      const data = await programsApi<WaitlistPayload>({
+        action: 'waitlist-manage',
+        academy,
+        op: crypto.randomUUID(),
+        program: programId,
+        act,
+        player: act === 'add' ? waitlistPlayerId : null,
+        entry: act === 'add' ? null : (entryId ?? null),
+        note: act === 'add' ? waitlistNote.trim() : '',
+      });
+      setWaitlist(Array.isArray(data.entries) ? data.entries : []);
+      const elig = Array.isArray(data.eligiblePlayers) ? data.eligiblePlayers : [];
+      setEligiblePlayers(elig);
+      setWaitlistPlayerId(elig[0]?.id ?? '');
+      if (act === 'add') setWaitlistNote('');
+      showToast(
+        act === 'add'
+          ? t('Player added to waiting list.', 'تمت إضافة اللاعب لقائمة الانتظار.')
+          : act === 'promote'
+            ? t('Player promoted from waiting list.', 'تمت ترقية اللاعب من قائمة الانتظار.')
+            : t('Player removed from waiting list.', 'تمت إزالة اللاعب من قائمة الانتظار.'),
+        'success',
+      );
+    } catch {
+      showToast(t('Could not update waiting list.', 'تعذر تحديث قائمة الانتظار.'), 'error');
+    } finally {
+      setWaitlistBusy(false);
+    }
+  };
 
   const dayNames = ar
     ? ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
@@ -408,6 +529,130 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
               <div className="ao-kv"><div className="ao-kv-k">{t('Sport', 'الرياضة')}</div><div className="ao-kv-v">{ar ? (selected.sport_name_ar ?? selected.sport_name ?? '—') : (selected.sport_name ?? '—')}</div></div>
               <div className="ao-kv"><div className="ao-kv-k">{t('Timezone', 'المنطقة الزمنية')}</div><div className="ao-kv-v"><bdi>{selected.timezone}</bdi></div></div>
             </div>
+            <div className="ao-kv" style={{ display: 'grid', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: 13 }}>{t('Edit Program', 'تعديل البرنامج')}</strong>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer' }}>
+                  <input type="checkbox" checked={editProgActive} onChange={e => setEditProgActive(e.target.checked)} />
+                  <span>{editProgActive ? t('Active', 'نشط') : t('Paused', 'متوقف مؤقتاً')}</span>
+                </label>
+              </div>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                <span>{t('Program name', 'اسم البرنامج')}</span>
+                <input className="ao-input" maxLength={160} value={editProgName} onChange={e => setEditProgName(e.target.value)} />
+              </label>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                <span>{t('Default seat capacity (optional)', 'السعة الافتراضية للمقاعد (اختياري)')}</span>
+                <input
+                  className="ao-input"
+                  type="number"
+                  min={1}
+                  max={500}
+                  value={editProgCapacity}
+                  onChange={e => setEditProgCapacity(e.target.value)}
+                  placeholder="20"
+                />
+              </label>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                <span>{t('Notes', 'ملاحظات')}</span>
+                <textarea className="ao-input" rows={2} maxLength={500} value={editProgNotes} onChange={e => setEditProgNotes(e.target.value)} />
+              </label>
+              <button
+                type="button"
+                className="ao-btn ao-btn--primary ao-btn--sm"
+                disabled={editProgSaving || !editProgName.trim()}
+                onClick={() => void saveProgramEdit(selected.id)}
+              >
+                {editProgSaving ? t('Saving…', 'جارٍ الحفظ…') : t('Save program', 'حفظ تعديلات البرنامج')}
+              </button>
+            </div>
+
+            <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: 13 }}>{t('Waiting List', 'قائمة الانتظار')}</strong>
+                <span className="ao-pill ao-pill--neutral">{waitlist.length}</span>
+              </div>
+              {eligiblePlayers.length > 0 && (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <select
+                    className="ao-input"
+                    value={waitlistPlayerId}
+                    onChange={e => setWaitlistPlayerId(e.target.value)}
+                  >
+                    {eligiblePlayers.map(pl => (
+                      <option key={pl.id} value={pl.id}>
+                        {pl.display_name}
+                      </option>
+                    ))}
+                  </select>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <input
+                      className="ao-input"
+                      style={{ flex: 1 }}
+                      maxLength={300}
+                      value={waitlistNote}
+                      onChange={e => setWaitlistNote(e.target.value)}
+                      placeholder={t('Note (optional)', 'ملاحظة (اختياري)')}
+                    />
+                    <button
+                      type="button"
+                      className="ao-btn ao-btn--sm"
+                      disabled={waitlistBusy || !waitlistPlayerId}
+                      onClick={() => void manageWaitlist(selected.id, 'add')}
+                    >
+                      {t('Add', 'إضافة')}
+                    </button>
+                  </div>
+                </div>
+              )}
+              {waitlist.length === 0 ? (
+                <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+                  {t('No players waiting for this program.', 'لا يوجد لاعبون في قائمة الانتظار لهذا البرنامج.')}
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gap: 6 }}>
+                  {waitlist.map(w => (
+                    <div
+                      key={w.id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '6px 8px',
+                        borderRadius: 8,
+                        border: '1px solid var(--ao-border)',
+                        fontSize: 12.5,
+                      }}
+                    >
+                      <div>
+                        <strong>{w.player_name}</strong>
+                        {w.note && <div style={{ fontSize: 11, opacity: 0.75 }}>{w.note}</div>}
+                      </div>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn--sm"
+                          disabled={waitlistBusy}
+                          onClick={() => void manageWaitlist(selected.id, 'promote', w.id)}
+                        >
+                          {t('Promote', 'ترقية')}
+                        </button>
+                        <button
+                          type="button"
+                          className="ao-btn ao-btn--sm"
+                          disabled={waitlistBusy}
+                          onClick={() => void manageWaitlist(selected.id, 'remove', w.id)}
+                        >
+                          {t('Remove', 'إزالة')}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="ao-kv" style={{ display: 'grid', gap: 6 }}>
               <div className="ao-kv-k">{t('Weekly schedule rules', 'قواعد الجدول الأسبوعي')}</div>
               {selected.definition.rules.map(r => (

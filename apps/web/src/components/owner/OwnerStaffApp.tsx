@@ -26,6 +26,47 @@ type OwnerListPayload = {
 
 type FilterKey = 'all' | 'active' | 'pending' | 'delivery';
 
+type CoachPermissions = {
+  can_record_attendance: boolean;
+  can_evaluate_players: boolean;
+  can_view_phone_numbers: boolean;
+  can_send_group_notices: boolean;
+  can_view_reports: boolean;
+  can_manage_events: boolean;
+  can_invite_players: boolean;
+};
+
+type StaffDetails = {
+  invitationId: string;
+  staffId: string;
+  displayName: string;
+  phone: string;
+  specialty: string;
+  bio: string;
+  active: boolean;
+  permissions: CoachPermissions;
+};
+
+const DEFAULT_PERMISSIONS: CoachPermissions = {
+  can_record_attendance: true,
+  can_evaluate_players: true,
+  can_view_phone_numbers: false,
+  can_send_group_notices: false,
+  can_view_reports: false,
+  can_manage_events: false,
+  can_invite_players: false,
+};
+
+const PERMISSION_LABELS: Array<{ key: keyof CoachPermissions; en: string; ar: string }> = [
+  { key: 'can_record_attendance', en: 'Record attendance', ar: 'تسجيل الحضور' },
+  { key: 'can_evaluate_players', en: 'Evaluate players', ar: 'تقييم اللاعبين' },
+  { key: 'can_view_phone_numbers', en: 'See phone numbers', ar: 'رؤية أرقام الهواتف' },
+  { key: 'can_send_group_notices', en: 'Send group notices', ar: 'إرسال إشعارات المجموعة' },
+  { key: 'can_view_reports', en: 'View reports', ar: 'عرض التقارير' },
+  { key: 'can_manage_events', en: 'Manage events', ar: 'إدارة الفعاليات' },
+  { key: 'can_invite_players', en: 'Invite players', ar: 'دعوة لاعبين' },
+];
+
 type Props = {
   locale: string;
   academy: string;
@@ -73,6 +114,71 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
   const [reason, setReason] = useState('');
   const [confirmKind, setConfirmKind] = useState<'end' | 'revoke' | null>(null);
   const [pendingOp, setPendingOp] = useState<string | null>(null);
+
+  // Editable coach profile & granular permissions
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [editSaving, setEditSaving] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editSpecialty, setEditSpecialty] = useState('');
+  const [editBio, setEditBio] = useState('');
+  const [editActive, setEditActive] = useState(true);
+  const [editPerms, setEditPerms] = useState<CoachPermissions>(DEFAULT_PERMISSIONS);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let active = true;
+    trainersApi<StaffDetails>({ action: 'staff-details', academy, invitation: selectedId })
+      .then(d => {
+        if (!active) return;
+        setEditName(d.displayName ?? '');
+        setEditPhone(d.phone ?? '');
+        setEditSpecialty(d.specialty ?? '');
+        setEditBio(d.bio ?? '');
+        setEditActive(Boolean(d.active));
+        setEditPerms({ ...DEFAULT_PERMISSIONS, ...(d.permissions ?? {}) });
+      })
+      .catch(() => {
+        // Keep drawer usable even if details fail.
+      })
+      .finally(() => {
+        if (active) setDetailsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [academy, selectedId]);
+
+  const saveCoachProfile = async (invitationId: string) => {
+    if (!editName.trim()) return;
+    setEditSaving(true);
+    try {
+      const updated = await trainersApi<StaffDetails>({
+        action: 'update-profile',
+        academy,
+        op: crypto.randomUUID(),
+        invitation: invitationId,
+        name: editName.trim(),
+        phone: editPhone.trim(),
+        specialty: editSpecialty.trim(),
+        bio: editBio.trim(),
+        active: editActive,
+        permissions: editPerms,
+      });
+      setEditName(updated.displayName);
+      setEditPhone(updated.phone);
+      setEditSpecialty(updated.specialty);
+      setEditBio(updated.bio);
+      setEditActive(updated.active);
+      setEditPerms({ ...DEFAULT_PERMISSIONS, ...updated.permissions });
+      setItems(prev => prev.map(i => (i.id === invitationId ? { ...i, display_name: updated.displayName } : i)));
+      showToast(t('Coach profile and permissions saved.', 'تم حفظ ملف المدرب وصلاحياته.'), 'success');
+    } catch {
+      showToast(t('Could not save coach changes. Try again.', 'تعذر حفظ تعديلات المدرب. حاول مجدداً.'), 'error');
+    } finally {
+      setEditSaving(false);
+    }
+  };
 
   const load = useCallback(async (append = false, forceFresh = false) => {
     if (!append && items.length === 0) setLoading(true);
@@ -360,7 +466,78 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
               <div className="ao-kv"><div className="ao-kv-k">{t('Expires', 'ينتهي في')}</div><div className="ao-kv-v"><bdi>{selected.expires_at ? new Date(selected.expires_at).toLocaleDateString() : '—'}</bdi></div></div>
             </div>
 
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="ao-kv" style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong style={{ fontSize: 13 }}>{t('Coach Profile & Permissions', 'ملف المدرب والصلاحيات')}</strong>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={editActive}
+                    onChange={e => setEditActive(e.target.checked)}
+                  />
+                  <span>{editActive ? t('Active', 'نشط') : t('Inactive', 'غير نشط')}</span>
+                </label>
+              </div>
+              {detailsLoading ? (
+                <div style={{ fontSize: 12, opacity: 0.7 }}>{t('Loading coach details…', 'جارٍ تحميل بيانات المدرب…')}</div>
+              ) : (
+                <>
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span>{t('Display name', 'الاسم')}</span>
+                    <input className="ao-input" maxLength={160} value={editName} onChange={e => setEditName(e.target.value)} />
+                  </label>
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{t('Phone / WhatsApp', 'رقم الهاتف / واتساب')}</span>
+                      {editPhone.replace(/\D/g, '').length >= 8 && (
+                        <a
+                          href={`https://wa.me/${editPhone.replace(/\D/g, '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ textDecoration: 'underline', fontSize: 11 }}
+                        >
+                          {t('Open WhatsApp ↗', 'فتح واتساب ↗')}
+                        </a>
+                      )}
+                    </span>
+                    <input className="ao-input" maxLength={40} value={editPhone} onChange={e => setEditPhone(e.target.value)} placeholder="+2010..." />
+                  </label>
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span>{t('Specialty', 'التخصص')}</span>
+                    <input className="ao-input" maxLength={120} value={editSpecialty} onChange={e => setEditSpecialty(e.target.value)} placeholder={t('e.g. U12 Football, Goalkeepers', 'مثال: كرة قدم تحت 12، حراس مرمى')} />
+                  </label>
+                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                    <span>{t('Notes / Bio', 'نبذة / ملاحظات')}</span>
+                    <textarea className="ao-input" rows={2} maxLength={500} value={editBio} onChange={e => setEditBio(e.target.value)} />
+                  </label>
+
+                  <div style={{ display: 'grid', gap: 6, marginTop: 4 }}>
+                    <div className="ao-kv-k">{t('Permissions', 'الصلاحيات')}</div>
+                    {PERMISSION_LABELS.map(p => (
+                      <label key={p.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, cursor: 'pointer' }}>
+                        <span>{ar ? p.ar : p.en}</span>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(editPerms[p.key])}
+                          onChange={e => setEditPerms(prev => ({ ...prev, [p.key]: e.target.checked }))}
+                        />
+                      </label>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="ao-btn ao-btn--primary ao-btn--sm"
+                    disabled={editSaving || !editName.trim()}
+                    onClick={() => void saveCoachProfile(selected.id)}
+                  >
+                    {editSaving ? t('Saving…', 'جارٍ الحفظ…') : t('Save profile & permissions', 'حفظ الملف والصلاحيات')}
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
               {['queued', 'failed', 'blocked', 'sending'].includes(selected.delivery) && (
                 <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void runLifecycle('retry', selected)}>
                   {t('Retry delivery', 'إعادة الإرسال')}

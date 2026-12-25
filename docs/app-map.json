@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T12:46:24+00:00",
+  "generated_at": "2026-12-25T12:58:12+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -15,11 +15,11 @@
     "api_routes": 41,
     "components": 113,
     "lib_modules": 88,
-    "sql_functions_total": 337,
-    "sql_functions_active": 337,
-    "sql_functions_referenced": 184,
+    "sql_functions_total": 342,
+    "sql_functions_active": 342,
+    "sql_functions_referenced": 189,
     "uncalled_api_routes": 4,
-    "readonly_candidate_apis": 5
+    "readonly_candidate_apis": 3
   },
   "gaps": {
     "uncalled_apis": [
@@ -31,9 +31,7 @@
     "readonly_candidate_apis": [
       "/api/guardians",
       "/api/program-planning",
-      "/api/programs",
-      "/api/publication",
-      "/api/trainers"
+      "/api/publication"
     ],
     "unused_sql_functions_count": 153,
     "unused_sql_functions_sample": [
@@ -215,6 +213,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -233,6 +234,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -299,7 +302,10 @@
         "revoke",
         "save",
         "setup",
-        "step"
+        "step",
+        "update",
+        "waitlist-list",
+        "waitlist-manage"
       ],
       "rpcs": [
         "e14_command_v1",
@@ -360,6 +366,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -378,6 +387,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -558,6 +569,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -576,6 +590,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -743,6 +759,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -761,6 +780,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -866,7 +887,10 @@
         "revoke",
         "save",
         "setup",
-        "step"
+        "step",
+        "update",
+        "waitlist-list",
+        "waitlist-manage"
       ],
       "rpcs": [
         "e14_command_v1",
@@ -927,6 +951,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -945,6 +972,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -1072,6 +1101,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -1090,6 +1122,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -1220,6 +1254,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -1238,6 +1275,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -1348,6 +1387,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -1366,6 +1408,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -1468,6 +1512,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -1486,6 +1533,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -1600,6 +1649,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -1618,6 +1670,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -1748,6 +1802,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -1766,6 +1823,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -1871,6 +1930,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -1889,6 +1951,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -2008,6 +2072,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -2026,6 +2093,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -2157,6 +2226,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -2175,6 +2247,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -2335,6 +2409,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -2353,6 +2430,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -2446,6 +2525,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -2464,6 +2546,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -2596,6 +2680,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q13_capture_v1",
         "q13_card_change_v1",
         "q13_card_v1",
@@ -2622,6 +2709,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -2734,6 +2823,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -2752,6 +2844,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -2795,7 +2889,10 @@
         "preview",
         "read",
         "reconcile",
-        "step"
+        "step",
+        "update",
+        "waitlist-list",
+        "waitlist-manage"
       ],
       "rpcs": [
         "e14_command_v1",
@@ -2847,6 +2944,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -2865,6 +2965,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -3020,7 +3122,9 @@
         "appoint",
         "operation",
         "owner-list",
-        "owner_current_calendar"
+        "owner_current_calendar",
+        "staff-details",
+        "update-profile"
       ],
       "rpcs": [
         "e14_command_v1",
@@ -3072,6 +3176,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -3090,6 +3197,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -3183,6 +3292,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -3201,6 +3313,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -3305,6 +3419,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -3323,6 +3440,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -3421,6 +3540,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q13_capture_v1",
         "q13_card_change_v1",
         "q13_card_v1",
@@ -3447,6 +3569,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -3566,6 +3690,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -3584,6 +3711,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -3690,6 +3819,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q13_capture_v1",
         "q13_card_change_v1",
         "q13_card_v1",
@@ -3716,6 +3848,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -3835,6 +3969,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -3853,6 +3990,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -4045,6 +4184,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q6_candidates_v1",
         "q6_operation_v1",
         "q6_read_v1",
@@ -4063,6 +4205,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "x15_guardian_calendar_v1",
         "x15_guardian_home_v1",
         "x15_owner_calendar_v1",
@@ -4728,7 +4872,9 @@
         "t4_invitation_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
-        "t4_profile_v1"
+        "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1"
       ],
       "callers": []
     },
@@ -5306,7 +5452,10 @@
         "preview",
         "read",
         "reconcile",
-        "step"
+        "step",
+        "update",
+        "waitlist-list",
+        "waitlist-manage"
       ],
       "rpcs": [
         "p5_create_v1",
@@ -5315,7 +5464,10 @@
         "p5_operation_v1",
         "p5_preview_v1",
         "p5_read_v1",
-        "p5_step_v1"
+        "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1"
       ],
       "callers": [
         "/[locale]/guardian-invitation",
@@ -5891,7 +6043,9 @@
         "reconcile-accept",
         "retry",
         "review",
-        "revoke"
+        "revoke",
+        "staff-details",
+        "update-profile"
       ],
       "rpcs": [
         "t4_command_v1",
@@ -5899,7 +6053,9 @@
         "t4_invitation_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
-        "t4_profile_v1"
+        "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1"
       ],
       "callers": [
         "/[locale]/guardian-invitation",
@@ -6956,7 +7112,10 @@
         "preview",
         "read",
         "reconcile",
-        "step"
+        "step",
+        "update",
+        "waitlist-list",
+        "waitlist-manage"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/programs"
@@ -7029,7 +7188,9 @@
       "actions": [
         "appoint",
         "operation",
-        "owner-list"
+        "owner-list",
+        "staff-details",
+        "update-profile"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/staff"
@@ -9038,6 +9199,9 @@
         "p5_preview_v1",
         "p5_read_v1",
         "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
         "q13_capture_v1",
         "q13_card_change_v1",
         "q13_card_v1",
@@ -9078,6 +9242,8 @@
         "t4_operation_v1",
         "t4_owner_list_v1",
         "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
         "t9_operation_v1",
         "t9_read_v1",
         "t9_review_v1",
@@ -9465,7 +9631,10 @@
         "p5_operation_v1",
         "p5_preview_v1",
         "p5_read_v1",
-        "p5_step_v1"
+        "p5_step_v1",
+        "p5_update_v1",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1"
       ],
       "actions": [
         "create",
@@ -9474,7 +9643,10 @@
         "preview",
         "read",
         "reconcile",
-        "step"
+        "step",
+        "update",
+        "waitlist-list",
+        "waitlist-manage"
       ]
     },
     "lib/publication.ts": {
@@ -9773,7 +9945,9 @@
         "t4_invitation_v1",
         "t4_operation_v1",
         "t4_owner_list_v1",
-        "t4_profile_v1"
+        "t4_profile_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1"
       ],
       "actions": [
         "accept",
@@ -9785,7 +9959,9 @@
         "reconcile-accept",
         "retry",
         "review",
-        "revoke"
+        "revoke",
+        "staff-details",
+        "update-profile"
       ]
     },
     "lib/visible-resume.ts": {
@@ -11829,6 +12005,48 @@
         "lib:apps/web/src/lib/programs.ts"
       ]
     },
+    "p5_update_v1": {
+      "name": "p5_update_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225150000_staff_and_programs_editability.sql",
+      "migrations": [
+        "supabase/migrations/20261225150000_staff_and_programs_editability.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/programs",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/programs.ts"
+      ]
+    },
+    "p5_waitlist_list_v1": {
+      "name": "p5_waitlist_list_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225150000_staff_and_programs_editability.sql",
+      "migrations": [
+        "supabase/migrations/20261225150000_staff_and_programs_editability.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/programs",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/programs.ts"
+      ]
+    },
+    "p5_waitlist_manage_v1": {
+      "name": "p5_waitlist_manage_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225150000_staff_and_programs_editability.sql",
+      "migrations": [
+        "supabase/migrations/20261225150000_staff_and_programs_editability.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/programs",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/programs.ts"
+      ]
+    },
     "p5_window": {
       "name": "p5_window",
       "schema": "academy",
@@ -12590,6 +12808,21 @@
         "lib:apps/web/src/lib/trainers.ts"
       ]
     },
+    "t4_staff_details_v1": {
+      "name": "t4_staff_details_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225150000_staff_and_programs_editability.sql",
+      "migrations": [
+        "supabase/migrations/20261225150000_staff_and_programs_editability.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/jobs/trainers",
+        "api:/api/trainers",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/trainers.ts"
+      ]
+    },
     "t4_trainer": {
       "name": "t4_trainer",
       "schema": "academy",
@@ -12599,6 +12832,21 @@
       ],
       "dropped_in": null,
       "callers": []
+    },
+    "t4_update_profile_v1": {
+      "name": "t4_update_profile_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261225150000_staff_and_programs_editability.sql",
+      "migrations": [
+        "supabase/migrations/20261225150000_staff_and_programs_editability.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/jobs/trainers",
+        "api:/api/trainers",
+        "lib:apps/web/src/lib/onboarding-gateway.ts",
+        "lib:apps/web/src/lib/trainers.ts"
+      ]
     },
     "t9_change": {
       "name": "t9_change",
