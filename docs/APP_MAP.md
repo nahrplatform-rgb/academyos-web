@@ -1,6 +1,6 @@
 # AcademyOS Full-App Map (Generated)
 
-> Generated: `2026-12-25T19:07:46+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
+> Generated: `2026-12-25T19:51:15+00:00` by `scripts/build_app_map.py` (zero-Docker static scan).
 > Query instantly with `python3 scripts/query_app_map.py --help`.
 
 ## Summary
@@ -9,7 +9,7 @@
 | --- | ---: |
 | Page routes | 52 |
 | API routes | 43 |
-| Components | 116 |
+| Components | 117 |
 | Lib modules | 90 |
 | SQL functions (active / total) | 369 / 369 |
 | SQL functions referenced by app | 212 |
@@ -48,7 +48,7 @@
 | `/[locale]/workspace/[academy]/players` | OwnerPlayersApp | billing, billing-desk, development, experience (+7) | 104 |
 | `/[locale]/workspace/[academy]/players/[player]` | — | — | 0 |
 | `/[locale]/workspace/[academy]/players/[player]/card` | — | — | 0 |
-| `/[locale]/workspace/[academy]/programs` | OwnerProgramsApp | billing, development, experience, guardians (+5) | 83 |
+| `/[locale]/workspace/[academy]/programs` | OwnerProgramsApp | billing, development, experience, guardians (+6) | 91 |
 | `/[locale]/workspace/[academy]/programs/[program]` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/[day]` | — | — | 0 |
 | `/[locale]/workspace/[academy]/programs/[program]/[day]/change` | — | — | 0 |
@@ -145,15 +145,15 @@
 | `/api/onboarding` | POST | accept, context, create, exchange, operation (+7) | 9 | 7 |
 | `/api/ops` | POST | cancel_extra_session, ops_context, readiness, save_branch, save_extra_session (+1) | 6 | 4 |
 | `/api/people` | POST | archivedList, candidates, correctNames, create, extendedPrivateProfile (+10) | 16 | 30 |
-| `/api/planning` | POST | candidates, dates, read, reconcile, review (+1) | 6 | 38 |
+| `/api/planning` | POST | candidates, dates, read, reconcile, review (+1) | 6 | 39 |
 | `/api/platform-commerce` | POST | addon_add, addon_remove, apply_benefit_migration, assign, benefit_migration_apply (+35) | 23 | 9 |
 | `/api/platform-commerce-webhook` | POST | — | 0 | 0 |
 | `/api/platform-commerce/billing-notification-test` | POST | — | 1 | 0 |
 | `/api/platform-commerce/demo-verification` | POST | demo_request_verification | 1 | 2 |
 | `/api/privacy` | POST | build_request_packet, export_csv, guardian_context, guardian_export, guardian_list_requests (+14) | 14 | 4 |
 | `/api/program-planning` | POST | candidates, change, context, create, list (+2) | 6 | 2 |
-| `/api/programs` | POST | archive, create, dates, delete, list (+7) | 12 | 37 |
-| `/api/publication` | POST | change, context, create, dates, jobs (+4) | 9 | 2 |
+| `/api/programs` | POST | archive, create, dates, delete, list (+7) | 12 | 38 |
+| `/api/publication` | POST | change, context, create, dates, jobs (+4) | 9 | 4 |
 | `/api/qr` | POST | capture, card, card_change, context, reconcile (+3) | 8 | 5 |
 | `/api/register-dispatch` | POST | history, mark, reconcile, register, roster | 13 | 1 |
 | `/api/register-download` | POST | manifest, page | 6 | 4 |

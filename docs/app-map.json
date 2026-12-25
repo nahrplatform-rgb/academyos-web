@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T19:07:46+00:00",
+  "generated_at": "2026-12-25T19:51:15+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -13,7 +13,7 @@
       "Workspace Hub": 2
     },
     "api_routes": 43,
-    "components": 116,
+    "components": 117,
     "lib_modules": 90,
     "sql_functions_total": 369,
     "sql_functions_active": 369,
@@ -3029,6 +3029,7 @@
       ],
       "all_components": [
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/OwnerProgramSquadModal.tsx",
         "components/owner/OwnerProgramsApp.tsx",
         "components/register-account-context.tsx",
         "components/ui/skeleton.tsx",
@@ -3043,19 +3044,28 @@
         "/api/people",
         "/api/planning",
         "/api/programs",
+        "/api/publication",
         "/api/support",
         "/api/trainers"
       ],
       "actions": [
         "archive",
+        "candidates",
+        "change",
+        "context",
         "create",
         "dates",
         "delete",
+        "jobs",
         "list",
         "owner_current_calendar",
         "preview",
         "read",
         "reconcile",
+        "review",
+        "roster",
+        "save",
+        "schedule",
         "step",
         "update",
         "waitlist-list",
@@ -3121,6 +3131,14 @@
         "q6_read_v1",
         "q6_review_v2",
         "q6_save_v2",
+        "s8_change_v1",
+        "s8_create_v1",
+        "s8_jobs_v1",
+        "s8_operation_v1",
+        "s8_owner_dates_v1",
+        "s8_read_v1",
+        "s8_roster_v1",
+        "s8_schedule_v1",
         "support_create_ticket_v1",
         "support_list_messages_v1",
         "support_list_tickets_v1",
@@ -5423,6 +5441,7 @@
         "apps/web/src/components/owner/OwnerCalendarApp.tsx",
         "apps/web/src/components/owner/OwnerDatePlanApp.tsx",
         "apps/web/src/components/owner/OwnerProgramHubApp.tsx",
+        "apps/web/src/components/owner/OwnerProgramSquadModal.tsx",
         "apps/web/src/components/people-workspace.tsx",
         "apps/web/src/components/program-planning-workspace.tsx",
         "apps/web/src/components/program-workspace.tsx",
@@ -5814,6 +5833,7 @@
         "apps/web/src/components/date-planning-workspace.tsx",
         "apps/web/src/components/owner/OwnerDatePlanApp.tsx",
         "apps/web/src/components/owner/OwnerProgramHubApp.tsx",
+        "apps/web/src/components/owner/OwnerProgramSquadModal.tsx",
         "apps/web/src/components/owner/OwnerProgramsApp.tsx",
         "apps/web/src/components/owner/OwnerSessionChangeApp.tsx",
         "apps/web/src/components/program-planning-workspace.tsx",
@@ -5864,7 +5884,9 @@
         "s8_schedule_v1"
       ],
       "callers": [
+        "/[locale]/workspace/[academy]/programs",
         "apps/web/src/components/owner/OwnerProgramHubApp.tsx",
+        "apps/web/src/components/owner/OwnerProgramSquadModal.tsx",
         "apps/web/src/components/publication-workspace.tsx"
       ]
     },
@@ -7485,10 +7507,42 @@
       ],
       "used_by_routes": []
     },
+    "components/owner/OwnerProgramSquadModal.tsx": {
+      "path": "apps/web/src/components/owner/OwnerProgramSquadModal.tsx",
+      "imports": [
+        "components/ui/toast.tsx",
+        "lib/planning.ts",
+        "lib/programs.ts",
+        "lib/publication.ts"
+      ],
+      "api_calls": [
+        "/api/planning",
+        "/api/programs",
+        "/api/publication"
+      ],
+      "rpcs": [],
+      "actions": [
+        "archive",
+        "candidates",
+        "change",
+        "create",
+        "dates",
+        "delete",
+        "read",
+        "save",
+        "update",
+        "waitlist-list",
+        "waitlist-manage"
+      ],
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/programs"
+      ]
+    },
     "components/owner/OwnerProgramsApp.tsx": {
       "path": "apps/web/src/components/owner/OwnerProgramsApp.tsx",
       "imports": [
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/OwnerProgramSquadModal.tsx",
         "components/ui/skeleton.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx",
@@ -7499,17 +7553,11 @@
       ],
       "rpcs": [],
       "actions": [
-        "archive",
         "create",
-        "delete",
         "list",
         "preview",
-        "read",
         "reconcile",
-        "step",
-        "update",
-        "waitlist-list",
-        "waitlist-manage"
+        "step"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/programs"
@@ -12682,11 +12730,12 @@
     "p5_list_v1": {
       "name": "p5_list_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225210000_wave2c_program_lifecycle_and_popup.sql",
+      "latest_migration": "supabase/migrations/20261225215000_wave2d_squad_cards_metadata.sql",
       "migrations": [
         "supabase/migrations/20261026181240_i3a_draft_programs.sql",
         "supabase/migrations/20261121014923_ex17_multisport_foundation.sql",
-        "supabase/migrations/20261225210000_wave2c_program_lifecycle_and_popup.sql"
+        "supabase/migrations/20261225210000_wave2c_program_lifecycle_and_popup.sql",
+        "supabase/migrations/20261225215000_wave2d_squad_cards_metadata.sql"
       ],
       "dropped_in": null,
       "callers": [
