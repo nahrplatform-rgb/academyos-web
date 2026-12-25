@@ -248,9 +248,9 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
     };
   }, [academy, context?.staff, month, periodDay, periodMode, staffId]);
 
-  const markAllPresent = async () => {
+  const markAllPresent = async (andPrepare = false) => {
     const unconfirmed = (context?.events ?? []).filter(ev => !ev.coverage && (ev.assigned || staffId));
-    if (unconfirmed.length === 0 || busy || pendingOp) return;
+    if (busy || pendingOp) return;
     setBusy(true);
     setError('');
     let count = 0;
@@ -266,13 +266,43 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
         });
         count += 1;
       }
-      showToast(t(`Marked ${count} session(s) present.`, `تم تأكيد حضور ${count} حصة.`), 'success');
+      if (andPrepare && staffId) {
+        await compApi(academy, {
+          action: 'prepare',
+          operation: crypto.randomUUID(),
+          staff: staffId,
+          ...(periodMode === 'week' ? { period: periodDay } : { month }),
+        });
+        showToast(
+          count > 0
+            ? t(`Confirmed ${count} session(s) and prepared payroll run.`, `تم تأكيد ${count} حصة وتجهيز مسير المستحقات.`)
+            : t('Payroll run prepared.', 'تم تجهيز مسير المستحقات.'),
+          'success',
+        );
+        switchSection('run');
+      } else if (count > 0) {
+        showToast(t(`Marked ${count} session(s) present.`, `تم تأكيد حضور ${count} حصة.`), 'success');
+      }
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
       setBusy(false);
     }
+  };
+
+  const openApproveDrawer = () => {
+    if (!approvalReason.trim()) {
+      setApprovalReason(t('Approved for payout', 'تم الاعتماد للصرف'));
+    }
+    setDrawer('approve');
+  };
+
+  const openPayoutDrawer = () => {
+    if (run && run.payable > 0) {
+      setPayoutAmt(money(run.payable));
+    }
+    setDrawer('payout');
   };
 
   const runCommand = async (action: string, fields: Record<string, unknown>, onSuccess?: () => void) => {
@@ -404,18 +434,91 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
         </div>
       </div>
 
-      <div className="ao-pill-tabs" style={{ marginBottom: 18 }}>
-        {tabs.map(tab => (
-          <button
-            key={tab.id}
-            type="button"
-            className={`ao-pill-tab ${section === tab.id ? 'active' : ''}`}
-            onClick={() => switchSection(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {staffId && (
+        <div
+          className="ao-card"
+          style={{
+            marginBottom: 16,
+            padding: '12px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 12,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 13 }}>
+            <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} onClick={() => setStaffId('')}>
+              {t('← All trainers', '→ كل المدربين')}
+            </button>
+            <strong>{selectedTrainer?.name ?? ''}</strong>
+            <span style={{ color: 'var(--ao-muted)' }}>·</span>
+            <span>
+              <strong>1.</strong> {t('Coverage', 'التغطية')}:{' '}
+              {(context?.events ?? []).filter(e => Boolean(e.coverage)).length}/{context?.events.length ?? 0}
+            </span>
+            <span style={{ color: 'var(--ao-muted)' }}>→</span>
+            <span>
+              <strong>2.</strong> {t('Run', 'المسير')}:{' '}
+              {run ? `${money(run.total)} (${run.status})` : t('Not prepared', 'غير مجهز')}
+            </span>
+            <span style={{ color: 'var(--ao-muted)' }}>→</span>
+            <span>
+              <strong>3.</strong> {t('Payable', 'المستحق')}:{' '}
+              <strong>{run ? money(run.payable) : '0.00'}</strong>
+            </span>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {(context?.events ?? []).some(ev => !ev.coverage && (ev.assigned || staffId)) ? (
+              <button type="button" className="ao-btn ao-btn-primary" disabled={busy || Boolean(pendingOp)} onClick={() => void markAllPresent(true)}>
+                {t('Confirm all & Prepare run', 'تأكيد الكل وتجهيز المسير')}
+              </button>
+            ) : !run ? (
+              <button
+                type="button"
+                className="ao-btn ao-btn-primary"
+                disabled={busy || Boolean(pendingOp)}
+                onClick={() =>
+                  void runCommand(
+                    'prepare',
+                    periodMode === 'week' ? { staff: staffId, period: periodDay } : { staff: staffId, month },
+                    () => switchSection('run'),
+                  )
+                }
+              >
+                {t('Prepare payroll run', 'تجهيز مسير المستحقات')}
+              </button>
+            ) : run.approved < run.total ? (
+              <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={openApproveDrawer}>
+                {t(`Approve ${money(run.total)}`, `اعتماد ${money(run.total)}`)}
+              </button>
+            ) : run.payable > 0 ? (
+              <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={openPayoutDrawer}>
+                {t(`Pay ${money(run.payable)}`, `صرف ${money(run.payable)}`)}
+              </button>
+            ) : (
+              <button type="button" className="ao-btn" disabled={busy} onClick={() => void downloadPayslip()}>
+                {t('Download PDF payslip', 'تنزيل كشف الراتب PDF')}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {staffId && (
+        <div className="ao-pill-tabs" style={{ marginBottom: 18 }}>
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`ao-pill-tab ${section === tab.id ? 'active' : ''}`}
+              onClick={() => switchSection(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* KPI Bento */}
       <section className="ao-bento">
@@ -719,7 +822,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                   <button type="button" className="ao-btn" onClick={() => setDrawer('adjust')}>
                     {t('Adjust line', 'تعديل بند')}
                   </button>
-                  <button type="button" className="ao-btn ao-btn-primary" onClick={() => setDrawer('approve')}>
+                  <button type="button" className="ao-btn ao-btn-primary" onClick={openApproveDrawer}>
                     {t('Approve run', 'اعتماد المسير')}
                   </button>
                 </>
@@ -796,7 +899,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                   <button type="button" className="ao-btn" disabled={busy} onClick={() => void downloadPayslip()}>
                     {t('Download PDF payslip', 'تنزيل كشف الراتب PDF')}
                   </button>
-                  <button type="button" className="ao-btn ao-btn-primary" onClick={() => setDrawer('payout')}>
+                  <button type="button" className="ao-btn ao-btn-primary" onClick={openPayoutDrawer}>
                     {t('Record payout', 'تسجيل صرف')}
                   </button>
                 </>
