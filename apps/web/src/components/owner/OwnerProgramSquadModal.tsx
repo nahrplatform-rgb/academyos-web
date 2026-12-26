@@ -154,6 +154,10 @@ export default function OwnerProgramSquadModal({
   const problemText = useCallback(
     (code: string) =>
       ({
+        plan_restricted: t('Publishing is paused because this academy plan is currently restricted. Check Academy Plan to restore publishing.', 'النشر متوقف مؤقتاً لأن خطة الأكاديمية مقيّدة حالياً. راجع خطة الأكاديمية لاستعادة النشر.'),
+        plan_limit: t('Your current academy plan limit has been reached. Upgrade or free up space in Academy Plan.', 'تم الوصول للحد الأقصى في خطة الأكاديمية الحالية. راجع خطة الأكاديمية.'),
+        denied: t('You do not have permission to perform this action.', 'ليس لديك صلاحية لتنفيذ هذا الإجراء.'),
+        conflict: t('This session or program changed elsewhere. Refresh and try again.', 'تغيرت هذه الحصة أو البرنامج في مكان آخر. أعد التحديث وحاول مجدداً.'),
         started: t('This session date has already passed and cannot be published.', 'تاريخ هذه الحصة قد مضى ولا يمكن نشرها.'),
         overlap: t('Time conflict: the selected coach or a player already has another session at this date & time.', 'تعارض وقت: المدرب أو أحد اللاعبين لديه حصة أخرى في نفس اليوم والوقت.'),
         trainer_unavailable: t('The assigned coach is inactive or not assigned to this branch.', 'المدرب المعيّن غير نشط أو غير مرتبط بهذا الفرع.'),
@@ -162,7 +166,7 @@ export default function OwnerProgramSquadModal({
         published_locked: t('This session is already Live. Withdraw it to draft first to edit its coach or roster.', 'هذه الحصة منشورة بالفعل. اسحبها إلى مسودة أولاً لتعديل المدرب أو القائمة.'),
         stale: t('This session changed elsewhere. Refresh and retry.', 'تغيرت هذه الحصة في مكان آخر. أعد المحاولة.'),
         empty: t('No sessions needed changes.', 'لا توجد حصص تحتاج لتغيير.'),
-      })[code] ?? t('Could not complete action. Check the details and try again.', 'تعذر إتمام الإجراء. تحقق من البيانات وحاول مجدداً.'),
+      })[code] ?? t(`Could not complete action (${code}). Check the details and try again.`, `تعذر إتمام الإجراء (${code}). تحقق من البيانات وحاول مجدداً.`),
     [t],
   );
 
