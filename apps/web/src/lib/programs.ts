@@ -41,14 +41,30 @@ export function programsRequest(value: unknown) {
     case 'step': keys = ['action', 'academy', 'program', 'version', 'step']; rpc = 'p5_step_v1'; mutating = true; if (typeof b.step !== 'string' || !['prepare', 'pause', 'resume', 'finalize'].includes(b.step)) throw new ProgramInputError(); args = { a, program: id(b.program), expected_version: integer(b.version, 1), act: b.step }; break;
     case 'reconcile': keys = ['action', 'academy', 'op']; rpc = 'p5_operation_v1'; mutating = true; args = { a, op: id(b.op) }; break;
     case 'update': {
-      keys = ['action', 'academy', 'op', 'program', 'name', 'active', 'default_capacity', 'notes'];
-      rpc = 'p5_update_v1';
+      const hasV2 = Object.hasOwn(b, 'age_min') || Object.hasOwn(b, 'age_max') || Object.hasOwn(b, 'gender_group') || Object.hasOwn(b, 'skill_level');
+      keys = ['action', 'academy', 'op', 'program', 'name', 'active', 'default_capacity', 'notes', 'age_min', 'age_max', 'gender_group', 'skill_level'];
+      rpc = hasV2 ? 'p5_update_v2' : 'p5_update_v1';
       mutating = true;
       if (typeof b.name !== 'string' || !b.name.trim() || b.name.length > 160 || typeof b.active !== 'boolean') throw new ProgramInputError();
       const cap = b.default_capacity == null ? null : integer(b.default_capacity, 1);
       if (cap !== null && cap > 500) throw new ProgramInputError();
       const notes = b.notes == null ? '' : typeof b.notes === 'string' && b.notes.length <= 500 ? b.notes.trim() : (() => { throw new ProgramInputError(); })();
       args = { a, op: id(b.op), program: id(b.program), p_name: b.name.trim(), p_active: b.active, p_default_capacity: cap, p_notes: notes };
+      if (hasV2) {
+        const ageMin = b.age_min == null || b.age_min === '' ? null : integer(b.age_min, 2);
+        const ageMax = b.age_max == null || b.age_max === '' ? null : integer(b.age_max, 2);
+        if ((ageMin !== null && ageMin > 99) || (ageMax !== null && ageMax > 99) || (ageMin !== null && ageMax !== null && ageMin > ageMax)) {
+          throw new ProgramInputError();
+        }
+        const gg = b.gender_group == null || b.gender_group === '' ? 'mixed' : String(b.gender_group);
+        if (!['mixed', 'male', 'female'].includes(gg)) throw new ProgramInputError();
+        const lv = b.skill_level == null || b.skill_level === '' ? 'all' : String(b.skill_level);
+        if (!['all', 'beginner', 'intermediate', 'advanced', 'competitive'].includes(lv)) throw new ProgramInputError();
+        args.p_age_min = ageMin;
+        args.p_age_max = ageMax;
+        args.p_gender_group = gg;
+        args.p_skill_level = lv;
+      }
       break;
     }
     case 'waitlist-list':

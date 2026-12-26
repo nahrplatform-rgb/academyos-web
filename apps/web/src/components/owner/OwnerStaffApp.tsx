@@ -16,10 +16,15 @@ type Appointment = {
   version: number;
   expires_at: string;
   display_name: string;
+  branch_id?: string;
   branch_name: string;
   phone?: string;
   specialty?: string;
   active?: boolean;
+  gender?: 'male' | 'female' | null;
+  sport_id?: string | null;
+  sport_name?: string | null;
+  sport_name_ar?: string | null;
   permissions_count?: number;
 };
 
@@ -27,6 +32,8 @@ type OwnerListPayload = {
   items?: Appointment[];
   more?: boolean;
   branch?: { branch_id: string; branch_name: string };
+  branches?: Array<{ id: string; name: string }>;
+  sports?: Array<{ id: string; label_en: string; label_ar: string }>;
 };
 
 type FilterKey = 'all' | 'active' | 'pending' | 'delivery' | 'ended';
@@ -49,6 +56,8 @@ type StaffDetails = {
   specialty: string;
   bio: string;
   active: boolean;
+  gender?: 'male' | 'female' | null;
+  sportId?: string | null;
   permissions: CoachPermissions;
 };
 
@@ -103,11 +112,16 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
 
   const [items, setItems] = useState<Appointment[]>([]);
   const [branch, setBranch] = useState<{ branch_id: string; branch_name: string } | null>(null);
+  const [branches, setBranches] = useState<Array<{ id: string; name: string }>>([]);
+  const [sports, setSports] = useState<Array<{ id: string; label_en: string; label_ar: string }>>([]);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<FilterKey>('all');
+  const [sportFilter, setSportFilter] = useState<string>('all');
+  const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all');
+  const [branchFilter, setBranchFilter] = useState<string>('all');
   const [query, setQuery] = useState('');
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -128,6 +142,8 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
   const [editSpecialty, setEditSpecialty] = useState('');
   const [editBio, setEditBio] = useState('');
   const [editActive, setEditActive] = useState(true);
+  const [editGender, setEditGender] = useState<'' | 'male' | 'female'>('');
+  const [editSportId, setEditSportId] = useState<string>('');
   const [editPerms, setEditPerms] = useState<CoachPermissions>(DEFAULT_PERMISSIONS);
 
   useEffect(() => {
@@ -141,6 +157,8 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
         setEditSpecialty(d.specialty ?? '');
         setEditBio(d.bio ?? '');
         setEditActive(Boolean(d.active));
+        setEditGender((d.gender ?? '') as '' | 'male' | 'female');
+        setEditSportId(d.sportId ?? '');
         setEditPerms({ ...DEFAULT_PERMISSIONS, ...(d.permissions ?? {}) });
       })
       .catch(err => {
@@ -192,6 +210,8 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
         specialty: editSpecialty.trim(),
         bio: editBio.trim(),
         active: editActive,
+        gender: editGender || null,
+        sport_id: editSportId || null,
         permissions: editPerms,
       });
       setEditName(updated.displayName);
@@ -199,8 +219,11 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
       setEditSpecialty(updated.specialty);
       setEditBio(updated.bio);
       setEditActive(updated.active);
+      setEditGender((updated.gender ?? '') as '' | 'male' | 'female');
+      setEditSportId(updated.sportId ?? '');
       setEditPerms({ ...DEFAULT_PERMISSIONS, ...updated.permissions });
-      setItems(prev => prev.map(i => (i.id === invitationId ? { ...i, display_name: updated.displayName } : i)));
+      readOwner.invalidatePath('/api/trainers');
+      await load(false, true);
       showToast(t('Coach profile and permissions saved.', 'تم حفظ ملف المدرب وصلاحياته.'), 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'unavailable';
@@ -227,6 +250,8 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
       setItems(prev => (append ? [...prev, ...next] : next));
       setMore(Boolean(data.more));
       if (data.branch) setBranch(data.branch);
+      if (Array.isArray(data.branches)) setBranches(data.branches);
+      if (Array.isArray(data.sports)) setSports(data.sports);
       setError('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -330,11 +355,14 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
 
   const q = query.trim().toLowerCase();
   const visible = items.filter(i => {
-    if (q && !`${i.display_name} ${i.recipient} ${i.branch_name} ${i.phone ?? ''} ${i.specialty ?? ''}`.toLowerCase().includes(q)) return false;
-    if (filter === 'active') return i.state === 'active' || i.state === 'accepted';
-    if (filter === 'pending') return i.state === 'pending' || i.state === 'invited';
-    if (filter === 'delivery') return needsDelivery(i);
-    if (filter === 'ended') return isEnded(i);
+    if (q && !`${i.display_name} ${i.recipient} ${i.branch_name} ${i.phone ?? ''} ${i.specialty ?? ''} ${i.sport_name ?? ''} ${i.sport_name_ar ?? ''}`.toLowerCase().includes(q)) return false;
+    if (filter === 'active' && !(i.state === 'active' || i.state === 'accepted')) return false;
+    if (filter === 'pending' && !(i.state === 'pending' || i.state === 'invited')) return false;
+    if (filter === 'delivery' && !needsDelivery(i)) return false;
+    if (filter === 'ended' && !isEnded(i)) return false;
+    if (sportFilter !== 'all' && i.sport_id !== sportFilter) return false;
+    if (genderFilter !== 'all' && i.gender !== genderFilter) return false;
+    if (branchFilter !== 'all' && i.branch_id !== branchFilter) return false;
     return true;
   });
 
@@ -447,6 +475,35 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
             />
           </div>
 
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '0 16px 12px', alignItems: 'center' }}>
+            {sports.length > 0 && (
+              <select className="ao-select" style={{ width: 'auto', minWidth: 130, fontSize: 12.5, padding: '5px 10px' }} value={sportFilter} onChange={e => setSportFilter(e.target.value)}>
+                <option value="all">{t('All sports', 'كل الرياضات')}</option>
+                {sports.map(sp => (
+                  <option key={sp.id} value={sp.id}>{ar ? sp.label_ar : sp.label_en}</option>
+                ))}
+              </select>
+            )}
+            <select className="ao-select" style={{ width: 'auto', minWidth: 125, fontSize: 12.5, padding: '5px 10px' }} value={genderFilter} onChange={e => setGenderFilter(e.target.value as typeof genderFilter)}>
+              <option value="all">{t('All genders', 'الكل (ذكر/أنثى)')}</option>
+              <option value="male">{t('Male', 'ذكر')}</option>
+              <option value="female">{t('Female', 'أنثى')}</option>
+            </select>
+            {branches.length > 1 && (
+              <select className="ao-select" style={{ width: 'auto', minWidth: 135, fontSize: 12.5, padding: '5px 10px' }} value={branchFilter} onChange={e => setBranchFilter(e.target.value)}>
+                <option value="all">{t('All branches', 'كل الفروع')}</option>
+                {branches.map(b => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            )}
+            {(sportFilter !== 'all' || genderFilter !== 'all' || branchFilter !== 'all') && (
+              <button type="button" className="ao-btn ao-btn--ghost ao-btn--sm" onClick={() => { setSportFilter('all'); setGenderFilter('all'); setBranchFilter('all'); }}>
+                {t('Reset filters', 'إعادة التصفية')}
+              </button>
+            )}
+          </div>
+
           {visible.length === 0 ? (
             <div className="ao-empty">{t('No trainers match this filter.', 'لا يوجد مدربون مطابقون للتصفية.')}</div>
           ) : (
@@ -478,6 +535,8 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                       <div>
                         <div className="ao-row-title" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <bdi>{item.display_name}</bdi>
+                          {item.sport_name ? <span className="ao-pill ao-pill--info">{ar ? (item.sport_name_ar ?? item.sport_name) : item.sport_name}</span> : null}
+                          {item.gender ? <span className="ao-pill ao-pill--neutral">{item.gender === 'male' ? t('M', 'ذكر') : t('F', 'أنثى')}</span> : null}
                           {item.specialty ? <span className="ao-pill ao-pill--neutral">{item.specialty}</span> : null}
                           <span className={`ao-pill ao-pill--${item.state === 'active' || item.state === 'accepted' ? 'ok' : item.state === 'revoked' || item.state === 'ended' ? 'bad' : 'warn'}`}>
                             {item.state}
@@ -610,6 +669,25 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
                     </span>
                     <input className="ao-input" maxLength={40} value={editPhone} onChange={e => setEditPhone(e.target.value)} placeholder="+2010..." />
                   </label>
+                  <div className="ao-kv-grid">
+                    <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                      <span>{t('Gender', 'النوع')}</span>
+                      <select className="ao-select" value={editGender} onChange={e => setEditGender(e.target.value as '' | 'male' | 'female')}>
+                        <option value="">{t('Not set', 'غير محدد')}</option>
+                        <option value="male">{t('Male', 'ذكر')}</option>
+                        <option value="female">{t('Female', 'أنثى')}</option>
+                      </select>
+                    </label>
+                    <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                      <span>{t('Primary sport', 'الرياضة الأساسية')}</span>
+                      <select className="ao-select" value={editSportId} onChange={e => setEditSportId(e.target.value)}>
+                        <option value="">{t('Not set', 'غير محدد')}</option>
+                        {sports.map(sp => (
+                          <option key={sp.id} value={sp.id}>{ar ? sp.label_ar : sp.label_en}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
                   <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                     <span>{t('Specialty', 'التخصص')}</span>
                     <input className="ao-input" maxLength={120} value={editSpecialty} onChange={e => setEditSpecialty(e.target.value)} placeholder={t('e.g. U12 Football, Goalkeepers', 'مثال: كرة قدم تحت 12، حراس مرمى')} />

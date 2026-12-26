@@ -63,6 +63,10 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const [listMode, setListMode] = useState<'active' | 'archived'>('active');
   const [search, setSearch] = useState('');
   const [progFilter, setProgFilter] = useState<'all' | 'live' | 'draft' | 'completed'>('all');
+  const [sportFilter, setSportFilter] = useState<string>('all');
+  const [genderFilter, setGenderFilter] = useState<'all' | 'mixed' | 'male' | 'female'>('all');
+  const [ageFilter, setAgeFilter] = useState<string>('');
+  const [levelFilter, setLevelFilter] = useState<string>('all');
 
   // Create program 2-step drawer
   const [createOpen, setCreateOpen] = useState(false);
@@ -311,6 +315,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
   const completedCount = items.filter(i => businessStatus(i) === 'completed').length;
   const archivedCount = items.filter(i => businessStatus(i) === 'archived').length;
   const q = search.trim().toLowerCase();
+  const parsedAge = /^\d+$/.test(ageFilter.trim()) ? Number(ageFilter.trim()) : null;
   const visibleItems = activeModeItems.filter(p => {
     const st = businessStatus(p);
     if (
@@ -322,9 +327,19 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
       return false;
     }
     if (listMode === 'active') {
-      if (progFilter === 'live') return st === 'live';
-      if (progFilter === 'draft') return st === 'draft';
-      if (progFilter === 'completed') return st === 'completed';
+      if (progFilter === 'live' && st !== 'live') return false;
+      if (progFilter === 'draft' && st !== 'draft') return false;
+      if (progFilter === 'completed' && st !== 'completed') return false;
+    }
+    if (sportFilter !== 'all' && p.sport_id !== sportFilter) return false;
+    if (genderFilter !== 'all' && (p.gender_group ?? 'mixed') !== genderFilter) return false;
+    if (levelFilter !== 'all' && (p.skill_level ?? 'all') !== levelFilter) return false;
+    if (parsedAge !== null) {
+      const min = p.age_min ?? null;
+      const max = p.age_max ?? null;
+      if (min === null && max === null) return false;
+      if (min !== null && parsedAge < min) return false;
+      if (max !== null && parsedAge > max) return false;
     }
     return true;
   });
@@ -429,6 +444,48 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
             />
           </div>
 
+          {/* Group / Sport / Age / Gender / Level filter bar */}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '0 16px 12px', alignItems: 'center' }}>
+            {ctx?.sports && ctx.sports.length > 0 && (
+              <select className="ao-select" style={{ width: 'auto', minWidth: 130, fontSize: 12.5, padding: '5px 10px' }} value={sportFilter} onChange={e => setSportFilter(e.target.value)}>
+                <option value="all">{t('All sports', 'كل الرياضات')}</option>
+                {ctx.sports.map(sp => (
+                  <option key={sp.id} value={sp.id}>{ar ? sp.label_ar : sp.label_en}</option>
+                ))}
+              </select>
+            )}
+            <select className="ao-select" style={{ width: 'auto', minWidth: 125, fontSize: 12.5, padding: '5px 10px' }} value={genderFilter} onChange={e => setGenderFilter(e.target.value as typeof genderFilter)}>
+              <option value="all">{t('All groups', 'كل الفئات')}</option>
+              <option value="mixed">{t('Mixed', 'مختلط')}</option>
+              <option value="male">{t('Boys', 'بنين')}</option>
+              <option value="female">{t('Girls', 'بنات')}</option>
+            </select>
+            <input
+              type="text"
+              className="ao-input"
+              style={{ width: 115, fontSize: 12.5, padding: '5px 10px' }}
+              placeholder={t('Age (e.g. 7)', 'العمر (7)')}
+              value={ageFilter}
+              onChange={e => setAgeFilter(e.target.value.replace(/[^\d]/g, '').slice(0, 2))}
+            />
+            <select className="ao-select" style={{ width: 'auto', minWidth: 130, fontSize: 12.5, padding: '5px 10px' }} value={levelFilter} onChange={e => setLevelFilter(e.target.value)}>
+              <option value="all">{t('All levels', 'كل المستويات')}</option>
+              <option value="beginner">{t('Beginner', 'مبتدئ')}</option>
+              <option value="intermediate">{t('Intermediate', 'متوسط')}</option>
+              <option value="advanced">{t('Advanced', 'متقدم')}</option>
+              <option value="competitive">{t('Competitive', 'تنافسي')}</option>
+            </select>
+            {(sportFilter !== 'all' || genderFilter !== 'all' || ageFilter !== '' || levelFilter !== 'all') && (
+              <button
+                type="button"
+                className="ao-btn ao-btn--ghost ao-btn--sm"
+                onClick={() => { setSportFilter('all'); setGenderFilter('all'); setAgeFilter(''); setLevelFilter('all'); }}
+              >
+                {t('Reset filters', 'إعادة التصفية')}
+              </button>
+            )}
+          </div>
+
           {visibleItems.length === 0 ? (
             <div className="ao-empty">{t('No training programs match this filter.', 'لا توجد برامج تدريبية مطابقة للتصفية.')}</div>
           ) : (
@@ -486,9 +543,29 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
                       <span className={`ao-pill ao-pill--${st.tone}`} style={{ flexShrink: 0 }}>{st.label}</span>
                     </div>
 
-                    {/* Weekly schedule */}
+                    {/* Weekly schedule + Target group badges */}
                     <div style={{ fontSize: 12.5, color: 'var(--ao-muted)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       <span><bdi>{formatRulesSummary(p.definition.rules)}</bdi></span>
+                      {p.gender_group && p.gender_group !== 'mixed' && (
+                        <span className="ao-pill ao-pill--info" style={{ fontSize: 10.5, padding: '1px 7px' }}>
+                          {p.gender_group === 'male' ? t('Boys', 'بنين') : t('Girls', 'بنات')}
+                        </span>
+                      )}
+                      {(p.age_min != null || p.age_max != null) && (
+                        <span className="ao-pill ao-pill--neutral" style={{ fontSize: 10.5, padding: '1px 7px' }}>
+                          {t('Age', 'عمر')} <bdi>{p.age_min ?? '?'}–{p.age_max ?? '+'}</bdi>
+                        </span>
+                      )}
+                      {p.skill_level && p.skill_level !== 'all' && (
+                        <span className="ao-pill ao-pill--neutral" style={{ fontSize: 10.5, padding: '1px 7px' }}>
+                          {({
+                            beginner: t('Beginner', 'مبتدئ'),
+                            intermediate: t('Intermediate', 'متوسط'),
+                            advanced: t('Advanced', 'متقدم'),
+                            competitive: t('Competitive', 'تنافسي'),
+                          })[p.skill_level] ?? p.skill_level}
+                        </span>
+                      )}
                     </div>
 
                     {/* Coach + Roster fill bar */}

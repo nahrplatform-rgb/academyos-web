@@ -15,10 +15,18 @@ type PlayerRow = {
   display_name: string;
   version?: number;
   archived?: boolean;
+  branch_id?: string;
   branch_name: string;
   contact_email?: string;
   alternate_name?: string;
   academy_member_number?: string;
+  date_of_birth?: string | null;
+  age?: number | null;
+  gender?: 'male' | 'female' | null;
+  sport_id?: string | null;
+  sport_name?: string | null;
+  sport_name_ar?: string | null;
+  skill_level?: 'beginner' | 'intermediate' | 'advanced' | 'competitive' | null;
 };
 
 type PrivateProfile = {
@@ -51,6 +59,8 @@ type PeoplePage = {
   academy_name: string;
   branch_id: string;
   branch_name: string;
+  sports?: Array<{ id: string; label_en: string; label_ar: string }>;
+  branches?: Array<{ id: string; name: string }>;
 };
 
 type Props = {
@@ -95,6 +105,13 @@ export default function OwnerPlayersApp({
 
   const [listMode, setListMode] = useState<'active' | 'archived'>('active');
   const [playerFilter, setPlayerFilter] = useState<'all' | 'due' | 'delayed' | 'selfpay' | 'noplan'>('all');
+  const [ageFilter, setAgeFilter] = useState<string>('');
+  const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all');
+  const [sportFilter, setSportFilter] = useState<string>('all');
+  const [levelFilter, setLevelFilter] = useState<string>('all');
+  const [branchFilter, setBranchFilter] = useState<string>('all');
+  const [sports, setSports] = useState<Array<{ id: string; label_en: string; label_ar: string }>>([]);
+  const [branches, setBranches] = useState<Array<{ id: string; name: string }>>([]);
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<PlayerRow[]>([]);
   const [deskCtx, setDeskCtx] = useState<DeskContext | null>(null);
@@ -112,6 +129,13 @@ export default function OwnerPlayersApp({
   const [inspectorTab, setInspectorTab] = useState<'profile' | 'guardians' | 'qr' | 'billing'>('profile');
   const [editName, setEditName] = useState('');
   const [editAltName, setEditAltName] = useState('');
+  const [demoForm, setDemoForm] = useState({
+    gender: '' as '' | 'male' | 'female',
+    sport_id: '',
+    skill_level: '' as '' | 'beginner' | 'intermediate' | 'advanced' | 'competitive',
+    date_of_birth: '',
+  });
+  const [demoSaving, setDemoSaving] = useState(false);
   const [privateDetails, setPrivateDetails] = useState<PrivateProfile | null>(null);
   const [privForm, setPrivForm] = useState({
     primaryPhone: '',
@@ -176,6 +200,8 @@ export default function OwnerPlayersApp({
       setItems(prev => (append ? [...prev, ...data.items] : data.items));
       setMore(Boolean(data.more));
       setMeta({ academy_name: data.academy_name, branch_id: data.branch_id, branch_name: data.branch_name, revision: data.revision });
+      if (Array.isArray(data.sports)) setSports(data.sports);
+      if (Array.isArray(data.branches)) setBranches(data.branches);
       if (data.academy_name) {
         window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: data.academy_name }));
       }
@@ -192,6 +218,12 @@ export default function OwnerPlayersApp({
     setProfileRecord(null);
     setEditName(p.display_name);
     setEditAltName(p.alternate_name ?? '');
+    setDemoForm({
+      gender: (p.gender ?? '') as '' | 'male' | 'female',
+      sport_id: p.sport_id ?? '',
+      skill_level: (p.skill_level ?? '') as '' | 'beginner' | 'intermediate' | 'advanced' | 'competitive',
+      date_of_birth: p.date_of_birth ?? '',
+    });
     setPrivateDetails(null);
     setPrivateVersion(0);
     setPrivForm({
@@ -469,6 +501,29 @@ export default function OwnerPlayersApp({
       showToast(t('Could not update player photo. Use JPEG, PNG, or WebP under 512 KB.', 'تعذر تحديث الصورة. استخدم JPEG أو PNG أو WebP أقل من 512 كيلوبايت.'), 'error');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const saveDemographics = async (player: PlayerRow) => {
+    setDemoSaving(true);
+    try {
+      await postJson('/api/people', {
+        action: 'saveDemographics',
+        academy,
+        player: player.id,
+        op: crypto.randomUUID(),
+        gender: demoForm.gender || null,
+        sport_id: demoForm.sport_id || null,
+        skill_level: demoForm.skill_level || null,
+        date_of_birth: demoForm.date_of_birth || null,
+      });
+      showToast(t('Player group & demographics saved.', 'تم حفظ بيانات العمر والفئة والرياضة.'), 'success');
+      readOwner.invalidatePath('/api/people');
+      await load(false, undefined, undefined, true);
+    } catch {
+      showToast(t('Could not save player group details.', 'تعذر حفظ بيانات الفئة والرياضة.'), 'error');
+    } finally {
+      setDemoSaving(false);
     }
   };
 
@@ -801,20 +856,100 @@ export default function OwnerPlayersApp({
             />
           </div>
 
+          {/* Age, Gender, Sport, Level & Branch filter bar */}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '0 16px 12px', alignItems: 'center' }}>
+            <input
+              type="text"
+              className="ao-input"
+              style={{ width: 112, fontSize: 12.5, padding: '5px 10px' }}
+              placeholder={t('Age (e.g. 7)', 'العمر (7)')}
+              value={/^\d+$/.test(ageFilter) ? ageFilter : ''}
+              onChange={e => setAgeFilter(e.target.value.replace(/[^\d]/g, '').slice(0, 2))}
+            />
+            <select
+              className="ao-select"
+              style={{ width: 'auto', minWidth: 115, fontSize: 12.5, padding: '5px 10px' }}
+              value={/^\d+$/.test(ageFilter) ? '' : ageFilter}
+              onChange={e => setAgeFilter(e.target.value)}
+            >
+              <option value="">{t('All ages', 'كل الأعمار')}</option>
+              <option value="u8">U8 (≤8)</option>
+              <option value="u10">U10 (9–10)</option>
+              <option value="u12">U12 (11–12)</option>
+              <option value="u14">U14 (13–14)</option>
+              <option value="15+">15+</option>
+            </select>
+            <select className="ao-select" style={{ width: 'auto', minWidth: 120, fontSize: 12.5, padding: '5px 10px' }} value={genderFilter} onChange={e => setGenderFilter(e.target.value as typeof genderFilter)}>
+              <option value="all">{t('All genders', 'بنين / بنات')}</option>
+              <option value="male">{t('Boys', 'بنين')}</option>
+              <option value="female">{t('Girls', 'بنات')}</option>
+            </select>
+            {sports.length > 0 && (
+              <select className="ao-select" style={{ width: 'auto', minWidth: 130, fontSize: 12.5, padding: '5px 10px' }} value={sportFilter} onChange={e => setSportFilter(e.target.value)}>
+                <option value="all">{t('All sports', 'كل الرياضات')}</option>
+                {sports.map(sp => (
+                  <option key={sp.id} value={sp.id}>{ar ? sp.label_ar : sp.label_en}</option>
+                ))}
+              </select>
+            )}
+            <select className="ao-select" style={{ width: 'auto', minWidth: 125, fontSize: 12.5, padding: '5px 10px' }} value={levelFilter} onChange={e => setLevelFilter(e.target.value)}>
+              <option value="all">{t('All levels', 'كل المستويات')}</option>
+              <option value="beginner">{t('Beginner', 'مبتدئ')}</option>
+              <option value="intermediate">{t('Intermediate', 'متوسط')}</option>
+              <option value="advanced">{t('Advanced', 'متقدم')}</option>
+              <option value="competitive">{t('Competitive', 'تنافسي')}</option>
+            </select>
+            {branches.length > 1 && (
+              <select className="ao-select" style={{ width: 'auto', minWidth: 130, fontSize: 12.5, padding: '5px 10px' }} value={branchFilter} onChange={e => setBranchFilter(e.target.value)}>
+                <option value="all">{t('All branches', 'كل الفروع')}</option>
+                {branches.map(b => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            )}
+            {(ageFilter !== '' || genderFilter !== 'all' || sportFilter !== 'all' || levelFilter !== 'all' || branchFilter !== 'all') && (
+              <button
+                type="button"
+                className="ao-btn ao-btn--ghost ao-btn--sm"
+                onClick={() => { setAgeFilter(''); setGenderFilter('all'); setSportFilter('all'); setLevelFilter('all'); setBranchFilter('all'); }}
+              >
+                {t('Reset filters', 'إعادة التصفية')}
+              </button>
+            )}
+          </div>
+
           {(() => {
             const q = query.trim().toLowerCase();
+            const exactAge = /^\d+$/.test(ageFilter.trim()) ? Number(ageFilter.trim()) : null;
             const deskById = new Map((deskCtx?.players ?? []).map(dp => [dp.id, dp]));
             const visibleItems = items.filter(p => {
               const bInfo = deskById.get(p.id);
               if (q) {
-                const hay = `${p.display_name} ${p.alternate_name ?? ''} ${p.academy_member_number ?? ''} ${p.contact_email ?? ''} ${bInfo?.active_plan_name ?? ''} ${bInfo?.guardian_label ?? ''}`.toLowerCase();
+                const hay = `${p.display_name} ${p.alternate_name ?? ''} ${p.academy_member_number ?? ''} ${p.contact_email ?? ''} ${p.sport_name ?? ''} ${p.sport_name_ar ?? ''} ${bInfo?.active_plan_name ?? ''} ${bInfo?.guardian_label ?? ''}`.toLowerCase();
                 if (!hay.includes(q)) return false;
               }
               if (listMode === 'active') {
-                if (playerFilter === 'due') return (bInfo?.due_minor ?? 0) > 0;
-                if (playerFilter === 'delayed') return (bInfo?.days_late ?? 0) > 0;
-                if (playerFilter === 'selfpay') return Boolean(bInfo?.self_pay_enabled);
-                if (playerFilter === 'noplan') return !bInfo?.active_plan_name;
+                if (playerFilter === 'due' && (bInfo?.due_minor ?? 0) <= 0) return false;
+                if (playerFilter === 'delayed' && (bInfo?.days_late ?? 0) <= 0) return false;
+                if (playerFilter === 'selfpay' && !bInfo?.self_pay_enabled) return false;
+                if (playerFilter === 'noplan' && Boolean(bInfo?.active_plan_name)) return false;
+              }
+              if (genderFilter !== 'all' && p.gender !== genderFilter) return false;
+              if (sportFilter !== 'all' && p.sport_id !== sportFilter) return false;
+              if (levelFilter !== 'all' && p.skill_level !== levelFilter) return false;
+              if (branchFilter !== 'all' && p.branch_id !== branchFilter) return false;
+              if (exactAge !== null) {
+                if (p.age !== exactAge) return false;
+              } else if (ageFilter === 'u8') {
+                if (p.age == null || p.age > 8) return false;
+              } else if (ageFilter === 'u10') {
+                if (p.age == null || p.age < 9 || p.age > 10) return false;
+              } else if (ageFilter === 'u12') {
+                if (p.age == null || p.age < 11 || p.age > 12) return false;
+              } else if (ageFilter === 'u14') {
+                if (p.age == null || p.age < 13 || p.age > 14) return false;
+              } else if (ageFilter === '15+') {
+                if (p.age == null || p.age < 15) return false;
               }
               return true;
             });
@@ -866,6 +1001,9 @@ export default function OwnerPlayersApp({
                         <div className="ao-row-title" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <bdi>{p.display_name}</bdi>
                           {p.alternate_name ? <span style={{ color: 'var(--ao-muted)', fontWeight: 400 }}> · <bdi>{p.alternate_name}</bdi></span> : null}
+                          {p.age != null && <span className="ao-pill ao-pill--neutral">{p.age}{ar ? 'س' : 'y'}</span>}
+                          {p.gender && <span className="ao-pill ao-pill--neutral">{p.gender === 'male' ? t('Boys', 'بنين') : t('Girls', 'بنات')}</span>}
+                          {p.sport_name && <span className="ao-pill ao-pill--info">{ar ? (p.sport_name_ar ?? p.sport_name) : p.sport_name}</span>}
                           <span className={`ao-pill ao-pill--${p.archived ? 'neutral' : 'ok'}`}>
                             {p.archived ? t('Archived', 'مؤرشف') : t('Active', 'نشط')}
                           </span>
@@ -1012,6 +1150,68 @@ export default function OwnerPlayersApp({
                   </div>
                 ) : (
                   <>
+                    {/* Age, Gender, Sport & Skill Level (always available for group filtering) */}
+                    <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
+                      <div className="ao-kv-k">{t('Age, Gender & Sport Group', 'العمر والفئة والرياضة')}</div>
+                      <div className="ao-kv-grid">
+                        <label className="ao-field">
+                          <span>{t('Date of birth', 'تاريخ الميلاد')}</span>
+                          <input
+                            className="ao-input"
+                            type="date"
+                            value={demoForm.date_of_birth}
+                            onChange={e => setDemoForm(f => ({ ...f, date_of_birth: e.target.value }))}
+                          />
+                        </label>
+                        <label className="ao-field">
+                          <span>{t('Gender', 'النوع')}</span>
+                          <select
+                            className="ao-select"
+                            value={demoForm.gender}
+                            onChange={e => setDemoForm(f => ({ ...f, gender: e.target.value as '' | 'male' | 'female' }))}
+                          >
+                            <option value="">{t('Not set', 'غير محدد')}</option>
+                            <option value="male">{t('Boy / Male', 'بنين / ذكر')}</option>
+                            <option value="female">{t('Girl / Female', 'بنات / أنثى')}</option>
+                          </select>
+                        </label>
+                      </div>
+                      <div className="ao-kv-grid">
+                        <label className="ao-field">
+                          <span>{t('Primary sport', 'الرياضة الأساسية')}</span>
+                          <select
+                            className="ao-select"
+                            value={demoForm.sport_id}
+                            onChange={e => setDemoForm(f => ({ ...f, sport_id: e.target.value }))}
+                          >
+                            <option value="">{t('Not set', 'غير محدد')}</option>
+                            {sports.map(sp => (
+                              <option key={sp.id} value={sp.id}>{ar ? sp.label_ar : sp.label_en}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="ao-field">
+                          <span>{t('Skill level', 'المستوى')}</span>
+                          <select
+                            className="ao-select"
+                            value={demoForm.skill_level}
+                            onChange={e => setDemoForm(f => ({ ...f, skill_level: e.target.value as typeof demoForm.skill_level }))}
+                          >
+                            <option value="">{t('Not set', 'غير محدد')}</option>
+                            <option value="beginner">{t('Beginner', 'مبتدئ')}</option>
+                            <option value="intermediate">{t('Intermediate', 'متوسط')}</option>
+                            <option value="advanced">{t('Advanced', 'متقدم')}</option>
+                            <option value="competitive">{t('Competitive', 'تنافسي')}</option>
+                          </select>
+                        </label>
+                      </div>
+                      <div>
+                        <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={demoSaving} onClick={() => void saveDemographics(selected)}>
+                          {demoSaving ? t('Saving…', 'جارٍ الحفظ…') : t('Save age, gender & sport', 'حفظ العمر والفئة والرياضة')}
+                        </button>
+                      </div>
+                    </div>
+
                     {/* Edit Player Names */}
                     {(nameCorrections || Boolean(profileRecord?.version ?? selected.version)) && (
                       <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>

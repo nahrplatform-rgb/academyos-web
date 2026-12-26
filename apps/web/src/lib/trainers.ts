@@ -54,8 +54,9 @@ export function trainerRequest(body: unknown): {
             break;
         }
         case 'update-profile': {
-            keys = ['action', 'academy', 'op', 'invitation', 'name', 'phone', 'specialty', 'bio', 'active', 'permissions'];
-            rpc = 't4_update_profile_v1';
+            const hasV2 = Object.hasOwn(b, 'gender') || Object.hasOwn(b, 'sport_id');
+            keys = ['action', 'academy', 'op', 'invitation', 'name', 'phone', 'specialty', 'bio', 'active', 'permissions', 'gender', 'sport_id'];
+            rpc = hasV2 ? 't4_update_profile_v2' : 't4_update_profile_v1';
             const optText = (v: unknown, max: number) => {
                 if (v == null) return '';
                 if (typeof v !== 'string' || v.length > max || /[\u0000-\u001f\u007f]/.test(v)) throw new TrainerInputError();
@@ -88,6 +89,13 @@ export function trainerRequest(body: unknown): {
                 p_active: b.active,
                 p_permissions: rawPerms,
             };
+            if (hasV2) {
+                const g = b.gender == null || b.gender === '' ? null : String(b.gender);
+                if (g !== null && g !== 'male' && g !== 'female') throw new TrainerInputError();
+                const sp = b.sport_id == null || b.sport_id === '' ? null : id(b.sport_id);
+                args.p_gender = g;
+                args.p_sport_id = sp;
+            }
             mutating = true;
             break;
         }
