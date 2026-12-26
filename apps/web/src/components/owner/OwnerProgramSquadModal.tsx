@@ -484,6 +484,13 @@ export default function OwnerProgramSquadModal({
     setBusy(true);
     setConflictBanner('');
     try {
+      const ruleDays = (program.definition.rules ?? []).map(r => r.day);
+      const fromDow = new Date(`${fromDay}T00:00:00Z`).getUTCDay();
+      const toDow = new Date(`${toDay}T00:00:00Z`).getUTCDay();
+      const weekdays = Array.from(new Set([...ruleDays, fromDow, toDow]))
+        .filter(d => Number.isInteger(d) && d >= 0 && d <= 6)
+        .sort((a, b) => a - b);
+
       let job = await postJson<PublicationJob & { error?: string }>('/api/publication', {
         action: 'create',
         academy,
@@ -491,6 +498,7 @@ export default function OwnerProgramSquadModal({
         kind,
         from: fromDay,
         to: toDay,
+        weekdays: weekdays.length > 0 ? weekdays : [fromDow],
         op: crypto.randomUUID(),
       });
       if (job && typeof job.error === 'string') {
