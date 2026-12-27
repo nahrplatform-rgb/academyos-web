@@ -61,6 +61,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
   const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY;
   if(commerce){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
   const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(billing?['billing','billing-desk']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
+  if (billing) routes.push('programs');
   if (compensation) routes.push('qr');
   const multiActor = familyDay || compensation || commerce || support;
   const bridge = pgBridge(root,multiScope,familyDay,billing,compensation,commerce,support);
@@ -219,10 +220,10 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         export{UserButton}from'@clerk/nextjs';
         export{default as Experience}from'./apps/web/src/components/experience-workspace.tsx';
         export{default as Planning}from'./apps/web/src/components/date-planning-workspace.tsx';
-        ${datedPlan||commerce?`export{default as Program}from'./apps/web/src/components/program-workspace.tsx';
+        ${datedPlan||commerce||billing?`export{default as Program}from'./apps/web/src/components/program-workspace.tsx';
         export{default as Onboarding}from'./apps/web/src/components/onboarding-workspace.tsx';`:''}
         export{default as Register}from'./scripts/working-day/owner-register.tsx';
-        ${billing?`export{default as OwnerBillingApp}from'./apps/web/src/components/owner/OwnerBillingApp.tsx';export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
+        ${billing?`export{default as AttendancePage}from'./apps/web/src/components/attendance-workspace.tsx';export{default as OwnerBillingApp}from'./apps/web/src/components/owner/OwnerBillingApp.tsx';export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
         ${compensation?`export{default as Compensation}from'./apps/web/src/components/trainer-compensation-workspace.tsx';
         export{default as Qr}from'./apps/web/src/components/qr-workspace.tsx';`:''}
         ${commerce?`export{default as Commerce}from'./apps/web/src/components/platform-commerce-workspace.tsx';`:''}
@@ -315,7 +316,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     await page('programs/[program]/[day]/page.jsx',`import{Planning}from'__CLIENT__';
       export default async function Page({params,searchParams}){const p=await params,q=await searchParams;
       return <Planning {...p} from={q.from} returnTo={q.return==='calendar'||q.return==='home'?q.return:undefined}/>}`);
-    if (commerce) await page('programs/page.jsx',`import{Program}from'__CLIENT__';
+    if (commerce||billing) await page('programs/page.jsx',`import{Program}from'__CLIENT__';
       export default async function Page({params}){const p=await params;return <Program locale={p.locale} academy={p.academy}/>}`);
     if (datedPlan) await page('programs/[program]/page.jsx',`import{Program}from'__CLIENT__';
       export default async function Page({params}){const p=await params;
@@ -427,6 +428,9 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       await put('app/[locale]/page.jsx','export default function Landing(){return <h1>Fictional signed-out landing</h1>}');
       await put('public/prepared-register-worker.js',await readFile(join(root,'apps/web/public/prepared-register-worker.js'),'utf8'));
       await put('public/prepared-workspace-worker.js',await readFile(join(root,'apps/web/public/prepared-workspace-worker.js'),'utf8'));
+    } else if(billing) {
+      await page('attendance/[event]/page.jsx',`import{AttendancePage}from'__CLIENT__';
+        export default async function Page({params}){return <AttendancePage {...await params}/>}`);
     } else {
       await page('attendance/[event]/page.jsx',`import{Register}from'__CLIENT__';
         export const dynamicParams=false;export function generateStaticParams(){return ${JSON.stringify(params)}}
