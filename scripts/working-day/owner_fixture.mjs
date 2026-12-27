@@ -61,7 +61,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
   const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY;
   if(commerce){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
   const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(billing?['billing','billing-desk']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
-  if (billing) routes.push('programs');
+  if (billing) routes.push('programs','people','qr');
   if (compensation) routes.push('qr');
   const multiActor = familyDay || compensation || commerce || support;
   const bridge = pgBridge(root,multiScope,familyDay,billing,compensation,commerce,support);
@@ -140,7 +140,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       stdin:{contents: routes.map((r,i)=>`export {POST as route${i}} from './apps/web/src/app/api/${r}/route.ts';`).join('\n')+
         "\nexport {NextRequest} from 'next/server';",resolveDir:root},
       tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,format:'esm',platform:'node',packages:'external',write:false,
-      define:{'process.env.APP_ENV':'"staging"','process.env.LOCAL_REGISTER_TRANSFER_ENABLED':'"true"',
+      define:{...(billing?{'process.env.PLAYER_PROFILE_LIFECYCLE_TRIAL':'"true"','process.env.PLAYER_PRIVATE_PROFILE_TRIAL':'"true"','process.env.PLAYER_NAME_CORRECTION_TRIAL':'"true"'}:{}),'process.env.APP_ENV':'"staging"','process.env.LOCAL_REGISTER_TRANSFER_ENABLED':'"true"',
         'process.env.LOCAL_REGISTER_DISPATCH_ENABLED':'"true"',
         ...(pilot?{'process.env.LOCAL_REGISTER_KEY_ENABLED':'"true"',
           'process.env.LOCAL_REGISTER_MULTI_SCOPE_ENABLED':JSON.stringify(multiScope?'true':'false'),
@@ -223,7 +223,10 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         ${datedPlan||commerce||billing?`export{default as Program}from'./apps/web/src/components/program-workspace.tsx';
         export{default as Onboarding}from'./apps/web/src/components/onboarding-workspace.tsx';`:''}
         export{default as Register}from'./scripts/working-day/owner-register.tsx';
-        ${billing?`export{default as AttendancePage}from'./apps/web/src/components/attendance-workspace.tsx';export{default as OwnerBillingApp}from'./apps/web/src/components/owner/OwnerBillingApp.tsx';export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
+        ${billing?`export{default as Players}from'./apps/web/src/components/people-workspace.tsx';
+        export{default as PlayerQr}from'./apps/web/src/components/qr-workspace.tsx';
+        export{default as PlayerGuardians}from'./apps/web/src/components/guardian-workspace.tsx';
+        export{default as AttendancePage}from'./apps/web/src/components/attendance-workspace.tsx';export{default as OwnerBillingApp}from'./apps/web/src/components/owner/OwnerBillingApp.tsx';export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
         ${compensation?`export{default as Compensation}from'./apps/web/src/components/trainer-compensation-workspace.tsx';
         export{default as Qr}from'./apps/web/src/components/qr-workspace.tsx';`:''}
         ${commerce?`export{default as Commerce}from'./apps/web/src/components/platform-commerce-workspace.tsx';`:''}
@@ -300,6 +303,14 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     async function page(subpath,content) {
       const path=join(workspace,subpath), entry='./'+relative(dirname(join(temp,path)),join(temp,'fixture-client.jsx'));
       await put(path,content.replaceAll('__CLIENT__',entry));
+    }
+    if(billing){
+      await page('players/page.jsx',`import{Players}from'__CLIENT__';
+        export default async function Page({params,searchParams}){return <Players {...await params} initialPlayer={(await searchParams).player} lifecycleTrial privateProfiles nameCorrections/>}`);
+      await page('players/[player]/card/page.jsx',`import{PlayerQr}from'__CLIENT__';
+        export default async function Page({params}){return <PlayerQr {...await params} view="card"/>}`);
+      await page('players/[player]/guardians/page.jsx',`import{PlayerGuardians}from'__CLIENT__';
+        export default async function Page({params}){return <PlayerGuardians {...await params} mode="owner"/>}`);
     }
     // Preserve coverage of the legacy ledger controls independently of the new Owner route.
     if(billing)await page('legacy-ledger/page.jsx',`import{Billing}from'__CLIENT__';

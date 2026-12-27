@@ -812,10 +812,15 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             {fullProfile&&name&&!saved&&<Button onClick={()=>{void (async () => { if(await canLeaveProfile())go('form'); })();}}>{t('Return to registration draft', 'العودة لمسودة التسجيل')}</Button>}
           </div>
           {fullProfile&&<div hidden={profileTab!=='participation'} id="player-profile-panel-participation" role="tabpanel" aria-labelledby="player-profile-tab-participation">
-            <p className="notice">{t('Sport participation, groups and schedule assignments will appear here.','ستظهر هنا مشاركات اللاعب في الرياضات والمجموعات والجدول.')}</p>
+            <p>{t('Open a program to review its roster, or check the academy calendar for session times.','افتح البرنامج لمراجعة قائمة اللاعبين أو راجع تقويم الأكاديمية لمعرفة مواعيد الحصص.')}</p>
+            <div className="journey-actions">
+              <Link className="button" href={`/${locale}/workspace/${academy}/programs`}>{t('Open programs','فتح البرامج')}</Link>
+              <Link className="button" href={`/${locale}/workspace/${academy}/calendar`}>{t('Open calendar','فتح التقويم')}</Link>
+            </div>
           </div>}
           {fullProfile&&<div hidden={profileTab!=='finance'} id="player-profile-panel-finance" role="tabpanel" aria-labelledby="player-profile-tab-finance">
-            <p className="notice">{t('Billing, payments and financial records will appear here.','ستظهر هنا الفواتير والمدفوعات والسجلات المالية.')}</p>
+            {selected.archived ? <p>{t('Restore this player to open billing.', 'استعد اللاعب لفتح الفواتير.')}</p> :
+              <Link className="button" href={`/${locale}/workspace/${academy}/billing?player=${selected.id}`}>{t('Open player billing','فتح فواتير اللاعب')}</Link>}
           </div>}
           {fullProfile&&<div hidden={profileTab!=='actions'} id="player-profile-panel-actions" role="tabpanel" aria-labelledby="player-profile-tab-actions"><div className="journey-actions">
             <Link className="button" href={`/${locale}/workspace/${academy}/players/${selected.id}/card`}>{t('Player QR card', 'بطاقة QR للاعب')}</Link>

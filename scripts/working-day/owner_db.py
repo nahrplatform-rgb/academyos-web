@@ -28,7 +28,8 @@ ROUTES = {
 }
 
 
-BILLING_ROUTES = {'b21_freeze_subscription_v1','p5_create_v1','p5_preview_v1','p5_step_v1','q6_candidates_v1','b21_program_v1','b21_direct_entry_v2','b21_direct_operation_v1','b21_manage_subscription_v1','b21_assign_subscription_v1','b21_set_self_pay_v1','b21_save_plan_v1','b21_desk_context_v1','b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
+BILLING_ROUTES = {'q13_context_v1','q13_operation_v1','i2_find_member_v1','g3_command_v1','g3_operation_v1','i2_people_v1','i2_candidates_v1','i2_register_v1','i2_register_v2','i2_profile_v1','i2_archived_people_v1','i2_set_player_archived_v1','i2_private_profile_v2','i2_private_photo_v1','i2_save_private_profile_v2','i2_correct_player_names_v1','i2_operation_v1','q13_card_v1','q13_card_change_v1','g3_owner_list_v1',
+                  'b21_freeze_subscription_v1','p5_create_v1','p5_preview_v1','p5_step_v1','q6_candidates_v1','b21_program_v1','b21_direct_entry_v2','b21_direct_operation_v1','b21_manage_subscription_v1','b21_assign_subscription_v1','b21_set_self_pay_v1','b21_save_plan_v1','b21_desk_context_v1','b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
                   'f21_command_v1','f21_operation_v1','f21_statement_v1'}
 COMMERCE_ROUTES = {'x23_context_v1', 'x23_command_v1', 'x23_operation_v1',
                    'x30_demo_context', 'x30_plan_change_context', 'x30_benefit_migration_context', 'x30_plan_change_v1',

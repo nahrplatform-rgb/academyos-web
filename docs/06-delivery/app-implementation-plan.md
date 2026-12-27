@@ -1,5 +1,7 @@
 # One application implementation plan
 
+**[Players local review](players-local-review.md)** — Local profile navigation, archive and restore, QR and private access checks passed on the Players branch. Keep connected invitation, attendance, recovery and hosted acceptance open. Promotion remains with the Owner.
+
 **13 November delivery method:** apply the [live local development/compact verification manual](local-development-and-verification.md) and [actual tooling receipt](../07-handoff/local-first-workflow-2026-11-13.md). EX-07/MP-B01 remains current in the single tracker; real routed return, original keyboard and device-lifecycle corrections are locally demonstrated. Continue its ready accepted Operations work through visible local editing and coherent checkpoints. Older next-step paragraphs below are historical; hosted/installed/Owner gates and new business decisions retain their separate scope.
 
 ## Canonical version2 entry point —7November2026

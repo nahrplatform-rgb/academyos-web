@@ -47,6 +47,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         return () => { mounted.current = false; };
     }, []);
     const initialRead = useRef(false);
+    const loadingInitialDetails = useRef(false);
     useEffect(() => {
         if (!dirty && !file && !pending && !busy) return;
         const guard = (event: BeforeUnloadEvent) => { event.preventDefault(); };
@@ -81,7 +82,11 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         void run(async () => {
             const original = sessionStorage.getItem(storageKey);
             if (original) setPending(original);
-            else await read();
+            else {
+                // A read-only first load can safely finish after the user switches tabs.
+                loadingInitialDetails.current = true;
+                try { await read(); } finally { loadingInitialDetails.current = false; }
+            }
         });
     });
     useEffect(() => {
@@ -90,7 +95,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         start();
     }, []);
     async function canLeave(): Promise<boolean> {
-        if (locked.current || pending) return false;
+        if (pending || (locked.current && !loadingInitialDetails.current)) return false;
         if (!(dirty || file)) return true;
         return confirmDialog({
             title: t('Discard unsaved changes?', 'تجاهل التغييرات غير المحفوظة؟'),
