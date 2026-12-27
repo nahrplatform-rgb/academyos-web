@@ -133,6 +133,7 @@ export type DeskDirectEntry = {
 };
 
 export type DeskContext = {
+  academy_today?: string;
   programs?: {id:string;name:string}[];
   plans: DeskPlan[];
   offers: DeskOffer[];
@@ -350,12 +351,16 @@ export default function OwnerBillingDeskPanel({
   const [assignPlan, setAssignPlan] = useState('');
   const [assignOffer, setAssignOffer] = useState('');
   const [payerChoice, setAssignPayer] = useState<'guardian' | 'self' | null>(null);
-  const [assignStart, setAssignStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const today = ctx?.academy_today ?? new Date().toISOString().slice(0, 10);
+  const [startInput, setAssignStart] = useState<string>();
+  const assignStart = startInput ?? today;
 
   // Freeze inline
   const [freezeSubId, setFreezeSubId] = useState<string | null>(null);
-  const [freezeFrom, setFreezeFrom] = useState(() => new Date().toISOString().slice(0, 10));
-  const [freezeTo, setFreezeTo] = useState(() => new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
+  const [fromInput, setFreezeFrom] = useState<string>();
+  const freezeFrom = fromInput ?? today;
+  const [toInput, setFreezeTo] = useState<string>();
+  const freezeTo = toInput ?? new Date(Date.parse(today) + 14 * 86400000).toISOString().slice(0, 10);
   const [freezeReason, setFreezeReason] = useState('');
 
   // Quick proof submit (Owner walk-in)
@@ -667,8 +672,11 @@ export default function OwnerBillingDeskPanel({
   if (mode === 'subscriptions') {
     const expiring = (ctx?.expiringSoon ?? []).filter(item => item.player_id === effectiveAssignPlayer && !ctx?.subscriptions.some(sub=>sub.id===item.id && sub.program_quote));
     const terms = (ctx?.subscriptions ?? []).filter(s=>s.player_id===effectiveAssignPlayer);
+    const hasUnusedSessions = (term: DeskSub) => term.sessions_total != null &&
+      term.sessions_used < term.sessions_total &&
+      (!term.ends_on || term.ends_on > today);
     const alternatives = (term: DeskSub) => activePlans.filter(plan =>
-      !plan.program_policy && plan.id !== term.plan_id &&
+      !hasUnusedSessions(term) && !plan.program_policy && plan.id !== term.plan_id &&
       !terms.some(other => other.plan_id === plan.id && ['active','frozen'].includes(other.status))
     );
     const visibleTerms = terms.filter(s=>showHistory || s.status!=='cancelled');
@@ -869,8 +877,11 @@ export default function OwnerBillingDeskPanel({
                         <span>{t('Auto-renew', 'تجديد تلقائي')}</span>
                       </label>
                     )}
+                    {s.status === 'active' && hasUnusedSessions(s) && (
+                      <small>{t('Use the remaining sessions before renewing or changing plans.', 'استخدم الحصص المتبقية قبل التجديد أو تغيير الباقة.')}</small>
+                    )}
                     {s.status !== 'cancelled' && (
-                      <button type="button" className="ao-btn" disabled={busy || s.status==='frozen' || s.plan_kind==='one_off_fee' || Boolean(s.plan_kind==='monthly_plan' && s.ends_on && s.ends_on>new Date().toISOString().slice(0,10))} onClick={() => void manageSub(s.id, 'renew')}>
+                      <button type="button" className="ao-btn" disabled={busy || hasUnusedSessions(s) || s.status==='frozen' || s.plan_kind==='one_off_fee' || Boolean(s.plan_kind==='monthly_plan' && s.ends_on && s.ends_on>today)} onClick={() => void manageSub(s.id, 'renew')}>
                         {t('Renew', 'تجديد')}
                       </button>
                     )}

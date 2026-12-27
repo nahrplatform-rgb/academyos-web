@@ -254,6 +254,49 @@ try {
     await expect(payer.locator('main [role=alert]')).toBeVisible();
     assert.deepEqual(errors.filter(e=>!e.includes('Minified React error #418')),[]);
     console.log(`PASS ${locale} EX-21 Owner workflow, lost receipt response, payer ledger and CSV`);
+    {
+      const desk=async(action,fields={},status=200)=>{
+        const response=await owner.request.post(fixture.origin+'/api/billing-desk',{
+          headers:{origin:fixture.origin},data:{academy,action,op:crypto.randomUUID(),...fields}
+        });
+        assert.equal(response.status(),status,action+' '+await response.text());
+        return (await response.json()).data;
+      };
+      await desk('set_self_pay',{player:child,enabled:true});
+      const starts_on=(await desk('desk_context')).academy_today;
+      assert.match(starts_on,/^\d{4}-\d{2}-\d{2}$/);
+      for(const name of ['Original','Replacement']){
+        await desk('save_plan',{kind:'session_pack',name,sessions:4,amount:12500,active:true});
+      }
+      const plans=(await desk('desk_context')).plans;
+      const plan=plans.find(p=>p.name==='Original').id;
+      const new_plan=plans.find(p=>p.name==='Replacement').id;
+      const assignment={player:child,plan,payer_kind:'self',starts_on,op:crypto.randomUUID()};
+      const issued=await desk('assign_subscription',assignment);
+      assert.deepEqual(await desk('assign_subscription',assignment),issued);
+      await desk('assign_subscription',{...assignment,op:crypto.randomUUID()},409);
+      const snapshot=async()=>{
+        const ctx=await desk('desk_context');
+        return {pack:ctx.subscriptions.find(s=>s.plan_id===plan),entries:ctx.directEntries};
+      };
+      const before=await snapshot();
+      const subscription=before.pack.id;
+      await desk('manage_subscription',{subscription,act:'renew'},422);
+      await desk('manage_subscription',{subscription,act:'change_plan',new_plan},422);
+      assert.deepEqual(await snapshot(),before);
+      await desk('manage_subscription',{subscription,act:'cancel'});
+      const cancelled=await snapshot();
+      assert.equal(cancelled.pack.status,'cancelled');
+      await desk('manage_subscription',{subscription,act:'change_plan',new_plan},422);
+      assert.deepEqual(await snapshot(),cancelled);
+      await desk('assign_subscription',{...assignment,op:crypto.randomUUID()});
+      const returned=await desk('desk_context');
+      const terms=returned.subscriptions.filter(s=>s.plan_id===plan);
+      assert.equal(terms.filter(s=>s.status==='active').length,1);
+      assert.equal(terms.find(s=>s.id===subscription).status,'cancelled');
+      assert.equal(returned.directEntries.length,before.entries.length+1);
+      console.log('PASS',locale,'pack retry, duplicate, unused sessions, stale cancellation and return');
+    }
     for(const page of [owner,payer,outsider]) await page.context().close();
   }
 } finally {

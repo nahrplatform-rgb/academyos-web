@@ -28,7 +28,7 @@ ROUTES = {
 }
 
 
-BILLING_ROUTES = {'b21_desk_context_v1','b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
+BILLING_ROUTES = {'b21_manage_subscription_v1','b21_assign_subscription_v1','b21_set_self_pay_v1','b21_save_plan_v1','b21_desk_context_v1','b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
                   'f21_command_v1','f21_operation_v1','f21_statement_v1'}
 COMMERCE_ROUTES = {'x23_context_v1', 'x23_command_v1', 'x23_operation_v1',
                    'x30_demo_context', 'x30_plan_change_context', 'x30_benefit_migration_context', 'x30_plan_change_v1',

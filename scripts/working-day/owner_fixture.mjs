@@ -123,8 +123,8 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
           })(DATABASE_ORIGIN+'/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)});
           const result=await response.json();
           if(result.error){
-            const code=databaseError(result.error), billingRpc=name.startsWith('f21_')||name.startsWith('c22_')||${commerce};
-            const status=code==='denied'?403:code==='conflict'||code==='program_limit'||(billingRpc&&code==='review_required')?409:
+            const code=databaseError(result.error), billingRpc=name.startsWith('b21_')||name.startsWith('f21_')||name.startsWith('c22_')||${commerce};
+            const status=code==='denied'?403:code==='conflict'||code==='program_limit'||code==='training_hold'||(billingRpc&&code==='review_required')?409:
               code==='plan_restricted'?423:billingRpc&&code==='invalid'?422:billingRpc&&code==='setup_required'?428:503;
             throw new JourneyError(code,status);
           }
