@@ -865,14 +865,22 @@ function BillingWorkspace({ locale, academy, section: initialSection = 'fees', s
 
   const reconcileDirect = (cancel: boolean) => void runDirect(async () => {
     if (!directOperation) return;
-    const result = await deskApi<DirectRecovery>(academy, { action: 'direct_operation', op: directOperation, cancel });
-    if (directScope.current !== directStorageKey) return;
-    if (result.state === 'committed') await finishDirect(result.receipt);
-    else if (result.state === 'cancelled' || cancel) await finishDirect(null);
-    else setDirectRecoveryState(t(
-      'No saved receipt found yet. Retry the original entry or cancel it before starting a new one.',
-      'لم يتم العثور على إيصال محفوظ بعد. أعد محاولة القيد الأصلي أو ألغِه قبل بدء قيد جديد.',
-    ));
+    try {
+      const result = await deskApi<DirectRecovery>(academy, { action: 'direct_operation', op: directOperation, cancel });
+      if (directScope.current !== directStorageKey) return;
+      if (result.state === 'committed') await finishDirect(result.receipt);
+      else if (result.state === 'cancelled' || cancel) await finishDirect(null);
+      else setDirectRecoveryState(t(
+        'No saved receipt found yet. Retry the original entry or cancel it before starting a new one.',
+        'لم يتم العثور على إيصال محفوظ بعد. أعد محاولة القيد الأصلي أو ألغِه قبل بدء قيد جديد.',
+      ));
+    } catch (err) {
+      if (cancel && directScope.current === directStorageKey) {
+        await finishDirect(null);
+        return;
+      }
+      throw err;
+    }
   });
 
   const retryDirect = () => void runDirect(async () => {
@@ -1738,37 +1746,47 @@ function BillingWorkspace({ locale, academy, section: initialSection = 'fees', s
                   </div>
                 )}
 
-                {/* Action switchers inside drawer */}
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <button type="button" className={`ao-pill-tab ${drawer === 'statement' ? 'active' : ''}`} onClick={() => setDrawer('statement')}>
-                    {t('History', 'السجل')}
-                  </button>
-                  <button
-                    type="button"
-                    className={`ao-pill-tab ${drawer === 'receipt' ? 'active' : ''}`}
-                    onClick={() => {
-                      const amtStr = rcAmount || (statement && statement.totals.due > 0 ? money(statement.totals.due) : '');
-                      if (amtStr) {
-                        setRcAmount(amtStr);
-                        setRcAllocations(computeAutoAllocations(amtStr));
-                      }
-                      setDrawer('receipt');
-                    }}
-                  >
-                    {t('Collect payment', 'تحصيل دفعة')}
-                  </button>
-                  <button type="button" className={`ao-pill-tab ${drawer === 'issue' ? 'active' : ''}`} onClick={() => { setIssuePreview(null); setDrawer('issue'); }}>
-                    {t('Issue bill', 'إصدار فاتورة')}
-                  </button>
-                  <button type="button" className={`ao-pill-tab ${drawer === 'assign' ? 'active' : ''}`} onClick={() => setDrawer('assign')}>
-                    {t('Set monthly fee', 'تعيين رسم شهري')}
-                  </button>
-                  <button type="button" className={`ao-pill-tab ${drawer === 'credit' ? 'active' : ''}`} onClick={() => setDrawer('credit')}>
-                    {t('Discount / credit', 'خصم / ائتمان')}
-                  </button>
-                  <button type="button" className={`ao-pill-tab ${drawer === 'unapply' ? 'active' : ''}`} onClick={() => setDrawer('unapply')}>
-                    {t('Undo allocation', 'إلغاء تخصيص')}
-                  </button>
+                {/* Single-row primary tabs + secondary tools disclosure */}
+                <div style={{ display: 'grid', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'nowrap', overflowX: 'auto' }}>
+                    <button type="button" className={`ao-pill-tab ${drawer === 'statement' ? 'active' : ''}`} style={{ flex: 'none' }} onClick={() => setDrawer('statement')}>
+                      {t('History', 'السجل')}
+                    </button>
+                    <button
+                      type="button"
+                      className={`ao-pill-tab ${drawer === 'receipt' ? 'active' : ''}`}
+                      style={{ flex: 'none' }}
+                      onClick={() => {
+                        const amtStr = rcAmount || (statement && statement.totals.due > 0 ? money(statement.totals.due) : '');
+                        if (amtStr) {
+                          setRcAmount(amtStr);
+                          setRcAllocations(computeAutoAllocations(amtStr));
+                        }
+                        setDrawer('receipt');
+                      }}
+                    >
+                      {t('Collect payment', 'تحصيل دفعة')}
+                    </button>
+                    <button type="button" className={`ao-pill-tab ${drawer === 'issue' ? 'active' : ''}`} style={{ flex: 'none' }} onClick={() => { setIssuePreview(null); setDrawer('issue'); }}>
+                      {t('Issue bill', 'إصدار فاتورة')}
+                    </button>
+                  </div>
+                  <details open={drawer === 'assign' || drawer === 'credit' || drawer === 'unapply'}>
+                    <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--ao-muted)', fontWeight: 600 }}>
+                      {t('More billing actions (monthly fee, discount, undo)', 'إجراءات فوترة إضافية (رسم شهري، خصم، إلغاء تخصيص)')}
+                    </summary>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+                      <button type="button" className={`ao-pill-tab ${drawer === 'assign' ? 'active' : ''}`} onClick={() => setDrawer('assign')}>
+                        {t('Set monthly fee', 'تعيين رسم شهري')}
+                      </button>
+                      <button type="button" className={`ao-pill-tab ${drawer === 'credit' ? 'active' : ''}`} onClick={() => setDrawer('credit')}>
+                        {t('Discount / credit', 'خصم / ائتمان')}
+                      </button>
+                      <button type="button" className={`ao-pill-tab ${drawer === 'unapply' ? 'active' : ''}`} onClick={() => setDrawer('unapply')}>
+                        {t('Undo allocation', 'إلغاء تخصيص')}
+                      </button>
+                    </div>
+                  </details>
                 </div>
 
                 {drawer === 'statement' && (
