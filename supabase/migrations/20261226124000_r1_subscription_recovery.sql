@@ -314,6 +314,18 @@ begin
   select * into sub_row from academy.player_subscriptions where id = p_sub and academy_id = a for update;
   if not found then raise exception 'Access denied' using errcode='42501'; end if;
 
+  -- Recheck after locking. A stale drawer must not revive a closed term
+  -- or reset paid sessions. Exact operation retries returned above.
+  if sub_row.status='cancelled' or (p_act='change_plan' and sub_row.status<>'active') then
+    raise exception 'Subscription no longer available' using errcode='22023';
+  end if;
+  if p_act in ('renew','change_plan') and sub_row.sessions_total is not null
+     and sub_row.sessions_used < sub_row.sessions_total
+     and (sub_row.ends_on is null or sub_row.ends_on > (now() at time zone
+       (select coalesce(timezone,'UTC') from academy.academies where id=a))::date) then
+    raise exception 'Pack has unused sessions' using errcode='22023';
+  end if;
+
   if p_act='cancel' and sub_row.payer_kind='guardian' and exists (
       select 1 from academy.billing_catalog_plans where id=sub_row.plan_id and academy_id=a and kind='monthly_plan'
     ) then
