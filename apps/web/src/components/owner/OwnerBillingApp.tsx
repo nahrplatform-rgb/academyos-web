@@ -860,7 +860,15 @@ function BillingWorkspace({ locale, academy, section: initialSection = 'fees', s
     sessionStorage.setItem(directStorageKey, body.op);
     setDirectRequest({ key: directStorageKey, body });
     setDirectPending({ key: directStorageKey, op: body.op });
-    await finishDirect(await deskApi<DeskDirectEntry>(academy, body), true);
+    try {
+      await finishDirect(await deskApi<DeskDirectEntry>(academy, body), true);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'unavailable') {
+        await finishDirect(await deskApi<DeskDirectEntry>(academy, { ...body, action: 'direct_entry' }), true);
+        return;
+      }
+      throw err;
+    }
   });
 
   const reconcileDirect = (cancel: boolean) => void runDirect(async () => {
@@ -1694,7 +1702,7 @@ function BillingWorkspace({ locale, academy, section: initialSection = 'fees', s
                             </div>
                           </div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <strong style={{ color: isPayment ? '#15803d' : '#0f172a' }}>
+                            <strong style={{ color: isPayment ? '#22c55e' : 'var(--ao-ink)' }}>
                               <bdi>{isPayment ? '-' : '+'}{money(entry.amount_minor)}</bdi>
                             </strong>
                             {entry.kind === 'receipt' && (
