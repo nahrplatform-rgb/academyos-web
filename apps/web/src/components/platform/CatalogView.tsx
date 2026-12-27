@@ -101,10 +101,9 @@ export default function CatalogView({ ar, t, data, allowed, initialKind = 'plan'
   };
 
   return (
-    <>
+    <div style={{ display: 'grid', gap: 18 }}>
       <header className="po-header">
         <div className="po-header-copy">
-          <span className="po-eyebrow">{t('Offer versions', 'إصدارات العروض')}</span>
           <h1 className="po-title">{t('Product catalog', 'كتالوج المنتجات')}</h1>
           <p className="po-subtitle">
             {t('Publish new plan and add-on terms without rewriting accepted academy agreements.', 'انشر شروط الخطط والإضافات الجديدة دون تعديل الاتفاقيات المعتمدة.')}
@@ -130,17 +129,19 @@ export default function CatalogView({ ar, t, data, allowed, initialKind = 'plan'
         </div>
       </header>
 
-      <div className="po-filter-pills">
+      <section className="po-panel">
+        <div className="po-panel-head">
+          <h2>{kind === 'plan' ? t('Plan versions', 'إصدارات الخطط') : t('Add-on versions', 'إصدارات الإضافات')}</h2>
+          <div className="po-filter-pills">
         <span className="po-status-pill po-status-pill--ok">{publishedCount} {t('Published', 'منشور')}</span>
         <span className="po-status-pill po-status-pill--warn">{draftCount} {t('Draft', 'مسودة')}</span>
         <span className="po-status-pill po-status-pill--neutral">{retiredCount} {t('Retired', 'متوقف')}</span>
-      </div>
-
-      <section className="po-panel">
+          </div>
+        </div>
         {items.length === 0 ? (
           <div className="po-empty">{t('No catalog offers in this category yet.', 'لا توجد عروض في هذه الفئة بعد.')}</div>
         ) : (
-          <div className="po-table-scroll">
+          <div className="po-table-scroll" tabIndex={0} role="region" aria-label={kind === 'plan' ? t('Plan versions', 'إصدارات الخطط') : t('Add-on versions', 'إصدارات الإضافات')}>
             <table className="po-table">
               <thead>
                 <tr>
@@ -386,6 +387,6 @@ export default function CatalogView({ ar, t, data, allowed, initialKind = 'plan'
           </label>
         </div>
       </PlatformDrawer>
-    </>
+    </div>
   );
 }

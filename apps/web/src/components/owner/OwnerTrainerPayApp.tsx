@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import { sessionTime } from '@/lib/experience-format';
 import { useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
+import { useRecoveryState } from './use-recovery-state';
 import OwnerDrawer from './OwnerDrawer';
 
 type Staff = { id: string; name: string; branch: string };
@@ -52,6 +53,15 @@ type Context = {
   defaultFrequency?: string;
 };
 
+function scrollPayrollTable(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const table = event.currentTarget;
+  if (table.scrollWidth <= table.clientWidth) return;
+  event.preventDefault();
+  table.scrollBy({ left: event.key === 'ArrowLeft' ? -48 : 48 });
+}
+
 const money = (amount: number) => (amount / 100).toFixed(2);
 function minor(value: string, signed = false): number {
   const normal = value
@@ -93,9 +103,8 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   const storageKey = `academyos:trainer-compensation:${subject}:${academy}:owner`;
 
   const reqSection = searchParams.get('section');
-  const [section, setSection] = useState<'terms' | 'coverage' | 'run' | 'statement'>(
-    reqSection === 'coverage' || reqSection === 'run' || reqSection === 'statement' ? reqSection : 'terms',
-  );
+  const section: 'terms' | 'coverage' | 'run' | 'statement' =
+    reqSection === 'coverage' || reqSection === 'run' || reqSection === 'statement' ? reqSection : 'terms';
   const [periodMode, setPeriodMode] = useState<'month' | 'week'>('month');
   const [periodDay, setPeriodDay] = useState(() => new Date().toISOString().slice(0, 10));
   const [month, setMonth] = useState(() => {
@@ -117,7 +126,12 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [pendingOp, setPendingOp] = useState<string | null>(null);
+  const [pendingOp, setPendingOp] = useRecoveryState<string | null>(storageKey, raw => {
+    try {
+      const value = JSON.parse(raw ?? 'null')?.operation;
+      return typeof value === 'string' ? value : null;
+    } catch { return null; }
+  });
 
   const errText = (code: string) => ({
     sign_in_required: t('Session expired. Please sign in again.', 'انتهت الجلسة. سجّل الدخول مجدداً.'),
@@ -146,6 +160,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
 
   // Approve / Payout / Adjust forms
   const [approvalReason, setApprovalReason] = useState('');
+  const [confirmedPayout, setConfirmedPayout] = useState<string | null>(null);
   const [payoutAmt, setPayoutAmt] = useState('');
   const [payoutMethod, setPayoutMethod] = useState<'cash' | 'instapay' | 'vodafone_cash' | 'bank'>('cash');
   const [payoutDate, setPayoutDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -157,20 +172,13 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
-    try {
-      const raw = sessionStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.operation) setPendingOp(parsed.operation);
-      }
-    } catch { /* ignore */ }
     return () => { mounted.current = false; };
   }, [storageKey]);
 
-  const load = useCallback(async (append = false) => {
-    const after = append ? context?.next : null;
-    if (append && !after) return;
-    if (!append && !context) setLoading(true);
+  const readNumber = useRef(0);
+  const load = useCallback(async (after?: string | null) => {
+    const request = ++readNumber.current;
+    setLoading(true);
     setError('');
     try {
       const data = await compApi<Context>(academy, {
@@ -180,20 +188,26 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
         ...(staffId ? { staff: staffId } : {}),
         ...(after ? { after } : {}),
       });
-      if (!mounted.current) return;
-      setContext(prev => (append && prev ? { ...data, events: [...prev.events, ...data.events] } : data));
+      if (!mounted.current || request !== readNumber.current) return;
+      setContext(prev => (after && prev ? { ...data, events: [...prev.events, ...data.events] } : data));
     } catch (err) {
-      if (!mounted.current) return;
+      if (!mounted.current || request !== readNumber.current) return;
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
-      if (mounted.current) setLoading(false);
+      if (mounted.current && request === readNumber.current) setLoading(false);
     }
-  }, [academy, context, month, periodDay, periodMode, staffId]);
+  }, [academy, month, periodDay, periodMode, staffId]);
 
   useEffect(() => {
-    void load(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [academy, month, periodDay, periodMode, staffId]);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) {
+        setContext(null);
+        void load();
+      }
+    });
+    return () => { active = false; };
+  }, [load]);
 
   // Load All-Trainers Payroll Overview when "All trainers" (staffId === '') is selected
   useEffect(() => {
@@ -249,7 +263,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   }, [academy, context?.staff, month, periodDay, periodMode, staffId]);
 
   const markAllPresent = async (andPrepare = false) => {
-    const unconfirmed = (context?.events ?? []).filter(ev => !ev.coverage && (ev.assigned || staffId));
+    const unconfirmed = (context?.events ?? []).filter(ev => ev.status !== 'cancelled' && !ev.coverage && (ev.assigned || staffId));
     if (busy || pendingOp) return;
     setBusy(true);
     setError('');
@@ -298,10 +312,18 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
     setDrawer('approve');
   };
 
+  const run = context?.run ?? null;
+  const payoutKey = JSON.stringify([run?.id, run?.payable, payoutAmt, payoutMethod, payoutDate, payoutRef]);
+  const payoutAboveBalance = Boolean(run && minor(payoutAmt) > run.payable);
+  const payoutReady = run && run.payable > 0 && !payoutAboveBalance && !Number.isNaN(minor(payoutAmt))
+    && payoutDate && (payoutMethod === 'cash' || payoutRef.trim());
   const openPayoutDrawer = () => {
-    if (run && run.payable > 0) {
-      setPayoutAmt(money(run.payable));
-    }
+    if (!run || run.payable <= 0 || busy || pendingOp) return;
+    setConfirmedPayout(null);
+    setPayoutAmt(money(run.payable));
+    setPayoutMethod('cash');
+    setPayoutRef('');
+    setPayoutDate(new Date().toISOString().slice(0, 10));
     setDrawer('payout');
   };
 
@@ -375,7 +397,6 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
   };
 
   const selectedTrainer = context?.staff.find(s => s.id === staffId) ?? null;
-  const run = context?.run ?? null;
 
   const tabs: Array<{ id: 'terms' | 'coverage' | 'run' | 'statement'; label: string }> = [
     { id: 'terms', label: t('Pay terms', 'شروط الأجر') },
@@ -384,20 +405,39 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
     { id: 'statement', label: t('Payouts & payslip', 'الصرف وكشف الراتب') },
   ];
 
-  const switchSection = (next: typeof section) => {
-    setSection(next);
+  const sourceLine = run?.lines.find(line => line.id === searchParams.get('coverageLine') && line.event);
+  const sourceCovered = Boolean(sourceLine && context?.events.some(event => event.id === sourceLine.event));
+  const returnToRun = useRef<HTMLButtonElement>(null);
+  const sourceAction = useRef<HTMLButtonElement>(null);
+  const sourceLineId = sourceLine?.id;
+  useEffect(() => {
+    if (!sourceLineId) return;
+    if (section === 'coverage') returnToRun.current?.focus();
+    if (section === 'run') sourceAction.current?.focus();
+  }, [section, sourceLineId, sourceCovered]);
+
+  const switchSection = (next: typeof section, coverageLine?: string) => {
+    if (next === section && !coverageLine) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set('section', next);
+    if (coverageLine) params.set('coverageLine', coverageLine);
+    else params.delete('coverageLine');
     params.set('month', month);
     if (staffId) params.set('staff', staffId);
-    router.replace(`/${locale}/workspace/${academy}/trainer-compensation?${params.toString()}`, { scroll: false });
+    else params.delete('staff');
+    router.push(`/${locale}/workspace/${academy}/trainer-compensation?${params.toString()}`, { scroll: false });
   };
 
+  const backToEarnings = sourceLine && (
+    <button type="button" className="ao-btn" ref={returnToRun} onClick={() => switchSection('run', sourceLine.id)}>
+      {t('Back to earnings review', 'العودة إلى مراجعة المستحقات')}
+    </button>
+  );
+
   return (
-    <>
+    <div style={{ display: 'grid', gap: 18 }}>
       <div className="ao-page-head">
         <div>
-          <p className="ao-eyebrow">{t('PAYROLL & STAFF', 'الرواتب والمدربون')}</p>
           <h1>{t('Trainer Pay', 'مستحقات المدربين')}</h1>
           <p className="ao-subtitle">
             {t('Configure pay terms, confirm session coverage, approve runs, and record payouts.', 'ضبط شروط الأجر وتأكيد تغطية الحصص واعتماد المسيرات وتسجيل الصرف.')}
@@ -405,10 +445,10 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
         </div>
         <div className="ao-head-actions">
           <div className="ao-tabs">
-            <button type="button" className="ao-tab" aria-selected={periodMode === 'month'} onClick={() => setPeriodMode('month')}>
+            <button type="button" className="ao-tab" aria-pressed={periodMode === 'month'} onClick={() => setPeriodMode('month')}>
               {t('Month', 'شهري')}
             </button>
-            <button type="button" className="ao-tab" aria-selected={periodMode === 'week'} onClick={() => setPeriodMode('week')}>
+            <button type="button" className="ao-tab" aria-pressed={periodMode === 'week'} onClick={() => setPeriodMode('week')}>
               {t('Week', 'أسبوعي')}
             </button>
           </div>
@@ -469,7 +509,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
             </span>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {(context?.events ?? []).some(ev => !ev.coverage && (ev.assigned || staffId)) ? (
+            {(context?.events ?? []).some(ev => ev.status !== 'cancelled' && !ev.coverage && (ev.assigned || staffId)) ? (
               <button type="button" className="ao-btn ao-btn-primary" disabled={busy || Boolean(pendingOp)} onClick={() => void markAllPresent(true)}>
                 {t('Confirm all & Prepare run', 'تأكيد الكل وتجهيز المسير')}
               </button>
@@ -512,6 +552,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
               key={tab.id}
               type="button"
               className={`ao-pill-tab ${section === tab.id ? 'active' : ''}`}
+              aria-current={section === tab.id ? 'page' : undefined}
               onClick={() => switchSection(tab.id)}
             >
               {tab.label}
@@ -520,51 +561,27 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
         </div>
       )}
 
-      {/* KPI Bento */}
-      <section className="ao-bento">
-        <div className="ao-hero-card">
-          <div className="ao-kpi-label" style={{ color: 'rgba(255,255,255,0.68)' }}>{t('PAYABLE BALANCE', 'الرصيد المستحق للصرف')}</div>
-          <div className="ao-hero-val">
-            <bdi>
-              {staffId
-                ? (run ? money(run.payable) : '0.00')
-                : money(overviewRows.reduce((acc, r) => acc + r.payable, 0))}
-            </bdi>
-          </div>
-          <div className="ao-kpi-sub" style={{ color: 'rgba(255,255,255,0.68)' }}>
-            {selectedTrainer ? selectedTrainer.name : t(`All trainers (${context?.staff.length ?? 0})`, `كل المدربين (${context?.staff.length ?? 0})`)}
-          </div>
+      <div
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12 }}
+        aria-label={t('Payroll totals', 'مجاميع المستحقات')}
+      >
+        <div className="ao-kpi" style={{ borderBlockEnd: '3px solid #f59e0b' }}>
+          <div className="ao-kpi-label">{t('Payable now', 'المستحق للصرف الآن')}</div>
+          <div className="ao-kpi-val"><bdi>{money(staffId ? run?.payable ?? 0 : overviewRows.reduce((total, row) => total + row.payable, 0))}</bdi></div>
         </div>
-        <div className="ao-kpi lilac">
-          <div className="ao-kpi-label">{t('RUN TOTAL', 'إجمالي المسير')}</div>
-          <div className="ao-kpi-val">
-            <bdi>
-              {staffId
-                ? (run ? money(run.total) : '0.00')
-                : money(overviewRows.reduce((acc, r) => acc + r.total, 0))}
-            </bdi>
-          </div>
-          <div className="ao-kpi-sub">{staffId ? (run ? run.status : t('Not prepared yet', 'لم يُجهز بعد')) : t('Across academy', 'على مستوى الأكاديمية')}</div>
+        <div className="ao-kpi">
+          <div className="ao-kpi-label">{t('Accrued / Run total', 'الإجمالي المستحق')}</div>
+          <div className="ao-kpi-val"><bdi>{money(staffId ? run?.total ?? 0 : overviewRows.reduce((total, row) => total + row.total, 0))}</bdi></div>
         </div>
-        <div className="ao-kpi mint">
-          <div className="ao-kpi-label">{t('APPROVED', 'المعتمد')}</div>
-          <div className="ao-kpi-val">
-            <bdi>
-              {staffId
-                ? (run ? money(run.approved) : '0.00')
-                : money(overviewRows.reduce((acc, r) => acc + r.approved, 0))}
-            </bdi>
-          </div>
-          <div className="ao-kpi-sub">{t('Locked for payout', 'مقفل للصرف')}</div>
+        <div className="ao-kpi" style={{ borderBlockEnd: '3px solid #22c55e' }}>
+          <div className="ao-kpi-label">{t('Approved', 'المعتمد')}</div>
+          <div className="ao-kpi-val"><bdi>{money(staffId ? run?.approved ?? 0 : overviewRows.reduce((total, row) => total + row.approved, 0))}</bdi></div>
         </div>
-        <div className="ao-kpi champagne">
-          <div className="ao-kpi-label">{t('SESSIONS IN PERIOD', 'الحصص في الفترة')}</div>
-          <div className="ao-kpi-val">
-            {staffId ? (context?.events.length ?? 0) : overviewRows.reduce((acc, r) => acc + r.sessions, 0)}
-          </div>
-          <div className="ao-kpi-sub"><bdi>{month}</bdi></div>
+        <div className="ao-kpi">
+          <div className="ao-kpi-label">{t('Sessions in period', 'الحصص في الفترة')}</div>
+          <div className="ao-kpi-val"><bdi>{staffId ? context?.events.length ?? 0 : overviewRows.reduce((total, row) => total + row.sessions, 0)}</bdi></div>
         </div>
-      </section>
+      </div>
 
       {pendingOp && (
         <div className="ao-alert" role="alert">
@@ -603,7 +620,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           ) : overviewRows.length === 0 ? (
             <div className="ao-empty">{t('No trainers found for this academy.', 'لا يوجد مدربون في هذه الأكاديمية.')}</div>
           ) : (
-            <div className="ao-table-wrap">
+            <div className="ao-table-wrap ao-payroll-scroll" role="region" tabIndex={0} onKeyDown={scrollPayrollTable} aria-label={t('All trainers payroll overview', 'ملخص مستحقات جميع المدربين')}>
               <table className="ao-table">
                 <thead>
                   <tr>
@@ -673,7 +690,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           {(context?.terms ?? []).length === 0 ? (
             <div className="ao-empty">{t('No pay terms recorded for this trainer.', 'لا توجد شروط أجر مسجلة لهذا المدرب.')}</div>
           ) : (
-            <div className="ao-table-wrap">
+            <div className="ao-table-wrap ao-payroll-scroll" role="region" tabIndex={0} onKeyDown={scrollPayrollTable} aria-label={t('Pay terms', 'شروط الأجر')}>
               <table className="ao-table">
                 <thead>
                   <tr>
@@ -705,11 +722,11 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
               <p className="ao-subtitle">{t('Mark each session present or absent before preparing the payroll run.', 'حدد حضور أو غياب المدرب لكل حصة قبل تجهيز المسير.')}</p>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {(context?.events ?? []).some(ev => !ev.coverage && (ev.assigned || staffId)) && (
+              {(context?.events ?? []).some(ev => ev.status !== 'cancelled' && !ev.coverage && (ev.assigned || staffId)) && (
                 <button type="button" className="ao-btn ao-btn-primary" disabled={busy || Boolean(pendingOp)} onClick={() => void markAllPresent()}>
                   {t(
-                    `Mark all present (${(context?.events ?? []).filter(ev => !ev.coverage && (ev.assigned || staffId)).length})`,
-                    `تأكيد حضور الكل (${(context?.events ?? []).filter(ev => !ev.coverage && (ev.assigned || staffId)).length})`,
+                    `Mark all present (${(context?.events ?? []).filter(ev => ev.status !== 'cancelled' && !ev.coverage && (ev.assigned || staffId)).length})`,
+                    `تأكيد حضور الكل (${(context?.events ?? []).filter(ev => ev.status !== 'cancelled' && !ev.coverage && (ev.assigned || staffId)).length})`,
                   )}
                 </button>
               )}
@@ -718,10 +735,16 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
               </button>
             </div>
           </div>
+          {sourceLine && !sourceCovered && (
+            <div className="ao-alert">
+              <p><bdi>{sourceLine.name}</bdi> · <bdi>{sourceLine.day}</bdi></p>
+              {backToEarnings}
+            </div>
+          )}
           {(context?.events ?? []).length === 0 ? (
             <div className="ao-empty">{t('No sessions in this period.', 'لا توجد حصص في هذه الفترة.')}</div>
           ) : (
-            <div className="ao-table-wrap">
+            <div className="ao-table-wrap ao-payroll-scroll" role="region" tabIndex={0} onKeyDown={scrollPayrollTable} aria-label={t('Session coverage', 'تغطية الحصص')}>
               <table className="ao-table">
                 <thead>
                   <tr>
@@ -733,10 +756,11 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                 </thead>
                 <tbody>
                   {(context?.events ?? []).map(ev => (
-                    <tr key={ev.id}>
+                    <tr key={ev.id} className={sourceLine?.event === ev.id ? 'ao-payroll-source-row' : undefined}>
                       <td>
                         <div style={{ fontWeight: 700 }}>{ev.name}</div>
                         <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{ev.assignedName ?? t('Unassigned', 'غير معين')}</div>
+                        {sourceLine?.event === ev.id && backToEarnings}
                       </td>
                       <td>
                         <bdi>{ev.day}</bdi> · <bdi>{sessionTime(locale, context?.timezone ?? 'UTC', ev.startsAt, ev.endsAt).time}</bdi>
@@ -751,7 +775,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                           <button
                             type="button"
                             className="ao-btn"
-                            disabled={busy || (!ev.assigned && !staffId)}
+                            disabled={busy || Boolean(pendingOp) || ev.status === 'cancelled' || (!ev.assigned && !staffId)}
                             onClick={() =>
                               void runCommand('coverage', {
                                 event: ev.id,
@@ -763,10 +787,19 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                           >
                             {t('Present', 'حاضر')}
                           </button>
+                          {staffId && ev.assigned && ev.assigned !== staffId && (
+                            <button type="button" className="ao-btn"
+                              disabled={busy || Boolean(pendingOp) || ev.status === 'cancelled'}
+                              onClick={() => void runCommand('coverage', {
+                                event: ev.id, staff: staffId, status: 'present', version: ev.coverage?.version ?? 0,
+                              })}>
+                              {t('Use substitute', 'تعيين بديل')} · {selectedTrainer?.name}
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="ao-btn"
-                            disabled={busy}
+                            disabled={busy || Boolean(pendingOp) || ev.status === 'cancelled'}
                             onClick={() =>
                               void runCommand('coverage', {
                                 event: ev.id,
@@ -788,7 +821,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           )}
           {context?.next && (
             <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center' }}>
-              <button type="button" className="ao-btn" disabled={loading || busy} onClick={() => void load(true)}>
+              <button type="button" className="ao-btn" disabled={loading || busy} onClick={() => void load(context?.next)}>
                 {t('Load more sessions', 'تحميل المزيد من الحصص')}
               </button>
             </div>
@@ -863,7 +896,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                 </div>
               )}
 
-              <div className="ao-table-wrap">
+              <div className="ao-table-wrap ao-payroll-scroll" role="region" tabIndex={0} onKeyDown={scrollPayrollTable} aria-label={t('Earning lines', 'تفاصيل المستحقات')}>
                 <table className="ao-table">
                   <thead>
                     <tr>
@@ -876,7 +909,16 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
                     {run.lines.map(l => (
                       <tr key={l.id}>
                         <td><bdi>{l.day}</bdi></td>
-                        <td>{l.name}</td>
+                        <td>
+                          {l.event ? (
+                            <button type="button" className="ao-btn ao-payroll-source"
+                              ref={l.id === sourceLineId ? sourceAction : undefined}
+                              onClick={() => switchSection('coverage', l.id)}
+                            >
+                              {l.name}
+                            </button>
+                          ) : l.name}
+                        </td>
                         <td><strong><bdi>{money(l.amount)}</bdi></strong></td>
                       </tr>
                     ))}
@@ -909,7 +951,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           {!run || run.payouts.length === 0 ? (
             <div className="ao-empty">{t('No payouts recorded for this run yet.', 'لا توجد مدفوعات مسجلة لهذا المسير بعد.')}</div>
           ) : (
-            <div className="ao-table-wrap">
+            <div className="ao-table-wrap ao-payroll-scroll" role="region" tabIndex={0} onKeyDown={scrollPayrollTable} aria-label={t('Recorded payouts', 'المدفوعات المسجلة')}>
               <table className="ao-table">
                 <thead>
                   <tr>
@@ -1135,7 +1177,7 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
         locale={locale}
         title={t('Record payout', 'تسجيل صرف مستحقات')}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div onChangeCapture={() => setConfirmedPayout(null)} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <label className="ao-field">
             <span>{t('Payout amount', 'مبلغ الصرف')}</span>
             <input className="ao-input" value={payoutAmt} onChange={e => setPayoutAmt(e.target.value)} placeholder={run ? money(run.payable) : '0.00'} />
@@ -1166,10 +1208,17 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
               placeholder={payoutMethod === 'instapay' ? 'IPN-123456' : payoutMethod === 'vodafone_cash' ? '010XXXXXXXX' : ''}
             />
           </label>
+          {payoutAboveBalance && <p role="alert">{t('Amount exceeds the unpaid balance.', 'المبلغ يتجاوز الرصيد المستحق.')}</p>}
+          <label>
+            <input type="checkbox" disabled={!payoutReady || busy || Boolean(pendingOp)}
+              checked={confirmedPayout === payoutKey}
+              onChange={e => setConfirmedPayout(e.target.checked ? payoutKey : null)} />
+            {t('I confirm this payout', 'أؤكد هذا الصرف')}
+          </label>
           <button
             type="button"
             className="ao-btn ao-btn-primary"
-            disabled={busy || !run || Number.isNaN(minor(payoutAmt)) || (payoutMethod !== 'cash' && !payoutRef.trim())}
+            disabled={busy || Boolean(pendingOp) || !payoutReady || confirmedPayout !== payoutKey}
             onClick={() => {
               const apiMethod = payoutMethod === 'cash' ? 'cash' : 'bank';
               const refValue =
@@ -1189,6 +1238,6 @@ export default function OwnerTrainerPayApp({ locale, academy }: { locale: string
           </button>
         </div>
       </OwnerDrawer>
-    </>
+    </div>
   );
 }

@@ -1,8 +1,10 @@
 'use client';
 
+import { useConfirmDialog } from '../ui/confirm-dialog';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRecoveryState } from './use-recovery-state';
 import { useUser } from '@clerk/nextjs';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { WorkspaceReadFailure } from '@/lib/workspace-read-owner';
@@ -11,8 +13,10 @@ import OwnerDrawer from './OwnerDrawer';
 import OwnerBillingDeskPanel, {
   buildWhatsAppReminderUrl,
   deskApi,
+  subscriptionWrite,
   openPrintableReceipt,
   type DeskContext,
+  type DeskDirectEntry,
 } from './OwnerBillingDeskPanel';
 
 type Person = { id: string; name: string; granted?: boolean; account?: boolean };
@@ -86,6 +90,19 @@ type GenerationRun = {
   items: GenerationRunItem[];
 };
 type Original = { player: string; link: string; operation: string };
+type DirectRequest = {
+  action: 'direct_entry_checked';
+  op: string;
+  player: string;
+  kind: 'receipt' | 'charge' | 'credit';
+  amount: number;
+  method: string;
+  reference: string;
+  note: string;
+};
+type DirectRecovery =
+  | { state: 'committed'; receipt: DeskDirectEntry }
+  | { state: 'cancelled' | 'unconfirmed' };
 
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const money = (v: number) => (v / 100).toFixed(2);
@@ -116,30 +133,30 @@ async function billingApi<T>(academy: string, body: Record<string, unknown>): Pr
   return json.data as T;
 }
 
-export default function OwnerBillingApp({
-  locale,
-  academy,
-  section: initialSection = 'fees',
-}: {
-  locale: string;
-  academy: string;
-  section?: BillingSection;
-}) {
+
+type BillingProps = { locale: string; academy: string; section?: BillingSection };
+export default function OwnerBillingApp(props: BillingProps) {
+  const serverSubject = useWorkspaceSubject();
+  const { user } = useUser();
+  const subject = serverSubject ?? user?.id ?? 'anonymous';
+  return <BillingWorkspace key={JSON.stringify([subject, props.academy])} {...props} subject={subject} />;
+}
+function BillingWorkspace({ locale, academy, section: initialSection = 'fees', subject }: BillingProps & { subject: string }) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const router = useRouter();
   const { showToast } = useToast();
-  const serverSubject = useWorkspaceSubject();
-  const { user } = useUser();
-  const subject = serverSubject ?? user?.id ?? 'anonymous';
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const storageKey = `academyos:billing:op:${subject}:${academy}`;
+  const directStorageKey = `academyos:billing:direct-op:${subject}:${academy}`;
 
   const [section, setSection] = useState<BillingSection>(initialSection);
   const [deskTab, setDeskTab] = useState<'accounts' | 'proofs' | 'catalog' | 'reconcile'>(
     initialSection === 'reconcile' ? 'reconcile' : 'accounts',
   );
   const [accountFilter, setAccountFilter] = useState<'all' | 'overdue' | 'delayed' | 'paid' | 'selfpay' | 'noplan'>('all');
+  const [deskFailed, setDeskFailed] = useState(false);
+  const deskRead = useRef(0);
   const [deskCtx, setDeskCtx] = useState<DeskContext | null>(null);
   const [players, setPlayers] = useState<Person[]>([]);
   const [search, setSearch] = useState('');
@@ -152,20 +169,28 @@ export default function OwnerBillingApp({
   const [detailLoading, setDetailLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [pendingOp, setPendingOp] = useState<Original | null>(null);
+  const [pendingOp, setPendingOp] = useRecoveryState<Original | null>(storageKey, raw => {
+    try {
+      const op = JSON.parse(raw ?? 'null');
+      return op && uuidPattern.test(op.player) && uuidPattern.test(op.link) && uuidPattern.test(op.operation) ? op : null;
+    } catch { return null; }
+  });
 
   // Drawer mode
   const [drawer, setDrawer] = useState<'none' | 'statement' | 'assign' | 'issue' | 'receipt' | 'credit' | 'unapply' | 'batch'>('none');
+  const [ledgerView, setLedgerView] = useState<'family' | 'direct'>('family');
 
   // Form states
-  const [feeStart, setFeeStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const [feeStart, setFeeStart] = useState(today);
   const [feeEnd, setFeeEnd] = useState('');
   const [feeAmount, setFeeAmount] = useState('');
 
   const [issueMonth, setIssueMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [issuePreview, setIssuePreview] = useState<PreviewResult | null>(null);
 
-  const [rcDate, setRcDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [rcDate, setRcDate] = useState(today);
+  const [fundsVerified, setFundsVerified] = useState(false);
   const [rcMethod, setRcMethod] = useState<'cash' | 'bank'>('cash');
   const [rcRef, setRcRef] = useState('');
   const [rcAmount, setRcAmount] = useState('');
@@ -182,69 +207,119 @@ export default function OwnerBillingApp({
   const [directAmount, setDirectAmount] = useState('');
   const [directRef, setDirectRef] = useState('');
   const [directNote, setDirectNote] = useState('');
+  const [directPending, setDirectPending] = useRecoveryState<{ key: string; op: string } | null>(directStorageKey,
+    raw => raw && uuidPattern.test(raw) ? { key: directStorageKey, op: raw } : null);
+  const [directRecoveryState, setDirectRecoveryState] = useState('');
+  const [directReceipt, setDirectReceipt] = useState<{ key: string; entry: DeskDirectEntry } | null>(null);
+  const [directRequest, setDirectRequest] = useState<{ key: string; body: DirectRequest } | null>(null);
+  const directInFlight = useRef(false);
+  const directScope = useRef(directStorageKey);
+  const directOperation = directPending?.key === directStorageKey ? directPending.op : null;
+
+  const confirmDiscard = useConfirmDialog();
+  const directDirty = Boolean(directPlayer && !directOperation && (directAmount ||
+    directKind !== 'receipt' || directMethod !== 'cash' || directRef || directNote));
+  useEffect(() => {
+    if (!directDirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [directDirty]);
+
+  function resetDirect(player: Person | null) {
+    setDirectPlayer(player);
+    setDirectAmount('');
+    setDirectKind('receipt');
+    setDirectMethod('cash');
+    setDirectRef('');
+    setDirectNote('');
+  }
+
+  async function changeDirect(player: Person | null, fromDrawer = false) {
+    if (busy || directOperation || directInFlight.current) return;
+    if (fromDrawer && player?.id === directPlayer?.id) {
+      setDrawer('none');
+      return;
+    }
+    if (directDirty && !await confirmDiscard({
+      title: t('Discard this entry?', 'تجاهل هذا القيد؟'),
+      description: t('Your unsaved payment details will be lost.', 'ستفقد تفاصيل الدفع غير المحفوظة.'),
+      confirmLabel: t('Discard', 'تجاهل'), cancelLabel: t('Keep editing', 'متابعة التعديل'),
+      tone: 'destructive',
+    })) return;
+    if (directInFlight.current || directScope.current !== directStorageKey) return;
+    resetDirect(player);
+    if (fromDrawer) setDrawer('none');
+  }
 
   // Batch generation states
   const [batchMonth, setBatchMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [batchScope, setBatchScope] = useState<GenerationScopeMember[]>([]);
   const [batchPreview, setBatchPreview] = useState<GenerationPreview | null>(null);
   const [batchRun, setBatchRun] = useState<GenerationRun | null>(null);
-  const [savedBatchId, setSavedBatchId] = useState<string | null>(null);
   const batchStorageKey = `academyos:billing:batch:${subject}:${academy}`;
+  const [savedBatchId, setSavedBatchId] = useRecoveryState<string | null>(batchStorageKey, raw => raw && uuidPattern.test(raw) ? raw : null);
 
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
-    try {
-      const raw = sessionStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && uuidPattern.test(parsed.player) && uuidPattern.test(parsed.link) && uuidPattern.test(parsed.operation)) {
-          setPendingOp(parsed);
-        }
-      }
-      const bId = sessionStorage.getItem(batchStorageKey);
-      if (bId && uuidPattern.test(bId)) setSavedBatchId(bId);
-    } catch { /* ignore */ }
-    return () => { mounted.current = false; };
-  }, [batchStorageKey, storageKey]);
+    directScope.current = directStorageKey;
+    return () => { mounted.current = false; directScope.current = ''; };
+  }, [directStorageKey]);
 
+  const fetchPlayers = useCallback(async (forceFresh = false) => {
+    const ac = new AbortController();
+    const items: Person[] = [];
+    let after: string | undefined;
+    for (let i = 0; i < 20; i++) {
+      const page = await readOwner.read<{ items: Person[]; more: boolean }>(
+        'owner', '/api/billing', { action: 'players', ...(after ? { after } : {}) },
+        ac.signal, { forceFresh: forceFresh || i > 0 },
+      );
+      items.push(...(page.items ?? []));
+      if (!page.more) break;
+      after = page.items.at(-1)?.id;
+      if (!after) break;
+    }
+    return items;
+  }, [readOwner]);
   const loadPlayers = useCallback(async (forceFresh = false) => {
-    if (players.length === 0) setLoading(true);
-    setError('');
     try {
-      const ac = new AbortController();
-      const items: Person[] = [];
-      let after: string | undefined;
-      for (let i = 0; i < 20; i++) {
-        const page = await readOwner.read<{ items: Person[]; more: boolean }>(
-          'owner',
-          '/api/billing',
-          { action: 'players', ...(after ? { after } : {}) },
-          ac.signal,
-          { forceFresh: forceFresh || i > 0 },
-        );
-        items.push(...(page.items ?? []));
-        if (!page.more) break;
-        after = page.items.at(-1)?.id;
-        if (!after) break;
-      }
-      if (!mounted.current) return;
-      setPlayers(items);
+      const items = await fetchPlayers(forceFresh);
+      if (mounted.current) { setError(''); setPlayers(items); }
     } catch (err) {
-      if (!mounted.current) return;
-      const code = err instanceof WorkspaceReadFailure ? err.code : err instanceof Error ? err.message : 'unavailable';
-      setError(code);
+      if (mounted.current) setError(err instanceof WorkspaceReadFailure ? err.code : err instanceof Error ? err.message : 'unavailable');
     } finally {
       if (mounted.current) setLoading(false);
     }
-  }, [players.length, readOwner]);
-
+  }, [fetchPlayers]);
   useEffect(() => {
-    void loadPlayers(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [academy]);
+    let active = true;
+    void fetchPlayers().then(items => {
+      if (active) { setError(''); setPlayers(items); setLoading(false); }
+    }, err => {
+      if (active) { setError(err instanceof WorkspaceReadFailure ? err.code : err instanceof Error ? err.message : 'unavailable'); setLoading(false); }
+    });
+    return () => { active = false; };
+  }, [fetchPlayers]);
 
+  const familyDirty = Boolean(feeAmount || feeEnd || feeStart !== today || issuePreview || rcAmount ||
+    rcRef || rcMethod !== 'cash' || rcDate !== today || Object.values(rcAllocations).some(Boolean) ||
+    corrTargetId || corrAmount || corrReason || fundsVerified);
+  function clearFamilyDraft() {
+    setFeeAmount(''); setFeeEnd(''); setFeeStart(today);
+    setIssuePreview(null); setIssueMonth(today.slice(0, 7));
+    setRcAmount(''); setRcRef(''); setRcMethod('cash'); setRcDate(today);
+    setRcAllocations({}); setFundsVerified(false);
+    setCorrTargetId(''); setCorrAmount(''); setCorrReason('');
+  }
+
+  const detailRead = useRef(0);
   const loadStatement = useCallback(async (linkId: string) => {
+    const request = ++detailRead.current;
     setDetailLoading(true);
     try {
       const ac = new AbortController();
@@ -273,14 +348,14 @@ export default function OwnerBillingApp({
         if (!page.next) break;
         after = page.next;
       }
-      if (!mounted.current) return;
+      if (!mounted.current || request !== detailRead.current) return;
       setStatement(first ? { ...first, items: allItems } : null);
     } catch (err) {
-      if (!mounted.current) return;
+      if (!mounted.current || request !== detailRead.current) return;
       setStatement(null);
       setError(err instanceof WorkspaceReadFailure ? err.code : 'unavailable');
     } finally {
-      if (mounted.current) setDetailLoading(false);
+      if (mounted.current && request === detailRead.current) setDetailLoading(false);
     }
   }, [readOwner]);
 
@@ -295,6 +370,7 @@ export default function OwnerBillingApp({
       : section === 'corrections' ? 'credit'
       : 'statement';
     setDrawer(targetTab);
+    const request = ++detailRead.current;
     setDetailLoading(true);
     setError('');
     try {
@@ -306,10 +382,10 @@ export default function OwnerBillingApp({
         ac.signal,
         { forceFresh: true },
       );
-      if (!mounted.current) return;
+      if (!mounted.current || request !== detailRead.current) return;
       const list = page.items ?? [];
       setPayers(list);
-      const granted = list.find(p => p.granted) ?? list[0] ?? null;
+      const granted = list.find(p => p.granted) ?? list.find(p => p.account) ?? null;
       if (granted) {
         setSelectedPayer(granted);
         await loadStatement(granted.id);
@@ -317,7 +393,7 @@ export default function OwnerBillingApp({
         setDetailLoading(false);
       }
     } catch (err) {
-      if (!mounted.current) return;
+      if (!mounted.current || request !== detailRead.current) return;
       setError(err instanceof WorkspaceReadFailure ? err.code : 'unavailable');
       setDetailLoading(false);
     }
@@ -361,7 +437,7 @@ export default function OwnerBillingApp({
       sessionStorage.removeItem(storageKey);
       setPendingOp(null);
       showToast(t('Billing update saved.', 'تم حفظ تحديث الفواتير.'), 'success');
-      await loadStatement(selectedPayer.id);
+      await Promise.all([loadStatement(selectedPayer.id), loadDesk()]);
       if (onSuccess) onSuccess();
     } catch (err) {
       const code = err instanceof Error ? err.message : 'unavailable';
@@ -391,6 +467,7 @@ export default function OwnerBillingApp({
       sessionStorage.removeItem(storageKey);
       setPendingOp(null);
       showToast(t('Original operation reconciled.', 'تمت مطابقة العملية الأصلية.'), 'success');
+      await loadDesk();
       if (selectedPayer) await loadStatement(selectedPayer.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -401,7 +478,8 @@ export default function OwnerBillingApp({
 
   const handleToggleGrant = async (payer: Person, enabled: boolean) => {
     if (!selectedPlayer || busy || pendingOp) return;
-    setSelectedPayer(payer);
+    if (familyDirty && !window.confirm(t('Discard unsaved billing changes?', 'تجاهل تعديلات الفوترة غير المحفوظة؟'))) return;
+    clearFamilyDraft();
     const op: Original = { player: selectedPlayer.id, link: payer.id, operation: crypto.randomUUID() };
     try { sessionStorage.setItem(storageKey, JSON.stringify(op)); } catch { /* ignore */ }
     setPendingOp(op);
@@ -450,9 +528,8 @@ export default function OwnerBillingApp({
     setBusy(true);
     setError('');
     try {
-      const res = await deskApi<{ renewed_count: number; total_charged: number }>(academy, {
+      const res = await subscriptionWrite<{ renewed_count: number; total_charged: number }>(subject, academy, {
         action: 'bulk_renew_due',
-        op: crypto.randomUUID(),
       });
       await loadDesk();
       showToast(
@@ -565,12 +642,6 @@ export default function OwnerBillingApp({
     }
   };
 
-  const filteredPlayers = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return players;
-    return players.filter(p => p.name.toLowerCase().includes(q));
-  }, [players, search]);
-
   const selectedPlayerDirectEntries = useMemo(
     () => (selectedPlayer ? (deskCtx?.directEntries ?? []).filter(e => e.player_id === selectedPlayer.id) : []),
     [deskCtx, selectedPlayer],
@@ -608,6 +679,35 @@ export default function OwnerBillingApp({
 
   const bills = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'bill'), [statement]);
   const allocations = useMemo(() => (statement?.items ?? []).filter(i => i.kind === 'allocation'), [statement]);
+  const billRemaining = useMemo(() => {
+    const rem: Record<string, number> = {};
+    for (const b of bills) rem[b.id] = b.amount;
+    for (const item of statement?.items ?? []) {
+      if (!item.bill || !(item.bill in rem)) continue;
+      if (item.kind === 'allocation' || item.kind === 'credit') rem[item.bill] -= item.amount;
+      else if (item.kind === 'unapply') rem[item.bill] += item.amount;
+    }
+    for (const id of Object.keys(rem)) rem[id] = Math.max(0, rem[id]);
+    return rem;
+  }, [bills, statement]);
+
+  const computeAutoAllocations = useCallback(
+    (amountStr: string) => {
+      const amt = minor(amountStr);
+      if (Number.isNaN(amt) || amt <= 0) return {};
+      let left = amt;
+      const next: Record<string, string> = {};
+      for (const b of bills) {
+        const dueOnBill = billRemaining[b.id] ?? 0;
+        if (dueOnBill <= 0 || left <= 0) continue;
+        const apply = Math.min(dueOnBill, left);
+        next[b.id] = money(apply);
+        left -= apply;
+      }
+      return next;
+    },
+    [bills, billRemaining],
+  );
 
   const switchSection = (next: BillingSection) => {
     setSection(next);
@@ -624,25 +724,22 @@ export default function OwnerBillingApp({
   })[code] ?? t('Could not complete billing request. Try again.', 'تعذر إتمام طلب الفوترة. حاول مجدداً.');
 
   const loadDesk = useCallback(async () => {
+    const read = ++deskRead.current;
     try {
       const data = await deskApi<DeskContext>(academy, { action: 'desk_context' });
-      if (mounted.current) setDeskCtx(data);
+      if (!mounted.current || read !== deskRead.current) return;
+      setDeskCtx(data);
+      setDeskFailed(false);
     } catch {
-      // Non-blocking fallback.
+      if (!mounted.current || read !== deskRead.current) return;
+      setDeskCtx(null);
+      setDeskFailed(true);
     }
   }, [academy]);
 
   useEffect(() => {
-    let active = true;
-    deskApi<DeskContext>(academy, { action: 'desk_context' })
-      .then(data => {
-        if (active) setDeskCtx(data);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [academy]);
+    void loadDesk();
+  }, [loadDesk]);
 
   const visiblePlayers = useMemo(() => {
     const deskById = new Map((deskCtx?.players ?? []).map(p => [p.id, p]));
@@ -654,6 +751,7 @@ export default function OwnerBillingApp({
           const hay = `${pl.name} ${meta?.active_plan_name ?? ''} ${meta?.guardian_label ?? ''} ${meta?.payment_status ?? ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
+        if (typeof meta?.due_minor !== 'number' || !Number.isSafeInteger(meta.due_minor)) return accountFilter === 'all';
         if (accountFilter === 'overdue') return (meta?.due_minor ?? 0) > 0;
         if (accountFilter === 'delayed') return (meta?.days_late ?? 0) > 0;
         if (accountFilter === 'paid') return (meta?.due_minor ?? 0) === 0;
@@ -683,57 +781,111 @@ export default function OwnerBillingApp({
     [academy, loadDesk, showToast, t],
   );
 
-  const submitDirectEntry = useCallback(
-    async (targetPlayer: Person) => {
-      const amt = minor(directAmount);
-      if (!Number.isFinite(amt) || amt < 1) return;
-      setBusy(true);
-      try {
-        await deskApi(academy, {
-          action: 'direct_entry',
-          op: crypto.randomUUID(),
-          player: targetPlayer.id,
-          kind: directKind,
-          amount: amt,
-          method: directKind === 'receipt' ? directMethod : 'ledger',
-          reference: directRef.trim(),
-          note: directNote.trim(),
-        });
-        if (directKind === 'receipt') {
-          openPrintableReceipt({
-            locale,
-            playerName: targetPlayer.name,
-            amountMinor: amt,
-            method: directMethod,
-            reference: directRef.trim() || 'DESK',
-            date: new Date().toISOString().slice(0, 16).replace('T', ' '),
-            note: directNote.trim(),
-          });
-        }
-        setDirectAmount('');
-        setDirectRef('');
-        setDirectNote('');
-        setDirectPlayer(null);
-        await loadDesk();
-        showToast(
-          directKind === 'receipt'
-            ? t('Payment recorded and balance updated.', 'تم تسجيل الدفع وتحديث الرصيد.')
-            : directKind === 'charge'
-              ? t('Charge added to player balance.', 'تمت إضافة الرسوم إلى رصيد اللاعب.')
-              : t('Credit applied to player balance.', 'تمت إضافة الخصم إلى رصيد اللاعب.'),
-          'success',
-        );
-      } catch {
-        showToast(t('Could not save billing entry.', 'تعذر حفظ القيد المالي.'), 'error');
-      } finally {
-        setBusy(false);
+  const printDirectReceipt = (entry: DeskDirectEntry, playerName: string) => {
+    openPrintableReceipt({
+      locale,
+      playerName,
+      amountMinor: entry.amount_minor,
+      method: entry.method,
+      reference: entry.reference || entry.id,
+      date: entry.posted_on,
+      note: entry.note,
+    });
+  };
+
+  const finishDirect = async (entry: DeskDirectEntry | null, autoPrint = false) => {
+    if (directScope.current !== directStorageKey) return;
+    sessionStorage.removeItem(directStorageKey);
+    setDirectRequest(null);
+    setDirectPending(null);
+    setDirectRecoveryState('');
+    resetDirect(null);
+    if (entry) {
+      if (entry.kind === 'receipt') {
+        setDirectReceipt({ key: directStorageKey, entry });
+        const player = players.find(item => item.id === entry.player_id);
+        if (autoPrint && player) printDirectReceipt(entry, player.name);
       }
-    },
-    [academy, directAmount, directKind, directMethod, directNote, directRef, loadDesk, locale, showToast, t],
-  );
+      showToast(t('Billing entry recorded.', 'تم تسجيل القيد المالي.'), 'success');
+      await loadDesk();
+    } else {
+      showToast(t('The interrupted entry was cancelled.', 'تم إلغاء القيد المقطوع.'), 'success');
+    }
+  };
+
+  const runDirect = async (work: () => Promise<void>) => {
+    if (directInFlight.current || subject === 'anonymous') return;
+    directInFlight.current = true;
+    setBusy(true);
+    try {
+      await work();
+    } catch (error) {
+      if (directScope.current === directStorageKey) {
+        const code = error instanceof Error ? error.message : '';
+        if (code === 'conflict' || code === 'denied' || code === 'sign_in_required' || code === 'invalid') {
+          setDirectRecoveryState(errText(code));
+        } else {
+          setDirectRecoveryState(t(
+            'The entry could not be confirmed. Check the original before recording another entry.',
+            'لم يتم تأكيد القيد. تحقق من القيد الأصلي قبل تسجيل قيد آخر.',
+          ));
+        }
+      }
+    } finally {
+      directInFlight.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  };
+
+  const submitDirectEntry = (targetPlayer: Person) => void runDirect(async () => {
+    const amount = minor(directAmount);
+    if (!Number.isFinite(amount)) return;
+    const existing = sessionStorage.getItem(directStorageKey);
+    if (existing) {
+      setDirectPending({ key: directStorageKey, op: existing });
+      return;
+    }
+    setDirectReceipt(null);
+    setDirectRecoveryState('');
+    const body: DirectRequest = {
+      action: 'direct_entry_checked',
+      op: crypto.randomUUID(),
+      player: targetPlayer.id,
+      kind: directKind,
+      amount,
+      method: directKind === 'receipt' ? directMethod : 'ledger',
+      reference: directRef.trim(),
+      note: directNote.trim(),
+    };
+    sessionStorage.setItem(directStorageKey, body.op);
+    setDirectRequest({ key: directStorageKey, body });
+    setDirectPending({ key: directStorageKey, op: body.op });
+    await finishDirect(await deskApi<DeskDirectEntry>(academy, body), true);
+  });
+
+  const reconcileDirect = (cancel: boolean) => void runDirect(async () => {
+    if (!directOperation) return;
+    const result = await deskApi<DirectRecovery>(academy, { action: 'direct_operation', op: directOperation, cancel });
+    if (directScope.current !== directStorageKey) return;
+    if (result.state === 'committed') await finishDirect(result.receipt);
+    else if (result.state === 'cancelled' || cancel) await finishDirect(null);
+    else setDirectRecoveryState(t(
+      'No saved receipt found yet. Retry the original entry or cancel it before starting a new one.',
+      'لم يتم العثور على إيصال محفوظ بعد. أعد محاولة القيد الأصلي أو ألغِه قبل بدء قيد جديد.',
+    ));
+  });
+
+  const retryDirect = () => void runDirect(async () => {
+    const saved = directRequest;
+    if (!saved || saved.key !== directStorageKey || saved.body.op !== directOperation) return;
+    await finishDirect(await deskApi<DeskDirectEntry>(academy, saved.body));
+  });
+
+  const confirmedReceipt = directReceipt?.key === directStorageKey ? directReceipt.entry : null;
+  const receiptPlayer = confirmedReceipt && players.find(player => player.id === confirmedReceipt.player_id);
 
   return (
-    <>
+    <div style={{ display: 'grid', gap: 18 }}>
       <div className="ao-page-head">
         <div>
           <p className="ao-eyebrow">{t('MONEY & ACCOUNTS', 'المالية والحسابات')}</p>
@@ -767,7 +919,7 @@ export default function OwnerBillingApp({
       <div className="ao-pill-tabs" style={{ marginBottom: 18 }}>
         {(
           [
-            ['accounts', t(`Accounts & Overdue (${deskCtx?.totals?.overdue_count ?? 0})`, `الحسابات والمتأخرات (${deskCtx?.totals?.overdue_count ?? 0})`)],
+            ['accounts', t(`Accounts & Overdue (${deskCtx?.totals?.overdue_count ?? '—'})`, `الحسابات والمتأخرات (${deskCtx?.totals?.overdue_count ?? '—'})`)],
             ['proofs', t(`Payment Proofs (${(deskCtx?.proofs ?? []).filter(p => p.status === 'pending').length})`, `إثباتات الدفع (${(deskCtx?.proofs ?? []).filter(p => p.status === 'pending').length})`)],
             ['catalog', t('Plans, Packs & Discounts', 'الباقات والحزم والخصومات')],
             ['reconcile', t('Recovery', 'الاستعادة')],
@@ -788,37 +940,69 @@ export default function OwnerBillingApp({
         ))}
       </div>
 
-      {/* Real Money KPI strip */}
-      <section className="ao-bento">
-        <div className="ao-hero-card" style={{ cursor: 'pointer' }} onClick={() => { setDeskTab('accounts'); setAccountFilter('overdue'); }}>
-          <div className="ao-kpi-label" style={{ color: 'rgba(255,255,255,0.68)' }}>
-            {t('TOTAL BALANCE DUE', 'إجمالي المستحق')}
+      {deskFailed && <div className="ao-alert" role="alert">{t('Balances unavailable. Refresh to try again.', 'الأرصدة غير متاحة. اضغط تحديث للمحاولة مجدداً.')}</div>}
+      {deskCtx?.totals && (
+        <div
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}
+          aria-label={t('Billing totals', 'مجاميع الفوترة')}
+        >
+          <div className="ao-kpi" style={{ borderBlockEnd: '3px solid #ef4444', display: 'grid', gap: 6 }}>
+            <div className="ao-kpi-label">{t('Total balance due', 'إجمالي المستحق')}</div>
+            <div className="ao-kpi-val"><bdi>{money(deskCtx.totals.total_due_minor)}</bdi></div>
+            <button
+              type="button"
+              className="ao-btn"
+              style={{ justifySelf: 'start', padding: '4px 10px', fontSize: 12 }}
+              onClick={() => { setDeskTab('accounts'); setAccountFilter('overdue'); }}
+            >
+              {t(`View overdue (${deskCtx.totals.overdue_count})`, `عرض المتأخرات (${deskCtx.totals.overdue_count})`)}
+            </button>
           </div>
-          <div className="ao-hero-val">{money(deskCtx?.totals?.total_due_minor ?? 0)}</div>
-          <div className="ao-kpi-sub" style={{ color: 'rgba(255,255,255,0.68)' }}>
-            {t(`${deskCtx?.totals?.overdue_count ?? 0} account(s) with balance due`, `${deskCtx?.totals?.overdue_count ?? 0} حساب مستحق`)}
+
+          <div className="ao-kpi" style={{ borderBlockEnd: '3px solid #22c55e', display: 'grid', gap: 6 }}>
+            <div className="ao-kpi-label">{t('Collected this month', 'المحصل هذا الشهر')}</div>
+            <div className="ao-kpi-val"><bdi>{money(deskCtx.totals.collected_month_minor)}</bdi></div>
+            <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+              {t('Confirmed family & direct receipts', 'مقبوضات الأسر والدفع المباشر المؤكدة')}
+            </div>
+          </div>
+
+          <div className="ao-kpi" style={{ borderBlockEnd: '3px solid #f59e0b', display: 'grid', gap: 6 }}>
+            <div className="ao-kpi-label">{t('Pending payment proofs', 'إثباتات بانتظار المراجعة')}</div>
+            <div className="ao-kpi-val"><bdi>{deskCtx.proofs.filter(proof => proof.status === 'pending').length}</bdi></div>
+            <button
+              type="button"
+              className="ao-btn"
+              style={{ justifySelf: 'start', padding: '4px 10px', fontSize: 12 }}
+              onClick={() => setDeskTab('proofs')}
+            >
+              {t('Review proofs', 'مراجعة الإثباتات')}
+            </button>
+          </div>
+
+          <div className="ao-kpi" style={{ borderBlockEnd: '3px solid var(--ao-accent, #84cc16)', display: 'grid', gap: 6 }}>
+            <div className="ao-kpi-label">{t('Active subscriptions', 'الاشتراكات النشطة')}</div>
+            <div className="ao-kpi-val">
+              <bdi>{deskCtx.subscriptions.filter(subscription => subscription.status === 'active' || subscription.status === 'frozen').length}</bdi>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+                {(deskCtx.totals.expiring_count ?? 0) > 0
+                  ? t(`Expiring soon: ${deskCtx.totals.expiring_count}`, `تنتهي قريباً: ${deskCtx.totals.expiring_count}`)
+                  : t(`${deskCtx.plans.filter(plan => plan.active).length} active plans`, `${deskCtx.plans.filter(plan => plan.active).length} باقة نشطة`)}
+              </span>
+              <button
+                type="button"
+                className="ao-btn"
+                style={{ padding: '4px 10px', fontSize: 12 }}
+                onClick={() => setDeskTab('catalog')}
+              >
+                {t('Plans & packs', 'الباقات والحزم')}
+              </button>
+            </div>
           </div>
         </div>
-        <div className="ao-kpi mint">
-          <div className="ao-kpi-label">{t('COLLECTED THIS MONTH', 'المحصل هذا الشهر')}</div>
-          <div className="ao-kpi-val">{money(deskCtx?.totals?.collected_month_minor ?? 0)}</div>
-          <div className="ao-kpi-sub">{t('Confirmed family & self-pay receipts', 'إيصالات مؤكدة هذا الشهر')}</div>
-        </div>
-        <div className="ao-kpi lilac" style={{ cursor: 'pointer' }} onClick={() => setDeskTab('proofs')}>
-          <div className="ao-kpi-label">{t('PENDING PROOFS', 'إثباتات بانتظار المراجعة')}</div>
-          <div className="ao-kpi-val">{(deskCtx?.proofs ?? []).filter(p => p.status === 'pending').length}</div>
-          <div className="ao-kpi-sub">{t('InstaPay, Vodafone Cash & Cash', 'إنستاباي، فودافون كاش وكاش')}</div>
-        </div>
-        <div className="ao-kpi glacier" style={{ cursor: 'pointer' }} onClick={() => setDeskTab('catalog')}>
-          <div className="ao-kpi-label">{t('ACTIVE SUBSCRIPTIONS', 'الاشتراكات النشطة')}</div>
-          <div className="ao-kpi-val">{(deskCtx?.subscriptions ?? []).filter(s => s.status === 'active' || s.status === 'frozen').length}</div>
-          <div className="ao-kpi-sub">
-            {(deskCtx?.totals?.expiring_count ?? 0) > 0
-              ? t(`${deskCtx?.totals?.expiring_count} expiring soon`, `${deskCtx?.totals?.expiring_count} ينتهي قريباً`)
-              : t(`${(deskCtx?.plans ?? []).filter(p => p.active).length} active plan(s)`, `${(deskCtx?.plans ?? []).filter(p => p.active).length} باقة نشطة`)}
-          </div>
-        </div>
-      </section>
+      )}
 
       {pendingOp && (
         <div className="ao-alert" role="alert">
@@ -843,8 +1027,37 @@ export default function OwnerBillingApp({
         </div>
       )}
 
+      {(directOperation || directRecoveryState) && (
+        <section className="ao-card" aria-label={t('Direct entry recovery', 'استعادة القيد المباشر')}>
+          <p role="status">{directRecoveryState || t('This direct entry is awaiting confirmation.', 'هذا القيد المباشر بانتظار التأكيد.')}</p>
+          {directOperation && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="ao-btn" disabled={busy} onClick={() => reconcileDirect(false)}>
+                {t('Check original entry', 'تحقق من القيد الأصلي')}
+              </button>
+              {directRequest?.body.op === directOperation && (
+                <button type="button" className="ao-btn" disabled={busy} onClick={retryDirect}>
+                  {t('Retry original entry', 'أعد محاولة القيد الأصلي')}
+                </button>
+              )}
+              <button type="button" className="ao-btn" disabled={busy} onClick={() => reconcileDirect(true)}>
+                {t('Cancel if unposted', 'ألغِه إن لم يُسجّل')}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {confirmedReceipt && receiptPlayer && (
+        <div role="status">
+          <button type="button" className="ao-btn" onClick={() => printDirectReceipt(confirmedReceipt, receiptPlayer.name)}>
+            {t('Print recorded receipt', 'طباعة الإيصال المسجل')}
+          </button>
+        </div>
+      )}
+
       {deskTab === 'proofs' ? (
-        <OwnerBillingDeskPanel
+        <OwnerBillingDeskPanel subject={subject}
           locale={locale}
           academy={academy}
           mode="proofs"
@@ -854,7 +1067,7 @@ export default function OwnerBillingApp({
           onStatementChange={() => void loadPlayers(true)}
         />
       ) : deskTab === 'catalog' ? (
-        <OwnerBillingDeskPanel
+        <OwnerBillingDeskPanel subject={subject}
           locale={locale}
           academy={academy}
           mode="catalog"
@@ -893,8 +1106,8 @@ export default function OwnerBillingApp({
                   {(
                     [
                       ['all', t(`All (${players.length})`, `الكل (${players.length})`)],
-                      ['overdue', t(`Balance Due (${deskCtx?.totals?.overdue_count ?? 0})`, `عليه رصيد (${deskCtx?.totals?.overdue_count ?? 0})`)],
-                      ['delayed', t(`Delayed (${deskCtx?.totals?.delayed_count ?? 0})`, `متأخر (${deskCtx?.totals?.delayed_count ?? 0})`)],
+                      ['overdue', t(`Balance Due (${deskCtx?.totals?.overdue_count ?? '—'})`, `عليه رصيد (${deskCtx?.totals?.overdue_count ?? '—'})`)],
+                      ['delayed', t(`Delayed (${deskCtx?.totals?.delayed_count ?? '—'})`, `متأخر (${deskCtx?.totals?.delayed_count ?? '—'})`)],
                       ['paid', t('Paid', 'مدفوع')],
                       ['selfpay', t('Self-Pay', 'دفع ذاتي')],
                       ['noplan', t('No Plan', 'بلا باقة')],
@@ -933,33 +1146,42 @@ export default function OwnerBillingApp({
                 {t('No matching player accounts.', 'لا توجد حسابات لاعبين مطابقة.')}
               </div>
             ) : (
-              <div className="ao-table-wrap">
+              <div className="ao-table-wrap" tabIndex={0} role="region" aria-label={t('Player accounts', 'حسابات اللاعبين')}>
                 <table className="ao-table">
                   <thead>
                     <tr>
-                      <th>{t('Player', 'اللاعب')}</th>
+                      <th>{t('Account / Player', 'الحساب / اللاعب')}</th>
                       <th>{t('Plan & Period', 'الباقة والفترة')}</th>
-                      <th>{t('Due Date & Status', 'موعد الاستحقاق والحالة')}</th>
-                      <th>{t('Balance Due', 'المستحق')}</th>
-                      <th>{t('Actions', 'الإجراءات')}</th>
+                      <th>{t('Status & Due Date', 'الحالة والاستحقاق')}</th>
+                      <th>{t('Outstanding', 'المستحق')}</th>
+                      <th>{t('Next action', 'الإجراء')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {visiblePlayers.map(({ pl, meta }) => {
-                      const due = meta?.due_minor ?? 0;
+                      if (typeof meta?.due_minor !== 'number' || !Number.isSafeInteger(meta.due_minor)) {
+                        return (
+                          <tr key={pl.id}>
+                            <td>{pl.name}</td>
+                            <td colSpan={4}>{t('Balance unavailable', 'الرصيد غير متاح')}</td>
+                          </tr>
+                        );
+                      }
+                      const due = meta.due_minor;
                       const daysLate = meta?.days_late ?? 0;
                       const status = meta?.payment_status ?? (due > 0 ? 'due_today' : 'paid');
+                      const isFamilyAccount = Boolean(meta?.guardian_label && !meta?.self_pay_enabled);
                       const payerBadge = meta?.self_pay_enabled
-                        ? t('Self-pay', 'دفع ذاتي')
+                        ? t('Direct / Self-pay', 'حساب مباشر / دفع ذاتي')
                         : meta?.guardian_label
-                          ? `${t('Parent', 'ولي الأمر')}: ${meta.guardian_label}`
-                          : t('Direct / Desk', 'حساب مباشر');
+                          ? `${t('Family account', 'حساب أسري')} · ${meta.guardian_label}`
+                          : t('Direct player account', 'حساب لاعب مباشر');
 
                       const badgeStyle: Record<string, { bg: string; fg: string; label: string }> = {
                         overdue: {
                           bg: 'rgba(220, 38, 38, 0.12)',
                           fg: '#b91c1c',
-                          label: t(`Delayed ${daysLate}d`, `متأخر ${daysLate} يوم`),
+                          label: t(`Overdue ${daysLate}d`, `متأخر ${daysLate} يوم`),
                         },
                         grace_late: {
                           bg: 'rgba(217, 119, 6, 0.14)',
@@ -987,31 +1209,20 @@ export default function OwnerBillingApp({
                           label: t('Paid', 'مدفوع'),
                         },
                       };
-                      const pill = badgeStyle[status] ?? badgeStyle.paid;
+                      const pill = badgeStyle[status] ?? { bg: 'transparent', fg: 'inherit', label: t('Unknown', 'غير معروف') };
                       return (
                         <tr key={pl.id} onClick={() => void openPlayer(pl)} style={{ cursor: 'pointer' }}>
                           <td>
                             <div style={{ fontWeight: 700 }}>{pl.name}</div>
                             <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{payerBadge}</div>
                           </td>
-                          <td onClick={e => e.stopPropagation()}>
-                            <div style={{ display: 'grid', gap: 3, fontSize: 12.5 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                <span style={{ fontWeight: meta?.active_plan_name ? 600 : 400 }}>
-                                  {meta?.active_plan_name
-                                    ? `${meta.active_plan_name}${meta.plan_amount_minor ? ` · ${money(meta.plan_amount_minor)}` : ''}`
-                                    : t('No plan', 'بلا باقة')}
-                                </span>
-                                <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, cursor: 'pointer', color: 'var(--ao-muted)' }}>
-                                  <input
-                                    type="checkbox"
-                                    disabled={busy}
-                                    checked={Boolean(meta?.self_pay_enabled)}
-                                    onChange={e => void toggleSelfPayQuick(pl.id, e.target.checked)}
-                                  />
-                                  <span>{t('Self-pay', 'دفع ذاتي')}</span>
-                                </label>
-                              </div>
+                          <td>
+                            <div style={{ display: 'grid', gap: 2, fontSize: 12.5 }}>
+                              <span style={{ fontWeight: meta?.active_plan_name ? 600 : 400 }}>
+                                {meta?.active_plan_name
+                                  ? `${meta.active_plan_name}${meta.plan_amount_minor ? ` · ${money(meta.plan_amount_minor)}` : ''}`
+                                  : t('No active plan', 'بلا باقة نشطة')}
+                              </span>
                               {meta?.period_start && (
                                 <div style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>
                                   {meta.sessions_total
@@ -1048,43 +1259,35 @@ export default function OwnerBillingApp({
                               </div>
                             </div>
                           </td>
-                          <td>
+                          <td style={{ fontVariantNumeric: 'tabular-nums' }}>
                             <strong style={{ color: due > 0 ? '#dc2626' : 'inherit' }}>{money(due)}</strong>
                           </td>
-                          <td>
-                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} onClick={e => e.stopPropagation()}>
-                              <button
-                                type="button"
-                                className="ao-btn ao-btn-primary"
-                                style={{ padding: '5px 10px', fontSize: 12 }}
-                                onClick={() => {
-                                  setDirectPlayer(directPlayer?.id === pl.id ? null : pl);
-                                  setDirectKind('receipt');
-                                  setDirectAmount(due > 0 ? money(due) : '');
-                                }}
-                              >
-                                {t('Record payment', 'تسجيل دفع')}
-                              </button>
-                              {due > 0 && (
-                                <a
-                                  href={buildWhatsAppReminderUrl({
-                                    locale,
-                                    playerName: pl.name,
-                                    amountMinor: due,
-                                    paymentSettings: deskCtx?.paymentSettings,
-                                  })}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="ao-btn"
-                                  style={{ padding: '5px 10px', fontSize: 12 }}
-                                >
-                                  {t('WhatsApp', 'واتساب')}
-                                </a>
-                              )}
-                              <button type="button" className="ao-btn" style={{ padding: '5px 10px', fontSize: 12 }} onClick={() => void openPlayer(pl)}>
-                                {t('Open statement', 'فتح الكشف')}
-                              </button>
-                            </div>
+                          <td onClick={e => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              className={`ao-btn ${due > 0 ? 'ao-btn-primary' : ''}`}
+                              style={{ padding: '5px 12px', fontSize: 12 }}
+                              disabled={busy}
+                              onClick={() => {
+                                void openPlayer(pl).then(() => {
+                                  if (!isFamilyAccount) {
+                                    setLedgerView('direct');
+                                    if (due > 0) {
+                                      setDirectKind('receipt');
+                                      setDirectAmount(money(due));
+                                      void changeDirect(pl);
+                                    }
+                                  } else {
+                                    setLedgerView('family');
+                                    if (due > 0) {
+                                      setRcAmount(money(due));
+                                    }
+                                  }
+                                });
+                              }}
+                            >
+                              {due > 0 ? t('Record payment', 'تسجيل دفعة') : t('Open account', 'فتح الحساب')}
+                            </button>
                           </td>
                         </tr>
                       );
@@ -1093,60 +1296,9 @@ export default function OwnerBillingApp({
                 </table>
               </div>
             )}
-            {directPlayer && (
-              <div style={{ marginTop: 14, padding: 14, borderRadius: 12, border: '1px solid var(--ao-border)', background: 'var(--ao-bg-subtle)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <strong>{t(`Quick Entry — ${directPlayer.name}`, `قيد سريع — ${directPlayer.name}`)}</strong>
-                  <button type="button" className="ao-btn" style={{ padding: '3px 8px', fontSize: 12 }} onClick={() => setDirectPlayer(null)}>
-                    {t('Close', 'إغلاق')}
-                  </button>
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>
-                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-                    <span>{t('Type', 'النوع')}</span>
-                    <select className="ao-input" value={directKind} onChange={e => setDirectKind(e.target.value as 'receipt' | 'charge' | 'credit')}>
-                      <option value="receipt">{t('Payment received', 'سداد مستلم')}</option>
-                      <option value="charge">{t('Add charge / fee', 'إضافة رسوم')}</option>
-                      <option value="credit">{t('Discount / credit', 'خصم / رصيد')}</option>
-                    </select>
-                  </label>
-                  {directKind === 'receipt' && (
-                    <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-                      <span>{t('Method', 'الطريقة')}</span>
-                      <select className="ao-input" value={directMethod} onChange={e => setDirectMethod(e.target.value as 'cash' | 'instapay' | 'vodafone_cash' | 'bank_transfer')}>
-                        <option value="cash">{t('Cash', 'كاش')}</option>
-                        <option value="instapay">InstaPay</option>
-                        <option value="vodafone_cash">Vodafone Cash</option>
-                        <option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option>
-                      </select>
-                    </label>
-                  )}
-                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-                    <span>{t('Amount', 'المبلغ')}</span>
-                    <input className="ao-input" style={{ width: 110 }} type="number" step="0.01" placeholder="600.00" value={directAmount} onChange={e => setDirectAmount(e.target.value)} />
-                  </label>
-                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-                    <span>{t('Reference (optional)', 'مرجع (اختياري)')}</span>
-                    <input className="ao-input" style={{ width: 140 }} placeholder="Cash / IPN" value={directRef} onChange={e => setDirectRef(e.target.value)} />
-                  </label>
-                  <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-                    <span>{t('Note', 'ملاحظة')}</span>
-                    <input className="ao-input" style={{ width: 150 }} value={directNote} onChange={e => setDirectNote(e.target.value)} />
-                  </label>
-                  <button
-                    type="button"
-                    className="ao-btn ao-btn-primary"
-                    disabled={busy || !directAmount}
-                    onClick={() => void submitDirectEntry(directPlayer)}
-                  >
-                    {directKind === 'receipt' ? t('Save & Print Receipt', 'حفظ وطباعة الإيصال') : t('Save entry', 'حفظ القيد')}
-                  </button>
-                </div>
-              </div>
-            )}
           </section>
 
-          <OwnerBillingDeskPanel
+          <OwnerBillingDeskPanel subject={subject}
             locale={locale}
             academy={academy}
             mode="subscriptions"
@@ -1161,7 +1313,13 @@ export default function OwnerBillingApp({
       {/* Statement & Actions Right Drawer */}
       <OwnerDrawer
         open={drawer !== 'none' && drawer !== 'batch'}
-        onClose={() => setDrawer('none')}
+        dirty={familyDirty}
+        onClose={() => {
+          if (busy) return;
+          detailRead.current++;
+          clearFamilyDraft();
+          setDrawer('none');
+        }}
         locale={locale}
         title={selectedPlayer?.name ?? t('Player billing', 'فواتير اللاعب')}
         subtitle={
@@ -1178,6 +1336,204 @@ export default function OwnerBillingApp({
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Unmistakable Ledger Switcher (Family vs Direct) + Inline Recovery when blocked */}
+            {selectedPlayer && (() => {
+              const playerMeta = deskCtx?.players.find(p => p.id === selectedPlayer.id);
+              const hasFamily = Boolean(selectedPayer);
+              const activeLedger: 'family' | 'direct' = hasFamily ? ledgerView : 'direct';
+              const totalDue = activeLedger === 'family' && statement ? statement.totals.due : selectedPlayerDirectTotals.balance;
+              return (
+                <div style={{ padding: 12, borderRadius: 12, border: '1px solid var(--ao-border)', background: 'var(--ao-bg-subtle)', display: 'grid', gap: 10 }}>
+                  {hasFamily && (
+                    <div role="tablist" aria-label={t('Choose ledger', 'اختر الدفتر')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeLedger === 'family'}
+                        className={`ao-btn ${activeLedger === 'family' ? 'ao-btn-primary' : ''}`}
+                        style={{ padding: '6px 10px', fontSize: 12 }}
+                        onClick={() => setLedgerView('family')}
+                      >
+                        {t('Family Ledger (Guardian)', 'دفتر الأسرة (ولي الأمر)')}
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeLedger === 'direct'}
+                        className={`ao-btn ${activeLedger === 'direct' ? 'ao-btn-primary' : ''}`}
+                        style={{ padding: '6px 10px', fontSize: 12 }}
+                        onClick={() => setLedgerView('direct')}
+                      >
+                        {t('Direct Player Ledger', 'دفتر اللاعب المباشر')}
+                      </button>
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: activeLedger === 'family' ? 'rgba(37,99,235,0.12)' : 'rgba(132,204,22,0.18)', color: activeLedger === 'family' ? '#1d4ed8' : 'var(--ao-ink)' }}>
+                      {activeLedger === 'family' && selectedPayer
+                        ? `${t('Viewing: Family Ledger', 'تعرض الآن: دفتر الأسرة')} · ${selectedPayer.name}`
+                        : t('Viewing: Direct Player Ledger (Self-Pay)', 'تعرض الآن: دفتر اللاعب المباشر (دفع ذاتي)')}
+                    </span>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {totalDue > 0 && (
+                        <a
+                          href={buildWhatsAppReminderUrl({
+                            locale,
+                            playerName: selectedPlayer.name,
+                            amountMinor: totalDue,
+                            paymentSettings: deskCtx?.paymentSettings,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ao-btn"
+                          style={{ padding: '4px 10px', fontSize: 12 }}
+                        >
+                          {t('WhatsApp reminder', 'تذكير واتساب')}
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="ao-btn ao-btn-primary"
+                        style={{ padding: '4px 10px', fontSize: 12 }}
+                        disabled={busy || (activeLedger === 'direct' && Boolean(directOperation))}
+                        onClick={() => {
+                          if (activeLedger === 'family' && selectedPayer) {
+                            const amtStr = statement && statement.totals.due > 0 ? money(statement.totals.due) : rcAmount;
+                            if (amtStr) {
+                              setRcAmount(amtStr);
+                              setRcAllocations(computeAutoAllocations(amtStr));
+                            }
+                            setDrawer('receipt');
+                          } else {
+                            setDirectKind('receipt');
+                            if (selectedPlayerDirectTotals.balance > 0 && !directAmount) setDirectAmount(money(selectedPlayerDirectTotals.balance));
+                            void changeDirect(directPlayer?.id === selectedPlayer.id ? null : selectedPlayer);
+                          }
+                        }}
+                      >
+                        {activeLedger === 'family' ? t('Collect family payment', 'تحصيل دفعة أسرة') : t('Record direct payment', 'تسجيل دفعة مباشرة')}
+                      </button>
+                    </div>
+                  </div>
+
+                  {directOperation && (
+                    <div style={{ padding: 10, borderRadius: 10, border: '1px solid #f59e0b', background: 'rgba(245,158,11,0.1)', display: 'grid', gap: 8, fontSize: 12 }}>
+                      <strong>{t('A previous direct entry is awaiting confirmation (blocking new direct payments).', 'هناك قيد مباشر سابق بانتظار التأكيد (يمنع تسجيل دفعات مباشرة جديدة).')}</strong>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void reconcileDirect(false)}>
+                          {t('Check original entry', 'تحقق من القيد الأصلي')}
+                        </button>
+                        <button type="button" className="ao-btn ao-btn-primary" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void reconcileDirect(true)}>
+                          {t('Cancel if unposted', 'ألغِه إن لم يُسجّل')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeLedger === 'direct' && (
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--ao-muted)', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={Boolean(playerMeta?.self_pay_enabled)}
+                        onChange={e => void toggleSelfPayQuick(selectedPlayer.id, e.target.checked)}
+                      />
+                      <span>
+                        {t(
+                          'Self-pay mode enabled (direct entries & subscriptions post to this player’s direct ledger, separate from family bills)',
+                          'وضع الدفع الذاتي مفعل (القيود المباشرة والاشتراكات تُرحّل لدفتر اللاعب المباشر بشكل منفصل عن فواتير الأسرة)',
+                        )}
+                      </span>
+                    </label>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Inline Direct Payment / Charge Form inside Drawer with Before -> After Preview */}
+            {selectedPlayer && directPlayer?.id === selectedPlayer.id && !directOperation && (() => {
+              const enteredMinor = Number.isNaN(minor(directAmount)) ? 0 : minor(directAmount);
+              const beforeBal = selectedPlayerDirectTotals.balance;
+              const afterBal =
+                directKind === 'charge'
+                  ? beforeBal + enteredMinor
+                  : Math.max(0, beforeBal - enteredMinor);
+              const excessCredit =
+                directKind !== 'charge' && enteredMinor > beforeBal
+                  ? enteredMinor - beforeBal
+                  : 0;
+              return (
+                <div style={{ padding: 14, borderRadius: 12, border: '1.5px solid var(--ao-accent, #84cc16)', background: 'var(--ao-bg-subtle)', display: 'grid', gap: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <strong style={{ fontSize: 13.5 }}>{t('Record direct payment / entry', 'تسجيل دفعة / قيد مباشر')}</strong>
+                    <button type="button" className="ao-btn" style={{ padding: '3px 8px', fontSize: 12 }} disabled={busy} onClick={() => void changeDirect(null)}>
+                      {t('Close', 'إغلاق')}
+                    </button>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <label className="ao-field" style={{ margin: 0 }}>
+                      <span>{t('Entry type', 'النوع')}</span>
+                      <select className="ao-input" value={directKind} onChange={e => setDirectKind(e.target.value as 'receipt' | 'charge' | 'credit')}>
+                        <option value="receipt">{t('Payment received', 'سداد مستلم')}</option>
+                        <option value="charge">{t('Add charge / fee', 'إضافة رسوم')}</option>
+                        <option value="credit">{t('Discount / credit', 'خصم / رصيد')}</option>
+                      </select>
+                    </label>
+                    {directKind === 'receipt' && (
+                      <label className="ao-field" style={{ margin: 0 }}>
+                        <span>{t('Method', 'الطريقة')}</span>
+                        <select className="ao-input" value={directMethod} onChange={e => setDirectMethod(e.target.value as 'cash' | 'instapay' | 'vodafone_cash' | 'bank_transfer')}>
+                          <option value="cash">{t('Cash', 'كاش')}</option>
+                          <option value="instapay">InstaPay</option>
+                          <option value="vodafone_cash">Vodafone Cash</option>
+                          <option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option>
+                        </select>
+                      </label>
+                    )}
+                    <label className="ao-field" style={{ margin: 0 }}>
+                      <span>{t('Amount', 'المبلغ')}</span>
+                      <input className="ao-input" type="number" step="0.01" placeholder="600.00" value={directAmount} onChange={e => setDirectAmount(e.target.value)} />
+                    </label>
+                    <label className="ao-field" style={{ margin: 0 }}>
+                      <span>{t('Reference (optional)', 'مرجع (اختياري)')}</span>
+                      <input className="ao-input" placeholder="Cash / IPN" value={directRef} onChange={e => setDirectRef(e.target.value)} />
+                    </label>
+                  </div>
+                  <label className="ao-field" style={{ margin: 0 }}>
+                    <span>{t('Note (optional)', 'ملاحظة (اختياري)')}</span>
+                    <input className="ao-input" value={directNote} onChange={e => setDirectNote(e.target.value)} />
+                  </label>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: 10, borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 12 }}>
+                    <div>
+                      <div style={{ color: 'var(--ao-muted)' }}>{t('Current balance', 'الرصيد الحالي')}</div>
+                      <strong><bdi>{money(beforeBal)}</bdi></strong>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--ao-muted)' }}>{directKind === 'charge' ? t('Charge added', 'الرسوم المضافة') : t('Applied', 'المبلغ المطبق')}</div>
+                      <strong><bdi>{directKind === 'charge' ? '+' : '-'}{money(enteredMinor)}</bdi></strong>
+                    </div>
+                    <div>
+                      <div style={{ color: 'var(--ao-muted)' }}>{excessCredit > 0 ? t('Surplus credit', 'رصيد فائض') : t('Remaining', 'المتبقي')}</div>
+                      <strong style={{ color: excessCredit > 0 ? '#15803d' : afterBal > 0 ? '#dc2626' : '#15803d' }}>
+                        <bdi>{money(excessCredit > 0 ? excessCredit : afterBal)}</bdi>
+                      </strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="ao-btn ao-btn-primary"
+                    disabled={busy || Boolean(directOperation) || !directAmount || Number.isNaN(minor(directAmount))}
+                    onClick={() => void submitDirectEntry(selectedPlayer)}
+                  >
+                    {directKind === 'receipt'
+                      ? t(`Confirm payment · ${directAmount || '0.00'} & Print Receipt`, `تأكيد الدفع · ${directAmount || '0.00'} وطباعة الإيصال`)
+                      : t('Confirm & save entry', 'تأكيد وحفظ القيد')}
+                  </button>
+                </div>
+              );
+            })()}
+
             {/* Payers selector & grant */}
             <div>
               <div className="ao-kpi-label" style={{ marginBottom: 8 }}>{t('GUARDIANS & PAYER AUTHORITY', 'أولياء الأمور وصلاحية الدافع')}</div>
@@ -1198,10 +1554,9 @@ export default function OwnerBillingApp({
                         <button
                           type="button"
                           className="ao-btn ao-btn-primary"
+                          disabled={busy || Boolean(directOperation)}
                           onClick={() => {
-                            setDirectPlayer(selectedPlayer);
-                            setDirectKind('receipt');
-                            setDrawer('none');
+                            void changeDirect(selectedPlayer, true);
                           }}
                         >
                           {t('Record payment / charge', 'تسجيل دفع أو رسوم')}
@@ -1235,6 +1590,10 @@ export default function OwnerBillingApp({
                       <button
                         type="button"
                         onClick={() => {
+                          if (p.id === selectedPayer?.id || busy || (!p.granted && !p.account)) return;
+                          if (familyDirty && !window.confirm(t('Discard unsaved billing changes?', 'تجاهل تعديلات الفوترة غير المحفوظة؟'))) return;
+                          clearFamilyDraft();
+                          setStatement(null);
                           setSelectedPayer(p);
                           void loadStatement(p.id);
                         }}
@@ -1259,7 +1618,7 @@ export default function OwnerBillingApp({
               )}
             </div>
 
-            {selectedPlayer && (selectedPlayerDirectEntries.length > 0 || payers.length === 0) && (
+            {selectedPlayer && (!selectedPayer || ledgerView === 'direct') && (
               <div style={{ display: 'grid', gap: 12 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <div className="ao-kpi-label">{t('PAYMENT & CHARGE HISTORY', 'سجل المدفوعات والرسوم')}</div>
@@ -1359,21 +1718,21 @@ export default function OwnerBillingApp({
               </div>
             )}
 
-            {selectedPayer && (
+            {selectedPayer && ledgerView === 'family' && (
               <>
-                {/* Statement summary */}
+                {/* Statement summary — plain language labels */}
                 {statement && (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
                     <div className="ao-kpi champagne" style={{ padding: 12 }}>
-                      <div className="ao-kpi-label">{t('DUE', 'المستحق')}</div>
-                      <div style={{ fontSize: 18, fontWeight: 800 }}><bdi>{money(statement.totals.due)}</bdi></div>
+                      <div className="ao-kpi-label">{t('OWED NOW', 'المستحق الآن')}</div>
+                      <div style={{ fontSize: 18, fontWeight: 800, color: statement.totals.due > 0 ? '#dc2626' : '#15803d' }}><bdi>{money(statement.totals.due)}</bdi></div>
                     </div>
                     <div className="ao-kpi mint" style={{ padding: 12 }}>
-                      <div className="ao-kpi-label">{t('UNAPPLIED', 'غير مخصص')}</div>
+                      <div className="ao-kpi-label">{t('ACCOUNT CREDIT', 'رصيد دائن متاح')}</div>
                       <div style={{ fontSize: 18, fontWeight: 800 }}><bdi>{money(statement.totals.unapplied)}</bdi></div>
                     </div>
                     <div className="ao-kpi glacier" style={{ padding: 12 }}>
-                      <div className="ao-kpi-label">{t('NET', 'الصافي')}</div>
+                      <div className="ao-kpi-label">{t('TOTAL PAID', 'إجمالي المدفوع')}</div>
                       <div style={{ fontSize: 18, fontWeight: 800 }}><bdi>{money(statement.totals.net)}</bdi></div>
                     </div>
                   </div>
@@ -1382,22 +1741,33 @@ export default function OwnerBillingApp({
                 {/* Action switchers inside drawer */}
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <button type="button" className={`ao-pill-tab ${drawer === 'statement' ? 'active' : ''}`} onClick={() => setDrawer('statement')}>
-                    {t('Ledger', 'السجل')}
+                    {t('History', 'السجل')}
                   </button>
-                  <button type="button" className={`ao-pill-tab ${drawer === 'assign' ? 'active' : ''}`} onClick={() => setDrawer('assign')}>
-                    {t('Set fee', 'تعيين رسم')}
+                  <button
+                    type="button"
+                    className={`ao-pill-tab ${drawer === 'receipt' ? 'active' : ''}`}
+                    onClick={() => {
+                      const amtStr = rcAmount || (statement && statement.totals.due > 0 ? money(statement.totals.due) : '');
+                      if (amtStr) {
+                        setRcAmount(amtStr);
+                        setRcAllocations(computeAutoAllocations(amtStr));
+                      }
+                      setDrawer('receipt');
+                    }}
+                  >
+                    {t('Collect payment', 'تحصيل دفعة')}
                   </button>
                   <button type="button" className={`ao-pill-tab ${drawer === 'issue' ? 'active' : ''}`} onClick={() => { setIssuePreview(null); setDrawer('issue'); }}>
                     {t('Issue bill', 'إصدار فاتورة')}
                   </button>
-                  <button type="button" className={`ao-pill-tab ${drawer === 'receipt' ? 'active' : ''}`} onClick={() => setDrawer('receipt')}>
-                    {t('Record receipt', 'تسجيل إيصال')}
+                  <button type="button" className={`ao-pill-tab ${drawer === 'assign' ? 'active' : ''}`} onClick={() => setDrawer('assign')}>
+                    {t('Set monthly fee', 'تعيين رسم شهري')}
                   </button>
                   <button type="button" className={`ao-pill-tab ${drawer === 'credit' ? 'active' : ''}`} onClick={() => setDrawer('credit')}>
-                    {t('Credit', 'ائتمان')}
+                    {t('Discount / credit', 'خصم / ائتمان')}
                   </button>
                   <button type="button" className={`ao-pill-tab ${drawer === 'unapply' ? 'active' : ''}`} onClick={() => setDrawer('unapply')}>
-                    {t('Unapply', 'إلغاء تخصيص')}
+                    {t('Undo allocation', 'إلغاء تخصيص')}
                   </button>
                 </div>
 
@@ -1464,7 +1834,7 @@ export default function OwnerBillingApp({
                         void runMutation(
                           'assign',
                           { start: feeStart, end: feeEnd || null, amount: minor(feeAmount) },
-                          () => { setFeeAmount(''); setDrawer('statement'); },
+                          () => { setFeeAmount(''); setFeeStart(today); setFeeEnd(''); setDrawer('statement'); },
                         )
                       }
                     >
@@ -1513,12 +1883,50 @@ export default function OwnerBillingApp({
                   </div>
                 )}
 
-                {drawer === 'receipt' && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {drawer === 'receipt' && (() => {
+                  const entered = Number.isNaN(minor(rcAmount)) ? 0 : minor(rcAmount);
+                  const currentDue = statement?.totals.due ?? 0;
+                  const remaining = Math.max(0, currentDue - entered);
+                  const excess = Math.max(0, entered - currentDue);
+                  return (
+                  <div onChangeCapture={() => setFundsVerified(false)} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <label className="ao-field">
                       <span>{t('Amount received', 'المبلغ المستلم')}</span>
-                      <input className="ao-input" value={rcAmount} onChange={e => setRcAmount(e.target.value)} placeholder="500.00" />
+                      <input
+                        className="ao-input"
+                        value={rcAmount}
+                        onChange={e => {
+                          const val = e.target.value;
+                          setRcAmount(val);
+                          setRcAllocations(computeAutoAllocations(val));
+                        }}
+                        placeholder={money(currentDue) || '500.00'}
+                      />
                     </label>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: 10, borderRadius: 10, border: '1px solid var(--ao-border)', background: 'var(--ao-bg-subtle)', fontSize: 12 }}>
+                      <div>
+                        <div style={{ color: 'var(--ao-muted)' }}>{t('Previous balance', 'الرصيد السابق')}</div>
+                        <strong><bdi>{money(currentDue)}</bdi></strong>
+                      </div>
+                      <div>
+                        <div style={{ color: 'var(--ao-muted)' }}>{t('Payment received', 'المدفوع')}</div>
+                        <strong><bdi>-{money(entered)}</bdi></strong>
+                      </div>
+                      <div>
+                        <div style={{ color: 'var(--ao-muted)' }}>{excess > 0 ? t('Unapplied credit', 'رصيد غير مخصص') : t('Remaining', 'المتبقي')}</div>
+                        <strong style={{ color: excess > 0 ? '#15803d' : remaining > 0 ? '#dc2626' : '#15803d' }}>
+                          <bdi>{money(excess > 0 ? excess : remaining)}</bdi>
+                        </strong>
+                      </div>
+                    </div>
+                    {excess > 0 && (
+                      <div style={{ fontSize: 12, color: '#15803d' }}>
+                        {t(
+                          `Overpayment of ${money(excess)} will be kept on this family account as unapplied credit.`,
+                          `سيتم حفظ مبلغ الفائض (${money(excess)}) كرصيد دائن غير مخصص على حساب الأسرة.`,
+                        )}
+                      </div>
+                    )}
                     <label className="ao-field">
                       <span>{t('Received date', 'تاريخ الاستلام')}</span>
                       <input type="date" className="ao-input" value={rcDate} onChange={e => setRcDate(e.target.value)} />
@@ -1536,33 +1944,54 @@ export default function OwnerBillingApp({
                     </label>
                     {bills.length > 0 && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <div className="ao-kpi-label">{t('ALLOCATE TO BILLS (OPTIONAL · MULTI-BILL SPLIT)', 'تخصيص للفواتير (اختياري · تقسيم متعدد)')}</div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                          <div className="ao-kpi-label">{t('APPLIED TO OPEN BILLS (AUTO-FILLED)', 'مخصص للفواتير المفتوحة (تلقائياً)')}</div>
+                          <button
+                            type="button"
+                            className="ao-btn"
+                            style={{ padding: '2px 8px', fontSize: 11.5 }}
+                            onClick={() => setRcAllocations(computeAutoAllocations(rcAmount))}
+                          >
+                            {t('Auto-fill', 'توزيع تلقائي')}
+                          </button>
+                        </div>
                         <div style={{ display: 'grid', gap: 6, maxHeight: 170, overflowY: 'auto' }}>
-                          {bills.map(b => (
-                            <div key={b.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 10px', borderRadius: 10, border: '1px solid var(--ao-border)', background: 'var(--ao-bg-subtle)' }}>
-                              <div style={{ fontSize: 12.5 }}>
-                                <strong><bdi>{b.period ?? b.date}</bdi></strong>
-                                <span style={{ color: 'var(--ao-muted)', marginInlineStart: 6 }}><bdi>{money(b.amount)}</bdi></span>
+                          {bills.map(b => {
+                            const rem = billRemaining[b.id] ?? b.amount;
+                            return (
+                              <div key={b.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 10px', borderRadius: 10, border: '1px solid var(--ao-border)', background: 'var(--ao-bg-subtle)' }}>
+                                <div style={{ fontSize: 12.5 }}>
+                                  <strong><bdi>{b.period ?? b.date}</bdi></strong>
+                                  <span style={{ color: rem > 0 ? '#dc2626' : '#15803d', marginInlineStart: 6, fontWeight: 600 }}>
+                                    {rem > 0
+                                      ? t(`${money(rem)} owed of ${money(b.amount)}`, `متبقي ${money(rem)} من ${money(b.amount)}`)
+                                      : t('Paid', 'مسددة')}
+                                  </span>
+                                </div>
+                                <input
+                                  className="ao-input"
+                                  style={{ width: 96, height: 30, fontSize: 12 }}
+                                  placeholder="0.00"
+                                  value={rcAllocations[b.id] ?? ''}
+                                  onChange={e => setRcAllocations(prev => ({ ...prev, [b.id]: e.target.value }))}
+                                />
                               </div>
-                              <input
-                                className="ao-input"
-                                style={{ width: 96, height: 30, fontSize: 12 }}
-                                placeholder="0.00"
-                                value={rcAllocations[b.id] ?? ''}
-                                onChange={e => setRcAllocations(prev => ({ ...prev, [b.id]: e.target.value }))}
-                              />
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     )}
                     {rcMethod === 'bank' && !rcRef.trim() && (
                       <div className="ao-hint ao-hint--warn">{t('Bank transfers require a reference number.', 'التحويل البنكي يتطلب رقم مرجع.')}</div>
                     )}
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                      <input type="checkbox" checked={fundsVerified} onChange={e => setFundsVerified(e.target.checked)} />
+                      {t('I verified receipt of these funds', 'تحققت من استلام هذه الأموال')}
+                    </label>
                     <button
                       type="button"
                       className="ao-btn ao-btn-primary"
-                      disabled={busy || Number.isNaN(minor(rcAmount)) || (rcMethod === 'bank' && !rcRef.trim())}
+                      disabled={!fundsVerified || busy || Boolean(pendingOp) || Number.isNaN(minor(rcAmount)) || (rcMethod === 'bank' && !rcRef.trim())}
                       onClick={() => {
                         const amt = minor(rcAmount);
                         const allocationsPayload = Object.entries(rcAllocations)
@@ -1576,14 +2005,15 @@ export default function OwnerBillingApp({
                         void runMutation(
                           'receipt',
                           { received: rcDate, method: rcMethod, reference: rcRef.trim(), amount: amt, allocations: allocationsPayload },
-                          () => { setRcAmount(''); setRcRef(''); setRcAllocations({}); setDrawer('statement'); },
+                          () => { setFundsVerified(false); setRcMethod('cash'); setRcDate(today); setRcAmount(''); setRcRef(''); setRcAllocations({}); setDrawer('statement'); },
                         );
                       }}
                     >
-                      {t('Record receipt', 'تسجيل الإيصال')}
+                      {entered > 0 ? t(`Confirm payment · ${money(entered)}`, `تأكيد الدفع · ${money(entered)}`) : t('Record receipt', 'تسجيل الإيصال')}
                     </button>
                   </div>
-                )}
+                  );
+                })()}
 
                 {drawer === 'credit' && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -1750,6 +2180,6 @@ export default function OwnerBillingApp({
           )}
         </div>
       </OwnerDrawer>
-    </>
+    </div>
   );
 }

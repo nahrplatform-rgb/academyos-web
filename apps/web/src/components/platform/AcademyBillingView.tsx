@@ -29,6 +29,8 @@ type PrepaidQuote = {
   months: number;
   amount: number;
   revision: string;
+  start?: string;
+  end?: string;
 };
 
 type PrepaidInvoice = {
@@ -36,11 +38,14 @@ type PrepaidInvoice = {
   amount: number;
   paid: number;
   due: string;
+  start: string;
+  end: string;
   state: 'due' | 'pending' | 'paid' | 'expired' | 'superseded';
 };
 
 type PrepaidData = {
   current: string | null;
+  detail?: string | null;
   paidThrough: string | null;
   creditBalance: number;
   needsCycleInvoice: boolean;
@@ -135,7 +140,8 @@ export default function AcademyBillingView({
   const [prepaid, setPrepaid] = useState<PrepaidData | null>(null);
   const [quoteMonths, setQuoteMonths] = useState('');
   const [quote, setQuote] = useState<PrepaidQuote | null>(null);
-  const [proofDrawer, setProofDrawer] = useState<{ claim: PrepaidClaim; image: string | null; loading: boolean } | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [proofDrawer, setProofDrawer] = useState<{ claim: PrepaidClaim; invoice: PrepaidInvoice | undefined; image: string | null; loading: boolean } | null>(null);
   const [prepaidReason, setPrepaidReason] = useState('');
   const [claimId, setClaimId] = useState('');
   const [decision, setDecision] = useState<'accepted' | 'rejected'>('accepted');
@@ -175,6 +181,25 @@ export default function AcademyBillingView({
   const [exportsData, setExportsData] = useState<ExportStatusData | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
 
+  // Reset transaction-specific drafts when switching academy
+  useEffect(() => {
+    setQuoteMonths('');
+    setQuote(null);
+    setProofDrawer(null);
+    setPrepaidReason('');
+    setClaimId('');
+    setReviewReason('');
+    setVerified(false);
+    setApplyCreditId('');
+    setApplyInvoiceId('');
+    setApplyAmount('');
+    setRefundTargetId('');
+    setRefundRef('');
+    setRefundAmount('');
+    setRefundReason('');
+    setConfirmCancel(false);
+  }, [academyId]);
+
   useEffect(() => {
     let live = true;
     void Promise.all([
@@ -204,13 +229,85 @@ export default function AcademyBillingView({
   const sub = context.subscription;
   const inv = context.invoice;
   const pendingClaims = context.claims.filter(c => c.state === 'pending');
+  const availableAddons = completion?.availableAddons ?? [];
   const selectedClaim = pendingClaims.find(c => c.id === claimId) ?? null;
+
+  // Derived prepaid & access decision state (single source of truth across banner & tabs)
+  const currentPrepaidInv = prepaid?.invoices.find(i => i.id === prepaid.current) ?? null;
+  const openPrepaidInv = currentPrepaidInv && (currentPrepaidInv.state === 'due' || currentPrepaidInv.state === 'pending')
+    ? currentPrepaidInv
+    : null;
+  const pendingPrepaidClaim = prepaid?.claims.find(c => c.state === 'pending') ?? null;
+  const restricted = sub?.status === 'restricted';
+  const active = sub?.status === 'active';
+  const paidThrough = prepaid?.paidThrough ?? sub?.periodEnd ?? null;
+  const invIsPaidHistory = Boolean(inv && inv.balance === 0);
+
+  // Program quota summary for decision strip
+  const programRes = context.capacity?.resources.program;
+  const programUsed = programRes?.used ?? null;
+  const programLimit = programRes ? (programRes.effective ?? programRes.base ?? null) : null;
+  const programOver = programUsed != null && programLimit != null && programLimit > 0 ? Math.max(0, programUsed - programLimit) : 0;
+
+  const openProofReview = async (claim: PrepaidClaim) => {
+    const invoice = prepaid?.invoices.find(item => item.id === prepaid.detail) ?? currentPrepaidInv ?? prepaid?.invoices[0];
+    setPrepaidReason('');
+    setProofDrawer({ claim, invoice, image: null, loading: true });
+    try {
+      const res = await platformApi<{ image?: string }>({
+        action: 'prepaid_proof',
+        academy: academyId,
+        claim: claim.id,
+        view: 'platform',
+        operation: crypto.randomUUID(),
+      });
+      const raw = res.image?.trim() ?? '';
+      const imageSrc = !raw
+        ? null
+        : raw.startsWith('data:') || raw.startsWith('blob:') || raw.startsWith('http')
+          ? raw
+          : `data:image/jpeg;base64,${raw}`;
+      setProofDrawer(current => (current?.claim.id === claim.id ? { ...current, image: imageSrc, loading: false } : current));
+    } catch {
+      setProofDrawer(current => (current?.claim.id === claim.id ? { ...current, image: null, loading: false } : current));
+    }
+  };
+
+  const loadQuote = async (months: string) => {
+    setQuoteMonths(months);
+    setQuote(null);
+    if (!months) return;
+    setQuoteLoading(true);
+    try {
+      const res = await platformApi<{ quote: PrepaidQuote | null }>({
+        action: 'prepaid_quote',
+        academy: academyId,
+        months: Number(months),
+      });
+      setQuote(res.quote);
+    } catch {
+      setQuote(null);
+    } finally {
+      setQuoteLoading(false);
+    }
+  };
+
+  const actionGuidance: Record<string, string> = {
+    choose_plan: t('Assign a commercial plan to this academy.', 'عيّن خطة تجارية لهذه الأكاديمية.'),
+    await_start: t('Access starts on the scheduled start date.', 'يبدأ الوصول في التاريخ المحدد.'),
+    review_plan: t('Review plan terms and coverage dates.', 'راجع شروط الخطة وتواريخ التغطية.'),
+    submit_payment: t('Waiting on the Academy Owner to submit payment proof for the open invoice.', 'بانتظار إرسال مالك الأكاديمية إثبات الدفع للفاتورة المفتوحة.'),
+    renew_plan: t('Paid coverage has ended. Issue a prepaid invoice for the next term; access returns after settlement.', 'انتهت فترة التغطية المدفوعة. أصدر فاتورة مسبقة الدفع للمدة التالية؛ يعود الوصول بعد التسوية.'),
+    access_until_paid_through: t('Access continues through the paid coverage date.', 'يستمر الوصول حتى نهاية تاريخ التغطية المدفوعة.'),
+    none: t('No action needed right now.', 'لا يلزم اتخاذ إجراء حالياً.'),
+  };
+  const nextAction = context.commercialStatus?.nextAction;
 
   const tabs: [BillingTab, string][] = [
     ['plan', t('Plan & subscription', 'الخطة والاشتراك')],
-    ['invoices', t('Billing & invoices', 'الفواتير والمسبق')],
+    ['invoices', pendingPrepaidClaim ? t('Billing & invoices (1 proof)', 'الفواتير (1 إثبات)') : t('Billing & invoices', 'الفواتير والمسبق')],
     ['payments', t('Payments & credits', 'الدفع والأرصدة')],
-    ['usage', t('Usage & quotas', 'الاستخدام والحصص')],
+    ['usage', programOver > 0 ? t(`Usage & quotas (+${programOver} over)`, `الحصص (+${programOver} فوق الحد)`) : t('Usage & quotas', 'الاستخدام والحصص')],
     ['settings', t('Settings & data', 'الإعدادات والبيانات')],
   ];
 
@@ -222,8 +319,50 @@ export default function AcademyBillingView({
     storage: t('Storage', 'التخزين'),
   };
 
+  // Eligible records for dropdowns (no raw UUID guessing!)
+  const availableCredits = academyFinance?.availableCredits ?? [];
+  const hasCredit = (academyFinance?.unappliedCreditRemaining ?? 0) > 0 || availableCredits.length > 0;
+  const openInvoicesForCredit: { id: string; label: string; balance: number }[] = [];
+  if (openPrepaidInv) {
+    const bal = Math.max(0, openPrepaidInv.amount - openPrepaidInv.paid);
+    if (bal > 0) {
+      openInvoicesForCredit.push({
+        id: openPrepaidInv.id,
+        label: `${t('Prepaid', 'مسبق')} · ${openPrepaidInv.start}–${openPrepaidInv.end} · ${formatMoney(bal)} ${unit}`,
+        balance: bal,
+      });
+    }
+  }
+  if (inv && inv.balance > 0 && !openInvoicesForCredit.some(x => x.id === inv.id)) {
+    openInvoicesForCredit.push({
+      id: inv.id,
+      label: `${t('Invoice', 'فاتورة')} · ${inv.due} · ${formatMoney(inv.balance)} ${unit}`,
+      balance: inv.balance,
+    });
+  }
+
+  const refundableInvoices: { id: string; label: string; paid: number }[] = [];
+  for (const pi of prepaid?.invoices ?? []) {
+    if (pi.paid > 0) {
+      refundableInvoices.push({
+        id: pi.id,
+        label: `${t('Prepaid', 'مسبق')} · ${pi.start}–${pi.end} · ${t('Paid', 'مدفوع')} ${formatMoney(pi.paid)} ${unit}`,
+        paid: pi.paid,
+      });
+    }
+  }
+  if (inv && inv.paid > 0 && !refundableInvoices.some(x => x.id === inv.id)) {
+    refundableInvoices.push({
+      id: inv.id,
+      label: `${t('Invoice', 'فاتورة')} · ${inv.due} · ${t('Paid', 'مدفوع')} ${formatMoney(inv.paid)} ${unit}`,
+      paid: inv.paid,
+    });
+  }
+
+  const reviewInvoice = proofDrawer?.invoice;
+
   return (
-    <>
+    <div style={{ display: 'grid', gap: 18 }}>
       <header className="po-header">
         <div className="po-header-copy">
           <button type="button" className="po-btn po-btn--sm" style={{ justifySelf: 'start', marginBottom: 6 }} onClick={onBack}>
@@ -236,7 +375,7 @@ export default function AcademyBillingView({
             </span>
           </div>
           <p className="po-subtitle">
-            {t('Plan terms, prepaid & postpaid invoices, credits, quotas and data governance.', 'شروط الخطة والفواتير والأرصدة والحصص وحوكمة البيانات.')}
+            {t('Subscription access, prepaid billing, credits, quotas, and data governance.', 'وصول الاشتراك والفوترة المسبقة والأرصدة والحصص وحوكمة البيانات.')}
           </p>
         </div>
 
@@ -255,6 +394,111 @@ export default function AcademyBillingView({
         </div>
       </header>
 
+      {/* PLAIN-LANGUAGE ACCESS & COVERAGE DECISION CARD */}
+      {sub && (
+        <section className="po-panel" aria-label={t('Academy access decision', 'قرار وصول الأكاديمية')}>
+          <div className="po-panel-head" style={{ alignItems: 'flex-start' }}>
+            <div>
+              <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                {pendingPrepaidClaim
+                  ? t('Payment proof awaiting review · Registration restricted', 'إثبات دفع بانتظار المراجعة · التسجيل مقيّد')
+                  : restricted && openPrepaidInv
+                    ? t('Prepaid invoice open · Registration restricted', 'فاتورة مسبقة مفتوحة · التسجيل مقيّد')
+                    : restricted
+                      ? t(`Restricted · Paid coverage ended ${paidThrough ?? ''}`.trim(), `مقيّد · انتهت التغطية المدفوعة ${paidThrough ?? ''}`.trim())
+                      : active
+                        ? t(`Active · Paid through ${paidThrough ?? '—'}`, `نشط · مدفوع حتى ${paidThrough ?? '—'}`)
+                        : t(`Subscription status: ${labels[sub.status] ?? sub.status}`, `حالة الاشتراك: ${labels[sub.status] ?? sub.status}`)}
+              </h2>
+              <p style={{ marginTop: 4 }}>
+                {pendingPrepaidClaim
+                  ? t(
+                      `Transfer proof (${formatMoney(pendingPrepaidClaim.amount)} ${unit}) is waiting for Platform Owner approval. Registration stays restricted until settled.`,
+                      `إثبات التحويل (${formatMoney(pendingPrepaidClaim.amount)} ${unit}) بانتظار موافقة مالك المنصة. يبقى التسجيل مقيّداً حتى التسوية.`,
+                    )
+                  : restricted && openPrepaidInv
+                    ? t(
+                        `Invoice for ${openPrepaidInv.start} – ${openPrepaidInv.end} is open (${formatMoney(Math.max(0, openPrepaidInv.amount - openPrepaidInv.paid))} ${unit} due). Next step: Academy Owner submits transfer proof.`,
+                        `الفاتورة للفترة ${openPrepaidInv.start} – ${openPrepaidInv.end} مفتوحة (${formatMoney(Math.max(0, openPrepaidInv.amount - openPrepaidInv.paid))} ${unit} مستحق). الخطوة التالية: يرسل مالك الأكاديمية إثبات التحويل.`,
+                      )
+                    : restricted
+                      ? t(
+                          `${invIsPaidHistory ? 'The last invoice was paid in full. ' : ''}There is no open prepaid invoice. Review a prepaid quote to issue the next term; registration returns after settlement.`,
+                          `${invIsPaidHistory ? 'تم سداد الفاتورة السابقة بالكامل. ' : ''}لا توجد فاتورة دفع مسبق مفتوحة حالياً. راجع عرض المدة لإصدار فاتورة جديدة؛ يعود التسجيل بعد التسوية.`,
+                        )
+                      : t(
+                          'Registration is permitted under this subscription, subject to academy roles and separate resource quotas.',
+                          'التسجيل متاح بموجب هذا الاشتراك، وفق صلاحيات الأكاديمية وحدود الحصص المنفصلة.',
+                        )}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {pendingPrepaidClaim ? (
+                <button type="button" className="po-btn po-btn--primary" onClick={() => void openProofReview(pendingPrepaidClaim)}>
+                  {t('Inspect & decide proof', 'معاينة الإثبات واتخاذ قرار')}
+                </button>
+              ) : restricted && tab !== 'invoices' ? (
+                <button type="button" className="po-btn po-btn--primary" onClick={() => onTabChange('invoices')}>
+                  {openPrepaidInv ? t('View open invoice', 'عرض الفاتورة المفتوحة') : t('Preview prepaid quote', 'معاينة عرض الدفع المسبق')}
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="po-panel-body">
+            <div className="po-kv-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+              <div className="po-kv">
+                <div className="po-kv-label">{t('Access today', 'الوصول اليوم')}</div>
+                <div className="po-kv-value">{labels[sub.status] ?? sub.status}</div>
+                <div className="po-row-sub">
+                  {restricted
+                    ? t('New registrations blocked', 'التسجيلات الجديدة متوقفة')
+                    : t('Operating normally', 'يعمل بشكل طبيعي')}
+                </div>
+              </div>
+              <div className="po-kv">
+                <div className="po-kv-label">{invIsPaidHistory ? t('Last paid invoice', 'آخر فاتورة مسددة') : t('Coverage period', 'فترة التغطية')}</div>
+                <div className="po-kv-value">
+                  {inv ? <><bdi>{formatMoney(inv.amount)}</bdi> {unit}</> : <bdi>{sub.periodStart} → {sub.periodEnd}</bdi>}
+                </div>
+                <div className="po-row-sub">
+                  <bdi>{sub.periodStart} → {sub.periodEnd}</bdi>
+                  {invIsPaidHistory ? ` · ${t('Paid in full', 'مسددة بالكامل')}` : ''}
+                </div>
+              </div>
+              <div className="po-kv">
+                <div className="po-kv-label">{t('Next obligation', 'الالتزام التالي')}</div>
+                <div className="po-kv-value">
+                  {openPrepaidInv
+                    ? <><bdi>{formatMoney(Math.max(0, openPrepaidInv.amount - openPrepaidInv.paid))}</bdi> {unit}</>
+                    : t('No open invoice', 'لا توجد فاتورة مفتوحة')}
+                </div>
+                <div className="po-row-sub">
+                  {openPrepaidInv
+                    ? <>{t('Due', 'الاستحقاق')}: <bdi>{openPrepaidInv.due}</bdi></>
+                    : t('Issue next prepaid term to renew', 'أصدر مدة مسبقة جديدة للتجديد')}
+                </div>
+              </div>
+              <div className="po-kv">
+                <div className="po-kv-label">{t('Program quota (separate)', 'حصة البرامج (منفصلة)')}</div>
+                <div className="po-kv-value">
+                  {programUsed != null && programLimit != null
+                    ? <><bdi>{programUsed}/{programLimit}</bdi>{programOver > 0 ? <span style={{ color: 'var(--po-bad, #dc2626)', marginInlineStart: 6, fontSize: '0.82rem' }}>+{programOver} {t('over', 'فوق الحد')}</span> : null}</>
+                    : '—'}
+                </div>
+                <div className="po-row-sub">
+                  {programOver > 0
+                    ? t('Quota overage is separate from billing', 'تجاوز الحصة منفصل عن حالة الدفع')
+                    : t('Within plan limit', 'ضمن حد الخطة')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* NATIVE HORIZONTAL APEX TABS */}
       <div className="po-tabs" role="tablist" aria-label={t('Academy billing sections', 'أقسام فوترة الأكاديمية')}>
         {tabs.map(([key, label]) => (
           <button key={key} type="button" role="tab" className="po-tab" aria-selected={tab === key} onClick={() => onTabChange(key)}>
@@ -296,7 +540,7 @@ export default function AcademyBillingView({
           ) : (
             <div className="po-hero-card">
               <div className="po-hero-top">
-                <span>{t('Current plan', 'الخطة الحالية')}</span>
+                <span>{t('Assigned plan', 'الخطة المعيّنة')}</span>
                 <span className="po-hero-badge">{t('Version', 'الإصدار')} {sub.planVersion}</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 14 }}>
@@ -306,29 +550,43 @@ export default function AcademyBillingView({
                   <div className="po-hero-meta">{unit}</div>
                 </div>
                 <div>
-                  <div className="po-hero-top">{t('Balance due', 'الرصيد المستحق')}</div>
-                  <div className="po-hero-value"><bdi>{inv ? formatMoney(inv.balance) : '0.00'}</bdi></div>
-                  <div className="po-hero-meta">{t('Due', 'الاستحقاق')}: <bdi>{sub.due}</bdi></div>
+                  <div className="po-hero-top">{t('Open invoice balance', 'الرصيد المفتوح')}</div>
+                  <div className="po-hero-value">
+                    <bdi>{openPrepaidInv ? formatMoney(Math.max(0, openPrepaidInv.amount - openPrepaidInv.paid)) : (inv ? formatMoney(inv.balance) : '0.00')}</bdi>
+                  </div>
+                  <div className="po-hero-meta">
+                    {openPrepaidInv
+                      ? <>{t('Due', 'الاستحقاق')}: <bdi>{openPrepaidInv.due}</bdi></>
+                      : invIsPaidHistory
+                        ? t('Last invoice settled', 'آخر فاتورة مسددة')
+                        : <>{t('Due', 'الاستحقاق')}: <bdi>{sub.due}</bdi></>}
+                  </div>
                 </div>
                 <div>
-                  <div className="po-hero-top">{t('Coverage', 'الفترة')}</div>
+                  <div className="po-hero-top">{t('Coverage dates', 'تواريخ التغطية')}</div>
                   <div style={{ fontSize: '0.95rem', fontWeight: 700, marginTop: 6 }}><bdi>{sub.periodStart} → {sub.periodEnd}</bdi></div>
                   <div className="po-hero-meta">{t('Grace ends', 'نهاية السماح')}: <bdi>{sub.graceEnd}</bdi></div>
                 </div>
               </div>
-              {context.commercialStatus?.nextAction && (
+              {nextAction && (
                 <div style={{ borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 10, fontSize: 12.5, color: '#cbd5e1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <span>{t('Next step', 'الخطوة التالية')}: {context.commercialStatus.nextAction}</span>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    {!context.prepaidAvailable && (
-                      <button type="button" className="po-btn po-btn--sm" disabled={!allowed} onClick={() => void onCommand('issue', { subscription: sub.id })}>
-                        {t('Issue invoice', 'إصدار فاتورة')}
+                  <span>{t('Next step', 'الخطوة التالية')}: {actionGuidance[nextAction] ?? t('Review plan and billing details.', 'راجع تفاصيل الخطة والفوترة.')}</span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {context.prepaidAvailable ? (
+                      <button type="button" className="po-btn po-btn--sm" onClick={() => onTabChange('invoices')}>
+                        {t('Manage prepaid term →', 'إدارة الدفع المسبق ←')}
                       </button>
-                    )}
-                    {completion?.renewal?.ready && (
-                      <button type="button" className="po-btn po-btn--sm" disabled={!allowed} onClick={() => void onCommand('renew', {})}>
-                        {t('Renew subscription', 'تجديد الاشتراك')}
-                      </button>
+                    ) : (
+                      <>
+                        <button type="button" className="po-btn po-btn--sm" disabled={!allowed} onClick={() => void onCommand('issue', { subscription: sub.id })}>
+                          {t('Issue invoice', 'إصدار فاتورة')}
+                        </button>
+                        {completion?.renewal?.ready && (
+                          <button type="button" className="po-btn po-btn--sm" disabled={!allowed} onClick={() => void onCommand('renew', {})}>
+                            {t('Renew subscription', 'تجديد الاشتراك')}
+                          </button>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -339,7 +597,12 @@ export default function AcademyBillingView({
           {sub && (
             <div className="po-split-even">
               <section className="po-panel">
-                <div className="po-panel-head"><h2>{t('Plan changes', 'تغييرات الخطة')}</h2></div>
+                <div className="po-panel-head">
+                  <div>
+                    <h2>{t('Plan change proposals', 'مقترحات تغيير الخطة')}</h2>
+                    <p>{t('Proposals require Academy Owner acceptance before taking effect.', 'تتطلب المقترحات موافقة مالك الأكاديمية قبل السريان.')}</p>
+                  </div>
+                </div>
                 <div className="po-panel-body">
                   {planChanges?.requests.map(ch => (
                     <div key={ch.id} className="po-kv">
@@ -420,13 +683,13 @@ export default function AcademyBillingView({
                     ))}
                   </div>
                 )}
-                {completion.availableAddons.length > 0 && (
+                {availableAddons.length > 0 && (
                   <div className="po-form-grid" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 12 }}>
                     <label>
                       {t('Available add-on', 'إضافة متاحة')}
                       <select className="po-select" value={addonCode} disabled={!allowed} onChange={e => setAddonCode(e.target.value)}>
                         <option value="">{t('Select add-on', 'اختر إضافة')}</option>
-                        {completion.availableAddons.map(a => (
+                        {availableAddons.map(a => (
                           <option key={a.code} value={a.code}>{a.name} · {formatMoney(a.unitPrice)}</option>
                         ))}
                       </select>
@@ -458,15 +721,19 @@ export default function AcademyBillingView({
         </div>
       )}
 
-      {/* TAB 2: BILLING & INVOICES (100% native .po-*!) */}
+      {/* TAB 2: BILLING & INVOICES */}
       {tab === 'invoices' && (
         <div style={{ display: 'grid', gap: 18 }}>
           {context.prepaidAvailable && (
             <section className="po-panel">
               <div className="po-panel-head">
                 <div>
-                  <h2>{t('Prepaid billing', 'الفوترة مسبقة الدفع')}</h2>
-                  <p>{t('Prepaid cycle status and open prepaid invoice.', 'حالة دورة الدفع المسبق والفاتورة المفتوحة.')}</p>
+                  <h2>{t('Prepaid term & open obligation', 'الدفع المسبق والالتزام المفتوح')}</h2>
+                  <p>
+                    {openPrepaidInv
+                      ? t('An open prepaid invoice exists. Registration returns once transfer proof is accepted and settled.', 'توجد فاتورة مسبقة مفتوحة. يعود التسجيل بعد قبول إثبات التحويل وتسويته.')
+                      : t('No prepaid invoice is open. Preview a term quote below or let the Academy Owner issue one from Platform Plan.', 'لا توجد فاتورة مسبقة مفتوحة. عاين عرض المدة أدناه أو يتيح مالك الأكاديمية إصدارها من خطة المنصة.')}
+                  </p>
                 </div>
                 {prepaid?.needsCycleInvoice && (
                   <button type="button" className="po-btn po-btn--primary po-btn--sm" disabled={!allowed} onClick={() => void onCommand('prepaid_cycle', { view: 'platform' })}>
@@ -474,95 +741,104 @@ export default function AcademyBillingView({
                   </button>
                 )}
               </div>
-              <div className="po-panel-body">
-                <div className="po-form-grid">
-                  <label>
-                    {t('Prepaid term quote', 'عرض الدفع المسبق')}
-                    <select
-                      className="po-select"
-                      value={quoteMonths}
-                      disabled={!allowed}
-                      onChange={async e => {
-                        const val = e.target.value;
-                        setQuoteMonths(val);
-                        setQuote(null);
-                        if (!val) return;
-                        try {
-                          const res = await platformApi<{ quote: PrepaidQuote | null }>({ action: 'prepaid_quote', academy: academyId, months: Number(val) });
-                          setQuote(res.quote);
-                        } catch {
-                          setQuote(null);
-                        }
-                      }}
-                    >
-                      <option value="">{t('Select term (months)', 'اختر المدة (أشهر)')}</option>
-                      <option value="3">3 {t('months', 'أشهر')}</option>
-                      <option value="6">6 {t('months', 'أشهر')}</option>
-                      <option value="12">12 {t('months', 'شهراً')}</option>
-                    </select>
-                  </label>
-                  {quote && (
+              <div className="po-panel-body" style={{ display: 'grid', gap: 14 }}>
+                {/* Open prepaid invoice OR quote preview */}
+                {openPrepaidInv ? (
+                  <div className="po-kv-grid">
                     <div className="po-kv">
-                      <div className="po-kv-label">{t('Quoted total', 'إجمالي العرض')}</div>
-                      <div className="po-kv-value"><bdi>{formatMoney(quote.amount)}</bdi> {unit}</div>
+                      <div className="po-kv-label">{t('Open prepaid invoice', 'فاتورة مسبقة مفتوحة')}</div>
+                      <div className="po-kv-value"><bdi>{formatMoney(openPrepaidInv.amount)}</bdi> {unit}</div>
+                      <div className="po-row-sub"><bdi>{openPrepaidInv.start} → {openPrepaidInv.end}</bdi></div>
                     </div>
-                  )}
-                  {quote && (
-                    <button
-                      type="button"
-                      className="po-btn po-btn--primary"
-                      disabled={!allowed}
-                      onClick={async () => {
-                        const ok = await onCommand('prepaid_issue', { months: quote.months, revision: quote.revision });
-                        if (ok) { setQuoteMonths(''); setQuote(null); }
-                      }}
-                    >
-                      {t('Issue prepaid invoice', 'إصدار فاتورة مسبقة')}
-                    </button>
-                  )}
-                </div>
-
-                {(() => {
-                  const activePrepaidInv = prepaid?.invoices?.find(i => i.id === prepaid.current) ?? prepaid?.invoices?.[0] ?? null;
-                  if (!activePrepaidInv) {
-                    return <div className="po-row-sub">{t('No open prepaid invoice right now.', 'لا توجد فاتورة دفع مسبق مفتوحة حالياً.')}</div>;
-                  }
-                  const bal = Math.max(0, activePrepaidInv.amount - activePrepaidInv.paid);
-                  return (
-                    <div className="po-kv-grid">
-                      <div className="po-kv"><div className="po-kv-label">{t('Prepaid invoice', 'فاتورة مسبقة')}</div><div className="po-kv-value"><bdi>{formatMoney(activePrepaidInv.amount)}</bdi> {unit}</div></div>
-                      <div className="po-kv"><div className="po-kv-label">{t('Balance', 'المتبقي')}</div><div className="po-kv-value"><bdi>{formatMoney(bal)}</bdi> {unit}</div></div>
-                      <div className="po-kv"><div className="po-kv-label">{t('Due', 'الاستحقاق')}</div><div className="po-kv-value"><bdi>{activePrepaidInv.due}</bdi></div></div>
-                      <div className="po-kv"><div className="po-kv-label">{t('Credit balance', 'رصيد الائتمان')}</div><div className="po-kv-value"><bdi>{formatMoney(prepaid?.creditBalance ?? 0)}</bdi> {unit}</div></div>
+                    <div className="po-kv">
+                      <div className="po-kv-label">{t('Balance due', 'المتبقي')}</div>
+                      <div className="po-kv-value"><bdi>{formatMoney(Math.max(0, openPrepaidInv.amount - openPrepaidInv.paid))}</bdi> {unit}</div>
+                      <div className="po-row-sub">{labels[openPrepaidInv.state] ?? openPrepaidInv.state}</div>
                     </div>
-                  );
-                })()}
+                    <div className="po-kv">
+                      <div className="po-kv-label">{t('Due date', 'الاستحقاق')}</div>
+                      <div className="po-kv-value"><bdi>{openPrepaidInv.due}</bdi></div>
+                    </div>
+                    <div className="po-kv">
+                      <div className="po-kv-label">{t('Credit balance', 'رصيد الائتمان')}</div>
+                      <div className="po-kv-value"><bdi>{formatMoney(prepaid?.creditBalance ?? 0)}</bdi> {unit}</div>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gap: 12 }}>
+                    <div className="po-form-grid">
+                      <label>
+                        {t('Preview prepaid term', 'معاينة مدة الدفع المسبق')}
+                        <select
+                          className="po-select"
+                          value={quoteMonths}
+                          disabled={!allowed}
+                          onChange={e => void loadQuote(e.target.value)}
+                        >
+                          <option value="">{t('Select term (months)', 'اختر المدة (أشهر)')}</option>
+                          {[1, 3, 6, 12].map(m => (
+                            <option key={m} value={String(m)}>
+                              {m === 1 ? t('1 month', 'شهر واحد') : `${m} ${t('months', 'أشهر')}`}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      {quoteLoading && (
+                        <div className="po-row-sub" style={{ alignSelf: 'end', paddingBottom: 8 }}>
+                          {t('Calculating quote…', 'جارٍ حساب العرض…')}
+                        </div>
+                      )}
+                      {quote && (
+                        <div className="po-kv">
+                          <div className="po-kv-label">{t('Quoted total & coverage', 'إجمالي العرض والتغطية')}</div>
+                          <div className="po-kv-value"><bdi>{formatMoney(quote.amount)}</bdi> {unit}</div>
+                          {quote.start && quote.end && (
+                            <div className="po-row-sub"><bdi>{quote.start} → {quote.end}</bdi></div>
+                          )}
+                        </div>
+                      )}
+                      {quote && (
+                        <button
+                          type="button"
+                          className="po-btn po-btn--primary"
+                          disabled={!allowed}
+                          onClick={async () => {
+                            const ok = await onCommand('prepaid_issue', { months: quote.months, revision: quote.revision });
+                            if (ok) { setQuoteMonths(''); setQuote(null); }
+                          }}
+                        >
+                          {t('Issue prepaid invoice', 'إصدار فاتورة مسبقة')}
+                        </button>
+                      )}
+                    </div>
+                    {quote && (
+                      <div className="po-row-sub">
+                        {t(
+                          'Issuing creates a payment obligation for the quoted period. Registration remains restricted until transfer proof is submitted and settled.',
+                          'يُنشئ الإصدار التزاماً مالياً للفترة المعروضة. يبقى التسجيل مقيّداً حتى إرسال إثبات التحويل وتسويته.',
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
+                {/* Submitted prepaid proofs */}
                 {prepaid?.claims && prepaid.claims.length > 0 && (
-                  <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
+                  <div className="po-list" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 10 }}>
+                    <div className="po-kv-label" style={{ marginBottom: 6 }}>{t('Submitted prepaid proofs', 'إثباتات الدفع المسبق المرسلة')}</div>
                     {prepaid.claims.map(c => (
                       <div key={c.id} className="po-list-row" style={{ paddingInline: 0 }}>
                         <div>
                           <div className="po-row-title"><bdi>{formatMoney(c.amount)}</bdi> {unit} · <bdi>{c.reference}</bdi></div>
-                          <div className="po-row-sub">{t('Transferred', 'تاريخ التحويل')}: <bdi>{c.transferredOn}</bdi></div>
+                          <div className="po-row-sub">
+                            {t('Transferred', 'تاريخ التحويل')}: <bdi>{c.transferredOn}</bdi>
+                            {c.reason ? ` · ${c.reason}` : ''}
+                          </div>
                         </div>
                         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
                           <span className={`po-status-pill po-status-pill--${statusTone(c.state)}`}>{labels[c.state] ?? c.state}</span>
-                          <button
-                            type="button"
-                            className="po-btn po-btn--sm"
-                            onClick={async () => {
-                              setPrepaidReason('');
-                              setProofDrawer({ claim: c, image: null, loading: true });
-                              try {
-                                const res = await platformApi<{ image?: string }>({ action: 'prepaid_proof', academy: academyId, claim: c.id, view: 'platform', operation: crypto.randomUUID() });
-                                setProofDrawer({ claim: c, image: res.image ?? null, loading: false });
-                              } catch {
-                                setProofDrawer({ claim: c, image: null, loading: false });
-                              }
-                            }}
-                          >
-                            {t('Inspect / Review', 'معاينة ومراجعة')}
+                          <button type="button" className={`po-btn po-btn--sm${c.state === 'pending' ? ' po-btn--primary' : ''}`} onClick={() => void openProofReview(c)}>
+                            {c.state === 'pending' ? t('Inspect & decide', 'معاينة واتخاذ قرار') : t('View proof', 'عرض الإثبات')}
                           </button>
                           {c.proofStatus === 'expired' && (
                             <button type="button" className="po-btn po-btn--danger po-btn--sm" disabled={!allowed} onClick={() => void onCommand('prepaid_purge_proof', { claim: c.id })}>
@@ -578,12 +854,26 @@ export default function AcademyBillingView({
             </section>
           )}
 
+          {/* Clearly labeled Paid History vs Open Invoice */}
           <section className="po-panel">
             <div className="po-panel-head">
               <div>
-                <h2>{t('Current invoice & payment claims', 'الفاتورة الحالية وطلبات الدفع')}</h2>
-                <p>{t('Review submitted bank transfer proofs and confirm settlement.', 'راجع إثباتات التحويل البنكي وأكّد التسوية.')}</p>
+                <h2>
+                  {invIsPaidHistory
+                    ? t('Last paid invoice (history)', 'آخر فاتورة مسددة (سجل تاريخي)')
+                    : t('Invoice & payment claims', 'الفاتورة وطلبات الدفع')}
+                </h2>
+                <p>
+                  {invIsPaidHistory
+                    ? t('Settled in full for its previous period. This paid invoice does not grant coverage after its end date.', 'مسددة بالكامل لفترتها السابقة. لا تمنح هذه الفاتورة تغطية بعد تاريخ انتهائها.')
+                    : t('Review submitted bank transfer proofs and confirm settlement.', 'راجع إثباتات التحويل البنكي وأكّد التسوية.')}
+                </p>
               </div>
+              {inv && (
+                <span className={`po-status-pill po-status-pill--${invIsPaidHistory ? 'ok' : 'warn'}`}>
+                  {invIsPaidHistory ? t('Paid in full', 'مسددة بالكامل') : t('Open balance', 'رصيد مفتوح')}
+                </span>
+              )}
             </div>
             <div className="po-panel-body">
               {inv ? (
@@ -594,11 +884,11 @@ export default function AcademyBillingView({
                   <div className="po-kv"><div className="po-kv-label">{t('Due date', 'الاستحقاق')}</div><div className="po-kv-value"><bdi>{inv.due}</bdi></div></div>
                 </div>
               ) : (
-                <div className="po-row-sub">{t('No active invoice for this academy.', 'لا توجد فاتورة نشطة لهذه الأكاديمية.')}</div>
+                <div className="po-row-sub">{t('No invoice recorded for this academy yet.', 'لا توجد فاتورة مسجلة لهذه الأكاديمية بعد.')}</div>
               )}
 
               {context.claims.length > 0 && (
-                <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
+                <div className="po-list" style={{ borderTop: '1px solid var(--po-border)', marginTop: 12 }}>
                   {context.claims.map(c => (
                     <div key={c.id} className="po-list-row" style={{ paddingInline: 0 }}>
                       <div>
@@ -612,7 +902,7 @@ export default function AcademyBillingView({
               )}
 
               {pendingClaims.length > 0 && (
-                <div className="po-form-grid" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 14 }}>
+                <div className="po-form-grid" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 14, marginTop: 12 }}>
                   <label>
                     {t('Claim to review', 'الطلب المراد مراجعته')}
                     <select className="po-select" value={claimId} disabled={!allowed} onChange={e => { setClaimId(e.target.value); setVerified(false); }}>
@@ -628,7 +918,7 @@ export default function AcademyBillingView({
                     </select>
                   </label>
                   <label>
-                    {t('Review reason', 'سبب المراجعة')}
+                    {t('Review reason (required)', 'سبب المراجعة (مطلوب)')}
                     <input className="po-input" value={reviewReason} maxLength={300} disabled={!allowed} onChange={e => setReviewReason(e.target.value)} />
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -652,13 +942,18 @@ export default function AcademyBillingView({
         </div>
       )}
 
-      {/* TAB 3: PAYMENTS & CREDITS (100% native .po-*!) */}
+      {/* TAB 3: PAYMENTS & CREDITS (Zero raw UUID guessing!) */}
       {tab === 'payments' && (
         <div style={{ display: 'grid', gap: 18 }}>
           <div className="po-split-even">
             <section className="po-panel">
-              <div className="po-panel-head"><h2>{t('Credits & manual refunds', 'الأرصدة والاستردادات اليدوية')}</h2></div>
-              <div className="po-panel-body">
+              <div className="po-panel-head">
+                <div>
+                  <h2>{t('Credits & manual refunds', 'الأرصدة والاستردادات اليدوية')}</h2>
+                  <p>{t('Allocate available credit to an open invoice or record an external refund.', 'خصّص الرصيد المتاح لفاتورة مفتوحة أو سجّل استرداداً خارجياً.')}</p>
+                </div>
+              </div>
+              <div className="po-panel-body" style={{ display: 'grid', gap: 14 }}>
                 <div className="po-kv-grid">
                   <div className="po-kv">
                     <div className="po-kv-label">{t('Unapplied credit', 'الرصيد غير المخصص')}</div>
@@ -669,31 +964,82 @@ export default function AcademyBillingView({
                     <div className="po-kv-value"><bdi>{formatMoney(academyFinance?.refundedTotal ?? 0)}</bdi> {unit}</div>
                   </div>
                 </div>
-                {academyFinance?.availableCredits && academyFinance.availableCredits.length > 0 && (
-                  <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
-                    {academyFinance.availableCredits.map(cr => (
-                      <div key={cr.settlementId} className="po-list-row" style={{ paddingInline: 0 }}>
-                        <div>
-                          <div className="po-row-title"><bdi>{formatMoney(cr.remainingAmount)}</bdi> {unit}</div>
-                          <div className="po-row-sub"><bdi>{cr.settlementId}</bdi></div>
-                        </div>
-                        <button
-                          type="button"
-                          className="po-btn po-btn--sm"
-                          onClick={() => {
-                            setApplyCreditId(cr.settlementId);
-                            setApplyAmount((cr.remainingAmount / 100).toFixed(2));
-                            if (inv?.id) setApplyInvoiceId(inv.id);
+
+                {/* Apply credit — only show form when credit actually exists! */}
+                <div style={{ borderTop: '1px solid var(--po-border)', paddingTop: 12 }}>
+                  <div className="po-kv-label" style={{ marginBottom: 8 }}>{t('Apply available credit', 'تطبيق الرصيد المتاح')}</div>
+                  {!hasCredit ? (
+                    <div className="po-row-sub">
+                      {t('No unapplied credit is available for this academy right now.', 'لا يوجد رصيد غير مخصص متاح لهذه الأكاديمية حالياً.')}
+                    </div>
+                  ) : openInvoicesForCredit.length === 0 ? (
+                    <div className="po-row-sub">
+                      {t('Credit is available, but there is no open invoice with a remaining balance to apply it to.', 'يوجد رصيد متاح، لكن لا توجد فاتورة مفتوحة برصيد متبقٍ لتطبيقه عليها.')}
+                    </div>
+                  ) : (
+                    <div className="po-form-grid">
+                      <label>
+                        {t('Credit source', 'مصدر الرصيد')}
+                        <select
+                          className="po-select"
+                          value={applyCreditId}
+                          disabled={!allowed}
+                          onChange={e => {
+                            const id = e.target.value;
+                            setApplyCreditId(id);
+                            const found = availableCredits.find(c => c.settlementId === id);
+                            if (found) setApplyAmount((found.remainingAmount / 100).toFixed(2));
                           }}
                         >
-                          {t('Use credit', 'استخدام')}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                          <option value="">{t('Select available credit', 'اختر الرصيد المتاح')}</option>
+                          {availableCredits.map(cr => (
+                            <option key={cr.settlementId} value={cr.settlementId}>
+                              {formatMoney(cr.remainingAmount)} {unit} · {cr.createdAt.slice(0, 10)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t('Target open invoice', 'الفاتورة المفتوحة المستهدفة')}
+                        <select
+                          className="po-select"
+                          value={applyInvoiceId}
+                          disabled={!allowed}
+                          onChange={e => setApplyInvoiceId(e.target.value)}
+                        >
+                          <option value="">{t('Select open invoice', 'اختر فاتورة مفتوحة')}</option>
+                          {openInvoicesForCredit.map(oi => (
+                            <option key={oi.id} value={oi.id}>{oi.label}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t('Amount to apply', 'المبلغ المراد تطبيقه')}
+                        <input className="po-input" type="number" min="0.01" step="0.01" value={applyAmount} disabled={!allowed} onChange={e => setApplyAmount(e.target.value)} />
+                      </label>
+                      <button
+                        type="button"
+                        className="po-btn po-btn--primary"
+                        disabled={!allowed || !applyCreditId || !applyInvoiceId || !applyAmount}
+                        onClick={async () => {
+                          const ok = await onCommand('prepaid_apply_credit', {
+                            creditSettlementId: applyCreditId,
+                            targetInvoiceId: applyInvoiceId,
+                            amount: Math.round(Number(applyAmount) * 100),
+                          });
+                          if (ok) { setApplyCreditId(''); setApplyInvoiceId(''); setApplyAmount(''); }
+                        }}
+                      >
+                        {t('Apply credit', 'تطبيق الرصيد')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Recorded refunds history */}
                 {academyFinance?.refunds && academyFinance.refunds.length > 0 && (
-                  <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
+                  <div className="po-list" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 10 }}>
+                    <div className="po-kv-label" style={{ marginBottom: 6 }}>{t('Recorded refunds', 'الاستردادات المسجلة')}</div>
                     {academyFinance.refunds.map(rf => (
                       <div key={rf.id} className="po-list-row" style={{ paddingInline: 0 }}>
                         <div>
@@ -705,48 +1051,41 @@ export default function AcademyBillingView({
                     ))}
                   </div>
                 )}
-                <div className="po-form-grid" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 12 }}>
-                  <label>
-                    {t('Apply credit (Settlement ID)', 'تطبيق رصيد (معرّف التسوية)')}
-                    <input className="po-input" value={applyCreditId} disabled={!allowed} onChange={e => setApplyCreditId(e.target.value)} placeholder="UUID" />
-                  </label>
-                  <label>
-                    {t('Target invoice ID', 'معرّف الفاتورة')}
-                    <input className="po-input" value={applyInvoiceId} disabled={!allowed} onChange={e => setApplyInvoiceId(e.target.value)} placeholder={inv?.id ?? 'UUID'} />
-                  </label>
-                  <label>
-                    {t('Amount', 'المبلغ')}
-                    <input className="po-input" type="number" min="0.01" step="0.01" value={applyAmount} disabled={!allowed} onChange={e => setApplyAmount(e.target.value)} />
-                  </label>
-                  <button
-                    type="button"
-                    className="po-btn po-btn--primary"
-                    disabled={!allowed || !applyCreditId.trim() || !applyInvoiceId.trim() || !applyAmount}
-                    onClick={async () => {
-                      const ok = await onCommand('prepaid_apply_credit', {
-                        creditSettlementId: applyCreditId.trim(),
-                        targetInvoiceId: applyInvoiceId.trim(),
-                        amount: Math.round(Number(applyAmount) * 100),
-                      });
-                      if (ok) { setApplyCreditId(''); setApplyInvoiceId(''); setApplyAmount(''); }
-                    }}
-                  >
-                    {t('Apply credit', 'تطبيق الرصيد')}
-                  </button>
-                </div>
 
+                {/* Record external refund — uses selectable records instead of raw UUIDs */}
                 <div className="po-form-grid" style={{ borderTop: '1px solid var(--po-border)', paddingTop: 12 }}>
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <div className="po-kv-label">{t('Record manual refund', 'تسجيل استرداد يدوي')}</div>
+                    <div className="po-row-sub">
+                      {t('Records a refund transferred outside AcademyOS. No money is sent automatically.', 'يسجّل استرداداً تم تحويله خارج النظام. لا يُرسل أي مبلغ تلقائياً.')}
+                    </div>
+                  </div>
                   <label>
                     {t('Refund source', 'مصدر الاسترداد')}
-                    <select className="po-select" value={refundSourceType} disabled={!allowed} onChange={e => setRefundSourceType(e.target.value as typeof refundSourceType)}>
-                      <option value="goodwill">{t('Goodwill', 'تسوية تقديرية')}</option>
-                      <option value="annual_cancellation">{t('Annual cancellation', 'إلغاء سنوي')}</option>
+                    <select className="po-select" value={refundSourceType} disabled={!allowed} onChange={e => { setRefundSourceType(e.target.value as typeof refundSourceType); setRefundTargetId(''); }}>
+                      <option value="goodwill">{t('Goodwill (from paid invoice)', 'تسوية تقديرية (من فاتورة مسددة)')}</option>
+                      <option value="annual_cancellation">{t('Annual cancellation (from paid invoice)', 'إلغاء سنوي (من فاتورة مسددة)')}</option>
                       <option value="overpayment_credit">{t('Overpayment credit', 'رصيد دفع زائد')}</option>
                     </select>
                   </label>
                   <label>
-                    {refundSourceType === 'overpayment_credit' ? t('Credit settlement ID', 'معرّف تسوية الرصيد') : t('Invoice ID', 'معرّف الفاتورة')}
-                    <input className="po-input" value={refundTargetId} disabled={!allowed} onChange={e => setRefundTargetId(e.target.value)} placeholder={refundSourceType === 'overpayment_credit' ? 'UUID' : (inv?.id ?? 'UUID')} />
+                    {refundSourceType === 'overpayment_credit' ? t('Credit record', 'سجل الرصيد') : t('Paid invoice', 'الفاتورة المسددة')}
+                    <select className="po-select" value={refundTargetId} disabled={!allowed} onChange={e => setRefundTargetId(e.target.value)}>
+                      <option value="">
+                        {refundSourceType === 'overpayment_credit'
+                          ? (availableCredits.length ? t('Select credit', 'اختر الرصيد') : t('No eligible credit', 'لا يوجد رصيد مؤهل'))
+                          : (refundableInvoices.length ? t('Select paid invoice', 'اختر فاتورة مسددة') : t('No paid invoice', 'لا توجد فاتورة مسددة'))}
+                      </option>
+                      {refundSourceType === 'overpayment_credit'
+                        ? availableCredits.map(cr => (
+                            <option key={cr.settlementId} value={cr.settlementId}>
+                              {formatMoney(cr.remainingAmount)} {unit} · {cr.createdAt.slice(0, 10)}
+                            </option>
+                          ))
+                        : refundableInvoices.map(ri => (
+                            <option key={ri.id} value={ri.id}>{ri.label}</option>
+                          ))}
+                    </select>
                   </label>
                   <label>
                     {t('Refund method', 'طريقة الاسترداد')}
@@ -757,7 +1096,7 @@ export default function AcademyBillingView({
                     </select>
                   </label>
                   <label>
-                    {t('Reference', 'المرجع')}
+                    {t('External transfer reference', 'مرجع التحويل الخارجي')}
                     <input className="po-input" value={refundRef} maxLength={120} disabled={!allowed} onChange={e => setRefundRef(e.target.value)} placeholder="REF-..." />
                   </label>
                   <label>
@@ -765,18 +1104,18 @@ export default function AcademyBillingView({
                     <input className="po-input" type="number" min="0.01" step="0.01" value={refundAmount} disabled={!allowed} onChange={e => setRefundAmount(e.target.value)} />
                   </label>
                   <label>
-                    {t('Reason', 'السبب')}
+                    {t('Reason (required)', 'السبب (مطلوب)')}
                     <input className="po-input" value={refundReason} maxLength={240} disabled={!allowed} onChange={e => setRefundReason(e.target.value)} />
                   </label>
                   <button
                     type="button"
                     className="po-btn po-btn--primary"
-                    disabled={!allowed || !refundTargetId.trim() || !refundRef.trim() || !refundAmount || !refundReason.trim()}
+                    disabled={!allowed || !refundTargetId || !refundRef.trim() || !refundAmount || !refundReason.trim()}
                     onClick={async () => {
                       const ok = await onCommand('prepaid_record_refund', {
                         sourceType: refundSourceType,
-                        creditSettlementId: refundSourceType === 'overpayment_credit' ? refundTargetId.trim() : null,
-                        invoiceId: refundSourceType === 'overpayment_credit' ? null : refundTargetId.trim(),
+                        creditSettlementId: refundSourceType === 'overpayment_credit' ? refundTargetId : null,
+                        invoiceId: refundSourceType === 'overpayment_credit' ? null : refundTargetId,
                         method: refundMethod,
                         reference: refundRef.trim(),
                         amount: Math.round(Number(refundAmount) * 100),
@@ -838,14 +1177,19 @@ export default function AcademyBillingView({
         </div>
       )}
 
-      {/* TAB 4: USAGE & QUOTAS (100% native .po-*!) */}
+      {/* TAB 4: USAGE & QUOTAS */}
       {tab === 'usage' && (
         <div style={{ display: 'grid', gap: 18 }}>
           <section className="po-panel">
             <div className="po-panel-head">
               <div>
                 <h2>{t('Quotas & capacity usage', 'الحصص واستخدام السعة')}</h2>
-                <p>{t('Live counts against approved plan limits and active exceptions.', 'الأرقام الفعلية مقابل حدود الخطة المعتمدة والاستثناءات النشطة.')}</p>
+                <p>
+                  {t(
+                    'Capacity limits are separate from subscription billing. Exceeding a limit blocks new items for that resource, not paid subscription access.',
+                    'حدود السعة منفصلة عن فوترة الاشتراك. تجاوز الحد يوقف إنشاء عناصر جديدة لذلك المورد فقط وليس الوصول المدفوع.',
+                  )}
+                </p>
               </div>
             </div>
             <div className="po-panel-body">
@@ -867,7 +1211,13 @@ export default function AcademyBillingView({
                             </div>
                           )}
                         </div>
-                        <PlatformQuotaBar used={used} limit={limit} label={capLabels[key]} unlimitedLabel={t('No cap', 'بلا حد')} />
+                        <PlatformQuotaBar
+                          used={used}
+                          limit={limit}
+                          label={capLabels[key]}
+                          unlimitedLabel={t('No cap', 'بلا حد')}
+                          overLabel={n => t(`+${n} over`, `+${n} فوق الحد`)}
+                        />
                       </div>
                     );
                   })}
@@ -878,7 +1228,12 @@ export default function AcademyBillingView({
 
           {context.capacity && context.capacityExceptionsAvailable && (
             <section className="po-panel">
-              <div className="po-panel-head"><h2>{t('Grant temporary capacity exception', 'منح استثناء مؤقت للسعة')}</h2></div>
+              <div className="po-panel-head">
+                <div>
+                  <h2>{t('Grant temporary capacity exception', 'منح استثناء مؤقت للسعة')}</h2>
+                  <p>{t('Raises a single resource cap until the expiry date. Does not restore an expired subscription.', 'يرفع حد مورد واحد حتى تاريخ الانتهاء. لا يستعيد اشتراكاً منتهي الصلاحية.')}</p>
+                </div>
+              </div>
               <div className="po-panel-body">
                 <div className="po-form-grid">
                   <label>
@@ -922,6 +1277,7 @@ export default function AcademyBillingView({
               </div>
             </section>
           )}
+
           <section className="po-panel">
             <div className="po-panel-head"><h2>{t('Record storage usage snapshot', 'تسجيل لقطة استخدام التخزين')}</h2></div>
             <div className="po-panel-body">
@@ -955,7 +1311,7 @@ export default function AcademyBillingView({
         </div>
       )}
 
-      {/* TAB 5: SETTINGS & DATA (100% native .po-*!) */}
+      {/* TAB 5: SETTINGS & DATA */}
       {tab === 'settings' && (
         <div className="po-split-even">
           <section className="po-panel">
@@ -1019,7 +1375,15 @@ export default function AcademyBillingView({
 
           <section className="po-panel">
             <div className="po-panel-head">
-              <h2>{t('Data exports & retention', 'تصدير البيانات والاحتفاظ')}</h2>
+              <div>
+                <h2>{t('Data exports & retention lifecycle', 'تصدير البيانات ودورة الاحتفاظ')}</h2>
+                <p>
+                  {t(
+                    'Data retention tracks storage custody separately from subscription access (an academy can be restricted while its data remains active).',
+                    'يتتبع الاحتفاظ بالبيانات حالة التخزين بشكل منفصل عن وصول الاشتراك (يمكن أن يكون الاشتراك مقيّداً بينما البيانات نشطة).',
+                  )}
+                </p>
+              </div>
               <button
                 type="button"
                 className="po-btn po-btn--sm"
@@ -1033,18 +1397,18 @@ export default function AcademyBillingView({
               {exportsData?.retention && (
                 <div className="po-kv-grid">
                   <div className="po-kv">
-                    <div className="po-kv-label">{t('Retention state', 'حالة الاحتفاظ')}</div>
+                    <div className="po-kv-label">{t('Data retention state', 'حالة الاحتفاظ بالبيانات')}</div>
                     <div className="po-kv-value">{exportsData.retention.state}</div>
                   </div>
                   <div className="po-kv">
-                    <div className="po-kv-label">{t('Financial retain until', 'الاحتفاظ المالي حتى')}</div>
+                    <div className="po-kv-label">{t('Financial records kept until', 'الاحتفاظ بالسجلات المالية حتى')}</div>
                     <div className="po-kv-value"><bdi>{exportsData.retention.financialRetainUntil ?? '—'}</bdi></div>
                   </div>
                 </div>
               )}
               <div className="po-form-grid">
                 <label>
-                  {t('Advance retention state', 'تحديث حالة الاحتفاظ')}
+                  {t('Transition data lifecycle state', 'تغيير حالة دورة البيانات')}
                   <select className="po-select" value={retentionState} disabled={!allowed} onChange={e => setRetentionState(e.target.value)}>
                     <option value="">{t('Select next state', 'اختر الحالة التالية')}</option>
                     {(['active', 'read_only', 'retention_window', 'archived', 'deleted'] as const).map(st => (
@@ -1068,9 +1432,17 @@ export default function AcademyBillingView({
                   {t('Advance retention', 'تحديث الاحتفاظ')}
                 </button>
               </div>
+              {retentionState && (
+                <div className="po-row-sub">
+                  {t(
+                    'Applies the chosen data lifecycle state starting on the effective date. Financial ledgers remain retained per policy.',
+                    'يطبّق حالة دورة البيانات المختارة بدءاً من تاريخ السريان. تبقى السجلات المالية محفوظة وفق السياسة.',
+                  )}
+                </div>
+              )}
 
               {exportsData?.exports && exportsData.exports.length > 0 ? (
-                <div className="po-list" style={{ borderTop: '1px solid var(--po-border)' }}>
+                <div className="po-list" style={{ borderTop: '1px solid var(--po-border)', marginTop: 12 }}>
                   {exportsData.exports.map(exp => (
                     <div key={exp.id} className="po-list-row" style={{ paddingInline: 0 }}>
                       <div>
@@ -1089,7 +1461,7 @@ export default function AcademyBillingView({
         </div>
       )}
 
-      {/* RIGHT DRAWER: PREPAID PROOF & CLAIM REVIEW */}
+      {/* RIGHT DRAWER: SIDE-BY-SIDE PREPAID PROOF & CLAIM REVIEW */}
       <PlatformDrawer
         open={Boolean(proofDrawer)}
         onClose={() => setProofDrawer(null)}
@@ -1102,7 +1474,7 @@ export default function AcademyBillingView({
             <button
               type="button"
               className="po-btn po-btn--danger"
-              disabled={!allowed || !prepaidReason.trim()}
+              disabled={!allowed || proofDrawer.loading || !prepaidReason.trim()}
               onClick={async () => {
                 const ok = await onCommand('prepaid_review', {
                   claim: proofDrawer.claim.id,
@@ -1119,7 +1491,7 @@ export default function AcademyBillingView({
             <button
               type="button"
               className="po-btn po-btn--primary"
-              disabled={!allowed || !prepaidReason.trim()}
+              disabled={!allowed || proofDrawer.loading || !proofDrawer.image || !prepaidReason.trim()}
               onClick={async () => {
                 const ok = await onCommand('prepaid_review', {
                   claim: proofDrawer.claim.id,
@@ -1137,23 +1509,72 @@ export default function AcademyBillingView({
         ) : undefined}
       >
         {proofDrawer && (
-          <div style={{ display: 'grid', gap: 14 }}>
-            {proofDrawer.loading ? (
-              <div className="po-empty">{t('Loading payment proof…', 'جارٍ تحميل إثبات الدفع…')}</div>
-            ) : proofDrawer.image ? (
-              <img src={proofDrawer.image} alt={t('Payment proof', 'إثبات الدفع')} style={{ width: '100%', borderRadius: 12, border: '1px solid var(--po-border)' }} />
-            ) : (
-              <div className="po-kv">{t('No proof image stored for this claim.', 'لا توجد صورة إثبات محفوظة لهذا الطلب.')}</div>
-            )}
-            {proofDrawer.claim.state === 'pending' && (
-              <label style={{ display: 'grid', gap: 6, fontSize: 12.5, fontWeight: 600 }}>
-                {t('Review reason (required)', 'سبب المراجعة (مطلوب)')}
-                <input className="po-input" value={prepaidReason} maxLength={300} onChange={e => setPrepaidReason(e.target.value)} placeholder={t('Verified transfer receipt', 'تم التحقق من إيصال التحويل')} />
-              </label>
-            )}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 16, alignItems: 'start' }}>
+            <div>
+              {proofDrawer.loading ? (
+                <div className="po-empty">{t('Loading payment proof…', 'جارٍ تحميل إثبات الدفع…')}</div>
+              ) : proofDrawer.image ? (
+                <img
+                  src={proofDrawer.image}
+                  alt={t('Payment proof', 'إثبات الدفع')}
+                  style={{ width: '100%', borderRadius: 12, border: '1px solid var(--po-border)' }}
+                />
+              ) : (
+                <div className="po-kv">{t('No proof image stored for this claim.', 'لا توجد صورة إثبات محفوظة لهذا الطلب.')}</div>
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gap: 12 }}>
+              <div className="po-kv-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                <div className="po-kv">
+                  <div className="po-kv-label">{t('Submitted amount', 'المبلغ المقدّم')}</div>
+                  <div className="po-kv-value"><bdi>{formatMoney(proofDrawer.claim.amount)}</bdi> {unit}</div>
+                </div>
+                <div className="po-kv">
+                  <div className="po-kv-label">{t('Transferred on', 'تاريخ التحويل')}</div>
+                  <div className="po-kv-value"><bdi>{proofDrawer.claim.transferredOn}</bdi></div>
+                </div>
+                {reviewInvoice && (
+                  <>
+                    <div className="po-kv">
+                      <div className="po-kv-label">{t('Invoice coverage', 'تغطية الفاتورة')}</div>
+                      <div className="po-kv-value" style={{ fontSize: '0.88rem' }}><bdi>{reviewInvoice.start} – {reviewInvoice.end}</bdi></div>
+                    </div>
+                    <div className="po-kv">
+                      <div className="po-kv-label">{t('Balance due', 'الرصيد المستحق')}</div>
+                      <div className="po-kv-value"><bdi>{formatMoney(Math.max(0, reviewInvoice.amount - reviewInvoice.paid))}</bdi> {unit}</div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="po-kv" style={{ fontSize: 12.5, lineHeight: 1.5 }}>
+                <strong>{t('What happens next:', 'ماذا يحدث بعد القرار:')}</strong>
+                <div className="po-row-sub" style={{ marginTop: 4 }}>
+                  {t(
+                    'Accept records settlement against this invoice and restores coverage when eligible. Reject leaves the invoice open and registration restricted.',
+                    'القبول يسجّل التسوية لهذه الفاتورة ويستعيد التغطية عند الاستحقاق. الرفض يترك الفاتورة مفتوحة والتسجيل مقيّداً.',
+                  )}
+                </div>
+              </div>
+
+              {proofDrawer.claim.state === 'pending' && (
+                <label style={{ display: 'grid', gap: 6, fontSize: 12.5, fontWeight: 600 }}>
+                  {t('Review reason (required)', 'سبب المراجعة (مطلوب)')}
+                  <input
+                    required
+                    className="po-input"
+                    value={prepaidReason}
+                    maxLength={300}
+                    onChange={e => setPrepaidReason(e.target.value)}
+                    placeholder={t('Verified transfer receipt', 'تم التحقق من إيصال التحويل')}
+                  />
+                </label>
+              )}
+            </div>
           </div>
         )}
       </PlatformDrawer>
-    </>
+    </div>
   );
 }

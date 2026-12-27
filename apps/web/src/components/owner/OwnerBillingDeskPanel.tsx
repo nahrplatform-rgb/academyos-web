@@ -1,5 +1,7 @@
 'use client';
 
+import { sendProof } from '@/lib/payment-proof-client';
+
 import { useCallback, useState } from 'react';
 import { useToast } from '../ui/toast';
 
@@ -242,7 +244,34 @@ export async function deskApi<T>(academy: string, body: Record<string, unknown>)
   return json.data as T;
 }
 
+const subscriptionWrites = new Set<string>();
+
+// Scope retries to one payer or subscription. Store no amounts or form contents.
+export async function subscriptionWrite<T>(subject: string, academy: string, body: Record<string, unknown>): Promise<T> {
+  const key = 'academyos:subscription:' + JSON.stringify([subject, academy, body.action, body.subscription ?? body.player]);
+  if (!subject || subject === 'anonymous' || subscriptionWrites.has(key)) throw new Error('busy');
+  subscriptionWrites.add(key);
+  try {
+    const saved = sessionStorage.getItem(key);
+    const op = saved ?? crypto.randomUUID();
+    if (!saved) sessionStorage.setItem(key, op);
+    try {
+      const result = await deskApi<T>(academy, { ...body, op });
+      sessionStorage.removeItem(key);
+      return result;
+    } catch (error) {
+      if (!saved && error instanceof Error && ['invalid','denied','conflict','setup_required'].includes(error.message)) {
+        sessionStorage.removeItem(key);
+      }
+      throw error;
+    }
+  } finally {
+    subscriptionWrites.delete(key);
+  }
+}
+
 export default function OwnerBillingDeskPanel({
+  subject,
   locale,
   academy,
   mode,
@@ -251,6 +280,7 @@ export default function OwnerBillingDeskPanel({
   onGoToCatalog,
   onStatementChange,
 }: {
+  subject: string;
   locale: string;
   academy: string;
   mode: 'subscriptions' | 'proofs' | 'catalog';
@@ -374,13 +404,24 @@ export default function OwnerBillingDeskPanel({
     }
   };
 
+  const selectedPlanObj = activePlans.find(p => p.id === effectiveAssignPlan);
+  const hasDuplicateActiveSub = Boolean(
+    effectiveAssignPlayer &&
+    effectiveAssignPlan &&
+    (ctx?.subscriptions ?? []).some(
+      s =>
+        s.player_id === effectiveAssignPlayer &&
+        (s.status === 'active' || s.status === 'frozen') &&
+        (s.plan_id ? s.plan_id === effectiveAssignPlan : s.plan_name === selectedPlanObj?.name),
+    ),
+  );
+
   const assignSubscription = async () => {
-    if (!effectiveAssignPlayer || !effectiveAssignPlan) return;
+    if (!effectiveAssignPlayer || !effectiveAssignPlan || hasDuplicateActiveSub) return;
     setBusy(true);
     try {
-      await deskApi(academy, {
+      await subscriptionWrite(subject, academy, {
         action: 'assign_subscription',
-        op: crypto.randomUUID(),
         player: effectiveAssignPlayer,
         plan: effectiveAssignPlan,
         payer_kind: assignPayer,
@@ -393,8 +434,8 @@ export default function OwnerBillingDeskPanel({
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'unavailable';
       showToast(
-        msg === 'unavailable' || msg === 'invalid'
-          ? t('Enable Self-Pay for this player first, or choose Parent / Guardian.', 'فعّل الدفع الذاتي لهذا اللاعب أولاً، أو اختر ولي الأمر.')
+        msg === 'denied' && assignPayer === 'guardian'
+          ? t('Grant billing access to a Guardian before assigning this monthly plan.', 'فعّل صلاحية الفوترة لولي الأمر قبل تعيين هذه الباقة الشهرية.')
           : t(`Could not assign plan (${msg}).`, `تعذر تفعيل الباقة (${msg}).`),
         'error',
       );
@@ -406,9 +447,8 @@ export default function OwnerBillingDeskPanel({
   const toggleFreeze = async (sub: DeskSub, freeze: boolean) => {
     setBusy(true);
     try {
-      await deskApi(academy, {
+      await subscriptionWrite(subject, academy, {
         action: 'freeze_subscription',
-        op: crypto.randomUUID(),
         subscription: sub.id,
         freeze,
         from: freeze ? freezeFrom : null,
@@ -433,9 +473,8 @@ export default function OwnerBillingDeskPanel({
   ) => {
     setBusy(true);
     try {
-      await deskApi(academy, {
+      await subscriptionWrite(subject, academy, {
         action: 'manage_subscription',
-        op: crypto.randomUUID(),
         subscription: subId,
         act: subAction,
         ...(extra?.plan ? { new_plan: extra.plan } : {}),
@@ -450,7 +489,9 @@ export default function OwnerBillingDeskPanel({
           : subAction === 'change_plan'
             ? t('Plan updated.', 'تم تغيير الباقة.')
             : subAction === 'cancel'
-              ? t('Subscription cancelled.', 'تم إلغاء الاشتراك.')
+              ? ctx?.subscriptions?.some(s => s.id === subId && s.payer_kind === 'guardian' && s.plan_kind === 'monthly_plan')
+                ? t('Renewal stopped. The current period is unchanged.', 'تم إيقاف التجديد دون تغيير الفترة الحالية.')
+                : t('Subscription cancelled.', 'تم إلغاء الاشتراك.')
               : t('Auto-renew updated.', 'تم تحديث التجديد التلقائي.');
       showToast(msg, 'success');
     } catch {
@@ -491,22 +532,21 @@ export default function OwnerBillingDeskPanel({
     if (!effectiveProofPlayer || !proofRef.trim() || !Number.isFinite(amt) || amt < 1) return;
     setBusy(true);
     try {
-      await deskApi(academy, {
+      if (!await sendProof(subject, academy, {
         action: 'submit_proof',
-        op: crypto.randomUUID(),
         player: effectiveProofPlayer,
         method: proofMethod,
         amount: amt,
         reference: proofRef.trim(),
         note: '',
         proof_url: '',
-      });
+      })) return;
       setProofAmount('');
       setProofRef('');
       await onReload();
       showToast(t('Payment proof logged for approval.', 'تم تسجيل إثبات الدفع للمراجعة.'), 'success');
     } catch {
-      showToast(t('Could not log payment proof.', 'تعذر تسجيل إثبات الدفع.'), 'error');
+      showToast(t('Payment proof unconfirmed. Check the list before retrying with the same details.', 'لم نتأكد من إثبات الدفع. راجع القائمة قبل إعادة المحاولة بنفس البيانات.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -515,13 +555,12 @@ export default function OwnerBillingDeskPanel({
   const reviewProof = async (proof: DeskProof, decision: 'approved' | 'rejected') => {
     setBusy(true);
     try {
-      await deskApi(academy, {
+      if (!await sendProof(subject, academy, {
         action: 'review_proof',
-        op: crypto.randomUUID(),
         proof: proof.id,
         decision,
         note: '',
-      });
+      })) return;
       await onReload();
       onStatementChange?.();
       showToast(
@@ -531,7 +570,7 @@ export default function OwnerBillingDeskPanel({
         'success',
       );
     } catch {
-      showToast(t('Could not review payment proof.', 'تعذر مراجعة إثبات الدفع.'), 'error');
+      showToast(t('Payment proof unconfirmed. Check the list before retrying with the same details.', 'لم نتأكد من إثبات الدفع. راجع القائمة قبل إعادة المحاولة بنفس البيانات.'), 'error');
     } finally {
       setBusy(false);
     }
@@ -592,7 +631,7 @@ export default function OwnerBillingDeskPanel({
                 <option value="guardian">{t('Parent / Guardian', 'ولي الأمر')}</option>
                 <option value="self" disabled={!selectedPlayerObj?.self_pay_enabled}>
                   {t('Self-paying player', 'اللاعب نفسه')}
-                  {!selectedPlayerObj?.self_pay_enabled ? (ar ? ' (غير مفعل)' : ' (turn on in table)') : ''}
+                  {!selectedPlayerObj?.self_pay_enabled ? (ar ? ' (فعّله من حساب اللاعب)' : ' (enable in player account)') : ''}
                 </option>
               </select>
             </label>
@@ -616,11 +655,23 @@ export default function OwnerBillingDeskPanel({
             <button
               type="button"
               className="ao-btn ao-btn-primary"
-              disabled={busy || !effectiveAssignPlayer || !effectiveAssignPlan}
+              disabled={busy || !effectiveAssignPlayer || !effectiveAssignPlan || hasDuplicateActiveSub}
               onClick={() => void assignSubscription()}
             >
               {t('Assign plan', 'تفعيل الباقة')}
             </button>
+            {hasDuplicateActiveSub && (
+              <p style={{ color: '#b45309', fontSize: 12.5, margin: 0, width: '100%' }}>
+                {t(
+                  'This player already has an active subscription for this plan. Use Renew or Manage below instead of assigning a duplicate.',
+                  'يمتلك هذا اللاعب اشتراكاً نشطاً بالفعل في هذه الباقة. استخدم التجديد أو الإدارة أدناه بدلاً من تكرار التفعيل.',
+                )}
+              </p>
+            )}
+            {assignPayer === 'guardian' && activePlans.find(plan => plan.id === effectiveAssignPlan)?.kind === 'monthly_plan' && (
+              <p>{t('Issue the monthly bill on the authorized Guardian’s account. No direct charge will be added.',
+                'أصدر الفاتورة الشهرية على حساب ولي الأمر المصرح له. لن يتم تسجيل رسوم مباشرة على اللاعب.')}</p>
+            )}
           </div>
         )}
 
@@ -722,7 +773,9 @@ export default function OwnerBillingDeskPanel({
                     ) : null}
                     {s.status !== 'cancelled' && (
                       <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void manageSub(s.id, 'cancel')}>
-                        {t('Cancel', 'إلغاء')}
+                        {s.payer_kind === 'guardian' && s.plan_kind === 'monthly_plan'
+                          ? t('Stop renewal', 'إيقاف التجديد')
+                          : t('Cancel', 'إلغاء')}
                       </button>
                     )}
                   </div>
@@ -765,96 +818,175 @@ export default function OwnerBillingDeskPanel({
   }
 
   if (mode === 'proofs') {
+    const allProofs = ctx?.proofs ?? [];
+    const pendingProofs = allProofs.filter(p => p.status === 'pending');
+    const reviewedProofs = allProofs.filter(p => p.status !== 'pending');
+    const activePending = pendingProofs[0] ?? null;
+    const activePlayerMeta = activePending ? (ctx?.players ?? []).find(p => p.id === activePending.player_id) : null;
+
     return (
-      <section className="ao-card">
-        <div className="ao-card-head">
-          <div>
-            <h2 className="ao-card-title">{t('InstaPay, Vodafone Cash & Cash Proofs', 'إثباتات الدفع (إنستاباي، فودافون كاش، كاش)')}</h2>
-            <p className="ao-subtitle">
-              {t('Approve parent or self-pay payment proofs to automatically post receipts to their statement.', 'اعتمد إثباتات الدفع لترحيل الإيصالات تلقائياً إلى كشف الحساب.')}
-            </p>
+      <div style={{ display: 'grid', gap: 16 }}>
+        {/* Focused Next-Pending Proof Review Workspace (auto-advances after decision) */}
+        <section className="ao-card" style={{ display: 'grid', gap: 14 }}>
+          <div className="ao-card-head">
+            <div>
+              <h2 className="ao-card-title">
+                {t(`Pending payment proofs (${pendingProofs.length})`, `إثباتات الدفع بانتظار المراجعة (${pendingProofs.length})`)}
+              </h2>
+              <p className="ao-subtitle">
+                {t(
+                  'Compare transfer details against the account balance, then confirm or reject. The next pending proof opens automatically.',
+                  'قارن تفاصيل التحويل برصيد الحساب ثم اعتمد أو ارفض. يفتح الإثبات المعلّق التالي تلقائياً.',
+                )}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end', marginBottom: 16 }}>
-          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-            <span>{t('Player', 'اللاعب')}</span>
-            <select className="ao-input" value={effectiveProofPlayer} onChange={e => setProofPlayer(e.target.value)}>
-              {(ctx?.players ?? []).map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
-            </select>
-          </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-            <span>{t('Method', 'الطريقة')}</span>
-            <select className="ao-input" value={proofMethod} onChange={e => setProofMethod(e.target.value as 'instapay' | 'vodafone_cash' | 'cash' | 'bank_transfer')}>
-              <option value="instapay">InstaPay</option>
-              <option value="vodafone_cash">Vodafone Cash</option>
-              <option value="cash">{t('Cash', 'كاش')}</option>
-              <option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option>
-            </select>
-          </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-            <span>{t('Amount', 'المبلغ')}</span>
-            <input className="ao-input" type="number" step="0.01" placeholder="600.00" value={proofAmount} onChange={e => setProofAmount(e.target.value)} />
-          </label>
-          <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-            <span>{t('Reference #', 'رقم المرجع')}</span>
-            <input className="ao-input" placeholder="IPN-123456" value={proofRef} onChange={e => setProofRef(e.target.value)} />
-          </label>
-          <button
-            type="button"
-            className="ao-btn ao-btn-primary"
-            disabled={busy || !effectiveProofPlayer || !proofAmount || !proofRef.trim()}
-            onClick={() => void submitWalkinProof()}
-          >
-            {t('Log payment proof', 'تسجيل إثبات دفع')}
-          </button>
-        </div>
+          {!activePending ? (
+            <div className="ao-empty">
+              {t('All submitted payment proofs have been reviewed.', 'تمت مراجعة جميع إثباتات الدفع المرسلة.')}
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 14, padding: 14, borderRadius: 12, border: '1.5px solid var(--ao-accent, #84cc16)', background: 'var(--ao-bg-subtle)' }}>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <div className="ao-kpi-label">{t('SUBMITTED TRANSFER', 'التحويل المرسل')}</div>
+                <div style={{ fontSize: 16, fontWeight: 800 }}>
+                  {activePending.player_name} · <bdi>{money(activePending.amount_minor)}</bdi>
+                </div>
+                <div style={{ fontSize: 13, color: 'var(--ao-muted)', display: 'grid', gap: 4 }}>
+                  <div>{t('Method', 'الطريقة')}: <strong>{activePending.method}</strong></div>
+                  <div>{t('Reference', 'المرجع')}: <code><bdi>{activePending.reference}</bdi></code></div>
+                  <div>{t('Submitted', 'وقت الإرسال')}: <bdi>{activePending.created_at.slice(0, 16).replace('T', ' ')}</bdi></div>
+                  {activePending.note && <div>{t('Note', 'ملاحظة')}: {activePending.note}</div>}
+                </div>
+              </div>
 
-        {(ctx?.proofs ?? []).length === 0 ? (
-          <div className="ao-empty">{t('No payment proofs submitted yet.', 'لا توجد إثباتات دفع مسجلة بعد.')}</div>
-        ) : (
-          <div style={{ display: 'grid', gap: 8 }}>
-            {(ctx?.proofs ?? []).map(pr => (
-              <div key={pr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 12, borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 13 }}>
-                <div>
-                  <strong>{pr.player_name}</strong> · {money(pr.amount_minor)} · <span>{pr.method}</span> · <code>{pr.reference}</code>
-                  <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
-                    {pr.status} · {pr.created_at.slice(0, 16).replace('T', ' ')} {pr.note ? `· ${pr.note}` : ''}
+              <div style={{ display: 'grid', gap: 10, alignContent: 'space-between' }}>
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <div className="ao-kpi-label">{t('EXPECTED ACCOUNT CONTEXT', 'سياق الحساب المتوقع')}</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12.5 }}>
+                    <div style={{ padding: 10, borderRadius: 10, border: '1px solid var(--ao-border)', background: 'var(--ao-surface, transparent)' }}>
+                      <div style={{ color: 'var(--ao-muted)' }}>{t('Balance due', 'الرصيد المستحق')}</div>
+                      <strong><bdi>{typeof activePlayerMeta?.due_minor === 'number' ? money(activePlayerMeta.due_minor) : '—'}</bdi></strong>
+                    </div>
+                    <div style={{ padding: 10, borderRadius: 10, border: '1px solid var(--ao-border)', background: 'var(--ao-surface, transparent)' }}>
+                      <div style={{ color: 'var(--ao-muted)' }}>{t('Active plan', 'الباقة النشطة')}</div>
+                      <strong>{activePlayerMeta?.active_plan_name ?? t('None', 'لا يوجد')}</strong>
+                    </div>
                   </div>
                 </div>
-                {pr.status === 'pending' ? (
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={() => void reviewProof(pr, 'approved')}>
-                      {t('Approve & Post', 'اعتماد وترحيل')}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={() => void reviewProof(activePending, 'approved')}>
+                    {t('Confirm & post receipt', 'اعتماد وترحيل الإيصال')}
+                  </button>
+                  <button type="button" className="ao-btn" disabled={busy} onClick={() => void reviewProof(activePending, 'rejected')}>
+                    {t('Reject', 'رفض')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {pendingProofs.length > 1 && (
+            <div style={{ display: 'grid', gap: 6 }}>
+              <div className="ao-kpi-label">{t(`REMAINING IN QUEUE (${pendingProofs.length - 1})`, `المتبقي في القائمة (${pendingProofs.length - 1})`)}</div>
+              {pendingProofs.slice(1).map(pr => (
+                <div key={pr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 13 }}>
+                  <div>
+                    <strong>{pr.player_name}</strong> · <bdi>{money(pr.amount_minor)}</bdi> · {pr.method} · <code>{pr.reference}</code>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button type="button" className="ao-btn ao-btn-primary" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void reviewProof(pr, 'approved')}>
+                      {t('Confirm', 'اعتماد')}
                     </button>
-                    <button type="button" className="ao-btn" disabled={busy} onClick={() => void reviewProof(pr, 'rejected')}>
+                    <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void reviewProof(pr, 'rejected')}>
                       {t('Reject', 'رفض')}
                     </button>
                   </div>
-                ) : pr.status === 'approved' ? (
-                  <button
-                    type="button"
-                    className="ao-btn"
-                    onClick={() =>
-                      openPrintableReceipt({
-                        locale,
-                        playerName: pr.player_name,
-                        amountMinor: pr.amount_minor,
-                        method: pr.method,
-                        reference: pr.reference,
-                        date: pr.created_at.slice(0, 16).replace('T', ' '),
-                        note: pr.note,
-                      })
-                    }
-                  >
-                    {t('Print Receipt', 'طباعة الإيصال')}
-                  </button>
-                ) : null}
-              </div>
-            ))}
-          </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Collapsible walk-in transfer logging so it doesn't clutter the review queue */}
+          <details style={{ borderTop: '1px solid var(--ao-border)', paddingTop: 12 }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 13 }}>
+              {t('+ Log walk-in transfer proof', '+ تسجيل إثبات تحويل يدوي')}
+            </summary>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end', marginTop: 12 }}>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                <span>{t('Player', 'اللاعب')}</span>
+                <select className="ao-input" value={effectiveProofPlayer} onChange={e => setProofPlayer(e.target.value)}>
+                  {(ctx?.players ?? []).map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
+                </select>
+              </label>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                <span>{t('Method', 'الطريقة')}</span>
+                <select className="ao-input" value={proofMethod} onChange={e => setProofMethod(e.target.value as 'instapay' | 'vodafone_cash' | 'cash' | 'bank_transfer')}>
+                  <option value="instapay">InstaPay</option>
+                  <option value="vodafone_cash">Vodafone Cash</option>
+                  <option value="cash">{t('Cash', 'كاش')}</option>
+                  <option value="bank_transfer">{t('Bank transfer', 'تحويل بنكي')}</option>
+                </select>
+              </label>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                <span>{t('Amount', 'المبلغ')}</span>
+                <input className="ao-input" type="number" step="0.01" placeholder="600.00" value={proofAmount} onChange={e => setProofAmount(e.target.value)} />
+              </label>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                <span>{t('Reference #', 'رقم المرجع')}</span>
+                <input className="ao-input" placeholder="IPN-123456" value={proofRef} onChange={e => setProofRef(e.target.value)} />
+              </label>
+              <button
+                type="button"
+                className="ao-btn ao-btn-primary"
+                disabled={busy || !effectiveProofPlayer || !proofAmount || !proofRef.trim()}
+                onClick={() => void submitWalkinProof()}
+              >
+                {t('Log payment proof', 'تسجيل إثبات دفع')}
+              </button>
+            </div>
+          </details>
+        </section>
+
+        {/* Reviewed History */}
+        {reviewedProofs.length > 0 && (
+          <section className="ao-card" style={{ display: 'grid', gap: 10 }}>
+            <h3 className="ao-card-title" style={{ margin: 0 }}>{t('Reviewed proof history', 'سجل الإثباتات التي تمت مراجعتها')}</h3>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {reviewedProofs.map(pr => (
+                <div key={pr.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 12, borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 13 }}>
+                  <div>
+                    <strong>{pr.player_name}</strong> · <bdi>{money(pr.amount_minor)}</bdi> · <span>{pr.method}</span> · <code>{pr.reference}</code>
+                    <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
+                      {pr.status} · <bdi>{pr.created_at.slice(0, 16).replace('T', ' ')}</bdi> {pr.note ? `· ${pr.note}` : ''}
+                    </div>
+                  </div>
+                  {pr.status === 'approved' && (
+                    <button
+                      type="button"
+                      className="ao-btn"
+                      onClick={() =>
+                        openPrintableReceipt({
+                          locale,
+                          playerName: pr.player_name,
+                          amountMinor: pr.amount_minor,
+                          method: pr.method,
+                          reference: pr.reference,
+                          date: pr.created_at.slice(0, 16).replace('T', ' '),
+                          note: pr.note,
+                        })
+                      }
+                    >
+                      {t('Print Receipt', 'طباعة الإيصال')}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
         )}
-      </section>
+      </div>
     );
   }
 
