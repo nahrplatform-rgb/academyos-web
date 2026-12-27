@@ -77,10 +77,10 @@ begin
       raise exception 'Guardian terms end at month end' using errcode='22023';
     end if;
   end if;
-  if plan.kind='monthly_plan' and exists(
+  if plan.kind in ('monthly_plan','session_pack') and exists(
     select 1 from academy.player_subscriptions ps
     where ps.academy_id=a and ps.player_id=p_player and ps.plan_id=p_plan
-      and ps.status in ('active','frozen') and ps.starts_on<=effective_ends
+      and ps.status in ('active','frozen') and ps.starts_on<=coalesce(effective_ends,'infinity'::date)
       and coalesce(ps.ends_on,'infinity'::date)>=p_starts_on
   ) then raise exception 'Overlapping subscription' using errcode='23505'; end if;
   if p_payer_kind='guardian' then
