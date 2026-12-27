@@ -28,7 +28,7 @@ ROUTES = {
 }
 
 
-BILLING_ROUTES = {'f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
+BILLING_ROUTES = {'b21_desk_context_v1','b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
                   'f21_command_v1','f21_operation_v1','f21_statement_v1'}
 COMMERCE_ROUTES = {'x23_context_v1', 'x23_command_v1', 'x23_operation_v1',
                    'x30_demo_context', 'x30_plan_change_context', 'x30_benefit_migration_context', 'x30_plan_change_v1',
@@ -223,6 +223,11 @@ if __name__ == '__main__':
                            'ex21_family_billing'):
                 path, = (ROOT / 'supabase/migrations').glob(f'*_{suffix}.sql')
                 Boundary.sql(path.read_text())
+            if '--billing' in sys.argv:
+                for path in sorted((ROOT / 'supabase/migrations').glob('2026122*.sql')):
+                    if path.name.startswith(('20261221180000_', '20261224093000_', '2026122516', '2026122517',
+                                             '2026122518', '2026122611', '2026122612', '2026122714', '202612280045')):
+                        Boundary.sql(path.read_text())
         if '--compensation' in sys.argv or '--commerce' in sys.argv:
             migration, = (ROOT / 'supabase/migrations').glob('*_ex22_trainer_compensation.sql')
             Boundary.sql(migration.read_text())

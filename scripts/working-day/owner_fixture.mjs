@@ -60,7 +60,7 @@ async function listen(server) {
 export async function ownerFixture(root, temp, {pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false} = {}) {
   const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY;
   if(commerce){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
-  const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(billing?['billing']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
+  const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(billing?['billing','billing-desk']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
   if (compensation) routes.push('qr');
   const multiActor = familyDay || compensation || commerce || support;
   const bridge = pgBridge(root,multiScope,familyDay,billing,compensation,commerce,support);
@@ -222,7 +222,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         ${datedPlan||commerce?`export{default as Program}from'./apps/web/src/components/program-workspace.tsx';
         export{default as Onboarding}from'./apps/web/src/components/onboarding-workspace.tsx';`:''}
         export{default as Register}from'./scripts/working-day/owner-register.tsx';
-        ${billing?`export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
+        ${billing?`export{default as OwnerBillingApp}from'./apps/web/src/components/owner/OwnerBillingApp.tsx';export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
         ${compensation?`export{default as Compensation}from'./apps/web/src/components/trainer-compensation-workspace.tsx';
         export{default as Qr}from'./apps/web/src/components/qr-workspace.tsx';`:''}
         ${commerce?`export{default as Commerce}from'./apps/web/src/components/platform-commerce-workspace.tsx';`:''}
@@ -238,7 +238,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         resolveDir:root,loader:'tsx'},
       tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,write:false,format:'esm',jsx:'automatic',
       // Keep React and its renderer together in Next's client and prerender bundles.
-      external:['react','react-dom','next/*'],banner:{js:'"use client";'},
+      outfile:join(temp,'fixture-client.jsx'),loader:{'.module.css':'local-css'},external:['react','react-dom','next/*'],banner:{js:'"use client";'},
       define:pilot?{'process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY':JSON.stringify('pk_test_'+Buffer.from('fixture.clerk.accounts.dev$').toString('base64'))}:{},
       plugins:[{name:'fictional-clerk-presentation',setup(b){
         b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'fixture'}));
@@ -285,7 +285,9 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         {source:'/prepared-workspace',headers:[{key:'X-AcademyOS-Public-Shell',value:'workspace-v1'}]}`:''}]}};`);
     await put('app/globals.css',await readFile(join(root,'apps/web/src/app/globals.css'),'utf8'));
     await put('app/layout.jsx',"import './globals.css';export default function Layout({children}){return <html lang='en'><body>{children}</body></html>}");
-    await put('fixture-client.jsx',client.outputFiles[0].text);
+    await put('fixture-client.jsx',client.outputFiles.find(f=>f.path.endsWith('.jsx')).text);
+    const css=client.outputFiles.find(f=>f.path.endsWith('.css'));
+    if(css)await put('app/globals.css',(await readFile(join(temp,'app/globals.css'),'utf8'))+'\n'+css.text);
     const clientImports = (source, entry) => source.replace(
       /from ['"](?:@clerk\/nextjs|@\/components\/(?:ui\/toast|ui\/confirm-dialog|workspace-shell-context))['"]/g,
       `from '${entry}'`,
@@ -298,6 +300,9 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       const path=join(workspace,subpath), entry='./'+relative(dirname(join(temp,path)),join(temp,'fixture-client.jsx'));
       await put(path,content.replaceAll('__CLIENT__',entry));
     }
+    // Preserve coverage of the legacy ledger controls independently of the new Owner route.
+    if(billing)await page('legacy-ledger/page.jsx',`import{Billing}from'__CLIENT__';
+      export default async function Page({params}){return <Billing {...await params}/>}`);
     const workspaceLayout=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]/layout.tsx'),'utf8');
     await page('layout.tsx',clientImports(workspaceLayout,'__CLIENT__')
       .replace("import WorkspaceRuntime from '@/components/workspace-runtime';","import {Runtime as WorkspaceRuntime} from '__CLIENT__';")
@@ -373,7 +378,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         ] : []),
         ...(commerce ? [['platform-plan', 'PlatformCommerceWorkspace', 'Commerce', 'platform-commerce-workspace']] : []),
         ...(billing ? [
-          ['billing', 'BillingWorkspace', 'Billing', 'billing-workspace'],
+          ['billing', 'OwnerBillingApp', 'OwnerBillingApp', 'owner/OwnerBillingApp'],
           ['guardian/billing', 'BillingWorkspace', 'Billing', 'billing-workspace'],
         ] : []),
         ...(familyDay ? [

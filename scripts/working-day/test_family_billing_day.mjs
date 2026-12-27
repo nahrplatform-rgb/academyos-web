@@ -52,6 +52,12 @@ try {
     const selects=new Set(['Player','Verified guardian','Bill','Bill to credit','Allocation to unapply','Child','Method']);
     const field = (page,en,ar) => selects.has(en) ? page.getByRole('combobox',{name:t(en,ar),exact:true}) : page.getByLabel(t(en,ar),{exact:true});
     await owner.goto(base+'/billing');
+    const playerName=(await api(owner,{action:'players'})).items.find(p=>p.id===child).name;
+    await owner.getByRole('row').filter({hasText:playerName}).click();
+    const panel=owner.getByRole('dialog',{name:playerName});
+    await panel.getByRole('button',{name:t('Subscriptions','الاشتراكات'),exact:true}).click();
+    await expect(panel.getByRole('button',{name:t('Payments & history','الدفعات والسجل')})).toBeVisible();
+    await owner.goto(base+'/legacy-ledger');
     await field(owner,'Player','اللاعب').selectOption(child);
     await expect(field(owner,'Verified guardian','ولي الأمر المتحقق منه').locator(`option[value="${link}"]`)).toHaveCount(1);
     await field(owner,'Verified guardian','ولي الأمر المتحقق منه').selectOption(link);
@@ -218,6 +224,24 @@ try {
       const bill=exportRows.find(b=>b.id===row.bill);
       assert.deepEqual(values,[row.date,row.kind,row.period??bill?.period??'',row.start??'',row.end??'',row.due??'',row.method??'',(row.amount/100).toFixed(2)]);
     }
+    // Use the actual new Owner route for proof review, preserving the legacy recovery test above.
+    const review=await actor('owner');
+    const reference='REHEARSAL-'+locale;
+    await payer.getByPlaceholder('600.00',{exact:true}).fill('100');
+    await payer.getByPlaceholder('IPN-123456').fill(reference);
+    const proofResponse=payer.waitForResponse(r=>r.url().endsWith('/api/billing-desk')&&r.request().postDataJSON()?.action==='submit_proof');
+    await button(payer,'Submit proof','إرسال الإثبات').click();
+    assert.equal((await proofResponse).status(),200);
+    await totals(exportHead.totals);
+    await review.goto(base+'/billing');
+    await button(review,'Payment Proofs (1)','إثباتات الدفع (1)').click();
+    await expect(review.getByText(reference,{exact:true})).toBeVisible();
+    const posted=review.waitForResponse(r=>r.url().endsWith('/api/billing-desk')&&r.request().postDataJSON()?.action==='review_proof');
+    await button(review,'Confirm & post receipt','اعتماد وترحيل الإيصال').click();
+    assert.equal((await posted).status(),200);
+    assert.equal((await api(payer,{action:'statement',link})).totals.net,exportHead.totals.net+10000);
+    await review.context().close();
+    console.log('PASS',locale,'Owner account sidebar, Guardian proof and Owner receipt');
     const [revokeRes]=await Promise.all([
       owner.waitForResponse(r=>r.url().endsWith('/api/billing')&&r.request().postDataJSON()?.action==='grant'),
       (async()=>{await button(owner,'Revoke billing access','إلغاء صلاحية الفواتير').click();const d=owner.getByRole('dialog');if(await d.waitFor({timeout:2000}).then(()=>true).catch(()=>false))await d.getByRole('button').last().click();})(),

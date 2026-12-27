@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { auth } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
 import { uuidPattern } from '@/lib/onboarding';
-import BillingWorkspace from '@/components/billing-workspace';
+import OwnerBillingApp from '@/components/owner/OwnerBillingApp';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({
   params,
@@ -16,12 +16,18 @@ export async function generateMetadata({
 }
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; academy: string }>;
+  searchParams: Promise<{ player?: string; section?: string }>;
 }) {
   await auth.protect();
   const p = await params;
+  const query = await searchParams;
   if (!uuidPattern.test(p.academy) || !['en', 'ar'].includes(p.locale))
     notFound();
-  return <BillingWorkspace {...p} />;
+  const section = ['fees', 'bills', 'receipts', 'corrections', 'reconcile'].includes(query.section ?? '')
+    ? (query.section as 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile')
+    : 'fees';
+  return <OwnerBillingApp {...p} initialPlayer={query.player && uuidPattern.test(query.player) ? query.player : undefined} section={section} />;
 }

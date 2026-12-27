@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useUser, UserButton } from '@clerk/nextjs';
 import { listenForVisibleResume } from '@/lib/visible-resume';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import GuardianPaymentProofPanel from './guardian-payment-proof-panel';
 import WorkspaceShell from './workspace-shell';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
 import { useToast } from './ui/toast';
@@ -1036,6 +1037,10 @@ function Billing({
             </div>
           )}
         </section>
+        {family && ledger && link && (
+          <GuardianPaymentProofPanel key={link} subject={subject} locale={locale} academy={academy}
+            playerId={ledger.player} linkId={link} />
+        )}
         {!family && link && (
           <div className="apex-finance-grid">
             <section className="apex-focus-card">
