@@ -216,7 +216,8 @@ begin
  def:=replace(def,'ps.ends_on <= current_date + 7','ps.ends_on <= current_date + 7 and ps.program_quote is null');
  def:=replace(def,'session_count, description, active','session_count, program_policy, description, active');
  def:=replace(def,'ps.frozen_from, ps.frozen_to','ps.program_quote, ps.program_close, case when ps.program_quote is not null then academy.program_due(ps) end program_due, ps.frozen_from, ps.frozen_to');
- execute replace(def,'''plans'', plans_json',$patch$'programs', (select coalesce(jsonb_agg(jsonb_build_object('id',tp.id,'name',tp.definition->>'name') order by tp.definition->>'name'),'[]')
+ execute replace(def,'''plans'', plans_json',$patch$'academy_today', (select (now() at time zone coalesce(ac.timezone,'UTC'))::date from academy.academies ac where ac.id=a),
+   'programs', (select coalesce(jsonb_agg(jsonb_build_object('id',tp.id,'name',tp.definition->>'name') order by tp.definition->>'name'),'[]')
    from academy.training_programs tp where tp.academy_id=a and exists(select from academy.publication_heads h where h.program_id=tp.id)),
    'plans', plans_json$patch$);
  def:=pg_get_functiondef('academy.verified_subject()'::regprocedure);

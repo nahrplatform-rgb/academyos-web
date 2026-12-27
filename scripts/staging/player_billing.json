@@ -41,7 +41,7 @@
     },
     {
       "file": "20261227140000_player_program_billing.sql",
-      "sha256": "a57eacd057d0f0ca758e5ec53b53105284dafc2b56d49f5d4b64ffebd1472176"
+      "sha256": "27061e9fc07b587150da31ec1e37e9aab76c5686037aa78670d68ecbedcf67e7"
     },
     {
       "file": "20261228004500_player_billing_bulk_renew_access.sql",
