@@ -334,7 +334,7 @@ await writeFile(buildReceipt, JSON.stringify({version:1,node:process.version,
         prompts = re.findall(r'```text\n(.+?)\n```', guide, re.S)
         self.assertEqual(len(prompts), 1)
         for text in ('/Users/moamenghareeb/AcademyOS', 'AGENTS.md', 'CONTINUE.md',
-                     'python3 scripts/continue_academyos.py', 'automatically', 'live tracker'):
+                     'python3 -B scripts/continue_academyos.py --refresh-map', 'automatically', 'live EX tracker'):
             self.assertIn(text, prompts[0])
         self.assertNotIn('\\', prompts[0])
         plan = (ROOT / PACKAGE / 'first-release.md').read_text()
