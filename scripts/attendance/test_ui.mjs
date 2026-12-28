@@ -166,7 +166,9 @@ for(const [lang,width] of [['ar',1440],['en',1440],['en',390],['ar',390]]){
  await expect(ins().getByText(lang==='ar'?'لا سجل حضور محفوظ.':'No saved attendance history.',{exact:true})).toBeVisible();
  assert.equal(calls.slice(beforeCalls).filter(c=>c.action==='history').length,1);assert.equal(calls.slice(beforeCalls).filter(c=>c.action==='roster').length,0);
  historyContinuity.push({...sample,outcome:'passed',extraRosterReads:0});
+ await expect(b(lang==="ar"?"تفاصيل Alex Demo":"Details for Alex Demo")).toBeEnabled();
  if(width<1280)await page.keyboard.press('Escape');else await b(lang==='ar'?'رجوع':'Back').click();
+ await expect(ins().getByText(lang==="ar"?"لا سجل حضور محفوظ.":"No saved attendance history.",{exact:true})).toBeHidden();
  await expect(b(lang==='ar'?'تفاصيل Alex Demo':'Details for Alex Demo')).toBeFocused();
 }
 await page.setViewportSize({width:1440,height:1000});await page.getByRole('link',{name:'English',exact:true}).click();const confirmEn2=page.getByRole('dialog').getByRole('button').last();if(await confirmEn2.isVisible().catch(()=>false))await confirmEn2.click();await chooseLocalized('en');await b('Details for Alex Demo').click();
@@ -186,6 +188,11 @@ for(const [lang,width] of [['en',1440],['ar',1440],['en',390],['ar',390]]){
  if(await page.getByRole('link',{name:lang==='ar'?'العربية':'English',exact:true}).count()){await page.getByRole('link',{name:lang==='ar'?'العربية':'English',exact:true}).click();const confirmBtn=page.getByRole('dialog').getByRole('button').last();if(await confirmBtn.isVisible().catch(()=>false))await confirmBtn.click();}
  await page.getByLabel(lang==='ar'?'البحث في اللاعبين المحمّلين':'Find a loaded player',{exact:true}).fill('Demo');
  await page.locator('.register-filters select').selectOption('all');await b(lang==='ar'?'تفاصيل Alex Demo':'Details for Alex Demo').click();
+ // Choose a stable keyboard target before measuring focus across resume.
+ const title = ins().getByRole('heading',{name:lang==='ar'?'حضور اللاعب':'Player attendance',exact:true});
+ await expect(title).toBeVisible();
+ await title.focus();
+ await expect(title).toBeFocused();
  const center=page.locator('.workspace-center'),roster=page.locator('.register-roster');await center.evaluate(el=>{el.scrollTop=420;});
  const beforeScroll=await center.evaluate(el=>el.scrollTop),beforeCalls=calls.length;
  await roster.evaluate(el=>{window.syntheticResumeRoster=el;window.syntheticResumeFocus=document.activeElement;});

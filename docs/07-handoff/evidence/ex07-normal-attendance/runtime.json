@@ -251,7 +251,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=a32f8fe3-844e-47c1-a178-ae6ee6fc5746"
+          "task": "#attendance-return=68413f85-b70b-4452-95b2-abe9ef6a1b99"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -327,7 +327,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=686b7126-6f3d-4403-b18c-c715f496d359"
+          "task": "#attendance-return=d7bb1db6-db4b-4474-8a9a-fe060cf62f08"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -448,7 +448,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#correction-return=3c40cbe3-5ab4-4584-8b96-e6f00438a8c3"
+          "task": "#correction-return=d8383d05-cdf7-4893-88ca-d0973a4fc41c"
         },
         "dirtyCancelPreserved": true
       },
@@ -524,7 +524,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=e3701509-3200-4d75-88b2-89fe4cae9277"
+          "task": "#development-return=9f8825e3-4977-4b89-97ea-4340ca5c48f4"
         },
         "dirtyCancelPreserved": true
       },
@@ -600,7 +600,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=bee70bfa-05fc-4bcc-a747-2b224baf91c8"
+          "task": "#development-return=dcd70050-ebd6-4905-8e44-8ed8611110b7"
         },
         "dirtyCancelPreserved": true
       },
@@ -731,7 +731,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=286d217c-e52f-4e64-9b08-e79112b9ff45"
+          "task": "#publication-return=69dc7750-4de1-4189-90fd-f90469ebb380"
         }
       },
       {
@@ -758,7 +758,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=4b23b7b2-468c-45c1-be95-1cdf4470a6bd"
+          "task": "#publication-return=6543d90e-9865-4237-8753-b71f750362b9"
         }
       },
       {
@@ -1084,7 +1084,7 @@
     "apps/web/src/lib/register-download-coordinator.ts": "ba8891c32255a9eea714479c8bb57179f44d95bccfe77ee2dfebccde15777bbe",
     "apps/web/public/prepared-workspace-worker.js": "32b0736b46f4bf9948decf21c4c0dcd3213101b37dc23b3611fed0d53645d89c",
     "apps/web/public/prepared-register-worker.js": "d94703075e35f5356f34c0441d72799b92ebea0373412a02edcdbe6cca61af4f",
-    "apps/web/src/app/globals.css": "3f4be4e8594cae25724e927e57ea4ece3a901a1a33c410ab359ddb3c47d4fa3b",
+    "apps/web/src/app/globals.css": "0f8c1da28b79b2fae4f1474e32e5222932a03ca53ef16591465a07f198a1a035",
     "apps/web/src/app/api/register-key/route.ts": "c61454155c8fc7dd2d2088e0feb30bcaf6d766f43b636ef0211a674bac49c7fb",
     "supabase/migrations/20261106174606_owner_register_binding_conflict.sql": "f355f997945a7783770f4480995622d196eb8c39a78351cffcb4df70ff9d769a",
     "package-lock.json": "7a739d5237152c164c974ac968e590a42347013960d835c3a19b706061c10472"

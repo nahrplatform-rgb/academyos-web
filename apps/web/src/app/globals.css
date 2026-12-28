@@ -5174,8 +5174,8 @@ body.dark { color-scheme: dark; }
   .apex-landing[data-motion=full] .apex-film-stage { position: sticky; top: 66px; }
 }
 @media (max-width: 340px) {
-  .apex-landing[data-motion=full] .apex-film-stage { grid-template-rows: auto minmax(230px,1fr) auto; }
-  .apex-landing .apex-film-scenes { min-height: 220px; }
+  .apex-landing[data-motion=full] .apex-film-stage { grid-template-rows: auto minmax(210px,1fr) auto; gap: 4px; }
+  .apex-landing .apex-film-scenes { min-height: 200px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .apex-landing[data-motion=full] .apex-film { min-height: auto; }

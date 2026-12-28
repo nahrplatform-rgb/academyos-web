@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "completed": "2026-12-28T18:17:06.000Z",
+  "completed": "2026-12-28T23:55:08.592Z",
   "checks": [
     "Preparing another event preserves the first pending original and creates an independent second original",
     "Both exact normal URLs reopen from the worker offline with the same protected originals and roster",
@@ -46,7 +46,7 @@
     "scripts/people/test_boundary.py": "24ec0697a7566b4f4f7ac8dfb94e82ead886039cc4963ac7c47d973213b2eaa9",
     "scripts/onboarding/test_boundary.py": "51a89cb5a652436541127141081db6b8ed3c23f35e790b1f8c3a862fbd945a7a",
     "package-lock.json": "7a739d5237152c164c974ac968e590a42347013960d835c3a19b706061c10472",
-    "apps/web/src/app/globals.css": "3f4be4e8594cae25724e927e57ea4ece3a901a1a33c410ab359ddb3c47d4fa3b",
+    "apps/web/src/app/globals.css": "0f8c1da28b79b2fae4f1474e32e5222932a03ca53ef16591465a07f198a1a035",
     "apps/web/src/app/[locale]/workspace/[academy]/layout.tsx": "19292ebe1bb4259df68748f4aa69c84179eb653ec10507b07fc1843b6cd95659",
     "apps/web/src/app/prepared-workspace/page.tsx": "07adeda8bf4da5cd0b6c0f6d2edbce9c3d68e4a2c222d75c12fbc8e07d609924",
     "apps/web/src/app/prepared-register/page.tsx": "170250bcd0199f30d82c3d22a84e81991109529a845b152dd4faa0713e1093ac",

@@ -80,8 +80,13 @@ try {
         .or(page.getByRole('button', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true }));
       const visible = async locator => locator.isVisible().catch(() => false);
       if (await visible(back)) await back.click();
-      const link = await destinationLink(page, href);
-      await link.click();
+      // A pending route change can close the mobile drawer. Reopen only
+      // navigation, never retry a purchase, settlement or other form action.
+      let link;
+      await expect(async () => {
+        link = await destinationLink(page, href);
+        await link.click({timeout: 2500});
+      }).toPass({timeout: 12000});
       await expect(link).toHaveAttribute('aria-current', 'page');
     }
     const platformRoute = `${fixture.origin}/${locale}/platform/commerce#commercial-customers`;
