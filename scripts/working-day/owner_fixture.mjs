@@ -233,6 +233,7 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
         export{ToastProvider}from'./apps/web/src/components/ui/toast.tsx';
         export{ConfirmDialogProvider}from'./apps/web/src/components/ui/confirm-dialog.tsx';
         export{UserButton}from'@clerk/nextjs';
+        export{default as Chooser}from'./apps/web/src/components/workspace-chooser-app.tsx';
         export{default as Experience}from'./apps/web/src/components/experience-workspace.tsx';
         ${realOwnerRoutes?`export{default as OwnerHomeApp}from'./apps/web/src/components/owner/OwnerHomeApp.tsx';
         export{default as OwnerCalendarApp}from'./apps/web/src/components/owner/OwnerCalendarApp.tsx';
@@ -391,6 +392,7 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
     if (datedPlan) {
       const chooser = await readFile(join(root,'apps/web/src/app/[locale]/workspace/page.tsx'),'utf8');
       await page('../page.tsx',clientImports(chooser,'__CLIENT__')
+        .replace('import WorkspaceChooserApp from "@/components/workspace-chooser-app";',"import {Chooser as WorkspaceChooserApp} from '__CLIENT__';")
         .replace('import { auth } from "@clerk/nextjs/server";',serverIdentity)
         .replace('"@/lib/class-media-store"',JSON.stringify(join(root,'apps/web/src/lib/class-media-store')))
         .replace('import OnboardingWorkspace from "@/components/onboarding-workspace";',

@@ -243,7 +243,7 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
   );
 
   return (
-    <div className={`ao-shell${collapsed ? ' ao-shell--collapsed' : ''}`}>
+    <div dir={locale === "ar" ? "rtl" : "ltr"} className={`ao-shell${collapsed ? ' ao-shell--collapsed' : ''}`}>
       <aside className="ao-sidebar" aria-label={t('Academy navigation', 'تنقل الأكاديمية')}>
         <div className="ao-brand">
           <div className="ao-brand-mark" aria-hidden="true">A</div>

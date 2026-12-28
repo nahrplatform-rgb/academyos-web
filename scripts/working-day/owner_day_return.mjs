@@ -78,7 +78,7 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
       await expect(link(test.attendance)).toHaveAttribute('href', attendance + fragment);
       await link(test.attendance).click();
       await expect(page.locator('.register-roster > li')).toHaveCount(18);
-      await expect(page.locator('.app-scene')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
+      await expect(page.locator('.ao-shell, .app-scene').first()).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
       const direct = link(test.direct);
       const directHref=source==='calendar'?`${base}/calendar?anchor=${day}`:`${base}/home`;
       await expect(direct).toHaveAttribute('href', directHref);
