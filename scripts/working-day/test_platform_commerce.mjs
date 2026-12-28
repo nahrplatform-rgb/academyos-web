@@ -192,7 +192,10 @@ try {
     await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*view=billing$`));
     await expect(combo(platform, 'Plan version', 'إصدار الخطة')).toBeVisible();
     const agreedVersion = index === 1 ? 2 : 1;
-    await combo(platform, 'Plan version', 'إصدار الخطة').selectOption({ index: agreedVersion });
+    const planPicker = combo(platform, 'Plan version', 'إصدار الخطة');
+    const agreed = planPicker.locator('option').filter({hasText: new RegExp('^v' + agreedVersion + ' ·')});
+    await expect(agreed).toHaveCount(1);
+    await planPicker.selectOption(await agreed.getAttribute('value'));
     await field(platform, 'Trial start', 'بداية الفترة التجريبية').fill('2026-11-01');
     await click(platform, 'assign', button(platform, 'Assign plan', 'تعيين الخطة'));
     const platformPlan = platform.locator('.po-hero-card').filter({

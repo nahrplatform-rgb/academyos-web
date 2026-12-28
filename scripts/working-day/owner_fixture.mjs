@@ -360,7 +360,10 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
       "import {Suspense} from 'react';\n" + workspaceLayout
         .replace('<OwnerApexShell', '<Suspense fallback={null}><OwnerApexShell')
         .replace('</OwnerApexShell>', '</OwnerApexShell></Suspense>');
-    await page('layout.tsx',clientImports(layoutSource,'__CLIENT__')
+    const reviewLayout = componentReview && support
+      ? workspaceLayout.replace("import OwnerApexShell from '@/components/owner/OwnerApexShell';","import {PersistentWorkspaceShell as OwnerApexShell} from '__CLIENT__';")
+      : layoutSource;
+    await page('layout.tsx',clientImports(reviewLayout,'__CLIENT__')
       .replace("import OwnerApexShell from '@/components/owner/OwnerApexShell';","import {OwnerApexShell} from '__CLIENT__'; import '@/components/owner/owner-portal.css';")
       .replace("import WorkspaceRuntime from '@/components/workspace-runtime';","import {Runtime as WorkspaceRuntime} from '__CLIENT__';")
       .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
@@ -467,6 +470,12 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
           ['guardian/development', 'DevelopmentWorkspace', 'Development', 'development-workspace'],
         ] : []),
       ]) {
+        if (!familyPublication && path === 'programs/[program]/publish') {
+          // Exercise the saved-job return path for the original working-day UI.
+          await page(path+'/page.jsx',`import{Publication}from'__CLIENT__';
+            export default async function Page({params,searchParams}){return <Publication {...await params} mode="owner" initialJob={(await searchParams).job}/>}`);
+          continue;
+        }
         if (componentReview && path === 'platform-plan') {
           await page(path+'/page.jsx',`import{Commerce}from'__CLIENT__';
             export default async function Page({params}){return <Commerce {...await params} view="owner"/>}`);
