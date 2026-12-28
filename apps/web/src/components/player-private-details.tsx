@@ -190,6 +190,9 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
             if (!mounted.current) return;
             const op = crypto.randomUUID();
             sessionStorage.setItem(storageKey, op);
+            // Pending UI unmounts the file input. Never retry an invisible selection
+            // against a newer photo version after a conflict or rejected upload.
+            setFile(null);
             setPending(op);
             try {
                 await request({ action: 'savePrivatePhoto', player, op, version: photo.version, image });

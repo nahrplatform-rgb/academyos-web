@@ -333,6 +333,7 @@ try {
   assert.equal((await corruptResp).status(), 422);
   await expect(page.getByText(/Check the entered details/, {exact: false})).toBeVisible();
 
+  await expect(btn('Save photo')).toBeDisabled();
   // Valid PNG #1 upload -> reload -> persists
   const png1 = await syntheticPng(40, 120, 220);
   await photoInput.setInputFiles({name: 'player-v1.png', mimeType: 'image/png', buffer: png1});
@@ -357,6 +358,9 @@ try {
 
   // Reload photo -> replace with PNG #2 under lost response -> reconcile
   await btn('Load profile photo').click();
+  await expect(btn('Save photo')).toBeDisabled();
+  await expect(field('Choose photo')).toHaveValue('');
+  await expect(page.getByRole('img', {name: 'Current profile photo'})).not.toHaveAttribute('src', img1Src);
   const png2 = await syntheticPng(220, 80, 40);
   await field('Choose photo').setInputFiles({name: 'player-v2.png', mimeType: 'image/png', buffer: png2});
   let droppedPhoto = false;
@@ -796,6 +800,13 @@ try {
   const restoreResult = await submit(page, 'people', 'setArchived', btn('Confirm'));
   assert.equal(restoreResult.archived, false);
   assert.equal(restoreResult.player_id, playerId);
+  await expect(btn('Archive player')).toBeVisible();
+  await page.goto(base + '/players');
+  await field('Find a player by name').fill('Fictional Delta');
+  await expect(btn('Fictional Delta')).toHaveCount(1);
+  await btn('Fictional Delta').click();
+  await tab('Actions');
+  await expect(btn('Archive player')).toBeVisible();
 
   // Verify database snapshot integrity after restore (same ID, member #, private data, photo, 2 marks, EGP 1,000 paid)
   const snap = await fixture.db({action: 'players_db_snapshot', academy, player: playerId});
@@ -810,7 +821,6 @@ try {
   assert.equal(snap.billing_entries.filter(e => e.kind === 'receipt').reduce((s, e) => s + e.amount, 0), 100000);
 
   // Returning player finance drawer preserves history & shows no duplicate rows
-  await page.goto(freshUrl);
   await tab('Finance');
   await page.getByText('Open player billing', {exact: true}).click();
   await expect(panel).toBeVisible();
@@ -877,16 +887,32 @@ try {
   await page.keyboard.press('Home');
   await expect(profileTab).toBeFocused();
 
-  for (const theme of ['light', 'dark']) {
-    for (const vp of [{width: 1440, height: 900}, {width: 390, height: 844}, {width: 360, height: 844}]) {
-      await page.setViewportSize(vp);
-      await page.goto(freshUrl.replace('/en/', '/ar/'));
-      await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
-      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-      await tab('المالية');
-      await expect(page.getByText('فتح فواتير اللاعب', {exact: true})).toBeVisible();
-      const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
-      assert.equal(noOverflow, true, `Arabic RTL ${theme} overflow at ${vp.width}px`);
+  for (const locale of ['en', 'ar']) {
+    for (const width of [1440, 390, 360]) {
+      await page.setViewportSize({width, height: width === 1440 ? 900 : 844});
+      await page.goto(freshUrl.replace('/en/', '/' + locale + '/'));
+      await tab(locale === 'ar' ? 'المالية' : 'Finance');
+      await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
+      const link = page.getByRole('link', {name: locale === 'ar' ? 'فتح فواتير اللاعب' : 'Open player billing', exact: true});
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', '/' + locale + '/workspace/' + academy + '/billing?player=' + playerId);
+      const backgrounds = new Set();
+      for (const theme of ['light', 'dark']) {
+        // Reproduce the theme hooks in app/layout.tsx in this isolated Next shell.
+        await page.evaluate(t => {
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.colorScheme = t;
+          document.body.classList.toggle('dark', t === 'dark');
+        }, theme);
+        await link.scrollIntoViewIfNeeded();
+        await expect(link).toBeInViewport({ratio: 0.99});
+        backgrounds.add(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--bg')));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          locale + ' ' + theme + ' overflow at ' + width);
+        if (process.env.PLAYERS_SCREEN_DIR)
+          await page.screenshot({path: join(process.env.PLAYERS_SCREEN_DIR, [locale, width, theme].join('-') + '.png')});
+      }
+      assert.equal(backgrounds.size, 2, 'Theme must change the applied palette');
     }
   }
   await page.setViewportSize({width: 360, height: 844});

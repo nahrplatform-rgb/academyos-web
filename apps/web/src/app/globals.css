@@ -4331,3 +4331,26 @@ body[data-custom-champagne] .apex-bento-lime {
     border-radius: 18px 18px 0 0;
   }
 }
+
+/* Profile tokens must resolve inside the active theme, including phone dialogs. */
+@media (max-width: 480px) {
+  .player-profile-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .player-profile-tabs [role="tab"] { min-height: 44px; padding-inline: 4px; }
+}
+.dark .player-profile-tabs { background: #141720; }
+.dark .player-profile-tabs [role="tab"] { color: #cbd5e1; }
+.dark .player-profile-tabs [role="tab"][aria-selected="true"],
+.dark :is(.workspace-detail-dialog, .workspace-inspector):has(.player-profile-tabs)
+  :is(.inspector-actions, .read-toolbar) button {
+  background: #343f56;
+  color: #fff;
+  border-color: #64748b;
+}
+.dark #player-profile-panel-finance .button {
+  background: #d9f36b;
+  color: #172114;
+  border-color: transparent;
+}
