@@ -467,6 +467,11 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
           ['guardian/development', 'DevelopmentWorkspace', 'Development', 'development-workspace'],
         ] : []),
       ]) {
+        if (componentReview && path === 'platform-plan') {
+          await page(path+'/page.jsx',`import{Commerce}from'__CLIENT__';
+            export default async function Page({params}){return <Commerce {...await params} view="owner"/>}`);
+          continue;
+        }
         // Legacy ledger journeys still exercise the original components and real APIs.
         // Keep the default Owner routes for the connected portal tests.
         if (componentReview && ['billing', 'trainer-compensation'].includes(path)) {

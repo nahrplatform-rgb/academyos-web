@@ -12,7 +12,7 @@ const temp = await mkdtemp(join(tmpdir(), 'academyos-ex23-'));
 const endpoint = '/api/platform-commerce';
 let fixture, browser;
 try {
-  fixture = await ownerFixture(root, temp, { commerce: true });
+  fixture = await ownerFixture(root, temp, { commerce: true, componentReview: true });
   assert.equal(await fixture.db({ action: 'commerce_enable_prepaid' }), true);
   browser = await chromium.launch();
   async function actor(subject) {

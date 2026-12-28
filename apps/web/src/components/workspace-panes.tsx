@@ -120,7 +120,7 @@ export default function WorkspacePanes({
     return()=>document.removeEventListener('keydown',onKeyDown,true);
   },[blocked,selected,contextOpen,task,modalOnPhone,phone]);
   const heading = useRef<HTMLHeadingElement>(null), opener = useRef<HTMLButtonElement>(null), reveal = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (selected && (task || phoneDialog.current?.open || (!phone && !preferences.detailsHidden))) (focusTargetId?document.getElementById(focusTargetId):heading.current)?.focus({preventScroll:!task}); }, [selected, selectionKey, phone, focusTargetId, task, preferences.detailsHidden]);
+  useEffect(() => { if (selected && (insideOwnerApex || task || phoneDialog.current?.open || (!phone && !preferences.detailsHidden))) (focusTargetId?document.getElementById(focusTargetId):heading.current)?.focus({preventScroll:!task}); }, [insideOwnerApex, selected, selectionKey, phone, focusTargetId, task, preferences.detailsHidden]);
   useEffect(()=>{if(selected&&!task)update({detailsHidden:false});/* Selection reveals context; refresh alone never changes focus. */
   },[selected,selectionKey,task,update]);
   function back() {
