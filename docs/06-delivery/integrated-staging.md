@@ -12,7 +12,7 @@ The Owner authorized this database-only release. Main lacked the integrated work
 
 ## Remaining Owner steps
 
-1. Review the integrated branch and CI. The separate database preparation branch is included in its history. Skip the earlier database installation and apply steps. Reconfirm live readback if staging changes.
+1. Review [PR #37](https://github.com/nahrplatform-rgb/academyos-web/pull/37) against main. Confirm Foundation and Vercel results on its latest commit. A preview does not establish which revision the staging alias serves. The separate database preparation branch is included in its history. Skip the earlier database installation and apply steps. Reconfirm live readback if staging changes.
 2. Promote the web candidate under Owner control. Verify the alias and revision, then exercise signed-in Owner, Guardian and Trainer flows including attendance, payment, subscription changes, portfolio and calendar indicators. Record device and Owner acceptance separately.
 3. If the web release regresses, restore the previous verified web deployment and preserve financial history. Evaluate database recovery separately in isolation before any hosted restore.
 

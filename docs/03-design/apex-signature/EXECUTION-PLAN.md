@@ -2,6 +2,8 @@
 
 **Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](../../06-delivery/players-integration.md). Staging database applied and verified, 13 of 13 migrations. Follow the [staging plan](../../06-delivery/integrated-staging.md) for Owner-controlled web promotion and signed-in acceptance.
 
+**Web promotion review** · [PR #37](https://github.com/nahrplatform-rgb/academyos-web/pull/37) combines the preserved AcademyOS and Players work. Verify [checks on the latest revision](https://github.com/nahrplatform-rgb/academyos-web/pull/37/checks) before the Owner merges. Keep auto-merge off. The staging migrations are complete. After the Owner promotes, confirm the deployed revision and verify signed-in roles and device flows before closing acceptance.
+
 **Pre-merge baseline.** [Independent audit](../../06-delivery/players-independent-audit.md) on application commit `9940104a` recorded the original ten gaps. The integration report above supersedes that status.
 
 **Historical report · [Players local review](../../06-delivery/players-local-review.md)** — Independent P1–P8 audit & local acceptance passed at `9d8c6c3a` (`codex/players-module-local-20261229`). Separate unpublished `OwnerPlayersApp.tsx` redesign remains uncommitted in `/Users/moamenghareeb/AcademyOS` and outside this candidate. Promotion remains exclusively with the Owner.
