@@ -1,8 +1,8 @@
 # AcademyOS stabilization before Inventory and Shop
 
-**Players integration · Owner promotion pending.** Follow the [merged candidate evidence and execution order](players-integration.md). The earlier standalone audit below records the pre-merge baseline.
+**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](players-integration.md). Hosted verification and Owner promotion remain pending.
 
-**Players · Hold promotion.** [Independent audit](players-independent-audit.md) on application commit `9940104a` supersedes the readiness claim at `9d8c6c3a`. Resolve ten stale repository checks before integration. Keep hosted verification separate. Only the Owner promotes.
+**Pre-merge baseline.** [Independent audit](players-independent-audit.md) on application commit `9940104a` recorded the original ten gaps. The integration report above supersedes that status.
 
 **Historical report · [Players local review](players-local-review.md)** — Independent P1–P8 audit & local acceptance passed at `9d8c6c3a` (`codex/players-module-local-20261229`). Separate unpublished `OwnerPlayersApp.tsx` redesign remains uncommitted in `/Users/moamenghareeb/AcademyOS` and outside this candidate. Promotion remains exclusively with the Owner.
 

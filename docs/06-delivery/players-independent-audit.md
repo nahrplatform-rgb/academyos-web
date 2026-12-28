@@ -1,6 +1,6 @@
 # Players independent review • 28 December 2026
 
-**Players integration · Owner promotion pending.** Follow the [merged candidate evidence and execution order](players-integration.md). The earlier standalone audit below records the pre-merge baseline.
+**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](players-integration.md). Hosted verification and Owner promotion remain pending.
 
 ## Decision
 

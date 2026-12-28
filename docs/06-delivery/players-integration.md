@@ -16,18 +16,22 @@ On the integrated application from `46084c22`, the production build and build re
 - The Owner shell now uses the device-aware sign-out control. Event registers use their dedicated responsive layout. The merged mobile shell previously left no visible first-row mark target at 390 pixels. The directory and payment paths preserve the current Owner application.
 - Component checks for historical ledger, compensation, commercial, support and saved publication flows have narrower coverage than the current portal. Recheck the actual hosted routes with separate Owner, Guardian and Trainer accounts. Never count a component run as hosted acceptance.
 
+## Local verification closure
+
+All ten checks passed on the integrated tree. The ten comprise the design execution validator, the application review freshness check and the eight browser checks below. The refreshed commerce run and fixture are in `4bba04dd`. The streaming builder, review and maps are in `6e19bbe5`.
+
+Regression verification passed for 193 unit cases, six Players database cases, P1–P8, program billing, current P01 settlement and P01 prepaid recovery. The first Players rerun timed out while locating Alex after a reconciled private save. The test now searches explicitly before checking that the school field stays private between players. The full rerun passed. The production build receipt was rechecked against unchanged application sources.
+
+The eight stored browser checks passed together for register download, workspace transport, offline dispatch, register key, Owner next step, Owner startup, additive attendance and normal attendance. The four Owner and attendance journeys were regenerated after the shared fixture changed.
+
+The application review now covers the original invoice period and the transition to prepaid billing. In the isolated database, settle historical invoices and verify plan versions 1 and 2, quotas and benefits before applying prepaid migrations. Recheck the accepted terms after catalog changes. The run covered four admission or existing academy cases and three prepaid cases including payment proofs, recovery, settlement, invoice history and private PDFs. English and Arabic layouts were checked at 1440, 1280, 390 and 360 pixels.
+
+The historical commerce component uses its original workspace navigation in this test. Pairing it with the current Owner shell caused overflow at 390 pixels. This pairing is absent from the shipped routes. The historical test cannot certify the replacement portal. The separate P01 runs exercise current settlement and prepaid recovery. Hosted sign-in, real payments and installed device acceptance remain separate.
+
+The [offline review](../../design/app-experience-review/AcademyOS-experience-review.html) uses the combined captures from the integrated application. The builder now reads one record at a time because the 624 MiB commerce file exceeds the JavaScript single-string limit. The standalone browser test and freshness check passed with 3,786 frames, 4,369 transitions and zero recorded capture gaps. The package covers recorded states only.
+
 ## Execution order
 
-1. Check the eight recorded browser suites and both generated inventories listed in the [independent audit](players-independent-audit.md). Regenerate through the underlying journeys after source changes.
-2. Reconcile the exact candidate, backup and migration scope. Keep staging and production data separate.
-3. After the Owner releases a staging candidate, record its deployed revision and exercise real sign-in, cross-academy isolation, payment proof and receipt, attendance, archive and return. Record device checks and Owner acceptance separately.
-
-## Combined verification status · Hold promotion
-
-Nine of the ten checks from the independent audit passed. The eight browser evidence checks passed together after regeneration (register download, workspace transport, offline dispatch, register key, Owner next step, Owner startup, additive attendance and normal attendance). The design execution validator passed after source inventory regeneration.
-
-The remaining check is `node scripts/experience-review/build.mjs --check`. The existing package is stale. Local collection passed 21 of 22 browser journeys plus static entry. Platform commerce assigned the newly published version 3 with two program slots, then stopped at the legacy Issue invoice action. The fixture enables prepaid billing before that action, so that screen offers Manage prepaid term instead. This concerns the academy's platform subscription, separate from player fees. Keep the original review package until its replacement can be verified.
-
-Next, split historical invoice coverage from the prepaid fixture at the migration boundary. Preserve the original catalog, quota, transfer, settlement, restriction, version retention and benefit assertions in both languages. Collect platform commerce again, regenerate any other changed inputs, rebuild the review package, run its standalone browser test and repeat the freshness check. Keep the release on hold until this passes.
-
-Separate checks passed for current platform settlement and prepaid recovery (`node scripts/stabilization/test_p01.mjs` with and without `--prepaid`, English desktop). Prepaid recovery included proof upload, denial for unauthorized roles, retry, one persisted settlement, zero balance and restored registration. The platform navigation run passed six views and Back in English and Arabic at 1440 and 360 pixels, with locale workspace 404 responses observed in the fixture. These checks do not replace the complete commerce journey. Later version retention assertions after the legacy action remain unexecuted.
+1. Retain the local evidence with the integration branch. Recollect affected journeys whenever their input hashes change.
+2. Before release, reconcile the selected revision, hosted migration history, backup and restore rehearsal. The Owner controls promotion.
+3. On the Owner-promoted staging candidate verify sign-in, cross-academy isolation, payment proof and receipt, attendance, archive and return with separate Owner, Guardian and Trainer accounts. Record the deployed revision, device checks and Owner acceptance independently.

@@ -287,6 +287,8 @@ try {
   await expect(field('School name')).toHaveValue('Unsaved River School');
 
   // Rapid player switch: ensure private details never leak between players
+  // Reconciliation can retain the previous search or page. Locate the target explicitly.
+  await searchBox.fill("Alex Demo");
   await page.getByRole('button', {name: 'Alex Demo', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'Alex Demo', exact: true})).toBeVisible();
   await expect(field('School name')).not.toHaveValue('Unsaved River School');
