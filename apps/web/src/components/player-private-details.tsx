@@ -38,7 +38,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
     const [photo, setPhoto] = useState<Photo | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [conflict, setConflict] = useState(false);
-    const [notice, setNotice] = useState<'saved' | 'cancelled' | 'unavailable' | 'invalid' | null>(null);
+    const [notice, setNotice] = useState<'saved' | 'cancelled' | 'unavailable' | 'invalid' | 'photo_conflict' | null>(null);
     const dirty = Object.keys(draft).length > 0;
     const incompleteEmergency = extended && Boolean((draft.emergencyName ?? current?.emergencyName)?.trim()) !==
         Boolean((draft.emergencyPhone ?? current?.emergencyPhone)?.trim());
@@ -106,7 +106,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
             tone: 'destructive',
         });
     }
-    useImperativeHandle(ref, () => ({canLeave, isDirty: () => dirty || Boolean(file), isBlocked: () => locked.current || Boolean(pending)}));
+    useImperativeHandle(ref, () => ({canLeave, isDirty: () => dirty || Boolean(file), isBlocked: () => Boolean(pending) || (locked.current && !loadingInitialDetails.current)}));
     function finish() {
         void (async () => {
             if (await canLeave()) onClose();
@@ -196,7 +196,13 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
             } catch (error) {
                 if (['conflict', 'invalid', 'limited'].includes((error as { code?: string })?.code ?? '')) {
                     forget();
-                    if ((error as { code?: string }).code === 'conflict' && mounted.current) setPhoto(null);
+                    if ((error as { code?: string }).code === 'conflict') {
+                        if (mounted.current) {
+                            setPhoto(null);
+                            setNotice('photo_conflict');
+                        }
+                        return;
+                    }
                 }
                 throw error;
             }
@@ -209,6 +215,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
                 <span className="apex-role-badge">{t('Protected record', 'سجل خاص')}</span>
                 {notice === 'saved' && !current && <p role="status">{t('Private details saved. Reload to view them.', 'حُفظت البيانات الخاصة. أعد التحميل لعرضها.')}</p>}
                 {notice === 'invalid' && <p role="alert">{t('Check the entered details. Use a valid phone number, past date of birth, or supported JPEG, PNG, or WebP photo.', 'تحقّق من البيانات المدخلة. استخدم رقم هاتف صالحًا وتاريخ ميلاد سابقًا أو صورة مدعومة بصيغة JPEG أو PNG أو WebP.')}</p>}
+                {notice === 'photo_conflict' && <p role="alert">{t('The profile photo changed elsewhere. Load the current photo and try again.', 'تغيّرت صورة الملف في مكان آخر. حمّل الصورة الحالية وأعد المحاولة.')}</p>}
                 {notice === 'unavailable' && <p role="alert">{t('Could not complete the request.', 'تعذّر إكمال الطلب.')}</p>}
                 {conflict && <p role="alert">{t('The profile changed or the existing ID belongs to another player. Reload current details and review your draft.', 'تغيّر الملف أو أن رقم العضوية السابق يخص لاعبًا آخر. أعد تحميل البيانات الحالية وراجع المسودة.')}</p>}
                 {pending ? <Button type="button" disabled={busy} onClick={recover}>{t('Check original profile save', 'تحقّق من حفظ الملف الأصلي')}</Button>

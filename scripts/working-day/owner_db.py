@@ -28,7 +28,7 @@ ROUTES = {
 }
 
 
-BILLING_ROUTES = {'q13_context_v1','q13_sessions_v1','q13_resolve_v1','q13_capture_v1','q13_operation_v1','i2_find_member_v1','g3_command_v1','g3_operation_v1','g3_invitation_v1','i2_people_v1','i2_candidates_v1','i2_register_v1','i2_register_v2','i2_profile_v1','i2_archived_people_v1','i2_set_player_archived_v1','i2_private_profile_v2','i2_private_photo_v1','i2_save_private_photo_v1','i2_save_private_profile_v2','i2_correct_player_names_v1','i2_operation_v1','q13_card_v1','q13_card_change_v1','g3_owner_list_v1',
+BILLING_ROUTES = {'q13_context_v1','q13_sessions_v1','q13_resolve_v1','q13_capture_v1','q13_operation_v1','i2_find_member_v1','g3_command_v1','g3_operation_v1','g3_invitation_v1','g3_set_visibility_v1','i2_people_v1','i2_candidates_v1','i2_register_v1','i2_register_v2','i2_profile_v1','i2_archived_people_v1','i2_set_player_archived_v1','i2_private_profile_v2','i2_private_photo_v1','i2_save_private_photo_v1','i2_save_private_profile_v2','i2_correct_player_names_v1','i2_operation_v1','q13_card_v1','q13_card_change_v1','g3_owner_list_v1',
                   'b21_freeze_subscription_v1','p5_create_v1','p5_preview_v1','p5_step_v1','q6_candidates_v1','b21_program_v1','b21_direct_entry_v2','b21_direct_operation_v1','b21_manage_subscription_v1','b21_assign_subscription_v1','b21_set_self_pay_v1','b21_save_plan_v1','b21_desk_context_v1','b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
                   'f21_command_v1','f21_operation_v1','f21_statement_v1'}
 COMMERCE_ROUTES = {'x23_context_v1', 'x23_command_v1', 'x23_operation_v1',
@@ -525,6 +525,53 @@ if __name__ == '__main__':
                         job = PublicationBoundary.prepare_pub(test, academy, job)
                     assert job['state'] == command['state']
                     value = {'academy': academy, 'program': program['id'], 'job': job['job']}
+                elif command['action'] == 'retime_live_event':
+                    event = str(uuid.UUID(command['event']))
+                    mode = command.get('mode', 'live')
+                    if mode == 'live':
+                        start_sql, end_sql = "clock_timestamp()-interval '10 minutes'", "clock_timestamp()+interval '50 minutes'"
+                    elif mode == 'future':
+                        start_sql, end_sql = "clock_timestamp()+interval '60 minutes'", "clock_timestamp()+interval '120 minutes'"
+                    elif mode == 'ended':
+                        start_sql, end_sql = "clock_timestamp()-interval '120 minutes'", "clock_timestamp()-interval '60 minutes'"
+                    else:
+                        raise ValueError('Unknown retime mode')
+                    # Test-only clock adjustment: bypass session/attendance immutability triggers so we can test post-attendance archive/future gates.
+                    test.sql(
+                        "begin;"
+                        "set local session_replication_role='replica';"
+                        f"update academy.publication_events set starts_at={start_sql},ends_at={end_sql} where id={literal(event)};"
+                        f"update academy.training_dates d set starts_at=e.starts_at,ends_at=e.ends_at from academy.publication_events e where e.id={literal(event)} and d.program_id=e.program_id and d.local_date=e.day;"
+                        "commit;"
+                    )
+                    local_day = test.sql(
+                        f"select (e.starts_at at time zone a.timezone)::date::text "
+                        f"from academy.publication_events e join academy.academies a on a.id=e.academy_id "
+                        f"where e.id={literal(event)}"
+                    )
+                    value = {'event': event, 'mode': mode, 'day': local_day}
+                elif command['action'] == 'expire_guardian_invitation':
+                    inv = str(uuid.UUID(command['invitation']))
+                    test.sql(f"update academy.guardian_invitations set expires_at=now()-interval '1 minute' where id={literal(inv)}")
+                    value = {'invitation': inv, 'expired': True}
+                elif command['action'] == 'players_db_snapshot':
+                    academy = literal(str(uuid.UUID(command['academy'])))
+                    player = literal(str(uuid.UUID(command['player'])))
+                    value = json.loads(test.sql(f"""
+                        select jsonb_build_object(
+                          'player', (select to_jsonb(p) - 'normalized_name' from academy.players p where p.academy_id={academy} and p.id={player}),
+                          'private_details', (select jsonb_build_object('version', d.version, 'legacy_id', d.legacy_id, 'school_name', d.school_name, 'date_of_birth', d.date_of_birth, 'primary_phone', d.primary_phone, 'emergency_name', d.emergency_name, 'emergency_phone', d.emergency_phone, 'has_national_id', d.national_id is not null) from academy.player_private_details d where d.academy_id={academy} and d.player_id={player}),
+                          'private_photo', (select jsonb_build_object('version', ph.version, 'bytes', octet_length(ph.image)) from academy.player_private_photos ph where ph.player_id={player}),
+                          'guardian_invitations', coalesce((select jsonb_agg(jsonb_build_object('id', gi.id, 'state', gi.state, 'version', gi.version, 'link_state', gl.state, 'training_enabled', coalesce(ta.enabled, false), 'development_enabled', coalesce(da.enabled, false)) order by gi.created_at) from academy.guardian_invitations gi left join academy.guardian_links gl on gl.invitation_id=gi.id left join academy.guardian_training_access ta on ta.link_id=gl.id left join academy.development_access da on da.link_id=gl.id where gi.academy_id={academy} and gi.player_id={player}), '[]'::jsonb),
+                          'qr_card_head', (select jsonb_build_object('version', h.version, 'active', c.revoked_at is null) from academy.qr_card_heads h join academy.qr_cards c on c.id=h.card_id where h.academy_id={academy} and h.player_id={player}),
+                          'attendance_marks', (select count(*) from academy.attendance_marks m where m.academy_id={academy} and m.player_id={player}),
+                          'attendance_history', (select count(*) from academy.attendance_history h where h.academy_id={academy} and h.player_id={player}),
+                          'subscriptions', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'status', s.status, 'payer_kind', s.payer_kind, 'amount_minor', s.amount_minor, 'starts_on', s.starts_on, 'ends_on', s.ends_on, 'due', case when s.program_quote is not null then academy.program_due(s) else null end) order by s.starts_on, s.id) from academy.player_subscriptions s where s.academy_id={academy} and s.player_id={player}), '[]'::jsonb),
+                          'billing_entries', coalesce((select jsonb_agg(jsonb_build_object('kind', be.kind, 'amount', be.amount) order by be.seq) from academy.billing_entries be where be.academy_id={academy} and be.player={player}), '[]'::jsonb),
+                          'direct_entries', coalesce((select jsonb_agg(jsonb_build_object('kind', de.kind, 'amount_minor', de.amount_minor) order by de.created_at) from academy.player_direct_entries de where de.academy_id={academy} and de.player_id={player}), '[]'::jsonb),
+                          'people_operations', (select count(*) from academy.people_operations po where po.academy_id={academy})
+                        )
+                    """))
                 elif command['action'] == 'qr_live_session':
                     academy = command['academy']
                     staff = command['staff']

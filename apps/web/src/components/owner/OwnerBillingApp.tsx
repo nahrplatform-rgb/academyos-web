@@ -423,8 +423,14 @@ function BillingWorkspace({ initialPlayer, locale, academy, section: initialSect
     if (!initialPlayer || openedLink.current === initialPlayer || !deskCtx) return;
     const player = players.find(p => p.id === initialPlayer);
     if (!player) return;
+    const meta = deskCtx.players.find(p => p.id === player.id);
+    const programTerm = deskCtx.subscriptions.find(s => s.player_id === player.id && s.program_quote && s.program_due);
+    const isFamilyAccount = programTerm
+      ? programTerm.payer_kind === 'guardian'
+      : Boolean(meta?.guardian_label && (!meta.self_pay_enabled || deskCtx.overdue?.some(item => item.player_id === player.id && item.due_minor > 0)));
     const frame = requestAnimationFrame(() => {
       openedLink.current = initialPlayer;
+      setLedgerView(isFamilyAccount ? 'family' : 'direct');
       void openPlayer(player);
       const url = new URL(window.location.href);
       url.searchParams.delete('player');
