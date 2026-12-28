@@ -763,6 +763,9 @@ export default function OwnerPlayersApp({
           </p>
         </div>
         <div className="ao-actions">
+          <Link href={`${base}/players?view=records`} className="ao-btn">
+            {t('Player records', 'سجلات اللاعبين')}
+          </Link>
           <button type="button" className="ao-btn" disabled={loading} onClick={() => void load(false, undefined, undefined, true)}>
             {t('Refresh', 'تحديث')}
           </button>

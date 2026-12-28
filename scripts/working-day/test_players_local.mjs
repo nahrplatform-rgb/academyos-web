@@ -64,6 +64,8 @@ try {
   await page.getByRole('link', {name: 'Players', exact: true}).first().click();
   await expect(page).toHaveURL(new RegExp(`/en/workspace/${academy}/players$`));
   await expect(page.getByRole('heading', {name: 'Players', exact: true})).toBeVisible();
+  await page.getByRole('link', {name: 'Player records', exact: true}).click();
+  await expect(page).toHaveURL(base + '/players?view=records');
   await expect(page.getByRole('button', {name: 'Alex Demo', exact: true})).toBeVisible();
 
   // Search: 1-char minimum guidance, match, clear, empty state
@@ -106,7 +108,7 @@ try {
   await expect(page.getByRole('heading', {name: 'Fictional River', exact: true})).toBeVisible();
 
   // Interrupted registration (lost response after DB commit) -> reconcile creates exactly 1 record
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await btn('Register player').click();
   await field('Player display name (required)').fill('Fictional Reconciled');
   await btn('Continue to duplicate review').click();
@@ -146,7 +148,7 @@ try {
     });
     assert.equal(res.status(), 200, `Pagination seed ${i} failed`);
   }
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await expect(btn('Next page')).toBeVisible();
   await btn('Next page').click();
   await expect(page.getByText(/on this page/)).toBeVisible();
@@ -173,8 +175,8 @@ try {
   // =========================================================================
   // P2 — PROFILE, PRIVATE INFORMATION, SEARCH-DURING-LOAD, CONCURRENCY & NAME CORRECTION
   // =========================================================================
-  const alexUrl = base + '/players?player=' + child;
-  const freshUrl = base + '/players?player=' + playerId;
+  const alexUrl = base + '/players?view=records&player=' + child;
+  const freshUrl = base + '/players?view=records&player=' + playerId;
 
   // Hold initial private read: verify tabs stay responsive AND directory search input is NOT blocked (Fix 1C)
   const started = Promise.withResolvers(), release = Promise.withResolvers();
@@ -200,7 +202,7 @@ try {
   await page.unrouteAll({behavior: 'wait'});
 
   // Open Fictional River normally
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await field('Find a player by name').fill('Fictional River');
   await page.getByRole('button', {name: 'Fictional River', exact: true}).click();
   await expect(field('School name')).toBeVisible();
@@ -230,14 +232,14 @@ try {
   await expect(field('National ID')).toHaveValue('29901011234567');
 
   // Find by member ID: BOTH existing academy ID AND generated academy member number
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await page.getByText('Find by member ID', {exact: true}).click();
   await field('ID type').selectOption('existing');
   await field('Member ID').fill('MEM-RIVER-01');
   await btn('Find player').click();
   await expect(page.getByRole('heading', {name: 'Fictional River', exact: true})).toBeVisible();
 
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await page.getByText('Find by member ID', {exact: true}).click();
   await field('ID type').selectOption('generated');
   await field('Member ID').fill(String(riverMemberNumber));
@@ -789,7 +791,7 @@ try {
   await tab('Finance');
   await expect(page.getByText('Restore this player to open billing.', {exact: true})).toBeVisible();
 
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await field('Find a player by name').fill('Fictional Delta');
   await expect(page.getByRole('button', {name: 'Fictional Delta', exact: true})).toHaveCount(0);
   await btn('Archived players').click();
@@ -801,7 +803,7 @@ try {
   assert.equal(restoreResult.archived, false);
   assert.equal(restoreResult.player_id, playerId);
   await expect(btn('Archive player')).toBeVisible();
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await field('Find a player by name').fill('Fictional Delta');
   await expect(btn('Fictional Delta')).toHaveCount(1);
   await btn('Fictional Delta').click();
@@ -852,7 +854,7 @@ try {
   await expect(page).toHaveURL(new RegExp(`/en/workspace/${academy}/calendar$`));
 
   fixture.state.sessionValid = false;
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await expect(page.getByRole('heading', {name: 'Sign-in required', exact: true})).toBeVisible();
   await expect(page.getByRole('button', {name: 'Alex Demo', exact: true})).toHaveCount(0);
   fixture.state.sessionValid = true;
@@ -864,14 +866,14 @@ try {
   // P8 — UI/UX: KEYBOARD, EN/AR RTL, DESKTOP/390px/360px, LIGHT/DARK THEMES & LONG NAME
   // =========================================================================
   // Register a long-name player to verify overflow resilience in P8
-  await page.goto(base + '/players');
+  await page.goto(base + '/players?view=records');
   await btn('Register player').click();
   await field('Player display name (required)').fill('Fictional Long-Name Academy Player For Overflow Verification');
   await btn('Continue to duplicate review').click();
   const longCreated = await submit(page, 'people', 'create', btn('Save registration'));
   const longPlayerId = longCreated.player_id;
   assert.ok(longPlayerId, 'Expected long-name player ID');
-  const longNameUrl = `${base}/players?player=${longPlayerId}`;
+  const longNameUrl = `${base}/players?view=records&player=${longPlayerId}`;
 
   // Self-pay deep-link regression (Fix 1D): /billing?player=<id> opens Direct Player Ledger for self-pay player
   await page.goto(`${base}/billing?player=${longPlayerId}`);
