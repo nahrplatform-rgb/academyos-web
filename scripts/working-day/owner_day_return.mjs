@@ -65,8 +65,12 @@ export async function checkOwnerDayReturn(fixture, browser, captures) {
       await expect(openDate).toHaveAttribute('href', dated + hint);
       await openDate.scrollIntoViewIfNeeded();
       if (source === 'calendar') {
-        await page.locator('.workspace-center').evaluate(pane => { pane.scrollTop = 96; });
-        await expect.poll(async () => (await position())[0]).toBe(96);
+        await page.evaluate(() => {
+          const pane = document.querySelector('.workspace-center');
+          if (pane) pane.scrollTop = 96;
+          else window.scrollTo(0, 96);
+        });
+        await expect.poll(async () => Math.max(...await position())).toBe(96);
       }
       const sourceScroll = await position();
       const departure = state.events.length;

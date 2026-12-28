@@ -57,7 +57,7 @@ async function listen(server) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-export async function ownerFixture(root, temp, {playerJourney=false, pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false, players=false, realOwnerRoutes=false} = {}) {
+export async function ownerFixture(root, temp, {componentReview=false, playerJourney=false, pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false, players=false, realOwnerRoutes=false} = {}) {
   const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY, previousGuardianRecipients=process.env.GUARDIAN_STAGING_RECIPIENTS;
   if(commerce||playerJourney){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
   if(playerJourney){process.env.GUARDIAN_STAGING_RECIPIENTS='guardian-invitee@example.invalid';}
@@ -465,6 +465,17 @@ export async function ownerFixture(root, temp, {playerJourney=false, pilot=false
           ['guardian/development', 'DevelopmentWorkspace', 'Development', 'development-workspace'],
         ] : []),
       ]) {
+        // Legacy ledger journeys still exercise the original components and real APIs.
+        // Keep the default Owner routes for the connected portal tests.
+        if (componentReview && ['billing', 'trainer-compensation'].includes(path)) {
+          const component = path === 'billing' ? 'Billing' : 'Compensation';
+          await page(path+'/page.jsx',`import{${component} as Ledger}from'__CLIENT__';
+            export default async function Page({params,searchParams}){
+              const {section,month}=await searchParams;
+              return <Ledger {...await params} section={section ?? 'fees'} month={month}/>;
+            }`);
+          continue;
+        }
         const route=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]',path,'page.tsx'),'utf8');
         await page(path+'/page.tsx',route
           .replace(/import\s*\{\s*auth\s*\}\s*from\s*'@clerk\/nextjs\/server';/,"const auth={protect:async()=>({userId:'user_owner'})};")

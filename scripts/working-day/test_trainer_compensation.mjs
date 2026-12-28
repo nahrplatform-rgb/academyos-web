@@ -17,7 +17,7 @@ let fixture, browser;
 try {
   if (s42VisualDir) await mkdir(s42VisualDir, { recursive: true });
   if (s43VisualDir) await mkdir(s43VisualDir, { recursive: true });
-  fixture = await ownerFixture(root, temp, { compensation: true });
+  fixture = await ownerFixture(root, temp, {componentReview:true,  compensation: true });
   browser = await chromium.launch();
   for (const [index, locale] of ['en', 'ar'].entries()) {
     const { academy, trainer, other, events } = fixture.data.compensationDays[index];

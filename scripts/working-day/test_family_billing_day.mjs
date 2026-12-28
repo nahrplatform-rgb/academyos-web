@@ -39,7 +39,7 @@ try {
   await mkdir(visualDir, {recursive:true});
   if (s39VisualDir) await mkdir(s39VisualDir, {recursive:true});
   if (s40VisualDir) await mkdir(s40VisualDir, {recursive:true});
-  fixture = await ownerFixture(root, temp, {reviews:true, familyDay:true, billing:true});
+  fixture = await ownerFixture(root, temp, {componentReview:true, reviews:true, familyDay:true, billing:true});
   browser = await chromium.launch();
   for (const [index, locale] of ['en', 'ar'].entries()) {
     const {academy, child, link, siblingLink} = fixture.data.familyDays[index];

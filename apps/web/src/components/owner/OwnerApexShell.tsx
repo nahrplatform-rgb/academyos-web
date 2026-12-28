@@ -1,5 +1,6 @@
 'use client';
 
+import { RegisterAccountControl } from '../register-account-context';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -291,7 +292,7 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
         </nav>
 
         <div className="ao-rail-footer">
-          {account && <div className="ao-rail-account">{account}</div>}
+          {account && <div className="ao-rail-account"><RegisterAccountControl locale={locale}>{account}</RegisterAccountControl></div>}
         </div>
       </aside>
 
@@ -320,7 +321,7 @@ function OwnerShellChrome({ locale, academy, pathname, account, children }: Prop
               {dark ? '☀' : '◐'}
             </button>
             <a className="ao-top-pill" href={languageHref}>{ar ? 'EN' : 'عربي'}</a>
-            <div className="ao-mobile-account">{account}</div>
+            <div className="ao-mobile-account"><RegisterAccountControl locale={locale}>{account}</RegisterAccountControl></div>
           </div>
         </header>
 

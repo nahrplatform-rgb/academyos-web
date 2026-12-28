@@ -151,7 +151,7 @@ try {
     };
   });
   const signOutBefore=state.events.filter(x=>x.route==='fixture-signout').length;
-  await online.getByLabel('Account',{exact:true}).click();
+  await online.getByLabel('Account',{exact:true}).filter({visible:true}).click();
   await button('Sign out',online).click();
   await expect(online.locator('main').getByRole('alert')).toHaveText('Downloads could not be cleared. Pending work remains protected.');
   await expect(page.getByText('١٨ / ١٨ محمّلون من هذا الجهاز',{exact:true})).toHaveCount(0);
