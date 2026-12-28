@@ -5349,10 +5349,10 @@ body.dark { color-scheme: dark; }
 }
 .dark .player-profile-tabs { background: #141720; }
 .dark .player-profile-tabs [role="tab"] { color: #cbd5e1; }
-html[data-theme="dark"] .dark .player-profile-tabs [role="tab"][aria-selected="true"],
+html[data-theme="dark"] .player-profile-tabs .ui-button[role="tab"][aria-selected="true"],
 .dark :is(.workspace-detail-dialog, .workspace-inspector):has(.player-profile-tabs)
   :is(.inspector-actions, .read-toolbar) button {
-  background: #343f56;
+  background: #343f56 !important;
   color: #fff;
   border-color: #64748b;
 }
@@ -5555,3 +5555,9 @@ html[data-theme="dark"] .dark .player-profile-tabs [role="tab"][aria-selected="t
   } }
 .admission-table { width: 100%; }
 @media (max-width: 480px) { .attendance-theme .register-heading h1, .attendance-theme .task-header h1 { font-size: 25px; } }
+
+@media (max-width: 480px) {
+  .app-scene .workspace-bottom-nav a span { overflow-wrap: anywhere; }
+  .app-scene .workspace-bottom-nav:has(.nav-entry:nth-child(6)) a span { line-height: 1.05; text-wrap: balance; }
+}
+@media (max-width: 480px) { .app-scene .workspace-bottom-nav:has(.nav-entry:nth-child(6)) a { padding-block: 0; gap: 0; } }
