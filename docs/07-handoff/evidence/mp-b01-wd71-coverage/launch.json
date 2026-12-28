@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-19T17:57:45.667Z",
+  "date": "2026-12-28T23:23:12.034Z",
   "passed": true,
   "scope": "Isolated Chromium with actual launch/account/slot/startup/worker sources; private component stubs, no hosted/installed/data authority proof",
   "browser": "156.0.8078.4",
@@ -27,7 +27,7 @@
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "apps/web/src/app/[locale]/page.tsx": "246149de5f69d5e0cafbacdae20e04cdc2b28d3ec70e5dd6e2c640ee5f39fd64",
     "apps/web/src/components/owner-workspace-device.tsx": "daec761d7c217a59cddec2ecff022eb90963ca17d215a62c11bb8c0554a4fdb6",
-    "apps/web/src/components/prepared-register-panel.tsx": "376f73546b30d3cad13c5124dea89ca78465c945d324ffb53e7639e56c7338db",
+    "apps/web/src/components/prepared-register-panel.tsx": "4d418b6f19323d1b8a0905d6e0f9e2244d0e461958bafd22c3142c810ce73d5e",
     "scripts/workspace-launch/test.mjs": "8ab9fb762050ba2f63727ffb7dba22468d33babffba4752580ec1b7b29dbda8c"
   }
 }
