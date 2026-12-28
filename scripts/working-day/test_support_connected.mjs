@@ -197,7 +197,7 @@ try {
       if(theme==='dark'){
         await button('Back','رجوع').click();
         await expect(openTicket(subjectText)).toBeFocused();
-        await page.locator('.workspace-dock .theme-toggle').click();
+        await page.locator('.theme-toggle:visible').click();
         await openTicket(subjectText).click();
         await expect(heading(subjectText)).toBeFocused();
       }
@@ -218,7 +218,7 @@ try {
     await expect(openTicket(subjectText)).toBeFocused();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.setViewportSize(priorViewport);
-    await page.locator('.workspace-dock .theme-toggle').click();
+    await page.locator('.theme-toggle:visible').click();
 
     // Return across the real language control and back to the same saved thread.
     const alternateLocale = locale === 'ar' ? 'en' : 'ar';
