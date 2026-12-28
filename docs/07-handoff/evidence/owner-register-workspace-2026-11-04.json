@@ -11,7 +11,7 @@
   ],
   "metrics": {
     "cachedPublicEntries": 11,
-    "offlineProcessReopenMs": 123
+    "offlineProcessReopenMs": 111
   },
   "hashes": {
     "apps/web/src/components/workspace-launch.tsx": "7e153f9a9a53979bbc89ac1b1c9db2c155cf1fa20ab7662aa608a687ef78db1d",
@@ -20,8 +20,8 @@
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
     "apps/web/src/lib/owner-session-navigation.ts": "539b53276dd368dfbf12ab0a06ad4b29743b5236cf4e4f8d9a31c0914abdb584",
     "scripts/working-day/test_owner_startup.mjs": "fd903f12f23f9ecebd2273a66a321b8737b4285711ed985bf34dac933b2ac1d8",
-    "scripts/working-day/owner_fixture.mjs": "9566ebb63abd75eff204a64de5100c3bf0f326b1f87f93fe5c89d29302ab712b",
-    "scripts/working-day/owner_db.py": "ff000239dff81534483c4730676e0434653870601d839825e1c275ce5f38c833",
+    "scripts/working-day/owner_fixture.mjs": "aa8c65fb965dd6044f0648661eb54ec50dd75363d393427ee789e6c2a5707d3a",
+    "scripts/working-day/owner_db.py": "c5b2e23b1d1722d6e1d2556521049fc5967b9c75a3684ae0bb3423614754d240",
     "apps/web/next.config.ts": "86ab6102dbfe0602e47cc2e764fc8df745df9be6ed9786cc60798369aba28d32",
     "apps/web/public/prepared-register-worker.js": "d94703075e35f5356f34c0441d72799b92ebea0373412a02edcdbe6cca61af4f",
     "apps/web/public/prepared-workspace-worker.js": "46b3719173d6dd8ea04bc63f4210d1e14352f39ffaaa5ed6f149441018258df3",
@@ -32,7 +32,7 @@
     "apps/web/src/app/[locale]/layout.tsx": "ba9ca0ef249a7bacd32dfa200cfc4d47c0c2c3b8ab7e072ac535b92e7ab5dd97",
     "apps/web/src/app/prepared-register/page.tsx": "170250bcd0199f30d82c3d22a84e81991109529a845b152dd4faa0713e1093ac",
     "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
-    "apps/web/src/components/attendance-workspace.tsx": "a86478fee8c805400afb70a6d23752b5a6e004efbd74968e5414f47b37c92c4b",
+    "apps/web/src/components/attendance-workspace.tsx": "0f510249d7670713b429d8d9c4d2910461c2ea4ce159a7a9c7454c1a2c26cbd3",
     "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
     "apps/web/src/components/prepared-register-panel.tsx": "3d94f472fdc0ca9749424637286aa2063533788da1db0605f6743aca6fab1a53",
     "apps/web/src/components/prepared-register-session.tsx": "6749e66ea7c0f7e562e586abd910e1eab8f171ca97a841204998f428e49c56a6",

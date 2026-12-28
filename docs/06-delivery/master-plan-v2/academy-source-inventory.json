@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "8df1267861071b2e1f64d2d1ec7df61ef957ff94",
+  "source_anchor": "3f8786147997f2556c226a7b1060bfd6348062bc",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -100,8 +100,8 @@
     },
     {
       "path": "apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx",
-      "sha256": "a7a0f91a6c22afce5230fc374d5e4a7c94341f5498230eadb0a1f3aaf20eb1ae",
-      "bytes": 853
+      "sha256": "c0c84a13adf5cd890907c8011f2460d72316323bf1d14e5a87be25dbd74ae44e",
+      "bytes": 1284
     },
     {
       "path": "apps/web/src/app/[locale]/workspace/[academy]/calendar/loading.tsx",
@@ -329,6 +329,11 @@
       "bytes": 2590
     },
     {
+      "path": "apps/web/src/app/api/billing-desk/route.ts",
+      "sha256": "62adf3f4fb71cee686b18e81b92a28a76d0bef7e6bb7c1b6a864f28f1e5b69ea",
+      "bytes": 2599
+    },
+    {
       "path": "apps/web/src/app/api/class-media/route.ts",
       "sha256": "7766165617348e9fe595ffa0f7de8fb7af8cc42f1f308db66d20ca7dc885cab2",
       "bytes": 14473
@@ -510,8 +515,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "9e265af2316c2091fb6933a93d1ce5513e81313adcdf8b913ac6324d49cad6c8",
-      "bytes": 164036
+      "sha256": "d1b1a2a52a43249d9de32aadf0d85b920de753c02107d6ca63e447e6433aa5a2",
+      "bytes": 164824
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -570,13 +575,13 @@
     },
     {
       "path": "apps/web/src/components/attendance-workspace.tsx",
-      "sha256": "a86478fee8c805400afb70a6d23752b5a6e004efbd74968e5414f47b37c92c4b",
-      "bytes": 40425
+      "sha256": "0f510249d7670713b429d8d9c4d2910461c2ea4ce159a7a9c7454c1a2c26cbd3",
+      "bytes": 40667
     },
     {
       "path": "apps/web/src/components/billing-workspace.tsx",
-      "sha256": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3",
-      "bytes": 58085
+      "sha256": "1a34aeab010ce85aa5aa1955445eed1f1a189cb0bdcd767ba360ddcad6246120",
+      "bytes": 58361
     },
     {
       "path": "apps/web/src/components/change-preview-screen.tsx",
@@ -619,14 +624,19 @@
       "bytes": 63663
     },
     {
+      "path": "apps/web/src/components/guardian-payment-proof-panel.tsx",
+      "sha256": "b1d69fd8c20f2aa8c03bac608cd42e092d2411d266d3af6b3294a72503c6720d",
+      "bytes": 11244
+    },
+    {
       "path": "apps/web/src/components/guardian-training-workspace.tsx",
       "sha256": "284128a93125f8d6e8bcf6807fe60b32e92f7806ce7ecabdfd5eb90059e7061f",
       "bytes": 22329
     },
     {
       "path": "apps/web/src/components/guardian-workspace.tsx",
-      "sha256": "f8ff4b9f597b6258e4f972b02b258ef756ed03408212b0078b5198de01c3744b",
-      "bytes": 41945
+      "sha256": "bac7046bae7d94994b5665cbe080b00a2c4e7e32e8a72c764798b4c3348f990a",
+      "bytes": 47159
     },
     {
       "path": "apps/web/src/components/mrr-dashboard.tsx",
@@ -637,6 +647,36 @@
       "path": "apps/web/src/components/onboarding-workspace.tsx",
       "sha256": "95d4c485447a9f672dac35dee9900303427a0acc5f7af5fbbb6a576b6a464f2c",
       "bytes": 46047
+    },
+    {
+      "path": "apps/web/src/components/owner/OwnerBillingApp.tsx",
+      "sha256": "44672c52af0eb60ba0551ed40c30f8d50d5d76d0bae40428934ab3608ccbeab7",
+      "bytes": 117371
+    },
+    {
+      "path": "apps/web/src/components/owner/OwnerBillingDeskPanel.tsx",
+      "sha256": "ae33b69a28f92a512693b8f927e6966627de2798fce4892d54e0569646c996bc",
+      "bytes": 68243
+    },
+    {
+      "path": "apps/web/src/components/owner/OwnerDrawer.tsx",
+      "sha256": "b04bdd3c9d2832c95fad659e7f31e6f0528e86e81372815fb3764337a3cb6771",
+      "bytes": 4265
+    },
+    {
+      "path": "apps/web/src/components/owner/PlayerBilling.module.css",
+      "sha256": "1df095ddf14908b25fbcdee015b814046faa39e832fa80904c754731c8b64f45",
+      "bytes": 1855
+    },
+    {
+      "path": "apps/web/src/components/owner/owner-portal.css",
+      "sha256": "06af0f77968bfb2274c8fbdc188c463663ee695aced2e3d07e02fe40e31de779",
+      "bytes": 40081
+    },
+    {
+      "path": "apps/web/src/components/owner/use-recovery-state.ts",
+      "sha256": "f2390c0de1ebf39c6b4904e4aaf85487bd5f90921eb5d50e8fd9f834bb9a2127",
+      "bytes": 785
     },
     {
       "path": "apps/web/src/components/owner-navigation.ts",
@@ -650,8 +690,8 @@
     },
     {
       "path": "apps/web/src/components/people-workspace.tsx",
-      "sha256": "3c685d262a5cd509a8521b0d83dbc2a8d929633a7e70b80cb432e179aae49c4c",
-      "bytes": 70182
+      "sha256": "462aa3e82de94db57aa9018cb6630b3decc2b78dec076eb5c36c3c53f59ec136",
+      "bytes": 70699
     },
     {
       "path": "apps/web/src/components/plan-change-acceptance.tsx",
@@ -715,8 +755,8 @@
     },
     {
       "path": "apps/web/src/components/player-private-details.tsx",
-      "sha256": "2b4335cd2341b0976416a9ffb60e52edc4375a2f1c5af04160e8dcfc56253665",
-      "bytes": 18812
+      "sha256": "1030513f58ab0c7d456d47f0a17dd706c8c4c60f040c189ac58ec5d943f17b88",
+      "bytes": 20429
     },
     {
       "path": "apps/web/src/components/prepared-register-panel.tsx",
@@ -765,8 +805,8 @@
     },
     {
       "path": "apps/web/src/components/qr-workspace.tsx",
-      "sha256": "783284abec13f1807fae7db746ea00deb360c82e1bfbc91172815684a37b0903",
-      "bytes": 48335
+      "sha256": "235fcf6d81fee52d52da2c1b3a1db15486859239432b3d459fff3a758dd0eb73",
+      "bytes": 48528
     },
     {
       "path": "apps/web/src/components/register-account-boundary.tsx",
@@ -934,6 +974,16 @@
       "bytes": 4756
     },
     {
+      "path": "apps/web/src/lib/billing-desk.test.ts",
+      "sha256": "b97c24de1335d90d0e9d1028d6739908dd58e500df274176f8ef1cee0c1240a2",
+      "bytes": 5362
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "sha256": "49d24152b836e4d68aff08922e5853425de99d360f8352217b014823fc2e5ab1",
+      "bytes": 10105
+    },
+    {
       "path": "apps/web/src/lib/billing-notification-test-delivery.test.ts",
       "sha256": "5bc7358ec0023ec8cdd84b8daf6bae3b356af0b18a18231a4c3beb7fc81645c3",
       "bytes": 2922
@@ -945,8 +995,8 @@
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "sha256": "b9d4474c69eea98f6bed4ee6f5a04582641e7cac4af61dadd226da21d0bf92ba",
-      "bytes": 5482
+      "sha256": "254add93643d0164ae7581b4f799a63296715759613be659a5b2ac806737beac",
+      "bytes": 6971
     },
     {
       "path": "apps/web/src/lib/class-media-gateway.test.ts",
@@ -1100,8 +1150,8 @@
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "sha256": "9190fee64d328eaaa61accf23be6abf6bac47c53205d17d659a47ea431d346fb",
-      "bytes": 4214
+      "sha256": "6e60b708aa1a77db0bc41b8f819af20f5151407bc75214f59ed0eac5aa841717",
+      "bytes": 4752
     },
     {
       "path": "apps/web/src/lib/invitation-cookie.ts",
@@ -1180,13 +1230,13 @@
     },
     {
       "path": "apps/web/src/lib/onboarding-gateway.ts",
-      "sha256": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
-      "bytes": 6492
+      "sha256": "7672f5ee95e1040b3380cb5bcb81d8e3806daaec8654f08acabde81b4d29c8bc",
+      "bytes": 7295
     },
     {
       "path": "apps/web/src/lib/onboarding-server.ts",
-      "sha256": "478be37fea3fbc1c8d688d812928c5f7fe1e1da518238a8802cb3d24125bde09",
-      "bytes": 5165
+      "sha256": "0095eefb25cfcd80f812024ec82290154266983fe369133d096fb39f17d21771",
+      "bytes": 5182
     },
     {
       "path": "apps/web/src/lib/onboarding.test.ts",
@@ -1195,8 +1245,8 @@
     },
     {
       "path": "apps/web/src/lib/onboarding.ts",
-      "sha256": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
-      "bytes": 2423
+      "sha256": "028968988f612d42909f01d3a452e9ea3a7f2ba024288f28ecada8911fee795e",
+      "bytes": 2489
     },
     {
       "path": "apps/web/src/lib/owner-register-pilot.ts",
@@ -1212,6 +1262,11 @@
       "path": "apps/web/src/lib/payment-adapter.ts",
       "sha256": "05cf0cb24a68cf99b5a0e129504c48cc65fe27471a7a4f3b87912f5fdc984bfa",
       "bytes": 4486
+    },
+    {
+      "path": "apps/web/src/lib/payment-proof-client.ts",
+      "sha256": "00a712c6d97497676eb5b6b2f0c68ce295994a3bfc6261ee63103969bc6741f4",
+      "bytes": 1884
     },
     {
       "path": "apps/web/src/lib/payment-proof.ts",
@@ -1957,6 +2012,91 @@
       "path": "supabase/migrations/20261218120000_apex_user_appearance_preferences.sql",
       "sha256": "dd64f0ce1cadf952627c58045f57156c57ceee1e310fdcf58ad5cf41a6296e0a",
       "bytes": 3652
+    },
+    {
+      "path": "supabase/migrations/20261221180000_ex21_family_bill_generation.sql",
+      "sha256": "e8124f442629298e5b46b4eceef733268009624e236a9429d4afd3c6b0d701e9",
+      "bytes": 14135
+    },
+    {
+      "path": "supabase/migrations/20261224093000_guardian_visibility_grants.sql",
+      "sha256": "dc89c2365591029061a7cf2061fd7d3b0fd4d4f08f0cc65f0e184411ca21b110",
+      "bytes": 4783
+    },
+    {
+      "path": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "sha256": "f1a577ff2c3a7f811ae4a768969e305ab6b9b1dec8dacd312ac04f8525f404eb",
+      "bytes": 28545
+    },
+    {
+      "path": "supabase/migrations/20261225175000_wave1_billing_desk_reconcile.sql",
+      "sha256": "9012fefee90291dd2775f55ab33dcb6f23c57032041db4093d877fd701990605",
+      "bytes": 6061
+    },
+    {
+      "path": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "sha256": "bab0824f1fded833d62041d258a1aa369c284186f90a9dc0857ead34e5d25e0c",
+      "bytes": 27822
+    },
+    {
+      "path": "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
+      "sha256": "89b39bba1365033eb4f4364e8ff268ee69e6f4ed75a1d0f8cfd7f98f7ffd4215",
+      "bytes": 18515
+    },
+    {
+      "path": "supabase/migrations/20261225184500_wave1d_direct_history.sql",
+      "sha256": "970cf7f4d599528b4ba213852ad9dc1352c0fed0562e8c7284485d01ec4f7559",
+      "bytes": 10885
+    },
+    {
+      "path": "supabase/migrations/20261225185000_wave1e_bulk_auto_renew.sql",
+      "sha256": "85e92b5125d3c12765aa6ef4a8fad599b1842d9becaf61982ff4a8229d3c68f0",
+      "bytes": 3592
+    },
+    {
+      "path": "supabase/migrations/20261226110000_stabilization_gateway.sql",
+      "sha256": "79d42993d008c3f96049409489584153cb69a1b19d880825c3b60a69dfd854f9",
+      "bytes": 1110
+    },
+    {
+      "path": "supabase/migrations/20261226111000_stabilization_aging.sql",
+      "sha256": "bb947bd42198f8cdb0273ce43f640168082276ab778234f1e41056d924fc1d93",
+      "bytes": 13326
+    },
+    {
+      "path": "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql",
+      "sha256": "1e00f0c4338b8860f0fdd552ae277d865c6ab376759af6c0ee8b15fdcaa0f4f4",
+      "bytes": 6511
+    },
+    {
+      "path": "supabase/migrations/20261226121000_r1_session_pack_attendance.sql",
+      "sha256": "d91f25c3c7d804e238f601ef8c19cb4c17965a5b2844c1e1b899e91c2e2cc418",
+      "bytes": 5947
+    },
+    {
+      "path": "supabase/migrations/20261226122000_stabilization_direct_report.sql",
+      "sha256": "1bbca569488e38f35a79b2a34d2f1d9d5e359a16f84969f61274a408d5a65f9b",
+      "bytes": 2438
+    },
+    {
+      "path": "supabase/migrations/20261226123000_r1_payment_proof_recovery.sql",
+      "sha256": "9df66a895e7321fae63fba41cb184404ed74c6cb94b793f2bf3c118dd4a409f5",
+      "bytes": 8360
+    },
+    {
+      "path": "supabase/migrations/20261226124000_r1_subscription_recovery.sql",
+      "sha256": "cfc9280204bffafa4531fd3d764b1fb5436f07ffd63e1206e15f6a66ce936c7f",
+      "bytes": 20270
+    },
+    {
+      "path": "supabase/migrations/20261227140000_player_program_billing.sql",
+      "sha256": "27061e9fc07b587150da31ec1e37e9aab76c5686037aa78670d68ecbedcf67e7",
+      "bytes": 18220
+    },
+    {
+      "path": "supabase/migrations/20261228004500_player_billing_bulk_renew_access.sql",
+      "sha256": "948a6e3e81edfbaad3621a091d6d87b89de0c383e43c5050c1b18efbafc5329c",
+      "bytes": 330
     }
   ],
   "page_paths": [
@@ -2014,6 +2154,7 @@
     "apps/web/src/app/api/appearance/route.ts",
     "apps/web/src/app/api/attendance/route.ts",
     "apps/web/src/app/api/billing/route.ts",
+    "apps/web/src/app/api/billing-desk/route.ts",
     "apps/web/src/app/api/class-media/route.ts",
     "apps/web/src/app/api/cron/commercial-lifecycle/route.ts",
     "apps/web/src/app/api/development/route.ts",
@@ -2052,85 +2193,253 @@
   ],
   "case_selector_index": [
     {
-      "path": "apps/web/src/lib/billing.ts",
-      "line": 57,
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 41,
       "case_labels": [
-        "players"
+        "review_extras"
       ]
     },
     {
-      "path": "apps/web/src/lib/billing.ts",
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 42,
+      "case_labels": [
+        "close_extras"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 47,
+      "case_labels": [
+        "program_save"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
       "line": 58,
       "case_labels": [
-        "payers"
+        "program_preview"
       ]
     },
     {
-      "path": "apps/web/src/lib/billing.ts",
+      "path": "apps/web/src/lib/billing-desk.ts",
       "line": 59,
       "case_labels": [
-        "grants"
+        "program_issue"
       ]
     },
     {
-      "path": "apps/web/src/lib/billing.ts",
-      "line": 66,
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 67,
       "case_labels": [
-        "statement"
+        "desk_context"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 70,
+      "case_labels": [
+        "guardian_proofs"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 73,
+      "case_labels": [
+        "save_plan"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 95,
+      "case_labels": [
+        "save_offer"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 118,
+      "case_labels": [
+        "set_self_pay"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 127,
+      "case_labels": [
+        "assign_subscription"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 149,
+      "case_labels": [
+        "freeze_subscription"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 169,
+      "case_labels": [
+        "submit_proof"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 191,
+      "case_labels": [
+        "review_proof"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 207,
+      "case_labels": [
+        "save_payment_settings"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 222,
+      "case_labels": [
+        "manage_subscription"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 244,
+      "case_labels": [
+        "direct_operation"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 253,
+      "case_labels": [
+        "direct_entry_checked"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 254,
+      "case_labels": [
+        "direct_entry"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing-desk.ts",
+      "line": 279,
+      "case_labels": [
+        "bulk_renew_due"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
       "line": 69,
       "case_labels": [
+        "players"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 70,
+      "case_labels": [
+        "payers"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 71,
+      "case_labels": [
+        "grants"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 78,
+      "case_labels": [
+        "statement"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 81,
+      "case_labels": [
         "preview"
-      ]
-    },
-    {
-      "path": "apps/web/src/lib/billing.ts",
-      "line": 72,
-      "case_labels": [
-        "operation"
-      ]
-    },
-    {
-      "path": "apps/web/src/lib/billing.ts",
-      "line": 79,
-      "case_labels": [
-        "grant"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
       "line": 84,
       "case_labels": [
+        "generationPreview"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 89,
+      "case_labels": [
+        "generationRun"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 92,
+      "case_labels": [
+        "generationProcess"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 95,
+      "case_labels": [
+        "operation"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 102,
+      "case_labels": [
+        "grant"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 107,
+      "case_labels": [
         "assign"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 91,
+      "line": 114,
       "case_labels": [
         "issue"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 96,
+      "line": 119,
+      "case_labels": [
+        "generationStart"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/billing.ts",
+      "line": 132,
       "case_labels": [
         "receipt"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 113,
+      "line": 149,
       "case_labels": [
         "credit"
       ]
     },
     {
       "path": "apps/web/src/lib/billing.ts",
-      "line": 114,
+      "line": 150,
       "case_labels": [
         "unapply"
       ]
@@ -2244,40 +2553,47 @@
       "path": "apps/web/src/lib/guardians.ts",
       "line": 58,
       "case_labels": [
+        "set-visibility"
+      ]
+    },
+    {
+      "path": "apps/web/src/lib/guardians.ts",
+      "line": 67,
+      "case_labels": [
         "end"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 59,
+      "line": 68,
       "case_labels": [
         "revoke"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 60,
+      "line": 69,
       "case_labels": [
         "retry"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 70,
+      "line": 79,
       "case_labels": [
         "review"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 71,
+      "line": 80,
       "case_labels": [
         "accept"
       ]
     },
     {
       "path": "apps/web/src/lib/guardians.ts",
-      "line": 72,
+      "line": 81,
       "case_labels": [
         "reconcile-accept"
       ]
@@ -3006,10 +3322,10 @@
     }
   ],
   "counts": {
-    "source_files": 391,
+    "source_files": 419,
     "page_paths": 49,
-    "api_routes": 38,
-    "migrations": 79
+    "api_routes": 39,
+    "migrations": 96
   },
   "pwa_metadata": {
     "public_manifest_present": false,
