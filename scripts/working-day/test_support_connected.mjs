@@ -18,7 +18,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 let fixture, browser;
 try {
-  fixture = await ownerFixture(root, temp, { support: true });
+  fixture = await ownerFixture(root, temp, { support: true, componentReview: true });
   browser = await chromium.launch();
   const { academies: [academy, otherAcademy], multi } = fixture.data.support;
   assert.equal(academy, fixture.data.academy);

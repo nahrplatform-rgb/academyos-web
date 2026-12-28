@@ -204,7 +204,7 @@ try {
     await expect(platformPlan).toContainText('2026-11-15 → 2026-12-14');
     await expect(platformPlan).toContainText(t('Due', 'الاستحقاق'));
     await expect(platformPlan).toContainText(t('Grace ends', 'نهاية السماح'));
-    await expect(platformPlan).toContainText(t('Review the plan terms and coverage dates.', 'راجع شروط الخطة وتواريخ التغطية.'));
+    await expect(platformPlan).toContainText(t('Review plan terms and coverage dates.', 'راجع شروط الخطة وتواريخ التغطية.'));
     await expect(platformPlan).not.toContainText('review_plan');
     await expect(platform.locator('#commercial-status')).toHaveCount(0);
     const nextStep = platform.locator('#commercial-next-step');

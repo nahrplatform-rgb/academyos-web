@@ -80,6 +80,8 @@ const OWNER_NAV: OwnerNavItem[] = [
 ];
 
 function isOwnerPortalPath(rest: string, fromParam: string | null): boolean {
+  // The live register owns its own responsive panes, save bar and offline controls.
+  if (/^attendance\/[0-9a-f-]{36}$/i.test(rest)) return false;
   if (rest === 'trainer' || rest.startsWith('trainer/')) return false;
   if (rest === 'guardian' || rest.startsWith('guardian/')) return false;
   if ((rest === 'attendance' || rest.startsWith('attendance/')) && fromParam?.startsWith('trainer')) {

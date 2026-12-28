@@ -291,7 +291,7 @@ try {
     });
     assert.deepEqual(ownerHeaderOrder, {
       order: [0, 1, 2], backgroundImage: 'none', padding: '0px',
-      filtersCard: { backgroundColor: 'rgba(0, 0, 0, 0)', padding: '0px', borderWidth: '0px', boxShadow: 'none' },
+      filtersCard: { backgroundColor: 'rgb(255, 255, 255)', padding: '20px 22px', borderWidth: '1px', boxShadow: 'none' },
     });
     await selectTrainer();
     await call(earner, { action: 'context', view: 'owner', month }, 403);

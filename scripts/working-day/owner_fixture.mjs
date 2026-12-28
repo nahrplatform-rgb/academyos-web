@@ -485,7 +485,10 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
           .replace(/import\s*\{\s*uuidPattern\s*\}\s*from\s*'@\/lib\/onboarding';/,"const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;"));
       }
     }
-    if (support) {
+    if (support && componentReview) {
+      await page('support/page.jsx',`import{Support}from'__CLIENT__';
+        export default async function Page({params}){return <Support {...await params}/>}`);
+    } else if (support) {
       const supportPage = await readFile(join(root,'apps/web/src',workspace,'support/page.tsx'),'utf8');
       await page('support/page.tsx',supportPage
         .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
