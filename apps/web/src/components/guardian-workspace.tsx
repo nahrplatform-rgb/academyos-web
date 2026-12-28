@@ -131,6 +131,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     const creationOpener = useRef<HTMLButtonElement>(null);
     const active = useRef(true), locked = useRef(false), generation = useRef(0), controllers = useRef(new Set<AbortController>()), operation = useRef<string | null>(null), heading = useRef<HTMLHeadingElement>(null);
     const storageKey = `academyos:guardian:${subject}:${mode}:${academy ?? 'invitation'}`;
+    const visibilityDirty = Boolean(visibilityTarget && (trainingGrant !== Boolean(visibilityTarget.training_enabled) || developmentGrant !== Boolean(visibilityTarget.development_enabled)));
     function wipe() { setPageAfter(undefined); setDraftOpen(false); setPerson(null); setAppointments([]); setChildren([]); setInvite(null); setSelected(null); setVisibilityTarget(null); setInspected(null); setEmail(''); setReason(''); setReview(null); setConfirmed(false); }
     function fail(e: unknown) { if (!active.current)
         return; const code = e instanceof Failure ? e.code : 'unavailable'; setError(code); if (code === 'denied' || code === 'setup_required') {
@@ -265,7 +266,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     }
     const refresh = useEffectEvent(() => {
         if (locked.current || unknown || document.visibilityState !== 'visible') return;
-        if (email || reason || review || confirmed) {
+        if (email || reason || review || confirmed || visibilityDirty) {
             setReview(null); setConfirmed(false);
             showToast(t('Draft retained. Recheck current state before confirming.', 'حُفظت المسودة في الذاكرة. أعد التحقق قبل التأكيد.'), 'info');
             return;
@@ -367,7 +368,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
     function navigate(e: MouseEvent<HTMLAnchorElement>) {
         if (busy || unknown) { e.preventDefault(); return; }
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.currentTarget.target && e.currentTarget.target !== '_self')) return;
-        if (email || reason || review) {
+        if (email || reason || review || visibilityDirty) {
             const href = e.currentTarget.getAttribute('href');
             e.preventDefault();
             if (!href) return;
@@ -457,7 +458,7 @@ function GuardianJourney({ locale, mode, academy, player: playerId, subject }: P
       </Link>}
       {isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
       <Button disabled={busy || refreshing} onClick={() => {
-        if (mode === 'owner' && (email || reason || review)) {
+        if (mode === 'owner' && (email || reason || review || visibilityDirty)) {
             setReview(null); setConfirmed(false);
             showToast(t('Draft retained. Recheck current state before confirming.', 'حُفظت المسودة في الذاكرة. أعد التحقق قبل التأكيد.'), 'info');
         }

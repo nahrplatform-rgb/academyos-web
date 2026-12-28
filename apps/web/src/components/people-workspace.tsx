@@ -941,10 +941,15 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             {fullProfile&&name&&!saved&&<Button onClick={()=>{void (async () => { if(await canLeaveProfile())go('form'); })();}}>{t('Return to registration draft', 'العودة لمسودة التسجيل')}</Button>}
           </div>
           {fullProfile&&<div hidden={profileTab!=='participation'} id="player-profile-panel-participation" role="tabpanel" aria-labelledby="player-profile-tab-participation">
-            <p className="notice">{t('This profile does not include group assignments or a training schedule.', 'لا يعرض هذا الملف المجموعات أو جدول التدريب.')}</p>
+            <p>{t('Open a program to review its roster, or check the academy calendar for session times.','افتح البرنامج لمراجعة قائمة اللاعبين أو راجع تقويم الأكاديمية لمعرفة مواعيد الحصص.')}</p>
+            <div className="journey-actions">
+              <Link className="button" href={`/${locale}/workspace/${academy}/programs`}>{t('Open programs','فتح البرامج')}</Link>
+              <Link className="button" href={`/${locale}/workspace/${academy}/calendar`}>{t('Open calendar','فتح التقويم')}</Link>
+            </div>
           </div>}
           {fullProfile&&<div hidden={profileTab!=='finance'} id="player-profile-panel-finance" role="tabpanel" aria-labelledby="player-profile-tab-finance">
-            <p className="notice">{t('This profile does not include invoices or payments.', 'لا يعرض هذا الملف الفواتير أو المدفوعات.')}</p>
+            {selected.archived ? <p>{t('Restore this player to open billing.', 'استعد اللاعب لفتح الفواتير.')}</p> :
+              <Link className="button" href={`/${locale}/workspace/${academy}/billing?player=${selected.id}`}>{t('Open player billing','فتح فواتير اللاعب')}</Link>}
           </div>}
           {fullProfile&&<div hidden={profileTab!=='actions'} id="player-profile-panel-actions" role="tabpanel" aria-labelledby="player-profile-tab-actions">
           {profileTab === 'actions' && relatedLinks}

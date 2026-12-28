@@ -1509,6 +1509,9 @@ export default function OwnerPlayersApp({
                     </>
                   ) : <span>{t('Open the account to check the balance.', 'افتح الحساب لمعرفة الرصيد.')}</span>}
                   <div>
+                    <Link href={`${base}/players?view=records&player=${selected.id}`} className="ao-btn ao-btn--sm">
+                      {t('Full player record', 'سجل اللاعب الكامل')}
+                    </Link>
                     <Link href={`${base}/billing?player=${selected.id}`} className="ao-btn ao-btn--primary ao-btn--sm">
                       {t('Open Family billing →', 'فتح فواتير الأسرة ←')}
                     </Link>

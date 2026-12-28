@@ -38,7 +38,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
     const [photo, setPhoto] = useState<Photo | null>(null);
     const [file, setFile] = useState<File | null>(null);
     const [conflict, setConflict] = useState(false);
-    const [notice, setNotice] = useState<'saved' | 'cancelled' | 'unavailable' | null>(null);
+    const [notice, setNotice] = useState<'saved' | 'cancelled' | 'unavailable' | 'invalid' | 'photo_conflict' | null>(null);
     const dirty = Object.keys(draft).length > 0;
     const incompleteEmergency = extended && Boolean((draft.emergencyName ?? current?.emergencyName)?.trim()) !==
         Boolean((draft.emergencyPhone ?? current?.emergencyPhone)?.trim());
@@ -47,6 +47,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         return () => { mounted.current = false; };
     }, []);
     const initialRead = useRef(false);
+    const loadingInitialDetails = useRef(false);
     useEffect(() => {
         if (!dirty && !file && !pending && !busy) return;
         const guard = (event: BeforeUnloadEvent) => { event.preventDefault(); };
@@ -62,11 +63,12 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         try { await action(); }
         catch (error) {
             if (!mounted.current) return;
-            if (['denied', 'authentication_required', 'setup_required'].includes((error as { code?: string })?.code ?? '')) {
+            const code = (error as { code?: string })?.code ?? '';
+            if (['denied', 'authentication_required', 'setup_required'].includes(code)) {
                 setCurrent(null);
                 setDraft({});
                 onFailure(error);
-            } else setNotice('unavailable');
+            } else setNotice(code === 'invalid' ? 'invalid' : 'unavailable');
         } finally {
             locked.current = false;
             if (mounted.current) setBusy(false);
@@ -81,7 +83,11 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         void run(async () => {
             const original = sessionStorage.getItem(storageKey);
             if (original) setPending(original);
-            else await read();
+            else {
+                // A read-only first load can safely finish after the user switches tabs.
+                loadingInitialDetails.current = true;
+                try { await read(); } finally { loadingInitialDetails.current = false; }
+            }
         });
     });
     useEffect(() => {
@@ -90,7 +96,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
         start();
     }, []);
     async function canLeave(): Promise<boolean> {
-        if (locked.current || pending) return false;
+        if (pending || (locked.current && !loadingInitialDetails.current)) return false;
         if (!(dirty || file)) return true;
         return confirmDialog({
             title: t('Discard unsaved changes?', 'تجاهل التغييرات غير المحفوظة؟'),
@@ -100,7 +106,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
             tone: 'destructive',
         });
     }
-    useImperativeHandle(ref, () => ({canLeave, isDirty: () => dirty || Boolean(file), isBlocked: () => locked.current || Boolean(pending)}));
+    useImperativeHandle(ref, () => ({canLeave, isDirty: () => dirty || Boolean(file), isBlocked: () => Boolean(pending) || (locked.current && !loadingInitialDetails.current)}));
     function finish() {
         void (async () => {
             if (await canLeave()) onClose();
@@ -184,13 +190,22 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
             if (!mounted.current) return;
             const op = crypto.randomUUID();
             sessionStorage.setItem(storageKey, op);
+            // Pending UI unmounts the file input. Never retry an invisible selection
+            // against a newer photo version after a conflict or rejected upload.
+            setFile(null);
             setPending(op);
             try {
                 await request({ action: 'savePrivatePhoto', player, op, version: photo.version, image });
             } catch (error) {
                 if (['conflict', 'invalid', 'limited'].includes((error as { code?: string })?.code ?? '')) {
                     forget();
-                    if ((error as { code?: string }).code === 'conflict' && mounted.current) setPhoto(null);
+                    if ((error as { code?: string }).code === 'conflict') {
+                        if (mounted.current) {
+                            setPhoto(null);
+                            setNotice('photo_conflict');
+                        }
+                        return;
+                    }
                 }
                 throw error;
             }
@@ -202,6 +217,8 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
     return <section className="journey-card player-private-details apex-planning-card" aria-busy={busy || undefined}>
                 <span className="apex-role-badge">{t('Protected record', 'سجل خاص')}</span>
                 {notice === 'saved' && !current && <p role="status">{t('Private details saved. Reload to view them.', 'حُفظت البيانات الخاصة. أعد التحميل لعرضها.')}</p>}
+                {notice === 'invalid' && <p role="alert">{t('Check the entered details. Use a valid phone number, past date of birth, or supported JPEG, PNG, or WebP photo.', 'تحقّق من البيانات المدخلة. استخدم رقم هاتف صالحًا وتاريخ ميلاد سابقًا أو صورة مدعومة بصيغة JPEG أو PNG أو WebP.')}</p>}
+                {notice === 'photo_conflict' && <p role="alert">{t('The profile photo changed elsewhere. Load the current photo and try again.', 'تغيّرت صورة الملف في مكان آخر. حمّل الصورة الحالية وأعد المحاولة.')}</p>}
                 {notice === 'unavailable' && <p role="alert">{t('Could not complete the request.', 'تعذّر إكمال الطلب.')}</p>}
                 {conflict && <p role="alert">{t('The profile changed or the existing ID belongs to another player. Reload current details and review your draft.', 'تغيّر الملف أو أن رقم العضوية السابق يخص لاعبًا آخر. أعد تحميل البيانات الحالية وراجع المسودة.')}</p>}
                 {pending ? <Button type="button" disabled={busy} onClick={recover}>{t('Check original profile save', 'تحقّق من حفظ الملف الأصلي')}</Button>
@@ -244,8 +261,9 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
                         : <>
                             {/* Private data URLs must not go through the shared image optimizer. */}
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            {photo.image && <img width={96} height={96} style={{objectFit:'contain'}}
-                                src={'data:image/jpeg;base64,'+photo.image.replace(/\s/g,'')} alt={t('Current profile photo','صورة الملف الحالية')}/>}
+                            {photo.image ? <img width={96} height={96} style={{objectFit:'contain'}}
+                                src={'data:image/jpeg;base64,'+photo.image.replace(/\s/g,'')} alt={t('Current profile photo','صورة الملف الحالية')}/>
+                                : <p>{t('No profile photo saved yet.','لا توجد صورة ملف محفوظة بعد.')}</p>}
                             <label htmlFor="private-player-photo">{t('Choose photo','اختر صورة')}</label>
                             <Input id="private-player-photo" key={photo.version} type="file" accept="image/jpeg,image/png,image/webp"
                                 disabled={busy} onChange={event=>setFile(event.target.files?.[0] ?? null)}/>
