@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "completed": "2026-12-28T14:21:22.314Z",
+  "completed": "2026-12-28T18:17:06.000Z",
   "checks": [
     "Preparing another event preserves the first pending original and creates an independent second original",
     "Both exact normal URLs reopen from the worker offline with the same protected originals and roster",
@@ -24,7 +24,7 @@
     "apps/web/src/lib/workspace-launch.ts": "cfcdf09033bba47a75a20b78c8834def92b7e7bc23e31c5f32f80e7d88674c73",
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "scripts/working-day/test_additive_attendance.mjs": "ff02c4bf05af013a4f4ee1bc4db6a2b0749ef736df898c9e2cc00bf255132a79",
-    "scripts/working-day/owner_fixture.mjs": "5452e34a08f05cb2626099374f545e0607728ea2c4145d3ea6aa8adef07d6ed1",
+    "scripts/working-day/owner_fixture.mjs": "164ac8c4ab57231d53af3a2ed6de1b5a76bdda62fe9b7f970840aa4708d4244b",
     "scripts/working-day/owner_db.py": "1743b6bcf6a297e96706bc3f7880876d973a04d9d195b663b97e8b1118244742",
     "scripts/register-key/bound_fixture.py": "d8c4ff2f06ec58faf7d392cdb7fc3c72c13816e9c445c6bab33f19e92d59160b",
     "scripts/offline-register/dispatch_bridge.py": "4a281f1842a98a4e2e3fb210e7968c042bbdb0c8f15645670213f776f5d9f12b",

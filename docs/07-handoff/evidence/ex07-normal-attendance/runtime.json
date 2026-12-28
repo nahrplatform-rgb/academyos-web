@@ -87,8 +87,8 @@
               "mode": "canonical",
               "locale": "en",
               "width": 360,
-              "firstRowTop": 412,
-              "markBottom": 473,
+              "firstRowTop": 427,
+              "markBottom": 488,
               "minimumMarkHeight": 48,
               "minimumMarkWidth": 60,
               "firstRowWidth": 326,
@@ -251,7 +251,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=51621a23-e203-47d0-af33-e9ded9c41413"
+          "task": "#attendance-return=a32f8fe3-844e-47c1-a178-ae6ee6fc5746"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -327,7 +327,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#attendance-return=8a078cf9-d28a-49d6-b7de-2e0419f3a3da"
+          "task": "#attendance-return=686b7126-6f3d-4403-b18c-c715f496d359"
         },
         "dirtyCancelPreservedChoice": true,
         "heldReturnMasksUncheckedQueue": true
@@ -448,7 +448,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#correction-return=d1162b75-2291-4c8e-979f-d2ce6cc99629"
+          "task": "#correction-return=3c40cbe3-5ab4-4584-8b96-e6f00438a8c3"
         },
         "dirtyCancelPreserved": true
       },
@@ -524,7 +524,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=edac84c9-7a11-4888-988c-fe4c1cdc0f05"
+          "task": "#development-return=e3701509-3200-4d75-88b2-89fe4cae9277"
         },
         "dirtyCancelPreserved": true
       },
@@ -600,7 +600,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#development-return=c74faf9b-cd5d-467a-a30b-79756593720d"
+          "task": "#development-return=bee70bfa-05fc-4bcc-a747-2b224baf91c8"
         },
         "dirtyCancelPreserved": true
       },
@@ -731,7 +731,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=c40e5092-3b05-4caa-bfd1-7ef9c570dec1"
+          "task": "#publication-return=286d217c-e52f-4e64-9b08-e79112b9ff45"
         }
       },
       {
@@ -758,7 +758,7 @@
         },
         "focus": {
           "id": "",
-          "task": "#publication-return=50d93492-1fd1-4ec2-abd5-186b5cec0757"
+          "task": "#publication-return=4b23b7b2-468c-45c1-be95-1cdf4470a6bd"
         }
       },
       {
@@ -926,8 +926,8 @@
         "mode": "prepared",
         "locale": "en",
         "width": 320,
-        "firstRowTop": 453,
-        "markBottom": 554,
+        "firstRowTop": 468,
+        "markBottom": 569,
         "minimumMarkHeight": 48,
         "minimumMarkWidth": 88,
         "firstRowWidth": 286,
@@ -1044,7 +1044,7 @@
     "scripts/working-day/owner_review_return.mjs": "e516306d00e525f66b873d2bea5b66ba69730b61b6329ae7bff03e687793caec",
     "scripts/working-day/owner_publication_return.mjs": "2ad52ae42451ac1d07265cd4a5cce9c266a2e917cd589ada4305b7871c3caef8",
     "scripts/working-day/register_geometry.mjs": "edc95cfa8613f22a56bbdb0034cbbde261691dd6676d897a956d0f5be12aca75",
-    "scripts/working-day/owner_fixture.mjs": "5452e34a08f05cb2626099374f545e0607728ea2c4145d3ea6aa8adef07d6ed1",
+    "scripts/working-day/owner_fixture.mjs": "164ac8c4ab57231d53af3a2ed6de1b5a76bdda62fe9b7f970840aa4708d4244b",
     "scripts/working-day/owner_db.py": "1743b6bcf6a297e96706bc3f7880876d973a04d9d195b663b97e8b1118244742",
     "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
     "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx": "fb0216d28adbaf2c742968ea651cca03c56a2878550c3e2ca65b7258b6bacbf1",

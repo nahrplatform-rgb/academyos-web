@@ -36,9 +36,9 @@
       "registers": 2,
       "roster": 18
     },
-    "homeMs": 250,
-    "calendarMs": 152,
-    "dateMs": 162,
+    "homeMs": 238,
+    "calendarMs": 151,
+    "dateMs": 170,
     "onlineEntry": [
       [
         "experience",
@@ -56,11 +56,11 @@
         200
       ]
     ],
-    "firstPrepareMs": 232,
-    "selectReviewSaveMs": 748,
+    "firstPrepareMs": 209,
+    "selectReviewSaveMs": 768,
     "offlinePostRequests": 0,
-    "offlineRestartMs": 211,
-    "originalReplayMs": 120,
+    "offlineRestartMs": 236,
+    "originalReplayMs": 106,
     "replay": {
       "exactWire": true,
       "marks": 18,
@@ -143,21 +143,21 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1517
+        "responseBytes": 1528
       },
       {
         "route": "experience",
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 4489
+        "responseBytes": 4537
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 2995
+        "responseBytes": 3007
       },
       {
         "route": "fixture-key",
@@ -171,28 +171,28 @@
         "action": "manifest",
         "requestBytes": 146,
         "status": 200,
-        "responseBytes": 1188
+        "responseBytes": 1194
       },
       {
         "route": "register-download",
         "action": "page",
         "requestBytes": 633,
         "status": 200,
-        "responseBytes": 3863
+        "responseBytes": 3869
       },
       {
         "route": "register-download",
         "action": "complete",
         "requestBytes": 672,
         "status": 200,
-        "responseBytes": 1205
+        "responseBytes": 1211
       },
       {
         "route": "register-download",
         "action": "manifest",
         "requestBytes": 208,
         "status": 200,
-        "responseBytes": 1187
+        "responseBytes": 1193
       },
       {
         "route": "register-dispatch",
@@ -213,21 +213,21 @@
         "action": "manifest",
         "requestBytes": 146,
         "status": 200,
-        "responseBytes": 1189
+        "responseBytes": 1195
       },
       {
         "route": "register-download",
         "action": "page",
         "requestBytes": 634,
         "status": 200,
-        "responseBytes": 3946
+        "responseBytes": 3952
       },
       {
         "route": "register-download",
         "action": "complete",
         "requestBytes": 674,
         "status": 200,
-        "responseBytes": 1207
+        "responseBytes": 1213
       },
       {
         "route": "fixture-key",
@@ -290,14 +290,14 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1977
+        "responseBytes": 1995
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 715
+        "responseBytes": 727
       },
       {
         "route": "planning",
@@ -318,42 +318,42 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "experience",
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1975
+        "responseBytes": 1993
       },
       {
         "route": "experience",
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 5051
+        "responseBytes": 5104
       },
       {
         "route": "programs",
         "action": "read",
         "requestBytes": 126,
         "status": 200,
-        "responseBytes": 889
+        "responseBytes": 901
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "planning",
         "action": "dates",
         "requestBytes": 87,
         "status": 200,
-        "responseBytes": 5742
+        "responseBytes": 5892
       },
       {
         "route": "planning",
@@ -374,7 +374,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "planning",
@@ -402,21 +402,21 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "experience",
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 5052
+        "responseBytes": 5106
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "planning",
@@ -444,7 +444,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "planning",
@@ -465,7 +465,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "planning",
@@ -479,7 +479,7 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "planning",
@@ -500,21 +500,21 @@
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "planning",
         "action": "read",
         "requestBytes": 134,
         "status": 200,
-        "responseBytes": 713
+        "responseBytes": 725
       },
       {
         "route": "experience",
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1975
+        "responseBytes": 1993
       },
       {
         "route": "onboarding",
@@ -619,12 +619,12 @@
     "logicalRateChecks": 65,
     "cacheEntries": 33,
     "requestBytes": 16545,
-    "responseBytes": 68784
+    "responseBytes": 69352
   },
   "hashes": {
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
     "apps/web/src/lib/owner-session-navigation.ts": "43a1351ce8e9fce6ef26db52386ac86ad715302f50a4bd408a6cfdd77ba987d1",
-    "scripts/working-day/owner_fixture.mjs": "5452e34a08f05cb2626099374f545e0607728ea2c4145d3ea6aa8adef07d6ed1",
+    "scripts/working-day/owner_fixture.mjs": "164ac8c4ab57231d53af3a2ed6de1b5a76bdda62fe9b7f970840aa4708d4244b",
     "scripts/working-day/owner-register.tsx": "10d45a7cd255c458be46323a8da37cde327153e694e4260b6ff2f665ee8f01ae",
     "scripts/working-day/owner_db.py": "1743b6bcf6a297e96706bc3f7880876d973a04d9d195b663b97e8b1118244742",
     "scripts/working-day/test_owner_next.mjs": "15a61521e9eae64b052ca97dfe5ee84f841be3a7af9830a56048f7a86211a9c3",

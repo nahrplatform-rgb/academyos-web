@@ -360,7 +360,7 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
       "import {Suspense} from 'react';\n" + workspaceLayout
         .replace('<OwnerApexShell', '<Suspense fallback={null}><OwnerApexShell')
         .replace('</OwnerApexShell>', '</OwnerApexShell></Suspense>');
-    const reviewLayout = componentReview && support
+    const reviewLayout = componentReview && (support || commerce)
       ? workspaceLayout.replace("import OwnerApexShell from '@/components/owner/OwnerApexShell';","import {PersistentWorkspaceShell as OwnerApexShell} from '__CLIENT__';")
       : layoutSource;
     await page('layout.tsx',clientImports(reviewLayout,'__CLIENT__')
@@ -412,6 +412,35 @@ export async function ownerFixture(root, temp, {componentReview=false, playerJou
         const file = join('app/[locale]/platform', suffix, 'page.tsx');
         const route = await readFile(join(root, 'apps/web/src', file), 'utf8');
         const entry = './' + relative(dirname(join(temp, file)), join(temp, 'fixture-client.jsx'));
+        // Exercise the retained commerce workspace across the original invoice
+        // schema and its prepaid migration. Portal tests use the default route.
+        if (componentReview && suffix === 'commerce') {
+          await put(file, `import {notFound} from 'next/navigation';
+            import {Commerce} from '${entry}';
+            ${serverIdentity}
+            const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+            export default async function Page({ params, searchParams }: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ academy?: string | string[]; invoice?: string | string[]; from?: string | string[]; view?: string | string[]; catalogKind?: string | string[] }>;
+}) {
+  const { userId } = await auth.protect();
+  const [{ locale }, { academy, invoice, from, view, catalogKind }] = await Promise.all([params, searchParams]);
+  if (!['en', 'ar'].includes(locale)) notFound();
+  if (academy !== undefined && (typeof academy !== 'string' || !uuidPattern.test(academy))) notFound();
+  if (invoice !== undefined && (!academy || typeof invoice !== 'string' || !uuidPattern.test(invoice))) notFound();
+  const returnSection = typeof from === 'string' && [
+    'overview', 'academies', 'customers', 'payment-review', 'claims', 'invoices', 'finance', 'catalog', 'demos-audit', 'demos', 'audit', 'admission',
+  ].includes(from) ? from : undefined;
+  const initialSelectedMode = academy
+    ? returnSection === 'academies' && view !== 'billing' ? 'summary' : 'billing'
+    : undefined;
+  const initialCatalogKind = catalogKind === 'addon' || catalogKind === 'plan' ? catalogKind : undefined;
+  return <Commerce locale={locale} view="platform" initialAcademy={academy} initialInvoice={invoice}
+    initialSelectedMode={initialSelectedMode} initialCatalogKind={initialCatalogKind} returnSection={returnSection} serverSubject={userId} />;
+}
+`);
+          continue;
+        }
         await put(file, route
           .replace(/import\s*\{\s*auth\s*\}\s*from ['"]@clerk\/nextjs\/server['"];/, serverIdentity)
           .replace("import { uuidPattern } from '@/lib/onboarding';",

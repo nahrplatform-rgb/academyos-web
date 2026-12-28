@@ -8,6 +8,7 @@ import sharp from 'sharp';
 const endpoint = '/api/platform-commerce';
 
 export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
+  assert.equal(await fixture.db({action:"commerce_enable_prepaid"}), true);
   const sample = await sharp({
     create:{width:520,height:230,channels:3,background:'#e1ece6'},
   }).composite([{input:Buffer.from('<svg width="520" height="230" xmlns="http://www.w3.org/2000/svg"><text x="32" y="65" font-size="28">Fictional transfer confirmation</text><text x="32" y="124" font-size="18">AcademyOS payment proof test only</text></svg>')}]).png().toBuffer();
@@ -21,6 +22,8 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     const billing = page => page.locator('section').filter({
       has:page.getByRole('heading',{name:t('Prepaid billing','الفوترة مسبقة الدفع'),exact:true}),
     }).first();
+    const invoiceValue = (page, label, amount) => expect(billing(page)
+      .locator('dt').filter({hasText:label}).locator('..').locator('dd')).toHaveText(amount);
     const claimCard = (page, reference) => page.locator('article').filter({
       has:page.getByRole('heading',{name:`${t('Payment claim','طلب الدفع')} ${reference}`,exact:true}),
     });
@@ -83,8 +86,8 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     }
     async function checkLayout(page, name) {
       const original = page.viewportSize();
-      const scene = page.locator('.app-scene').first();
-      await expect(scene).toHaveAttribute('dir', ar ? 'rtl' : 'ltr');
+      const scene = page.locator('main.commercial-canvas');
+      await expect(scene).toHaveCSS('direction', ar ? 'rtl' : 'ltr');
       const initialDark = await page.locator('body').evaluate(node => node.classList.contains('dark'));
       for (const dark of [initialDark, !initialDark]) {
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -421,7 +424,7 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     await owner.setViewportSize(ar ? {width:390,height:844} : {width:1280,height:900});
     await owner.goto(`${fixture.origin}/${locale}/workspace/${academy}/platform-plan`);
     await expect(billing(owner)).toContainText(t('Automatic renewal is off.','التجديد التلقائي متوقف.'));
-    await expect(owner.locator('.app-scene').first()).toHaveAttribute('dir', ar ? 'rtl' : 'ltr');
+    await expect(owner.locator('main.commercial-canvas')).toHaveCSS('direction', ar ? 'rtl' : 'ltr');
     const term = combo(owner,'Prepaid term','مدة الدفع المسبق');
     const initial = await post(owner,{action:'prepaid_context',view:'owner'},200);
     assert.equal(initial.legacyClaimPending,false);
@@ -479,7 +482,7 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
         short.getByRole('button',{name:'Reject payment'}).click())).decision,'rejected');
       await owner.reload();
       await expect(claimCard(owner,'Synthetic short transfer')).toContainText('Payment rejected');
-      await expect(billing(owner)).toContainText(`Balance due ${(issued.amount/100).toFixed(2)}`);
+      await invoiceValue(owner, t('Balance due','الرصيد المستحق'), (issued.amount/100).toFixed(2));
     }
     const amount = ((issued.amount + (ar ? 1700 : 0))/100).toFixed(2);
     await fillClaim(prepaidReference,amount);
@@ -487,7 +490,7 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     const submitted = ar ? await act(owner,'prepaid_claim',()=>submit.click())
       : await lostReply(owner,'prepaid_claim',submit);
     await expect(billing(owner)).toContainText(t('Payment pending review','الدفع قيد المراجعة'));
-    await expect(billing(owner)).toContainText(`${t('Balance due','الرصيد المستحق')} ${(issued.amount/100).toFixed(2)}`);
+    await invoiceValue(owner, t('Balance due','الرصيد المستحق'), (issued.amount/100).toFixed(2));
     await expect(submit).toHaveCount(0);
     const claim = submitted.id;
     await post(outsider,{action:'prepaid_proof',view:'owner',operation:randomUUID(),claim},403);
@@ -496,7 +499,7 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
 
     await platform.setViewportSize(ar ? {width:390,height:844} : {width:1280,height:900});
     await platform.goto(`${fixture.origin}/${locale}/platform/commerce`);
-    await expect(platform.locator('.app-scene').first()).toHaveAttribute('dir', ar ? 'rtl' : 'ltr');
+    await expect(platform.locator('main.commercial-canvas')).toHaveCSS('direction', ar ? 'rtl' : 'ltr');
     let nav = await platformNavigation(platform);
     await expect(nav.getByRole('link')).toHaveCount(7);
     await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', new RegExp(`/platform/commerce#commercial-overview$`));
@@ -650,11 +653,11 @@ export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
     assert.equal(settled.paidThrough,quoted.quote.end);
     assert.equal(settled.credit, ar ? 1700 : 0);
     await expect(billing(platform)).toContainText(t('Cash collected upfront','النقد المحصّل مقدماً'));
-    await expect(billing(platform)).toContainText(`${t('Revenue recognized to date','الإيراد المعترف به حتى اليوم')} 0.00`);
+    await invoiceValue(platform, t('Revenue recognized to date','الإيراد المعترف به حتى اليوم'), '0.00');
     await expect(billing(platform)).toContainText(amount);
 
     await owner.reload();
-    await expect(billing(owner)).toContainText(`${t('Balance due','الرصيد المستحق')} 0.00`);
+    await invoiceValue(owner, t('Balance due','الرصيد المستحق'), '0.00');
     await expect(billing(owner)).toContainText(quoted.quote.end);
     await expect(billing(owner)).toContainText(t('Payment approved','تم اعتماد الدفع'));
     await expect(billing(owner)).toContainText(settled.settlement);
