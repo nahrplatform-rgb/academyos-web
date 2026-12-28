@@ -1,3 +1,5 @@
+import {createReadStream} from 'node:fs';
+import {createInterface} from 'node:readline';
 import{readFile,writeFile,readdir,mkdir}from'node:fs/promises';import{execFileSync}from'node:child_process';import{createHash}from'node:crypto';import{gzipSync,gunzipSync}from'node:zlib';import{resolve,relative}from'node:path';import ts from'typescript';
 const root=resolve(import.meta.dirname,'../..'),target=resolve(root,'design/app-experience-review'),sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();await mkdir(target,{recursive:true});
 async function walk(dir){return(await Promise.all((await readdir(resolve(root,dir),{withFileTypes:true})).map(x=>x.isDirectory()?walk(dir+'/'+x.name):dir+'/'+x.name))).flat()}
@@ -70,7 +72,27 @@ const inputs=[...new Set([...uiFiles,...registers,...tests,...Object.values(conn
 const hashes=Object.fromEntries(await Promise.all(inputs.map(async p=>[p,createHash('sha256').update(await readFile(resolve(root,p))).digest('hex')])));
 if(process.argv.includes('--check')){const old=JSON.parse(await readFile(resolve(target,'manifest.json'),'utf8'));const drift=[...new Set([...Object.keys(hashes),...Object.keys(old.inputs)])].filter(k=>hashes[k]!==old.inputs[k]);if(drift.length)throw Error('Experience review is stale; recapture changed journeys and rebuild:\n'+drift.join('\n'));const html=await readFile(resolve(target,'AcademyOS-experience-review.html'));if(createHash('sha256').update(await readFile(resolve(target,'capture-pack.json.gz'))).digest('hex')!==old.capturePackSha256)throw Error('Capture archive changed outside generator');if(createHash('sha256').update(html).digest('hex')!==old.htmlSha256)throw Error('Review HTML modified outside generator');console.log('PASS: review inventory and source fingerprints current; rendered coverage is separate');process.exit(0)}
 let records=[];if(process.argv.includes('--inventory-only'))records=JSON.parse(gunzipSync(await readFile(resolve(target,'capture-pack.json.gz'))));else{
- const files=(await readdir(resolve(target,'captures'))).filter(x=>x.endsWith('.jsonl')).sort();for(const f of files)for(const l of(await readFile(resolve(target,'captures',f),'utf8')).split('\n').filter(Boolean))records.push(JSON.parse(l));const seenStyles=new Set();records=records.filter(r=>r.type!=='style'||!seenStyles.has(r.id)&&seenStyles.add(r.id));}
+  const files = (await readdir(resolve(target, 'captures'))).filter(x => x.endsWith('.jsonl')).sort();
+  const seenStyles = new Set();
+  for (const file of files) {
+    // A single journey can exceed V8's string limit. Deduplicate repeated CSS as it arrives.
+    const stream = createReadStream(resolve(target, 'captures', file), {encoding: 'utf8'});
+    const lines = createInterface({input: stream, crlfDelay: Infinity});
+    try {
+      for await (const line of lines) {
+        if (!line) continue;
+        const record = JSON.parse(line);
+        if (record.type === 'style') {
+          if (seenStyles.has(record.id)) continue;
+          seenStyles.add(record.id);
+        }
+        records.push(record);
+      }
+    } finally {
+      stream.destroy();
+    }
+  }
+}
 for(const j of JSON.parse(await readFile(resolve(target,'journeys.json'),'utf8'))){const run=records.find(r=>r.type==='run'&&r.journey===j.id);if(!run||run.status!=='passed')throw Error('Missing passed capture run: '+j.id);for(const p of uiFiles)if(run.inputs[p]!==hashes[p])throw Error('Capture source drift '+j.id+': '+p);const test=j.id==='entry'?'scripts/experience-review/static.mjs':testSource(j.id);if(run.test!==hashes[test])throw Error('Capture test drift: '+j.id);for(const p of testDependencies[j.id]??[])if(run.dependencies?.[p]!==hashes[p])throw Error('Capture dependency drift '+j.id+': '+p);}
 await writeFile(resolve(target,'capture-pack.json.gz'),gzipSync(JSON.stringify(records),{level:9}));
 const styles={},frames=[],edges=[],gaps=[],dialogs=[],ids=new Map(),dedup=new Map();for(const r of records){if(r.type==='style')styles[r.id]=r.css;if(r.type==='frame'){r.html=r.html.replace(/ data-review-target="yes"/g,'');const key=createHash('sha256').update(JSON.stringify([r.journey,r.html,r.viewport,r.theme])).digest('hex');if(dedup.has(key)){ids.set(r.id,dedup.get(key));continue;}dedup.set(key,r.id);ids.set(r.id,r.id);frames.push(r)}if(r.type==='edge')edges.push(r);if(r.type==='gap')gaps.push(r);if(r.type==='dialog')dialogs.push(r)}

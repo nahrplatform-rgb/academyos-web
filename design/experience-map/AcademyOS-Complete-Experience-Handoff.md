@@ -1,70 +1,12 @@
 # AcademyOS experience handoff
 
-Source HEAD 4c8ba87e220cf97e77b2f43000b7d062eb31beaf · working product SHA256 42a6b450c33c0bc76a0c8928ea31ab4bb63d0205ec949efa5f9bec9f39bd085b
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 59. Treat prior captures as historical until freshness checks pass.
-- apps/web/src/app/[locale]/platform/commerce/page.tsx
-- apps/web/src/app/[locale]/platform/layout.tsx
-- apps/web/src/app/[locale]/platform/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/attendance/scan/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/attendance/settings/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/gallery/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/layout.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/platform-plan/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/players/[player]/card/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/players/[player]/guardians/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/plan/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/staff/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/support/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/trainer-compensation/page.tsx
-- apps/web/src/app/[locale]/workspace/page.tsx
-- apps/web/src/app/globals.css
-- apps/web/src/app/layout.tsx
-- apps/web/src/components/admission-directory.tsx
-- apps/web/src/components/attendance-workspace.tsx
-- apps/web/src/components/billing-workspace.tsx
-- apps/web/src/components/date-planning-workspace.tsx
-- apps/web/src/components/experience-workspace.tsx
-- apps/web/src/components/guardian-workspace.tsx
-- apps/web/src/components/onboarding-workspace.tsx
-- apps/web/src/components/platform-commerce-workspace.tsx
-- apps/web/src/components/platform-commercial-catalog.tsx
-- apps/web/src/components/platform-demo-lifecycle-actions.tsx
-- apps/web/src/components/platform-owner-commercial-overview.tsx
-- apps/web/src/components/platform-prepaid-billing.tsx
-- apps/web/src/components/platform-receivables.tsx
-- apps/web/src/components/schedule-briefing.tsx
-- apps/web/src/components/ui/toast.tsx
-- apps/web/src/components/workspace-navigation.ts
-- apps/web/src/components/workspace-panes.tsx
-- apps/web/src/components/workspace-runtime.tsx
-- apps/web/src/components/workspace-shell-context.tsx
-- apps/web/src/components/workspace-shell.tsx
-- apps/web/src/lib/apex-appearance.ts
-- apps/web/src/lib/onboarding-gateway.ts
-- apps/web/src/lib/owner-session-navigation.ts
-- apps/web/src/lib/workspace-read-owner.ts
-- scripts/attendance/save_followup.mjs
-- scripts/people/profile_continuity.mjs
-- scripts/platform-commerce/test_prepaid_workspace.mjs
-- scripts/working-day/owner_db.py
-- scripts/working-day/owner_fixture.mjs
-- scripts/working-day/test_platform_commerce.mjs
-- scripts/workspace-layout/test_ui.mjs
+Source HEAD 4bba04dda798f910ffe151d423c97a1090771798 · working product SHA256 cd4a91181ed3960c31e627562a595f8563856ca2415ddcd4c249924e17ac2e2e
+Review capture timestamp 2026-12-28T18:19:36.252Z. Capture inputs changed since then: 0. Treat prior captures as historical until freshness checks pass.
+
 
 Use screen IDs for coverage. Review real journeys in checkpoint order. Return the observed gap, target composition, interactions, role constraints, failure and return paths, and verification needed. Keep recommendations separate from observed facts. No authority to change permissions or approve release. This is a text inventory. Original HTML, screenshots, account data and runtime traces are excluded. Historical source links can differ from current routes. Source candidates do not prove visibility or execution. Register notes are scoped observations from earlier reviews.
 
-52 page templates · 43 endpoints · 68 screen definitions · 30 action groups · 4168 JSX candidates. Pages and screens overlap.
+52 page templates · 43 endpoints · 68 screen definitions · 30 action groups · 4232 JSX candidates. Pages and screens overlap.
 
 The shared design system and real tasks govern. November and December examples are optional historical context. Use the live checkpoint for priority, beginning with the Academy Owner working day while open. Boundary examples and representative previews cannot certify a screen. Keep real role grants, authorized data and working flows. Exclude simulator links, placeholder records and implementation commentary from customer UI.
 
@@ -2433,7 +2375,7 @@ Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/
 Static TSX candidates (excludes dynamic imports and inherited layouts) — unresolved
 
 /[locale]/workspace/[academy]/players · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx, apps/web/src/components/owner/OwnerBillingDeskPanel.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerPlayersApp.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/owner/OwnerBillingDeskPanel.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerPlayersApp.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/people-workspace.tsx, apps/web/src/components/player-lifecycle.tsx, apps/web/src/components/player-name-correction.tsx, apps/web/src/components/player-private-details.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/programs/[program]/[day]/change · Dec 22 links unmapped · open · historical links unmapped
 Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerSessionChangeApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
@@ -2644,7 +2586,7 @@ entry · 00 · Current welcome and entry boundary · Signed-out visitor · J01 �
 
 onboarding · 01 · Admission → invitation → workspace → setup · Platform Owner / Academy Owner · IMP-J02-A01; IMP-J03-A01; J04 · Create synthetic academy → review appointment → invitation/account entry → accept → select workspace → branch/sport/timezone → resume · frames 280
 
-people · 02 · Player registration and duplicate review · Academy Owner · IMP-J06-A01 · Directory → fictional player name → scoped possible duplicates → review → register → reopen profile · frames 244
+people · 02 · Player registration and duplicate review · Academy Owner · IMP-J06-A01 · Directory → fictional player name → scoped possible duplicates → review → register → reopen profile · frames 236
 
 guardians · 03 · Guardian appointment and minimal access · Academy Owner / Guardian · IMP-J07-A01 · Player → review exact link → invitation → acceptance → linked name/branch → end link · frames 177
 
@@ -2652,21 +2594,21 @@ trainers · 04 · Trainer appointment and minimal profile · Academy Owner / Tra
 
 programs · 05 · Draft programs and all dated sessions · Academy Owner · IMP-J09-A01 · Programs → weekdays and different times → full-period preview → prepare → pause/resume → confirm → dated list · frames 281
 
-planning · 06 · Plan one date · Academy Owner · J09; J10 · Date → capacity → eligible Trainer/player candidates → roster changes → review → save → reopen · frames 93
+planning · 06 · Plan one date · Academy Owner · J09; J10 · Date → capacity → eligible Trainer/player candidates → roster changes → review → save → reopen · frames 92
 
-program-planning · 07 · Plan a whole program atomically · Academy Owner · J09; J10 · Shared/weekday choices → preserve individual plans → review all → prepare → save all together → recovery · frames 127
+program-planning · 07 · Plan a whole program atomically · Academy Owner · J09; J10 · Shared/weekday choices → preserve individual plans → review all → prepare → save all together → recovery · frames 112
 
-publication · 08 · Publish → assigned Trainer schedule → withdraw · Academy Owner / Trainer · J09; J10 · Review future planned dates → prepare/publish together → assigned schedule → own roster → withdraw before editing · frames 120
+publication · 08 · Publish → assigned Trainer schedule → withdraw · Academy Owner / Trainer · J09; J10 · Review future planned dates → prepare/publish together → assigned schedule → own roster → withdraw before editing · frames 112
 
 session-changes · 09 · Move/cancel a dated session · Academy Owner · J09 · Private future date → old/new time and reason → conflict checks → confirm → retained history / cancellation · frames 83
 
-attendance · 10 · Online attendance and Owner correction · Trainer / Academy Owner · IMP-J13-A01 · Authorized session → full roster → Present/Absent review → commit → Owner correction reason/history · frames 262
+attendance · 10 · Online attendance and Owner correction · Trainer / Academy Owner · IMP-J13-A01 · Authorized session → full roster → Present/Absent review → commit → Owner correction reason/history · frames 261
 
 guardian-training · 11 · Guardian linked-player schedule and attendance · Guardian · J13; J15 · Approved player → week/list/calendar → published session → own current attendance → access removed · frames 21
 
 corrections · 12 · Trainer requests an attendance correction · Trainer / different-account Academy Owner / Guardian · J13 · Saved mark → request/reason → Pending unchanged → Owner approve/reject → retained result/history · frames 102
 
-qr-attendance · 13 · Player card, windows and automatic QR matching · Academy Owner / Trainer · J13; J14 · Issue/replace/revoke card → scan windows → scoped scanner → one match / choose simultaneous match → duplicate protection · frames 114
+qr-attendance · 13 · Player card, windows and automatic QR matching · Academy Owner / Trainer · J13; J14 · Issue/replace/revoke card → scan windows → scoped scanner → one match / choose simultaneous match → duplicate protection · frames 113
 
 development · 14 · Reviewed development feedback and family publication · Trainer / different-account Academy Owner / Guardian · IMP-J16-A01 · Draft → submit → return/revise → publish exact snapshot → Guardian public fields → withdraw/history · frames 154
 
@@ -2674,17 +2616,17 @@ experience-projections · 15 · Role homes and dated calendars · Academy Owner 
 
 workspace-layout · 17 · Shared adaptive layout controls and scrolling · Owner / shared presentation · J01; J06; J09; J12 · Actual shell/panes with explicitly fictional long content → independent scroll → resize/hide → compact navigation → reset → responsive dialog. Structural evidence, not domain/API permission proof. · frames 285
 
-billing · 18 · Family billing to reconciled statement · Academy Owner / verified Guardian with a billing grant · J17-A01; J18-A01 · Scoped Academy Owner grant → effective fee → preview and issue → verified receipt → lost reply recovery → credit and allocation correction → Guardian statement, paginated CSV and revocation. Local synthetic roles and signed disposable data. · frames 135
+billing · 18 · Family billing to reconciled statement · Academy Owner / verified Guardian with a billing grant · J17-A01; J18-A01 · Scoped Academy Owner grant → effective fee → preview and issue → verified receipt → lost reply recovery → credit and allocation correction → Guardian statement, paginated CSV and revocation. Local synthetic roles and signed disposable data. · frames 130
 
-trainer-compensation · 19 · Staff attendance to Trainer earnings and payout · Academy Owner / assigned or substitute Trainer · IMP-J19-A01 · Verify completed session coverage → apply effective terms → prepare and approve → recover original payout → reconcile private Trainer statement and post linked correction · frames 134
+trainer-compensation · 19 · Staff attendance to Trainer earnings and payout · Academy Owner / assigned or substitute Trainer · IMP-J19-A01 · Verify completed session coverage → apply effective terms → prepare and approve → recover original payout → reconcile private Trainer statement and post linked correction · frames 135
 
-platform-commerce · Platform plan and billing · Platform Owner / Academy Owner · IMP-J04-A01; IMP-J04-A02; IMP-J04-A03 · Invite and accept → save initial academy setup → assign the fictional plan → issue invoice → recover original claim → verify settlement and restored access · frames 879
+platform-commerce · Platform plan and billing · Platform Owner / Academy Owner · IMP-J04-A01; IMP-J04-A02; IMP-J04-A03 · Invite and accept → save initial academy setup → assign the fictional plan → issue invoice → recover original claim → verify settlement and restored access · frames 881
 
 class-media · Private class photos · Academy Owner / explicitly assigned Manager · IMP-J21-A01 · Prepare synthetic photos on the device → recover the original draft → verify each depicted player's consent → publish to class staff → open → withdraw → confirm deletion and expiry · frames 23
 
-support · In-app support tickets · Active academy members · IMP-J23-A01 · Open the ticket list → create a ticket → reply → resolve and reopen → recover an interrupted request → return to the selected academy · frames 120
+support · In-app support tickets · Active academy members · IMP-J23-A01 · Open the ticket list → create a ticket → reply → resolve and reopen → recover an interrupted request → return to the selected academy · frames 119
 
-not-found · 23 · Public error and same-locale return · Signed-out visitor · Public route recovery · Unknown English or Arabic route → actual 404 → return to the matching public home. · frames 12
+not-found · 23 · Public error and same-locale return · Signed-out visitor · Public route recovery · Unknown English or Arabic route → actual 404 → return to the matching public home. · frames 8
 
 ## Design and workflow specifications · targets only, never runtime evidence
 
@@ -3509,7 +3451,8 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx
 
-- 21 7 OwnerPlayersApp
+- 22 36 PeopleWorkspace
+- 28 7 OwnerPlayersApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx
 
@@ -4510,73 +4453,73 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 110 197 p
 - 110 315 Link href
 - 113 12 GuardianJourney
-- 399 86 section
-- 399 217 h2
-- 399 404 form onSubmit
-- 399 636 Input onChange
-- 399 813 input onChange
-- 399 1269 Button
-- 400 69 section
-- 400 201 h3
-- 404 65 p
-- 406 26 p
-- 408 13 section
-- 408 143 h2
-- 408 214 Button onClick
-- 411 59 section
-- 411 187 h2
-- 411 383 form onSubmit
-- 412 223 Input onChange
-- 412 354 Button
-- 414 74 section
-- 416 3 h2
-- 418 3 form onSubmit
-- 425 9 input onChange
-- 429 9 input onChange
-- 434 9 Button
-- 435 9 Button onClick
-- 441 37 section
-- 441 170 h2
-- 441 1590 Button onClick
-- 441 2030 Button onClick
-- 445 12 WorkspaceShell onNavigate
-- 445 405 UserButton
-- 446 2 WorkspacePanes onBack
-- 450 7 h1
-- 454 37 Link onClick href
-- 459 7 Button onClick
-- 468 55 p
-- 468 165 SkeletonPage
-- 468 346 section
-- 468 495 h2
-- 468 597 Link href
-- 468 744 Button onClick
-- 469 90 section
-- 472 6 div
-- 474 10 button onClick
-- 487 6 article
-- 489 8 h2
-- 491 8 Link href
-- 493 6 article
-- 495 8 h2
-- 497 8 Link href
-- 499 6 article
-- 501 8 h2
-- 503 8 Link href
-- 505 6 article
-- 507 8 h2
-- 509 8 Link href
-- 513 95 h2
-- 513 142 Button onClick
-- 514 13 Button onClick
-- 516 82 p
-- 520 2 AppointmentDirectory onFilter
-- 523 13 Button onClick
-- 526 10 Button onClick
-- 539 10 Button onClick
-- 540 50 Button onClick
-- 542 10 Button onClick
+- 400 86 section
+- 400 217 h2
+- 400 404 form onSubmit
+- 400 636 Input onChange
+- 400 813 input onChange
+- 400 1269 Button
+- 401 69 section
+- 401 201 h3
+- 405 65 p
+- 407 26 p
+- 409 13 section
+- 409 143 h2
+- 409 214 Button onClick
+- 412 59 section
+- 412 187 h2
+- 412 383 form onSubmit
+- 413 223 Input onChange
+- 413 354 Button
+- 415 74 section
+- 417 3 h2
+- 419 3 form onSubmit
+- 426 9 input onChange
+- 430 9 input onChange
+- 435 9 Button
+- 436 9 Button onClick
+- 442 37 section
+- 442 170 h2
+- 442 1590 Button onClick
+- 442 2030 Button onClick
+- 446 12 WorkspaceShell onNavigate
+- 446 405 UserButton
+- 447 2 WorkspacePanes onBack
+- 451 7 h1
+- 455 37 Link onClick href
+- 460 7 Button onClick
+- 469 55 p
+- 469 165 SkeletonPage
+- 469 346 section
+- 469 495 h2
+- 469 597 Link href
+- 469 744 Button onClick
+- 470 90 section
+- 473 6 div
+- 475 10 button onClick
+- 488 6 article
+- 490 8 h2
+- 492 8 Link href
+- 494 6 article
+- 496 8 h2
+- 498 8 Link href
+- 500 6 article
+- 502 8 h2
+- 504 8 Link href
+- 506 6 article
+- 508 8 h2
+- 510 8 Link href
+- 514 95 h2
+- 514 142 Button onClick
+- 515 13 Button onClick
+- 517 82 p
+- 521 2 AppointmentDirectory onFilter
+- 524 13 Button onClick
+- 527 10 Button onClick
+- 540 10 Button onClick
+- 541 50 Button onClick
 - 543 10 Button onClick
+- 544 10 Button onClick
 
 ### apps/web/src/components/locale-context.tsx
 
@@ -4708,24 +4651,26 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerApexShell.tsx
 
-- 108 7 PersistentWorkspaceShell
-- 115 5 OwnerApexShellProvider
-- 116 7 OwnerShellChrome
-- 231 5 Link href onClick
-- 246 7 aside
-- 253 11 button onClick
-- 269 11 Link href
-- 274 9 nav
-- 302 15 Link href
-- 309 17 Link href
-- 319 13 button onClick
-- 322 13 a href
-- 331 7 nav
-- 333 11 Link href
-- 343 9 button onClick
-- 350 9 div onClick
-- 354 15 button onClick
-- 357 13 Link href onClick
+- 111 7 PersistentWorkspaceShell
+- 118 5 OwnerApexShellProvider
+- 119 7 OwnerShellChrome
+- 234 5 Link href onClick
+- 249 7 aside
+- 256 11 button onClick
+- 272 11 Link href
+- 277 9 nav
+- 297 56 RegisterAccountControl
+- 305 15 Link href
+- 312 17 Link href
+- 322 13 button onClick
+- 325 13 a href
+- 326 48 RegisterAccountControl
+- 334 7 nav
+- 336 11 Link href
+- 346 9 button onClick
+- 353 9 div onClick
+- 357 15 button onClick
+- 360 13 Link href onClick
 
 ### apps/web/src/components/owner/OwnerAttendanceHubApp.tsx
 
@@ -4807,184 +4752,230 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerBillingApp.tsx
 
-- 144 10 BillingWorkspace
-- 864 11 h1
-- 873 11 button onClick
-- 884 11 button onClick
-- 900 11 button onClick
-- 915 22 div
-- 922 15 button onClick
-- 935 15 button onClick
-- 949 15 button onClick
-- 958 9 div
-- 965 11 button onClick
-- 972 9 div
+- 143 10 BillingWorkspace
+- 938 11 h1
+- 947 11 button onClick
+- 958 11 button onClick
 - 974 11 button onClick
-- 981 9 section
-- 982 11 p
-- 985 15 button onClick
-- 989 17 button onClick
-- 993 15 button onClick
-- 1002 9 div
-- 1003 11 button onClick
-- 1010 9 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
-- 1020 9 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
-- 1030 9 section
-- 1031 11 h2
-- 1041 15 button onClick
-- 1051 11 section
-- 1054 17 h2
-- 1066 21 button onClick
-- 1078 15 input onChange
-- 1100 17 table
-- 1160 25 tr onClick
-- 1165 27 td onClick
-- 1174 35 input onChange
-- 1223 29 div onClick
-- 1224 31 button onClick
-- 1236 33 a href
-- 1251 31 button onClick
-- 1267 19 button onClick
-- 1276 21 select onChange
-- 1277 23 option
-- 1278 23 option
-- 1279 23 option
-- 1285 23 select onChange
-- 1286 25 option
-- 1287 25 option
-- 1288 25 option
-- 1289 25 option
-- 1295 21 input onChange
-- 1299 21 input onChange
-- 1303 21 input onChange
-- 1305 19 button onClick
-- 1318 11 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
-- 1331 7 OwnerDrawer onClose
-- 1373 25 button onClick
-- 1383 25 Link href
-- 1409 23 button onClick
-- 1426 23 button onClick
-- 1445 21 button onClick
-- 1512 31 button onClick
-- 1562 19 button onClick
-- 1565 19 button onClick
-- 1568 19 button onClick
-- 1571 19 button onClick
-- 1574 19 button onClick
-- 1577 19 button onClick
-- 1586 25 button onClick
-- 1627 23 input onChange
-- 1631 23 input onChange
-- 1635 23 input onChange
-- 1637 21 button onClick
-- 1658 23 input onChange
-- 1660 21 button onClick
-- 1674 25 button onClick
-- 1695 19 div onChangeCapture
-- 1698 23 input onChange
-- 1702 23 input onChange
-- 1706 23 select onChange
-- 1707 25 option
-- 1708 25 option
-- 1713 23 input onChange
-- 1725 31 input onChange
-- 1741 23 input onChange
-- 1744 21 button onClick
-- 1774 23 select onChange
-- 1775 25 option
-- 1777 27 option
-- 1783 23 input onChange
-- 1787 23 input onChange
-- 1789 21 button onClick
-- 1810 23 select onChange
-- 1811 25 option
-- 1813 27 option
-- 1819 23 input onChange
-- 1823 23 input onChange
-- 1825 21 button onClick
-- 1848 7 OwnerDrawer onClose
-- 1867 15 button onClick
-- 1877 13 input onChange
-- 1879 11 button onClick
-- 1892 17 button onClick
-- 1908 15 button onClick
-- 1921 17 button onClick
+- 989 22 div
+- 998 13 button onClick
+- 1019 13 button onClick
+- 1040 15 button onClick
+- 1054 9 div
+- 1061 11 button onClick
+- 1068 9 div
+- 1070 11 button onClick
+- 1077 9 section
+- 1078 11 p
+- 1081 15 button onClick
+- 1085 17 button onClick
+- 1089 15 button onClick
+- 1098 9 div
+- 1099 11 button onClick
+- 1106 9 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
+- 1116 9 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
+- 1126 9 section
+- 1127 11 h2
+- 1137 15 button onClick
+- 1147 11 section
+- 1150 17 h2
+- 1162 21 button onClick
+- 1174 15 input onChange
+- 1186 35 div
+- 1196 15 div
+- 1197 17 table
+- 1267 25 tr onClick
+- 1321 27 td onClick
+- 1322 29 button onClick
+- 1355 7 OwnerDrawer onClose
+- 1384 15 button onClick
+- 1387 15 button onClick
+- 1392 15 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
+- 1428 21 details
+- 1428 30 summary
+- 1434 21 div
+- 1435 23 button onClick
+- 1445 23 button onClick
+- 1466 25 a href
+- 1481 23 button onClick
+- 1509 25 button onClick
+- 1512 25 button onClick
+- 1521 23 input onChange
+- 1555 21 button onClick
+- 1562 23 select onChange
+- 1563 25 option
+- 1564 25 option
+- 1565 25 option
+- 1571 25 select onChange
+- 1572 27 option
+- 1573 27 option
+- 1574 27 option
+- 1575 27 option
+- 1581 23 input onChange
+- 1585 23 input onChange
+- 1590 21 input onChange
+- 1608 19 button onClick
+- 1639 25 button onClick
+- 1649 25 Link href
+- 1675 23 button onClick
+- 1692 23 button onClick
+- 1711 21 button onClick
+- 1778 31 button onClick
+- 1829 21 button onClick
+- 1832 21 button onClick
+- 1847 21 button onClick
+- 1851 19 details
+- 1852 21 summary
+- 1856 23 button onClick
+- 1859 23 button onClick
+- 1862 23 button onClick
+- 1873 25 button onClick
+- 1914 23 input onChange
+- 1918 23 input onChange
+- 1922 23 input onChange
+- 1924 21 button onClick
+- 1945 23 input onChange
+- 1947 21 button onClick
+- 1961 25 button onClick
+- 1982 19 div onChangeCapture
+- 1985 23 input onChange
+- 2023 23 input onChange
+- 2027 23 select onChange
+- 2028 25 option
+- 2029 25 option
+- 2034 23 input onChange
+- 2040 27 button onClick
+- 2062 33 input onChange
+- 2079 23 input onChange
+- 2082 21 button onClick
+- 2112 23 select onChange
+- 2113 25 option
+- 2115 27 option
+- 2121 23 input onChange
+- 2125 23 input onChange
+- 2127 21 button onClick
+- 2148 23 select onChange
+- 2149 25 option
+- 2151 27 option
+- 2157 23 input onChange
+- 2161 23 input onChange
+- 2163 21 button onClick
+- 2187 7 OwnerDrawer onClose
+- 2206 15 button onClick
+- 2216 13 input onChange
+- 2218 11 button onClick
+- 2231 17 button onClick
+- 2247 15 button onClick
+- 2260 17 button onClick
 
 ### apps/web/src/components/owner/OwnerBillingDeskPanel.tsx
 
-- 569 7 section
-- 572 13 h2
-- 578 13 button onClick
-- 588 15 select onChange
-- 600 19 option
-- 608 15 select onChange
-- 610 19 option
-- 618 15 select onChange
-- 619 17 option
-- 620 17 option
-- 629 17 select onChange
-- 630 19 option
-- 632 21 option
-- 641 15 input onChange
-- 643 13 button onClick
-- 671 21 button onClick
-- 674 21 a href
-- 719 25 input onChange
-- 728 21 button onClick
-- 732 23 button onClick
-- 746 23 button onClick
-- 750 23 button onClick
-- 755 23 button onClick
-- 765 21 select onChange
-- 767 25 option
-- 772 21 button onClick
-- 784 21 input onChange
-- 785 21 input onChange
-- 786 21 input onChange
-- 787 21 button onClick
-- 802 7 section
-- 805 13 h2
-- 815 13 select onChange
-- 816 46 option
-- 821 13 select onChange
-- 822 15 option
-- 823 15 option
-- 824 15 option
-- 825 15 option
-- 830 13 input onChange
-- 834 13 input onChange
-- 836 11 button onClick
-- 860 21 button onClick
-- 863 21 button onClick
-- 868 19 button onClick
-- 896 7 section
-- 898 11 h2
-- 909 13 input onChange
-- 913 13 input onChange
-- 917 13 input onChange
-- 921 13 input onChange
-- 925 13 input onChange
-- 929 11 button onClick
-- 936 7 section
-- 938 11 h2
-- 942 11 input onChange
-- 943 11 select onChange
-- 944 13 option
-- 945 13 option
-- 946 13 option
-- 948 11 input onChange
-- 950 13 input onChange
-- 952 11 button onClick
-- 970 7 section
-- 972 11 h2
-- 976 11 input onChange
-- 977 11 input onChange
-- 978 11 select onChange
-- 979 13 option
-- 980 13 option
-- 982 11 input onChange
-- 984 13 input onChange
-- 987 11 button onClick
+- 684 7 section
+- 687 13 h2
+- 693 13 button onClick
+- 700 11 button onClick
+- 707 15 select onChange
+- 709 19 option
+- 717 15 select onChange
+- 718 17 option
+- 719 17 option
+- 728 17 select onChange
+- 729 19 option
+- 731 21 option
+- 740 15 input onChange
+- 744 17 select onChange
+- 745 19 option
+- 746 42 option
+- 749 15 button onClick
+- 751 27 p
+- 761 17 button onClick
+- 762 17 details
+- 762 26 summary
+- 762 93 ScheduledDates
+- 765 13 button onClick
+- 781 51 p
+- 803 21 a href
+- 825 51 button onClick
+- 847 41 button onClick
+- 857 40 details
+- 857 49 summary
+- 862 27 button onClick
+- 871 25 input onChange
+- 884 23 button onClick
+- 889 23 button onClick
+- 904 23 button onClick
+- 908 23 button onClick
+- 913 23 button onClick
+- 929 21 select onChange
+- 931 25 option
+- 936 21 button onClick
+- 948 57 input onChange
+- 949 61 input onChange
+- 950 49 input onChange
+- 951 21 button onClick
+- 954 21 button onClick
+- 955 47 span
+- 976 9 section
+- 979 15 h2
+- 1025 19 button onClick
+- 1028 19 button onClick
+- 1045 21 button onClick
+- 1048 21 button onClick
+- 1058 11 details
+- 1059 13 summary
+- 1065 17 select onChange
+- 1066 50 option
+- 1071 17 select onChange
+- 1072 19 option
+- 1073 19 option
+- 1074 19 option
+- 1075 19 option
+- 1080 17 input onChange
+- 1084 17 input onChange
+- 1086 15 button onClick
+- 1100 11 section
+- 1101 13 h3
+- 1112 21 button onClick
+- 1141 7 section
+- 1143 11 h2
+- 1154 13 input onChange
+- 1158 13 input onChange
+- 1162 13 input onChange
+- 1166 13 input onChange
+- 1170 13 input onChange
+- 1174 11 button onClick
+- 1181 7 section
+- 1183 11 h2
+- 1187 11 input onChange
+- 1188 11 select onChange
+- 1189 13 option
+- 1190 13 option
+- 1191 13 option
+- 1193 11 input onChange
+- 1195 49 select onChange
+- 1196 15 option
+- 1197 15 option
+- 1198 15 option
+- 1199 15 option
+- 1202 63 input onChange
+- 1203 111 input onChange
+- 1204 50 select onChange
+- 1205 17 option
+- 1206 17 option
+- 1208 65 input onChange
+- 1209 75 input onChange
+- 1213 13 input onChange
+- 1215 11 button onClick
+- 1239 7 section
+- 1241 11 h2
+- 1245 11 input onChange
+- 1246 11 input onChange
+- 1247 11 select onChange
+- 1248 13 option
+- 1249 13 option
+- 1251 11 input onChange
+- 1253 13 input onChange
+- 1256 11 button onClick
 
 ### apps/web/src/components/owner/OwnerCalendarApp.tsx
 
@@ -5114,25 +5105,25 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerDevelopmentApp.tsx
 
-- 181 11 h1
-- 187 11 button onClick
-- 194 9 div
-- 199 11 button onClick
-- 206 9 div
-- 212 9 SkeletonPage
-- 214 9 section
-- 216 13 div
-- 217 15 button onClick
-- 220 15 button onClick
-- 231 17 button onClick
-- 255 15 button onClick
-- 264 7 OwnerDrawer onClose
-- 276 17 button onClick
-- 279 17 button onClick
-- 285 15 button onClick
-- 316 17 input onChange
-- 318 19 button onClick
-- 321 19 button onClick
+- 186 11 h1
+- 192 11 button onClick
+- 199 9 div
+- 204 11 button onClick
+- 211 9 div
+- 217 9 SkeletonPage
+- 219 9 section
+- 221 13 div
+- 222 15 button onClick
+- 225 15 button onClick
+- 236 17 button onClick
+- 260 15 button onClick
+- 269 7 OwnerDrawer onClose
+- 281 17 button onClick
+- 284 17 button onClick
+- 290 15 button onClick
+- 321 17 input onChange
+- 323 19 button onClick
+- 326 19 button onClick
 
 ### apps/web/src/components/owner/OwnerDrawer.tsx
 
@@ -5146,14 +5137,14 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerGalleryApp.tsx
 
-- 67 11 h1
-- 73 11 Link href
-- 76 11 button onClick
-- 83 9 div
-- 89 11 button onClick
-- 95 7 section
-- 114 17 Link href
-- 156 17 button onClick
+- 70 11 h1
+- 76 11 Link href
+- 79 11 button onClick
+- 86 9 div
+- 92 11 button onClick
+- 98 7 section
+- 117 17 Link href
+- 159 17 button onClick
 
 ### apps/web/src/components/owner/OwnerHomeApp.tsx
 
@@ -5194,222 +5185,225 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerPlatformPlanApp.tsx
 
-- 312 11 h1
-- 318 11 button onClick
-- 321 11 button onClick
-- 325 13 button onClick
-- 335 9 section
-- 336 11 h2
-- 350 9 section
-- 351 11 h2
-- 356 15 select onChange
-- 357 17 option
-- 358 46 option
-- 362 30 button onClick
-- 373 88 button onClick
-- 381 9 div
-- 383 11 button onClick
-- 390 9 div
-- 392 11 button onClick
-- 397 7 section
-- 398 9 h2
-- 433 11 section
-- 434 13 h2
-- 471 11 section
-- 472 13 h2
-- 482 19 button onClick
-- 485 19 button onClick
-- 512 7 OwnerDrawer onClose
-- 516 99 input onChange
-- 517 92 select onChange
-- 517 200 option
-- 517 242 option
-- 518 97 input onChange
-- 519 90 input onChange
-- 520 133 input onChange
-- 521 91 input onChange
-- 522 15 button onClick
-- 528 15 input onChange
-- 532 15 input onChange
-- 534 13 button onClick
-- 553 7 OwnerDrawer onClose
-- 557 13 input onChange
-- 561 13 input onChange
-- 564 13 input onChange
-- 567 11 button onClick
-- 595 17 button onClick
-- 600 19 button onClick
-- 614 19 button onClick
-- 625 7 OwnerDrawer onClose
-- 631 17 input onChange
-- 644 11 button onClick
+- 372 11 h1
+- 381 11 button onClick
+- 384 11 button onClick
+- 388 13 button onClick
+- 397 9 div
+- 399 11 button onClick
+- 406 9 div
+- 408 11 button onClick
+- 414 9 section
+- 450 15 h2
+- 486 15 button onClick
+- 505 9 section
+- 507 13 h2
+- 557 19 select onChange
+- 563 21 option
+- 565 23 option
+- 602 21 button onClick
+- 651 19 button onClick
+- 724 11 section
+- 725 13 h2
+- 757 11 section
+- 759 15 h2
+- 819 9 section
+- 820 11 h2
+- 830 17 button onClick
+- 833 17 button onClick
+- 852 7 OwnerDrawer onClose
+- 862 99 input onChange
+- 863 92 select onChange
+- 863 200 option
+- 863 242 option
+- 864 97 input onChange
+- 865 90 input onChange
+- 866 133 input onChange
+- 869 17 input onChange
+- 872 15 button onClick
+- 886 17 input onChange
+- 890 17 input onChange
+- 892 15 button onClick
+- 912 7 OwnerDrawer onClose
+- 916 13 input onChange
+- 920 13 input onChange
+- 923 13 input onChange
+- 926 11 button onClick
+- 954 17 button onClick
+- 959 19 button onClick
+- 973 19 button onClick
+- 984 7 OwnerDrawer onClose
+- 990 17 input onChange
+- 1003 11 button onClick
 
 ### apps/web/src/components/owner/OwnerPlayerCardApp.tsx
 
-- 113 11 h1
-- 119 11 Link href
-- 123 13 button onClick
-- 131 9 div
-- 133 11 button onClick
-- 153 9 div
-- 155 11 button onClick
-- 160 9 SkeletonPage
-- 166 15 QrPrintCard
-- 192 11 section
-- 195 17 h2
-- 206 19 button onClick
-- 211 21 button onClick
+- 116 11 h1
+- 122 11 Link href
+- 126 13 button onClick
+- 134 9 div
+- 136 11 button onClick
+- 156 9 div
+- 158 11 button onClick
+- 163 9 SkeletonPage
+- 169 15 QrPrintCard
+- 195 11 section
+- 198 17 h2
+- 209 19 button onClick
 - 214 21 button onClick
+- 217 21 button onClick
 
 ### apps/web/src/components/owner/OwnerPlayerGuardiansApp.tsx
 
-- 221 11 Link href
-- 224 11 h1
-- 230 11 button onClick
-- 231 11 button onClick
-- 238 9 div
-- 243 11 button onClick
-- 250 9 div
-- 256 9 SkeletonPage
-- 258 9 section
-- 261 15 h2
-- 271 17 button onClick
-- 302 15 button onClick
-- 311 7 OwnerDrawer onClose
-- 330 19 input onChange
-- 334 19 input onChange
-- 340 17 button onClick
-- 348 17 button onClick
-- 353 17 button onClick
-- 358 17 button onClick
-- 367 17 input onChange
-- 369 19 button onClick
+- 224 11 Link href
+- 227 11 h1
+- 233 11 button onClick
+- 234 11 button onClick
+- 241 9 div
+- 246 11 button onClick
+- 253 9 div
+- 259 9 SkeletonPage
+- 261 9 section
+- 264 15 h2
+- 274 17 button onClick
+- 305 15 button onClick
+- 314 7 OwnerDrawer onClose
+- 333 19 input onChange
+- 337 19 input onChange
+- 343 17 button onClick
+- 351 17 button onClick
+- 356 17 button onClick
+- 361 17 button onClick
+- 370 17 input onChange
 - 372 19 button onClick
-- 381 7 OwnerDrawer onClose
-- 391 15 button onClick
-- 392 15 button
-- 396 15 button onClick
-- 397 15 button onClick
-- 403 11 form onSubmit
-- 406 15 input onChange
+- 375 19 button onClick
+- 384 7 OwnerDrawer onClose
+- 394 15 button onClick
+- 395 15 button
+- 399 15 button onClick
+- 400 15 button onClick
+- 406 11 form onSubmit
+- 409 15 input onChange
 
 ### apps/web/src/components/owner/OwnerPlayersApp.tsx
 
-- 758 11 h1
-- 764 11 button onClick
-- 767 11 button onClick
-- 779 9 div
-- 784 11 button onClick
-- 791 9 div
-- 793 34 button onClick
-- 825 9 SkeletonPage
-- 827 9 section
-- 830 15 div
-- 831 17 button onClick
-- 835 19 button onClick
-- 841 17 div
-- 849 21 button onClick
-- 856 13 input onChange
-- 868 13 input onChange
-- 876 13 select onChange
-- 882 15 option
-- 883 15 option
-- 884 15 option
-- 885 15 option
-- 886 15 option
+- 760 11 h1
+- 766 11 Link href
+- 769 11 button onClick
+- 772 11 button onClick
+- 784 9 div
+- 789 11 button onClick
+- 796 9 div
+- 798 34 button onClick
+- 830 9 SkeletonPage
+- 832 9 section
+- 835 15 div
+- 836 17 button onClick
+- 840 19 button onClick
+- 846 17 div
+- 854 21 button onClick
+- 861 13 input onChange
+- 873 13 input onChange
+- 881 13 select onChange
 - 887 15 option
-- 889 13 select onChange
+- 888 15 option
+- 889 15 option
 - 890 15 option
 - 891 15 option
 - 892 15 option
-- 895 15 select onChange
-- 896 17 option
-- 898 19 option
-- 902 13 select onChange
-- 903 15 option
-- 904 15 option
-- 905 15 option
-- 906 15 option
-- 907 15 option
-- 910 15 select onChange
-- 911 17 option
-- 913 19 option
-- 918 15 button onClick
-- 996 19 div onClick onKeyDown
-- 1034 21 div onClick
-- 1035 23 button onClick
-- 1038 23 button onClick
-- 1041 23 button onClick
-- 1044 23 Link href
-- 1048 25 a href
-- 1072 15 button onClick
-- 1081 7 OwnerDrawer onClose
-- 1092 13 div
-- 1093 15 button onClick
-- 1096 15 button onClick
-- 1099 15 button onClick
-- 1102 15 button onClick
-- 1127 25 input onChange
-- 1140 25 button onClick
-- 1166 27 input onChange
-- 1175 27 select onChange
-- 1180 29 option
-- 1181 29 option
-- 1182 29 option
-- 1189 27 select onChange
-- 1194 29 option
-- 1196 31 option
-- 1202 27 select onChange
-- 1207 29 option
-- 1208 29 option
-- 1209 29 option
-- 1210 29 option
-- 1211 29 option
-- 1216 25 button onClick
-- 1226 25 input onChange
-- 1227 25 input onChange
-- 1229 27 button onClick
-- 1244 31 input onChange
-- 1248 31 input onChange
-- 1255 29 input onChange
-- 1259 29 input onChange
-- 1266 31 input onChange
-- 1270 31 input onChange
-- 1276 27 input onChange
-- 1283 31 button onClick
-- 1288 29 input onChange
-- 1293 27 textarea onChange
-- 1296 27 button onClick
-- 1314 25 button onClick
-- 1328 19 button onClick
-- 1334 19 form onSubmit
-- 1336 21 input onChange
-- 1345 21 button
-- 1372 31 input onChange
-- 1380 31 input onChange
-- 1388 31 button onClick
-- 1398 31 button onClick
-- 1401 31 button onClick
-- 1407 29 button onClick
-- 1415 29 input onChange
-- 1422 31 button onClick
-- 1430 31 button onClick
-- 1460 25 QrPrintCard
-- 1477 25 button onClick
-- 1482 27 button onClick
-- 1485 27 button onClick
-- 1490 23 Link href
-- 1505 21 Link href
-- 1517 7 OwnerDrawer onClose
-- 1528 15 button onClick
-- 1529 15 button
-- 1535 15 button onClick
-- 1536 15 button onClick
-- 1549 11 form onSubmit
-- 1552 15 input onChange
-- 1556 15 input onChange
-- 1560 15 input onChange
-- 1576 19 input onChange
+- 894 13 select onChange
+- 895 15 option
+- 896 15 option
+- 897 15 option
+- 900 15 select onChange
+- 901 17 option
+- 903 19 option
+- 907 13 select onChange
+- 908 15 option
+- 909 15 option
+- 910 15 option
+- 911 15 option
+- 912 15 option
+- 915 15 select onChange
+- 916 17 option
+- 918 19 option
+- 923 15 button onClick
+- 1001 19 div onClick onKeyDown
+- 1039 21 div onClick
+- 1040 23 button onClick
+- 1043 23 button onClick
+- 1046 23 button onClick
+- 1049 23 Link href
+- 1053 25 a href
+- 1077 15 button onClick
+- 1086 7 OwnerDrawer onClose
+- 1097 13 div
+- 1098 15 button onClick
+- 1101 15 button onClick
+- 1104 15 button onClick
+- 1107 15 button onClick
+- 1132 25 input onChange
+- 1145 25 button onClick
+- 1171 27 input onChange
+- 1180 27 select onChange
+- 1185 29 option
+- 1186 29 option
+- 1187 29 option
+- 1194 27 select onChange
+- 1199 29 option
+- 1201 31 option
+- 1207 27 select onChange
+- 1212 29 option
+- 1213 29 option
+- 1214 29 option
+- 1215 29 option
+- 1216 29 option
+- 1221 25 button onClick
+- 1231 25 input onChange
+- 1232 25 input onChange
+- 1234 27 button onClick
+- 1249 31 input onChange
+- 1253 31 input onChange
+- 1260 29 input onChange
+- 1264 29 input onChange
+- 1271 31 input onChange
+- 1275 31 input onChange
+- 1281 27 input onChange
+- 1288 31 button onClick
+- 1293 29 input onChange
+- 1298 27 textarea onChange
+- 1301 27 button onClick
+- 1319 25 button onClick
+- 1333 19 button onClick
+- 1339 19 form onSubmit
+- 1341 21 input onChange
+- 1350 21 button
+- 1377 31 input onChange
+- 1385 31 input onChange
+- 1393 31 button onClick
+- 1403 31 button onClick
+- 1406 31 button onClick
+- 1412 29 button onClick
+- 1420 29 input onChange
+- 1427 31 button onClick
+- 1435 31 button onClick
+- 1465 25 QrPrintCard
+- 1482 25 button onClick
+- 1487 27 button onClick
+- 1490 27 button onClick
+- 1495 23 Link href
+- 1515 21 Link href
+- 1518 21 Link href
+- 1530 7 OwnerDrawer onClose
+- 1541 15 button onClick
+- 1542 15 button
+- 1548 15 button onClick
+- 1549 15 button onClick
+- 1562 11 form onSubmit
+- 1565 15 input onChange
+- 1569 15 input onChange
+- 1573 15 input onChange
+- 1589 19 input onChange
 
 ### apps/web/src/components/owner/OwnerProgramHubApp.tsx
 
@@ -5572,56 +5566,56 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerProgramsApp.tsx
 
-- 352 11 h1
-- 358 11 button onClick
-- 361 11 button onClick
-- 368 9 div
-- 373 11 button onClick
-- 380 9 div
-- 409 9 SkeletonPage
-- 411 9 section
-- 414 15 div
-- 415 17 button onClick
-- 418 17 button onClick
-- 423 17 div
-- 430 21 button onClick
-- 437 13 input onChange
-- 450 15 select onChange
-- 451 17 option
-- 453 19 option
-- 457 13 select onChange
-- 458 15 option
-- 459 15 option
-- 460 15 option
-- 461 15 option
-- 463 13 input onChange
-- 471 13 select onChange
-- 472 15 option
-- 473 15 option
-- 474 15 option
-- 475 15 option
-- 476 15 option
-- 479 15 button onClick
-- 509 19 div onClick onKeyDown
-- 645 15 button onClick
-- 655 9 OwnerProgramSquadModal onClose onChanged
-- 670 7 OwnerDrawer onClose
-- 680 15 button onClick
-- 681 15 button
+- 357 11 h1
+- 363 11 button onClick
+- 366 11 button onClick
+- 373 9 div
+- 378 11 button onClick
+- 385 9 div
+- 414 9 SkeletonPage
+- 416 9 section
+- 419 15 div
+- 420 17 button onClick
+- 423 17 button onClick
+- 428 17 div
+- 435 21 button onClick
+- 442 13 input onChange
+- 455 15 select onChange
+- 456 17 option
+- 458 19 option
+- 462 13 select onChange
+- 463 15 option
+- 464 15 option
+- 465 15 option
+- 466 15 option
+- 468 13 input onChange
+- 476 13 select onChange
+- 477 15 option
+- 478 15 option
+- 479 15 option
+- 480 15 option
+- 481 15 option
+- 484 15 button onClick
+- 514 19 div onClick onKeyDown
+- 650 15 button onClick
+- 660 9 OwnerProgramSquadModal onClose onChanged
+- 675 7 OwnerDrawer onClose
 - 685 15 button onClick
-- 686 15 button onClick
-- 692 11 form onSubmit
-- 695 15 input onChange
-- 700 17 select onChange
-- 701 41 option
-- 708 17 input onChange
-- 712 17 input onChange
-- 720 40 button onClick
-- 724 17 select onChange
-- 725 43 option
-- 727 17 input onChange
-- 728 17 input onChange
-- 729 17 button onClick
+- 686 15 button
+- 690 15 button onClick
+- 691 15 button onClick
+- 697 11 form onSubmit
+- 700 15 input onChange
+- 705 17 select onChange
+- 706 41 option
+- 713 17 input onChange
+- 717 17 input onChange
+- 725 40 button onClick
+- 729 17 select onChange
+- 730 43 option
+- 732 17 input onChange
+- 733 17 input onChange
+- 734 17 button onClick
 
 ### apps/web/src/components/owner/OwnerReportsApp.tsx
 
@@ -5676,24 +5670,24 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerSessionChangeApp.tsx
 
-- 152 11 h1
-- 160 11 Link href
+- 155 11 h1
 - 163 11 Link href
-- 168 15 button onClick
+- 166 11 Link href
 - 171 15 button onClick
-- 212 9 div
-- 214 11 button onClick
-- 234 9 div
-- 236 11 button onClick
-- 241 9 SkeletonPage
-- 243 9 section
-- 246 15 h2
-- 276 7 OwnerDrawer onClose
-- 283 11 button onClick
-- 299 17 input onChange
-- 304 19 input onChange
-- 308 19 input onChange
-- 315 13 textarea onChange
+- 174 15 button onClick
+- 215 9 div
+- 217 11 button onClick
+- 237 9 div
+- 239 11 button onClick
+- 244 9 SkeletonPage
+- 246 9 section
+- 249 15 h2
+- 279 7 OwnerDrawer onClose
+- 286 11 button onClick
+- 302 17 input onChange
+- 307 19 input onChange
+- 311 19 input onChange
+- 318 13 textarea onChange
 
 ### apps/web/src/components/owner/OwnerStaffApp.tsx
 
@@ -5765,137 +5759,137 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/owner/OwnerSupportApp.tsx
 
-- 222 11 h1
-- 228 11 button onClick
+- 225 11 h1
 - 231 11 button onClick
-- 237 7 section
-- 256 9 div
-- 258 11 button onClick
-- 265 9 div
-- 267 11 button onClick
-- 271 7 section
-- 274 13 button onClick
+- 234 11 button onClick
+- 240 7 section
+- 259 9 div
+- 261 11 button onClick
+- 268 9 div
+- 270 11 button onClick
+- 274 7 section
 - 277 13 button onClick
 - 280 13 button onClick
-- 295 13 table
-- 306 19 tr onClick
-- 315 23 button onClick
-- 328 7 OwnerDrawer onClose
-- 332 13 input onChange
-- 336 13 textarea onChange
-- 338 11 button onClick
-- 350 7 OwnerDrawer onClose
-- 377 19 textarea onChange
-- 380 19 button onClick
+- 283 13 button onClick
+- 298 13 table
+- 309 19 tr onClick
+- 318 23 button onClick
+- 331 7 OwnerDrawer onClose
+- 335 13 input onChange
+- 339 13 textarea onChange
+- 341 11 button onClick
+- 353 7 OwnerDrawer onClose
+- 380 19 textarea onChange
 - 383 19 button onClick
-- 389 15 button onClick
+- 386 19 button onClick
+- 392 15 button onClick
 
 ### apps/web/src/components/owner/OwnerTrainerPayApp.tsx
 
-- 434 5 button onClick
-- 443 11 h1
-- 450 13 button onClick
-- 453 13 button onClick
+- 432 5 button onClick
+- 441 11 h1
+- 448 13 button onClick
+- 451 13 button onClick
+- 456 13 input onChange
 - 458 13 input onChange
-- 460 13 input onChange
-- 462 11 select onChange
-- 468 13 option
-- 470 15 option
-- 473 11 button onClick
-- 493 13 button onClick
-- 515 15 button onClick
-- 519 15 button onClick
-- 534 15 button onClick
-- 538 15 button onClick
-- 542 15 button onClick
-- 553 13 button onClick
-- 586 9 div
-- 588 11 button onClick
-- 595 9 div
-- 597 11 button onClick
-- 608 9 section
-- 611 15 h2
-- 622 13 div onKeyDown
-- 623 15 table
-- 637 21 tr onClick
-- 647 23 td onClick
-- 648 25 button onClick
-- 660 9 section
-- 663 15 h2
-- 670 15 button onClick
-- 684 15 button onClick
-- 692 13 div onKeyDown
-- 693 15 table
-- 717 9 section
-- 720 15 h2
-- 725 17 button onClick
-- 732 15 button onClick
-- 746 13 div onKeyDown
-- 747 15 table
-- 774 27 button onClick
-- 790 29 button onClick
-- 798 27 button onClick
-- 823 15 button onClick
-- 830 9 section
-- 833 15 h2
-- 839 15 button onClick
-- 854 19 button onClick
-- 857 19 button onClick
-- 875 23 button onClick
-- 898 15 div onKeyDown
-- 899 17 table
-- 913 29 button onClick
-- 931 9 section
-- 934 15 h2
-- 940 19 button onClick
-- 943 19 button onClick
-- 953 13 div onKeyDown
-- 954 15 table
-- 978 7 OwnerDrawer onClose
-- 988 13 select onChange
-- 989 15 option
+- 460 11 select onChange
+- 466 13 option
+- 468 15 option
+- 471 11 button onClick
+- 491 13 button onClick
+- 513 15 button onClick
+- 517 15 button onClick
+- 532 15 button onClick
+- 536 15 button onClick
+- 540 15 button onClick
+- 551 13 button onClick
+- 587 9 div
+- 589 11 button onClick
+- 596 9 div
+- 598 11 button onClick
+- 609 9 section
+- 612 15 h2
+- 623 13 div onKeyDown
+- 624 15 table
+- 638 21 tr onClick
+- 648 23 td onClick
+- 649 25 button onClick
+- 661 9 section
+- 664 15 h2
+- 671 15 button onClick
+- 685 15 button onClick
+- 693 13 div onKeyDown
+- 694 15 table
+- 718 9 section
+- 721 15 h2
+- 726 17 button onClick
+- 733 15 button onClick
+- 747 13 div onKeyDown
+- 748 15 table
+- 775 27 button onClick
+- 791 29 button onClick
+- 799 27 button onClick
+- 824 15 button onClick
+- 831 9 section
+- 834 15 h2
+- 840 15 button onClick
+- 855 19 button onClick
+- 858 19 button onClick
+- 876 23 button onClick
+- 899 15 div onKeyDown
+- 900 17 table
+- 914 29 button onClick
+- 932 9 section
+- 935 15 h2
+- 941 19 button onClick
+- 944 19 button onClick
+- 954 13 div onKeyDown
+- 955 15 table
+- 979 7 OwnerDrawer onClose
+- 989 13 select onChange
 - 990 15 option
 - 991 15 option
-- 997 15 input onChange
-- 1004 17 input onChange
-- 1008 17 select onChange
-- 1009 19 option
+- 992 15 option
+- 998 15 input onChange
+- 1005 17 input onChange
+- 1009 17 select onChange
 - 1010 19 option
-- 1017 13 select onChange
-- 1018 15 option
+- 1011 19 option
+- 1018 13 select onChange
 - 1019 15 option
-- 1024 13 input onChange
-- 1028 13 input onChange
-- 1030 11 button onClick
-- 1057 7 OwnerDrawer onClose
-- 1067 13 input onChange
-- 1069 11 button onClick
-- 1087 7 OwnerDrawer onClose
-- 1096 13 select onChange
-- 1097 15 option
-- 1099 17 option
-- 1105 13 input onChange
-- 1109 13 input onChange
-- 1111 11 button onClick
-- 1134 7 OwnerDrawer onClose
-- 1144 13 select onChange
-- 1145 15 option
-- 1147 17 option
-- 1153 13 input onChange
-- 1155 11 button onClick
-- 1173 7 OwnerDrawer onClose
-- 1179 9 div onChangeCapture
-- 1182 13 input onChange
-- 1186 13 select onChange
-- 1191 15 option
+- 1020 15 option
+- 1025 13 input onChange
+- 1029 13 input onChange
+- 1031 11 button onClick
+- 1058 7 OwnerDrawer onClose
+- 1068 13 input onChange
+- 1070 11 button onClick
+- 1088 7 OwnerDrawer onClose
+- 1097 13 select onChange
+- 1098 15 option
+- 1100 17 option
+- 1106 13 input onChange
+- 1110 13 input onChange
+- 1112 11 button onClick
+- 1135 7 OwnerDrawer onClose
+- 1145 13 select onChange
+- 1146 15 option
+- 1148 17 option
+- 1154 13 input onChange
+- 1156 11 button onClick
+- 1174 7 OwnerDrawer onClose
+- 1180 9 div onChangeCapture
+- 1183 13 input onChange
+- 1187 13 select onChange
 - 1192 15 option
 - 1193 15 option
 - 1194 15 option
-- 1199 13 input onChange
-- 1203 13 input onChange
-- 1210 34 p
-- 1212 13 input onChange
-- 1217 11 button onClick
+- 1195 15 option
+- 1200 13 input onChange
+- 1204 13 input onChange
+- 1211 34 p
+- 1213 13 input onChange
+- 1218 11 button onClick
 
 ### apps/web/src/components/owner/owner-apex-context.tsx
 
@@ -5963,48 +5957,51 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 937 19 Button onClick
 - 941 41 Button onClick
 - 943 25 div
-- 946 25 div
-- 949 25 div
-- 952 13 PlayerLifecycle onFailure onConfirmed
-- 956 144 Button onClick
-- 959 33 section
-- 959 149 h3
-- 965 5 WorkspaceShell onNavigate
-- 984 36 UserButton
-- 984 59 WorkspaceDeviceTools
-- 985 25 SkeletonPage
-- 985 92 WorkspacePanes onBack
-- 989 9 h1
-- 991 104 h1
-- 993 122 Button onClick
-- 994 43 nav
-- 995 9 Link href
-- 996 9 Link href
-- 999 27 p
-- 1000 119 p
-- 1001 62 p
-- 1002 18 p
-- 1003 155 p
-- 1004 38 a href
-- 1005 22 section
-- 1007 9 h2
-- 1009 9 Button onClick
-- 1011 27 section
-- 1016 17 Input onChange
-- 1019 17 Button onClick
-- 1022 60 Button onClick
-- 1025 15 Button onClick
-- 1028 13 Button onClick
-- 1030 101 PlayerMemberLookup onFailure
-- 1032 27 p
-- 1033 51 p
-- 1036 21 p
-- 1037 38 p
-- 1038 72 p
-- 1047 11 table
-- 1047 587 Button onClick
-- 1052 81 Button onClick
-- 1052 313 Button onClick
+- 946 15 Link href
+- 947 15 Link href
+- 950 25 div
+- 952 15 Link href
+- 954 25 div
+- 957 13 PlayerLifecycle onFailure onConfirmed
+- 961 144 Button onClick
+- 964 33 section
+- 964 149 h3
+- 970 5 WorkspaceShell onNavigate
+- 989 36 UserButton
+- 989 59 WorkspaceDeviceTools
+- 990 25 SkeletonPage
+- 990 92 WorkspacePanes onBack
+- 994 9 h1
+- 996 104 h1
+- 998 122 Button onClick
+- 999 43 nav
+- 1000 9 Link href
+- 1001 9 Link href
+- 1004 27 p
+- 1005 119 p
+- 1006 62 p
+- 1007 18 p
+- 1008 155 p
+- 1009 38 a href
+- 1010 22 section
+- 1012 9 h2
+- 1014 9 Button onClick
+- 1016 27 section
+- 1021 17 Input onChange
+- 1024 17 Button onClick
+- 1027 60 Button onClick
+- 1030 15 Button onClick
+- 1033 13 Button onClick
+- 1035 101 PlayerMemberLookup onFailure
+- 1037 27 p
+- 1038 51 p
+- 1041 21 p
+- 1042 38 p
+- 1043 72 p
+- 1052 11 table
+- 1052 587 Button onClick
+- 1057 81 Button onClick
+- 1057 313 Button onClick
 
 ### apps/web/src/components/plan-change-acceptance.tsx
 
@@ -6058,171 +6055,171 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform-commerce-workspace.tsx
 
-- 99 7 WorkspaceShell
-- 111 18 UserButton
-- 114 11 SkeletonPage
-- 118 15 p
-- 120 17 Link href
-- 134 10 Commerce
-- 614 7 Select onChange
-- 615 9 option
-- 616 40 option
-- 623 7 Select onChange
-- 624 40 option
-- 655 37 PlatformOwnerCommercialOverview onQueryChange onStatusFilterChange onQueueFilterChange onAcademyOpen
-- 685 13 p
-- 687 7 Button onClick
-- 701 17 CommercialAuditDisclosure
-- 721 10 WorkspaceShell onNavigate
-- 728 66 UserButton
-- 735 11 h1
-- 742 13 p
-- 758 28 span
-- 759 61 a href
-- 764 11 a href
-- 765 11 a href onClick
-- 781 9 nav
-- 782 11 Link href
+- 100 7 WorkspaceShell
+- 112 18 UserButton
+- 115 11 SkeletonPage
+- 119 15 p
+- 121 17 Link href
+- 135 10 Commerce
+- 617 7 Select onChange
+- 618 9 option
+- 619 40 option
+- 626 7 Select onChange
+- 627 40 option
+- 658 37 PlatformOwnerCommercialOverview onQueryChange onStatusFilterChange onQueueFilterChange onAcademyOpen
+- 688 13 p
+- 690 7 Button onClick
+- 704 17 CommercialAuditDisclosure
+- 724 10 WorkspaceShell onNavigate
+- 731 66 UserButton
+- 738 11 h1
+- 745 13 p
+- 761 28 span
+- 762 61 a href
+- 767 11 a href
+- 768 11 a href onClick
+- 784 9 nav
 - 785 11 Link href
 - 788 11 Link href
-- 793 36 WorkspacePanes onBack
-- 807 29 p
-- 808 19 div
-- 812 15 Link href
-- 813 27 Button onClick
-- 815 21 section
-- 815 233 Button onClick
-- 816 28 SkeletonPage
-- 818 46 section
-- 819 11 h2
-- 821 81 div
-- 827 30 Button onClick
-- 831 9 div
-- 838 13 button onClick
-- 850 27 p
-- 851 17 div
-- 858 44 Link href
-- 860 44 Button onClick
-- 865 19 section
-- 865 231 Button onClick
-- 866 26 SkeletonPage
-- 868 166 section
-- 869 11 h2
-- 876 11 section
-- 878 15 h2
-- 892 30 a href
-- 894 36 a href onClick
-- 900 11 aside
-- 901 13 h2
-- 913 44 a href
-- 914 15 a href
-- 915 15 a href
-- 916 51 a href
-- 919 11 section
-- 920 13 h2
-- 926 11 section
-- 927 13 h2
-- 941 67 section
-- 942 13 h2
-- 944 13 a href
-- 946 68 section
-- 947 13 h2
-- 951 104 PlatformCommercialCatalog onKindChange
-- 958 65 section
-- 958 129 h2
-- 960 35 Button onClick
-- 963 15 Button onClick
-- 966 24 section
-- 969 17 h2
-- 976 59 Input onChange
-- 977 61 Input onChange
-- 978 61 Input onChange
-- 980 19 Button onClick
-- 992 36 article
-- 995 23 h3
-- 1007 48 PlatformDemoPreview
-- 1009 105 Button onClick
-- 1010 21 PlatformDemoLifecycleActions
-- 1013 23 Button onClick
-- 1024 21 DemoConversionFlow onConverted
-- 1038 48 section
-- 1038 127 h2
-- 1039 55 Select onChange
-- 1040 15 option
-- 1041 42 option
-- 1043 65 Input onChange
-- 1044 13 Button onClick
-- 1049 24 section
-- 1050 11 h2
-- 1070 19 a href onClick
-- 1082 75 Button onClick
-- 1088 131 PlatformPrepaidBilling
-- 1090 38 a href
-- 1093 11 details
-- 1094 13 summary
-- 1102 69 PlatformAcademyBillingSettings
-- 1104 106 PlatformReceivables
-- 1106 31 CapacityException
-- 1108 101 section
-- 1110 13 h2
-- 1124 78 Input onChange
-- 1125 57 Input onChange
-- 1127 17 Button onClick
-- 1132 13 Button onClick
-- 1136 11 h3
-- 1139 45 Select onChange
-- 1140 15 option
-- 1141 55 option
-- 1143 46 Input onChange
-- 1144 59 Input onChange
-- 1145 13 Button onClick
-- 1149 11 h3
-- 1150 327 Button onClick
-- 1152 41 Select onChange
-- 1152 142 option
-- 1152 215 option
-- 1152 285 option
-- 1153 42 Input onChange
-- 1154 96 Input onChange
-- 1155 13 Button onClick
-- 1160 121 section
-- 1162 13 h2
-- 1179 15 p
-- 1180 44 section
-- 1180 107 h3
-- 1182 59 Input onChange
-- 1183 13 Button onClick
-- 1186 130 section
-- 1188 13 h2
-- 1191 40 article
-- 1208 67 Select onChange
-- 1209 15 option
-- 1210 87 option
-- 1212 46 Select onChange
-- 1213 15 option
-- 1213 70 option
-- 1216 15 p
-- 1228 57 Input onChange
-- 1229 20 input onChange
-- 1239 13 Button onClick
-- 1245 95 section
-- 1246 11 h2
-- 1248 48 article
-- 1252 15 Button onClick
-- 1253 15 Button onClick
-- 1257 53 Select onChange
-- 1258 15 option
-- 1259 42 option
-- 1261 59 Input onChange
-- 1262 13 Button onClick
-- 1265 68 section
-- 1266 11 h2
-- 1269 45 Input onChange
-- 1270 59 Input onChange
-- 1271 13 Button onClick
-- 1275 92 details
-- 1276 11 summary
-- 1279 46 table
+- 791 11 Link href
+- 796 36 WorkspacePanes onBack
+- 810 29 p
+- 811 19 div
+- 815 15 Link href
+- 816 27 Button onClick
+- 818 21 section
+- 818 233 Button onClick
+- 819 28 SkeletonPage
+- 821 46 section
+- 822 11 h2
+- 824 81 div
+- 830 30 Button onClick
+- 834 9 div
+- 841 13 button onClick
+- 853 27 p
+- 854 17 div
+- 861 44 Link href
+- 863 44 Button onClick
+- 868 19 section
+- 868 231 Button onClick
+- 869 26 SkeletonPage
+- 871 166 section
+- 872 11 h2
+- 879 11 section
+- 881 15 h2
+- 895 30 a href
+- 897 36 a href onClick
+- 903 11 aside
+- 904 13 h2
+- 916 44 a href
+- 917 15 a href
+- 918 15 a href
+- 919 51 a href
+- 922 11 section
+- 923 13 h2
+- 929 11 section
+- 930 13 h2
+- 944 67 section
+- 945 13 h2
+- 947 13 a href
+- 949 68 section
+- 950 13 h2
+- 954 104 PlatformCommercialCatalog onKindChange
+- 961 65 section
+- 961 129 h2
+- 963 35 Button onClick
+- 966 15 Button onClick
+- 969 24 section
+- 972 17 h2
+- 979 59 Input onChange
+- 980 61 Input onChange
+- 981 61 Input onChange
+- 983 19 Button onClick
+- 995 36 article
+- 998 23 h3
+- 1010 48 PlatformDemoPreview
+- 1012 105 Button onClick
+- 1013 21 PlatformDemoLifecycleActions
+- 1016 23 Button onClick
+- 1027 21 DemoConversionFlow onConverted
+- 1041 48 section
+- 1041 127 h2
+- 1042 55 Select onChange
+- 1043 15 option
+- 1044 42 option
+- 1046 65 Input onChange
+- 1047 13 Button onClick
+- 1052 24 section
+- 1053 11 h2
+- 1073 19 a href onClick
+- 1085 75 Button onClick
+- 1091 131 PlatformPrepaidBilling
+- 1093 38 a href
+- 1096 11 details
+- 1097 13 summary
+- 1105 69 PlatformAcademyBillingSettings
+- 1107 106 PlatformReceivables
+- 1109 31 CapacityException
+- 1111 101 section
+- 1113 13 h2
+- 1127 78 Input onChange
+- 1128 57 Input onChange
+- 1130 17 Button onClick
+- 1135 13 Button onClick
+- 1139 11 h3
+- 1142 45 Select onChange
+- 1143 15 option
+- 1144 55 option
+- 1146 46 Input onChange
+- 1147 59 Input onChange
+- 1148 13 Button onClick
+- 1152 11 h3
+- 1153 327 Button onClick
+- 1155 41 Select onChange
+- 1155 142 option
+- 1155 215 option
+- 1155 285 option
+- 1156 42 Input onChange
+- 1157 96 Input onChange
+- 1158 13 Button onClick
+- 1163 121 section
+- 1165 13 h2
+- 1182 15 p
+- 1183 44 section
+- 1183 107 h3
+- 1185 59 Input onChange
+- 1186 13 Button onClick
+- 1189 130 section
+- 1191 13 h2
+- 1194 40 article
+- 1211 67 Select onChange
+- 1212 15 option
+- 1213 87 option
+- 1215 46 Select onChange
+- 1216 15 option
+- 1216 70 option
+- 1219 15 p
+- 1231 57 Input onChange
+- 1232 20 input onChange
+- 1242 13 Button onClick
+- 1248 95 section
+- 1249 11 h2
+- 1251 48 article
+- 1255 15 Button onClick
+- 1256 15 Button onClick
+- 1260 53 Select onChange
+- 1261 15 option
+- 1262 42 option
+- 1264 59 Input onChange
+- 1265 13 Button onClick
+- 1268 68 section
+- 1269 11 h2
+- 1272 45 Input onChange
+- 1273 59 Input onChange
+- 1274 13 Button onClick
+- 1278 92 details
+- 1279 11 summary
+- 1282 46 table
 
 ### apps/web/src/components/platform-commercial-catalog.tsx
 
@@ -6333,77 +6330,77 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform-owner-commercial-overview.tsx
 
-- 216 23 a href
-- 220 15 span
-- 222 17 span
-- 222 43 Button onClick
-- 228 7 section
-- 230 11 h2
-- 231 11 a href
-- 236 13 Input onChange
-- 241 13 Select onChange
-- 243 15 option
-- 244 15 option
-- 245 15 option
+- 219 23 a href
+- 223 15 span
+- 225 17 span
+- 225 43 Button onClick
+- 231 7 section
+- 233 11 h2
+- 234 11 a href
+- 239 13 Input onChange
+- 244 13 Select onChange
 - 246 15 option
 - 247 15 option
 - 248 15 option
-- 252 9 p
-- 260 15 Button onClick
-- 261 62 table
-- 273 21 a href onClick
-- 294 7 section
-- 296 11 h2
-- 309 19 a href onClick
-- 332 96 p
-- 340 5 section
-- 343 11 h2
-- 349 9 a href
-- 354 11 Input onChange
-- 359 11 Select onChange
-- 361 13 option
-- 362 13 option
-- 363 13 option
+- 249 15 option
+- 250 15 option
+- 251 15 option
+- 255 9 p
+- 263 15 Button onClick
+- 264 62 table
+- 276 21 a href onClick
+- 297 7 section
+- 299 11 h2
+- 312 19 a href onClick
+- 335 96 p
+- 343 5 section
+- 346 11 h2
+- 352 9 a href
+- 357 11 Input onChange
+- 362 11 Select onChange
 - 364 13 option
 - 365 13 option
 - 366 13 option
-- 371 7 p
-- 378 44 Button onClick
-- 379 60 table
-- 391 19 a href onClick
-- 418 9 div
-- 424 13 button onClick
-- 438 9 a href
-- 440 7 section
-- 442 11 h2
-- 449 15 a href onClick
-- 468 7 section
-- 470 11 h2
-- 477 15 a href onClick
-- 497 35 section
-- 498 7 h2
-- 499 7 CommercialFinance
-- 501 39 CommercialAuditDisclosure
-- 531 35 p
-- 532 51 p
-- 533 5 Button onClick
-- 566 7 h3
-- 586 10 details onToggle
-- 589 5 summary
-- 592 7 CommercialAudit
-- 661 29 p
-- 662 65 p
-- 663 7 Button onClick
-- 668 11 Select onChange
-- 674 13 option
-- 675 61 option
-- 683 11 details
-- 684 13 summary
-- 690 17 Button onClick
-- 697 28 a href
-- 699 22 p
-- 701 34 Button onClick
-- 703 11 Button onClick
+- 367 13 option
+- 368 13 option
+- 369 13 option
+- 374 7 p
+- 381 44 Button onClick
+- 382 60 table
+- 394 19 a href onClick
+- 421 9 div
+- 427 13 button onClick
+- 441 9 a href
+- 443 7 section
+- 445 11 h2
+- 452 15 a href onClick
+- 471 7 section
+- 473 11 h2
+- 480 15 a href onClick
+- 500 35 section
+- 501 7 h2
+- 502 7 CommercialFinance
+- 504 39 CommercialAuditDisclosure
+- 534 35 p
+- 535 51 p
+- 536 5 Button onClick
+- 569 7 h3
+- 589 10 details onToggle
+- 592 5 summary
+- 595 7 CommercialAudit
+- 666 29 p
+- 667 65 p
+- 668 7 Button onClick
+- 673 11 Select onChange
+- 679 13 option
+- 680 61 option
+- 688 11 details
+- 689 13 summary
+- 695 17 Button onClick
+- 702 28 a href
+- 704 22 p
+- 706 34 Button onClick
+- 708 11 Button onClick
 
 ### apps/web/src/components/platform-prepaid-billing.tsx
 
@@ -6554,175 +6551,182 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform/AcademyBillingView.tsx
 
-- 252 11 button onClick
-- 256 13 h1
-- 267 11 select onChange
-- 275 15 option
-- 282 9 section
-- 283 11 h2
-- 291 13 button onClick
-- 299 9 nav
-- 301 13 button onClick
-- 311 13 section
-- 314 19 h2
-- 322 21 select onChange
-- 323 23 option
-- 324 47 option
-- 329 21 input onChange
-- 331 19 button onClick
-- 365 23 button onClick
-- 370 23 button onClick
-- 382 15 section
-- 383 48 h2
-- 394 23 select onChange
-- 395 25 option
-- 396 49 option
-- 401 23 input onChange
-- 403 21 button onClick
-- 410 15 section
-- 411 48 h2
-- 422 23 input onChange
-- 426 23 input onChange
-- 428 21 button onClick
-- 449 13 section
-- 450 46 h2
-- 468 23 select onChange
-- 469 25 option
-- 471 27 option
-- 477 23 input onChange
-- 481 23 input onChange
-- 483 21 button onClick
-- 506 13 section
-- 509 19 h2
-- 513 19 button onClick
-- 522 21 select onChange
-- 539 23 option
-- 540 23 option
-- 541 23 option
-- 542 23 option
-- 552 21 button onClick
-- 592 27 button onClick
-- 610 29 button onClick
-- 623 11 section
-- 626 17 h2
-- 660 21 select onChange
-- 661 23 option
-- 662 47 option
-- 667 21 select onChange
-- 668 23 option
-- 669 23 option
-- 674 21 input onChange
-- 677 21 input onChange
-- 680 19 button onClick
-- 701 13 section
-- 702 46 h2
-- 722 25 button onClick
-- 753 21 input onChange
-- 757 21 input onChange
-- 761 21 input onChange
-- 763 19 button onClick
-- 783 21 select onChange
-- 784 23 option
-- 785 23 option
-- 786 23 option
-- 791 21 input onChange
-- 795 21 select onChange
-- 796 23 option
-- 797 23 option
-- 798 23 option
-- 803 21 input onChange
-- 807 21 input onChange
-- 811 21 input onChange
-- 813 19 button onClick
-- 836 13 section
-- 837 46 h2
-- 845 21 button onClick
-- 853 21 select onChange
-- 854 23 option
-- 855 23 option
-- 860 21 input onChange
-- 865 23 input onChange
-- 868 19 button onClick
-- 886 11 section
-- 889 17 h2
-- 912 25 PlatformQuotaBar
-- 922 13 section
-- 923 46 h2
-- 928 21 select onChange
-- 929 23 option
-- 930 23 option
-- 931 23 option
-- 932 23 option
-- 937 21 input onChange
-- 941 21 input onChange
-- 945 21 input onChange
-- 947 19 button onClick
-- 967 11 section
-- 968 44 h2
-- 973 19 input onChange
-- 977 19 input onChange
-- 979 17 button onClick
-- 1003 11 section
-- 1004 44 h2
-- 1009 19 input onChange
-- 1013 19 input onChange
-- 1016 19 input onChange
-- 1019 17 button onClick
-- 1033 17 button onClick
-- 1042 21 button onClick
-- 1053 21 button onClick
-- 1062 11 section
-- 1064 15 h2
-- 1065 15 button onClick
-- 1090 19 select onChange
-- 1091 21 option
-- 1093 23 option
-- 1099 19 input onChange
-- 1101 17 button onClick
-- 1138 7 PlatformDrawer onClose
-- 1147 13 button onClick
-- 1164 13 button onClick
-- 1205 17 input onChange
+- 371 11 button onClick
+- 375 13 h1
+- 386 11 select onChange
+- 394 15 option
+- 402 9 section
+- 405 15 h2
+- 441 17 button onClick
+- 445 17 button onClick
+- 505 7 div
+- 507 11 button onClick
+- 517 13 section
+- 520 19 h2
+- 528 21 select onChange
+- 529 23 option
+- 530 47 option
+- 535 21 input onChange
+- 537 19 button onClick
+- 579 23 button onClick
+- 584 25 button onClick
+- 588 27 button onClick
+- 602 15 section
+- 605 21 h2
+- 619 23 select onChange
+- 620 25 option
+- 621 49 option
+- 626 23 input onChange
+- 628 21 button onClick
+- 635 15 section
+- 636 48 h2
+- 647 23 input onChange
+- 651 23 input onChange
+- 653 21 button onClick
+- 674 13 section
+- 675 46 h2
+- 693 23 select onChange
+- 694 25 option
+- 696 27 option
+- 702 23 input onChange
+- 706 23 input onChange
+- 708 21 button onClick
+- 731 13 section
+- 734 19 h2
+- 742 19 button onClick
+- 775 25 select onChange
+- 781 27 option
+- 783 29 option
+- 804 25 button onClick
+- 843 27 button onClick
+- 847 29 button onClick
+- 861 11 section
+- 864 17 h2
+- 911 21 select onChange
+- 912 23 option
+- 913 47 option
+- 918 21 select onChange
+- 919 23 option
+- 920 23 option
+- 925 21 input onChange
+- 928 21 input onChange
+- 931 19 button onClick
+- 952 13 section
+- 955 19 h2
+- 986 25 select onChange
+- 997 27 option
+- 999 29 option
+- 1007 25 select onChange
+- 1013 27 option
+- 1015 29 option
+- 1021 25 input onChange
+- 1023 23 button onClick
+- 1068 21 select onChange
+- 1069 23 option
+- 1070 23 option
+- 1071 23 option
+- 1076 21 select onChange
+- 1077 23 option
+- 1084 29 option
+- 1089 29 option
+- 1095 21 select onChange
+- 1096 23 option
+- 1097 23 option
+- 1098 23 option
+- 1103 21 input onChange
+- 1107 21 input onChange
+- 1111 21 input onChange
+- 1113 19 button onClick
+- 1136 13 section
+- 1137 46 h2
+- 1145 21 button onClick
+- 1153 21 select onChange
+- 1154 23 option
+- 1155 23 option
+- 1160 21 input onChange
+- 1165 23 input onChange
+- 1168 19 button onClick
+- 1186 11 section
+- 1189 17 h2
+- 1217 25 PlatformQuotaBar
+- 1233 13 section
+- 1236 19 h2
+- 1244 21 select onChange
+- 1245 23 option
+- 1246 23 option
+- 1247 23 option
+- 1248 23 option
+- 1253 21 input onChange
+- 1257 21 input onChange
+- 1261 21 input onChange
+- 1263 19 button onClick
+- 1284 11 section
+- 1285 44 h2
+- 1290 19 input onChange
+- 1294 19 input onChange
+- 1296 17 button onClick
+- 1320 11 section
+- 1321 44 h2
+- 1326 19 input onChange
+- 1330 19 input onChange
+- 1333 19 input onChange
+- 1336 17 button onClick
+- 1350 17 button onClick
+- 1359 21 button onClick
+- 1370 21 button onClick
+- 1379 11 section
+- 1382 17 h2
+- 1390 15 button onClick
+- 1415 19 select onChange
+- 1416 21 option
+- 1418 23 option
+- 1424 19 input onChange
+- 1426 17 button onClick
+- 1468 7 PlatformDrawer onClose
+- 1477 13 button onClick
+- 1494 13 button onClick
+- 1567 19 input onChange
 
 ### apps/web/src/components/platform/CatalogView.tsx
 
-- 109 11 h1
-- 115 11 div
-- 116 13 button onClick
-- 119 13 button onClick
-- 123 11 button onClick
-- 134 7 section
-- 136 11 h2
-- 147 13 table
-- 177 25 button onClick
-- 181 27 button onClick
-- 191 27 button onClick
-- 215 7 PlatformDrawer onClose
-- 224 13 button onClick
-- 225 13 button
-- 232 11 form onSubmit
-- 235 15 input onChange
-- 239 15 input onChange
-- 244 17 input onChange
-- 248 17 input onChange
-- 256 19 input onChange
-- 260 19 input onChange
-- 264 19 input onChange
-- 268 19 input onChange
-- 272 19 input onChange
-- 279 19 select onChange
+- 107 11 h1
+- 113 11 div
+- 114 13 button onClick
+- 117 13 button onClick
+- 121 11 button onClick
+- 132 7 section
+- 134 11 h2
+- 144 11 div
+- 145 13 table
+- 175 25 button onClick
+- 179 27 button onClick
+- 189 27 button onClick
+- 213 7 PlatformDrawer onClose
+- 222 13 button onClick
+- 223 13 button
+- 230 11 form onSubmit
+- 233 15 input onChange
+- 237 15 input onChange
+- 242 17 input onChange
+- 246 17 input onChange
+- 254 19 input onChange
+- 258 19 input onChange
+- 262 19 input onChange
+- 266 19 input onChange
+- 270 19 input onChange
+- 277 19 select onChange
+- 278 21 option
+- 279 21 option
 - 280 21 option
-- 281 21 option
-- 282 21 option
-- 287 19 input onChange
-- 296 7 PlatformDrawer onClose
-- 305 13 button onClick
-- 306 13 button onClick
-- 351 7 PlatformDrawer onClose
-- 360 13 button onClick
-- 361 13 button onClick
-- 384 13 input onChange
-- 388 13 input onChange
+- 285 19 input onChange
+- 294 7 PlatformDrawer onClose
+- 303 13 button onClick
+- 304 13 button onClick
+- 349 7 PlatformDrawer onClose
+- 358 13 button onClick
+- 359 13 button onClick
+- 382 13 input onChange
+- 386 13 input onChange
 
 ### apps/web/src/components/platform/DemosAuditView.tsx
 
@@ -6750,12 +6754,12 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform/FinanceView.tsx
 
-- 21 11 h1
-- 29 35 div
-- 33 9 div
-- 35 11 button onClick
-- 68 11 section
-- 71 17 h2
+- 19 11 h1
+- 31 11 div
+- 36 9 div
+- 38 11 button onClick
+- 72 11 section
+- 75 17 h2
 
 ### apps/web/src/components/platform/OverviewView.tsx
 
@@ -6787,18 +6791,18 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform/PaymentReviewView.tsx
 
-- 32 11 h1
-- 38 11 div
-- 39 13 button onClick
-- 42 13 button onClick
-- 45 13 button onClick
-- 49 11 button onClick
-- 55 11 section
-- 58 17 h2
-- 76 21 button onClick
-- 87 11 section
-- 90 17 h2
-- 107 21 button onClick
+- 30 11 h1
+- 39 11 div
+- 40 13 button onClick
+- 43 13 button onClick
+- 46 13 button onClick
+- 50 11 button onClick
+- 57 9 section
+- 60 15 h2
+- 83 19 button onClick
+- 94 9 section
+- 97 15 h2
+- 119 19 button onClick
 
 ### apps/web/src/components/platform/PlatformAdmissionApp.tsx
 
@@ -6838,29 +6842,29 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform/PlatformApexShell.tsx
 
-- 168 9 a href onClick
-- 191 7 Link href onClick
-- 211 7 aside
-- 218 11 button onClick
-- 238 11 Link href
-- 243 9 nav
-- 260 13 button onClick
-- 263 13 a href
-- 279 13 button onClick
-- 282 13 a href
-- 293 7 nav
-- 297 13 Link href onClick
-- 318 9 button onClick
-- 325 9 div onClick
-- 329 15 button onClick
-- 332 13 Link href onClick
+- 171 9 a href onClick
+- 194 7 Link href onClick
+- 214 7 aside
+- 221 11 button onClick
+- 241 11 Link href
+- 246 9 nav
+- 263 13 button onClick
+- 266 13 a href
+- 282 13 button onClick
+- 285 13 a href
+- 296 7 nav
+- 300 13 Link href onClick
+- 321 9 button onClick
+- 328 9 div onClick
+- 332 15 button onClick
+- 335 13 Link href onClick
 
 ### apps/web/src/components/platform/PlatformDrawer.tsx
 
-- 56 7 div onClick
-- 57 7 aside
-- 61 13 h2
-- 64 11 button onClick
+- 60 7 div onClick
+- 61 7 aside
+- 65 13 h2
+- 68 11 button onClick
 
 ### apps/web/src/components/platform/PlatformHeroStrip.tsx
 
@@ -6868,26 +6872,26 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform/PlatformPortalApp.tsx
 
-- 67 7 SkeletonPage
-- 71 11 p
-- 72 16 Link href
-- 78 10 SignedInPlatformPortal
-- 330 11 div
-- 337 13 button onClick
-- 346 15 p
-- 352 11 div
-- 354 13 button onClick
-- 359 11 SkeletonPage
-- 363 11 AcademyBillingView onTabChange onSelectAcademy onBack onCommand
-- 386 11 OverviewView onRetryFinance onQueryChange onStatusFilterChange onInspectAcademy onOpenBilling onNavigate
-- 409 11 AcademiesView onQueryChange onStatusFilterChange onInspectAcademy onOpenBilling
-- 428 11 PaymentReviewView onQueueFilterChange onOpenBilling onBackOverview
-- 441 11 FinanceView onRetry
-- 452 11 CatalogView onRun
-- 465 11 DemosAuditView onCommand onConverted
-- 480 7 PlatformDrawer onClose
-- 491 11 button onClick
-- 545 23 PlatformQuotaBar
+- 68 7 SkeletonPage
+- 72 11 p
+- 73 16 Link href
+- 79 10 SignedInPlatformPortal
+- 337 11 div
+- 344 13 button onClick
+- 353 15 p
+- 359 11 div
+- 361 13 button onClick
+- 366 11 SkeletonPage
+- 370 11 AcademyBillingView onTabChange onSelectAcademy onBack onCommand
+- 393 11 OverviewView onRetryFinance onQueryChange onStatusFilterChange onInspectAcademy onOpenBilling onNavigate
+- 416 11 AcademiesView onQueryChange onStatusFilterChange onInspectAcademy onOpenBilling
+- 435 11 PaymentReviewView onQueueFilterChange onOpenBilling onBackOverview
+- 448 11 FinanceView onRetry
+- 459 11 CatalogView onRun
+- 472 11 DemosAuditView onCommand onConverted
+- 487 7 PlatformDrawer onClose
+- 498 11 button onClick
+- 552 23 PlatformQuotaBar
 
 ### apps/web/src/components/player-lifecycle.tsx
 
@@ -6918,36 +6922,38 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/player-private-details.tsx
 
-- 202 12 section
-- 204 52 p
-- 205 46 p
-- 206 30 p
-- 207 28 Button onClick
-- 208 34 Button onClick
-- 209 23 form onSubmit
-- 216 37 Button onClick
-- 221 42 Input onChange
-- 226 49 p
-- 227 38 Button onClick
-- 238 25 Button
-- 240 41 section
-- 242 21 h3
-- 243 31 Button onClick
-- 250 29 Input onChange
-- 252 64 p
-- 254 33 Button onClick
-- 255 49 Button onClick
-- 259 17 Button onClick
-- 294 12 details
-- 295 9 summary
-- 296 9 form onSubmit
-- 298 13 select onChange
-- 299 17 option
-- 300 17 option
-- 303 13 Input onChange
-- 305 13 Button
-- 306 38 p
-- 307 37 p
+- 217 12 section
+- 219 52 p
+- 220 42 p
+- 221 49 p
+- 222 46 p
+- 223 30 p
+- 224 28 Button onClick
+- 225 34 Button onClick
+- 226 23 form onSubmit
+- 233 37 Button onClick
+- 238 42 Input onChange
+- 243 49 p
+- 244 38 Button onClick
+- 255 25 Button
+- 257 41 section
+- 259 21 h3
+- 260 31 Button onClick
+- 268 29 Input onChange
+- 270 64 p
+- 272 33 Button onClick
+- 273 49 Button onClick
+- 277 17 Button onClick
+- 312 12 details
+- 313 9 summary
+- 314 9 form onSubmit
+- 316 13 select onChange
+- 317 17 option
+- 318 17 option
+- 321 13 Input onChange
+- 323 13 Button
+- 324 38 p
+- 325 37 p
 
 ### apps/web/src/components/prepared-register-panel.tsx
 
@@ -7779,10 +7785,10 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 154 5 div
 - 166 13 button onClick
 - 195 7 table
-- 265 5 div onClick
-- 273 7 div
-- 281 11 button onClick
-- 304 9 h2
+- 267 5 div onClick
+- 275 7 div
+- 283 11 button onClick
+- 306 9 h2
 
 ### apps/web/src/components/ui/confirm-dialog.tsx
 
@@ -7854,21 +7860,21 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/workspace-chooser-app.tsx
 
-- 111 11 button onClick
-- 114 11 a href
-- 117 11 UserButton
-- 123 11 aside
-- 126 15 h1
-- 135 11 section
-- 138 17 h2
-- 141 15 button onClick
-- 153 15 SkeletonPage
-- 159 17 button onClick
-- 182 21 Link href
-- 230 25 Link href
-- 242 15 button onClick
-- 247 13 details
-- 248 15 summary
+- 116 11 button onClick
+- 119 11 a href
+- 122 11 UserButton
+- 128 11 aside
+- 131 15 h1
+- 140 11 section
+- 143 17 h2
+- 146 15 button onClick
+- 158 15 SkeletonPage
+- 164 17 button onClick
+- 187 21 Link href
+- 235 25 Link href
+- 247 15 button onClick
+- 252 13 details
+- 253 15 summary
 
 ### apps/web/src/components/workspace-launch.tsx
 
@@ -7933,38 +7939,38 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/workspace-shell-context.tsx
 
-- 598 5 Link href onClick
-- 609 5 Link onClick href
-- 761 5 nav
-- 770 11 Link href onClick
-- 779 13 NavIcon href
-- 785 9 button onClick
-- 807 5 Link onClick href
-- 821 5 ThemeToggle onToggle
-- 830 5 details
-- 831 7 summary
-- 850 9 button onClick
-- 865 9 button onClick
-- 873 5 RegisterAccountControl
-- 877 5 WorkspaceConnection
-- 910 7 a href
-- 919 13 button onClick
-- 957 11 aside
-- 960 15 button onClick
-- 971 17 WorkspacePanelIcon
-- 996 11 WorkspaceSeparator onResize
-- 1009 15 ApexTabs onSelect onCloseTab
-- 1016 15 ApexCommandSearch onNavigate
-- 1023 15 button onClick
-- 1041 9 dialog onClose onCancel
-- 1053 13 h2
-- 1054 13 button onClick
-- 1060 23 section
-- 1061 15 h3
-- 1072 9 ApexAppearanceStudio onClose
-- 1234 5 WorkspaceShellBridgeContext
-- 1235 7 WorkspaceLayoutProvider
-- 1236 9 WorkspaceShellFrame onNavigate
+- 601 5 Link href onClick
+- 612 5 Link onClick href
+- 768 5 nav
+- 777 11 Link href onClick
+- 786 13 NavIcon href
+- 792 9 button onClick
+- 814 5 Link onClick href
+- 828 5 ThemeToggle onToggle
+- 837 5 details
+- 838 7 summary
+- 857 9 button onClick
+- 872 9 button onClick
+- 880 5 RegisterAccountControl
+- 884 5 WorkspaceConnection
+- 917 7 a href
+- 926 13 button onClick
+- 964 11 aside
+- 967 15 button onClick
+- 978 17 WorkspacePanelIcon
+- 1003 11 WorkspaceSeparator onResize
+- 1016 15 ApexTabs onSelect onCloseTab
+- 1023 15 ApexCommandSearch onNavigate
+- 1030 15 button onClick
+- 1048 9 dialog onClose onCancel
+- 1060 13 h2
+- 1061 13 button onClick
+- 1067 23 section
+- 1068 15 h3
+- 1079 9 ApexAppearanceStudio onClose
+- 1241 5 WorkspaceShellBridgeContext
+- 1242 7 WorkspaceLayoutProvider
+- 1243 9 WorkspaceShellFrame onNavigate
 
 ### apps/web/src/components/workspace-shell.tsx
 

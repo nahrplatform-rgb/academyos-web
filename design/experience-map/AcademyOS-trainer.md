@@ -1,70 +1,12 @@
 # AcademyOS experience handoff
 
-Source HEAD 4c8ba87e220cf97e77b2f43000b7d062eb31beaf · working product SHA256 42a6b450c33c0bc76a0c8928ea31ab4bb63d0205ec949efa5f9bec9f39bd085b
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 59. Treat prior captures as historical until freshness checks pass.
-- apps/web/src/app/[locale]/platform/commerce/page.tsx
-- apps/web/src/app/[locale]/platform/layout.tsx
-- apps/web/src/app/[locale]/platform/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/attendance/scan/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/attendance/settings/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/gallery/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/layout.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/platform-plan/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/players/[player]/card/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/players/[player]/guardians/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/plan/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/programs/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/staff/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/support/page.tsx
-- apps/web/src/app/[locale]/workspace/[academy]/trainer-compensation/page.tsx
-- apps/web/src/app/[locale]/workspace/page.tsx
-- apps/web/src/app/globals.css
-- apps/web/src/app/layout.tsx
-- apps/web/src/components/admission-directory.tsx
-- apps/web/src/components/attendance-workspace.tsx
-- apps/web/src/components/billing-workspace.tsx
-- apps/web/src/components/date-planning-workspace.tsx
-- apps/web/src/components/experience-workspace.tsx
-- apps/web/src/components/guardian-workspace.tsx
-- apps/web/src/components/onboarding-workspace.tsx
-- apps/web/src/components/platform-commerce-workspace.tsx
-- apps/web/src/components/platform-commercial-catalog.tsx
-- apps/web/src/components/platform-demo-lifecycle-actions.tsx
-- apps/web/src/components/platform-owner-commercial-overview.tsx
-- apps/web/src/components/platform-prepaid-billing.tsx
-- apps/web/src/components/platform-receivables.tsx
-- apps/web/src/components/schedule-briefing.tsx
-- apps/web/src/components/ui/toast.tsx
-- apps/web/src/components/workspace-navigation.ts
-- apps/web/src/components/workspace-panes.tsx
-- apps/web/src/components/workspace-runtime.tsx
-- apps/web/src/components/workspace-shell-context.tsx
-- apps/web/src/components/workspace-shell.tsx
-- apps/web/src/lib/apex-appearance.ts
-- apps/web/src/lib/onboarding-gateway.ts
-- apps/web/src/lib/owner-session-navigation.ts
-- apps/web/src/lib/workspace-read-owner.ts
-- scripts/attendance/save_followup.mjs
-- scripts/people/profile_continuity.mjs
-- scripts/platform-commerce/test_prepaid_workspace.mjs
-- scripts/working-day/owner_db.py
-- scripts/working-day/owner_fixture.mjs
-- scripts/working-day/test_platform_commerce.mjs
-- scripts/workspace-layout/test_ui.mjs
+Source HEAD 4bba04dda798f910ffe151d423c97a1090771798 · working product SHA256 cd4a91181ed3960c31e627562a595f8563856ca2415ddcd4c249924e17ac2e2e
+Review capture timestamp 2026-12-28T18:19:36.252Z. Capture inputs changed since then: 0. Treat prior captures as historical until freshness checks pass.
+
 
 Use screen IDs for coverage. Review real journeys in checkpoint order. Return the observed gap, target composition, interactions, role constraints, failure and return paths, and verification needed. Keep recommendations separate from observed facts. No authority to change permissions or approve release. This is a text inventory. Original HTML, screenshots, account data and runtime traces are excluded. Historical source links can differ from current routes. Source candidates do not prove visibility or execution. Register notes are scoped observations from earlier reviews.
 
-52 page templates · 43 endpoints · 68 screen definitions · 30 action groups · 4168 JSX candidates. Pages and screens overlap.
+52 page templates · 43 endpoints · 68 screen definitions · 30 action groups · 4232 JSX candidates. Pages and screens overlap.
 
 The shared design system and real tasks govern. November and December examples are optional historical context. Use the live checkpoint for priority, beginning with the Academy Owner working day while open. Boundary examples and representative previews cannot certify a screen. Keep real role grants, authorized data and working flows. Exclude simulator links, placeholder records and implementation commentary from customer UI.
 
