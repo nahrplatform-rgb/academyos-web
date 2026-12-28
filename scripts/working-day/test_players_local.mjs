@@ -909,8 +909,13 @@ try {
         backgrounds.add(await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--bg')));
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
           locale + ' ' + theme + ' overflow at ' + width);
+        if (theme === 'dark') {
+          // The button transition can otherwise leave evidence midway between palettes.
+          await expect(page.getByRole('tab', {name: locale === 'ar' ? 'المالية' : 'Finance', exact: true}))
+            .toHaveCSS('background-color', 'rgb(52, 63, 86)');
+        }
         if (process.env.PLAYERS_SCREEN_DIR)
-          await page.screenshot({path: join(process.env.PLAYERS_SCREEN_DIR, [locale, width, theme].join('-') + '.png')});
+          await page.screenshot({animations: 'disabled', path: join(process.env.PLAYERS_SCREEN_DIR, [locale, width, theme].join('-') + '.png')});
       }
       assert.equal(backgrounds.size, 2, 'Theme must change the applied palette');
     }

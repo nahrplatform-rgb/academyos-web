@@ -2,7 +2,10 @@
 
 The local branch `codex/players-module-local-20261229` builds on billing candidate `dea986a7` (including DB tip `51b48306` with 11 checksum-pinned migrations in `scripts/staging/player_billing.json`), application checkpoint `891a036a`, documentation checkpoint `2c14d2bf` (`docs/06-delivery/players-completion.md`, preserved byte-identical), and the prior AI's commit `50d48809`. It exercises the routed `PeopleWorkspace`, `PlayerPrivateDetails`, `PlayerNameCorrection`, `PlayerLifecycle`, `GuardianWorkspace`, `QrWorkspace`, and `OwnerBillingApp`. Separate unpublished Owner redesign files (`OwnerPlayersApp.tsx`) sitting dirty in `/Users/moamenghareeb/AcademyOS` remain outside this release candidate.
 
-**Status:** `PLAYERS MODULE — LOCAL COMPLETE (READY FOR OWNER-CONTROLLED STAGING PROMOTION)`
+**Current status — hold promotion.** See the [independent audit](players-independent-audit.md) for the open repository checks and updated evidence. The following results describe the earlier handoff.
+
+## Historical report at 9d8c6c3a
+
 P1–P8 independently audited, defects fixed, and verified locally on disposable PostgreSQL 17 + real Next.js production build + multi-role Chromium sessions. Hosted staging sign-in, external Guardian invitation email delivery, physical camera QR scanning, installed-device offline checks, pre-`main` global CI fingerprint receipt refreshes, and formal Owner acceptance/promotion remain separate gates.
 
 ## Staging trial flags enabled locally (release defaults unchanged)
