@@ -191,7 +191,7 @@ try {
     await button(academyRow, 'Billing', 'الفوترة').click();
     await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*view=billing$`));
     await expect(combo(platform, 'Plan version', 'إصدار الخطة')).toBeVisible();
-    const agreedVersion = index === 1 ? 2 : 1;
+    const agreedVersion = index === 1 ? 2 : 3;
     const planPicker = combo(platform, 'Plan version', 'إصدار الخطة');
     const agreed = planPicker.locator('option').filter({hasText: new RegExp('^v' + agreedVersion + ' ·')});
     await expect(agreed).toHaveCount(1);
@@ -424,7 +424,7 @@ try {
       await platform.locator('section').filter({ hasText: 'Approved benefit' }).getByLabel('Effective date', { exact: true }).fill('2027-01-01');
       await click(platform, 'benefit_migration_apply', button(platform, 'Record approved benefit', 'تسجيل الميزة المعتمدة'));
       await owner.reload();
-      await state(owner, 'Agreed offer version: 1', 'إصدار العرض المتفق عليه: 1');
+      await state(owner, 'Agreed offer version: 3', 'إصدار العرض المتفق عليه: 3');
       await state(owner, 'Balance: 0.00', 'المتبقي: 0.00');
       await state(owner, 'Paid: 1000.00', 'المدفوع: 1000.00');
     }
@@ -474,8 +474,8 @@ try {
     await setDay('2026-12-15');
     await owner.reload();
     await state(owner, 'Status: Restricted', 'الحالة: مقيدة');
-    if (!existing) prepaidJourneys.push({academy,locale,owner,outsider});
-    if (existing === 'other') prepaidJourneys.push({academy,locale,owner,outsider,dueCycleOnly:true,expectedPlanVersion:1});
+    if (!existing) prepaidJourneys.push({academy,locale,owner,outsider,expectedPlanVersion:agreedVersion});
+    if (existing === 'other') prepaidJourneys.push({academy,locale,owner,outsider,dueCycleOnly:true,expectedPlanVersion:agreedVersion});
     console.log(`PASS ${locale} ${existing ? 'existing academy and Attendance' : 'admission and setup'} through billing and settlement`);
   }
   await verifyPrepaidWorkspace(fixture, platform, prepaidJourneys);
