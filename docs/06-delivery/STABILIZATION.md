@@ -1,6 +1,6 @@
 # AcademyOS stabilization before Inventory and Shop
 
-**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](players-integration.md). Hosted verification and Owner promotion remain pending.
+**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](players-integration.md). Local restore passed for 13 migrations. Follow the [staging plan](integrated-staging.md) for Owner-controlled preflight, application, readback and web promotion.
 
 **Pre-merge baseline.** [Independent audit](players-independent-audit.md) on application commit `9940104a` recorded the original ten gaps. The integration report above supersedes that status.
 

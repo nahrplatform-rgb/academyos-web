@@ -1,7 +1,7 @@
 """Independent disposable PostgreSQL 17 audit for Players P1-P8 and pinned billing migrations.
 
 Verifies:
-1. Checksum & ordering integrity of scripts/staging/player_billing.json (11 migrations).
+1. Checksum & ordering integrity of scripts/staging/player_billing.json (13 migrations).
 2. Upgrade path & history preservation (existing players, guardian links, QR cards, attendance).
 3. RLS enabled & direct table privileges revoked across academy.* tables.
 4. Cross-academy, role, and Trainer/Guardian field-level privacy negative controls.
@@ -70,7 +70,7 @@ class PlayersIndependentDbAudit(ExperienceBoundary):
     def test_01_pinned_staging_manifest_integrity(self):
         manifest = json.loads((ROOT / 'scripts/staging/player_billing.json').read_text())
         entries = manifest['migrations']
-        self.assertEqual(len(entries), 11)
+        self.assertEqual(len(entries), 13)
         names = [e['file'] for e in entries]
         self.assertEqual(names, sorted(set(names)))
         for entry in entries:
