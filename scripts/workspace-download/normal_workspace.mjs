@@ -385,7 +385,7 @@ export async function checkNormalWorkspace({fixture,ui,base,profile,transferCall
     page.on('response',observeLaunch);
     await page.goto(base+'/en',{waitUntil:'load'});
     await page.waitForURL(players);
-    await expect(page.locator('.workspace-dock').getByRole('status').filter({hasText:/^Offline$/})).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('status').filter({hasText:/^Offline$/})).toBeVisible();
     await expect(player(page)).toBeVisible();
     page.off('response',observeLaunch);
     assert.deepEqual(launchResponses.map(response=>new URL(response.url()).pathname),['/en',new URL(players).pathname]);
