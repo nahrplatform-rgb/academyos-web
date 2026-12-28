@@ -196,11 +196,11 @@ try {
     await field(platform, 'Trial start', 'بداية الفترة التجريبية').fill('2026-11-01');
     await click(platform, 'assign', button(platform, 'Assign plan', 'تعيين الخطة'));
     const platformPlan = platform.locator('.po-hero-card').filter({
-      hasText: t('Current plan', 'الخطة الحالية'),
+      hasText: t('Assigned plan', 'الخطة المعيّنة'),
     });
     await expect(platformPlan).toBeVisible();
     await expect(platform.locator('main .po-status-pill').first()).toHaveText(t('Trial', 'تجريبية'));
-    await expect(platformPlan).toContainText(t('Coverage', 'الفترة'));
+    await expect(platformPlan).toContainText(t('Coverage dates', 'تواريخ التغطية'));
     await expect(platformPlan).toContainText('2026-11-15 → 2026-12-14');
     await expect(platformPlan).toContainText(t('Due', 'الاستحقاق'));
     await expect(platformPlan).toContainText(t('Grace ends', 'نهاية السماح'));
