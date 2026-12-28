@@ -1,5 +1,7 @@
 # Players independent review • 28 December 2026
 
+**Players integration · Owner promotion pending.** Follow the [merged candidate evidence and execution order](players-integration.md). The earlier standalone audit below records the pre-merge baseline.
+
 ## Decision
 
 **Hold promotion.** The product journeys and the repository release checks are separate. The reports at `50d48809` and `9d8c6c3a` claimed all eight checkpoints and local readiness. The original [completion contract](players-completion.md) at `2c14d2bf` is unchanged and requires verification of the same candidate. Ten project checks still reject the recorded source evidence. Do not treat this as a payment or attendance failure.

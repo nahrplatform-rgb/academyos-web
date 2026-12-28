@@ -6,9 +6,9 @@
     "apps/web/src/app/api/workspace-key/route.ts": "b193dfb7e1a326397423eebddc11d0928bb1625a9254474cc690abed0f19620f",
     "apps/web/src/lib/workspace-key-server.ts": "832cdbecd5c05d185d294a105dbcf604474774f33c145d01c639c787e48d07a0",
     "apps/web/src/app/api/people/route.ts": "ba14a43b77a6c24bcb725e868e10cd9e0e7e747df038af7b23efd87fac843a2f",
-    "apps/web/src/lib/people.ts": "dc3d3e7165ff5fac507a37fbded3d603b3b2d911ea27523c4123c3bf071b3df5",
+    "apps/web/src/lib/people.ts": "6d9cc5a5e6d2e28ed1e7244cc61d023b3e2b7d25f918ed1ef0b40ce3e69bbb79",
     "apps/web/public/brand/academy-mark.svg": "9b831635692b2e6b12b08d33e0a2afd0ceccdd84b03ca3866c3001835115e93d",
-    "apps/web/src/components/schedule-briefing.tsx": "7db6d9528a0cc7b1f8844b5ffcf5859de3f159be6c8ca87b1c28dacab10e0373",
+    "apps/web/src/components/schedule-briefing.tsx": "a0d18c78482962af8dfca7ba41cf08163ee5b19a8f3b5d655295123a6efd0ab9",
     "apps/web/src/components/schedule-clock.tsx": "137b56b9cf0213bd8ab712fb2dc567230b9fdea6df7145c896797a6ac3bd04a9",
     "apps/web/src/components/schedule-views.tsx": "df3e1f1f6911d2d9db57bf9b5fc2ca4027b63c4b41fba3b234fcc429235fea9f",
     "supabase/migrations/20261024100827_i2a_synthetic_player_registration.sql": "1342009f1ce0b32f3559010effc7cc1bc491265930d423f422c2c449226f3eec",
@@ -22,9 +22,9 @@
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "apps/web/src/lib/workspace-device.ts": "4ca7cdc65ba0703cedd001194b1c4afd7b782e8a7e3ed054a0c827786f2021f5",
     "apps/web/src/lib/workspace-client-transport.ts": "e62113b4e8c4456f9cd32a06f65e7b28d46a6ebb3bdef17cb55e4155e2d85d68",
-    "apps/web/src/lib/onboarding-server.ts": "09463f10d44762ed4f74ec06e5b7faf8e02f84653b36c5ce7bddaae3b984ec66",
-    "apps/web/src/lib/onboarding-gateway.ts": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
-    "apps/web/src/lib/onboarding.ts": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
+    "apps/web/src/lib/onboarding-server.ts": "9d1855a2450c41efd462a4612a97d32744729d6d2a376ce40bef8d3a934f31ea",
+    "apps/web/src/lib/onboarding-gateway.ts": "3360c14c5ff596f4e3eef48054810515d3be284b9e230fed6359933223f12eb3",
+    "apps/web/src/lib/onboarding.ts": "028968988f612d42909f01d3a452e9ea3a7f2ba024288f28ecada8911fee795e",
     "apps/web/src/lib/config.ts": "549cb8148482222f7ffd637ea5c8c39f9370142929f7081361c368a9988a5153",
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
     "apps/web/src/lib/local-register-codec.ts": "75bd2ba32ebf8da06ce43bdcfe7e6075d7042f7a50957a3592557d5832f66462",
@@ -34,7 +34,7 @@
     "scripts/workspace-download/test_transport.mjs": "56ce58867a01d11328c0425ad72502dc15f70f6cde9307e82ae502524c854f75",
     "scripts/workspace-download/bridge.py": "9fd802f972570a0e3d0089e854e457c5cf6c64421fa6750c542e73a8e4197ef4",
     "scripts/workspace-download/test_boundary.py": "04ba04a628680b002a47a5c48df24831164db6b5329c37b754445de9b4bfc420",
-    "scripts/workspace-download/normal_workspace.mjs": "424e25faa7396fc91029995bb42899fb4628402a2efe893dcd98e2a198390ce4",
+    "scripts/workspace-download/normal_workspace.mjs": "f56e554cda40580e218f1cc77bcf532bee4bffbfda011bdffe9af892d32af9c1",
     "scripts/workspace-download/calendar_controls.mjs": "5f64f0bba49273f5f90e01d342737b658a8b6a5d91b3b78fcae69930ab4f3a6f",
     "scripts/workspace-download/empty_online_registration.mjs": "aa475ecd1fc48623e9ee6ba0fca6712072db207dd910f3a9bbd747e48110886f",
     "scripts/workspace-download/empty_prepared_registration.mjs": "6aae1f007e38d76c2d1ca5c5ee1edc85f673e02fd88810be347c4d937c68ecba",
@@ -56,15 +56,15 @@
     "apps/web/src/lib/workspace-launch.ts": "cfcdf09033bba47a75a20b78c8834def92b7e7bc23e31c5f32f80e7d88674c73",
     "apps/web/src/components/prepared-register-session.tsx": "6749e66ea7c0f7e562e586abd910e1eab8f171ca97a841204998f428e49c56a6",
     "apps/web/src/lib/register-session.ts": "b03b3136e633bebf75e746245f84f306812e3ec62591e4a7cd2a7a9717bcef32",
-    "apps/web/src/components/people-workspace.tsx": "c04884978c75e7dfc303cffab41651de0532e70603eb14e374c1e44c6d92a63f",
-    "apps/web/src/components/experience-workspace.tsx": "fc3a9271519a9b3b1397611258f5553a29b22384d96adcf69ebc7dcbbbd35bbf",
+    "apps/web/src/components/people-workspace.tsx": "e31429c6a6ce5f2023525b7d9743cca901117e80edd681a84c9d1b9e9cb60b89",
+    "apps/web/src/components/experience-workspace.tsx": "2864adb75d2e72c547c3b858347d5e6c58995af469f85a57ecc44132b362ce7b",
     "apps/web/src/app/prepared-workspace/page.tsx": "07adeda8bf4da5cd0b6c0f6d2edbce9c3d68e4a2c222d75c12fbc8e07d609924",
-    "apps/web/src/app/layout.tsx": "173dd5e7439877f9d2e4a0051586c14d47c903859357fcc7dea8a6040f7563cc",
+    "apps/web/src/app/layout.tsx": "e914e77390b8570ad78b83f94d3ca526e299c4d3c9b5fc6fbdef12a82013e202",
     "apps/web/next.config.ts": "86ab6102dbfe0602e47cc2e764fc8df745df9be6ed9786cc60798369aba28d32",
-    "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
-    "apps/web/src/app/[locale]/layout.tsx": "e78d87fc094fadf873020cc74122f64f4e71371309ace67cb25411b9de1bf0ed",
-    "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "cdbf69a94274e952f661764af7f68b14db01a8e84f58058e95e2a41da169a501",
-    "apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx": "753574a57ba87dcb623d77ce3fe1c3aa8ec70414eca638eff4df26767c8cf516"
+    "apps/web/src/components/workspace-shell.tsx": "d66b42cda5dfca14100a732fbf39ab523fdc749e803caa95506256b85861519d",
+    "apps/web/src/app/[locale]/layout.tsx": "a5345b336649ba812a8bab9dd1a57de35e872824c18fdeb1a7cd5a0fe2e673fd",
+    "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "ae5af9f4fea95c7ac256c032af34cc103c3384f0735de683422518e883fa345a",
+    "apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx": "18aa783abb566a8b7409e78ddbc2b5f519e30cc93d892f57d2d95fdf3c5a2d5d"
   },
   "checks": [
     "Closed default performs zero authentication, limiter and database calls",
@@ -158,7 +158,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 13.669792000000598,
+      "elapsedMs": 14.461832999999388,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -273,8 +273,8 @@
       },
       "compiledBuild": {
         "node": "v24.14.0",
-        "sourceHash": "b87e29fc6b08323c29a1a29560a9d909cae95fdb8dfa816fc182d9a442652ced",
-        "artifactHash": "5a4febaacba177c972f04e762e0adfb02d915b0129f1dbb1e2f6da99259eb753"
+        "sourceHash": "b918cca97e5402c96faaf885b906d8c56dcc2c99e384683712d291fbd8ce5586",
+        "artifactHash": "a91c4e6d35c5b4b89b9d5e5d5714c55903d34a835ba03c2b1ea2d5d55ed9c32b"
       }
     },
     "emptyOnlineRegistration": {
@@ -308,15 +308,15 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "3f125c57-e88a-4ef2-b48b-bbda1f9b3698"
+          "player_id": "034b3408-1522-4629-a865-6c1cdeabe951"
         }
       }
     },
     "duplicateRegistration": [
       {
         "locale": "en",
-        "position": 879,
-        "returnedPosition": 879,
+        "position": 882,
+        "returnedPosition": 882,
         "actions": [
           "candidates",
           "profile",
@@ -342,8 +342,8 @@
       },
       {
         "locale": "ar",
-        "position": 917,
-        "returnedPosition": 917,
+        "position": 922,
+        "returnedPosition": 922,
         "actions": [
           "candidates",
           "profile",
@@ -381,7 +381,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "57dab8fa-d700-4961-a253-13d3ce6864be"
+              "player_id": "0ba6c5dd-5a14-41a1-9568-96e62fe75319"
             },
             "players": 1,
             "operations": 1
@@ -423,7 +423,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "ce8fc6be-29bd-442f-8356-2be9ce24606f"
+              "player_id": "c32a7e61-ddcc-48d7-92f2-58a3c8105d66"
             },
             "players": 1,
             "operations": 1
@@ -460,7 +460,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "9bb1913b-dff3-4ac9-a759-d39487d330c1"
+              "player_id": "d9517250-9078-49e1-b8ab-cc294f90fe9e"
             },
             "players": 1,
             "operations": 1
@@ -503,7 +503,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "f055de20-7b69-492b-acc1-799106f06f25"
+              "player_id": "22e58774-1c8a-47df-83a5-c6471e4125de"
             },
             "players": 1,
             "operations": 1
@@ -539,7 +539,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "5b944904-bc90-4fb1-8340-d53cb946966a"
+              "player_id": "0ce05417-aedb-495e-a4ec-70cc3d14c111"
             },
             "players": 1,
             "operations": 1

@@ -1,5 +1,7 @@
 # One application implementation plan
 
+**Players integration · Owner promotion pending.** Follow the [merged candidate evidence and execution order](players-integration.md). The earlier standalone audit below records the pre-merge baseline.
+
 **Players · Hold promotion.** [Independent audit](players-independent-audit.md) on application commit `9940104a` supersedes the readiness claim at `9d8c6c3a`. Resolve ten stale repository checks before integration. Keep hosted verification separate. Only the Owner promotes.
 
 **Historical report · [Players local review](players-local-review.md)** — Full independent P1–P8 local acceptance passed (directory/registration, private details/conflicts/reconcile, photo upload/conflict/replace/reconcile/remove, Guardian invitation/expiry/revoke/duplicate/accept/visibility grant/end, QR card `training_hold` & Trainer attendance, commitment-protected archive/restore with full DB history & billing sidebar, participation/recovery, and Light/Dark EN/AR RTL desktop/390px/360px). Promotion remains exclusively with the Owner.
