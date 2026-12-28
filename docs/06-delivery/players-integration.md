@@ -4,7 +4,7 @@
 
 The two preserved branches are `preservation/academy-main-20261228` at `3e0e90fa` and `preservation/players-20261228` at `3f878614`. Merge `287bb826` has both as parents. Use `integration/academy-players-20261228` for review. The standalone Players evidence at `b7b7d9b0` belongs to that separate branch. Never substitute it for the combined run.
 
-The [staging plan](integrated-staging.md) supersedes the billing-only release. The database preparation branch at `bf1f1980` is included in the integrated history. It contains no web changes. Both trees produced identical local restore and migration results on encrypted backup run `52359673278`. The 19 backup and release checks and six database audit cases passed. The baseline came from the restored snapshot. Live preflight, readback and promotion remain with the Owner.
+The [staging plan](integrated-staging.md) supersedes the billing-only release. The database preparation branch at `bf1f1980` is included in the integrated history. It contains no web changes. Both trees produced identical local restore and migration results on encrypted backup run `52359673278`. The 19 backup and release checks and six database audit cases passed. The baseline came from the restored snapshot. The [live staging readback](integrated-staging-readback.json) confirms all 13 migrations. Web promotion remains with the Owner.
 
 ## Local verification
 
@@ -33,5 +33,5 @@ The [offline review](../../design/app-experience-review/AcademyOS-experience-rev
 ## Execution order
 
 1. Retain the local evidence with the integration branch. Recollect affected journeys whenever their input hashes change.
-2. Follow the [database-first release order](integrated-staging.md#owner-execution-order). Confirm the backup and live plan before apply. Require readback before integrating the web changes into main.
+2. Follow the [remaining Owner steps](integrated-staging.md#remaining-owner-steps). The staging database transaction is complete.
 3. On the Owner-promoted staging candidate verify sign-in, cross-academy isolation, payment proof and receipt, attendance, archive and return with separate Owner, Guardian and Trainer accounts. Record the deployed revision, device checks and Owner acceptance independently.

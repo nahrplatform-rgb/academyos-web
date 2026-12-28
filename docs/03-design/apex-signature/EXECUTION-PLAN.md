@@ -1,6 +1,6 @@
 # AcademyOS Apex implementation and verification plan
 
-**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](../../06-delivery/players-integration.md). Local restore passed for 13 migrations. Follow the [staging plan](../../06-delivery/integrated-staging.md) for Owner-controlled preflight, application, readback and web promotion.
+**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](../../06-delivery/players-integration.md). Staging database applied and verified, 13 of 13 migrations. Follow the [staging plan](../../06-delivery/integrated-staging.md) for Owner-controlled web promotion and signed-in acceptance.
 
 **Pre-merge baseline.** [Independent audit](../../06-delivery/players-independent-audit.md) on application commit `9940104a` recorded the original ten gaps. The integration report above supersedes that status.
 

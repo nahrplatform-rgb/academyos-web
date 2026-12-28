@@ -1,6 +1,6 @@
 # Players independent review • 28 December 2026
 
-**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](players-integration.md). Hosted verification and Owner promotion remain pending.
+**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](players-integration.md). The [staging database](integrated-staging.md) passed readback. Hosted web acceptance and Owner promotion remain pending.
 
 ## Decision
 
