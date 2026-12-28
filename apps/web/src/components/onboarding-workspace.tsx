@@ -75,6 +75,12 @@ function JourneyWorkspace({ locale, mode, academy, galleryAcademy, handoff, isLo
   const [admissionView, setAdmissionView] = useState<AdmissionView>({selectedId:null,search:'',filter:'all'});
   const [editing, setEditing] = useState<'branch' | 'sport' | null>(null);
   const alive = useRef(true), readInFlight = useRef(false);
+  const retryingContext = useRef(false);
+  useEffect(() => {
+    if (!retryingContext.current || loading || refreshing) return;
+    retryingContext.current = false;
+    if (context) heading.current?.focus();
+  }, [context, loading, refreshing]);
   const epoch = useRef(0), heading = useRef<HTMLHeadingElement>(null), invitationReviewHeading = useRef<HTMLHeadingElement>(null), originalRetryButton = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (review && review.action !== 'create') invitationReviewHeading.current?.focus(); }, [review]);
   useEffect(() => {
@@ -118,12 +124,12 @@ function JourneyWorkspace({ locale, mode, academy, galleryAcademy, handoff, isLo
   async function load(next = false, initial = false, background = false) {
     const ticket = ++epoch.current; readInFlight.current = true;
     const quiet = background && hasLoadedOnce;
-    if (!initial && !quiet) { setLoading(true); setError(''); }
+    if (!initial && !quiet) { setLoading(true); if (!retryingContext.current) setError(''); }
     if (quiet) { setRefreshing(true); setError(''); }
     try {
       if (mode === 'context') {
         const data = await request({ action: 'context', after: next ? context?.memberships.at(-1)?.membership_id : undefined }) as Context;
-        if (!alive.current || ticket !== epoch.current) return; setContext(prev => ({ ...data, memberships: next ? [...(prev?.memberships ?? []), ...data.memberships] : data.memberships }));
+        if (!alive.current || ticket !== epoch.current) return; setError(''); setContext(prev => ({ ...data, memberships: next ? [...(prev?.memberships ?? []), ...data.memberships] : data.memberships }));
       } else if (mode === 'platform') {
         const data = await request({ action: 'platform', after: next ? items.at(-1)?.id : undefined }) as { items: Academy[]; more: boolean };
         if (!alive.current || ticket !== epoch.current) return; setItems(prev => next ? [...prev, ...data.items] : data.items); setMore(data.more);
@@ -261,7 +267,11 @@ let active = true; if (isLoaded && isSignedIn && exchanged) void Promise.resolve
           <p>{error === 'denied'
             ? t('The current access check was refused. No academy or role details are shown. Check again after the account or role has changed.', 'رُفض التحقق الحالي من الصلاحية. لا تُعرض تفاصيل الأكاديمية أو الدور. أعد التحقق بعد تغيير الحساب أو الدور.')
             : t('Reconnect to verify your current academy and role memberships. No previous workspace choice is available until that check succeeds.', 'أعد الاتصال للتحقق من عضويات الأكاديمية والدور الحالية. لن تتاح أي خيارات سابقة حتى ينجح هذا التحقق.')}</p>
-          <Button disabled={loading || refreshing} onClick={() => void load()}>{loading || refreshing ? t('Checking…', 'جارٍ التحقق…') : error === 'denied' ? t('Check access again', 'التحقق من الصلاحية مجدداً') : t('Try again', 'حاول مرة أخرى')}</Button>
+          <Button aria-disabled={loading || refreshing} onClick={() => {
+            if (loading || refreshing || readInFlight.current) return;
+            retryingContext.current = true;
+            void load();
+          }}>{loading || refreshing ? t('Checking…', 'جارٍ التحقق…') : error === 'denied' ? t('Check access again', 'التحقق من الصلاحية مجدداً') : t('Try again', 'حاول مرة أخرى')}</Button>
         </section>}
         {saving && <span role="status" aria-live="polite" className="apex-role-badge">{t('Saving… waiting for confirmation.', 'جارٍ الحفظ… بانتظار التأكيد.')}</span>}
         {loading && busy && !saving && <span role="status" aria-live="polite" className="apex-role-badge">{t('Checking saved state…', 'جارٍ التحقق من الحالة المحفوظة…')}</span>}

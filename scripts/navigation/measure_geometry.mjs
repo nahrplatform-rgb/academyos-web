@@ -74,7 +74,12 @@ try{
   phase='short';await page.evaluate(()=>{window.__testClockOffset=(window.__testClockOffset||0)+50000;window.dispatchEvent(new Event('focus'));});
   await expect(page.locator('.experience-session')).toHaveCount(3);const shortened=await snapshot();
   assert.equal(reads-start,2,'one read per deliberate revalidation; geometry probing starts no reads');
-  assert.ok(shortened.scrollHeight<before.scrollHeight,'genuinely shorter results release the temporary reservation');
+  const resultsPanel = page.locator('.workspace-center div[style*="flow-root"]').filter({has:page.locator('.experience-session')});
+  await expect(resultsPanel).toHaveCount(1);
+  assert.equal(await resultsPanel.evaluate(el=>el.style.minHeight), "", "temporary height reservation released");
+  // On desktop an adjacent column can determine the outer height even when rows shrink.
+  assert.ok(shortened.scrollHeight <= before.scrollHeight, "short results never expand the workspace");
+  if (width < 768) assert.ok(shortened.scrollHeight < before.scrollHeight, "stacked content shrinks");
   const failures=[];
   for(const failure of ['unavailable','denied']){
    await expect(page.locator('.experience-reload')).toBeEnabled();

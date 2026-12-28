@@ -36,9 +36,9 @@
       "registers": 2,
       "roster": 18
     },
-    "homeMs": 238,
-    "calendarMs": 151,
-    "dateMs": 170,
+    "homeMs": 245,
+    "calendarMs": 143,
+    "dateMs": 173,
     "onlineEntry": [
       [
         "experience",
@@ -56,11 +56,11 @@
         200
       ]
     ],
-    "firstPrepareMs": 209,
-    "selectReviewSaveMs": 768,
+    "firstPrepareMs": 210,
+    "selectReviewSaveMs": 744,
     "offlinePostRequests": 0,
-    "offlineRestartMs": 236,
-    "originalReplayMs": 106,
+    "offlineRestartMs": 221,
+    "originalReplayMs": 110,
     "replay": {
       "exactWire": true,
       "marks": 18,
@@ -143,7 +143,7 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1528
+        "responseBytes": 1529
       },
       {
         "route": "experience",
@@ -332,7 +332,7 @@
         "action": "owner_calendar",
         "requestBytes": 128,
         "status": 200,
-        "responseBytes": 5104
+        "responseBytes": 5106
       },
       {
         "route": "programs",
@@ -556,7 +556,7 @@
         "action": "owner_home",
         "requestBytes": 72,
         "status": 200,
-        "responseBytes": 1398
+        "responseBytes": 1399
       },
       {
         "route": "planning",
@@ -619,7 +619,7 @@
     "logicalRateChecks": 65,
     "cacheEntries": 33,
     "requestBytes": 16545,
-    "responseBytes": 69352
+    "responseBytes": 69356
   },
   "hashes": {
     "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
@@ -641,7 +641,7 @@
     "apps/web/src/app/api/programs/route.ts": "1eca2d3aa9dad0c7d041e788fe7ccc566574b25c7c814fbda8a76f52f6fab86a",
     "apps/web/src/components/program-workspace.tsx": "46f36c07434bcbbbfeb06d1a65ce7845c0053cb0b0da444b0d84153e9d3626cd",
     "apps/web/src/app/api/onboarding/route.ts": "c4353e9cdcffcd6f2238e519524999cc7c029ed6c0fbc659d53d230e38ed100a",
-    "apps/web/src/components/onboarding-workspace.tsx": "b3b2fbd167db03c1afdbfd4ab38be58e5540c52bc216b952ab73c59b2cbd11f7",
+    "apps/web/src/components/onboarding-workspace.tsx": "aa77aeef9f56ac18b9a1c9363cda3289107e4df60fd979287487e32a1b5b2b2a",
     "apps/web/src/app/[locale]/workspace/page.tsx": "b7e17f1febdb5920eb7f1de11cbe44ce9484fd0a2ec260e8672c174dcdd2097b",
     "supabase/migrations/20261027004132_i3b_draft_session_planning.sql": "12dc7e8c47a41d5b5e93fd4ee36fcf942ba2bc3e3af922ff084d58e87e9a6072",
     "apps/web/src/lib/workspace-read-owner.ts": "da4bd726c4f8c24a08ee687e362518c96a683bfbc2a44a6d74cf3c913bfc12a1",
