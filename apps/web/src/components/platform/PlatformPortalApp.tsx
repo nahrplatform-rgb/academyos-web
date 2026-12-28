@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useState } from 'react';
@@ -143,81 +144,87 @@ function SignedInPlatformPortal(props: Props & { subject: string }) {
 
   // Load pending original operation recovery state
   useEffect(() => {
-    try {
-      setPending(originalFromStorage(pendingKey));
-    } catch {
-      setError('recovery');
-    }
+    return afterCommit(() => {
+      try {
+        setPending(originalFromStorage(pendingKey));
+      } catch {
+        setError('recovery');
+      }
+    });
   }, [pendingKey]);
 
   // Primary data load
   useEffect(() => {
-    let live = true;
-    setBusy(true);
-    setError('');
-    const activeAcademy = billingAcademyId ?? '';
-    void (async () => {
-      try {
-        const ctx = await platformApi<PlatformContext>({ action: 'context', view: 'platform', ...(activeAcademy ? { academy: activeAcademy } : {}) });
-        if (!live) return;
-        setContext(ctx);
-        if (ctx.role !== 'platform') {
-          setError('denied');
-          setBusy(false);
-          return;
-        }
-        const [ov, cat, dms] = await Promise.all([
-          !activeAcademy && ctx.platformOverviewAvailable ? platformApi<PlatformOverviewData>({ action: 'platform_overview' }).catch(() => null) : Promise.resolve(null),
-          !activeAcademy && ctx.platformCatalogAvailable ? platformApi<CatalogSnapshot>({ action: 'platform_catalog' }).catch(() => null) : Promise.resolve(null),
-          !activeAcademy ? platformApi<{ demos: DemoItem[] }>({ action: 'demo_context' }).catch(() => null) : Promise.resolve(null),
-        ]);
-        if (!live) return;
-        if (ov) {
-          setOverview(ov);
-          window.dispatchEvent(new CustomEvent('academyos:po-badge', { detail: ov.pendingCount + ov.outstandingCount }));
-        }
-        if (cat) setCatalog(cat);
-        if (dms && Array.isArray(dms.demos)) setDemos(dms.demos);
-
-        if (activeAcademy) {
-          const [comp, pc, bm] = await Promise.all([
-            platformApi<CompletionData>({ action: 'commercial_completion_context', academy: activeAcademy }).catch(() => null),
-            platformApi<PlanChangeContext>({ action: 'plan_change_context', academy: activeAcademy }).catch(() => null),
-            platformApi<BenefitMigration[]>({ action: 'benefit_migration_list', academy: activeAcademy, operation: crypto.randomUUID() }).catch(() => []),
+    return afterCommit(() => {
+      let live = true;
+      setBusy(true);
+      setError('');
+      const activeAcademy = billingAcademyId ?? '';
+      void (async () => {
+        try {
+          const ctx = await platformApi<PlatformContext>({ action: 'context', view: 'platform', ...(activeAcademy ? { academy: activeAcademy } : {}) });
+          if (!live) return;
+          setContext(ctx);
+          if (ctx.role !== 'platform') {
+            setError('denied');
+            setBusy(false);
+            return;
+          }
+          const [ov, cat, dms] = await Promise.all([
+            !activeAcademy && ctx.platformOverviewAvailable ? platformApi<PlatformOverviewData>({ action: 'platform_overview' }).catch(() => null) : Promise.resolve(null),
+            !activeAcademy && ctx.platformCatalogAvailable ? platformApi<CatalogSnapshot>({ action: 'platform_catalog' }).catch(() => null) : Promise.resolve(null),
+            !activeAcademy ? platformApi<{ demos: DemoItem[] }>({ action: 'demo_context' }).catch(() => null) : Promise.resolve(null),
           ]);
           if (!live) return;
-          setCompletion(comp);
-          setPlanChanges(pc);
-          setBenefitMigrations(Array.isArray(bm) ? bm : []);
-        } else {
-          setCompletion(null);
-          setPlanChanges(null);
-          setBenefitMigrations([]);
+          if (ov) {
+            setOverview(ov);
+            window.dispatchEvent(new CustomEvent('academyos:po-badge', { detail: ov.pendingCount + ov.outstandingCount }));
+          }
+          if (cat) setCatalog(cat);
+          if (dms && Array.isArray(dms.demos)) setDemos(dms.demos);
+
+          if (activeAcademy) {
+            const [comp, pc, bm] = await Promise.all([
+              platformApi<CompletionData>({ action: 'commercial_completion_context', academy: activeAcademy }).catch(() => null),
+              platformApi<PlanChangeContext>({ action: 'plan_change_context', academy: activeAcademy }).catch(() => null),
+              platformApi<BenefitMigration[]>({ action: 'benefit_migration_list', academy: activeAcademy, operation: crypto.randomUUID() }).catch(() => []),
+            ]);
+            if (!live) return;
+            setCompletion(comp);
+            setPlanChanges(pc);
+            setBenefitMigrations(Array.isArray(bm) ? bm : []);
+          } else {
+            setCompletion(null);
+            setPlanChanges(null);
+            setBenefitMigrations([]);
+          }
+        } catch (err) {
+          if (!live) return;
+          setError(err instanceof PlatformFailure ? err.code : 'unavailable');
+        } finally {
+          if (live) setBusy(false);
         }
-      } catch (err) {
-        if (!live) return;
-        setError(err instanceof PlatformFailure ? err.code : 'unavailable');
-      } finally {
-        if (live) setBusy(false);
-      }
-    })();
-    return () => { live = false; };
+      })();
+      return () => { live = false; };
+    });
   }, [billingAcademyId, refresh]);
 
   // Finance summary load
   useEffect(() => {
-    let live = true;
-    setFinanceState('loading');
-    void platformApi<PlatformFinanceSummary>({ action: 'platform_finance_summary' }).then(
-      result => {
-        if (!live) return;
-        if (!result || !result.mrr) { setFinanceState('failed'); return; }
-        setFinance(result);
-        setFinanceState('ready');
-      },
-      () => { if (live) setFinanceState('failed'); },
-    );
-    return () => { live = false; };
+    return afterCommit(() => {
+      let live = true;
+      setFinanceState('loading');
+      void platformApi<PlatformFinanceSummary>({ action: 'platform_finance_summary' }).then(
+        result => {
+          if (!live) return;
+          if (!result || !result.mrr) { setFinanceState('failed'); return; }
+          setFinance(result);
+          setFinanceState('ready');
+        },
+        () => { if (live) setFinanceState('failed'); },
+      );
+      return () => { live = false; };
+    });
   }, [refresh, financeAttempt]);
 
   // Lazy per-academy enrichment for live prices, due dates & quotas across visible rows

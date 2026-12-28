@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -92,34 +93,36 @@ export default function PlatformApexShell({ locale, account, children }: Platfor
   const [pendingBadge, setPendingBadge] = useState(0);
 
   useEffect(() => {
-    const syncHash = () => {
-      setHash(window.location.hash || '');
-      setSearch(window.location.search || '');
-      setHasAcademyQuery(new URLSearchParams(window.location.search).has('academy'));
-    };
-    const onBadge = (e: Event) => {
-      const count = (e as CustomEvent<number>).detail;
-      if (typeof count === 'number' && Number.isFinite(count)) setPendingBadge(Math.max(0, count));
-    };
-    syncHash();
-    window.addEventListener('hashchange', syncHash);
-    window.addEventListener('popstate', syncHash);
-    window.addEventListener('academyos:po-badge', onBadge);
-    try {
-      const saved = localStorage.getItem('academyos:po-theme');
-      const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
-      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-      document.body.classList.toggle('dark', isDark);
-      setDark(isDark);
-      setCollapsed(localStorage.getItem('academyos:po-rail-collapsed') === '1');
-    } catch {
-      setDark(document.documentElement.dataset.theme === 'dark');
-    }
-    return () => {
-      window.removeEventListener('hashchange', syncHash);
-      window.removeEventListener('popstate', syncHash);
-      window.removeEventListener('academyos:po-badge', onBadge);
-    };
+    return afterCommit(() => {
+      const syncHash = () => {
+        setHash(window.location.hash || '');
+        setSearch(window.location.search || '');
+        setHasAcademyQuery(new URLSearchParams(window.location.search).has('academy'));
+      };
+      const onBadge = (e: Event) => {
+        const count = (e as CustomEvent<number>).detail;
+        if (typeof count === 'number' && Number.isFinite(count)) setPendingBadge(Math.max(0, count));
+      };
+      syncHash();
+      window.addEventListener('hashchange', syncHash);
+      window.addEventListener('popstate', syncHash);
+      window.addEventListener('academyos:po-badge', onBadge);
+      try {
+        const saved = localStorage.getItem('academyos:po-theme');
+        const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        document.body.classList.toggle('dark', isDark);
+        setDark(isDark);
+        setCollapsed(localStorage.getItem('academyos:po-rail-collapsed') === '1');
+      } catch {
+        setDark(document.documentElement.dataset.theme === 'dark');
+      }
+      return () => {
+        window.removeEventListener('hashchange', syncHash);
+        window.removeEventListener('popstate', syncHash);
+        window.removeEventListener('academyos:po-badge', onBadge);
+      };
+    });
   }, [pathname]);
 
   const toggleTheme = () => {

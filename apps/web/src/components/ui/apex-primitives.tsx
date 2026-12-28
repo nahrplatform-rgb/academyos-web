@@ -2,7 +2,7 @@
 
 import {
   useCallback,
-  useEffect,
+  useEffect, useLayoutEffect,
   useId,
   useRef,
   type ComponentProps,
@@ -225,7 +225,7 @@ export function FocusModal({
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   const handleClose = useCallback(() => {
     onCloseRef.current();

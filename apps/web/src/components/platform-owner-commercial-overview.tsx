@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../lib/after-commit';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import { Button, Input, Select } from './ui/controls';
@@ -128,21 +129,23 @@ export default function PlatformOwnerCommercialOverview({ data, base, locale, t,
   const sectionStyle = { minInlineSize: 0 };
   const rowsStyle = { listStyle: 'none', margin: 0, padding: 0 };
   useEffect(() => {
-    if (hidden || destination !== 'overview') return;
-    let live = true;
-    setFinanceSummary(null);
-    setFinanceSummaryState('loading');
-    void read<PlatformFinanceSummary>({ action: 'platform_finance_summary' }).then(result => {
-      if (!live) return;
-      if (!result || !result.mrr || typeof result.mrr.netMrr !== 'number' ||
-          typeof result.unpaidOutstandingTotal !== 'number') {
-        setFinanceSummaryState('failed');
-        return;
-      }
-      setFinanceSummary(result);
-      setFinanceSummaryState('ready');
-    }, () => { if (live) setFinanceSummaryState('failed'); });
-    return () => { live = false; };
+    return afterCommit(() => {
+      if (hidden || destination !== 'overview') return;
+      let live = true;
+      setFinanceSummary(null);
+      setFinanceSummaryState('loading');
+      void read<PlatformFinanceSummary>({ action: 'platform_finance_summary' }).then(result => {
+        if (!live) return;
+        if (!result || !result.mrr || typeof result.mrr.netMrr !== 'number' ||
+            typeof result.unpaidOutstandingTotal !== 'number') {
+          setFinanceSummaryState('failed');
+          return;
+        }
+        setFinanceSummary(result);
+        setFinanceSummaryState('ready');
+      }, () => { if (live) setFinanceSummaryState('failed'); });
+      return () => { live = false; };
+    });
   }, [destination, hidden, read, financeSummaryAttempt]);
   const retryFinanceSummary = () => {
     setFinanceSummaryState('loading');
@@ -626,27 +629,29 @@ function CommercialAudit({ base, labels, t, read, academyId }: {
     );
   }, [academyId, read]);
   useEffect(() => {
-    let live = true;
-    const epoch = ++loadEpoch.current;
-    setPage({ before: null, items: [], nextBefore: null, total: 0 });
-    setEventFilter('');
-    setRetryContext({ before: null, filter: '' });
-    setState('loading');
-    void read<{ items: AuditItem[]; nextBefore: number | null; total: number }>({
-      action: 'commercial_audit', ...(academyId ? { academy: academyId } : {}),
-    }).then(
-      result => {
-        if (!live || epoch !== loadEpoch.current) return;
-        if (!Array.isArray(result.items)) { setState('failed'); return; }
-        setPage({ before: null, items: result.items, nextBefore: result.nextBefore, total: result.total });
-        setState('ready');
-      },
-      () => { if (live && epoch === loadEpoch.current) setState('failed'); },
-    );
-    return () => {
-      live = false;
-      if (loadEpoch.current === epoch) loadEpoch.current += 1;
-    };
+    return afterCommit(() => {
+      let live = true;
+      const epoch = ++loadEpoch.current;
+      setPage({ before: null, items: [], nextBefore: null, total: 0 });
+      setEventFilter('');
+      setRetryContext({ before: null, filter: '' });
+      setState('loading');
+      void read<{ items: AuditItem[]; nextBefore: number | null; total: number }>({
+        action: 'commercial_audit', ...(academyId ? { academy: academyId } : {}),
+      }).then(
+        result => {
+          if (!live || epoch !== loadEpoch.current) return;
+          if (!Array.isArray(result.items)) { setState('failed'); return; }
+          setPage({ before: null, items: result.items, nextBefore: result.nextBefore, total: result.total });
+          setState('ready');
+        },
+        () => { if (live && epoch === loadEpoch.current) setState('failed'); },
+      );
+      return () => {
+        live = false;
+        if (loadEpoch.current === epoch) loadEpoch.current += 1;
+      };
+    });
   }, [academyId, read]);
   const copyOperation = useCallback(async (operation: string) => {
     try {

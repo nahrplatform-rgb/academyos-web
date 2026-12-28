@@ -224,7 +224,7 @@ export function PlayerPrivateDetails({ player, storageKey, extended, request, on
                 {pending ? <Button type="button" disabled={busy} onClick={recover}>{t('Check original profile save', 'تحقّق من حفظ الملف الأصلي')}</Button>
                     : !current ? <Button type="button" disabled={busy} onClick={() => void run(() => read().then(() => {}))}>{t('Reload private details', 'أعد تحميل البيانات الخاصة')}</Button>
                     : <form className="journey-form" onSubmit={save}>
-                        {(extended ? [...fields, ...extendedFields] : fields).map(([key, en, ar, max, type]) => {
+                        {[...fields, ...(extended ? extendedFields : [])].map(([key, en, ar, max, type]) => {
                             const masked = key === 'nationalId' && current.nationalIdPresent && current.nationalId === undefined;
                             return <div key={key}>
                                 <label htmlFor={'player-private-' + key}>{t(en, ar)}</label>

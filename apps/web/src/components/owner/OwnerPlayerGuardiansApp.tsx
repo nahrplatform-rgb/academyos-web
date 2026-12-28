@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
@@ -99,11 +100,13 @@ export default function OwnerPlayerGuardiansApp({ locale, academy, player }: Pro
   }, [items, player, readOwner]);
 
   useEffect(() => {
-    void load(false);
-    try {
-      const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
-      if (raw && typeof raw.op === 'string') setPendingOp(raw.op);
-    } catch { /* ignore */ }
+    return afterCommit(() => {
+      void load(false);
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+        if (raw && typeof raw.op === 'string') setPendingOp(raw.op);
+      } catch { /* ignore */ }
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, player, storageKey]);
 

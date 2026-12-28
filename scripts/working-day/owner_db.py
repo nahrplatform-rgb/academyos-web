@@ -287,6 +287,7 @@ if __name__ == '__main__':
                 generation, = (ROOT / 'supabase/migrations').glob('*_ex21_family_bill_generation.sql')
                 Boundary.sql(generation.read_text())
                 migrations = ROOT / 'supabase/migrations'
+                Boundary.sql((migrations / '20261224093000_guardian_visibility_grants.sql').read_text())
                 Boundary.sql((migrations / '20261225150000_staff_and_programs_editability.sql').read_text())
                 for path in sorted(migrations.glob('*_wave1*.sql')):
                     Boundary.sql(path.read_text())

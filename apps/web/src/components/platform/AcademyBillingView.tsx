@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import { useEffect, useState } from 'react';
 import PlatformDrawer from './PlatformDrawer';
 import PlatformQuotaBar from './PlatformQuotaBar';
@@ -183,21 +184,23 @@ export default function AcademyBillingView({
 
   // Reset transaction-specific drafts when switching academy
   useEffect(() => {
-    setQuoteMonths('');
-    setQuote(null);
-    setProofDrawer(null);
-    setPrepaidReason('');
-    setClaimId('');
-    setReviewReason('');
-    setVerified(false);
-    setApplyCreditId('');
-    setApplyInvoiceId('');
-    setApplyAmount('');
-    setRefundTargetId('');
-    setRefundRef('');
-    setRefundAmount('');
-    setRefundReason('');
-    setConfirmCancel(false);
+    return afterCommit(() => {
+      setQuoteMonths('');
+      setQuote(null);
+      setProofDrawer(null);
+      setPrepaidReason('');
+      setClaimId('');
+      setReviewReason('');
+      setVerified(false);
+      setApplyCreditId('');
+      setApplyInvoiceId('');
+      setApplyAmount('');
+      setRefundTargetId('');
+      setRefundRef('');
+      setRefundAmount('');
+      setRefundReason('');
+      setConfirmCancel(false);
+    });
   }, [academyId]);
 
   useEffect(() => {

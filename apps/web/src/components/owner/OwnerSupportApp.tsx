@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
@@ -94,7 +95,9 @@ export default function OwnerSupportApp({ locale, academy }: { locale: string; a
   }, [academy, readOwner, tickets.length]);
 
   useEffect(() => {
-    void loadTickets(false);
+    return afterCommit(() => {
+      void loadTickets(false);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy]);
 

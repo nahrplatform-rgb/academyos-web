@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
@@ -101,13 +102,15 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
   }, [academy, showToast, t]);
 
   useEffect(() => {
-    void loadQueue(false, scope);
-    try {
-      const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
-      if (raw && typeof raw.operation === 'string' && typeof raw.event === 'string' && typeof raw.player === 'string') {
-        setPendingOp(raw);
-      }
-    } catch { /* ignore */ }
+    return afterCommit(() => {
+      void loadQueue(false, scope);
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+        if (raw && typeof raw.operation === 'string' && typeof raw.event === 'string' && typeof raw.player === 'string') {
+          setPendingOp(raw);
+        }
+      } catch { /* ignore */ }
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, scope, storageKey]);
 
@@ -128,9 +131,11 @@ export default function OwnerDevelopmentApp({ locale, academy, initialEvent, ini
   };
 
   useEffect(() => {
-    if (initialEvent && initialPlayer) {
-      void openDetail(initialEvent, initialPlayer);
-    }
+    return afterCommit(() => {
+      if (initialEvent && initialPlayer) {
+        void openDetail(initialEvent, initialPlayer);
+      }
+    });
   }, [initialEvent, initialPlayer, openDetail]);
 
   const runDecision = async (command: 'publish' | 'return' | 'withdraw') => {

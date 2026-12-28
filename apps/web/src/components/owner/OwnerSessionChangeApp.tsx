@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
@@ -75,11 +76,13 @@ export default function OwnerSessionChangeApp({
   }, [academy, day, program]);
 
   useEffect(() => {
-    void load();
-    try {
-      const saved = sessionStorage.getItem(opKey);
-      if (saved) setPendingOp(saved);
-    } catch { /* ignore */ }
+    return afterCommit(() => {
+      void load();
+      try {
+        const saved = sessionStorage.getItem(opKey);
+        if (saved) setPendingOp(saved);
+      } catch { /* ignore */ }
+    });
   }, [load, opKey]);
 
   const submitChange = async (kind: 'move' | 'cancel') => {

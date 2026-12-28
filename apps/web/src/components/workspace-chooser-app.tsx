@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../lib/after-commit';
 import Link from 'next/link';
 import { UserButton } from '@clerk/nextjs';
 import { useCallback, useEffect, useState } from 'react';
@@ -35,15 +36,17 @@ export default function WorkspaceChooserApp({ locale, serverSubject, galleryAcad
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('academyos:po-theme');
-      const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
-      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-      document.body.classList.toggle('dark', isDark);
-      setDark(isDark);
-    } catch {
-      setDark(document.documentElement.dataset.theme === 'dark');
-    }
+    return afterCommit(() => {
+      try {
+        const saved = localStorage.getItem('academyos:po-theme');
+        const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        document.body.classList.toggle('dark', isDark);
+        setDark(isDark);
+      } catch {
+        setDark(document.documentElement.dataset.theme === 'dark');
+      }
+    });
   }, []);
 
   const toggleTheme = () => {
@@ -86,7 +89,9 @@ export default function WorkspaceChooserApp({ locale, serverSubject, galleryAcad
   }, [context]);
 
   useEffect(() => {
-    void load(false);
+    return afterCommit(() => {
+      void load(false);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

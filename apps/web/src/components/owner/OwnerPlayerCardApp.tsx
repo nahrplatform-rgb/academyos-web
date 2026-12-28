@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useWorkspaceSubject } from '../workspace-runtime';
@@ -61,11 +62,13 @@ export default function OwnerPlayerCardApp({
   }, [academy, player]);
 
   useEffect(() => {
-    void load();
-    try {
-      const saved = sessionStorage.getItem(opKey);
-      if (saved) setPendingOp(saved);
-    } catch { /* ignore */ }
+    return afterCommit(() => {
+      void load();
+      try {
+        const saved = sessionStorage.getItem(opKey);
+        if (saved) setPendingOp(saved);
+      } catch { /* ignore */ }
+    });
   }, [load, opKey]);
 
   const changeCard = async (choice: 'issue' | 'replace' | 'revoke') => {

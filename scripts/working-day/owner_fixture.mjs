@@ -74,7 +74,7 @@ export async function ownerFixture(root, temp, {playerJourney=false, pilot=false
   const state = {subject: 'user_owner', sessionValid:true, sessionRefresh:'ok', sessionRefreshes:0,
     events: [], dispatchBodies: [], dispatchedGuardians: [], rpcs: [], limits: [],originReachable:true};
   const env = {PATH:process.env.PATH, ...(process.env.TMPDIR ? {TMPDIR:process.env.TMPDIR} : {}),
-    NODE_ENV:'production', NEXT_TELEMETRY_DISABLED:'1'};
+    NODE_ENV:'production', NEXT_TELEMETRY_DISABLED:'1', ...(playerJourney ? {APP_ENV:'staging', PLAYER_PRIVATE_PROFILE_TRIAL:'true', PLAYER_NAME_CORRECTION_TRIAL:'true', PLAYER_PROFILE_LIFECYCLE_TRIAL:'true'} : {})};
   async function put(path, body) {
     const file = join(temp, path);
     await mkdir(dirname(file), {recursive: true});

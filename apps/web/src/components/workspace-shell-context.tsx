@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../lib/after-commit';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -42,12 +43,14 @@ function useTransientShellTheme(scope: string | null) {
   const key = `${TRANSIENT_THEME_STORAGE_PREFIX}${scope ?? 'browser'}`;
   const [theme, setTheme] = useState<AppearanceTheme | null>(null);
   useLayoutEffect(() => {
-    try {
-      const stored = sessionStorage.getItem(key);
-      setTheme(stored === 'light' || stored === 'dark' ? stored : null);
-    } catch {
-      setTheme(null);
-    }
+    return afterCommit(() => {
+      try {
+        const stored = sessionStorage.getItem(key);
+        setTheme(stored === 'light' || stored === 'dark' ? stored : null);
+      } catch {
+        setTheme(null);
+      }
+    });
   }, [key]);
   const updateTheme = useCallback((next: AppearanceTheme | null) => {
     try {
@@ -757,6 +760,10 @@ export function WorkspaceShellFrame({
   }, [menu, role]);
   const showBottomMore = role === 'owner' || (role === 'platform' && menu.length > 4);
 
+  function onMenuClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    handleShellNavigate(event, event.currentTarget.href, true);
+  }
+
   const links = (bottom = false) => (
     <nav
       className={bottom ? 'workspace-bottom-nav' : 'workspace-navigation'}
@@ -770,7 +777,7 @@ export function WorkspaceShellFrame({
           <Link
             prefetch={effectivePrefetch}
             href={item.href}
-            onClick={(e) => handleShellNavigate(e, item.href, true)}
+            onClick={onMenuClick}
             aria-label={item.label}
             title={item.label}
             className={item.current ? 'selected' : undefined}

@@ -536,25 +536,25 @@ try {
   assert.ok(zoneInfo.player.id === playerId);
   const nowDay = '2027-08-05';
   const nextDay = '2027-08-06';
-  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const wd1 = new Date(nowDay + 'T12:00:00Z').getUTCDay();
   const wd2 = new Date(nextDay + 'T12:00:00Z').getUTCDay();
 
-  await btn('New program').click();
-  await page.locator('#program-name').fill('Delta Golden Program');
-  await page.locator('#program-from').fill(nowDay);
-  await page.locator('#program-to').fill(nextDay);
-  await field(dayNames[wd1]).check();
-  await page.locator('#program-start-' + wd1).fill('18:00');
-  await page.locator('#program-end-' + wd1).fill('19:00');
-  await field(dayNames[wd2]).check();
-  await page.locator('#program-start-' + wd2).fill('18:00');
-  await page.locator('#program-end-' + wd2).fill('19:00');
-  await btn('Preview every date').click();
-  await btn('Continue to confirmation').click();
-  await field('I reviewed the weekly summary, exceptions and branch timezone.').check();
+  await btn('+ New program').click();
+  const form=page.locator('#ao-program-form');
+  await form.getByPlaceholder('U14 Winter Football').fill('Delta Golden Program');
+  await form.locator('input[type=date]').first().fill(nowDay);
+  await form.locator('input[type=date]').last().fill(nextDay);
+  for(const day of [String(wd1),String(wd2)]){
+    await form.locator('select').last().selectOption(day);
+    await form.locator('input[type=time]').first().fill('18:00');
+    await form.locator('input[type=time]').last().fill('19:00');
+    await btn('+').click();
+  }
+  await btn('×').first().click();
+  await btn('Preview schedule →').click();
+  await expect(btn('Confirm & create')).toBeVisible();
   const finalizeResp = page.waitForResponse(r => r.url().endsWith('/api/programs') && r.request().postDataJSON()?.step === 'finalize');
-  const progCreated = await submit(page, 'programs', 'create', btn('Save draft program'));
+  const progCreated = await submit(page, 'programs', 'create', btn('Confirm & create'));
   assert.equal((await finalizeResp).status(), 200);
   const programId = progCreated.program?.id ?? progCreated.id;
   assert.ok(programId);
@@ -580,10 +580,10 @@ try {
 
   // Publish both dates together via real UI
   await page.goto(`${base}/programs/${programId}/publish`);
-  await btn('Publish planned dates').click();
-  await btn('Check visibility changes').click();
-  await field('I reviewed the changes, exceptions and exact audience.').check();
-  const pubResult = await submit(page, 'publication', 'change', btn('Publish 2 dates together'));
+  await btn('Publish ready (2) →').click();
+  await btn('Review sessions →').click();
+  await expect(btn('Confirm & publish')).toBeEnabled();
+  const pubResult = await submit(page, 'publication', 'change', btn('Confirm & publish'));
   assert.equal(pubResult.state, 'committed');
 
   // Read published event IDs (read-only lookup)

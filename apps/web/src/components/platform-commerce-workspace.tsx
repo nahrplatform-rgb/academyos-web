@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../lib/after-commit';
 import Link from 'next/link';
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
@@ -219,20 +220,22 @@ function Commerce({ locale, view, academy: ownerAcademy, initialAcademy, initial
     ?? context?.academies.find(item => item.id === academy)?.name
     ?? t('Academy details', 'تفاصيل الأكاديمية');
   useEffect(() => {
-    if (!academyDirectoryInspector || overview || context?.platformOverviewAvailable !== true) return;
-    let live = true;
-    setDirectoryLoading(true);
-    setDirectoryError(false);
-    void api<CommercialOverview>({ action: 'platform_overview' }).then(result => {
-      if (!live) return;
-      if (!result || !Array.isArray(result.customers) || !Array.isArray(result.claims) || !Array.isArray(result.outstanding)) {
-        setDirectoryError(true);
-        return;
-      }
-      setOverview(result);
-      setOverviewResponseReceivedAt(Date.now());
-    }, () => { if (live) setDirectoryError(true); }).finally(() => { if (live) setDirectoryLoading(false); });
-    return () => { live = false; };
+    return afterCommit(() => {
+      if (!academyDirectoryInspector || overview || context?.platformOverviewAvailable !== true) return;
+      let live = true;
+      setDirectoryLoading(true);
+      setDirectoryError(false);
+      void api<CommercialOverview>({ action: 'platform_overview' }).then(result => {
+        if (!live) return;
+        if (!result || !Array.isArray(result.customers) || !Array.isArray(result.claims) || !Array.isArray(result.outstanding)) {
+          setDirectoryError(true);
+          return;
+        }
+        setOverview(result);
+        setOverviewResponseReceivedAt(Date.now());
+      }, () => { if (live) setDirectoryError(true); }).finally(() => { if (live) setDirectoryLoading(false); });
+      return () => { live = false; };
+    });
   }, [academyDirectoryInspector, context?.platformOverviewAvailable, directoryAttempt, overview]);
   useEffect(() => { academyRef.current = academy; }, [academy]);
   const destinationTitle: Record<CommercialDestination, string> = {

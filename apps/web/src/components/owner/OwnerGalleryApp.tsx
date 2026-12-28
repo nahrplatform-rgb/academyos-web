@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../../lib/after-commit';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { combineSignals, timeoutSignal } from '@/lib/abort-signal';
@@ -55,8 +56,10 @@ export default function OwnerGalleryApp({ locale, academy }: { locale: string; a
   }, [academy]);
 
   useEffect(() => {
-    void load();
-    return () => { requestRef.current?.abort(); };
+    return afterCommit(() => {
+      void load();
+      return () => { requestRef.current?.abort(); };
+    });
   }, [load]);
 
   return (
