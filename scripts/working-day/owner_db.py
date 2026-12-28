@@ -28,7 +28,7 @@ ROUTES = {
 }
 
 
-BILLING_ROUTES = {'q13_context_v1','q13_operation_v1','i2_find_member_v1','g3_command_v1','g3_operation_v1','i2_people_v1','i2_candidates_v1','i2_register_v1','i2_register_v2','i2_profile_v1','i2_archived_people_v1','i2_set_player_archived_v1','i2_private_profile_v2','i2_private_photo_v1','i2_save_private_profile_v2','i2_correct_player_names_v1','i2_operation_v1','q13_card_v1','q13_card_change_v1','g3_owner_list_v1',
+BILLING_ROUTES = {'q13_context_v1','q13_sessions_v1','q13_resolve_v1','q13_capture_v1','q13_operation_v1','i2_find_member_v1','g3_command_v1','g3_operation_v1','g3_invitation_v1','i2_people_v1','i2_candidates_v1','i2_register_v1','i2_register_v2','i2_profile_v1','i2_archived_people_v1','i2_set_player_archived_v1','i2_private_profile_v2','i2_private_photo_v1','i2_save_private_photo_v1','i2_save_private_profile_v2','i2_correct_player_names_v1','i2_operation_v1','q13_card_v1','q13_card_change_v1','g3_owner_list_v1',
                   'b21_freeze_subscription_v1','p5_create_v1','p5_preview_v1','p5_step_v1','q6_candidates_v1','b21_program_v1','b21_direct_entry_v2','b21_direct_operation_v1','b21_manage_subscription_v1','b21_assign_subscription_v1','b21_set_self_pay_v1','b21_save_plan_v1','b21_desk_context_v1','b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
                   'f21_command_v1','f21_operation_v1','f21_statement_v1'}
 COMMERCE_ROUTES = {'x23_context_v1', 'x23_command_v1', 'x23_operation_v1',
@@ -215,11 +215,11 @@ def rpc(test, command):
     assert name in ROUTES or ('--family-day' in sys.argv and name in FAMILY_ROUTES) or ('--billing' in sys.argv and name in BILLING_ROUTES) or ('--compensation' in sys.argv and name in COMPENSATION_ROUTES) or ('--commerce' in sys.argv and name in COMMERCE_ROUTES) or ('--support' in sys.argv and name in SUPPORT_ROUTES)
     args = []
     for key, value in command['args'].items():
-        assert re.fullmatch(r'[a-z_]+', key)
+        assert re.fullmatch(r'[a-z0-9_]+', key)
         if name == 's8_create_v1' and key == 'weekdays':
             assert all(isinstance(day, int) and 0 <= day <= 6 for day in value)
             encoded = literal('{' + ','.join(map(str, value)) + '}') + '::integer[]'
-        elif name in ('q6_review_v2', 'q6_save_v2') and key in ('add_ids', 'remove_ids'):
+        elif (name in ('q6_review_v2', 'q6_save_v2') and key in ('add_ids', 'remove_ids')) or (name in ('q13_resolve_v1', 'q13_capture_v1') and key == 'events'):
             encoded = literal('{' + ','.join(str(uuid.UUID(item)) for item in value) + '}') + '::uuid[]'
         else:
             encoded = 'null' if value is None else literal(json.dumps(value)) + '::jsonb' if isinstance(value, (dict, list)) else literal(value)
@@ -525,6 +525,30 @@ if __name__ == '__main__':
                         job = PublicationBoundary.prepare_pub(test, academy, job)
                     assert job['state'] == command['state']
                     value = {'academy': academy, 'program': program['id'], 'job': job['job']}
+                elif command['action'] == 'qr_live_session':
+                    academy = command['academy']
+                    staff = command['staff']
+                    players = command['players']
+                    zone = test.sql(f"select timezone from academy.academies where id={literal(academy)}")
+                    day = test.sql(f"select (now() at time zone {literal(zone)})::date")
+                    weekday = (datetime.date.fromisoformat(day).weekday() + 1) % 7
+                    program = test.ready(academy, {
+                        'name': command.get('name', 'Live QR Training'),
+                        'from': day, 'to': day,
+                        'rules': [{'day': weekday, 'start': command.get('start', '21:00'), 'end': command.get('end', '22:00')}],
+                    })
+                    plan_out = json.loads(test.plan(academy, program, day=day, capacity=max(5, len(players)), trainer=staff, add=players))
+                    if 'version' not in plan_out:
+                        raise ValueError(f"plan_out={plan_out} day={day} weekday={weekday}")
+                    assert plan_out['version'] == 1
+                    job = json.loads(test.sql(
+                        f"select public.s8_create_v1({literal(academy)},{literal(program['id'])},{literal(str(uuid.uuid4()))},"
+                        f"'publish',{literal(day)},{literal(day)},'{{{weekday}}}')", 'user_owner'))
+                    out = test.mutate(academy, test.prepare_pub(academy, job), 'activate')
+                    assert out.get('state') == 'committed', out
+                    event = test.sql(f"select event_id from academy.publication_heads where program_id={literal(program['id'])} and day={literal(day)}")
+                    test.retime(event, "clock_timestamp()", "clock_timestamp()+interval '60 minutes'")
+                    value = {'program': program['id'], 'event': event, 'day': day}
                 elif command['action'] == 'future_fixture':
                     # Disposable fixture only: exercise a download before its window.
                     academy, _, event, _, _ = dispatch['Boundary'].pair(test)
@@ -535,7 +559,7 @@ if __name__ == '__main__':
                     value = rpc(test, command) if command['action'] == 'rpc' else dispatch['execute'](test, command)
                 print(json.dumps({'id': command['id'], 'value': value}), flush=True)
             except Exception as error:
-                print(json.dumps({'id': command['id'], 'error': type(error).__name__ + ':' + command['action']}),
+                print(json.dumps({'id': command['id'], 'error': f"{type(error).__name__}:{command['action']}:{error}"}),
                       flush=True)
     finally:
         Boundary.tearDownClass()

@@ -58,8 +58,9 @@ async function listen(server) {
 }
 
 export async function ownerFixture(root, temp, {pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false} = {}) {
-  const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY;
-  if(commerce){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
+  const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY, previousGuardianRecipients=process.env.GUARDIAN_STAGING_RECIPIENTS;
+  if(commerce||billing){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
+  if(billing){process.env.GUARDIAN_STAGING_RECIPIENTS='guardian-invitee@example.invalid';}
   const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(billing?['billing','billing-desk']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
   if (billing) routes.push('programs','people','qr');
   if (compensation) routes.push('qr');
@@ -68,7 +69,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
   const actor = new AsyncLocalStorage();
   let api, entry, app, appClosed, log = '', origin, appOrigin;
   const state = {subject: 'user_owner', sessionValid:true, sessionRefresh:'ok', sessionRefreshes:0,
-    events: [], dispatchBodies: [], rpcs: [], limits: [],originReachable:true};
+    events: [], dispatchBodies: [], dispatchedGuardians: [], rpcs: [], limits: [],originReachable:true};
   const env = {PATH:process.env.PATH, ...(process.env.TMPDIR ? {TMPDIR:process.env.TMPDIR} : {}),
     NODE_ENV:'production', NEXT_TELEMETRY_DISABLED:'1'};
   async function put(path, body) {
@@ -83,9 +84,12 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     if (api?.listening) await new Promise(resolve => api.close(resolve));
     delete globalThis.ownerDayFixture;
     await bridge.close();
-    if(commerce){
+    if(commerce||billing){
       if(previousAppEnv===undefined)delete process.env.APP_ENV;else process.env.APP_ENV=previousAppEnv;
       if(previousOnboardingKey===undefined)delete process.env.ONBOARDING_PROOF_KEY;else process.env.ONBOARDING_PROOF_KEY=previousOnboardingKey;
+    }
+    if(billing){
+      if(previousGuardianRecipients===undefined)delete process.env.GUARDIAN_STAGING_RECIPIENTS;else process.env.GUARDIAN_STAGING_RECIPIENTS=previousGuardianRecipients;
     }
   }
   try {
@@ -103,7 +107,9 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         export class JourneyError extends Error{constructor(code,http=503){super(code);this.code=code;this.http=http;}}
         export function recipientProof(subject,invitation,token){
           const emails = subject === 'user_owner' ? ['owner@academy.example'] :
-            subject === 'user_other_owner' ? ['other@academy.example'] : [];
+            subject === 'user_other_owner' ? ['other@academy.example'] :
+            subject === 'user_guardian_invitee' ? ['guardian-invitee@example.invalid'] :
+            subject === 'user_wrong_guardian' ? ['wrong-guardian@example.invalid'] : [];
           return signProof('recipient',invitation+':'+tokenHash(token),subject,emails,'${key}');
         }
         export async function onboardingSession(){
@@ -124,15 +130,15 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
           })(DATABASE_ORIGIN+'/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)});
           const result=await response.json();
           if(result.error){
-            const code=databaseError(result.error), billingRpc=name.startsWith('b21_')||name.startsWith('f21_')||name.startsWith('c22_')||${commerce};
-            const status=code==='denied'?403:code==='conflict'||code==='program_limit'||code==='training_hold'||(billingRpc&&code==='review_required')?409:
-              code==='plan_restricted'?423:billingRpc&&code==='invalid'?422:billingRpc&&code==='setup_required'?428:503;
+            const code=databaseError(result.error);
+            const status=code==='denied'?403:['conflict','review_required','training_hold','program_limit'].includes(code)?409:
+              code==='plan_restricted'?423:code==='invalid'?422:code==='setup_required'?428:503;
             throw new JourneyError(code,status);
           }
           return result.data;
         }`,
       delivery: `export function dispatchInvitation(){throw new Error('Invitation delivery is outside this fixture');}
-        export const dispatchGuardian = dispatchInvitation;`,
+        export async function dispatchGuardian(id){globalThis.ownerDayFixture.dispatchedGuardians.push(id);}`,
       limiter: `export const stagingRedis=()=>({}),rateLimitSubject=s=>s,rateLimitAllowed=r=>r.success;
         export function stagingLimiter(_,bucket){return{limit:async()=>{globalThis.ownerDayFixture.limits.push(bucket);return{success:true};}}}`,
     };
@@ -140,7 +146,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       stdin:{contents: routes.map((r,i)=>`export {POST as route${i}} from './apps/web/src/app/api/${r}/route.ts';`).join('\n')+
         "\nexport {NextRequest} from 'next/server';",resolveDir:root},
       tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,format:'esm',platform:'node',packages:'external',write:false,
-      define:{...(billing?{'process.env.PLAYER_PROFILE_LIFECYCLE_TRIAL':'"true"','process.env.PLAYER_PRIVATE_PROFILE_TRIAL':'"true"','process.env.PLAYER_NAME_CORRECTION_TRIAL':'"true"'}:{}),'process.env.APP_ENV':'"staging"','process.env.LOCAL_REGISTER_TRANSFER_ENABLED':'"true"',
+      define:{...(billing?{'process.env.PLAYER_PROFILE_LIFECYCLE_TRIAL':'"true"','process.env.PLAYER_PRIVATE_PROFILE_TRIAL':'"true"','process.env.PLAYER_NAME_CORRECTION_TRIAL':'"true"','process.env.ONBOARDING_PROOF_KEY':JSON.stringify(key),'process.env.GUARDIAN_STAGING_RECIPIENTS':'"guardian-invitee@example.invalid"'}:{}),'process.env.APP_ENV':'"staging"','process.env.LOCAL_REGISTER_TRANSFER_ENABLED':'"true"',
         'process.env.LOCAL_REGISTER_DISPATCH_ENABLED':'"true"',
         ...(pilot?{'process.env.LOCAL_REGISTER_KEY_ENABLED':'"true"',
           'process.env.LOCAL_REGISTER_MULTI_SCOPE_ENABLED':JSON.stringify(multiScope?'true':'false'),
@@ -191,11 +197,11 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         } else {
           if (name === 'register-dispatch') state.dispatchBodies.push(body);
           const headers = {origin:stage,'content-type':'application/json',...(req.headers.cookie?{cookie:req.headers.cookie}:{})};
-          for (const name of ['x-academyos-original-subject','x-academyos-register-namespace','x-academyos-register-device']) {
+          for (const name of ['x-academyos-original-subject','x-academyos-register-namespace','x-academyos-register-device','x-academyos-photo-upload']) {
             if (req.headers[name]) headers[name] = req.headers[name];
           }
           const request = new handlers.NextRequest(`${stage}/api/${name}`,{method:'POST',headers,body});
-          const subject = /(?:^|; )family-day-actor=(user_(?:owner|trainer|guardian|other_owner|other_trainer|manager|platform|multi|support_peer))(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
+          const subject = /(?:^|; )family-day-actor=(user_(?:owner|trainer|guardian_invitee|wrong_guardian|guardian|other_owner|other_trainer|manager|platform|multi|support_peer))(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
           reply = await actor.run(subject, () => handlers['route'+routes.indexOf(name)](request));
         }
         const output = Buffer.from(await reply.arrayBuffer());
@@ -311,6 +317,12 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         export default async function Page({params}){return <PlayerQr {...await params} view="card"/>}`);
       await page('players/[player]/guardians/page.jsx',`import{PlayerGuardians}from'__CLIENT__';
         export default async function Page({params}){return <PlayerGuardians {...await params} mode="owner"/>}`);
+      await page('guardian/page.jsx',`import{PlayerGuardians}from'__CLIENT__';
+        export default async function Page({params}){return <PlayerGuardians {...await params} mode="guardian"/>}`);
+      await page('attendance/scan/page.jsx',`import{PlayerQr}from'__CLIENT__';
+        export default async function Page({params,searchParams}){const p=await params,q=await searchParams;return <PlayerQr {...p} view="scan" event={q.event} day={q.day}/>}`);
+      await put('app/[locale]/guardian-invitation/page.jsx',`import{PlayerGuardians}from'../../../fixture-client.jsx';
+        export default async function Page({params}){const {locale}=await params;return <PlayerGuardians locale={locale} mode="invitation"/>}`);
     }
     // Preserve coverage of the legacy ledger controls independently of the new Owner route.
     if(billing)await page('legacy-ledger/page.jsx',`import{Billing}from'__CLIENT__';
