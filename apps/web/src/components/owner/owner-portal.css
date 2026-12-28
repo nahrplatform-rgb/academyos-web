@@ -525,6 +525,10 @@
   display: grid; grid-template-columns: minmax(240px, 1.4fr) repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px; margin-bottom: 18px;
 }
+@media (max-width: 767px) {
+  .ao-trainer-pay-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ao-trainer-pay-bento .ao-kpi { min-inline-size: 0; }
+}
 .ao-kpi.lilac { background: var(--ao-lilac); color: var(--ao-lilac-ink); }
 .ao-kpi.champagne { background: var(--ao-champagne); color: var(--ao-champagne-ink); }
 .ao-kpi.glacier { background: var(--ao-glacier); color: var(--ao-glacier-ink); }
@@ -589,6 +593,9 @@
 }
 
 .ao-table-wrap { width: 100%; overflow-x: auto; }
+.ao-payroll-scroll:focus-visible { outline: 2px solid var(--ao-accent); outline-offset: 2px; }
+.ao-payroll-source { white-space: nowrap; }
+.ao-table .ao-payroll-source-row td { background: var(--ao-hover); }
 .ao-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ao-table th {
   text-align: start; font-size: 11px; font-weight: 700; text-transform: uppercase;

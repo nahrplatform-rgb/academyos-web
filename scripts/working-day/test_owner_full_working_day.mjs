@@ -8,8 +8,12 @@ import {ownerFixture} from './owner_fixture.mjs';
 import {checkOwnerFullWorkingDay} from './owner_day_return.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
-const evidence = join(root, 'docs/07-handoff/evidence/apex-phase11-s11-owner-day-2026-12-23/run-20');
+const evidence = join(import.meta.dirname, 'evidence');
 const sources = [
+  ...['OwnerApexShell', 'OwnerDrawer', 'OwnerHomeApp', 'OwnerCalendarApp', 'OwnerDatePlanApp',
+      'OwnerAttendanceHubApp', 'OwnerPlayersApp'].map(name => 'apps/web/src/components/owner/' + name + '.tsx'),
+  'apps/web/src/components/owner/owner-portal.css',
+  ...['home', 'calendar'].map(name => 'apps/web/src/app/[locale]/workspace/[academy]/' + name + '/page.tsx'),
   'scripts/working-day/test_owner_full_working_day.mjs',
   'scripts/working-day/owner_day_return.mjs',
   'scripts/working-day/owner_fixture.mjs',
@@ -41,7 +45,7 @@ const temp = await mkdtemp(join(tmpdir(), 'academyos-owner-full-day-'));
 let fixture;
 try {
   await mkdir(evidence, {recursive: true});
-  fixture = await ownerFixture(root, join(temp, 'app'), {pilot: true, players: true});
+  fixture = await ownerFixture(root, join(temp, 'app'), {pilot: true, players: true, realOwnerRoutes: true});
   const browser = await chromium.launch();
   try {
     const result = await checkOwnerFullWorkingDay(fixture, browser, evidence);

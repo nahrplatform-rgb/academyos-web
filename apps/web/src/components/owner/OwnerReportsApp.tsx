@@ -94,6 +94,8 @@ function columnsFor(reportId: ReportId): Array<{ key: string; label: BilingualTe
         { key: 'playerName', label: { en: 'Player', ar: 'اللاعب' } },
         { key: 'payerName', label: { en: 'Payer', ar: 'المسؤول المالي' } },
         { key: 'periodBilledMinor', label: { en: 'Billed (minor)', ar: 'الفواتير' } },
+        { key: 'direct', label: { en: 'Direct account', ar: 'دفع مباشر' } },
+        { key: 'periodRefundsMinor', label: { en: 'Refunds (minor)', ar: 'المبالغ المستردة' } },
         { key: 'periodReceiptsMinor', label: { en: 'Receipts (minor)', ar: 'التحصيلات' } },
         { key: 'currentDueMinor', label: { en: 'Current Due', ar: 'المستحق الحالي' } },
         { key: 'overdue', label: { en: 'Overdue', ar: 'متأخر' } },
@@ -696,6 +698,9 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                       </span>
                     </div>
 
+                    {card.status === 'ok' && !card.completeness.complete && (
+                      <p role="status">{t('Partial results. Totals exclude missing records. CSV export is unavailable.', 'نتائج جزئية. لا تشمل الإجماليات السجلات الناقصة. التصدير غير متاح.')}</p>
+                    )}
                     {card.status === 'unavailable' ? (
                       <div style={{ fontSize: 13, color: '#ef4444' }}>
                         {t('Source unavailable — never displayed as zero.', 'المصدر غير متاح — لا يُعرض كصفر أبداً.')}
@@ -729,7 +734,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
                       </button>
                       <button
                         type="button"
-                        disabled={card.status !== 'ok' || exportingId === card.reportId}
+                        disabled={card.status !== 'ok' || !card.completeness.complete || exportingId === card.reportId}
                         onClick={() => void downloadCsv(card.reportId)}
                         style={{ padding: '6px 12px', borderRadius: 7, cursor: 'pointer', fontSize: 12 }}
                       >
@@ -959,6 +964,7 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <button
                 type="button"
+                disabled={!activeDetail.completeness.complete || activeDetail.status !== 'ok'}
                 onClick={() => void downloadCsv(activeDetail.reportId)}
                 style={{ padding: '7px 12px', borderRadius: 7, fontWeight: 600, cursor: 'pointer' }}
               >
@@ -973,6 +979,9 @@ export default function OwnerReportsApp({ locale, academy }: { locale: string; a
               </button>
             </div>
 
+            {!activeDetail.completeness.complete && (
+              <p role="status">{t('Partial results. CSV export is unavailable.', 'النتائج جزئية. تصدير CSV غير متاح.')}</p>
+            )}
             {activeDetail.metricDefinitions.length > 0 && (
               <details style={{ fontSize: 12, padding: 10, borderRadius: 8, background: 'rgba(148,163,184,0.08)' }}>
                 <summary style={{ fontWeight: 600, cursor: 'pointer' }}>

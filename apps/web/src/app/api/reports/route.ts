@@ -19,6 +19,7 @@ import {
   ReportsInputError,
   type CalendarSessionInput,
   type DateRange,
+  type DirectReportAccount,
   type EvaluationInput,
   type FamilyStatementInput,
   type ReportEnvelope,
@@ -93,17 +94,18 @@ async function fetchFamilyBilling(
         more?: boolean;
       };
       pagesFetched += 1;
-      const items = Array.isArray(page?.items) ? page.items : [];
-      for (const item of items) {
-        if (item?.id) players.push({ id: item.id, name: item.name ?? '—' });
-        if (players.length >= MAX_STATEMENTS_PER_REPORT) {
-          truncated = true;
-          break;
-        }
+      if (!Array.isArray(page?.items) || typeof page.more !== 'boolean') throw new Error('Invalid player page');
+      for (const item of page.items) {
+        if (!item?.id) throw new Error('Missing player ID');
+        if (players.length === MAX_STATEMENTS_PER_REPORT) { truncated = true; break; }
+        players.push({ id: item.id, name: item.name ?? '—' });
       }
-      if (truncated || !page?.more || items.length === 0) break;
-      playerAfter = items[items.length - 1]?.id ?? null;
-      if (!playerAfter) break;
+      if (truncated || !page.more) break;
+      if (!page.items.length || players.length === MAX_STATEMENTS_PER_REPORT || pagesFetched === MAX_PAGES_PER_SOURCE) {
+        truncated = true;
+        break;
+      }
+      playerAfter = page.items[page.items.length - 1].id;
     }
 
     // 2. For each player, fetch their payer links (f21_payers_v1) and reconcile statements.
@@ -113,19 +115,31 @@ async function fetchFamilyBilling(
         truncated = true;
         break;
       }
-      const payersPage = (await rpc(client, 'f21_payers_v1', {
-        a: academy,
-        p: player.id,
-        after_id: null,
-      })) as {
-        items?: Array<{ id: string; name?: string; account?: boolean; granted?: boolean }>;
-      };
-      pagesFetched += 1;
-      const payers = (Array.isArray(payersPage?.items) ? payersPage.items : []).filter(
-        p => p?.id && (p.account || p.granted),
-      );
+      let payerAfter: string | null = null;
+      const payers: Array<{ id: string; name?: string }> = [];
+      for (let n = 0; n < MAX_PAGES_PER_SOURCE; n++) {
+        const page = (await rpc(client, 'f21_payers_v1', {
+          a: academy, p: player.id, after_id: payerAfter,
+        })) as {
+          more: boolean;
+          items: Array<{ id: string; name?: string; account?: boolean; granted?: boolean }>;
+        };
+        pagesFetched++;
+        if (!Array.isArray(page?.items) || typeof page.more !== 'boolean') throw new Error('Invalid payer page');
+        for (const payer of page.items) {
+          if (!payer?.id) throw new Error('Missing payer ID');
+          if (payer.account || payer.granted) payers.push(payer);
+        }
+        if (!page.more) break;
+        if (!page.items.length || n + 1 === MAX_PAGES_PER_SOURCE || statements.length + payers.length >= MAX_STATEMENTS_PER_REPORT) {
+          truncated = true;
+          break;
+        }
+        payerAfter = page.items[page.items.length - 1].id;
+      }
 
       for (const payer of payers) {
+        if (statements.length === MAX_STATEMENTS_PER_REPORT) { truncated = true; break; }
         let stmtAfter: string | null = null;
         let snapshot: string | null = null;
         let stmtPages = 0;
@@ -149,7 +163,10 @@ async function fetchFamilyBilling(
           };
           pagesFetched += 1;
           stmtPages += 1;
-          if (st?.name) playerName = st.name;
+          if (!st?.totals || !Array.isArray(st.items) || !st.snapshot || (snapshot && st.snapshot !== snapshot)) {
+            throw new Error('Incomplete or inconsistent statement');
+          }
+          if (st.name) playerName = st.name;
           if (st?.snapshot) snapshot = st.snapshot;
           if (st?.totals) {
             totals = {
@@ -162,9 +179,10 @@ async function fetchFamilyBilling(
             allItems.push(...st.items);
           }
           if (!st?.next) break;
+          if (stmtPages === MAX_PAGES_PER_SOURCE) truncated = true;
           stmtAfter = st.next;
         }
-        if (stmtPages >= MAX_PAGES_PER_SOURCE) truncated = true;
+
 
         statements.push({
           linkId: payer.id,
@@ -178,12 +196,19 @@ async function fetchFamilyBilling(
       }
     }
 
+    const direct = await rpc(client, 'b21_direct_report_v1', {
+      a: academy, p_from: period.from, p_to: period.to,
+    }) as DirectReportAccount[];
+    if (!Array.isArray(direct)) throw new Error('Invalid direct report');
+    pagesFetched++;
+    if (direct.length > MAX_STATEMENTS_PER_REPORT) truncated = true;
+    const included = direct.slice(0, MAX_STATEMENTS_PER_REPORT);
     return reconcileFamilyBillingReport(statements, period, timezone, asOf, {
       complete: !truncated,
       pagesFetched,
-      totalRecords: statements.length,
+      totalRecords: statements.length + included.length,
       truncated,
-    });
+    }, included);
   } catch (err) {
     rethrowIfDenied(err);
     return unavailableEnvelope(
@@ -535,6 +560,8 @@ function csvColumnsFor(reportId: ReportId, ar: boolean): Array<{ key: string; la
         { key: 'playerName', label: ar ? 'اللاعب' : 'Player' },
         { key: 'payerName', label: ar ? 'المسؤول المالي' : 'Payer' },
         { key: 'periodBilledMinor', label: ar ? 'فواتير الفترة (وحدة فرعية)' : 'Period Billed (minor)' },
+        { key: 'direct', label: ar ? 'دفع مباشر' : 'Direct account' },
+        { key: 'periodRefundsMinor', label: ar ? 'المبالغ المستردة' : 'Refunds (minor)' },
         { key: 'periodReceiptsMinor', label: ar ? 'تحصيلات الفترة (وحدة فرعية)' : 'Period Receipts (minor)' },
         { key: 'periodCreditsMinor', label: ar ? 'رصيد دائن للفترة' : 'Period Credits (minor)' },
         { key: 'currentDueMinor', label: ar ? 'المستحق الحالي' : 'Current Due (minor)' },
@@ -718,6 +745,7 @@ export async function POST(req: NextRequest) {
     }
 
     // export_csv
+    if (report.status === 'ok' && !report.completeness.complete) return respond({ error: 'incomplete' }, 409);
     if (report.status !== 'ok') {
       return respond({ error: report.errorCode ?? 'unavailable' }, 503);
     }

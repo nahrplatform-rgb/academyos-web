@@ -42,7 +42,13 @@ async function onboardingApi<T>(body: Record<string, unknown>): Promise<T> {
   return json.data as T;
 }
 
-export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
+import { useRecoveryState } from '../owner/use-recovery-state';
+
+export default function PlatformAdmissionApp(props: Props) {
+  return <AdmissionSession key={props.serverSubject} {...props} />;
+}
+
+function AdmissionSession({ locale, serverSubject }: Props) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
   const { showToast } = useToast();
@@ -62,35 +68,35 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const [pendingOp, setPendingOp] = useState<string | null>(null);
+  const [pendingOp, setPendingOp] = useRecoveryState<string | null>(storageKey, raw => {
+    try {
+      const op = JSON.parse(raw ?? 'null')?.op;
+      return typeof op === 'string' ? op : null;
+    } catch { return null; }
+  });
   const [confirmAction, setConfirmAction] = useState<{ kind: 'reissue' | 'revoke' | 'retry'; academy: AdmittedAcademy } | null>(null);
 
-  const load = useCallback(async (append = false) => {
+  const load = useCallback(async (after?: string) => {
     setLoading(true);
     setError('');
     try {
-      const after = append ? items.at(-1)?.id : undefined;
       const data = await onboardingApi<{ items: AdmittedAcademy[]; more?: boolean }>({ action: 'platform', ...(after ? { after } : {}) });
       const next = Array.isArray(data.items) ? data.items : [];
-      setItems(prev => (append ? [...prev, ...next] : next));
+      setItems(prev => (after ? [...prev, ...next] : next));
       setMore(Boolean(data.more));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
       setLoading(false);
     }
-  }, [items]);
+  }, []);
 
   useEffect(() => {
-    void load(false);
-    try {
-      const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
-      if (raw && typeof raw.op === 'string') setPendingOp(raw.op);
-    } catch {
-      // ignore storage errors
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storageKey]);
+    let active = true;
+    // Allow hydration of the pending operation before enabling creation.
+    queueMicrotask(() => { if (active) void load(); });
+    return () => { active = false; };
+  }, [load]);
 
   const reconcileOriginal = async () => {
     if (!pendingOp) return;
@@ -208,7 +214,7 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
           <button
             type="button"
             className="po-btn po-btn--primary"
-            disabled={busy || Boolean(pendingOp)}
+            disabled={loading || busy || Boolean(pendingOp) || Boolean(error)}
             onClick={() => { setStep(1); setCreateOpen(true); }}
           >
             {t('+ Create synthetic academy', '+ إنشاء أكاديمية اختبار')}
@@ -352,7 +358,7 @@ export default function PlatformAdmissionApp({ locale, serverSubject }: Props) {
           )}
           {more && (
             <div style={{ padding: '12px 20px', borderTop: '1px solid var(--po-border)', display: 'flex', justifyContent: 'center' }}>
-              <button type="button" className="po-btn po-btn--sm" disabled={loading} onClick={() => void load(true)}>
+              <button type="button" className="po-btn po-btn--sm" disabled={loading} onClick={() => void load(items.at(-1)?.id)}>
                 {t('Load more academies', 'تحميل المزيد من الأكاديميات')}
               </button>
             </div>

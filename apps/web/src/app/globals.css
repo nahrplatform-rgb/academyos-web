@@ -5205,9 +5205,9 @@ body.dark { color-scheme: dark; }
 .register-roster { display: grid; gap: 5px; padding: 0; margin: 8px 0; list-style: none; }
 .register-roster li { min-width: 0; padding-block: 7px; scroll-margin-block-end: 94px; }
 .register-person { flex: 1 1 200px; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.register-person > div { min-width: 0; }
+.register-person > div { flex: 1 1 0; min-width: 0; }
 .register-avatar { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); font-weight: 650; }
-.register-person button { padding: 4px 0; border: none; background: transparent; color: var(--ink); text-align: start; justify-content: start; overflow-wrap: anywhere; }
+.register-person button { display: block; width: 100%; min-width: 0; max-width: 100%; padding: 4px 0; border: none; background: transparent; color: var(--ink); text-align: start; white-space: normal; overflow-wrap: anywhere; }
 .register-person button:hover { text-decoration: underline; }
 .register-person small { display: block; }
 .register-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }

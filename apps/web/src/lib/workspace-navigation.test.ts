@@ -66,10 +66,12 @@ test('Platform admission and billing use the same bilingual navigation across ro
   for (const locale of ['en', 'ar']) {
     const base = `/${locale}/platform`;
     const urls = [base, base + '/commerce'];
+    const destinations = [base, ...['overview', 'academies', 'payment-review', 'finance', 'catalog', 'demos-audit']
+      .map(key => base + '/commerce#commercial-' + key)];
     const menus = urls.map(href => platformNavigation(locale, href));
     for (const [index, menu] of menus.entries()) {
-      assert.deepEqual(menu.map(item => item.href), urls);
-      assert.deepEqual(menu.filter(item => item.current).map(item => item.href), [urls[index]]);
+      assert.deepEqual(menu.map(item => item.href), destinations);
+      assert.deepEqual(menu.filter(item => item.current).map(item => item.href), [destinations[index]]);
     }
     assert.deepEqual(menus[0].map(item => item.label), menus[1].map(item => item.label));
   }

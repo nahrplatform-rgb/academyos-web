@@ -472,6 +472,11 @@ export function buildPrintableReportHtml(
 // Reconciled Report Aggregators (pure functions over authoritative RPC outputs)
 // ---------------------------------------------------------------------------
 
+export type DirectReportAccount = {
+  player_id: string; name: string; balance: number; oldest: string | null;
+  billed: number; received: number; refunded: number; credited: number; lifetime: number;
+};
+
 export type FamilyStatementInput = {
   linkId: string;
   playerId: string;
@@ -482,6 +487,7 @@ export type FamilyStatementInput = {
   items: Array<{
     seq: string;
     id: string;
+    bill?: string | null;
     kind: 'bill' | 'receipt' | 'allocation' | 'credit' | 'unapply';
     amount: number;
     date: string;
@@ -496,6 +502,7 @@ export function reconcileFamilyBillingReport(
   timezone: string,
   asOf: string,
   completeness: ReportCompleteness,
+  direct: DirectReportAccount[] = [],
 ): ReportEnvelope {
   let periodBilledMinor = 0;
   let periodReceiptsMinor = 0;
@@ -508,12 +515,19 @@ export function reconcileFamilyBillingReport(
 
   const rows: ReportRow[] = [];
 
+  const today = todayInTimezone(timezone, new Date(asOf));
   for (const st of statements) {
     let billedInPeriod = 0;
     let receiptsInPeriod = 0;
     let creditsInPeriod = 0;
     let hasOverdueBill = false;
 
+    const applied = new Map<string, number>();
+    for (const item of st.items) {
+      if (item.bill && ['allocation', 'credit', 'unapply'].includes(item.kind)) {
+        applied.set(item.bill, (applied.get(item.bill) ?? 0) + (item.kind === 'unapply' ? -item.amount : item.amount));
+      }
+    }
     for (const item of st.items) {
       const itemDay = item.date?.slice(0, 10) ?? '';
       if (itemDay >= period.from && itemDay <= period.to) {
@@ -521,7 +535,7 @@ export function reconcileFamilyBillingReport(
         else if (item.kind === 'receipt') receiptsInPeriod += item.amount;
         else if (item.kind === 'credit') creditsInPeriod += item.amount;
       }
-      if (item.kind === 'bill' && item.due && item.due < period.to && st.totals.due > 0) {
+      if (item.kind === 'bill' && (item.due ?? item.date) < today && item.amount > (applied.get(item.id) ?? 0) && st.totals.due > 0) {
         hasOverdueBill = true;
       }
     }
@@ -540,6 +554,8 @@ export function reconcileFamilyBillingReport(
       playerId: st.playerId,
       playerName: st.playerName,
       payerName: st.payerName,
+      direct: false,
+      periodRefundsMinor: 0,
       periodBilledMinor: billedInPeriod,
       periodReceiptsMinor: receiptsInPeriod,
       periodCreditsMinor: creditsInPeriod,
@@ -551,13 +567,39 @@ export function reconcileFamilyBillingReport(
     });
   }
 
+  let periodRefundsMinor = 0;
+  for (const d of direct) {
+    if (![d.balance,d.billed,d.received,d.refunded,d.credited,d.lifetime].every(Number.isSafeInteger)) {
+      throw new Error('Invalid direct report amounts');
+    }
+    const due = Math.max(0, d.balance);
+    const unapplied = Math.max(0, -d.balance);
+    const overdue = due > 0 && !!d.oldest && d.oldest < today;
+    periodBilledMinor += d.billed;
+    periodReceiptsMinor += d.received;
+    periodCreditsMinor += d.credited;
+    periodRefundsMinor += d.refunded;
+    totalDueMinor += due;
+    totalUnappliedMinor += unapplied;
+    totalNetMinor += d.lifetime;
+    if (due) accountsWithBalanceDue++;
+    if (overdue) overdueAccounts++;
+    rows.push({playerId:d.player_id, playerName:d.name, payerName:null, direct:true,
+      periodBilledMinor:d.billed, periodReceiptsMinor:d.received, periodCreditsMinor:d.credited,
+      periodRefundsMinor:d.refunded, currentDueMinor:due, unappliedMinor:unapplied,
+      netBalanceMinor:d.lifetime, overdue});
+  }
+  if (![periodBilledMinor,periodReceiptsMinor,periodCreditsMinor,periodRefundsMinor,totalDueMinor,totalUnappliedMinor,totalNetMinor].every(Number.isSafeInteger)) {
+    throw new Error('Report exceeds amount precision');
+  }
+
   const collectionRatePct =
     periodBilledMinor > 0 ? Math.round((periodReceiptsMinor / periodBilledMinor) * 1000) / 10 : null;
 
   return {
     reportId: 'family_billing',
-    title: { en: 'Family Payments', ar: 'مدفوعات الأسر' },
-    calculationVersion: REPORT_CALCULATION_VERSION,
+    title: { en: 'Family and direct payments', ar: 'مدفوعات الأسر واللاعبين' },
+    calculationVersion: 'ex26-billing-v3',
     asOf,
     timezone,
     dateBasis: {
@@ -586,8 +628,8 @@ export function reconcileFamilyBillingReport(
         key: 'totalDueMinor',
         label: { en: 'Outstanding family balance', ar: 'الرصيد المستحق على الأسر' },
         formula: {
-          en: 'Sum of f21_statement_v1 totals.due across all authorized payer links.',
-          ar: 'مجموع الأرصدة المستحقة عبر جميع روابط الدفع المصرح بها.',
+          en: 'Unpaid family statements plus outstanding direct player balances.',
+          ar: 'مجموع المستحق على الأسر والأرصدة المباشرة المستحقة على اللاعبين.',
         },
         missingDataRule: {
           en: 'Derived strictly from persisted statement snapshots.',
@@ -599,6 +641,8 @@ export function reconcileFamilyBillingReport(
     status: 'ok',
     summary: {
       payerAccounts: statements.length,
+      directAccounts: direct.length,
+      periodRefundsMinor,
       periodBilledMinor,
       periodReceiptsMinor,
       periodCreditsMinor,

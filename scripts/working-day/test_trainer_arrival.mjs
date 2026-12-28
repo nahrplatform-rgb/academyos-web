@@ -64,33 +64,42 @@ try {
   check('issued credential appears in owner context', staffed.staff.some(item => item.id === trainer && item.card === card.id));
 
   await page.goto(`${fixture.origin}/en/workspace/${academy}/attendance/scan?day=2026-11-15`);
-  const panel = page.getByRole('region', { name: 'Trainer attendance' });
-  await expect(panel.getByLabel('Trainer QR code')).toBeEnabled();
-  await page.getByRole('button', { name: 'Open scanner', exact: true }).click();
-  await page.getByLabel('Card code fallback').fill(cardCode);
+  const panel = page.getByRole('region', { name: 'Coach attendance & QR' });
+  await panel.getByLabel('Coach QR token').fill(cardCode);
   const [capture] = await Promise.all([
     page.waitForResponse(response => response.url().endsWith(endpoint) && response.request().postDataJSON()?.action === 'staff_arrival'),
-    page.getByRole('button', { name: 'Read card code', exact: true }).click(),
+    panel.getByRole('button', { name: 'Check in', exact: true }).click(),
   ]);
   assert.equal(capture.status(), 200);
   const scan = (await capture.json()).data;
   // Confirmation moved to the shared toast primitive (announced globally, not inside the region).
-  await expect(page.locator('.apex-toast').filter({ hasText: 'Trainer operation confirmed.' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Coach arrival recorded.' })).toBeVisible();
   const phone = await context.newPage();
   await phone.setViewportSize({ width: 390, height: 844 });
   await phone.goto(`${fixture.origin}/ar/workspace/${academy}/attendance/scan?day=2026-11-15`);
-  const offlineCode = phone.getByRole('region', { name: 'حضور المدربين' }).getByLabel('رمز المدرب');
+  const phonePanel = phone.getByRole('region', { name: 'حضور المدربين وبطاقات QR' });
+  const offlineCode = phonePanel.getByLabel('رمز QR للمدرب');
+  const checkIn = phonePanel.getByRole('button', { name: 'تسجيل', exact: true });
+  const phoneWrites = [];
+  phone.on('request', request => {
+    if (request.url().endsWith(endpoint) && request.postDataJSON()?.action === 'staff_arrival') phoneWrites.push(request);
+  });
   await expect(offlineCode).toBeEnabled();
   await offlineCode.fill(cardCode);
+  await expect(checkIn).toBeEnabled();
   await context.setOffline(true);
   try {
     await expect(phone.getByText('تسجيل وصول المدرب غير متاح دون اتصال.')).toBeVisible();
-    await expect(phone.getByRole('button', { name: 'امسح بطاقة المدرب' })).toBeDisabled();
-    await expect(phone.getByText('تم تأكيد عملية المدرب.')).toHaveCount(0);
+    await expect(checkIn).toBeDisabled();
+    await expect(phone.getByText('تم تسجيل وصول المدرب.')).toHaveCount(0);
+    assert.equal(phoneWrites.length, 0);
   } finally {
     await context.setOffline(false);
-    await phone.close();
   }
+  await expect(checkIn).toBeEnabled();
+  await expect(offlineCode).toHaveValue(cardCode);
+  await phone.close();
+  check('Arabic phone blocks coach QR arrival offline and preserves the token on reconnect', true);
   assert.deepEqual(scan.candidates.map(slot => slot.id), eventIds);
   check('16:55 scan records the three contiguous 17:00–19:00 sessions', Boolean(scan.arrival));
   const verify = { action: 'staff_verify', academy, branch: branchId, arrival: scan.arrival,

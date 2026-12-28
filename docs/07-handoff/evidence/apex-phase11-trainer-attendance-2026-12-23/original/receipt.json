@@ -1,5 +1,5 @@
 {
-  "recordedAtUtc": "2026-12-23T00:20:08.003Z",
+  "recordedAtUtc": "2026-12-24T07:35:21.218Z",
   "result": "passed",
   "reference": "November 30 Apex Signature local application.html",
   "sourcePath": "design/apex-reference/local-pack/nov30/apex-complete/application.html",
@@ -37,7 +37,7 @@
   ],
   "screenshotSha256": {
     "en-desktop-trainer-home.png": "17bbf7f68248d7a5eef995122d6ba7d7e299d2c11c1902124cdb19e6c700695f",
-    "en-desktop-session.png": "fb266a18cb4ea92a3b8428be507ec6338d498d72e7490e1caf58a9c31a4b7e97",
+    "en-desktop-session.png": "25e9722b619bb39ee48ec1ee35c9cfc9f33ffccbd2b5669abf03cf7de1b55078",
     "en-desktop-attendance-register.png": "6ef915fb47f1ccd9c553a276492f8dc378d54d2179d6731f943a58d401e5ade8",
     "rtl-phone-trainer-home.png": "489da4810f47deeb4f8300cff329c4271f2e10981194ed791eec15ea79240c4a",
     "rtl-phone-session.png": "c9575d34a40c55c84d59b0b0d4db2b6484912ca81c0c9e934610c9241f103b48",

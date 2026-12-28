@@ -7,7 +7,7 @@ import re
 import subprocess
 from tempfile import NamedTemporaryFile
 
-CHECKS = ('C1', 'C2', 'C3', 'C4', 'C5', 'S23', 'visual', 'coverage', 'regression')
+CHECKS = ('C1', 'C2', 'C3', 'C4', 'C5', 'R0', 'R1', 'R2', 'R3', 'R4', 'S23', 'visual', 'coverage', 'regression')
 BUILD = 'apps/web/.next/academyos-build-source.json'
 EVIDENCE = Path('docs/07-handoff/evidence')
 

@@ -221,7 +221,7 @@ export type CompletionData = {
   invoice: { id: string; amount: number; paid: number; balance: number; billingCycle: string; periodStart: string; periodEnd: string } | null;
   renewal: { nextPeriodStart: string; ready: boolean; acceptedChange: { id: string; toVersion: number; changeType: string; effectiveOn: string; appliedAt: string | null } | null };
   addons: AddonItem[];
-  availableAddons: AddonItem[];
+  availableAddons?: AddonItem[];
   paymentMethods: PaymentMethodItem[];
   storage: { bytes: number; limitBytes: number; measuredOn: string | null; source: string };
   demoSeed: { type: string; quantity: number; labelEn: string; labelAr: string }[];

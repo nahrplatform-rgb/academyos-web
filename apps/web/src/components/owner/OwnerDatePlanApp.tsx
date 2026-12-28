@@ -6,6 +6,8 @@ import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
 import type { DatePlan, PersonChoice } from '@/lib/planning';
+import { ownerSessionReturn, ownerSessionSourceSuffix } from '@/lib/owner-session-navigation';
+import { useRecoveryState } from './use-recovery-state';
 import OwnerDrawer from './OwnerDrawer';
 
 async function planApi<T>(body: Record<string, unknown>): Promise<T> {
@@ -24,30 +26,35 @@ async function planApi<T>(body: Record<string, unknown>): Promise<T> {
   return json.data as T;
 }
 
-export default function OwnerDatePlanApp({
-  locale,
-  academy,
-  program,
-  day,
-}: {
+type DatePlanProps = {
   locale: string;
   academy: string;
   program: string;
   day: string;
-}) {
+  from?: string;
+  returnTo?: 'home' | 'calendar';
+};
+
+export default function OwnerDatePlanApp(props: DatePlanProps) {
+  const subject = useWorkspaceSubject() ?? 'owner';
+  return <DatePlanWorkspace key={JSON.stringify([subject, props.academy, props.program, props.day])} {...props} subject={subject} />;
+}
+
+function DatePlanWorkspace({locale, academy, program, day, from, returnTo, subject}: DatePlanProps & {subject: string}) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
-  const subject = useWorkspaceSubject() ?? 'owner';
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
+  const source = returnTo ? { from, returnTo } : undefined;
+  const back = ownerSessionReturn(locale, academy, source);
   const opKey = `academyos:date-plan-op:${subject}:${academy}:${program}:${day}`;
 
   const [plan, setPlan] = useState<DatePlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [pendingOp, setPendingOp] = useState<string | null>(null);
+  const [pendingOp, setPendingOp] = useRecoveryState(opKey, raw => raw);
 
   // Edit drawer
   const [editOpen, setEditOpen] = useState(false);
@@ -60,31 +67,36 @@ export default function OwnerDatePlanApp({
   const [addIds, setAddIds] = useState<PersonChoice[]>([]);
   const [removeIds, setRemoveIds] = useState<string[]>([]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await planApi<DatePlan>({ action: 'read', academy, program, day, after: null });
+  const readPlan = useCallback(() =>
+    planApi<DatePlan>({ action: 'read', academy, program, day, after: null }), [academy, program, day]);
+  const applyPlan = (data: DatePlan) => {
+      setError('');
       setPlan(data);
       setCap(String(data.capacity ?? 18));
       setTrainer(data.trainer ?? null);
       if (data.context?.academy_name) {
         window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: data.context.academy_name }));
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
-    } finally {
-      setLoading(false);
-    }
-  }, [academy, day, program]);
+  };
+
+  const load = async () => {
+    setLoading(true);
+    try { applyPlan(await readPlan()); }
+    catch (err) { setError(err instanceof Error ? err.message : 'unavailable'); }
+    finally { setLoading(false); }
+  };
 
   useEffect(() => {
-    void load();
-    try {
-      const saved = sessionStorage.getItem(opKey);
-      if (saved) setPendingOp(saved);
-    } catch { /* ignore */ }
-  }, [load, opKey]);
+    let active = true;
+    void readPlan().then(data => {
+      if (active) applyPlan(data);
+    }).catch(err => {
+      if (active) setError(err instanceof Error ? err.message : 'unavailable');
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [readPlan]);
 
   const fetchCandidates = async (kind: 'trainer' | 'player', query: string) => {
     try {
@@ -117,7 +129,7 @@ export default function OwnerDatePlanApp({
   };
 
   const savePlan = async () => {
-    if (!plan || busy) return;
+    if (!plan || busy || pendingOp) return;
     const capacity = Number(cap);
     if (!Number.isSafeInteger(capacity) || capacity < 1) {
       setError('invalid');
@@ -193,11 +205,12 @@ export default function OwnerDatePlanApp({
           </p>
         </div>
         <div className="ao-actions">
+          {back && <Link href={back.href} className="ao-btn ao-btn--sm">{back.label}</Link>}
           <Link href={`${base}/programs/${program}`} className="ao-btn ao-btn--sm">
             {ar ? '→ العودة للبرنامج' : '← Back to program'}
           </Link>
           {plan?.attendance_event && (
-            <Link href={`${base}/attendance/${plan.attendance_event}`} className="ao-btn ao-btn--lime ao-btn--sm">
+            <Link href={`${base}/attendance/${plan.attendance_event}${ownerSessionSourceSuffix('#', source)}`} className="ao-btn ao-btn--lime ao-btn--sm">
               {t('Open attendance →', 'فتح الحضور ←')}
             </Link>
           )}
@@ -242,10 +255,19 @@ export default function OwnerDatePlanApp({
             onClick={async () => {
               setBusy(true);
               try {
-                await planApi({ action: 'reconcile', academy, op: pendingOp });
+                const result = await planApi<{ cancelled?: boolean }>({ action: 'reconcile', academy, op: pendingOp });
                 sessionStorage.removeItem(opKey);
                 setPendingOp(null);
-                await load();
+                if (result.cancelled) {
+                  showToast(t('The update was not saved. You can retry.', 'لم يُحفظ التحديث. يمكنك إعادة المحاولة.'), 'info');
+                } else {
+                  setEditOpen(false);
+                  readOwner.invalidatePath('/api/programs');
+                  readOwner.invalidatePath('/api/experience');
+                  await load();
+                }
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'unavailable');
               } finally { setBusy(false); }
             }}
           >
@@ -307,14 +329,20 @@ export default function OwnerDatePlanApp({
       {/* Edit Coach & Roster Drawer */}
       <OwnerDrawer
         open={editOpen}
-        onClose={() => setEditOpen(false)}
+        onClose={() => {
+          setEditOpen(false);
+          setCap(String(plan?.capacity ?? 18));
+          setTrainer(plan?.trainer ?? null);
+          setAddIds([]);
+          setRemoveIds([]);
+        }}
         locale={locale}
-        dirty={addIds.length > 0 || removeIds.length > 0}
+        dirty={editOpen && (cap !== String(plan?.capacity ?? 18) || (trainer?.id ?? null) !== (plan?.trainer?.id ?? null) || addIds.length > 0 || removeIds.length > 0)}
         eyebrow={t('Session planning', 'تخطيط الحصة')}
         title={t('Edit coach & roster', 'تعديل المدرب والقائمة')}
         subtitle={day}
         footer={
-          <button type="button" className="ao-btn ao-btn--primary" style={{ width: '100%' }} disabled={busy} onClick={() => void savePlan()}>
+          <button type="button" className="ao-btn ao-btn--primary" style={{ width: '100%' }} disabled={busy || Boolean(pendingOp)} onClick={() => void savePlan()}>
             {busy ? <><span className="ao-spin" /> {t('Saving…', 'جارٍ الحفظ…')}</> : t('Save session plan', 'حفظ خطة الحصة')}
           </button>
         }

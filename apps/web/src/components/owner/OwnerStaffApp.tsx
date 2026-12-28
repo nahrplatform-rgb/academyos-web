@@ -261,11 +261,15 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
   }, [items, readOwner]);
 
   useEffect(() => {
-    void load(false);
-    try {
-      const stored = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
-      if (stored && typeof stored.op === 'string') setPendingOp(stored.op);
-    } catch { /* ignore */ }
+    // Cancel superseded mount work before reading this academy's pending operation.
+    const task = window.setTimeout(() => {
+      void load(false);
+      try {
+        const stored = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+        if (stored && typeof stored.op === 'string') setPendingOp(stored.op);
+      } catch { /* ignore */ }
+    }, 0);
+    return () => window.clearTimeout(task);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, storageKey]);
 
@@ -778,6 +782,7 @@ export default function OwnerStaffApp({ locale, academy }: Props) {
       {/* RIGHT DRAWER: 2-STEP APPOINT TRAINER */}
       <OwnerDrawer
         open={appointOpen}
+        dirty={!busy && Boolean(name || email)}
         onClose={() => { if (!busy) setAppointOpen(false); }}
         eyebrow={step === 1 ? t('Step 1 of 2 · Trainer details', 'الخطوة 1 من 2 · بيانات المدرب') : t('Step 2 of 2 · Confirm appointment', 'الخطوة 2 من 2 · تأكيد التعيين')}
         title={t('Appoint a trainer', 'تعيين مدرب')}

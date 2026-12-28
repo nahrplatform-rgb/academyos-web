@@ -54,7 +54,7 @@ try {
     const button = (page, en, ar) => page.getByRole('button', {name: t(en, ar), exact: true});
     const nav = (page, en, ar) => page.locator('nav:visible').getByRole('link', {name: t(en, ar), exact: true});
     const pane = page => page.locator('.workspace-inspector');
-    const body = page => page.locator('main');
+    const body = page => page.locator('main:not(main main)');
     const family = `${base}/guardian`;
     async function api(page, route, payload, expected = 200) {
       const reply = await page.request.post(`${fixture.origin}/api/${route}`, {
@@ -264,12 +264,14 @@ try {
 
     // C2 continues from a real directory read, with a new player and a scheduled plan.
     await owner.goto(base + '/players');
-    const person = owner.getByRole('button', {name: playerName, exact: true});
+    const person = owner.locator('.ao-row').filter({has:owner.getByText(playerName,{exact:true})})
+      .getByRole('button',{name:t('Profile','الملف'),exact:true});
     await expect(person).toBeVisible();
     const profile = await command(owner, 'people', 'profile', person);
     assert.equal(profile.id, child);
-    await expect(owner.locator('.apex-profile-hero')).toContainText(profile.display_name);
-    await button(owner, 'Back to players', 'العودة للاعبين').click();
+    const inspector = owner.getByRole('dialog',{name:profile.display_name,exact:true});
+    await expect(inspector).toBeVisible();
+    await inspector.getByRole('button',{name:t('Close','إغلاق'),exact:true}).click();
     await expect(person).toBeFocused();
     await nav(owner, 'Calendar', 'التقويم').click();
     const occurrence = `[data-occurrence="${program}:${day}"]`;
@@ -281,19 +283,48 @@ try {
     assert.equal(date.trainer.eligible, true);
     await expect(body(owner)).toContainText(profile.display_name);
     await owner.getByRole('link', {name: t('Publication and withdrawal', 'النشر والسحب')}).click();
-    await button(owner, 'Publish planned dates', 'نشر التواريخ المخططة').click();
-    await button(owner, 'Check visibility changes', 'فحص تغييرات الظهور').click();
-    const confirmAudience = owner.getByLabel(t('I reviewed the changes, exceptions and exact audience.',
-      'راجعت التغييرات والاستثناءات والجمهور المسموح له.'), {exact: true});
-    await expect(confirmAudience).toBeEnabled();
-    const publishDate = button(owner, 'Publish one date', 'نشر تاريخ واحد');
-    await expect(publishDate).toBeDisabled();
     const calendar = async (page, role) => (await api(page, 'experience', {action: role + '_calendar',
       from: day, to: day, ...(role === 'guardian' ? {link} : {})})).data.items;
-    assert.deepEqual(await calendar(trainer, 'trainer'), []);
-    assert.deepEqual(await calendar(guardian, 'guardian'), []);
-    await confirmAudience.check();
+    const activated = [];
+    owner.on('request', request => {
+      if (new URL(request.url()).pathname !== '/api/publication') return;
+      const payload = request.postDataJSON();
+      if (payload?.action === 'change' && payload.act === 'activate') activated.push(payload);
+    });
+    const confirmation = owner.getByRole('dialog', {
+      name: t('Publish to coaches & families', 'نشر للمدربين والأسر'),
+    });
+    async function assertPrivatePublicationReview() {
+      await expect(confirmation).toContainText(day);
+      await expect(confirmation).toContainText('18/18');
+      assert.deepEqual(activated, []);
+      assert.deepEqual(await calendar(trainer, 'trainer'), []);
+      assert.deepEqual(await calendar(guardian, 'guardian'), []);
+    }
+    const bulkPublish = owner.getByRole('button', {
+      name: t('Publish ready (1) →', 'نشر الجاهز (1) ←'), exact: true,
+    });
+    await bulkPublish.click();
+    const range = owner.getByRole('dialog', {
+      name: t('Publish ready sessions', 'نشر الحصص الجاهزة'),
+    });
+    await expect(range.getByLabel(t('From date', 'من تاريخ'))).toHaveValue(day);
+    await expect(range.getByLabel(t('To date', 'إلى تاريخ'))).toHaveValue(day);
+    await range.getByRole('button', {name: t('Review sessions →', 'مراجعة الحصص ←'), exact: true}).click();
+    await assertPrivatePublicationReview();
+    const cancelled = await command(owner, 'publication', 'change',
+      confirmation.getByRole('button', {name: t('Cancel', 'إلغاء'), exact: true}));
+    assert.equal(cancelled.state, 'cancelled');
+    await expect(confirmation).toHaveCount(0);
+    const datedRow = owner.getByRole('row').filter({hasText: day});
+    await datedRow.getByRole('button', {name: t('Publish', 'نشر'), exact: true}).click();
+    await assertPrivatePublicationReview();
+    const publishDate = confirmation.getByRole('button', {
+      name: t('Confirm & publish', 'تأكيد ونشر'), exact: true,
+    });
+    await expect(publishDate).toBeEnabled();
     const activation = await command(owner, 'publication', 'change', publishDate);
+    assert.equal(activated.length, 1);
     assert.equal(activation.state, 'committed');
     const assigned = await calendar(trainer, 'trainer');
     assert.deepEqual(assigned.map(row => [row.program, row.day, row.published]), [[program, day, true]]);
@@ -302,7 +333,7 @@ try {
     assert.equal(await fixture.db({action: 'family_attendance_window', index, event}), true);
     const ref = `event=${event}&player=${child}`;
     const details = `${base}/development?${ref}`;
-    pass('Owner checks the player and dated plan, confirms publication and exposes one assigned event');
+    pass('Owner abandons a private range review, confirms the exact date and exposes one assigned event');
 
     // C2. This is the same roster and event used below for feedback and correction.
     async function mobileCapture(page, step) {
@@ -324,11 +355,11 @@ try {
         registerRows: document.querySelectorAll('.register-roster li').length,
         completeRowsAboveDock: [...document.querySelectorAll('.register-roster li')].filter(element => {
           const row = element.getBoundingClientRect();
-          const dock = document.querySelector('.workspace-dock')?.getBoundingClientRect();
+          const dock = document.querySelector('.workspace-dock:not([hidden])')?.getBoundingClientRect();
           return row.top >= 0 && row.bottom <= Math.min(innerHeight, dock?.top ?? innerHeight);
         }).length,
         dockFullyVisible: (() => {
-          const dock = document.querySelector('.workspace-dock')?.getBoundingClientRect();
+          const dock = document.querySelector('.workspace-dock:not([hidden])')?.getBoundingClientRect();
           return !dock || dock.top >= 0 && dock.bottom <= innerHeight;
         })(),
         overflowing: [...document.querySelectorAll('body *')].map(element => {
@@ -383,7 +414,7 @@ try {
       await desktopOccurrence.click();
       await expect(trainer.locator('.workspace-inspector')).toBeVisible();
       await trainer.getByRole('link', {name: t('Open register', 'فتح سجل الحضور'), exact: true}).click();
-      await expect(trainer).toHaveURL(`${base}/attendance/${event}`);
+      await expect(trainer).toHaveURL(`${base}/attendance/${event}?from=trainer`);
       await mobileCapture(trainer, 'trainer-roster-desktop');
       await trainer.setViewportSize({width: 390, height: 844});
     }
@@ -400,7 +431,7 @@ try {
       await mobileCapture(trainer,'trainer-session');
     } else await trainer.locator(occurrence).click();
     await trainer.getByRole('link', {name: t('Open register', 'فتح سجل الحضور'), exact: true}).click();
-    await expect(trainer).toHaveURL(`${base}/attendance/${event}`);
+    await expect(trainer).toHaveURL(`${base}/attendance/${event}?from=trainer`);
     const childEntry = firstRoster.players.find(p => p.id === child);
     assert.ok(childEntry);
     const firstRow = trainer.locator('.register-roster li').filter({hasText: childEntry.name});
@@ -423,7 +454,7 @@ try {
       await lastRow.scrollIntoViewIfNeeded();
       await expect(lastRow).toBeVisible();
       await mobileCapture(trainer,'trainer-last-row');
-      const fixedControls = await trainer.locator('.workspace-dock').evaluate(element => {
+      const fixedControls = await trainer.locator('.workspace-dock:not([hidden])').evaluate(element => {
         const rect = element.getBoundingClientRect();
         return {top: rect.top, bottom: rect.bottom, viewport: innerHeight};
       });
@@ -474,7 +505,10 @@ try {
     await expect(trainer).toHaveURL(url => url.pathname.endsWith('/trainer/home'));
     await expect(trainer.locator(occurrence)).toBeVisible();
     await expect(trainer.locator(occurrence)).toHaveAttribute('aria-pressed', 'true');
-    await expect(trainer.locator('.workspace-detail-dialog[open]')).toBeVisible();
+    const restoredDetails = phoneRegister
+      ? trainer.locator('.workspace-detail-dialog[open]')
+      : trainer.getByRole('complementary', {name: t('Contextual details and actions', 'التفاصيل والإجراءات السياقية')});
+    await expect(restoredDetails.getByRole('heading', {name: 'Synthetic program', exact: true})).toBeVisible();
     if (phoneRegister) {
       await mobileCapture(trainer, 'trainer-saved');
       await trainer.setViewportSize({width: 1440, height: 1000});

@@ -1,6 +1,11 @@
 # Apex instructions for the active design step
 
-Use the shared Apex design system and real user journeys. [Historical references](docs/03-design/apex-signature/APEX-VERSIONS.md) are optional for specific unresolved questions. During 11.7 the Academy Owner working day comes first. Screen IDs track coverage only.
+**Every module** · Apply [module redesign and acceptance](docs/03-design/apex-signature/EXECUTION-PLAN.md#module-redesign-and-acceptance) throughout Apex and EX. Independently redesign confusing UI, workflows and functional interactions within approved rules, even when existing controls work. Verify completeness, usability and persisted behavior separately.
+
+**Current priority** · [Stabilization R0–R4](docs/06-delivery/STABILIZATION.md) precedes Wave 3 Inventory and Shop. During 11.7 verify Platform Owner first, then Academy Owner module by module, then connected journeys, Trainer and Guardian review and integrated verification. R numbers are acceptance categories. Apply the linked ownership and lifecycle rules. This supersedes older portal orders. Follow the live checkpoint, preserve completed work and require each stabilization check at 11.8.
+
+
+Use the shared Apex design system and real user journeys. [Historical references](docs/03-design/apex-signature/APEX-VERSIONS.md) are optional for specific unresolved questions. During 11.7 follow stabilization order. Screen IDs track coverage only.
 
 Within 11.7 prioritize [UI/UX refinement](docs/03-design/apex-signature/UIUX-REFINEMENT.md) before final consolidation. Resume the first unfinished outcome from the live checkpoint. Apply the same quality criteria to subsequent UI work.
 

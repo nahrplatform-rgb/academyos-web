@@ -13,6 +13,7 @@ const endpoint = '/api/platform-commerce';
 let fixture, browser;
 try {
   fixture = await ownerFixture(root, temp, { commerce: true });
+  assert.equal(await fixture.db({ action: 'commerce_enable_prepaid' }), true);
   browser = await chromium.launch();
   async function actor(subject) {
     const context = await browser.newContext();
@@ -51,19 +52,13 @@ try {
     const field = (page, en, ar) => page.getByLabel(t(en, ar), { exact: true });
     const combo = (page, en, ar) => page.getByRole('combobox', { name: t(en, ar), exact: true });
     async function destinationLink(page, href) {
-      const desktop = page.locator(`.workspace-nav-body .workspace-navigation a[href$="${href}"]`);
-      const menu = page.getByRole('button', { name: t('Menu', 'القائمة') });
-      // Reload can finish before the shared workspace shell has mounted its
-      // navigation. Wait for the actual desktop link or mobile menu control.
-      await expect.poll(async () =>
-        await desktop.isVisible().catch(() => false) || await menu.isVisible().catch(() => false),
-      ).toBe(true);
-      if (await desktop.isVisible().catch(() => false)) return desktop;
-      const drawerNav = page.locator('.workspace-drawer .workspace-navigation');
-      if (!(await drawerNav.isVisible().catch(() => false))) {
-        await menu.click();
+      const destination = page.locator(`a[href$="${href}"]:visible`).and(page.locator('.po-nav-item, .po-dock-btn'));
+      const more = page.locator('.po-mobile-dock button:visible');
+      if (['#commercial-finance', '#commercial-demos-audit'].includes(href) && await more.isVisible()) {
+        if (!(await destination.isVisible())) await more.click();
       }
-      return drawerNav.locator(`a[href$="${href}"]`);
+      await expect(destination).toBeVisible();
+      return destination;
     }
     async function openAcademies(page) {
       const area = page.locator('#commercial-academies');
@@ -139,15 +134,16 @@ try {
         await platform.screenshot({path:join(process.env.APEX_CAPTURE_DIR,`admission-${locale}.png`)});
         await platform.setViewportSize(original);
       }
-      await button(platform, 'Create a synthetic academy', 'إنشاء أكاديمية اختبار').click();
+      await button(platform, '+ Create synthetic academy', '+ إنشاء أكاديمية اختبار').click();
       await field(platform, 'Academy name', 'اسم الأكاديمية').fill(`Fictional commerce academy ${locale}`);
-      await field(platform, 'Intended owner email', 'بريد المالك المقصود').fill(
+      await field(platform, 'Academy Owner email', 'البريد الإلكتروني لمالك الأكاديمية').fill(
         locale === 'ar' ? 'other@academy.example' : 'owner@academy.example');
-      await button(platform, 'Review appointment', 'مراجعة التعيين').click();
+      await button(platform, 'Review appointment →', 'مراجعة التعيين ←').click();
       const invite = await clickOnboarding(platform, 'create',
-        button(platform, 'Create and invite owner', 'إنشاء ودعوة المالك'));
+        button(platform, 'Confirm appointment', 'تأكيد التعيين'));
       academy = invite.academy_id;
-      await expect(platform.locator('.admission-layout')).toContainText(t('Owner acceptance pending', 'بانتظار قبول المالك'));
+      const admitted = platform.getByRole('row').filter({hasText: `Fictional commerce academy ${locale}`});
+      await expect(admitted).toContainText(t('Awaiting acceptance', 'بانتظار القبول'));
       const token = createHmac('sha256', 'a'.repeat(64))
         .update(`invitation:v1:${invite.invitation_id}:${invite.generation}`).digest('hex');
       const wrongOwner = await actor(locale === 'ar' ? 'user_owner' : 'user_other_owner');
@@ -176,28 +172,40 @@ try {
     await platform.goto(platformRoute);
     if (!index) {
       await openDestination(platform, '#commercial-catalog');
-      await click(platform, 'publish_plan', button(platform, 'Publish fictional plan', 'نشر الخطة الافتراضية'));
+      await button(platform, '+ New plan draft', '+ مسودة خطة جديدة').click();
+      await field(platform, 'Catalog key', 'مفتاح الكتالوج').fill('restricted_recovery');
+      await field(platform, 'Offer name', 'اسم العرض').fill('Synthetic recovery plan');
+      await field(platform, 'Monthly price', 'السعر الشهري').fill('1000');
+      await field(platform, 'Effective date', 'تاريخ السريان').fill('2026-11-01');
+      await field(platform, 'Program limit', 'حد البرامج').fill('2');
+      await field(platform, 'Storage (GB)', 'التخزين (غيغابايت)').fill('5');
+      await click(platform, 'catalog_save', button(platform, 'Save draft', 'حفظ المسودة'));
+      const draft = platform.getByRole('row').filter({hasText: 'Synthetic recovery plan'});
+      await draft.getByRole('button', {name: t('Publish', 'نشر'), exact: true}).click();
+      await click(platform, 'catalog_publish', button(platform, 'Confirm publish', 'تأكيد النشر'));
       await openAcademies(platform);
     }
-    const academies = platform.getByRole('combobox', {name:t('Open academy billing','فتح فواتير الأكاديمية'),exact:true});
-    await expect(academies).toHaveCount(1);
-    await academies.selectOption(academy);
-    await button(platform, 'Open full billing details', 'فتح تفاصيل الفوترة كاملة').click();
+    await openAcademies(platform);
+    const academyRow = platform.locator(`tr[data-academy-id="${academy}"]`);
+    await expect(academyRow).toHaveCount(1);
+    await button(academyRow, 'Billing', 'الفوترة').click();
+    await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*view=billing$`));
     await expect(combo(platform, 'Plan version', 'إصدار الخطة')).toBeVisible();
     const agreedVersion = index === 1 ? 2 : 1;
     await combo(platform, 'Plan version', 'إصدار الخطة').selectOption({ index: agreedVersion });
     await field(platform, 'Trial start', 'بداية الفترة التجريبية').fill('2026-11-01');
     await click(platform, 'assign', button(platform, 'Assign plan', 'تعيين الخطة'));
-    const platformPlan = platform.locator('section.apex-plan-card').filter({
-      has: platform.getByRole('heading', { name: t('Current plan', 'الخطة الحالية'), exact: true }),
+    const platformPlan = platform.locator('.po-hero-card').filter({
+      hasText: t('Current plan', 'الخطة الحالية'),
     });
     await expect(platformPlan).toBeVisible();
-    await expect(platformPlan.getByText(t('Status', 'الحالة'), { exact: true })).toBeVisible();
-    await expect(platformPlan.getByText(t('Trial', 'تجريبية'), { exact: true })).toBeVisible();
-    await expect(platformPlan).toContainText(t('Coverage', 'فترة التغطية'));
-    await expect(platformPlan).toContainText('2026-11-15 – 2026-12-14');
+    await expect(platform.locator('main .po-status-pill').first()).toHaveText(t('Trial', 'تجريبية'));
+    await expect(platformPlan).toContainText(t('Coverage', 'الفترة'));
+    await expect(platformPlan).toContainText('2026-11-15 → 2026-12-14');
     await expect(platformPlan).toContainText(t('Due', 'الاستحقاق'));
     await expect(platformPlan).toContainText(t('Grace ends', 'نهاية السماح'));
+    await expect(platformPlan).toContainText(t('Review the plan terms and coverage dates.', 'راجع شروط الخطة وتواريخ التغطية.'));
+    await expect(platformPlan).not.toContainText('review_plan');
     await expect(platform.locator('#commercial-status')).toHaveCount(0);
     const nextStep = platform.locator('#commercial-next-step');
     if (await nextStep.count()) await expect(nextStep).toContainText(t('Next step', 'الخطوة التالية'));

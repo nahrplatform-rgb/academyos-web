@@ -256,7 +256,10 @@ def main() -> None:
 
     # 2. Scan components
     components: dict[str, dict] = {}
-    for p in scan_files(COMP_DIR, (".ts", ".tsx")):
+    # Next also supports components colocated with the page that imports them.
+    special = {"page", "layout", "error", "global-error", "not-found", "loading", "template", "default"}
+    colocated = [p for p in scan_files(APP_DIR, (".tsx",)) if p.stem not in special]
+    for p in scan_files(COMP_DIR, (".ts", ".tsx")) + colocated:
         key = rel_src(p)
         text = read_text(p)
         components[key] = {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useOwnerWorkspaceDevice } from '../owner-workspace-device';
 import { useToast } from '../ui/toast';
@@ -39,6 +39,21 @@ async function fetchExperience<T>(body: Record<string, unknown>): Promise<T> {
   return json.data as T;
 }
 
+function subscribeCalendarReturn(update: () => void) {
+  window.addEventListener('storage', update);
+  return () => window.removeEventListener('storage', update);
+}
+type CalendarReturn = { id: string; anchor: string; mode: CalMode; filter: ExceptionFilter; query: string; scroll: number };
+function parseCalendarReturn(raw: string | null, anchor?: string): CalendarReturn | null {
+  try {
+    const saved = JSON.parse(raw ?? 'null');
+    if (!saved || saved.anchor !== anchor || typeof saved.id !== 'string' || typeof saved.query !== 'string' ||
+        !['month','week','day'].includes(saved.mode) || !['all','published','missing','draft','cancelled'].includes(saved.filter) ||
+        typeof saved.scroll !== 'number' || !Number.isFinite(saved.scroll)) return null;
+    return saved;
+  } catch { return null; }
+}
+
 export default function OwnerCalendarApp({ locale, academy, anchor, prepared = false }: Props) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
@@ -60,13 +75,24 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
   const urlView = searchParams.get('view');
   const urlFilter = searchParams.get('filter');
   const urlDate = searchParams.get('date');
-  const [mode, setModeState] = useState<CalMode>(urlView === 'week' || urlView === 'day' ? urlView : 'month');
+  const returnKey = `academyos:calendar-return:${subject}:${academy}`;
+  const readReturn = useCallback(() => {
+    if (!subject || !anchor || urlView || urlDate || urlFilter) return null;
+    try { return sessionStorage.getItem(returnKey); } catch { return null; }
+  }, [subject, anchor, urlView, urlDate, urlFilter, returnKey]);
+  const rawReturn = useSyncExternalStore(subscribeCalendarReturn, readReturn, () => null);
+  const [consumedReturn, setConsumedReturn] = useState<CalendarReturn | null>(null);
+  const restored = consumedReturn ?? parseCalendarReturn(rawReturn, anchor);
+  const [modeOverride, setModeState] = useState<CalMode | null>(null);
+  const mode = modeOverride ?? restored?.mode ?? (urlView === 'week' || urlView === 'day' ? urlView : 'month');
   const [periodAnchor, setPeriodAnchor] = useState<string>(isCivilDay(urlDate) ? urlDate : isCivilDay(anchor) ? anchor : '');
   const [selectedDay, setSelectedDay] = useState<string | null>(isCivilDay(urlDate) ? urlDate : isCivilDay(anchor) ? anchor : null);
-  const [filter, setFilterState] = useState<ExceptionFilter>(
-    urlFilter === 'published' || urlFilter === 'missing' || urlFilter === 'draft' || urlFilter === 'cancelled' ? urlFilter : 'all',
-  );
-  const [query, setQuery] = useState('');
+  const [filterOverride, setFilterState] = useState<ExceptionFilter | null>(null);
+  const filter = filterOverride ?? restored?.filter ?? (urlFilter === 'published' || urlFilter === 'missing' || urlFilter === 'draft' || urlFilter === 'cancelled' ? urlFilter : 'all');
+  const [queryOverride, setQuery] = useState<string | null>(null);
+  const query = queryOverride ?? restored?.query ?? '';
+  const returnHandled = useRef(false);
+
   const [opsDrawer, setOpsDrawer] = useState<'none' | 'branches' | 'extra'>('none');
 
   const syncUrl = useCallback((nextMode: CalMode, nextFilter: ExceptionFilter, nextDate?: string | null) => {
@@ -103,6 +129,24 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
   const [addPlayers, setAddPlayers] = useState<PersonChoice[]>([]);
   const [removeIds, setRemoveIds] = useState<string[]>([]);
 
+  const inlineDirty = Boolean(editMode && sessionPlan && (
+    editCap !== String(sessionPlan.capacity ?? 18) ||
+    (editTrainer?.id ?? null) !== (sessionPlan.trainer?.id ?? null) ||
+    addPlayers.length > 0 || removeIds.length > 0
+  ));
+  const guardDeparture = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!inlineDirty) return;
+    if (!window.confirm(t('Discard unsaved session changes?', 'تجاهل تعديلات الحصة غير المحفوظة؟'))) {
+      event.preventDefault();
+      return;
+    }
+    setEditMode(false);
+    setEditCap(String(sessionPlan?.capacity ?? 18));
+    setEditTrainer(sessionPlan?.trainer ?? null);
+    setAddPlayers([]);
+    setRemoveIds([]);
+  };
+
   const planPost = useCallback(async <T,>(body: Record<string, unknown>): Promise<T> => {
     const res = await fetch('/api/planning', {
       method: 'POST',
@@ -118,44 +162,43 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
     return json.data as T;
   }, [academy]);
 
-  // Auto-load coach & enrolled roster whenever a Calendar session is inspected
-  useEffect(() => {
-    if (!selectedSession) {
-      setSessionPlan(null);
-      setEditMode(false);
-      return;
-    }
-    let live = true;
-    setPlanLoading(true);
+  // Selection changes originate in the session controls or the return journey.
+  const selectionGeneration = useRef(0);
+  const selectSession = (session: CalendarSession | null) => {
+    ++selectionGeneration.current;
+    setSelectedSession(session);
     setSessionPlan(null);
+    setPlanLoading(Boolean(session));
     setEditMode(false);
     setAddPlayers([]);
     setRemoveIds([]);
     setTrainerChoices([]);
     setPlayerChoices([]);
+    setTrainerLoaded(false);
+    setTrainerQ('');
+    setPlayerQ('');
+  };
+  useEffect(() => {
+    if (!selectedSession) return;
+    let live = true;
     void planPost<DatePlan>({
-      action: 'read',
-      program: selectedSession.program,
-      day: selectedSession.day,
-      after: null,
-    })
-      .then(data => {
-        if (!live) return;
-        setSessionPlan(data);
-        setEditCap(String(data.capacity ?? 18));
-        setEditTrainer(data.trainer ?? null);
-      })
-      .catch(() => {
-        if (live) setSessionPlan(null);
-      })
-      .finally(() => {
-        if (live) setPlanLoading(false);
-      });
+      action: 'read', program: selectedSession.program, day: selectedSession.day, after: null,
+    }).then(data => {
+      if (!live) return;
+      setSessionPlan(data);
+      setEditCap(String(data.capacity ?? 18));
+      setEditTrainer(data.trainer ?? null);
+    }).catch(() => {
+      if (live) setSessionPlan(null);
+    }).finally(() => {
+      if (live) setPlanLoading(false);
+    });
     return () => { live = false; };
   }, [planPost, selectedSession]);
 
   const searchPlanCandidates = async (kind: 'trainer' | 'player', q: string) => {
     if (!selectedSession) return;
+    const selection = selectionGeneration.current;
     const trimmed = q.trim();
     if (trimmed.length === 1) return;
     try {
@@ -167,9 +210,11 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
         query: trimmed,
         after: null,
       });
+      if (selection !== selectionGeneration.current) return;
       if (kind === 'trainer') { setTrainerChoices(res.items ?? []); setTrainerLoaded(true); }
       else setPlayerChoices(res.items ?? []);
     } catch {
+      if (selection !== selectionGeneration.current) return;
       if (kind === 'trainer') { setTrainerChoices([]); setTrainerLoaded(true); }
       else setPlayerChoices([]);
     }
@@ -185,6 +230,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
     if (!selectedSession || !sessionPlan || planBusy) return;
     const capacity = Number(editCap);
     if (!Number.isSafeInteger(capacity) || capacity < 1) return;
+    const selection = selectionGeneration.current;
     setPlanBusy(true);
     try {
       const res = await planPost<{ error?: string }>({
@@ -213,9 +259,11 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
         return;
       }
       showToast(t('Session coach & roster saved.', 'تم حفظ المدرب وقائمة اللاعبين.'), 'success');
-      setEditMode(false);
-      setAddPlayers([]);
-      setRemoveIds([]);
+      if (selection === selectionGeneration.current) {
+        setEditMode(false);
+        setAddPlayers([]);
+        setRemoveIds([]);
+      }
       reader.invalidatePath('/api/experience');
       const fresh = await planPost<DatePlan>({
         action: 'read',
@@ -223,9 +271,11 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
         day: selectedSession.day,
         after: null,
       });
-      setSessionPlan(fresh);
-      setEditCap(String(fresh.capacity ?? 18));
-      setEditTrainer(fresh.trainer ?? null);
+      if (selection === selectionGeneration.current) {
+        setSessionPlan(fresh);
+        setEditCap(String(fresh.capacity ?? 18));
+        setEditTrainer(fresh.trainer ?? null);
+      }
       if (periodAnchor) void loadPeriod(periodAnchor, null);
     } catch {
       showToast(t('Could not save session roster. Try again.', 'تعذر حفظ القائمة. حاول مجدداً.'), 'error');
@@ -236,17 +286,20 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
 
   const apiView: 'month' | 'week' = mode === 'week' ? 'week' : 'month';
 
+  const { active: deviceActive, offline: deviceOffline, calendar: readCalendar } = device;
+  const periodRequest = useRef(0);
   const loadPeriod = useCallback(async (targetAnchor: string, appendCursor: CalendarCursor | null = null) => {
+    const request = ++periodRequest.current;
     setLoading(true);
     setError('');
     try {
       let result: CalendarProjection | null = null;
       let usedDevice = false;
 
-      if (!appendCursor && targetAnchor && (device.active || device.offline)) {
+      if (!appendCursor && targetAnchor && (deviceActive || deviceOffline)) {
         const first = apiView === 'month' ? monthGridStart(targetAnchor) : targetAnchor;
         const last = addCivilDays(first, apiView === 'week' ? 6 : 41);
-        const cached = await device.calendar(targetAnchor, first, last, null).catch(() => null);
+        const cached = await readCalendar(targetAnchor, first, last, null).catch(() => null);
         if (cached) {
           result = cached;
           usedDevice = true;
@@ -259,6 +312,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
           const cur = subject
             ? await reader.read<CurrentCalendarProjection>('owner', '/api/experience', { action: 'owner_current_calendar', view: apiView }, ac.signal)
             : await fetchExperience<CurrentCalendarProjection>({ action: 'owner_current_calendar', academy, view: apiView });
+          if (request !== periodRequest.current) return;
           if ('setup_required' in cur && cur.setup_required) {
             setError('setup_required');
             setLoading(false);
@@ -269,7 +323,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
           setPeriodAnchor(okCur.anchor);
           setSelectedDay(prev => prev ?? okCur.context.today);
         } else {
-          const effectiveAnchor = targetAnchor || projection?.context.today || '';
+          const effectiveAnchor = targetAnchor;
           const first = apiView === 'month' ? monthGridStart(effectiveAnchor) : effectiveAnchor;
           const last = addCivilDays(first, apiView === 'week' ? 6 : 41);
           result = subject && !appendCursor
@@ -284,6 +338,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
         }
       }
 
+      if (request !== periodRequest.current) return;
       setFromDevice(usedDevice);
       setProjection(result);
       setItems(prev => (appendCursor ? [...prev, ...result!.items] : result!.items));
@@ -293,16 +348,17 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
         window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: result.context.academy_name }));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
+      if (request === periodRequest.current) setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
-      setLoading(false);
+      if (request === periodRequest.current) setLoading(false);
     }
-  }, [academy, apiView, device, projection?.context.today]);
+  }, [academy, apiView, deviceActive, deviceOffline, readCalendar, reader, subject]);
 
   useEffect(() => {
+    const requests = periodRequest;
     void loadPeriod(periodAnchor, null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [academy, apiView, periodAnchor]);
+    return () => { ++requests.current; };
+  }, [loadPeriod, periodAnchor]);
 
   const mergedItems = useMemo<CalendarSession[]>(() => {
     const existingIds = new Set(items.map(s => s.id));
@@ -342,6 +398,28 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
       return true;
     });
   }, [mergedItems, query, filter]);
+
+  useEffect(() => {
+    if (!restored || returnHandled.current || !projection || loading) return;
+    const session = filtered.find(item => item.id === restored.id);
+    if (!session) return;
+    // Restore selection only once the matching calendar rows have been painted.
+    const frame = requestAnimationFrame(() => {
+      returnHandled.current = true;
+      setConsumedReturn(restored);
+      try { if (sessionStorage.getItem(returnKey) === rawReturn) sessionStorage.removeItem(returnKey); } catch { /* storage unavailable */ }
+      selectSession(session);
+      window.scrollTo({ top: restored.scroll, behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [restored, filtered, loading, projection, returnKey, rawReturn]);
+
+  function rememberDeparture(session: CalendarSession) {
+    if (!subject) return;
+    sessionStorage.setItem(returnKey, JSON.stringify({
+      id: session.id, anchor: session.date, mode, filter, query, scroll: window.scrollY,
+    }));
+  }
 
   const today = projection?.context.today ?? '';
   const activeMonth = (periodAnchor || today).slice(0, 7);
@@ -549,7 +627,8 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                             key={`${s.program}:${s.day}`}
                             type="button"
                             className={chipCls(s)}
-                            onClick={e => { e.stopPropagation(); setSelectedSession(s); }}
+                            data-occurrence={`${s.program}:${s.day}`} data-state={s.state} aria-pressed={selectedSession?.program === s.program && selectedSession.day === s.day}
+                            onClick={e => { e.stopPropagation(); selectSession(s); }}
                           >
                             <bdi>{sessionTime(locale, s.timezone, s.starts_at, s.ends_at).time}</bdi> {s.title}
                           </button>
@@ -587,7 +666,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                       {dayItems.length === 0 ? (
                         <span style={{ fontSize: 11.5, color: 'var(--ao-muted)' }}>{t('No sessions', 'لا توجد حصص')}</span>
                       ) : dayItems.map(s => (
-                        <button key={`${s.program}:${s.day}`} type="button" className={weekCls(s)} onClick={() => setSelectedSession(s)}>
+                        <button key={`${s.program}:${s.day}`} type="button" className={weekCls(s)} onClick={() => selectSession(s)}>
                           <strong style={{ fontSize: 12 }}><bdi>{s.title}</bdi></strong>
                           <span style={{ fontSize: 11, color: 'var(--ao-muted)' }}><bdi>{sessionTime(locale, s.timezone, s.starts_at, s.ends_at).time}</bdi> · {s.branch}</span>
                           <span className={`ao-pill ao-pill--${s.state === 'cancelled' ? 'bad' : !s.published ? 'neutral' : s.missing_register ? 'warn' : 'ok'}`} style={{ marginTop: 2 }}>
@@ -608,7 +687,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
               ) : (
                 <div className="ao-list">
                   {dayTimelineRows.map(s => (
-                    <button key={`${s.program}:${s.day}`} type="button" className="ao-row" onClick={() => setSelectedSession(s)}>
+                    <button key={`${s.program}:${s.day}`} type="button" className="ao-row" onClick={() => selectSession(s)}>
                       <div className="ao-row-left">
                         <div className="ao-time-box">
                           <div className="ao-time-main"><bdi>{sessionTime(locale, s.timezone, s.starts_at, s.ends_at).time}</bdi></div>
@@ -708,7 +787,7 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
                   ) : (
                     <div className="ao-list">
                       {briefingScope.map(s => (
-                        <button key={`ag:${s.program}:${s.day}`} type="button" className="ao-row" style={{ paddingInline: 0 }} onClick={() => setSelectedSession(s)}>
+                        <button key={`ag:${s.program}:${s.day}`} type="button" className="ao-row" style={{ paddingInline: 0 }} onClick={() => selectSession(s)}>
                           <div>
                             <div className="ao-row-title"><bdi>{s.title}</bdi></div>
                             <div className="ao-row-sub"><bdi>{sessionTime(locale, s.timezone, s.starts_at, s.ends_at).time}</bdi> · {s.branch}</div>
@@ -730,7 +809,8 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
       {/* RIGHT-SIDE SESSION INSPECTOR DRAWER */}
       <OwnerDrawer
         open={Boolean(selectedSession)}
-        onClose={() => setSelectedSession(null)}
+        dirty={inlineDirty}
+        onClose={() => selectSession(null)}
         eyebrow={t('Session inspector', 'معاينة الحصة')}
         title={selectedSession?.title ?? ''}
         subtitle={selectedSession ? `${selectedSession.date} · ${sessionTime(locale, selectedSession.timezone, selectedSession.starts_at, selectedSession.ends_at).time} · ${selectedSession.branch}` : undefined}
@@ -744,17 +824,20 @@ export default function OwnerCalendarApp({ locale, academy, anchor, prepared = f
               </button>
             )}
             {selectedSession.published && selectedSession.state !== 'cancelled' && (
-              <Link href={`${base}/attendance/${selectedSession.id}`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
+              <Link onClick={event => { guardDeparture(event); if (!event.defaultPrevented) rememberDeparture(selectedSession); }} href={`${base}/attendance/${selectedSession.id}#from=${selectedSession.date}&return=calendar`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
                 {t('Open attendance register →', 'فتح سجل الحضور ←')}
               </Link>
             )}
-            <Link href={`${base}/programs/${selectedSession.program}`} className="ao-btn" style={{ width: '100%' }}>
+            <Link onClick={event => { guardDeparture(event); if (!event.defaultPrevented) rememberDeparture(selectedSession); }} href={`${base}/programs/${selectedSession.program}/${selectedSession.day}?from=${selectedSession.date}&return=calendar`} className="ao-btn">
+              {t('Open this date', 'فتح هذا التاريخ')}
+            </Link>
+            <Link onClick={guardDeparture} href={`${base}/programs/${selectedSession.program}`} className="ao-btn" style={{ width: '100%' }}>
               {t('Open program workflow', 'فتح مسار البرنامج')}
             </Link>
             {selectedSession.published && selectedSession.state !== 'cancelled' && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <Link href={`${base}/development?event=${selectedSession.id}`} className="ao-btn" style={{ textAlign: 'center' }}>
-                  {t('Evaluations', 'التقييمات')}
+                <Link href={`${base}/development`} className="ao-btn" style={{ textAlign: 'center' }}>
+                  {t('Review queue', 'قائمة المراجعة')}
                 </Link>
                 <Link href={`${base}/class-media/${selectedSession.id}`} className="ao-btn" style={{ textAlign: 'center' }}>
                   {t('Class media', 'صور الحصة')}

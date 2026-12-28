@@ -129,7 +129,7 @@ Retain this history.
             'build_sha256': sha256((self.root / BUILD).read_bytes()).hexdigest(),
             's23': {'decision': 'authorized', 'record': 'docs/decision.md', 'excerpt': rule},
             'checks': {k: dict(required=2, passed=2, observed=f'{k} exercise', evidence=self.case)
-                       for k in ('C1', 'C2', 'C3', 'C4', 'C5', 'S23', 'visual', 'coverage', 'regression')},
+                       for k in ('C1', 'C2', 'C3', 'C4', 'C5', 'R0', 'R1', 'R2', 'R3', 'R4', 'S23', 'visual', 'coverage', 'regression')},
             'implementation_blockers': [], 'acceptance_record': follow,
         }
         self.put(REPORT, json.dumps(self.packet))
@@ -143,6 +143,13 @@ Retain this history.
                     workflow='saved', recovery='retried', review='checked', variants=variants)
         self.review = dict(product_sha256=fingerprint, items={'S01': item})
         self.put(self.detail, json.dumps(self.review))
+
+    def test_stabilization_required_before_ex(self):
+        for key in ('R0', 'R1', 'R2', 'R3', 'R4'):
+            case = self.packet['checks'].pop(key)
+            self.put(REPORT, json.dumps(self.packet))
+            self.refuse('Missing Phase 11 evidence groups')
+            self.packet['checks'][key] = case
 
     def test_reconciliation_blocks_incomplete_handoff(self):
         self.review['items']['S01']['variants'].pop('ar-phone-dark')

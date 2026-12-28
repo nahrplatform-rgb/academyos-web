@@ -1,11 +1,16 @@
 'use client';
 
+import styles from './PlayerBilling.module.css';
+type Policy = { basis:string; first:string; included:number; rate:number; effective:string|null; next:number|null };
+type Close = {subscription:string;attended:number;extra:number;supplement:number};
+type Quote = { dates:string[]; base:number; extra:number; supplement:number; total:number; end:string; program:string; policy:Policy };
 import { sendProof } from '@/lib/payment-proof-client';
 
 import { useCallback, useState } from 'react';
 import { useToast } from '../ui/toast';
 
 export type DeskPlan = {
+  program_policy?: Policy | null;
   id: string;
   name: string;
   kind: 'monthly_plan' | 'session_pack' | 'one_off_fee';
@@ -26,9 +31,11 @@ export type DeskOffer = {
 };
 
 export type DeskSub = {
+  program_close?:Close; program_quote?:Quote; program_due?:number;
   id: string;
   player_id: string;
   player_name: string;
+  guardian_link_id?:string;
   self_pay_enabled: boolean;
   plan_id?: string;
   plan_name: string;
@@ -126,6 +133,8 @@ export type DeskDirectEntry = {
 };
 
 export type DeskContext = {
+  academy_today?: string;
+  programs?: {id:string;name:string}[];
   plans: DeskPlan[];
   offers: DeskOffer[];
   subscriptions: DeskSub[];
@@ -260,7 +269,7 @@ export async function subscriptionWrite<T>(subject: string, academy: string, bod
       sessionStorage.removeItem(key);
       return result;
     } catch (error) {
-      if (!saved && error instanceof Error && ['invalid','denied','conflict','setup_required'].includes(error.message)) {
+      if (!saved && error instanceof Error && ['invalid','denied','conflict','setup_required','review_required'].includes(error.message)) {
         sessionStorage.removeItem(key);
       }
       throw error;
@@ -270,11 +279,29 @@ export async function subscriptionWrite<T>(subject: string, academy: string, bod
   }
 }
 
+function ScheduledDates({quote,ar}:{quote:Quote;ar:boolean}) {
+  const end=new Date(quote.end+'T00:00:00Z');
+  const first=new Date(quote.end.slice(0,8)+'01T00:00:00Z').getUTCDay();
+  return <div className={styles.calendar}>
+    {(ar?'ح ن ث ر خ ج س':'S M T W T F S').split(' ').map((label,i)=><span key={i}>{label}</span>)}
+    {Array.from({length:end.getUTCDate()},(_,i)=>{
+      const date=quote.end.slice(0,8)+String(i+1).padStart(2,'0');
+      const index=quote.dates.indexOf(date);
+      const extra=quote.policy.basis==='scheduled' && index>=quote.policy.included;
+      const label=extra?(ar?'إضافية':'Extra'):index>=0?(ar?'مجدولة':'Scheduled'):'';
+      return <time key={date} dateTime={date} aria-label={date+' '+label}
+        style={i===0?{gridColumnStart:first+1}:undefined}
+        className={extra?styles.extra:index>=0?styles.scheduled:undefined}>{i+1}{extra?' +':''}</time>;
+    })}
+  </div>;
+}
+
 export default function OwnerBillingDeskPanel({
   subject,
   locale,
   academy,
   mode,
+  initialPlayer,
   ctx,
   onReload,
   onGoToCatalog,
@@ -283,6 +310,7 @@ export default function OwnerBillingDeskPanel({
   subject: string;
   locale: string;
   academy: string;
+  initialPlayer?: string;
   mode: 'subscriptions' | 'proofs' | 'catalog';
   ctx: DeskContext | null;
   onReload: () => Promise<void>;
@@ -294,6 +322,16 @@ export default function OwnerBillingDeskPanel({
   const { showToast } = useToast();
 
   const [busy, setBusy] = useState(false);
+
+  const [basis,setBasis]=useState('scheduled');
+  const [first,setFirst]=useState('sessions');
+  const [included,setIncluded]=useState('12');
+  const [rate,setRate]=useState('');
+  const [effective,setEffective]=useState('');
+  const [next,setNext]=useState('');
+  const [program,setProgram]=useState('');
+  const [review,setReview]=useState<{key:string;quote:Quote}|null>(null);
+  const [problem,setProblem]=useState('');
 
   // Plan form
   const [planName, setPlanName] = useState('');
@@ -309,16 +347,20 @@ export default function OwnerBillingDeskPanel({
   const [offerSibling, setOfferSibling] = useState(true);
 
   // Assign subscription form
-  const [assignPlayer, setAssignPlayer] = useState('');
+  const [adding, setAdding] = useState(false);
   const [assignPlan, setAssignPlan] = useState('');
   const [assignOffer, setAssignOffer] = useState('');
-  const [assignPayer, setAssignPayer] = useState<'guardian' | 'self'>('guardian');
-  const [assignStart, setAssignStart] = useState(() => new Date().toISOString().slice(0, 10));
+  const [payerChoice, setAssignPayer] = useState<'guardian' | 'self' | null>(null);
+  const today = ctx?.academy_today ?? new Date().toISOString().slice(0, 10);
+  const [startInput, setAssignStart] = useState<string>();
+  const assignStart = startInput ?? today;
 
   // Freeze inline
   const [freezeSubId, setFreezeSubId] = useState<string | null>(null);
-  const [freezeFrom, setFreezeFrom] = useState(() => new Date().toISOString().slice(0, 10));
-  const [freezeTo, setFreezeTo] = useState(() => new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
+  const [fromInput, setFreezeFrom] = useState<string>();
+  const freezeFrom = fromInput ?? today;
+  const [toInput, setFreezeTo] = useState<string>();
+  const freezeTo = toInput ?? new Date(Date.parse(today) + 14 * 86400000).toISOString().slice(0, 10);
   const [freezeReason, setFreezeReason] = useState('');
 
   // Quick proof submit (Owner walk-in)
@@ -345,19 +387,23 @@ export default function OwnerBillingDeskPanel({
   const graceVal = graceInput ?? String(ctx?.paymentSettings?.grace_days ?? 5);
 
   const activePlans = (ctx?.plans ?? []).filter(p => p.active);
-  const effectiveAssignPlayer = assignPlayer || ctx?.players[0]?.id || '';
+  const effectiveAssignPlayer = (ctx?.players.some(p=>p.id===initialPlayer) ? initialPlayer : '') || '';
   const effectiveAssignPlan = assignPlan || activePlans[0]?.id || '';
   const effectiveProofPlayer = proofPlayer || ctx?.players[0]?.id || '';
   const selectedPlayerObj = (ctx?.players ?? []).find(p => p.id === effectiveAssignPlayer);
 
   const toMinor = (v: string) => Math.round(Number(v) * 100);
 
+  const programPricing=planKind==='monthly_plan' && basis!=='legacy';
   const createPlan = async () => {
     const amt = toMinor(planAmount);
     if (!planName.trim() || !Number.isFinite(amt) || amt < 1) return;
     setBusy(true);
     try {
-      await deskApi(academy, {
+      if (programPricing) {
+        await subscriptionWrite(subject,academy,{action:'program_save',name:planName.trim(),amount:amt,
+          policy:{basis,first,included:Number(included),rate:toMinor(rate),effective:effective?effective+'-01':null,next:toMinor(next)}});
+      } else await deskApi(academy, {
         action: 'save_plan',
         op: crypto.randomUUID(),
         name: planName.trim(),
@@ -405,7 +451,53 @@ export default function OwnerBillingDeskPanel({
   };
 
   const selectedPlanObj = activePlans.find(p => p.id === effectiveAssignPlan);
-  const hasDuplicateActiveSub = Boolean(
+  const priced=selectedPlanObj?.program_policy;
+  const pricingName=(value:string)=>value==='scheduled'?t('Scheduled sessions','الحصص المجدولة'):
+    value==='attended'?t('Attended extras','إضافات الحضور'):t('Flat monthly','شهري ثابت');
+  const assignPayer = payerChoice ?? (selectedPlayerObj?.self_pay_enabled && !selectedPlayerObj.has_guardian_payer ? 'self' : 'guardian');
+  const missingPayer = assignPayer==='guardian' ? selectedPlayerObj?.has_guardian_payer===false : !selectedPlayerObj?.self_pay_enabled;
+  const choice={player:effectiveAssignPlayer,plan:effectiveAssignPlan,program,start:assignStart,payer:assignPayer};
+  const choiceKey=JSON.stringify(choice);
+  const quote=review?.key===choiceKey ? review.quote : null;
+  const [extras,setExtras]=useState<Close|null>(null);
+  const settleExtras=async(subscription:string)=>{
+    setBusy(true);
+    try {
+      if(extras?.subscription===subscription){
+        await subscriptionWrite(subject,academy,{action:'close_extras',subscription,quote:extras});
+        setExtras(null);
+        await onReload();
+        onStatementChange?.();
+        showToast(t('Attendance settled.','تمت تسوية الحضور.'),'success');
+      } else setExtras(await deskApi<Close>(academy,{action:'review_extras',subscription}));
+    } catch {
+      setExtras(null);
+      showToast(t('Check all attendance marks and payer approval before settling.','راجع تسجيل الحضور وصلاحية الدافع قبل التسوية.'),'error');
+    } finally {setBusy(false)}
+  };
+  const programAction=async(issue:boolean)=>{
+    setBusy(true);
+    setProblem('');
+    try {
+      if(!issue){
+        const value=await deskApi<Quote>(academy,{action:'program_preview',...choice});
+        setReview({key:choiceKey,quote:value});
+        return;
+      }
+      await subscriptionWrite(subject,academy,{action:'program_issue',...choice,quote});
+      setReview(null);
+      await onReload();
+      onStatementChange?.();
+      showToast(t('Bill issued. Open the player account to collect payment.','صدرت الفاتورة. افتح حساب اللاعب للتحصيل.'),'success');
+    } catch(error) {
+      setReview(null);
+      const code=error instanceof Error ? error.message : '';
+      setProblem(code==='conflict'?t('Already billed. Check the player account.','راجع حساب اللاعب. توجد فاتورة بالفعل.'):
+        code==='setup_required'||code==='review_required'?t('Check payer authorization and preview again.','تحقق من صلاحية الدافع ثم راجع الفاتورة.'):
+        t('Check the published roster, month and payer. Refresh before retrying.','راجع جدول اللاعب المنشور والشهر والدافع ثم حدّث الصفحة.'));
+    } finally {setBusy(false)}
+  };
+  const hasDuplicateActiveSub = Boolean(!priced &&
     effectiveAssignPlayer &&
     effectiveAssignPlan &&
     (ctx?.subscriptions ?? []).some(
@@ -576,14 +668,25 @@ export default function OwnerBillingDeskPanel({
     }
   };
 
+  const [showHistory,setShowHistory] = useState(false);
   if (mode === 'subscriptions') {
+    const expiring = (ctx?.expiringSoon ?? []).filter(item => item.player_id === effectiveAssignPlayer && !ctx?.subscriptions.some(sub=>sub.id===item.id && sub.program_quote));
+    const terms = (ctx?.subscriptions ?? []).filter(s=>s.player_id===effectiveAssignPlayer);
+    const hasUnusedSessions = (term: DeskSub) => term.sessions_total != null &&
+      term.sessions_used < term.sessions_total &&
+      (!term.ends_on || term.ends_on > today);
+    const alternatives = (term: DeskSub) => activePlans.filter(plan =>
+      !hasUnusedSessions(term) && !plan.program_policy && plan.id !== term.plan_id &&
+      !terms.some(other => other.plan_id === plan.id && ['active','frozen'].includes(other.status))
+    );
+    const visibleTerms = terms.filter(s=>showHistory || s.status!=='cancelled');
     return (
-      <section className="ao-card" style={{ marginTop: 18 }}>
+      <section style={{ display: "grid", gap: 12, minWidth: 0 }}>
         <div className="ao-card-head">
           <div>
             <h2 className="ao-card-title">{t('Subscriptions & Session Packs', 'الاشتراكات وحزم الحصص')}</h2>
             <p className="ao-subtitle">
-              {t('Assign reusable monthly plans or session packs and freeze active subscriptions.', 'فعّل الباقات الشهرية أو حزم الحصص وجمّد الاشتراكات عند الحاجة.')}
+              {t('Choose a plan. Preview the published schedule before issuing a program bill.', 'اختر الباقة وراجع الجدول المنشور قبل إصدار الفاتورة.')}
             </p>
           </div>
           {activePlans.length === 0 && (
@@ -593,28 +696,12 @@ export default function OwnerBillingDeskPanel({
           )}
         </div>
 
-        {activePlans.length > 0 && (
+        {activePlans.length > 0 && visibleTerms.length > 0 &&
+          <button type="button" className="ao-btn" aria-expanded={adding} onClick={()=>setAdding(!adding)}>
+            {adding ? t('Hide form','إخفاء النموذج') : t('+ Add plan or pack','+ إضافة باقة أو حزمة')}
+          </button>}
+        {activePlans.length > 0 && (adding || !visibleTerms.length) && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end', marginBottom: 16 }}>
-            <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-              <span>{t('Player', 'اللاعب')}</span>
-              <select
-                className="ao-input"
-                value={effectiveAssignPlayer}
-                onChange={e => {
-                  const nextId = e.target.value;
-                  setAssignPlayer(nextId);
-                  const nextPl = (ctx?.players ?? []).find(p => p.id === nextId);
-                  if (nextPl?.self_pay_enabled && !nextPl.has_guardian_payer) setAssignPayer('self');
-                  else if (nextPl && !nextPl.self_pay_enabled) setAssignPayer('guardian');
-                }}
-              >
-                {(ctx?.players ?? []).map(p => (
-                  <option key={p.id} value={p.id}>
-                    {p.display_name}{p.self_pay_enabled ? (ar ? ' (دفع ذاتي)' : ' (Self-pay)') : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
               <span>{t('Plan / Pack', 'الباقة / الحزمة')}</span>
               <select className="ao-input" value={effectiveAssignPlan} onChange={e => setAssignPlan(e.target.value)}>
@@ -635,7 +722,7 @@ export default function OwnerBillingDeskPanel({
                 </option>
               </select>
             </label>
-            {(ctx?.offers ?? []).some(o => o.active) && (
+            {!priced && (ctx?.offers ?? []).some(o => o.active) && (
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 <span>{t('Discount', 'خصم')}</span>
                 <select className="ao-input" value={assignOffer} onChange={e => setAssignOffer(e.target.value)}>
@@ -650,12 +737,35 @@ export default function OwnerBillingDeskPanel({
             )}
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
               <span>{t('Start date', 'تاريخ البدء')}</span>
-              <input className="ao-input" type="date" value={assignStart} onChange={e => setAssignStart(e.target.value)} />
+              <input className="ao-input" id="program-start" type="date" value={assignStart} onChange={e => setAssignStart(e.target.value)} />
             </label>
+            {priced ? <div className={styles.preview}>
+              <label>{t('Published program','البرنامج المنشور')}
+                <select className="ao-input" value={program} onChange={e=>setProgram(e.target.value)}>
+                  <option value="">{t('Choose program','اختر البرنامج')}</option>
+                  {ctx?.programs?.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
+              <button type="button" className="ao-btn" disabled={busy||missingPayer||!program||!effectiveAssignPlayer||!assignStart}
+                onClick={()=>void programAction(false)}>{t('Preview month','معاينة الشهر')}</button>
+              {problem && <p role="alert">{problem}</p>}
+              {quote && <div className={styles.summary}>
+                <div><small>{selectedPlayerObj?.display_name} · {assignPayer==='self'?t('Self-pay','دفع ذاتي'):t('Family bill','فاتورة الأسرة')}</small>
+                  <strong>{money(quote.total)} {t('EGP','ج.م')}</strong></div>
+                <div>{pricingName(quote.policy.basis)}
+                  <small>{quote.policy.basis==='flat'?t('No extra fees','بدون إضافات'):
+                    quote.policy.included+' '+t('included','مشمولة')}</small></div>
+                <div>{money(quote.base)} + {money(quote.supplement)}
+                  <small>{quote.dates.length} {t('scheduled','مجدولة')} · {quote.extra} {t('extra','إضافية')}</small></div>
+                <div>{assignStart} → {quote.end}<small>{t('Training on hold until paid','التدريب معلق حتى السداد')}</small></div>
+                <button type="button" disabled={busy||missingPayer} onClick={()=>void programAction(true)}>{t('Confirm and issue','تأكيد وإصدار')}</button>
+                <details><summary>{t('View scheduled dates','عرض مواعيد التدريب')}</summary><ScheduledDates quote={quote} ar={ar}/></details>
+              </div>}
+            </div> : <>
             <button
               type="button"
               className="ao-btn ao-btn-primary"
-              disabled={busy || !effectiveAssignPlayer || !effectiveAssignPlan || hasDuplicateActiveSub}
+              disabled={busy || missingPayer || !effectiveAssignPlayer || !effectiveAssignPlan || hasDuplicateActiveSub}
               onClick={() => void assignSubscription()}
             >
               {t('Assign plan', 'تفعيل الباقة')}
@@ -668,29 +778,28 @@ export default function OwnerBillingDeskPanel({
                 )}
               </p>
             )}
-            {assignPayer === 'guardian' && activePlans.find(plan => plan.id === effectiveAssignPlan)?.kind === 'monthly_plan' && (
+            {missingPayer && selectedPlayerObj && <p role="status">{t('Use Payments & history to authorize a Guardian or enable self-pay.','استخدم الدفعات والسجل لتفويض ولي أمر أو تفعيل الدفع الذاتي.')}</p>}
+            {!missingPayer && assignPayer === 'guardian' && activePlans.find(plan => plan.id === effectiveAssignPlan)?.kind === 'monthly_plan' && (
               <p>{t('Issue the monthly bill on the authorized Guardian’s account. No direct charge will be added.',
                 'أصدر الفاتورة الشهرية على حساب ولي الأمر المصرح له. لن يتم تسجيل رسوم مباشرة على اللاعب.')}</p>
             )}
+            </>}
           </div>
         )}
 
-        {(ctx?.expiringSoon ?? []).length > 0 && (
+        {expiring.length > 0 && (
           <div style={{ marginBottom: 16, padding: 12, borderRadius: 12, border: '1px solid rgba(234, 88, 12, 0.35)', background: 'rgba(255, 237, 213, 0.35)' }}>
             <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8 }}>
-              {t(`Expiring Soon (${ctx?.expiringSoon?.length ?? 0})`, `اشتراكات تنتهي قريباً (${ctx?.expiringSoon?.length ?? 0})`)}
+              {t(`Expiring Soon (${expiring.length})`, `اشتراكات تنتهي قريباً (${expiring.length})`)}
             </div>
             <div style={{ display: 'grid', gap: 6 }}>
-              {(ctx?.expiringSoon ?? []).map(ex => (
+              {expiring.map(ex => (
                 <div key={ex.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
                   <span>
                     <strong>{ex.player_name}</strong> · {ex.plan_name}
                     {ex.sessions_total ? ` (${ex.sessions_used}/${ex.sessions_total} ${t('sessions', 'حصة')})` : ex.ends_on ? ` · ${t('ends', 'ينتهي')} ${ex.ends_on}` : ''}
                   </span>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button type="button" className="ao-btn ao-btn-primary" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void manageSub(ex.id, 'renew')}>
-                      {t('Renew', 'تجديد')}
-                    </button>
                     <a
                       href={buildWhatsAppReminderUrl({
                         locale,
@@ -713,7 +822,8 @@ export default function OwnerBillingDeskPanel({
           </div>
         )}
 
-        {(ctx?.subscriptions ?? []).length === 0 ? (
+        {terms.some(s=>s.status==='cancelled') && <button type="button" className="ao-btn" aria-pressed={showHistory} onClick={()=>setShowHistory(!showHistory)}>{showHistory?t('Hide cancelled plans','إخفاء الخطط الملغاة'):t('Show cancelled plans','عرض الخطط الملغاة')}</button>}
+        {visibleTerms.length === 0 ? (
           <div className="ao-empty">
             {activePlans.length === 0
               ? t('No plans created yet. Click "+ Create your first plan" above to set up monthly plans or session packs.', 'لم تُنشأ باقات بعد. اضغط "+ إنشاء أول باقة" لإضافة اشتراكات شهرية أو حزم حصص.')
@@ -721,19 +831,41 @@ export default function OwnerBillingDeskPanel({
           </div>
         ) : (
           <div style={{ display: 'grid', gap: 8 }}>
-            {(ctx?.subscriptions ?? []).map(s => (
+            {visibleTerms.map(s => (
               <div key={s.id} style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid var(--ao-border)', fontSize: 13 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   <div>
                     <strong>{s.player_name}</strong> · {s.plan_name} ({money(s.amount_minor)})
                     <div style={{ fontSize: 12, color: 'var(--ao-muted)' }}>
-                      {s.payer_kind === 'self' ? t('Self-pay', 'دفع ذاتي') : t('Parent-paid', 'ولي الأمر')} · {s.status}
+                      {s.payer_kind === 'self' ? t('Self-pay', 'دفع ذاتي') : t('Parent-paid', 'ولي الأمر')} · {s.program_quote ? (s.program_due ? t('On hold · due ','معلق · متبقي ')+money(s.program_due):t('Paid','مدفوع')) : s.status}
                       {s.ends_on ? ` · ${t('until', 'حتى')} ${s.ends_on}` : ''}
                       {s.sessions_total ? ` · ${s.sessions_used}/${s.sessions_total} ${t('sessions', 'حصة')}` : ''}
                       {s.status === 'frozen' && s.frozen_from ? ` · ${s.frozen_from} → ${s.frozen_to}` : ''}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {s.program_quote && <button type="button" className="ao-btn" onClick={()=>{
+                      setAdding(true);
+                      setAssignPlan(s.plan_id ?? '');
+                      setAssignPayer(s.payer_kind);
+                      setProgram(s.program_quote?.program ?? '');
+                      setReview(null);
+                      setProblem('');
+                      setAssignStart('');
+                      requestAnimationFrame(() => document.getElementById('program-start')?.focus());
+                    }}>{t('Renew or return','تجديد أو عودة')}</button>}
+                    {s.program_quote ? <details><summary>{t('Monthly breakdown','تفاصيل الشهر')}</summary>
+                      {money(s.program_quote.base)} + {money(s.program_quote.supplement)} · {s.program_quote.extra} {t('extra','إضافية')}
+                      <p>{s.program_quote.dates.join(' · ')}</p>
+                      {s.program_quote.policy.basis==='attended' && <p>
+                        {s.program_close ? t('Extra charges posted','رسوم إضافية مسجلة')+' · '+money(s.program_close.supplement) :
+                          <button type="button" className="ao-btn" disabled={busy} onClick={()=>void settleExtras(s.id)}>
+                            {extras?.subscription===s.id ? t('Confirm extras','تأكيد الإضافات')+' · '+extras.extra+' · '+money(extras.supplement)
+                              : t('Review extras after final attendance','مراجعة الإضافات بعد آخر حصة')}
+                          </button>}
+                      </p>}
+                      <small>{t('To renew or return, preview a new start date above.','للتجديد أو العودة اختر تاريخ بداية جديد أعلاه.')}</small>
+                    </details> : <>
                     {s.status !== 'cancelled' && (
                       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: 'var(--ao-muted)', cursor: 'pointer' }}>
                         <input
@@ -745,18 +877,24 @@ export default function OwnerBillingDeskPanel({
                         <span>{t('Auto-renew', 'تجديد تلقائي')}</span>
                       </label>
                     )}
-                    <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void manageSub(s.id, 'renew')}>
-                      {t('Renew', 'تجديد')}
-                    </button>
-                    {activePlans.length > 1 && s.status !== 'cancelled' && (
+                    {s.status === 'active' && hasUnusedSessions(s) && (
+                      <small>{t('Use the remaining sessions before renewing or changing plans.', 'استخدم الحصص المتبقية قبل التجديد أو تغيير الباقة.')}</small>
+                    )}
+                    {s.status !== 'cancelled' && (
+                      <button type="button" className="ao-btn" disabled={busy || hasUnusedSessions(s) || s.status==='frozen' || s.plan_kind==='one_off_fee' || Boolean(s.plan_kind==='monthly_plan' && s.ends_on && s.ends_on>today)} onClick={() => void manageSub(s.id, 'renew')}>
+                        {t('Renew', 'تجديد')}
+                      </button>
+                    )}
+                    {s.status === 'active' && alternatives(s).length > 0 && (
                       <button
                         type="button"
                         className="ao-btn"
                         style={{ padding: '4px 10px', fontSize: 12 }}
                         disabled={busy}
                         onClick={() => {
+                          setFreezeSubId(null);
                           setChangePlanSubId(changePlanSubId === s.id ? null : s.id);
-                          setChangePlanId(activePlans.find(p => p.id !== s.plan_id)?.id ?? activePlans[0]?.id ?? '');
+                          setChangePlanId(alternatives(s)[0]?.id ?? '');
                         }}
                       >
                         {t('Change plan', 'تغيير الباقة')}
@@ -767,23 +905,29 @@ export default function OwnerBillingDeskPanel({
                         {t('Resume', 'استئناف')}
                       </button>
                     ) : s.status === 'active' ? (
-                      <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => setFreezeSubId(s.id)}>
+                      <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => {setChangePlanSubId(null); setFreezeReason(''); setFreezeSubId(s.id)}}>
                         {t('Freeze', 'تجميد')}
                       </button>
                     ) : null}
                     {s.status !== 'cancelled' && (
-                      <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => void manageSub(s.id, 'cancel')}>
+                      <button type="button" className="ao-btn" style={{ padding: '4px 10px', fontSize: 12 }} disabled={busy} onClick={() => {
+                        const stop = s.payer_kind === 'guardian' && s.plan_kind === 'monthly_plan';
+                        if (window.confirm(s.plan_name + ' — ' + (stop
+                          ? t('Stop renewal and keep the current period?', 'إيقاف التجديد مع الاحتفاظ بالفترة الحالية؟')
+                          : t('Cancel this subscription? Posted charges will remain.', 'إلغاء الاشتراك؟ ستبقى الرسوم المسجلة.')))) void manageSub(s.id, 'cancel');
+                      }}>
                         {s.payer_kind === 'guardian' && s.plan_kind === 'monthly_plan'
                           ? t('Stop renewal', 'إيقاف التجديد')
                           : t('Cancel', 'إلغاء')}
                       </button>
                     )}
+                    </>}
                   </div>
                 </div>
-                {changePlanSubId === s.id && (
+                {changePlanSubId === s.id && s.status === 'active' && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
                     <select className="ao-input" value={changePlanId} onChange={e => setChangePlanId(e.target.value)}>
-                      {activePlans.map(p => (
+                      {alternatives(s).map(p => (
                         <option key={p.id} value={p.id}>
                           {p.name} ({money(p.amount)})
                         </option>
@@ -792,21 +936,23 @@ export default function OwnerBillingDeskPanel({
                     <button
                       type="button"
                       className="ao-btn ao-btn-primary"
-                      disabled={busy || !changePlanId}
+                      disabled={busy || !alternatives(s).some(plan => plan.id === changePlanId)}
                       onClick={() => void manageSub(s.id, 'change_plan', { plan: changePlanId })}
                     >
                       {t('Save plan', 'حفظ الباقة')}
                     </button>
                   </div>
                 )}
-                {freezeSubId === s.id && (
+                {freezeSubId === s.id && s.status === 'active' && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
-                    <input className="ao-input" type="date" value={freezeFrom} onChange={e => setFreezeFrom(e.target.value)} />
-                    <input className="ao-input" type="date" value={freezeTo} onChange={e => setFreezeTo(e.target.value)} />
-                    <input className="ao-input" placeholder={t('Reason (e.g. Exams)', 'السبب (مثال: امتحانات)')} value={freezeReason} onChange={e => setFreezeReason(e.target.value)} />
-                    <button type="button" className="ao-btn ao-btn-primary" disabled={busy} onClick={() => void toggleFreeze(s, true)}>
+                    <label>{t('Freeze from','تجميد من')}<input className="ao-input" type="date" value={freezeFrom} onChange={e => setFreezeFrom(e.target.value)} /></label>
+                    <label>{t('Freeze through','تجميد حتى')}<input className="ao-input" type="date" value={freezeTo} onChange={e => setFreezeTo(e.target.value)} /></label>
+                    <label>{t('Reason','السبب')}<input className="ao-input" maxLength={240} placeholder={t('Reason (e.g. Exams)', 'السبب (مثال: امتحانات)')} value={freezeReason} onChange={e => setFreezeReason(e.target.value)} /></label>
+                    <button type="button" className="ao-btn ao-btn-primary" disabled={busy || !freezeFrom || !freezeTo || freezeFrom > freezeTo} onClick={() => void toggleFreeze(s, true)}>
                       {t('Confirm freeze', 'تأكيد التجميد')}
                     </button>
+                    <button type="button" className="ao-btn" onClick={()=>{setFreezeSubId(null);setFreezeReason('')}}>{t('Discard freeze','تجاهل التجميد')}</button>
+                    {freezeFrom > freezeTo && <span role="alert">{t('End date must follow the start date.','تاريخ النهاية يسبق البداية.')}</span>}
                   </div>
                 )}
               </div>
@@ -1031,7 +1177,7 @@ export default function OwnerBillingDeskPanel({
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', alignItems:'start', gap: 16 }}>
       <section className="ao-card" style={{ display: 'grid', gap: 12 }}>
         <div>
           <h2 className="ao-card-title">{t('Plans, Session Packs & One-Off Fees', 'الباقات وحزم الحصص والرسوم')}</h2>
@@ -1044,11 +1190,29 @@ export default function OwnerBillingDeskPanel({
             <option value="session_pack">{t('Session pack', 'حزمة حصص')}</option>
             <option value="one_off_fee">{t('One-off fee', 'رسوم لمرة واحدة')}</option>
           </select>
-          <input className="ao-input" style={{ width: 100 }} type="number" step="0.01" placeholder="600" value={planAmount} onChange={e => setPlanAmount(e.target.value)} />
+          <input className="ao-input" style={{ width: 100 }} type="number" step="0.01" aria-label={t('Plan price','سعر الباقة')} placeholder="600" value={planAmount} onChange={e => setPlanAmount(e.target.value)} />
+          {planKind==='monthly_plan' && <div className={styles.settings}>
+            <label>{t('Pricing','طريقة الحساب')}<select className="ao-input" value={basis} onChange={e=>setBasis(e.target.value)}>
+              <option value="scheduled">{t('Scheduled sessions','الحصص المجدولة')}</option>
+              <option value="flat">{t('Flat monthly','شهري ثابت')}</option>
+              <option value="attended">{t('Attended extras','إضافات الحضور')}</option>
+              <option value="legacy">{t('Existing monthly rules','القواعد الشهرية السابقة')}</option>
+            </select></label>
+            {programPricing && <>
+              <label>{t('Included sessions','الحصص المشمولة')}<input className="ao-input" type="number" min="1" max="500" value={included} onChange={e=>setIncluded(e.target.value)}/></label>
+              {basis!=='flat' && <label>{t('Extra price · blank for automatic','سعر الإضافة · فارغ للتلقائي')}<input className="ao-input" type="number" min="0" step=".01" value={rate} onChange={e=>setRate(e.target.value)}/></label>}
+              <label>{t('First month','أول شهر')}<select className="ao-input" value={first} onChange={e=>setFirst(e.target.value)}>
+                <option value="sessions">{t('Remaining sessions','الحصص المتبقية')}</option>
+                <option value="days">{t('Remaining days','الأيام المتبقية')}</option>
+              </select></label>
+              <label>{t('Price change month','شهر تغيير السعر')}<input type="month" className="ao-input" value={effective} onChange={e=>setEffective(e.target.value)}/></label>
+              {effective && <label>{t('New monthly price','السعر الجديد')}<input className="ao-input" type="number" min=".01" step=".01" value={next} onChange={e=>setNext(e.target.value)}/></label>}
+            </>}
+          </div>}
           {planKind === 'session_pack' && (
             <input className="ao-input" style={{ width: 75 }} type="number" min={1} max={500} value={planSessions} onChange={e => setPlanSessions(e.target.value)} />
           )}
-          <button type="button" className="ao-btn ao-btn-primary" disabled={busy || !planName.trim() || !planAmount} onClick={() => void createPlan()}>
+          <button type="button" className="ao-btn ao-btn-primary" disabled={busy || !planName.trim() || !planAmount || (programPricing && (!Number(included) || (effective!=="" && !Number(next))))} onClick={() => void createPlan()}>
             {t('Add plan', 'إضافة')}
           </button>
         </div>
@@ -1058,7 +1222,13 @@ export default function OwnerBillingDeskPanel({
           <div style={{ display: 'grid', gap: 8 }}>
             {(ctx?.plans ?? []).map(p => (
               <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--ao-border)' }}>
-                <span><strong>{p.name}</strong> · {p.kind}{p.session_count ? ` (${p.session_count})` : ''}</span>
+                <span><strong>{p.name}</strong> · {p.program_policy ? pricingName(p.program_policy.basis) :
+                  p.kind==='session_pack'?t('Session pack','حزمة حصص'):p.kind==='monthly_plan'?t('Monthly plan','شهري'):t('One-off fee','رسم واحد')}
+                  {p.program_policy && <small style={{display:'block'}}>
+                    {p.program_policy.basis!=='flat' && p.program_policy.included+' '+t('included','مشمولة')+' · '}
+                    {p.program_policy.first==='days'?t('First month by day','الشهر الأول بالأيام'):t('First month by session','الشهر الأول بالحصص')}
+                    {p.program_policy.effective && ' · '+p.program_policy.effective+' → '+money(p.program_policy.next ?? 0)}
+                  </small>}{p.session_count ? ` (${p.session_count})` : ''}</span>
                 <strong>{money(p.amount)}</strong>
               </div>
             ))}

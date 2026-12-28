@@ -107,11 +107,32 @@ export default function OwnerCalendarOpsDrawers({
   const [exFacility, setExFacility] = useState('');
   const [exTrainer, setExTrainer] = useState('');
   const [exProgram, setExProgram] = useState('');
-  const [exDay, setExDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const [initialExDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const [exDay, setExDay] = useState(initialExDay);
   const [exStart, setExStart] = useState('17:00');
   const [exEnd, setExEnd] = useState('18:30');
   const [exNotes, setExNotes] = useState('');
   const [exPayable, setExPayable] = useState(true);
+
+  const defaultBranch = ctx?.branches[0]?.id || '';
+  const branchDirty = Boolean(branchName || branchAddress || branchPhone ||
+    (facBranch && facBranch !== defaultBranch) || facName || facSport || facCap !== '20');
+  const extraDirty = Boolean(exTitle || exKind !== 'makeup' ||
+    (exBranch && exBranch !== defaultBranch) || exFacility || exTrainer || exProgram ||
+    exDay !== initialExDay || exStart !== '17:00' || exEnd !== '18:30' ||
+    exNotes || !exPayable);
+  const discardBranches = () => {
+    setBranchName(''); setBranchAddress(''); setBranchPhone('');
+    setFacBranch(''); setFacName(''); setFacSport(''); setFacCap('20');
+    onClose();
+  };
+  const discardExtra = () => {
+    setExTitle(''); setExKind('makeup'); setExBranch(''); setExFacility('');
+    setExTrainer(''); setExProgram(''); setExDay(initialExDay);
+    setExStart('17:00'); setExEnd('18:30'); setExNotes(''); setExPayable(true);
+    setConflictMsg('');
+    onClose();
+  };
 
   const reload = useCallback(async () => {
     try {
@@ -179,6 +200,8 @@ export default function OwnerCalendarOpsDrawers({
       });
       setFacName('');
       setFacSport('');
+      setFacBranch('');
+      setFacCap('20');
       await reload();
       showToast(t('Pitch / facility saved.', 'تم حفظ الملعب / الصالة.'), 'success');
     } catch {
@@ -239,7 +262,7 @@ export default function OwnerCalendarOpsDrawers({
           : t('Extra session scheduled.', 'تمت جدولة الحصة الإضافية.'),
         'success',
       );
-      onClose();
+      discardExtra();
     } catch {
       showToast(t('Could not schedule extra session. Check start/end times.', 'تعذر جدولة الحصة. تحقق من وقت البداية والنهاية.'), 'error');
     } finally {
@@ -285,7 +308,8 @@ export default function OwnerCalendarOpsDrawers({
       {/* Branches & Pitches Drawer */}
       <OwnerDrawer
         open={openDrawer === 'branches'}
-        onClose={onClose}
+        dirty={branchDirty}
+        onClose={discardBranches}
         locale={locale}
         title={t('Branches & Pitches', 'الفروع والملاعب')}
         subtitle={t('Add locations and pitches/courts for double-booking protection.', 'أضف الفروع والملاعب لمنع تعارض الحجوزات.')}
@@ -353,7 +377,8 @@ export default function OwnerCalendarOpsDrawers({
       {/* Extra / Makeup Session Drawer */}
       <OwnerDrawer
         open={openDrawer === 'extra'}
-        onClose={() => { setConflictMsg(''); onClose(); }}
+        dirty={extraDirty}
+        onClose={discardExtra}
         locale={locale}
         title={t('Schedule Extra / Makeup Session', 'جدولة حصة إضافية / تعويضية')}
         subtitle={t('Protected against pitch & coach double-booking.', 'محمية تلقائياً ضد تعارض الملعب والمدرب.')}

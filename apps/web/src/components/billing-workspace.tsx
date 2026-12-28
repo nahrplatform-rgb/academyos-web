@@ -2071,6 +2071,8 @@ function Billing({
         )}
         {family && (
           <GuardianPaymentProofPanel
+            key={link}
+            subject={subject}
             locale={locale}
             academy={academy}
             playerId={ledger?.player}

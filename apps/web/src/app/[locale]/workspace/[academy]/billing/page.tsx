@@ -19,7 +19,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ locale: string; academy: string }>;
-  searchParams: Promise<{ section?: string }>;
+  searchParams: Promise<{ player?: string; section?: string }>;
 }) {
   await auth.protect();
   const p = await params;
@@ -29,5 +29,5 @@ export default async function Page({
   const section = ['fees', 'bills', 'receipts', 'corrections', 'reconcile'].includes(query.section ?? '')
     ? (query.section as 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile')
     : 'fees';
-  return <OwnerBillingApp {...p} section={section} />;
+  return <OwnerBillingApp {...p} initialPlayer={query.player && uuidPattern.test(query.player) ? query.player : undefined} section={section} />;
 }

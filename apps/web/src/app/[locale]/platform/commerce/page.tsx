@@ -27,6 +27,7 @@ export default async function Page({ params, searchParams }: {
     ? returnSection === 'academies' && view !== 'billing' ? 'summary' : 'billing'
     : undefined;
   const initialCatalogKind = catalogKind === 'addon' || catalogKind === 'plan' ? catalogKind : undefined;
-  return <PlatformPortalApp locale={locale} initialAcademy={academy} initialInvoice={invoice}
+  return <PlatformPortalApp locale={locale} initialAcademy={typeof academy === 'string' ? academy : undefined}
+    initialInvoice={typeof invoice === 'string' ? invoice : undefined}
     initialSelectedMode={initialSelectedMode} initialCatalogKind={initialCatalogKind} returnSection={returnSection} serverSubject={userId} />;
 }

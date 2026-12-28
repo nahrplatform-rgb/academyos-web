@@ -445,7 +445,7 @@ export function useApexAppearance(subject: string | null, open: boolean) {
   };
 
   return {
-    appearance: getClientSnapshot().activeAppearance,
+    appearance: snapshot.activeAppearance,
     sync: snapshot.sync,
     storageFailed: snapshot.storageFailed,
     retryAccount: store.readAccount,

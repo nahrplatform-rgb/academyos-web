@@ -7,14 +7,27 @@
 | Phase | 11 |
 | State | in progress |
 | S23 | deferred |
-| Step | 11.7 · Academy Owner UI/UX Refinement & Verification |
-| Next action | Run signed-in EN/AR RTL, Light/Dark, and Mobile/Desktop visual verification on `localhost:3000` for the completed Academy Owner portal (`0b7ef529`), then proceed to Trainer & Guardian portal rebuilds before Phase 11.8 handoff to EX-26. |
+| Step | 11.7 · Platform Owner P02 · R0–R4 open |
+| Next action | P02 — replay Platform Owner admission from synthetic appointment through acceptance and workspace selection. Verify delivery states, safe retry, expiry, revoke and the correct selected role after reload. [P01 local evidence](evidence/owner-intake.md#p01-arabic-phone-and-themes). Hold Wave 3. |
 | Branch | main |
-| Base HEAD | 0b7ef529 |
+| Base HEAD | 4c8ba87e220cf97e77b2f43000b7d062eb31beaf |
 | EX context | EX-26 / MP-B11 |
-| Product SHA256 | 0569a05b42d0079936be238fafeec751565b69b1dddb9ed04c20237efe43a188 |
+| Product SHA256 | dea1ac1c652761acf7b384941fe50d2a26db6bb8a9f6c68e942f33996936b7b5 |
 | Manifest SHA256 | b2f2b48247e3244f11f8d2184b81f05921c0ce53d39914b76906114ebf44d195 |
 | Experience-review manifest SHA256 | 8e5ec9a6a36a69c6f68a29709f14e38271427f04ec1becc68e77693155034b7b |
+
+## Owner-first handoff
+
+Follow [Owner-first stabilization](../06-delivery/STABILIZATION.md). P01 remains unverified. The inventory includes the interrupted register CSS change without sign-off. Preserve it for A06. The following previous handoff is retained as evidence and parallel dependencies only.
+
+R0 — obtain fresh sanitized staging function definitions through the existing authorized read-only AcademyOS connection when available. The configured Supabase CLI has no linked project and no AcademyOS project reference, so do not link it to an unrelated project. The local source/caller/gateway review of five prior staging differences remains the only comparison and cannot verify hosted function bodies or runtime. Continue local EX-26 reconciliation while access is unavailable. Do not repair hosted history. C1–C5 passed locally with signed synthetic records, strict browser-error assertions, light/dark EN desktop plus AR phone coverage, and a reduced-motion check. The hydration mismatch was fixed in `useApexAppearance`; detailed evidence is linked below. EX-26 reports/privacy, disposable PostgreSQL replay, direct-entry/session-pack recovery and a 26-check EN/AR connected family journey were rechecked locally. Guardian subscription cancellation retains the tested current term and stops renewal. Owner-shell personalization, post-end expiry and other R1 financial cases remain open. Hosted and Owner acceptance remain separate. See [latest stabilization evidence](evidence/stabilization-2026-12-26.md#r1-guardian-cancellation-current-term-assertion-26-december). R0–R4 remain open. Hold Wave 3.
+
+## Stabilization intake · R0 open
+
+[Local progress and remaining checks](evidence/stabilization-2026-12-26.md) · R1–R4 partial.
+
+[Current order and acceptance](../06-delivery/STABILIZATION.md) overrides historical next steps below. Source inventory refreshed at 4c8ba87e. Preserve 90 unstaged and two untracked evidence entries at intake. R1–R4 remain unverified. EX-26 already has implementation. Reported staging migrations need independent confirmation. Prior local results include 20 focused passes, navigation mismatch, Players/Staff lint failures and stale working-day proof. S23 deferral covers wider rollups only. Verify authorized loaded indicators under the December 23 decision. No release or acceptance inferred.
+
 
 ## 25 December 2026 · Academy Owner Deep Refinement, 4-Stage Program Workflow & All-in-One Players (`ee85c9d8` → `0b7ef529`)
 

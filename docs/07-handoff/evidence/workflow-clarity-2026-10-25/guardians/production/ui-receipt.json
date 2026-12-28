@@ -20,11 +20,14 @@
     "exact-recipient inspection Back restores focus without a server action in EN/AR at 1440x1000 and 390x844",
     "selected player and branch, required email, and disabled review action checked in EN/AR at desktop and phone widths",
     "exact-recipient 403 removes private and masked rows; EN/AR desktop/phone retry restores only the masked list",
+    "exact-recipient 401 clears stale context and private rows; EN/AR desktop/phone retry restores only the masked list",
+    "exact-recipient 503 preserves the authorized player context and hides private rows; EN/AR desktop/phone retry restores only the masked list",
     "exact-recipient 500 removes private and masked rows; EN/AR desktop/phone retry restores only the masked list",
     "exact-recipient network failure removes private and masked rows; EN/AR desktop/phone retry restores only the masked list",
     "Owner invitation-list network failure hides stale recipient rows until authorized retry in EN/AR desktop/phone",
     "fragment removed once in StrictMode",
-    "signed-out EN/AR invitation handoff and provider return destinations",
+    "signed-out EN/AR invitation art and task layout, same-locale provider return, and account-access boundary at desktop and phone widths",
+    "EN/AR invitation review Back, Escape and Back to review restore trigger focus at 1440/390 without server requests",
     "localized exchange failure without player access",
     "Owner 503 masks rows until successful EN/AR retry",
     "Owner 401 denies stale rows and restores only after successful EN/AR retry",
@@ -37,6 +40,9 @@
     "denial clears player",
     "identity switch clears private projection",
     "opaque operation-only session storage"
+  ],
+  "unverifiedCases": [
+    "Historical non-owner closeInspector route-push branch; no current reachable non-owner selected-inspector state"
   ],
   "scope": "Actual React/shared controls; synthetic session and transport. Separate SQL tests enforce actual policy."
 }

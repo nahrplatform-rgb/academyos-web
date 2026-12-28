@@ -153,3 +153,18 @@ describe('Wave 1 Billing Desk Validators & Gateway', () => {
     assert.equal(dir.rpc, 'b21_direct_entry_v1');
   });
 });
+
+it('direct recovery wraps the original UUID and requires an explicit cancellation choice', () => {
+  const academy = '10000000-0000-4000-8000-000000000001';
+  const op = '10000000-0000-4000-8000-000000000002';
+  const player = '10000000-0000-4000-8000-000000000003';
+  assert.deepEqual(
+    billingDeskRequest({ academy, action: 'direct_operation', op, cancel: false }),
+    { rpc: 'b21_direct_operation_v1', args: { a: academy, op, p_cancel: false }, mutating: false },
+  );
+  assert.equal(billingDeskRequest({ academy, action: 'direct_operation', op, cancel: true }).mutating, true);
+  assert.throws(() => billingDeskRequest({ academy, action: 'direct_operation', op }));
+  const request = billingDeskRequest({ academy, action: 'direct_entry_checked', op, player, kind: 'receipt', amount: 100000 });
+  assert.equal(request.rpc, 'b21_direct_entry_v2');
+  assert.equal(request.args.op, op);
+});

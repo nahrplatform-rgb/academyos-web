@@ -89,7 +89,7 @@ Product value for this batch:
 
 ### Ready development action
 
-EX-26 local checkpoint passed and staging migration applied. Close Staff & Programs editability gaps, then advance to EX-27 (MP-B12).
+Complete R0–R4 under docs/06-delivery/STABILIZATION.md and verified Apex 11.8 first. Reconcile existing EX-26 reports and privacy evidence before EX-27. Reuse verified Staff and Programs work.
 
 ### Separate release follow-up
 

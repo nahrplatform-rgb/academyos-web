@@ -24,12 +24,13 @@ ROUTES = {
     'e14_context_v1', 'e14_queue_v1', 'e14_detail_v1', 'e14_command_v1', 'e14_operation_v1',
     'p5_read_v1', 'p5_list_v1', 'q6_review_v2', 'q6_save_v2', 'q6_operation_v1', 'm1_context_v1',
     's8_owner_dates_v1', 's8_jobs_v1', 's8_read_v1', 's8_create_v1',
-    's8_change_v1', 's8_operation_v1',
+    's8_change_v1', 's8_operation_v1', 's8_roster_v1', 'r7_list_v1', 'r7_read_v1', 'r7_create_v1', 'r7_change_v1', 'r7_operation_v1', 'q6_candidates_v1',
 }
 
 
-BILLING_ROUTES = {'f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
-                  'f21_command_v1','f21_operation_v1','f21_statement_v1',
+BILLING_ROUTES = {'b21_manage_subscription_v1','b21_freeze_subscription_v1','q13_card_v1','g3_owner_list_v1','b21_program_v1','b21_save_plan_v1','b21_assign_subscription_v1','b21_desk_context_v1','b21_set_self_pay_v1','b21_direct_entry_v2','b21_direct_operation_v1',
+                  'b21_guardian_proofs_v1','b21_submit_proof_v1','b21_review_proof_v1','f21_players_v1','f21_payers_v1','f21_grants_v1','f21_preview_v1',
+                  'b21_direct_report_v1','f21_command_v1','f21_operation_v1','f21_statement_v1',
                   'f21_generation_preview_v1','f21_generation_read_v1',
                   'f21_generation_start_v1','f21_generation_process_v1'}
 COMMERCE_ROUTES = {'x_appearance_get_v1','x_appearance_save_v1','x30_commercial_audit', 'x23_context_v1', 'x23_command_v1', 'x23_operation_v1',
@@ -46,6 +47,8 @@ SUPPORT_ROUTES = {'support_list_tickets_v1', 'support_list_messages_v1', 'suppor
                   'support_reply_v1', 'support_resolve_v1', 'support_reopen_v1', 'support_operation_v1'}
 
 FAMILY_ROUTES = {
+    'p5_preview_v1','p5_create_v1','p5_step_v1','p5_waitlist_list_v1',
+    'r7_list_v1',
     'a10_operation_v1', 'i2_people_v1', 'i2_candidates_v1', 'i2_profile_v1', 'i2_register_v1', 'i2_operation_v1',
     'g3_command_v1', 'g3_invitation_v1', 'g3_operation_v1',
     'x15_trainer_home_v1', 'x15_trainer_calendar_v1', 'x15_guardian_home_v1',
@@ -97,6 +100,32 @@ def family_day(test):
     duplicate = test.person(academy, branch, 'Fictional player outside the assignment')
     return dict(academy=academy, branch=branch, child=child, link=link, siblingLink=sibling_link, **scope,
                 unrostered=duplicate, day=day, staff=staff)
+
+
+def swimming(t, family, later=False, draft=False, program=None):
+    a,x,staff=family['academy'],family['child'],family['staff']
+    def uid(): return str(uuid.uuid4())
+    first='2027-12-01' if later else '2027-07-01'
+    last=first[:8]+'31'
+    weekdays=[3,4,5] if later else [4,5,6]
+    mask='{'+','.join(map(str,weekdays))+'}'
+    d=t.definition()
+    d.update(name='Winter swim' if later else 'Swimming',rules=[dict(day=n,start='18:00',end='19:00') for n in weekdays])
+    d['from']=first
+    d['to']=last
+    p=dict(id=str(uuid.UUID(program))) if program else t.ready(a,d)
+    dates=json.loads(t.sql(f"select json_agg(local_date order by local_date)from academy.training_dates where program_id='{p['id']}'"))
+    assert len(dates)==15,dates
+    if draft or not program:
+        for day in dates:assert json.loads(t.plan(a,p,day=day,capacity=3,trainer=staff,add=[] if draft else [x]))['version']==1
+    if draft:return dict(program=p['id'],dates=dates)
+    if not program:
+        j=json.loads(t.sql(f"select public.s8_create_v1('{a}','{p['id']}','{uid()}','publish','{first}','{last}','{mask}')",'user_owner'))
+        out=t.mutate(a,t.prepare_pub(a,j),'activate');assert out.get('state')=='committed',out
+    events=json.loads(t.sql(f"select json_agg(event_id order by day desc) from academy.publication_heads where program_id='{p['id']}'"))
+    assert len(events)==15
+    for e in events:assert json.loads(t.sql(f"select public.s8_roster_v1('{a}','{e}')",'user_trainer'))['players'][0]['id']==x
+    return dict(program=p['id'],event=events[0],events=events,dates=dates)
 
 
 def compensation_day(test):
@@ -217,7 +246,7 @@ def rpc(test, command):
         if name == 's8_create_v1' and key == 'weekdays':
             assert all(isinstance(day, int) and 0 <= day <= 6 for day in value)
             encoded = literal('{' + ','.join(map(str, value)) + '}') + '::integer[]'
-        elif name in ('q6_review_v2', 'q6_save_v2') and key in ('add_ids', 'remove_ids'):
+        elif name in ('q6_review_v2', 'q6_save_v2', 'r7_change_v1') and key in ('add_ids', 'remove_ids'):
             encoded = literal('{' + ','.join(str(uuid.UUID(item)) for item in value) + '}') + '::uuid[]'
         else:
             encoded = 'null' if value is None else literal(json.dumps(value)) + '::jsonb' if isinstance(value, (dict, list)) else literal(value)
@@ -256,6 +285,14 @@ if __name__ == '__main__':
             if '--billing' in sys.argv:
                 generation, = (ROOT / 'supabase/migrations').glob('*_ex21_family_bill_generation.sql')
                 Boundary.sql(generation.read_text())
+                migrations = ROOT / 'supabase/migrations'
+                Boundary.sql((migrations / '20261225150000_staff_and_programs_editability.sql').read_text())
+                for path in sorted(migrations.glob('*_wave1*.sql')):
+                    Boundary.sql(path.read_text())
+                for suffix in ('stabilization_aging', 'r1_direct_entry_recovery', 'r1_session_pack_attendance', 'r1_payment_proof_recovery',
+                               'stabilization_direct_report','r1_subscription_recovery','player_program_billing'):
+                    path, = migrations.glob(f'*_{suffix}.sql')
+                    Boundary.sql(path.read_text())
         if '--compensation' in sys.argv or '--commerce' in sys.argv:
             migration, = (ROOT / 'supabase/migrations').glob('*_ex22_trainer_compensation.sql')
             Boundary.sql(migration.read_text())
@@ -415,11 +452,20 @@ if __name__ == '__main__':
                              f"{literal(period_start)},{literal(period_end)},{literal(due)},{literal(grace_end)},'user_platform');"
                              "insert into academy.platform_invoices(id,academy_id,subscription_id,amount,issued_on,due_on,period_start,period_end,created_by) "
                              f"values({literal(invoice)},{literal(academy)},{literal(subscription)},100000,{literal(period_start)},"
-                             f"{literal(due)},{literal(period_start)},{literal(period_end)},'user_platform');"
-                             "insert into academy.platform_claims(id,academy_id,invoice_id,amount,reference,state,version,submitted_on,submitted_by) "
-                             f"values({literal(claim)},{literal(academy)},{literal(invoice)},100000,'Synthetic fixture reference','pending',1,{literal(today)},'user_owner')")
+                             f"{literal(due)},{literal(period_start)},{literal(period_end)},'user_platform');")
+                    if not command.get('noClaim'):
+                        test.sql("insert into academy.platform_claims(id,academy_id,invoice_id,amount,reference,state,version,submitted_on,submitted_by) "
+                                 f"values({literal(claim)},{literal(academy)},{literal(invoice)},100000,'Synthetic fixture reference','pending',1,{literal(today)},'user_owner')")
                     value = {'academy': academy, 'name': name, 'invoice': invoice, 'claim': claim,
                              'amount': 100000, 'due': due.isoformat(), 'submitted': today.isoformat()}
+                elif command['action'] == 'commerce_seed_historical_claim' and '--commerce' in sys.argv:
+                    academy = literal(uuid.UUID(command['academy']))
+                    invoice = literal(uuid.UUID(command['invoice']))
+                    value = test.sql(
+                        "insert into academy.platform_claims(academy_id,invoice_id,amount,reference,state,version,submitted_on,submitted_by) "
+                        f"select academy_id,id,amount,'Synthetic historical transfer','pending',1,academy.x23_local_day(academy_id),'user_owner' "
+                        f"from academy.platform_invoices where academy_id={academy} and id={invoice} returning id")
+                    assert value
                 elif command['action'] == 'commerce_seed_covered' and '--commerce' in sys.argv:
                     # A separate active-coverage row keeps the portfolio comparison
                     # distinct from the due invoice and pending-claim attention row.
@@ -537,11 +583,22 @@ if __name__ == '__main__':
                     test.sql("update academy.memberships m set status='suspended' from academy.identities i "
                              f"where i.id=m.identity_id and i.clerk_subject='user_trainer' and m.academy_id={academy} and m.role='trainer'")
                     value = True
+                elif command['action'] == 'swimming' and '--billing' in sys.argv:
+                    value = swimming(test,data['familyDays'][command['index']],command.get('later',False),command.get('draft',False),command.get('program'))
+                elif command['action'] == 'swim_mark' and '--billing' in sys.argv:
+                    family=data['familyDays'][command['index']]
+                    event=str(uuid.UUID(command['event']))
+                    test.retime(event)
+                    try:
+                        value=test.mark(family['academy'],event,family['child'])
+                    except AssertionError as failure:
+                        if 'Training on hold' not in str(failure): raise
+                        value='Training on hold'
                 elif command['action'] == 'billing_audit' and '--billing' in sys.argv:
                     link = literal(uuid.UUID(command['link']))
                     academy = literal(uuid.UUID(command['academy']))
                     value = json.loads(test.sql(
-                        "select json_build_object('entries',coalesce((select json_agg(json_build_object('id',id,'kind',kind,'amount',amount,'bill',bill,'source',source) order by seq) from academy.billing_entries where link=" + link + "),'[]'::json),'receiptAudits',(select count(*) from academy.audit_events where action='billing.receipt' and academy_id=" + academy + "))"))
+                        "select json_build_object('entries',coalesce((select json_agg(json_build_object('id',id,'kind',kind,'amount',amount,'bill',bill,'source',source) order by seq) from academy.billing_entries where link=" + link + "),'[]'::json),'proofAudits',(select count(*) from academy.audit_events where action='billing.payment_proof_approved' and academy_id=" + academy + "),'receiptAudits',(select count(*) from academy.audit_events where action='billing.receipt' and academy_id=" + academy + "))"))
                 elif command['action'] == 'family_link_access' and '--family-day' in sys.argv:
                     link_id = str(uuid.UUID(command['link']))
                     exists = test.sql(f"select count(*) from academy.guardian_links where id={literal(link_id)}")
@@ -573,6 +630,18 @@ if __name__ == '__main__':
                         f"(select count(*) from academy.development_submissions where assessment_id={assessment}),"
                         "'currentPublication',"
                         f"(select publication_id from academy.development_assessments where id={assessment}))"))
+                elif command['action'] == 'guard_seed':
+                    academy = data['academy']
+                    program = data['program']
+                    first = test.sql(f"select min(day) from academy.publication_heads where program_id={literal(program)}")
+                    last = test.sql(f"select min(local_date) from academy.training_dates where program_id={literal(program)} and local_date>{literal(first)}::date+1")
+                    trainer = test.sql(f"select trainer_id from academy.publication_events where program_id={literal(program)} limit 1")
+                    player = test.sql(f"select id from academy.players where academy_id={literal(academy)} limit 1")
+                    for offset in (3,4):
+                        day = str(datetime.date.fromisoformat(first) + datetime.timedelta(days=offset))
+                        result = json.loads(test.plan(academy,{'id':program},capacity=18,trainer=trainer,add=[player],day=day))
+                        assert result.get('version') == 1, result
+                    value = {'program':program,'first':str(datetime.date.fromisoformat(last)+datetime.timedelta(days=1)),'last':str(datetime.date.fromisoformat(first)+datetime.timedelta(days=1))}
                 elif command['action'] in ('dated_plan_fixture', 'second_academy_fixture'):
                     if command['action'] == 'second_academy_fixture':
                         academy, _ = test.academy()

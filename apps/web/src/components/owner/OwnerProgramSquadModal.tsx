@@ -6,6 +6,7 @@ import { useToast } from '../ui/toast';
 import type { ProgramRecord } from '@/lib/programs';
 import type { PublicationDate, PublicationJob } from '@/lib/publication';
 import type { DatePlan, PersonChoice } from '@/lib/planning';
+import { postJson, squadMutation, UnknownSquadOutcome, type SquadOperation } from './squad-operations';
 
 export type SquadProgram = ProgramRecord & {
   active?: boolean;
@@ -52,22 +53,27 @@ type WaitlistPayload = {
   eligiblePlayers: Array<{ id: string; display_name: string }>;
 };
 
-async function postJson<T>(url: string, body: Record<string, unknown>): Promise<T> {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(15000),
-    body: JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json || typeof json !== 'object' || !('data' in json)) {
-    throw new Error(res.status === 403 ? 'denied' : typeof json?.error === 'string' ? json.error : 'unavailable');
-  }
-  return json.data as T;
-}
+type PublicationIntent = { kind: 'publish' | 'withdraw'; days: string[] };
+type PendingGuardAction = { kind: 'close' } | { kind: 'switch-day'; day: string } |
+  { kind: 'publication'; intent: PublicationIntent } | null;
 
-type PendingGuardAction = { kind: 'close' } | { kind: 'switch-day'; day: string } | null;
+type DayOutcome = { day: string; state: 'saved' | 'skipped' | 'failed' | 'unknown'; problem?: string };
+type RosterBatch = {
+  days: string[];
+  selectedDay: string;
+  capacity?: number;
+  fallbackCapacity: number;
+  trainer?: string | null;
+  add: string[];
+  remove: string[];
+  outcomes: DayOutcome[];
+  operations: Map<string, SquadOperation>;
+};
+type PublicationRun = {
+  intent: PublicationIntent;
+  job?: PublicationJob;
+  operation: SquadOperation;
+};
 
 export default function OwnerProgramSquadModal({
   locale,
@@ -150,6 +156,12 @@ export default function OwnerProgramSquadModal({
   const [busy, setBusy] = useState(false);
   const [conflictBanner, setConflictBanner] = useState<string>('');
   const [pendingGuard, setPendingGuard] = useState<PendingGuardAction>(null);
+  const [rosterBatch, setRosterBatch] = useState<RosterBatch | null>(null);
+  const [publicationRun, setPublicationRun] = useState<PublicationRun | null>(null);
+  const planRead = useRef(0);
+  const operationRunning = useRef(false);
+  const hasUnknown = Boolean(publicationRun || rosterBatch?.outcomes.some(result => result.state === 'unknown'));
+  const editorsLocked = busy || hasUnknown || Boolean(pendingGuard);
 
   const problemText = useCallback(
     (code: string) =>
@@ -172,6 +184,7 @@ export default function OwnerProgramSquadModal({
 
   const loadPlanForDay = useCallback(
     async (day: string) => {
+      const read = ++planRead.current;
       setSelectedDay(day);
       setPlanLoading(true);
       setAddPlayers([]);
@@ -186,6 +199,7 @@ export default function OwnerProgramSquadModal({
           day,
           after: null,
         });
+        if (read !== planRead.current) return;
         setPlan(res);
         setEditCoachId(res.trainer?.id ?? '');
         setEditCap(String(res.capacity ?? program.capacity ?? 18));
@@ -210,36 +224,43 @@ export default function OwnerProgramSquadModal({
               after: null,
             }).catch(() => ({ items: [] })),
           ]);
+          if (read !== planRead.current) return;
           setCoachChoices(tr.items ?? []);
           setPlayerChoices(pl.items ?? []);
         }
       } catch {
-        setPlan(null);
+        if (read === planRead.current) setPlan(null);
       } finally {
-        setPlanLoading(false);
+        if (read === planRead.current) setPlanLoading(false);
       }
     },
     [academy, program.capacity, program.id],
   );
 
+  const readSessions = useCallback(async () => {
+    const list: PublicationDate[] = [];
+    let after: string | null = null;
+    for (;;) {
+      const page: { items: PublicationDate[]; more?: boolean } = await postJson('/api/publication', {
+        action: 'dates', academy, program: program.id, after_day: after,
+      });
+      list.push(...page.items);
+      if (!page.more) return list;
+      const next = page.items.at(-1)?.day;
+      if (!next || (after !== null && next <= after)) throw new Error('unavailable');
+      after = next;
+    }
+  }, [academy, program.id]);
+
   const loadAll = useCallback(async () => {
     setSessionsLoading(true);
     try {
-      const [datesRes, wlRes] = await Promise.all([
-        postJson<{ items?: PublicationDate[] }>('/api/publication', {
-          action: 'dates',
-          academy,
-          program: program.id,
-          after_day: null,
-        }).catch(() => ({ items: [] })),
+      const [list, wlRes] = await Promise.all([
+        readSessions().catch(() => []),
         postJson<WaitlistPayload>('/api/programs', {
-          action: 'waitlist-list',
-          academy,
-          program: program.id,
+          action: 'waitlist-list', academy, program: program.id,
         }).catch(() => null),
       ]);
-
-      const list = Array.isArray(datesRes?.items) ? datesRes.items : [];
       setSessions(list);
 
       const upcoming = list.filter(d => !d.canceled && d.day >= todayIso);
@@ -277,7 +298,7 @@ export default function OwnerProgramSquadModal({
     } finally {
       setSessionsLoading(false);
     }
-  }, [academy, loadPlanForDay, program.definition.name, program.id, todayIso]);
+  }, [academy, loadPlanForDay, program.definition.name, program.id, readSessions, todayIso]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -300,7 +321,6 @@ export default function OwnerProgramSquadModal({
       removeIds.length > 0);
 
   const detailsDirty =
-    showEditDetails &&
     (editName.trim() !== savedDetails.name.trim() ||
       editDefaultCap !== savedDetails.cap ||
       editNotes.trim() !== savedDetails.notes.trim() ||
@@ -314,23 +334,28 @@ export default function OwnerProgramSquadModal({
 
   // Guard every exit path (backdrop, Escape, X, Done, session switch, browser refresh)
   const requestClose = useCallback(() => {
+    if (busy || hasUnknown || operationRunning.current) return;
+    if (pendingGuard) {
+      setPendingGuard(null);
+      return;
+    }
     if (isDirty) {
       setPendingGuard({ kind: 'close' });
       return;
     }
     onClose();
-  }, [isDirty, onClose]);
+  }, [busy, hasUnknown, isDirty, onClose, pendingGuard]);
 
   const requestSwitchDay = useCallback(
     (day: string) => {
-      if (day === selectedDay) return;
+      if (day === selectedDay || editorsLocked || operationRunning.current) return;
       if (rosterDirty) {
         setPendingGuard({ kind: 'switch-day', day });
         return;
       }
       void loadPlanForDay(day);
     },
-    [loadPlanForDay, rosterDirty, selectedDay],
+    [editorsLocked, loadPlanForDay, rosterDirty, selectedDay],
   );
 
   const requestCloseRef = useRef(requestClose);
@@ -350,24 +375,14 @@ export default function OwnerProgramSquadModal({
   }, []);
 
   useEffect(() => {
-    if (!isDirty) return;
+    if (!isDirty && !hasUnknown && !busy) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [isDirty]);
-
-  const discardAndProceed = () => {
-    const action = pendingGuard;
-    setPendingGuard(null);
-    if (action?.kind === 'close') {
-      onClose();
-    } else if (action?.kind === 'switch-day') {
-      void loadPlanForDay(action.day);
-    }
-  };
+  }, [busy, hasUnknown, isDirty]);
 
   // Enrolled player IDs (to filter out of Waitlist & Add list)
   const currentEnrolledIds = useMemo(() => {
@@ -402,176 +417,235 @@ export default function OwnerProgramSquadModal({
     [sessions, todayIso],
   );
 
+  const refreshSessions = async () => {
+    const results = await Promise.allSettled([readSessions(), onChanged()]);
+    if (results[0].status === 'fulfilled') {
+      setSessions(results[0].value);
+    } else {
+      setConflictBanner(t('Could not refresh sessions. Check the listed results before trying again.', 'تعذر تحديث الحصص. تحقق من النتائج المعروضة قبل المحاولة مجدداً.'));
+    }
+  };
+
+  const runRosterBatch = async (batch: RosterBatch, retry = false) => {
+    if (operationRunning.current) return;
+    operationRunning.current = true;
+    setBusy(true);
+    setConflictBanner('');
+    const outcomes = new Map(batch.outcomes.map(result => [result.day, result]));
+    try {
+      for (const day of batch.days) {
+        const previous = outcomes.get(day);
+        if (previous?.state === 'saved' || previous?.state === 'skipped') continue;
+        const operation = batch.operations.get(day) ?? {};
+        batch.operations.set(day, operation);
+        try {
+          // Reconcile a pending original write before reading a new version or attempting a retry.
+          if (operation.id) {
+            const receipt = await postJson<{ cancelled?: boolean; error?: string; day?: string; version?: number }>('/api/planning', {
+              action: 'reconcile', academy, op: operation.id,
+            }).catch(() => { throw new UnknownSquadOutcome(); });
+            if (!receipt.cancelled && (receipt.day !== day || !Number.isSafeInteger(receipt.version))) {
+              throw new UnknownSquadOutcome();
+            }
+            operation.id = undefined;
+            if (!receipt.cancelled) {
+              outcomes.set(day, { day, state: 'saved' });
+              continue;
+            }
+          }
+          let dayPlan = !retry && day === batch.selectedDay ? plan : null;
+          if (!dayPlan) {
+            dayPlan = await postJson<DatePlan>('/api/planning', {
+              action: 'read', academy, program: program.id, day, after: null,
+            });
+          }
+          if (dayPlan.published || dayPlan.canceled || dayPlan.attendance_locked) {
+            outcomes.set(day, { day, state: 'skipped', problem: 'published_locked' });
+            continue;
+          }
+          const existingIds = new Set(dayPlan.players.map(player => player.id));
+          let page = dayPlan;
+          while (page.more && (batch.add.length > 0 || batch.remove.length > 0)) {
+            const after = page.players.at(-1)?.id;
+            if (!after) throw new Error('unavailable');
+            page = await postJson<DatePlan>('/api/planning', {
+              action: 'read', academy, program: program.id, day, after,
+            });
+            if (page.version !== dayPlan.version || page.schedule_version !== dayPlan.schedule_version) throw new Error('stale');
+            page.players.forEach(player => existingIds.add(player.id));
+          }
+          const add = batch.add.filter(id => !existingIds.has(id));
+          const remove = batch.remove.filter(id => existingIds.has(id));
+          const trainer = batch.trainer === undefined ? dayPlan.trainer?.id ?? null : batch.trainer;
+          const capacity = batch.capacity ?? dayPlan.capacity ?? batch.fallbackCapacity;
+          if (!add.length && !remove.length && trainer === (dayPlan.trainer?.id ?? null) && capacity === dayPlan.capacity) {
+            outcomes.set(day, { day, state: 'skipped' });
+            continue;
+          }
+          const result = await squadMutation<{ error?: string; cancelled?: boolean; day?: string; version?: number }>('/api/planning', {
+            action: 'save', academy, program: program.id, day, schedule_version: dayPlan.schedule_version ?? 1,
+            version: dayPlan.version, capacity, trainer, add, remove,
+          }, operation);
+          if (result.error || result.cancelled) throw new Error(result.error ?? 'cancelled');
+          if (result.day !== day || !Number.isSafeInteger(result.version)) throw new Error('unavailable');
+          outcomes.set(day, { day, state: 'saved' });
+        } catch (error) {
+          outcomes.set(day, {
+            day, state: error instanceof UnknownSquadOutcome ? 'unknown' : 'failed',
+            problem: error instanceof UnknownSquadOutcome ? undefined : error instanceof Error ? error.message : 'unavailable',
+          });
+        }
+      }
+      const results = Array.from(outcomes.values());
+      setRosterBatch({ ...batch, outcomes: results });
+      if (results.some(result => result.state === 'saved')) {
+        const selected = outcomes.get(batch.selectedDay);
+        if (selectedDay === batch.selectedDay && (selected?.state === 'saved' || selected?.state === 'skipped')) {
+          // Clear the original editor after it is saved even if other dates still need recovery.
+          const original = batch.outcomes.find(result => result.day === batch.selectedDay);
+          const sameDraft =
+            Number(editCap) === batch.fallbackCapacity &&
+            (editCoachId === initialCoachId ? undefined : editCoachId || null) === batch.trainer &&
+            addPlayers.length === batch.add.length && addPlayers.every(player => batch.add.includes(player.id)) &&
+            removeIds.length === batch.remove.length && removeIds.every(id => batch.remove.includes(id));
+          if (!retry || (original?.state !== 'saved' && original?.state !== 'skipped' && sameDraft)) {
+            await loadPlanForDay(batch.selectedDay);
+          }
+        }
+        await refreshSessions();
+      }
+    } finally {
+      operationRunning.current = false;
+      setBusy(false);
+    }
+  };
+
   const saveRosterAndCoach = async () => {
-    if (!plan || !selectedDay || busy) return;
+    if (!plan || !selectedDay || busy || hasUnknown || !rosterDirty) return;
     const capacity = Number(editCap);
     if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 500) {
       showToast(t('Capacity must be between 1 and 500.', 'السعة يجب أن تكون بين 1 و 500.'), 'error');
       return;
     }
+    setPendingGuard(null);
+    const days = applyAllUpcoming
+      ? [...new Set([selectedDay, ...upcomingDraftSessions.map(session => session.day)])].sort()
+      : [selectedDay];
+    await runRosterBatch({
+      days, selectedDay, fallbackCapacity: capacity, capacity: editCap === initialCap ? undefined : capacity,
+      trainer: editCoachId === initialCoachId ? undefined : editCoachId || null,
+      add: addPlayers.map(player => player.id), remove: removeIds, outcomes: [], operations: new Map(),
+    });
+  };
+
+  const runPublication = async (run: PublicationRun) => {
+    if (operationRunning.current) return;
+    operationRunning.current = true;
     setBusy(true);
     setConflictBanner('');
+    const { intent, operation } = run;
+    const { kind, days } = intent;
     try {
-      const targetDays =
-        applyAllUpcoming && upcomingDraftSessions.length > 1
-          ? upcomingDraftSessions.map(d => d.day)
-          : [selectedDay];
-
-      let savedCount = 0;
-      const errors: string[] = [];
-
-      for (const day of targetDays) {
-        let dayPlan = day === selectedDay ? plan : null;
-        if (!dayPlan) {
-          dayPlan = await postJson<DatePlan>('/api/planning', {
-            action: 'read',
-            academy,
-            program: program.id,
-            day,
-            after: null,
-          });
-        }
-        if (dayPlan.published || dayPlan.canceled || dayPlan.attendance_locked) continue;
-
-        const existingIds = new Set((dayPlan.players ?? []).map(p => p.id));
-        const dayAdd = addPlayers.map(p => p.id).filter(id => !existingIds.has(id));
-        const dayRemove = removeIds.filter(id => existingIds.has(id));
-
-        const res = await postJson<{ error?: string }>('/api/planning', {
-          action: 'save',
-          academy,
-          program: program.id,
-          day,
-          schedule_version: dayPlan.schedule_version ?? 1,
-          version: dayPlan.version,
-          capacity,
-          trainer: editCoachId || null,
-          add: dayAdd,
-          remove: dayRemove,
-          op: crypto.randomUUID(),
+      if (!run.job) {
+        const weekdays = [...new Set(days.map(day => new Date(day + 'T00:00:00Z').getUTCDay()))];
+        const created = await squadMutation<PublicationJob & { error?: string; cancelled?: boolean }>('/api/publication', {
+          action: 'create', academy, program: program.id, kind, from: days[0], to: days.at(-1), weekdays,
+        }, operation);
+        if (created.error || created.cancelled) throw new Error(created.error ?? 'cancelled');
+        run.job = created;
+      }
+      while (run.job.state === 'preparing') {
+        const prepared: PublicationJob & { error?: string; cancelled?: boolean } = await squadMutation('/api/publication', {
+          action: 'change', academy, job: run.job.job, version: run.job.version, act: 'prepare',
+        }, operation);
+        if (prepared.error || prepared.cancelled) throw new Error(prepared.error ?? 'cancelled');
+        if (prepared.version <= run.job.version) throw new Error('stale');
+        run.job = prepared;
+      }
+      const targets: PublicationJob['items'] = [];
+      let after: string | null = null;
+      let fullJob: PublicationJob;
+      for (;;) {
+        fullJob = await postJson<PublicationJob>('/api/publication', {
+          action: 'read', academy, job: run.job.job, after_day: after,
         });
-        if (res && typeof res.error === 'string') {
-          errors.push(`${day}: ${problemText(res.error)}`);
-        } else {
-          savedCount++;
-        }
+        if (fullJob.version !== run.job.version && !operation.id) throw new Error('stale');
+        targets.push(...fullJob.items);
+        if (!fullJob.more) break;
+        const next = fullJob.items.at(-1)?.day;
+        if (!next || (after !== null && next <= after)) throw new Error('unavailable');
+        after = next;
       }
-
-      if (errors.length > 0) {
-        setConflictBanner(errors[0]);
-        showToast(errors[0], 'error');
+      const blocked = targets.filter(item => item.problem);
+      if (blocked.length) {
+        setConflictBanner(blocked.map(item => `${item.day}: ${problemText(item.problem ?? 'not_ready')}`).join('\n'));
+        return;
       }
-      if (savedCount > 0) {
-        showToast(
-          savedCount === 1
-            ? t('Squad coach & roster saved.', 'تم حفظ المدرب وقائمة اللاعبين.')
-            : t(`Saved coach & roster across ${savedCount} upcoming sessions.`, `تم حفظ المدرب والقائمة لـ ${savedCount} حصص قادمة.`),
-          'success',
-        );
-        await onChanged();
-        await loadAll();
-        await loadPlanForDay(selectedDay);
+      const changing = targets.filter(item => item.changing).map(item => item.day);
+      if (days.length !== changing.length || days.some(day => !changing.includes(day))) {
+        setConflictBanner(t('These dates cannot be published together. Review the schedule and publish the ready dates individually.', 'لا يمكن نشر هذه التواريخ معاً. راجع الجدول وانشر التواريخ الجاهزة كلّاً على حدة.'));
+        return;
       }
-    } catch (err) {
-      const code = err instanceof Error ? err.message : 'unavailable';
-      const msg = problemText(code);
-      setConflictBanner(msg);
-      showToast(msg, 'error');
+      const activated = await squadMutation<PublicationJob & { error?: string; cancelled?: boolean; day?: string }>('/api/publication', {
+        action: 'change', academy, job: run.job.job, version: run.job.version, act: 'activate',
+      }, operation);
+      if (activated.error || activated.cancelled) {
+        const message = problemText(activated.error ?? 'cancelled');
+        setConflictBanner(activated.day ? `${activated.day}: ${message}` : message);
+        return;
+      }
+      if (activated.state !== 'committed') throw new Error('unavailable');
+      showToast(kind === 'publish'
+        ? t('Published to coaches & families.', 'تم النشر للمدربين والأسر.')
+        : t('Withdrawn to private draft.', 'تم السحب إلى مسودة خاصة.'), 'success');
+      if (selectedDay && days.includes(selectedDay)) await loadPlanForDay(selectedDay);
+      await refreshSessions();
+    } catch (error) {
+      const uncertain = error instanceof UnknownSquadOutcome || Boolean(operation.id);
+      if (uncertain) {
+        setPublicationRun({ ...run });
+        setConflictBanner(t('A publication result is unknown. Check the original operation before retrying.', 'نتيجة عملية النشر غير معروفة. تحقق من العملية الأصلية قبل إعادة المحاولة.'));
+        return;
+      }
+      setConflictBanner(problemText(error instanceof Error ? error.message : 'unavailable'));
     } finally {
+      if (!operation.id) setPublicationRun(null);
+      operationRunning.current = false;
       setBusy(false);
     }
   };
 
-  // 1-click Publish / Withdraw
-  const runOneClickPub = async (kind: 'publish' | 'withdraw', fromDay: string, toDay: string) => {
-    if (busy) return;
-    setBusy(true);
-    setConflictBanner('');
-    try {
-      const ruleDays = (program.definition.rules ?? []).map(r => r.day);
-      const fromDow = new Date(`${fromDay}T00:00:00Z`).getUTCDay();
-      const toDow = new Date(`${toDay}T00:00:00Z`).getUTCDay();
-      const weekdays = Array.from(new Set([...ruleDays, fromDow, toDow]))
-        .filter(d => Number.isInteger(d) && d >= 0 && d <= 6)
-        .sort((a, b) => a - b);
+  const requestPublication = (intent: PublicationIntent) => {
+    if (busy || hasUnknown || operationRunning.current || !intent.days.length) return;
+    if (isDirty) {
+      setPendingGuard({ kind: 'publication', intent });
+    } else {
+      void runPublication({ intent, operation: {} });
+    }
+  };
 
-      let job = await postJson<PublicationJob & { error?: string }>('/api/publication', {
-        action: 'create',
-        academy,
-        program: program.id,
-        kind,
-        from: fromDay,
-        to: toDay,
-        weekdays: weekdays.length > 0 ? weekdays : [fromDow],
-        op: crypto.randomUUID(),
-      });
-      if (job && typeof job.error === 'string') {
-        const msg = problemText(job.error);
-        setConflictBanner(msg);
-        showToast(msg, 'error');
-        return;
-      }
-      for (let i = 0; i < 20 && job.state === 'preparing'; i++) {
-        job = await postJson<PublicationJob & { error?: string }>('/api/publication', {
-          action: 'change',
-          academy,
-          job: job.job,
-          op: crypto.randomUUID(),
-          version: job.version,
-          act: 'prepare',
-        });
-        if (job && typeof job.error === 'string') {
-          const msg = problemText(job.error);
-          setConflictBanner(msg);
-          showToast(msg, 'error');
-          return;
-        }
-      }
-      const fullJob = await postJson<PublicationJob>('/api/publication', {
-        action: 'read',
-        academy,
-        job: job.job,
-        after_day: null,
-      });
-      if ((fullJob.blocked ?? 0) > 0) {
-        const firstBlocked = (fullJob.items ?? []).find(it => it.problem);
-        const msg = firstBlocked?.problem
-          ? `${firstBlocked.day}: ${problemText(firstBlocked.problem)}`
-          : t('Some sessions are blocked — check coach and dates.', 'بعض الحصص غير جاهزة — تحقق من المدرب والتواريخ.');
-        setConflictBanner(msg);
-        showToast(msg, 'error');
-        return;
-      }
-      const activated = await postJson<{ error?: string }>('/api/publication', {
-        action: 'change',
-        academy,
-        job: fullJob.job,
-        op: crypto.randomUUID(),
-        version: fullJob.version,
-        act: 'activate',
-      });
-      if (activated && typeof activated.error === 'string') {
-        const msg = problemText(activated.error);
-        setConflictBanner(msg);
-        showToast(msg, 'error');
-        return;
-      }
-      showToast(
-        kind === 'publish'
-          ? t('Published to coaches & families.', 'تم النشر للمدربين والأسر.')
-          : t('Withdrawn to private draft.', 'تم السحب إلى مسودة خاصة.'),
-        'success',
-      );
-      await onChanged();
-      await loadAll();
-      if (selectedDay) await loadPlanForDay(selectedDay);
-    } catch (err) {
-      const code = err instanceof Error ? err.message : 'unavailable';
-      const msg = problemText(code);
-      setConflictBanner(msg);
-      showToast(msg, 'error');
-    } finally {
-      setBusy(false);
+  const discardAndProceed = () => {
+    const action = pendingGuard;
+    setPendingGuard(null);
+    if (action?.kind === 'close') {
+      onClose();
+    } else if (action?.kind === 'switch-day') {
+      void loadPlanForDay(action.day);
+    } else if (action?.kind === 'publication') {
+      setEditCoachId(initialCoachId);
+      setEditCap(initialCap);
+      setAddPlayers([]);
+      setRemoveIds([]);
+      setApplyAllUpcoming(false);
+      setEditName(savedDetails.name);
+      setEditDefaultCap(savedDetails.cap);
+      setEditNotes(savedDetails.notes);
+      setEditActive(savedDetails.active);
+      setEditAgeMin(savedDetails.ageMin);
+      setEditAgeMax(savedDetails.ageMax);
+      setEditGenderGroup(savedDetails.genderGroup);
+      setEditSkillLevel(savedDetails.skillLevel);
+      void runPublication({ intent: action.intent, operation: {} });
     }
   };
 
@@ -612,7 +686,8 @@ export default function OwnerProgramSquadModal({
 
   // Save program details + target group
   const saveDetails = async () => {
-    if (!editName.trim()) return;
+    if (busy || hasUnknown || !editName.trim()) return;
+    setPendingGuard(null);
     const cap = editDefaultCap.trim() === '' ? null : Number(editDefaultCap.trim());
     if (cap !== null && (!Number.isSafeInteger(cap) || cap < 1 || cap > 500)) {
       showToast(t('Capacity must be between 1 and 500.', 'السعة يجب أن تكون بين 1 و 500.'), 'error');
@@ -630,7 +705,7 @@ export default function OwnerProgramSquadModal({
     }
     setBusy(true);
     try {
-      await postJson('/api/programs', {
+      const result = await postJson<{ error?: string }>('/api/programs', {
         action: 'update',
         academy,
         op: crypto.randomUUID(),
@@ -644,6 +719,7 @@ export default function OwnerProgramSquadModal({
         gender_group: editGenderGroup,
         skill_level: editSkillLevel,
       });
+      if (result.error) throw new Error(result.error);
       setSavedDetails({
         name: editName.trim(),
         cap: editDefaultCap,
@@ -893,14 +969,8 @@ export default function OwnerProgramSquadModal({
               <button
                 type="button"
                 className="ao-btn ao-btn--lime ao-btn--sm"
-                disabled={busy}
-                onClick={() =>
-                  void runOneClickPub(
-                    'publish',
-                    readyToPublish[0].day,
-                    readyToPublish[readyToPublish.length - 1].day,
-                  )
-                }
+                disabled={editorsLocked}
+                onClick={() => requestPublication({ kind: 'publish', days: readyToPublish.map(session => session.day) })}
               >
                 {t(`Publish ready (${readyToPublish.length})`, `نشر الجاهز (${readyToPublish.length})`)}
               </button>
@@ -932,7 +1002,9 @@ export default function OwnerProgramSquadModal({
               <span style={{ color: 'var(--ao-muted)' }}>
                 {pendingGuard.kind === 'switch-day'
                   ? t(`Discard edits before switching to ${pendingGuard.day}?`, `تجاهل التعديلات قبل الانتقال إلى ${pendingGuard.day}؟`)
-                  : t('Save your changes or discard them before closing.', 'احفظ تعديلاتك أو تجاهلها قبل الإغلاق.')}
+                  : pendingGuard.kind === 'publication'
+                    ? t('Keep editing to save your changes, or discard them and continue.', 'تابع التعديل لحفظ تغييراتك، أو تجاهلها للمتابعة.')
+                    : t('Save your changes or discard them before closing.', 'احفظ تعديلاتك أو تجاهلها قبل الإغلاق.')}
               </span>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -948,6 +1020,35 @@ export default function OwnerProgramSquadModal({
                 {t('Discard changes', 'تجاهل التعديلات')}
               </button>
             </div>
+          </div>
+        )}
+
+        {rosterBatch && (
+          <details className="ao-kv" open={rosterBatch.outcomes.some(result => result.state === 'failed' || result.state === 'unknown')}
+            style={{ margin: '8px 22px', maxHeight: 155, overflowY: 'auto', flexShrink: 0 }}>
+            <summary>{t('Roster save results', 'نتائج حفظ القائمة')}</summary>
+            <ul>
+              {rosterBatch.outcomes.map(({ day, state, problem }) => (
+                <li key={day}><bdi>{day}</bdi> · {{
+                  saved: t('Saved', 'تم الحفظ'), skipped: t('Skipped', 'تم التخطي'),
+                  failed: t('Failed', 'فشل'), unknown: t('Unknown', 'غير معروف'),
+                }[state]}{problem && <> · {problemText(problem)}</>}</li>
+              ))}
+            </ul>
+            {rosterBatch.outcomes.some(result => result.state === 'failed' || result.state === 'unknown') && (
+              <button type="button" className="ao-btn ao-btn--sm" disabled={busy || Boolean(publicationRun) || Boolean(pendingGuard)}
+                onClick={() => void runRosterBatch(rosterBatch, true)}>
+                {t('Check and retry unfinished roster saves', 'تحقق وأعد محاولة حفظ القوائم غير المكتملة')}
+              </button>
+            )}
+          </details>
+        )}
+
+        {publicationRun && (
+          <div style={{ margin: '8px 22px' }}>
+            <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void runPublication(publicationRun)}>
+              {t('Check publication result', 'تحقق من نتيجة النشر')}
+            </button>
           </div>
         )}
 
@@ -969,7 +1070,7 @@ export default function OwnerProgramSquadModal({
           >
             <div>
               {conflictBanner ? (
-                <strong style={{ color: '#b91c1c' }}>{conflictBanner}</strong>
+                <strong style={{ color: '#b91c1c', whiteSpace: 'pre-line' }}>{conflictBanner}</strong>
               ) : (
                 <span>
                   <strong>{t('Action needed:', 'مطلوب إجراء:')}</strong>{' '}
@@ -1003,30 +1104,30 @@ export default function OwnerProgramSquadModal({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong style={{ fontSize: 13 }}>{t('Program Details & Target Group', 'بيانات البرنامج والفئة المستهدفة')}</strong>
               <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, cursor: 'pointer' }}>
-                <input type="checkbox" checked={editActive} onChange={e => setEditActive(e.target.checked)} />
+                <input disabled={editorsLocked} type="checkbox" checked={editActive} onChange={e => setEditActive(e.target.checked)} />
                 <span>{editActive ? t('Active', 'نشط') : t('Paused', 'متوقف مؤقتاً')}</span>
               </label>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 <span>{t('Program name', 'اسم البرنامج')}</span>
-                <input className="ao-input" maxLength={160} value={editName} onChange={e => setEditName(e.target.value)} />
+                <input disabled={editorsLocked} className="ao-input" maxLength={160} value={editName} onChange={e => setEditName(e.target.value)} />
               </label>
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 <span>{t('Default seats', 'السعة الافتراضية')}</span>
-                <input className="ao-input" type="number" min={1} max={500} value={editDefaultCap} onChange={e => setEditDefaultCap(e.target.value)} />
+                <input disabled={editorsLocked} className="ao-input" type="number" min={1} max={500} value={editDefaultCap} onChange={e => setEditDefaultCap(e.target.value)} />
               </label>
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 <span>{t('Min age', 'الحد الأدنى للعمر')}</span>
-                <input className="ao-input" type="number" min={2} max={99} placeholder="7" value={editAgeMin} onChange={e => setEditAgeMin(e.target.value)} />
+                <input disabled={editorsLocked} className="ao-input" type="number" min={2} max={99} placeholder="7" value={editAgeMin} onChange={e => setEditAgeMin(e.target.value)} />
               </label>
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 <span>{t('Max age', 'الحد الأقصى للعمر')}</span>
-                <input className="ao-input" type="number" min={2} max={99} placeholder="9" value={editAgeMax} onChange={e => setEditAgeMax(e.target.value)} />
+                <input disabled={editorsLocked} className="ao-input" type="number" min={2} max={99} placeholder="9" value={editAgeMax} onChange={e => setEditAgeMax(e.target.value)} />
               </label>
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 <span>{t('Gender group', 'الفئة (النوع)')}</span>
-                <select className="ao-select" value={editGenderGroup} onChange={e => setEditGenderGroup(e.target.value as 'mixed' | 'male' | 'female')}>
+                <select disabled={editorsLocked} className="ao-select" value={editGenderGroup} onChange={e => setEditGenderGroup(e.target.value as 'mixed' | 'male' | 'female')}>
                   <option value="mixed">{t('Mixed', 'مختلط')}</option>
                   <option value="male">{t('Boys', 'بنين')}</option>
                   <option value="female">{t('Girls', 'بنات')}</option>
@@ -1034,7 +1135,7 @@ export default function OwnerProgramSquadModal({
               </label>
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 <span>{t('Skill level', 'المستوى')}</span>
-                <select className="ao-select" value={editSkillLevel} onChange={e => setEditSkillLevel(e.target.value as typeof editSkillLevel)}>
+                <select disabled={editorsLocked} className="ao-select" value={editSkillLevel} onChange={e => setEditSkillLevel(e.target.value as typeof editSkillLevel)}>
                   <option value="all">{t('All levels', 'كل المستويات')}</option>
                   <option value="beginner">{t('Beginner', 'مبتدئ')}</option>
                   <option value="intermediate">{t('Intermediate', 'متوسط')}</option>
@@ -1046,12 +1147,12 @@ export default function OwnerProgramSquadModal({
             <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
               <label style={{ display: 'grid', gap: 4, fontSize: 12, flex: 1, minInlineSize: 220 }}>
                 <span>{t('Notes', 'ملاحظات')}</span>
-                <input className="ao-input" maxLength={500} value={editNotes} onChange={e => setEditNotes(e.target.value)} />
+                <input disabled={editorsLocked} className="ao-input" maxLength={500} value={editNotes} onChange={e => setEditNotes(e.target.value)} />
               </label>
-              <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || !editName.trim()} onClick={() => void saveDetails()}>
+              <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={editorsLocked || !editName.trim()} onClick={() => void saveDetails()}>
                 {t('Save details', 'حفظ البيانات')}
               </button>
-              <button type="button" className="ao-btn ao-btn--sm" onClick={() => setShowEditDetails(false)}>
+              <button type="button" className="ao-btn ao-btn--sm" disabled={editorsLocked} onClick={() => setShowEditDetails(false)}>
                 {t('Close editor', 'إغلاق المحرر')}
               </button>
             </div>
@@ -1125,7 +1226,7 @@ export default function OwnerProgramSquadModal({
                           {plan.trainer?.name ?? t('No coach assigned', 'بدون مدرب')}
                         </div>
                       ) : (
-                        <select className="ao-select" value={editCoachId} onChange={e => setEditCoachId(e.target.value)}>
+                        <select disabled={editorsLocked} className="ao-select" value={editCoachId} onChange={e => setEditCoachId(e.target.value)}>
                           <option value="">{t('— Unassigned —', '— غير معيّن —')}</option>
                           {filteredCoaches.map(c => {
                             const meta = [
@@ -1151,7 +1252,7 @@ export default function OwnerProgramSquadModal({
                         type="number"
                         min={1}
                         max={500}
-                        disabled={sessionLocked}
+                        disabled={sessionLocked || editorsLocked}
                         value={editCap}
                         onChange={e => setEditCap(e.target.value)}
                       />
@@ -1215,6 +1316,7 @@ export default function OwnerProgramSquadModal({
                               type="button"
                               className="ao-btn ao-btn--sm"
                               style={{ padding: '2px 8px', fontSize: 11.5 }}
+                              disabled={editorsLocked}
                               onClick={() => setAddPlayers(prev => prev.filter(x => x.id !== p.id))}
                             >
                               {t('Undo', 'تراجع')}
@@ -1254,6 +1356,7 @@ export default function OwnerProgramSquadModal({
                                   type="button"
                                   className="ao-btn ao-btn--sm"
                                   style={{ padding: '2px 8px', fontSize: 11.5 }}
+                                  disabled={editorsLocked}
                                   onClick={() =>
                                     setRemoveIds(prev => (removing ? prev.filter(id => id !== p.id) : [...prev, p.id]))
                                   }
@@ -1289,6 +1392,7 @@ export default function OwnerProgramSquadModal({
                       </div>
 
                       <input
+                        disabled={editorsLocked}
                         type="search"
                         className="ao-input"
                         placeholder={t('Instant search player by name or sport…', 'بحث فوري بالاسم أو الرياضة…')}
@@ -1299,6 +1403,7 @@ export default function OwnerProgramSquadModal({
                       {/* Age / Gender / Level compact filter row */}
                       <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr 1fr', gap: 6 }}>
                         <input
+                        disabled={editorsLocked}
                           type="text"
                           className="ao-input"
                           style={{ fontSize: 12, padding: '5px 8px' }}
@@ -1307,6 +1412,7 @@ export default function OwnerProgramSquadModal({
                           onChange={e => setAgeFilter(e.target.value.replace(/[^\d]/g, '').slice(0, 2))}
                         />
                         <select
+                        disabled={editorsLocked}
                           className="ao-select"
                           style={{ fontSize: 12, padding: '5px 8px' }}
                           value={genderFilter}
@@ -1317,6 +1423,7 @@ export default function OwnerProgramSquadModal({
                           <option value="female">{t('Girls', 'بنات')}</option>
                         </select>
                         <select
+                        disabled={editorsLocked}
                           className="ao-select"
                           style={{ fontSize: 12, padding: '5px 8px' }}
                           value={levelFilter}
@@ -1374,6 +1481,7 @@ export default function OwnerProgramSquadModal({
                                 type="button"
                                 className="ao-btn ao-btn--sm"
                                 style={{ fontSize: 12, padding: '5px 10px' }}
+                                disabled={editorsLocked}
                                 onClick={() => setAddPlayers(prev => [...prev, c])}
                               >
                                 + <bdi>{c.name}</bdi>
@@ -1388,6 +1496,7 @@ export default function OwnerProgramSquadModal({
                       {upcomingDraftSessions.length > 1 && (
                         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, cursor: 'pointer', paddingTop: 4 }}>
                           <input
+                        disabled={editorsLocked}
                             type="checkbox"
                             checked={applyAllUpcoming}
                             onChange={e => setApplyAllUpcoming(e.target.checked)}
@@ -1404,7 +1513,7 @@ export default function OwnerProgramSquadModal({
                       <button
                         type="button"
                         className={`ao-btn ${rosterDirty ? 'ao-btn--primary' : ''}`}
-                        disabled={busy || !rosterDirty}
+                        disabled={editorsLocked || !rosterDirty}
                         onClick={() => void saveRosterAndCoach()}
                       >
                         {busy
@@ -1430,12 +1539,12 @@ export default function OwnerProgramSquadModal({
               </div>
               {filteredWaitlistEligible.length > 0 && (
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <select className="ao-select" style={{ flex: 1 }} value={effectiveWaitlistPlayerId} onChange={e => setWaitlistPlayerId(e.target.value)}>
+                  <select disabled={editorsLocked} className="ao-select" style={{ flex: 1 }} value={effectiveWaitlistPlayerId} onChange={e => setWaitlistPlayerId(e.target.value)}>
                     {filteredWaitlistEligible.map(pl => (
                       <option key={pl.id} value={pl.id}>{pl.display_name}</option>
                     ))}
                   </select>
-                  <button type="button" className="ao-btn ao-btn--sm" disabled={busy || !effectiveWaitlistPlayerId} onClick={() => void manageWaitlist('add')}>
+                  <button type="button" className="ao-btn ao-btn--sm" disabled={editorsLocked || !effectiveWaitlistPlayerId} onClick={() => void manageWaitlist('add')}>
                     {t('+ Add', '+ إضافة')}
                   </button>
                 </div>
@@ -1448,10 +1557,10 @@ export default function OwnerProgramSquadModal({
                     <div key={w.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12.5 }}>
                       <span><bdi>{w.player_name}</bdi></span>
                       <div style={{ display: 'flex', gap: 6 }}>
-                        <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void manageWaitlist('promote', w.id)}>
+                        <button type="button" className="ao-btn ao-btn--sm" disabled={editorsLocked} onClick={() => void manageWaitlist('promote', w.id)}>
                           {t('Promote', 'ترقية')}
                         </button>
-                        <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void manageWaitlist('remove', w.id)}>
+                        <button type="button" className="ao-btn ao-btn--sm" disabled={editorsLocked} onClick={() => void manageWaitlist('remove', w.id)}>
                           {t('Remove', 'إزالة')}
                         </button>
                       </div>
@@ -1496,7 +1605,7 @@ export default function OwnerProgramSquadModal({
                       role="button"
                       tabIndex={0}
                       onClick={() => requestSwitchDay(d.day)}
-                      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); requestSwitchDay(d.day); } }}
+                      onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); requestSwitchDay(d.day); } }}
                       style={{
                         padding: '11px 13px',
                         borderRadius: 11,
@@ -1537,8 +1646,8 @@ export default function OwnerProgramSquadModal({
                               type="button"
                               className="ao-btn ao-btn--lime ao-btn--sm"
                               style={{ padding: '3px 9px', fontSize: 11.5 }}
-                              disabled={busy}
-                              onClick={() => void runOneClickPub('publish', d.day, d.day)}
+                              disabled={editorsLocked}
+                              onClick={() => requestPublication({ kind: 'publish', days: [d.day] })}
                             >
                               {t('Publish', 'نشر')}
                             </button>
@@ -1553,8 +1662,8 @@ export default function OwnerProgramSquadModal({
                               type="button"
                               className="ao-btn ao-btn--sm"
                               style={{ padding: '3px 9px', fontSize: 11.5 }}
-                              disabled={busy}
-                              onClick={() => void runOneClickPub('withdraw', d.day, d.day)}
+                              disabled={editorsLocked}
+                              onClick={() => requestPublication({ kind: 'withdraw', days: [d.day] })}
                             >
                               {t('Withdraw', 'سحب')}
                             </button>
@@ -1588,25 +1697,25 @@ export default function OwnerProgramSquadModal({
           }}
         >
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button type="button" className="ao-btn ao-btn--sm" onClick={() => setShowEditDetails(v => !v)}>
+            <button type="button" className="ao-btn ao-btn--sm" disabled={editorsLocked} onClick={() => setShowEditDetails(v => !v)}>
               {showEditDetails ? t('Hide details editor', 'إخفاء محرر البيانات') : t('Edit details & target group', 'تعديل البيانات والفئة')}
             </button>
             {isArchived ? (
-              <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy} onClick={() => void toggleArchive(false)}>
+              <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={editorsLocked} onClick={() => void toggleArchive(false)}>
                 {t('Restore program', 'استعادة البرنامج')}
               </button>
             ) : (
-              <button type="button" className="ao-btn ao-btn--sm" disabled={busy} onClick={() => void toggleArchive(true)}>
+              <button type="button" className="ao-btn ao-btn--sm" disabled={editorsLocked} onClick={() => void toggleArchive(true)}>
                 {t('Archive', 'أرشفة')}
               </button>
             )}
             {program.can_delete ? (
               confirmDelete ? (
-                <button type="button" className="ao-btn ao-btn--sm" style={{ borderColor: '#dc2626', color: '#dc2626' }} disabled={busy} onClick={() => void deleteUnused()}>
+                <button type="button" className="ao-btn ao-btn--sm" style={{ borderColor: '#dc2626', color: '#dc2626' }} disabled={editorsLocked} onClick={() => void deleteUnused()}>
                   {t('Confirm delete', 'تأكيد الحذف')}
                 </button>
               ) : (
-                <button type="button" className="ao-btn ao-btn--sm" style={{ color: '#dc2626' }} disabled={busy} onClick={() => setConfirmDelete(true)}>
+                <button type="button" className="ao-btn ao-btn--sm" style={{ color: '#dc2626' }} disabled={editorsLocked} onClick={() => setConfirmDelete(true)}>
                   {t('Delete draft', 'حذف المسودة')}
                 </button>
               )
@@ -1617,7 +1726,7 @@ export default function OwnerProgramSquadModal({
             )}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" onClick={requestClose}>
+            <button type="button" className="ao-btn ao-btn--primary ao-btn--sm" disabled={busy || hasUnknown} onClick={requestClose}>
               {t('Done', 'تم')}
             </button>
           </div>

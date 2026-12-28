@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { SkeletonPage } from '../ui/skeleton';
 import CalendarRosterDisclosure from '../calendar-roster-disclosure';
@@ -71,29 +71,33 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<CalendarSession | null>(null);
 
-  const load = useCallback(async (forceFresh = false) => {
-    if (!data) setLoading(true);
-    setError('');
-    try {
-      const ac = new AbortController();
-      const payload = subject
-        ? await reader.read<OwnerHomePayload>('owner', '/api/experience', { action: 'owner_home' }, ac.signal, { forceFresh })
-        : await fetchExperience<OwnerHomePayload>({ action: 'owner_home', academy });
+  const current = useRef(0);
+  const load = useCallback((forceFresh = false) => {
+    const request = ++current.current;
+    const ac = new AbortController();
+    const pending = subject
+      ? reader.read<OwnerHomePayload>('owner', '/api/experience', { action: 'owner_home' }, ac.signal, { forceFresh })
+      : fetchExperience<OwnerHomePayload>({ action: 'owner_home', academy });
+    void pending.then(payload => {
+      if (request !== current.current) return;
+      setError('');
       setData(payload);
       if (payload.context?.academy_name) {
         window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: payload.context.academy_name }));
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
-    } finally {
-      setLoading(false);
-    }
-  }, [academy, data, reader, subject]);
+    }).catch(err => {
+      if (request === current.current) setError(err instanceof Error ? err.message : 'unavailable');
+    }).finally(() => {
+      if (request === current.current) setLoading(false);
+    });
+    return () => ac.abort();
+  }, [academy, reader, subject]);
 
   useEffect(() => {
-    void load(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [academy]);
+    const generation = current;
+    const cancel = load(false);
+    return () => { ++generation.current; cancel(); };
+  }, [load]);
 
   useEffect(() => {
     let active = true;
@@ -123,7 +127,9 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
 
   const taskHref = (task: HomeTask) => {
     if (task.kind === 'attendance' && task.event) return `${base}/attendance/${task.event}`;
-    if (task.kind === 'correction') return `${base}/attendance/corrections`;
+    if (task.kind === 'correction') return task.event
+      ? `${base}/attendance/corrections?event=${task.event}&request=${task.id}`
+      : `${base}/attendance/corrections`;
     if (task.kind === 'publication' && task.program) return `${base}/programs/${task.program}/publish`;
     if (task.kind === 'program' && task.program) return `${base}/programs/${task.program}`;
     if (task.kind === 'feedback') {
@@ -154,10 +160,10 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
           <Link href={`${base}/programs`} className="ao-btn ao-btn--sm">{t('+ Program', '+ برنامج')}</Link>
           <Link href={`${base}/billing?section=receipts`} className="ao-btn ao-btn--sm">{t('Record payment', 'تسجيل دفعة')}</Link>
           <Link href={`${base}/attendance/scan`} className="ao-btn ao-btn--sm">{t('QR Scan', 'مسح QR')}</Link>
-          <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => void load(true)}>
+          <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => { setLoading(true); void load(true); }}>
             {t('Refresh', 'تحديث')}
           </button>
-          <Link href={`${base}/calendar`} className="ao-btn ao-btn--primary ao-btn--sm">
+          <Link href={`${base}/calendar${data?.context?.today ? `?anchor=${data.context.today}` : ''}`} className="ao-btn ao-btn--primary ao-btn--sm">
             {t('Open calendar →', 'فتح التقويم ←')}
           </Link>
         </div>
@@ -170,7 +176,7 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
       {error && error !== 'denied' && (
         <div className="ao-alert" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <span>{t('Could not load today’s operations right now.', 'تعذر تحميل عمليات اليوم الآن.')}</span>
-          <button type="button" className="ao-btn ao-btn--sm" onClick={() => void load()}>{t('Try again', 'حاول مجدداً')}</button>
+          <button type="button" className="ao-btn ao-btn--sm" onClick={() => { setLoading(true); void load(); }}>{t('Try again', 'حاول مجدداً')}</button>
         </div>
       )}
 
@@ -380,7 +386,7 @@ export default function OwnerHomeApp({ locale, academy }: Props) {
         footer={selected ? (
           <>
             {selected.published && selected.state !== 'cancelled' && (
-              <Link href={`${base}/attendance/${selected.id}`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
+              <Link href={`${base}/attendance/${selected.id}#from=${selected.date}&return=home`} className="ao-btn ao-btn--primary" style={{ width: '100%' }}>
                 {t('Open attendance register →', 'فتح سجل الحضور ←')}
               </Link>
             )}

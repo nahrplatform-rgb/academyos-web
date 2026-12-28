@@ -14,9 +14,36 @@
       "providerEmailLabel": "Email address",
       "providerEmailPlaceholder": "Enter your email address",
       "continueLabel": "Continue",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
       "providerPasswordStep": "not reached; no identity submitted",
       "signUpUnobscuredAfterScroll": "not checked at desktop",
       "returnHref": "/en",
+      "returnedToOverview": true,
       "noCredentialsEntered": true,
       "noFormSubmitted": true
     },
@@ -28,9 +55,36 @@
       "providerEmailLabel": "Email address",
       "providerEmailPlaceholder": "Enter your email address",
       "continueLabel": "Continue",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
       "providerPasswordStep": "not reached; no identity submitted",
       "signUpUnobscuredAfterScroll": true,
       "returnHref": "/en",
+      "returnedToOverview": true,
       "noCredentialsEntered": true,
       "noFormSubmitted": true
     },
@@ -42,9 +96,36 @@
       "providerEmailLabel": "العنوان الإلكتروني",
       "providerEmailPlaceholder": "أدخل عنوان بريدك الإلكتروني",
       "continueLabel": "متابعة",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
       "providerPasswordStep": "not reached; no identity submitted",
       "signUpUnobscuredAfterScroll": "not checked at desktop",
       "returnHref": "/ar",
+      "returnedToOverview": true,
       "noCredentialsEntered": true,
       "noFormSubmitted": true
     },
@@ -56,9 +137,36 @@
       "providerEmailLabel": "العنوان الإلكتروني",
       "providerEmailPlaceholder": "أدخل عنوان بريدك الإلكتروني",
       "continueLabel": "متابعة",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
       "providerPasswordStep": "not reached; no identity submitted",
       "signUpUnobscuredAfterScroll": true,
       "returnHref": "/ar",
+      "returnedToOverview": true,
       "noCredentialsEntered": true,
       "noFormSubmitted": true
     }

@@ -28,8 +28,9 @@ export function verifiedEmails(user: { emailAddresses: { emailAddress: string; v
   return user.emailAddresses.filter(e => e.verification?.status === "verified")
     .map(e => e.emailAddress.toLowerCase()).filter(e => /^[^\s,@]+@[^\s,@]+\.[^\s,@]+$/.test(e)).slice(0, 10);
 }
-export type OnboardingError = "denied" | "invalid" | "conflict" | "unavailable" | "limited" | "review_required" | "setup_required" | "plan_restricted" | "program_limit";
+export type OnboardingError = "denied" | "invalid" | "conflict" | "unavailable" | "limited" | "review_required" | "setup_required" | "plan_restricted" | "program_limit" | "training_hold";
 export function databaseError(code?: string): OnboardingError {
+  if (code === "PB001") return "training_hold";
   if (code === "PT412") return "review_required";
   if (code === "PT428") return "setup_required";
   if (code === "PT423") return "plan_restricted";

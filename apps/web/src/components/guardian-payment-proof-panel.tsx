@@ -1,5 +1,7 @@
 'use client';
 
+import { sendProof } from '@/lib/payment-proof-client';
+
 import { useCallback, useEffect, useState } from 'react';
 import { useToast } from './ui/toast';
 
@@ -65,11 +67,13 @@ function printGuardianReceipt(ar: boolean, p: GuardianProof) {
 }
 
 export default function GuardianPaymentProofPanel({
+  subject,
   locale,
   academy,
   playerId,
   linkId,
 }: {
+  subject: string;
   locale: string;
   academy: string;
   playerId?: string;
@@ -129,35 +133,21 @@ export default function GuardianPaymentProofPanel({
   }, [academy]);
 
   const submit = async () => {
-    const amt = Math.round(Number(amount) * 100);
+    const amt = /^\d+(?:\.\d{1,2})?$/.test(amount) ? Math.round(Number(amount) * 100) : NaN;
     if (!playerId || !linkId || !reference.trim() || !Number.isFinite(amt) || amt < 1) return;
     setBusy(true);
     try {
-      const res = await fetch('/api/billing-desk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        cache: 'no-store',
-        body: JSON.stringify({
-          action: 'submit_proof',
-          academy,
-          op: crypto.randomUUID(),
-          player: playerId,
-          link: linkId,
-          method,
-          amount: amt,
-          reference: reference.trim(),
-          note: note.trim(),
-          proof_url: '',
-        }),
-      });
-      if (!res.ok) throw new Error('failed');
+      if (!await sendProof(subject, academy, {
+        action: 'submit_proof', player: playerId, link: linkId, method, amount: amt,
+        reference: reference.trim(), note: note.trim(), proof_url: '',
+      })) return;
       setAmount('');
       setReference('');
       setNote('');
       await load();
       showToast(t('Payment proof sent to academy for approval.', 'تم إرسال إثبات الدفع إلى الأكاديمية للمراجعة.'), 'success');
     } catch {
-      showToast(t('Could not submit payment proof.', 'تعذر إرسال إثبات الدفع.'), 'error');
+      showToast(t('Payment proof unconfirmed. Check the list before retrying with the same details.', 'لم نتأكد من إثبات الدفع. راجع القائمة قبل إعادة المحاولة بنفس البيانات.'), 'error');
     } finally {
       setBusy(false);
     }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T00:47:49+00:00",
+  "generated_at": "2026-12-26T22:13:56+00:00",
   "summary": {
     "routes": 52,
     "portals": {
@@ -13,27 +13,25 @@
       "Workspace Hub": 2
     },
     "api_routes": 43,
-    "components": 117,
-    "lib_modules": 90,
-    "sql_functions_total": 372,
-    "sql_functions_active": 372,
-    "sql_functions_referenced": 215,
-    "uncalled_api_routes": 4,
+    "components": 120,
+    "lib_modules": 91,
+    "sql_functions_total": 377,
+    "sql_functions_active": 377,
+    "sql_functions_referenced": 218,
+    "uncalled_api_routes": 2,
     "readonly_candidate_apis": 3
   },
   "gaps": {
     "uncalled_apis": [
       "/api/local-runtime",
-      "/api/platform-commerce/billing-notification-test",
-      "/api/setup/email",
-      "/api/setup/verify"
+      "/api/platform-commerce/billing-notification-test"
     ],
     "readonly_candidate_apis": [
       "/api/guardians",
       "/api/program-planning",
       "/api/publication"
     ],
-    "unused_sql_functions_count": 157,
+    "unused_sql_functions_count": 159,
     "unused_sql_functions_sample": [
       "a10_guard_published_roster",
       "a10_guard_session",
@@ -45,6 +43,8 @@
       "audit_platform_grant",
       "b11_item",
       "b11_player",
+      "b21_advance_pack_cycle",
+      "b21_direct_original",
       "b21_on_attendance_present",
       "c12_access",
       "c12_assignment_revision",
@@ -72,9 +72,7 @@
       "f21_review",
       "g3_approver",
       "g3_guardian",
-      "g3_lock",
-      "i2_normalize",
-      "i2_owner"
+      "g3_lock"
     ]
   },
   "routes": {
@@ -422,6 +420,7 @@
         "components/platform/PlatformAdmissionApp.tsx"
       ],
       "all_components": [
+        "components/owner/use-recovery-state.ts",
         "components/platform/PlatformAdmissionApp.tsx",
         "components/platform/PlatformDrawer.tsx",
         "components/platform/types.ts",
@@ -651,9 +650,17 @@
       "route": "/[locale]/service-setup",
       "portal": "Auth / Onboarding",
       "file": "apps/web/src/app/[locale]/service-setup/page.tsx",
-      "direct_components": [],
-      "all_components": [],
-      "api_calls": [],
+      "direct_components": [
+        "app/[locale]/service-setup/check-button.tsx"
+      ],
+      "all_components": [
+        "app/[locale]/service-setup/check-button.tsx",
+        "components/ui/controls.tsx"
+      ],
+      "api_calls": [
+        "/api/setup/email",
+        "/api/setup/verify"
+      ],
       "actions": [],
       "rpcs": []
     },
@@ -1186,11 +1193,148 @@
       "route": "/[locale]/workspace/[academy]/attendance/corrections",
       "portal": "Academy Owner",
       "file": "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx",
-      "direct_components": [],
-      "all_components": [],
-      "api_calls": [],
-      "actions": [],
-      "rpcs": []
+      "direct_components": [
+        "components/correction-workspace.tsx"
+      ],
+      "all_components": [
+        "components/correction-workspace.tsx",
+        "components/owner-navigation.ts",
+        "components/owner/owner-apex-context.tsx",
+        "components/register-account-context.tsx",
+        "components/ui/confirm-dialog.tsx",
+        "components/ui/controls.tsx",
+        "components/ui/skeleton.tsx",
+        "components/ui/toast.tsx",
+        "components/workspace-layout.tsx",
+        "components/workspace-panel-icon.tsx",
+        "components/workspace-panes.tsx",
+        "components/workspace-runtime.tsx",
+        "components/workspace-separator.tsx",
+        "components/workspace-shell-context.tsx",
+        "components/workspace-shell.tsx"
+      ],
+      "api_calls": [
+        "/api/attendance",
+        "/api/billing",
+        "/api/development",
+        "/api/experience",
+        "/api/guardians",
+        "/api/people",
+        "/api/planning",
+        "/api/programs",
+        "/api/support",
+        "/api/trainers"
+      ],
+      "actions": [
+        "correction_context",
+        "correction_decide",
+        "correction_detail",
+        "correction_history",
+        "correction_list",
+        "correction_reconcile",
+        "correction_submit",
+        "owner_current_calendar"
+      ],
+      "rpcs": [
+        "a10_history_v1",
+        "a10_mark_v1",
+        "a10_operation_v1",
+        "a10_register_v1",
+        "a10_roster_v1",
+        "c12_context_v1",
+        "c12_decide_v1",
+        "c12_detail_v1",
+        "c12_history_v1",
+        "c12_list_v1",
+        "c12_operation_v1",
+        "c12_submit_v1",
+        "e14_command_v1",
+        "e14_context_v1",
+        "e14_detail_v1",
+        "e14_family_detail_v1",
+        "e14_family_list_v1",
+        "e14_history_v1",
+        "e14_links_v1",
+        "e14_operation_v1",
+        "e14_queue_v1",
+        "e14_roster_v1",
+        "e14_sessions_v1",
+        "f21_command_v1",
+        "f21_generation_preview_v1",
+        "f21_generation_process_v1",
+        "f21_generation_read_v1",
+        "f21_generation_start_v1",
+        "f21_operation_v1",
+        "f21_preview_v1",
+        "f21_statement_v1",
+        "g3_command_v1",
+        "g3_delivery_v1",
+        "g3_invitation_v1",
+        "g3_links_v1",
+        "g3_operation_v1",
+        "g3_owner_list_v1",
+        "g3_set_visibility_v1",
+        "i2_archived_people_v1",
+        "i2_candidates_v1",
+        "i2_correct_player_names_v1",
+        "i2_find_member_v1",
+        "i2_operation_v1",
+        "i2_people_v1",
+        "i2_private_photo_v1",
+        "i2_private_profile_v1",
+        "i2_private_profile_v2",
+        "i2_profile_v1",
+        "i2_register_v1",
+        "i2_register_v2",
+        "i2_save_player_demographics_v1",
+        "i2_save_private_photo_v1",
+        "i2_save_private_profile_v1",
+        "i2_save_private_profile_v2",
+        "i2_set_player_archived_v1",
+        "p5_archive_v1",
+        "p5_create_v1",
+        "p5_dates_v1",
+        "p5_delete_v1",
+        "p5_list_v1",
+        "p5_operation_v1",
+        "p5_preview_v1",
+        "p5_read_v1",
+        "p5_step_v1",
+        "p5_update_v1",
+        "p5_update_v2",
+        "p5_waitlist_list_v1",
+        "p5_waitlist_manage_v1",
+        "q6_candidates_v1",
+        "q6_operation_v1",
+        "q6_read_v1",
+        "q6_review_v2",
+        "q6_save_v2",
+        "support_create_ticket_v1",
+        "support_list_messages_v1",
+        "support_list_tickets_v1",
+        "support_operation_v1",
+        "support_reopen_v1",
+        "support_reply_v1",
+        "support_resolve_v1",
+        "t4_command_v1",
+        "t4_delivery_v1",
+        "t4_invitation_v1",
+        "t4_my_permissions_v1",
+        "t4_operation_v1",
+        "t4_owner_list_v1",
+        "t4_profile_v1",
+        "t4_reactivate_v1",
+        "t4_staff_details_v1",
+        "t4_update_profile_v1",
+        "t4_update_profile_v2",
+        "x15_guardian_calendar_v1",
+        "x15_guardian_home_v1",
+        "x15_owner_calendar_v1",
+        "x15_owner_home_v1",
+        "x15_trainer_calendar_v1",
+        "x15_trainer_home_v1",
+        "x16_owner_current_calendar_v1"
+      ]
     },
     "/[locale]/workspace/[academy]/attendance/scan": {
       "route": "/[locale]/workspace/[academy]/attendance/scan",
@@ -1223,7 +1367,10 @@
         "components/owner/OwnerBillingApp.tsx",
         "components/owner/OwnerBillingDeskPanel.tsx",
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/use-recovery-state.ts",
         "components/register-account-context.tsx",
+        "components/ui/confirm-dialog.tsx",
+        "components/ui/controls.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx"
       ],
@@ -1243,7 +1390,8 @@
         "assign_subscription",
         "bulk_renew_due",
         "desk_context",
-        "direct_entry",
+        "direct_entry_checked",
+        "direct_operation",
         "freeze_subscription",
         "generationPreview",
         "generationProcess",
@@ -1269,6 +1417,8 @@
         "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
+        "b21_direct_entry_v2",
+        "b21_direct_operation_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
         "b21_manage_subscription_v1",
@@ -1671,12 +1821,16 @@
       "portal": "Academy Owner",
       "file": "apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx",
       "direct_components": [
+        "components/development-workspace.tsx",
         "components/owner/OwnerDevelopmentApp.tsx"
       ],
       "all_components": [
+        "components/development-workspace.tsx",
         "components/owner/OwnerDevelopmentApp.tsx",
         "components/owner/OwnerDrawer.tsx",
         "components/register-account-context.tsx",
+        "components/ui/confirm-dialog.tsx",
+        "components/ui/controls.tsx",
         "components/ui/skeleton.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx"
@@ -2002,6 +2156,7 @@
         "owner_current_calendar",
         "preview",
         "receipt",
+        "review_proof",
         "statement",
         "submit_proof"
       ],
@@ -2010,6 +2165,8 @@
         "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
+        "b21_direct_entry_v2",
+        "b21_direct_operation_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
         "b21_manage_subscription_v1",
@@ -2647,7 +2804,9 @@
         "owner_current_calendar",
         "owner_export_status",
         "owner_settings_context",
-        "plan_change_context"
+        "plan_change_context",
+        "prepaid_context",
+        "prepaid_quote"
       ],
       "rpcs": [
         "e14_command_v1",
@@ -2828,6 +2987,8 @@
         "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
+        "b21_direct_entry_v2",
+        "b21_direct_operation_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
         "b21_manage_subscription_v1",
@@ -3086,6 +3247,7 @@
         "components/owner/OwnerDrawer.tsx",
         "components/owner/OwnerProgramSquadModal.tsx",
         "components/owner/OwnerProgramsApp.tsx",
+        "components/owner/squad-operations.ts",
         "components/register-account-context.tsx",
         "components/ui/skeleton.tsx",
         "components/ui/toast.tsx",
@@ -3318,6 +3480,7 @@
       ],
       "rpcs": [
         "b11_links_v1",
+        "b21_direct_report_v1",
         "c12_list_v1",
         "c22_context_v1",
         "e14_family_list_v1",
@@ -3730,6 +3893,7 @@
       "all_components": [
         "components/owner/OwnerDrawer.tsx",
         "components/owner/OwnerTrainerPayApp.tsx",
+        "components/owner/use-recovery-state.ts",
         "components/register-account-context.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx"
@@ -4606,6 +4770,7 @@
       ],
       "callers": [
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "apps/web/src/components/attendance-workspace.tsx",
         "apps/web/src/components/correction-workspace.tsx",
         "apps/web/src/components/owner/OwnerAttendanceHubApp.tsx"
@@ -4666,6 +4831,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -4717,6 +4883,8 @@
         "bulk_renew_due",
         "desk_context",
         "direct_entry",
+        "direct_entry_checked",
+        "direct_operation",
         "freeze_subscription",
         "guardian_proofs",
         "manage_subscription",
@@ -4732,6 +4900,8 @@
         "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
+        "b21_direct_entry_v2",
+        "b21_direct_operation_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
         "b21_manage_subscription_v1",
@@ -4748,7 +4918,8 @@
         "/[locale]/workspace/[academy]/players",
         "apps/web/src/components/guardian-payment-proof-panel.tsx",
         "apps/web/src/components/owner/OwnerBillingDeskPanel.tsx",
-        "apps/web/src/components/owner/OwnerPlayersApp.tsx"
+        "apps/web/src/components/owner/OwnerPlayersApp.tsx",
+        "apps/web/src/lib/payment-proof-client.ts"
       ]
     },
     "/api/build-info": {
@@ -4902,6 +5073,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -4965,6 +5137,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -5097,6 +5270,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -5433,6 +5607,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -5500,6 +5675,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -5527,6 +5703,7 @@
         "apps/web/src/components/owner/OwnerDatePlanApp.tsx",
         "apps/web/src/components/owner/OwnerProgramHubApp.tsx",
         "apps/web/src/components/owner/OwnerProgramSquadModal.tsx",
+        "apps/web/src/components/owner/squad-operations.ts",
         "apps/web/src/components/people-workspace.tsx",
         "apps/web/src/components/program-planning-workspace.tsx",
         "apps/web/src/components/program-workspace.tsx",
@@ -5895,6 +6072,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -5973,6 +6151,7 @@
         "/[locale]/workspace/[academy]/programs",
         "apps/web/src/components/owner/OwnerProgramHubApp.tsx",
         "apps/web/src/components/owner/OwnerProgramSquadModal.tsx",
+        "apps/web/src/components/owner/squad-operations.ts",
         "apps/web/src/components/publication-workspace.tsx"
       ]
     },
@@ -6199,6 +6378,7 @@
         "trainer_payroll"
       ],
       "rpcs": [
+        "b21_direct_report_v1",
         "c12_list_v1",
         "c22_context_v1",
         "e14_queue_v1",
@@ -6267,7 +6447,10 @@
       ],
       "actions": [],
       "rpcs": [],
-      "callers": []
+      "callers": [
+        "/[locale]/service-setup",
+        "apps/web/src/app/[locale]/service-setup/check-button.tsx"
+      ]
     },
     "/api/setup/verify": {
       "route": "/api/setup/verify",
@@ -6290,7 +6473,10 @@
       ],
       "actions": [],
       "rpcs": [],
-      "callers": []
+      "callers": [
+        "/[locale]/service-setup",
+        "apps/web/src/app/[locale]/service-setup/check-button.tsx"
+      ]
     },
     "/api/support": {
       "route": "/api/support",
@@ -6333,6 +6519,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -6491,6 +6678,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -6613,6 +6801,22 @@
     }
   },
   "components": {
+    "app/[locale]/service-setup/check-button.tsx": {
+      "path": "apps/web/src/app/[locale]/service-setup/check-button.tsx",
+      "imports": [
+        "components/ui/controls.tsx",
+        "lib/telemetry.ts"
+      ],
+      "api_calls": [
+        "/api/setup/email",
+        "/api/setup/verify"
+      ],
+      "rpcs": [],
+      "actions": [],
+      "used_by_routes": [
+        "/[locale]/service-setup"
+      ]
+    },
     "components/admission-directory.tsx": {
       "path": "apps/web/src/components/admission-directory.tsx",
       "imports": [
@@ -6875,7 +7079,9 @@
         "correction_list",
         "correction_reconcile"
       ],
-      "used_by_routes": []
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/attendance/corrections"
+      ]
     },
     "components/date-planning-workspace.tsx": {
       "path": "apps/web/src/components/date-planning-workspace.tsx",
@@ -6954,7 +7160,9 @@
         "roster",
         "sessions"
       ],
-      "used_by_routes": []
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/development"
+      ]
     },
     "components/experience-workspace.tsx": {
       "path": "apps/web/src/components/experience-workspace.tsx",
@@ -6997,7 +7205,8 @@
     "components/guardian-payment-proof-panel.tsx": {
       "path": "apps/web/src/components/guardian-payment-proof-panel.tsx",
       "imports": [
-        "components/ui/toast.tsx"
+        "components/ui/toast.tsx",
+        "lib/payment-proof-client.ts"
       ],
       "api_calls": [
         "/api/billing-desk"
@@ -7153,6 +7362,7 @@
       "actions": [],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/class-media/[event]",
         "/[locale]/workspace/[academy]/guardian/calendar",
         "/[locale]/workspace/[academy]/guardian/home",
@@ -7209,6 +7419,7 @@
       "path": "apps/web/src/components/owner/OwnerAttendanceHubApp.tsx",
       "imports": [
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/use-recovery-state.ts",
         "components/qr-camera.tsx",
         "components/qr-print-card.tsx",
         "components/ui/skeleton.tsx",
@@ -7248,6 +7459,8 @@
       "imports": [
         "components/owner/OwnerBillingDeskPanel.tsx",
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/use-recovery-state.ts",
+        "components/ui/confirm-dialog.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx",
         "lib/workspace-read-owner.ts"
@@ -7259,7 +7472,8 @@
       "actions": [
         "bulk_renew_due",
         "desk_context",
-        "direct_entry",
+        "direct_entry_checked",
+        "direct_operation",
         "generationPreview",
         "generationProcess",
         "generationRun",
@@ -7279,7 +7493,8 @@
     "components/owner/OwnerBillingDeskPanel.tsx": {
       "path": "apps/web/src/components/owner/OwnerBillingDeskPanel.tsx",
       "imports": [
-        "components/ui/toast.tsx"
+        "components/ui/toast.tsx",
+        "lib/payment-proof-client.ts"
       ],
       "api_calls": [
         "/api/billing-desk"
@@ -7355,9 +7570,11 @@
       "path": "apps/web/src/components/owner/OwnerDatePlanApp.tsx",
       "imports": [
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/use-recovery-state.ts",
         "components/ui/skeleton.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx",
+        "lib/owner-session-navigation.ts",
         "lib/planning.ts"
       ],
       "api_calls": [
@@ -7474,7 +7691,9 @@
         "operation",
         "owner_export_status",
         "owner_settings_context",
-        "plan_change_context"
+        "plan_change_context",
+        "prepaid_context",
+        "prepaid_quote"
       ],
       "used_by_routes": [
         "/[locale]/workspace/[academy]/platform-plan"
@@ -7565,6 +7784,7 @@
       "path": "apps/web/src/components/owner/OwnerProgramHubApp.tsx",
       "imports": [
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/use-recovery-state.ts",
         "components/ui/skeleton.tsx",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx",
@@ -7598,6 +7818,7 @@
     "components/owner/OwnerProgramSquadModal.tsx": {
       "path": "apps/web/src/components/owner/OwnerProgramSquadModal.tsx",
       "imports": [
+        "components/owner/squad-operations.ts",
         "components/ui/toast.tsx",
         "lib/planning.ts",
         "lib/programs.ts",
@@ -7617,6 +7838,7 @@
         "dates",
         "delete",
         "read",
+        "reconcile",
         "save",
         "update",
         "waitlist-list",
@@ -7755,6 +7977,7 @@
       "path": "apps/web/src/components/owner/OwnerTrainerPayApp.tsx",
       "imports": [
         "components/owner/OwnerDrawer.tsx",
+        "components/owner/use-recovery-state.ts",
         "components/ui/toast.tsx",
         "components/workspace-runtime.tsx",
         "lib/experience-format.ts"
@@ -7787,6 +8010,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/class-media/[event]",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/billing",
@@ -7796,6 +8020,33 @@
         "/[locale]/workspace/[academy]/trainer/calendar",
         "/[locale]/workspace/[academy]/trainer/compensation",
         "/[locale]/workspace/[academy]/trainer/home"
+      ]
+    },
+    "components/owner/squad-operations.ts": {
+      "path": "apps/web/src/components/owner/squad-operations.ts",
+      "imports": [],
+      "api_calls": [
+        "/api/planning",
+        "/api/publication"
+      ],
+      "rpcs": [],
+      "actions": [
+        "reconcile"
+      ],
+      "used_by_routes": [
+        "/[locale]/workspace/[academy]/programs"
+      ]
+    },
+    "components/owner/use-recovery-state.ts": {
+      "path": "apps/web/src/components/owner/use-recovery-state.ts",
+      "imports": [],
+      "api_calls": [],
+      "rpcs": [],
+      "actions": [],
+      "used_by_routes": [
+        "/[locale]/platform",
+        "/[locale]/workspace/[academy]/billing",
+        "/[locale]/workspace/[academy]/trainer-compensation"
       ]
     },
     "components/people-workspace.tsx": {
@@ -8105,6 +8356,7 @@
     "components/platform/PlatformAdmissionApp.tsx": {
       "path": "apps/web/src/components/platform/PlatformAdmissionApp.tsx",
       "imports": [
+        "components/owner/use-recovery-state.ts",
         "components/platform/PlatformDrawer.tsx",
         "components/platform/types.ts",
         "components/ui/skeleton.tsx",
@@ -8538,6 +8790,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -8797,7 +9050,10 @@
         "/[locale]/workspace",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
+        "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/class-media/[event]",
+        "/[locale]/workspace/[academy]/development",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/billing",
         "/[locale]/workspace/[academy]/trainer",
@@ -8815,12 +9071,16 @@
         "/[locale]/guardian-invitation",
         "/[locale]/invitation",
         "/[locale]/platform/commerce",
+        "/[locale]/service-setup",
         "/[locale]/trainer-invitation",
         "/[locale]/workspace",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
+        "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
+        "/[locale]/workspace/[academy]/development",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/billing",
         "/[locale]/workspace/[academy]/guardian/calendar",
@@ -8861,6 +9121,7 @@
         "/[locale]/workspace",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
         "/[locale]/workspace/[academy]/development",
@@ -8896,6 +9157,7 @@
         "/[locale]/workspace",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -8960,6 +9222,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/class-media/[event]",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/billing",
@@ -8998,6 +9261,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/calendar",
         "/[locale]/workspace/[academy]/guardian/home",
@@ -9024,6 +9288,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/calendar",
         "/[locale]/workspace/[academy]/guardian/home",
@@ -9050,6 +9315,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/billing",
         "/[locale]/workspace/[academy]/calendar",
         "/[locale]/workspace/[academy]/class-media/[event]",
@@ -9087,6 +9353,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/calendar",
         "/[locale]/workspace/[academy]/guardian/home",
@@ -9119,6 +9386,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/class-media/[event]",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/billing",
@@ -9147,6 +9415,7 @@
         "/[locale]/trainer-invitation",
         "/[locale]/workspace/[academy]",
         "/[locale]/workspace/[academy]/attendance/[event]",
+        "/[locale]/workspace/[academy]/attendance/corrections",
         "/[locale]/workspace/[academy]/class-media/[event]",
         "/[locale]/workspace/[academy]/guardian",
         "/[locale]/workspace/[academy]/guardian/billing",
@@ -9220,6 +9489,8 @@
         "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
+        "b21_direct_entry_v2",
+        "b21_direct_operation_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
         "b21_manage_subscription_v1",
@@ -9235,6 +9506,8 @@
         "bulk_renew_due",
         "desk_context",
         "direct_entry",
+        "direct_entry_checked",
+        "direct_operation",
         "freeze_subscription",
         "guardian_proofs",
         "manage_subscription",
@@ -9692,6 +9965,9 @@
         "b21_bulk_renew_due_v1",
         "b21_desk_context_v1",
         "b21_direct_entry_v1",
+        "b21_direct_entry_v2",
+        "b21_direct_operation_v1",
+        "b21_direct_report_v1",
         "b21_freeze_subscription_v1",
         "b21_guardian_proofs_v1",
         "b21_manage_subscription_v1",
@@ -9969,6 +10245,18 @@
       "actions": [
         "paymob",
         "whop"
+      ]
+    },
+    "lib/payment-proof-client.ts": {
+      "path": "apps/web/src/lib/payment-proof-client.ts",
+      "imports": [],
+      "api_calls": [
+        "/api/billing-desk"
+      ],
+      "rpcs": [],
+      "actions": [
+        "review_proof",
+        "submit_proof"
       ]
     },
     "lib/payment-proof.ts": {
@@ -10963,13 +11251,24 @@
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
+    "b21_advance_pack_cycle": {
+      "name": "b21_advance_pack_cycle",
+      "schema": "academy",
+      "latest_migration": "supabase/migrations/20261226121000_r1_session_pack_attendance.sql",
+      "migrations": [
+        "supabase/migrations/20261226121000_r1_session_pack_attendance.sql"
+      ],
+      "dropped_in": null,
+      "callers": []
+    },
     "b21_assign_subscription_v1": {
       "name": "b21_assign_subscription_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
+      "latest_migration": "supabase/migrations/20261226124000_r1_subscription_recovery.sql",
       "migrations": [
         "supabase/migrations/20261225165000_wave1_billing_desk.sql",
-        "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql"
+        "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
+        "supabase/migrations/20261226124000_r1_subscription_recovery.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -10981,9 +11280,10 @@
     "b21_bulk_renew_due_v1": {
       "name": "b21_bulk_renew_due_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225185000_wave1e_bulk_auto_renew.sql",
+      "latest_migration": "supabase/migrations/20261226124000_r1_subscription_recovery.sql",
       "migrations": [
-        "supabase/migrations/20261225185000_wave1e_bulk_auto_renew.sql"
+        "supabase/migrations/20261225185000_wave1e_bulk_auto_renew.sql",
+        "supabase/migrations/20261226124000_r1_subscription_recovery.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -10995,13 +11295,14 @@
     "b21_desk_context_v1": {
       "name": "b21_desk_context_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225184500_wave1d_direct_history.sql",
+      "latest_migration": "supabase/migrations/20261226111000_stabilization_aging.sql",
       "migrations": [
         "supabase/migrations/20261225165000_wave1_billing_desk.sql",
         "supabase/migrations/20261225175000_wave1_billing_desk_reconcile.sql",
         "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
         "supabase/migrations/20261225184000_wave1c_prepaid_due_and_delays.sql",
-        "supabase/migrations/20261225184500_wave1d_direct_history.sql"
+        "supabase/migrations/20261225184500_wave1d_direct_history.sql",
+        "supabase/migrations/20261226111000_stabilization_aging.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -11013,9 +11314,10 @@
     "b21_direct_entry_v1": {
       "name": "b21_direct_entry_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "latest_migration": "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql",
       "migrations": [
-        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+        "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -11024,12 +11326,64 @@
         "lib:apps/web/src/lib/onboarding-gateway.ts"
       ]
     },
+    "b21_direct_entry_v2": {
+      "name": "b21_direct_entry_v2",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql",
+      "migrations": [
+        "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_direct_operation_v1": {
+      "name": "b21_direct_operation_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql",
+      "migrations": [
+        "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/billing-desk",
+        "lib:apps/web/src/lib/billing-desk.ts",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
+    "b21_direct_original": {
+      "name": "b21_direct_original",
+      "schema": "academy",
+      "latest_migration": "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql",
+      "migrations": [
+        "supabase/migrations/20261226120000_r1_direct_entry_recovery.sql"
+      ],
+      "dropped_in": null,
+      "callers": []
+    },
+    "b21_direct_report_v1": {
+      "name": "b21_direct_report_v1",
+      "schema": "public",
+      "latest_migration": "supabase/migrations/20261226122000_stabilization_direct_report.sql",
+      "migrations": [
+        "supabase/migrations/20261226122000_stabilization_direct_report.sql"
+      ],
+      "dropped_in": null,
+      "callers": [
+        "api:/api/reports",
+        "lib:apps/web/src/lib/onboarding-gateway.ts"
+      ]
+    },
     "b21_freeze_subscription_v1": {
       "name": "b21_freeze_subscription_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "latest_migration": "supabase/migrations/20261226124000_r1_subscription_recovery.sql",
       "migrations": [
-        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+        "supabase/migrations/20261226124000_r1_subscription_recovery.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -11056,9 +11410,10 @@
     "b21_manage_subscription_v1": {
       "name": "b21_manage_subscription_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "latest_migration": "supabase/migrations/20261226124000_r1_subscription_recovery.sql",
       "migrations": [
-        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+        "supabase/migrations/20261226124000_r1_subscription_recovery.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -11070,9 +11425,10 @@
     "b21_on_attendance_present": {
       "name": "b21_on_attendance_present",
       "schema": "academy",
-      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "latest_migration": "supabase/migrations/20261226121000_r1_session_pack_attendance.sql",
       "migrations": [
-        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+        "supabase/migrations/20261226121000_r1_session_pack_attendance.sql"
       ],
       "dropped_in": null,
       "callers": []
@@ -11080,10 +11436,11 @@
     "b21_review_proof_v1": {
       "name": "b21_review_proof_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+      "latest_migration": "supabase/migrations/20261226123000_r1_payment_proof_recovery.sql",
       "migrations": [
         "supabase/migrations/20261225165000_wave1_billing_desk.sql",
-        "supabase/migrations/20261225180500_wave1b_billing_complete.sql"
+        "supabase/migrations/20261225180500_wave1b_billing_complete.sql",
+        "supabase/migrations/20261226123000_r1_payment_proof_recovery.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -11138,9 +11495,10 @@
     "b21_set_self_pay_v1": {
       "name": "b21_set_self_pay_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "latest_migration": "supabase/migrations/20261226111000_stabilization_aging.sql",
       "migrations": [
-        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+        "supabase/migrations/20261226111000_stabilization_aging.sql"
       ],
       "dropped_in": null,
       "callers": [
@@ -11152,9 +11510,10 @@
     "b21_submit_proof_v1": {
       "name": "b21_submit_proof_v1",
       "schema": "public",
-      "latest_migration": "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+      "latest_migration": "supabase/migrations/20261226123000_r1_payment_proof_recovery.sql",
       "migrations": [
-        "supabase/migrations/20261225165000_wave1_billing_desk.sql"
+        "supabase/migrations/20261225165000_wave1_billing_desk.sql",
+        "supabase/migrations/20261226123000_r1_payment_proof_recovery.sql"
       ],
       "dropped_in": null,
       "callers": [

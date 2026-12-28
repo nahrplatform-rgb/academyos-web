@@ -1,28 +1,70 @@
 # AcademyOS experience handoff
 
-Source HEAD 6e3ee70c1539971d86c445fa24fc801a0c3ba35e · working product SHA256 0569a05b42d0079936be238fafeec751565b69b1dddb9ed04c20237efe43a188
-Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 17. Treat prior captures as historical until freshness checks pass.
+Source HEAD 4c8ba87e220cf97e77b2f43000b7d062eb31beaf · working product SHA256 42a6b450c33c0bc76a0c8928ea31ab4bb63d0205ec949efa5f9bec9f39bd085b
+Review capture timestamp 2026-12-23T03:57:17.018Z. Capture inputs changed since then: 59. Treat prior captures as historical until freshness checks pass.
+- apps/web/src/app/[locale]/platform/commerce/page.tsx
+- apps/web/src/app/[locale]/platform/layout.tsx
+- apps/web/src/app/[locale]/platform/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/attendance/scan/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/attendance/settings/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/gallery/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/layout.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/platform-plan/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/players/[player]/card/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/players/[player]/guardians/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/plan/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/programs/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/staff/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/support/page.tsx
+- apps/web/src/app/[locale]/workspace/[academy]/trainer-compensation/page.tsx
+- apps/web/src/app/[locale]/workspace/page.tsx
 - apps/web/src/app/globals.css
+- apps/web/src/app/layout.tsx
+- apps/web/src/components/admission-directory.tsx
 - apps/web/src/components/attendance-workspace.tsx
+- apps/web/src/components/billing-workspace.tsx
+- apps/web/src/components/date-planning-workspace.tsx
 - apps/web/src/components/experience-workspace.tsx
 - apps/web/src/components/guardian-workspace.tsx
+- apps/web/src/components/onboarding-workspace.tsx
 - apps/web/src/components/platform-commerce-workspace.tsx
+- apps/web/src/components/platform-commercial-catalog.tsx
+- apps/web/src/components/platform-demo-lifecycle-actions.tsx
+- apps/web/src/components/platform-owner-commercial-overview.tsx
+- apps/web/src/components/platform-prepaid-billing.tsx
+- apps/web/src/components/platform-receivables.tsx
 - apps/web/src/components/schedule-briefing.tsx
 - apps/web/src/components/ui/toast.tsx
+- apps/web/src/components/workspace-navigation.ts
 - apps/web/src/components/workspace-panes.tsx
+- apps/web/src/components/workspace-runtime.tsx
 - apps/web/src/components/workspace-shell-context.tsx
+- apps/web/src/components/workspace-shell.tsx
+- apps/web/src/lib/apex-appearance.ts
 - apps/web/src/lib/onboarding-gateway.ts
 - apps/web/src/lib/owner-session-navigation.ts
+- apps/web/src/lib/workspace-read-owner.ts
 - scripts/attendance/save_followup.mjs
 - scripts/people/profile_continuity.mjs
 - scripts/platform-commerce/test_prepaid_workspace.mjs
 - scripts/working-day/owner_db.py
 - scripts/working-day/owner_fixture.mjs
+- scripts/working-day/test_platform_commerce.mjs
 - scripts/workspace-layout/test_ui.mjs
 
 Use screen IDs for coverage. Review real journeys in checkpoint order. Return the observed gap, target composition, interactions, role constraints, failure and return paths, and verification needed. Keep recommendations separate from observed facts. No authority to change permissions or approve release. This is a text inventory. Original HTML, screenshots, account data and runtime traces are excluded. Historical source links can differ from current routes. Source candidates do not prove visibility or execution. Register notes are scoped observations from earlier reviews.
 
-50 page templates · 39 endpoints · 68 screen definitions · 30 action groups · 2666 JSX candidates. Pages and screens overlap.
+52 page templates · 43 endpoints · 68 screen definitions · 30 action groups · 4168 JSX candidates. Pages and screens overlap.
 
 The shared design system and real tasks govern. November and December examples are optional historical context. Use the live checkpoint for priority, beginning with the Academy Owner working day while open. Boundary examples and representative previews cannot certify a screen. Keep real role grants, authorized data and working flows. Exclude simulator links, placeholder records and implementation commentary from customer UI.
 
@@ -2298,151 +2340,157 @@ Verify — MP-B14/D-020, target-device permission, install/upgrade, camera, offl
 Static TSX candidates (excludes dynamic imports and inherited layouts) — unresolved
 
 /[locale]/guardian-invitation · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/guardian-invitation/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/guardian-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/guardian-invitation/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/guardian-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/invitation · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/invitation/page.tsx, apps/web/src/components/admission-directory.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/onboarding-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/timezone-select.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/invitation/page.tsx, apps/web/src/components/admission-directory.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/onboarding-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/timezone-select.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale] · Dec 22 links unmapped · open · historical links unmapped
 Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/page.tsx, apps/web/src/components/apex/apex-cinematic-landing.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-launch.tsx
 
 /[locale]/platform/commerce · Dec 22 links S08, S09 · open · historical links S08, S09
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/platform/commerce/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/demo-conversion-flow.tsx, apps/web/src/components/platform-academy-billing-settings.tsx, apps/web/src/components/platform-commerce-workspace.tsx, apps/web/src/components/platform-commercial-catalog.tsx, apps/web/src/components/platform-demo-lifecycle-actions.tsx, apps/web/src/components/platform-demo-preview.tsx, apps/web/src/components/platform-owner-commercial-overview.tsx, apps/web/src/components/platform-prepaid-billing.tsx, apps/web/src/components/platform-prepaid-history.tsx, apps/web/src/components/platform-receivables.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/platform/commerce/page.tsx, apps/web/src/components/demo-conversion-flow.tsx, apps/web/src/components/platform-owner-commercial-overview.tsx, apps/web/src/components/platform/AcademiesView.tsx, apps/web/src/components/platform/AcademyBillingView.tsx, apps/web/src/components/platform/CatalogView.tsx, apps/web/src/components/platform/DemosAuditView.tsx, apps/web/src/components/platform/FinanceView.tsx, apps/web/src/components/platform/OverviewView.tsx, apps/web/src/components/platform/PaymentReviewView.tsx, apps/web/src/components/platform/PlatformDrawer.tsx, apps/web/src/components/platform/PlatformHeroStrip.tsx, apps/web/src/components/platform/PlatformPortalApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/platform · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/platform/page.tsx, apps/web/src/components/admission-directory.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/onboarding-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/timezone-select.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/platform/page.tsx, apps/web/src/components/platform/PlatformAdmissionApp.tsx, apps/web/src/components/platform/PlatformDrawer.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx
 
 /[locale]/service-setup · Dec 22 links unmapped · open · historical links unmapped
 Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/service-setup/check-button.tsx, apps/web/src/app/[locale]/service-setup/page.tsx, apps/web/src/components/ui/controls.tsx
 
 /[locale]/sign-in/[[...sign-in]] · Dec 22 links S01 · open · historical links S01
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/sign-in/[[...sign-in]]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/sign-in/[[...sign-in]]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/trainer-invitation · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/trainer-invitation/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-workspace.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/trainer-invitation/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-workspace.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/attendance/[event] · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/attendance-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/attendance-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/attendance/corrections · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/correction-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/correction-workspace.tsx, apps/web/src/components/owner/OwnerAttendanceHubApp.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/qr-camera.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/attendance/scan · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/scan/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/qr-camera.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/qr-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-arrival-panel.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/scan/page.tsx, apps/web/src/components/owner/OwnerAttendanceHubApp.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/qr-camera.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/attendance/settings · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/settings/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/qr-camera.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/qr-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-arrival-panel.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/attendance/settings/page.tsx, apps/web/src/components/owner/OwnerAttendanceHubApp.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/qr-camera.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/billing · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/billing-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx, apps/web/src/components/owner/OwnerBillingApp.tsx, apps/web/src/components/owner/OwnerBillingDeskPanel.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/calendar · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/owner/OwnerCalendarApp.tsx, apps/web/src/components/owner/OwnerCalendarOpsDrawers.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/class-media/[event] · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/class-media/[event]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/class-media-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/class-media/[event]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/class-media-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/commercial · Dec 22 links unmapped · open · historical links unmapped
 Static TSX candidates (excludes dynamic imports and inherited layouts) — unresolved
 
 /[locale]/workspace/[academy]/development · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/development-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/development-workspace.tsx, apps/web/src/components/owner/OwnerDevelopmentApp.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/gallery · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/gallery/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/class-media-gallery.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/gallery/page.tsx, apps/web/src/components/owner/OwnerGalleryApp.tsx
 
 /[locale]/workspace/[academy]/guardian/billing · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/billing/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/billing-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/billing/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/billing-workspace.tsx, apps/web/src/components/guardian-payment-proof-panel.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/guardian/calendar · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/calendar/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/calendar/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/guardian/development · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/development/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/development-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/development/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/development-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/guardian/home · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/home/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/home/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/guardian · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/guardian-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/guardian-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+
+/[locale]/workspace/[academy]/guardian/privacy · Dec 22 links outside snapshot · unmapped · historical links unmapped
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/privacy/page.tsx, apps/web/src/components/guardian-privacy-workspace.tsx, apps/web/src/components/ui/toast.tsx
 
 /[locale]/workspace/[academy]/guardian/training · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/training/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/guardian-training-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/guardian/training/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/guardian-training-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/home · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerHomeApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy] · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/page.tsx, apps/web/src/components/admission-directory.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/onboarding-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/timezone-select.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/page.tsx, apps/web/src/components/admission-directory.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/onboarding-workspace.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/timezone-select.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/platform-plan · Dec 22 links S45 · open · historical links S45
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/platform-plan/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/demo-conversion-flow.tsx, apps/web/src/components/platform-academy-billing-settings.tsx, apps/web/src/components/platform-commerce-workspace.tsx, apps/web/src/components/platform-commercial-catalog.tsx, apps/web/src/components/platform-demo-lifecycle-actions.tsx, apps/web/src/components/platform-demo-preview.tsx, apps/web/src/components/platform-owner-commercial-overview.tsx, apps/web/src/components/platform-prepaid-billing.tsx, apps/web/src/components/platform-prepaid-history.tsx, apps/web/src/components/platform-receivables.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/platform-plan/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerPlatformPlanApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/players/[player]/card · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/[player]/card/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/qr-camera.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/qr-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-arrival-panel.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/[player]/card/page.tsx, apps/web/src/components/owner/OwnerPlayerCardApp.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/players/[player]/guardians · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/[player]/guardians/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/guardian-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/[player]/guardians/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerPlayerGuardiansApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/players/[player] · Dec 22 links unmapped · open · historical links unmapped
 Static TSX candidates (excludes dynamic imports and inherited layouts) — unresolved
 
 /[locale]/workspace/[academy]/players · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/people-workspace.tsx, apps/web/src/components/player-lifecycle.tsx, apps/web/src/components/player-name-correction.tsx, apps/web/src/components/player-private-details.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx, apps/web/src/components/owner/OwnerBillingDeskPanel.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerPlayersApp.tsx, apps/web/src/components/qr-print-card.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/programs/[program]/[day]/change · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/session-change-workspace.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerSessionChangeApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/programs/[program]/[day] · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/date-planning-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx, apps/web/src/components/owner/OwnerDatePlanApp.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/programs/[program] · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/program-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerProgramHubApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/programs/[program]/plan · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/plan/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/program-planning-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/plan/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerProgramHubApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/programs/[program]/publish · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/publication-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerProgramHubApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/programs · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/program-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/programs/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerProgramSquadModal.tsx, apps/web/src/components/owner/OwnerProgramsApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
+
+/[locale]/workspace/[academy]/reports · Dec 22 links outside snapshot · unmapped · historical links unmapped
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/reports/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerReportsApp.tsx, apps/web/src/components/ui/toast.tsx
 
 /[locale]/workspace/[academy]/staff · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/staff/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-workspace.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/staff/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerStaffApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/support · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/support/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/support-workspace.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/support/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerSupportApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace/[academy]/trainer/calendar · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/calendar/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/calendar/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/trainer/compensation · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/compensation/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-compensation-workspace.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/compensation/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-compensation-workspace.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/trainer/home · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/home/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/home/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/trainer · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-workspace.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/appointment-directory.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-workspace.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/trainer/schedule · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/schedule/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/publication-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer/schedule/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/publication-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /[locale]/workspace/[academy]/trainer-compensation · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer-compensation/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/trainer-compensation-workspace.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/[academy]/trainer-compensation/page.tsx, apps/web/src/components/owner/OwnerDrawer.tsx, apps/web/src/components/owner/OwnerTrainerPayApp.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-runtime.tsx
 
 /[locale]/workspace · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/page.tsx, apps/web/src/components/admission-directory.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/onboarding-workspace.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/timezone-select.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/[locale]/workspace/page.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-chooser-app.tsx
 
 / · Dec 22 links unmapped · open · historical links unmapped
 Static TSX candidates (excludes dynamic imports and inherited layouts) — unresolved
 
 /prepared-register · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/prepared-register/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/prepared-register-panel.tsx, apps/web/src/components/prepared-register-startup.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/prepared-register/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/prepared-register-panel.tsx, apps/web/src/components/prepared-register-startup.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 /prepared-workspace · Dec 22 links unmapped · open · historical links unmapped
-Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/prepared-workspace/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/people-workspace.tsx, apps/web/src/components/player-lifecycle.tsx, apps/web/src/components/player-name-correction.tsx, apps/web/src/components/player-private-details.tsx, apps/web/src/components/prepared-register-panel.tsx, apps/web/src/components/prepared-register-session.tsx, apps/web/src/components/prepared-workspace-startup.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-launch.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
+Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/web/src/app/prepared-workspace/page.tsx, apps/web/src/components/apex/apex-appearance-studio.tsx, apps/web/src/components/apex/apex-command-search.tsx, apps/web/src/components/apex/apex-tabs.tsx, apps/web/src/components/calendar-roster-disclosure.tsx, apps/web/src/components/experience-workspace.tsx, apps/web/src/components/owner-workspace-device.tsx, apps/web/src/components/owner/owner-apex-context.tsx, apps/web/src/components/people-workspace.tsx, apps/web/src/components/player-lifecycle.tsx, apps/web/src/components/player-name-correction.tsx, apps/web/src/components/player-private-details.tsx, apps/web/src/components/prepared-register-panel.tsx, apps/web/src/components/prepared-register-session.tsx, apps/web/src/components/prepared-workspace-startup.tsx, apps/web/src/components/register-account-context.tsx, apps/web/src/components/schedule-briefing.tsx, apps/web/src/components/schedule-views.tsx, apps/web/src/components/theme-toggle.tsx, apps/web/src/components/ui/confirm-dialog.tsx, apps/web/src/components/ui/controls.tsx, apps/web/src/components/ui/skeleton.tsx, apps/web/src/components/ui/toast.tsx, apps/web/src/components/workspace-launch.tsx, apps/web/src/components/workspace-layout.tsx, apps/web/src/components/workspace-panes.tsx, apps/web/src/components/workspace-runtime.tsx, apps/web/src/components/workspace-separator.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/workspace-shell.tsx
 
 ## API inventory
 
@@ -2451,6 +2499,8 @@ Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/
 /api/attendance
 
 /api/billing
+
+/api/billing-desk
 
 /api/build-info
 
@@ -2480,6 +2530,8 @@ Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/
 
 /api/onboarding
 
+/api/ops
+
 /api/people
 
 /api/planning
@@ -2491,6 +2543,8 @@ Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/
 /api/platform-commerce
 
 /api/platform-commerce-webhook
+
+/api/privacy
 
 /api/program-planning
 
@@ -2505,6 +2559,8 @@ Static TSX candidates (excludes dynamic imports and inherited layouts) — apps/
 /api/register-download
 
 /api/register-key
+
+/api/reports
 
 /api/session-changes
 
@@ -3290,18 +3346,18 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/platform/commerce/page.tsx
 
-- 30 10 PlatformCommerceWorkspace
+- 30 10 PlatformPortalApp
 
 ### apps/web/src/app/[locale]/platform/layout.tsx
 
-- 16 5 ToastProvider
-- 17 7 ConfirmDialogProvider
-- 18 9 PersistentWorkspaceShell
+- 17 5 ToastProvider
+- 18 7 ConfirmDialogProvider
+- 19 9 PlatformApexShell
 - 21 60 UserButton
 
 ### apps/web/src/app/[locale]/platform/page.tsx
 
-- 11 9 OnboardingWorkspace
+- 11 9 PlatformAdmissionApp
 
 ### apps/web/src/app/[locale]/service-setup/check-button.tsx
 
@@ -3336,15 +3392,16 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx
 
-- 18 9 CorrectionWorkspace
+- 19 21 CorrectionWorkspace
+- 20 9 OwnerAttendanceHubApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/attendance/scan/page.tsx
 
-- 3 363 QrWorkspace
+- 3 363 OwnerAttendanceHubApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/attendance/settings/page.tsx
 
-- 3 194 QrWorkspace
+- 3 194 OwnerAttendanceHubApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/billing/loading.tsx
 
@@ -3352,7 +3409,7 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx
 
-- 32 10 BillingWorkspace
+- 32 10 OwnerBillingApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/calendar/loading.tsx
 
@@ -3360,7 +3417,7 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx
 
-- 16 9 ExperienceWorkspace
+- 16 9 OwnerCalendarApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/class-media/[event]/page.tsx
 
@@ -3372,7 +3429,8 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx
 
-- 4 449 DevelopmentWorkspace
+- 20 61 DevelopmentWorkspace
+- 21 10 OwnerDevelopmentApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/error.tsx
 
@@ -3383,7 +3441,7 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/gallery/page.tsx
 
-- 19 10 ClassMediaGallery
+- 19 10 OwnerGalleryApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/guardian/billing/page.tsx
 
@@ -3405,6 +3463,10 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 - 24 12 GuardianWorkspace
 
+### apps/web/src/app/[locale]/workspace/[academy]/guardian/privacy/page.tsx
+
+- 20 10 GuardianPrivacyWorkspace
+
 ### apps/web/src/app/[locale]/workspace/[academy]/guardian/training/page.tsx
 
 - 4 634 GuardianTrainingWorkspace
@@ -3415,14 +3477,14 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx
 
-- 13 9 ExperienceWorkspace
+- 13 9 OwnerHomeApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/layout.tsx
 
 - 25 5 WorkspaceRuntime
 - 26 7 ToastProvider
 - 27 9 ConfirmDialogProvider
-- 28 11 PersistentWorkspaceShell
+- 28 11 OwnerApexShell
 - 31 32 UserButton
 
 ### apps/web/src/app/[locale]/workspace/[academy]/page.tsx
@@ -3431,15 +3493,15 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/platform-plan/page.tsx
 
-- 18 10 PlatformCommerceWorkspace
+- 18 10 OwnerPlatformPlanApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/players/[player]/card/page.tsx
 
-- 3 244 QrWorkspace
+- 3 244 OwnerPlayerCardApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/players/[player]/guardians/page.tsx
 
-- 24 12 GuardianWorkspace
+- 19 12 OwnerPlayerGuardiansApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/players/loading.tsx
 
@@ -3447,27 +3509,27 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx
 
-- 25 12 PeopleWorkspace
+- 21 7 OwnerPlayersApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx
 
-- 5 262 SessionChangeWorkspace
+- 5 262 OwnerSessionChangeApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx
 
-- 7 684 DatePlanningWorkspace
+- 6 618 OwnerDatePlanApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/page.tsx
 
-- 4 232 ProgramWorkspace
+- 4 232 OwnerProgramHubApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/plan/page.tsx
 
-- 4 232 ProgramPlanningWorkspace
+- 4 232 OwnerProgramHubApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/publish/page.tsx
 
-- 4 347 PublicationWorkspace
+- 4 347 OwnerProgramHubApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/loading.tsx
 
@@ -3475,7 +3537,11 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/programs/page.tsx
 
-- 23 12 ProgramWorkspace
+- 15 12 OwnerProgramsApp
+
+### apps/web/src/app/[locale]/workspace/[academy]/reports/page.tsx
+
+- 20 10 OwnerReportsApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/staff/loading.tsx
 
@@ -3484,7 +3550,7 @@ Availability requests, coaching library, advanced analytics and new group editin
 ### apps/web/src/app/[locale]/workspace/[academy]/staff/page.tsx
 
 - 22 62 h1
-- 25 12 TrainerWorkspace
+- 24 12 OwnerStaffApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/support/loading.tsx
 
@@ -3492,11 +3558,11 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/[academy]/support/page.tsx
 
-- 20 10 SupportWorkspace
+- 20 10 OwnerSupportApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/trainer-compensation/page.tsx
 
-- 18 10 TrainerCompensationWorkspace
+- 18 10 OwnerTrainerPayApp
 
 ### apps/web/src/app/[locale]/workspace/[academy]/trainer/calendar/page.tsx
 
@@ -3521,9 +3587,9 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/app/[locale]/workspace/page.tsx
 
-- 15 3 ToastProvider
-- 16 4 ConfirmDialogProvider
-- 17 5 OnboardingWorkspace
+- 16 5 ToastProvider
+- 17 7 ConfirmDialogProvider
+- 18 9 WorkspaceChooserApp
 
 ### apps/web/src/app/global-error.tsx
 
@@ -3545,28 +3611,28 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/admission-directory.tsx
 
-- 73 167 aside
-- 76 9 h2
-- 86 9 a href
-- 90 33 section
-- 90 159 h3
-- 91 31 Button onClick
-- 92 9 Button onClick
-- 93 105 Button onClick
-- 95 125 h3
-- 96 12 WorkspacePanes onBack
-- 96 568 Button onClick
-- 96 819 section
-- 98 40 h2
-- 100 7 div
-- 100 149 Button onClick
-- 101 145 Input onChange
-- 104 7 p
-- 106 137 h3
-- 106 342 Button onClick
-- 107 66 table
-- 111 27 Button onClick
-- 121 5 dialog onCancel
+- 83 167 aside
+- 86 9 h2
+- 96 9 a href
+- 100 33 section
+- 100 159 h3
+- 101 31 Button onClick
+- 102 9 Button onClick
+- 103 105 Button onClick
+- 105 125 h3
+- 106 12 WorkspacePanes onBack
+- 106 854 Button onClick
+- 106 1105 section
+- 132 11 h2
+- 133 11 p
+- 137 7 div
+- 137 149 Button onClick
+- 138 173 Input onChange
+- 142 137 h3
+- 142 342 Button onClick
+- 143 69 table
+- 151 17 Button onClick
+- 167 5 dialog onCancel
 
 ### apps/web/src/components/apex/apex-appearance-studio.tsx
 
@@ -3794,104 +3860,105 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/billing-workspace.tsx
 
-- 325 7 WorkspaceShell
-- 344 18 UserButton
-- 347 11 SkeletonPage
-- 355 15 p
-- 359 17 Link href
-- 370 5 Billing
-- 1108 5 WorkspaceShell
-- 1127 16 UserButton
-- 1137 13 h1
-- 1157 11 nav
-- 1161 13 Link href
-- 1168 13 Link href
-- 1174 13 Link href
-- 1183 11 div
-- 1194 17 Link href
-- 1200 17 Button onClick
-- 1215 11 section
-- 1223 15 Button onClick
-- 1230 11 SkeletonPage
-- 1237 9 section
-- 1240 15 div
-- 1246 19 button onClick
-- 1260 17 Select onChange
-- 1261 19 option
-- 1263 21 option
-- 1275 19 Select onChange
-- 1280 21 option
-- 1284 23 option
-- 1295 21 Select onChange
-- 1300 23 option
-- 1304 25 option
-- 1316 11 nav
-- 1324 15 Link href
-- 1336 11 section
-- 1339 15 h2
-- 1347 15 Input onChange
-- 1360 15 Button onClick
-- 1366 15 Button onClick
-- 1379 21 Button onClick
-- 1395 15 div
-- 1396 17 h3
-- 1422 19 Button onClick
-- 1433 15 div
-- 1438 17 Button onClick
-- 1444 15 div
-- 1445 17 h3
-- 1479 19 Button onClick
-- 1486 19 Button onClick
-- 1493 15 div
-- 1496 19 Link href
-- 1504 36 section
-- 1513 15 h2
-- 1515 17 Button onClick
-- 1543 36 section
-- 1544 15 h2
-- 1547 17 Input onChange
-- 1555 17 Input onChange
-- 1563 17 Input onChange
-- 1570 17 Button onClick
-- 1590 37 section
-- 1591 15 h2
-- 1596 17 Button onClick
-- 1628 21 Button onClick
-- 1644 40 section
-- 1645 15 h2
-- 1648 17 Input onChange
-- 1659 17 Select onChange
-- 1666 19 option
+- 326 7 WorkspaceShell
+- 345 18 UserButton
+- 348 11 SkeletonPage
+- 356 15 p
+- 360 17 Link href
+- 371 5 Billing
+- 1109 5 WorkspaceShell
+- 1128 16 UserButton
+- 1138 13 h1
+- 1158 11 nav
+- 1162 13 Link href
+- 1169 13 Link href
+- 1175 13 Link href
+- 1184 11 div
+- 1195 17 Link href
+- 1201 17 Button onClick
+- 1216 11 section
+- 1224 15 Button onClick
+- 1231 11 SkeletonPage
+- 1238 9 section
+- 1241 15 div
+- 1247 19 button onClick
+- 1261 17 Select onChange
+- 1262 19 option
+- 1264 21 option
+- 1276 19 Select onChange
+- 1281 21 option
+- 1285 23 option
+- 1296 21 Select onChange
+- 1301 23 option
+- 1305 25 option
+- 1317 11 nav
+- 1325 15 Link href
+- 1337 11 section
+- 1340 15 h2
+- 1348 15 Input onChange
+- 1361 15 Button onClick
+- 1367 15 Button onClick
+- 1380 21 Button onClick
+- 1396 15 div
+- 1397 17 h3
+- 1423 19 Button onClick
+- 1434 15 div
+- 1439 17 Button onClick
+- 1445 15 div
+- 1446 17 h3
+- 1480 19 Button onClick
+- 1487 19 Button onClick
+- 1494 15 div
+- 1497 19 Link href
+- 1505 36 section
+- 1514 15 h2
+- 1516 17 Button onClick
+- 1544 36 section
+- 1545 15 h2
+- 1548 17 Input onChange
+- 1556 17 Input onChange
+- 1564 17 Input onChange
+- 1571 17 Button onClick
+- 1591 37 section
+- 1592 15 h2
+- 1597 17 Button onClick
+- 1629 21 Button onClick
+- 1645 40 section
+- 1646 15 h2
+- 1649 17 Input onChange
+- 1660 17 Select onChange
 - 1667 19 option
-- 1674 17 Input onChange
-- 1684 17 Input onChange
-- 1693 15 h3
-- 1698 21 Select onChange
-- 1709 23 option
-- 1713 25 option
-- 1723 21 Input onChange
-- 1737 21 Button onClick
-- 1749 17 Button onClick
-- 1779 17 input onChange
-- 1790 17 Button onClick
-- 1833 21 Button onClick
-- 1855 43 section
-- 1856 15 h2
-- 1859 17 Input onChange
-- 1867 17 Input onChange
-- 1876 21 Select onChange
-- 1880 23 option
-- 1884 25 option
-- 1891 21 Button onClick
-- 1915 21 Select onChange
-- 1919 23 option
-- 1923 25 option
-- 1930 21 Button onClick
-- 1956 11 section
-- 1965 19 h2
-- 1969 17 Button onClick
-- 2002 13 div
-- 2008 15 table
+- 1668 19 option
+- 1675 17 Input onChange
+- 1685 17 Input onChange
+- 1694 15 h3
+- 1699 21 Select onChange
+- 1710 23 option
+- 1714 25 option
+- 1724 21 Input onChange
+- 1738 21 Button onClick
+- 1750 17 Button onClick
+- 1780 17 input onChange
+- 1791 17 Button onClick
+- 1834 21 Button onClick
+- 1856 43 section
+- 1857 15 h2
+- 1860 17 Input onChange
+- 1868 17 Input onChange
+- 1877 21 Select onChange
+- 1881 23 option
+- 1885 25 option
+- 1892 21 Button onClick
+- 1916 21 Select onChange
+- 1920 23 option
+- 1924 25 option
+- 1931 21 Button onClick
+- 1957 11 section
+- 1966 19 h2
+- 1970 17 Button onClick
+- 2003 13 div
+- 2009 15 table
+- 2073 11 GuardianPaymentProofPanel
 
 ### apps/web/src/components/calendar-roster-disclosure.tsx
 
@@ -4327,6 +4394,46 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 872 670 h3
 - 872 1139 Link href
 
+### apps/web/src/components/guardian-payment-proof-panel.tsx
+
+- 157 5 section
+- 158 7 h3
+- 191 13 select onChange
+- 192 15 option
+- 193 15 option
+- 194 15 option
+- 195 15 option
+- 200 13 input onChange
+- 204 13 input onChange
+- 208 13 input onChange
+- 210 11 button onClick
+- 224 19 button onClick
+
+### apps/web/src/components/guardian-privacy-workspace.tsx
+
+- 217 11 h1
+- 227 9 Link href
+- 242 11 section
+- 243 13 h2
+- 251 19 article
+- 271 23 button onClick
+- 279 23 button onClick
+- 294 11 section
+- 295 13 h2
+- 309 17 select onChange
+- 315 21 option
+- 323 17 select onChange
+- 329 21 option
+- 338 15 textarea onChange
+- 346 13 button onClick
+- 364 11 section
+- 366 15 h2
+- 369 15 button onClick
+- 384 19 article
+- 408 27 button onClick
+- 446 11 details
+- 447 13 summary
+
 ### apps/web/src/components/guardian-training-workspace.tsx
 
 - 34 13 WorkspaceShell
@@ -4510,80 +4617,80 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 218 177 Button onClick
 - 221 37 h3
 - 225 99 WorkspaceShell onNavigate
-- 233 27 UserButton
-- 234 9 WorkspacePanes
-- 235 118 h1
-- 237 11 nav
-- 238 13 Link href onClick
-- 241 13 Link href onClick
-- 246 19 div
-- 247 110 section
-- 248 11 h1
-- 252 11 Button onClick
-- 254 20 span
-- 255 40 span
-- 256 35 span
-- 257 83 section
-- 258 11 h2
-- 260 11 Button onClick
-- 262 434 Button onClick
-- 263 38 Button onClick
-- 264 37 section
-- 282 39 SignUpButton
-- 283 15 Button
-- 285 13 SignInButton
-- 286 15 Button
-- 290 94 SkeletonPage
-- 292 111 Button onClick
-- 294 13 section
-- 295 15 aside
-- 297 17 h1
-- 301 15 section
-- 304 21 h2
-- 305 50 Button onClick
-- 329 49 Link href
-- 336 21 Link href
-- 339 34 Button onClick
-- 340 17 details
-- 340 56 summary
-- 345 13 AdmissionDirectory onViewChange onReview onRetry onCancelReview onCreate onClose
-- 345 42 h1
-- 345 133 Button onClick
-- 345 408 Button onClick
-- 347 76 p
-- 349 47 section
-- 364 13 h2
-- 366 15 p
-- 367 15 Link href
-- 370 15 Button onClick
-- 398 13 section
-- 399 15 h2
-- 408 19 Link onClick href
-- 409 19 Link onClick href
-- 410 19 Link onClick href
-- 411 19 Link onClick href
-- 413 17 Button onClick
-- 414 17 Button onClick
-- 417 48 section
-- 418 15 h2
-- 422 19 Button onClick
-- 428 38 section
-- 429 15 h2
-- 430 15 form onSubmit
-- 432 17 Input onChange
-- 433 17 TimezoneSelect onChange
-- 435 19 Button
-- 436 19 Button onClick
-- 440 37 section
+- 245 27 UserButton
+- 246 9 WorkspacePanes
+- 247 118 h1
+- 249 11 nav
+- 250 13 Link href onClick
+- 253 13 Link href onClick
+- 258 19 div
+- 259 110 section
+- 260 11 h1
+- 264 11 Button onClick
+- 266 20 span
+- 267 40 span
+- 268 35 span
+- 269 83 section
+- 270 11 h2
+- 272 11 Button onClick
+- 274 434 Button onClick
+- 275 38 Button onClick
+- 276 37 section
+- 294 39 SignUpButton
+- 295 15 Button
+- 297 13 SignInButton
+- 298 15 Button
+- 302 94 SkeletonPage
+- 304 111 Button onClick
+- 306 13 section
+- 307 15 aside
+- 309 17 h1
+- 313 15 section
+- 316 21 h2
+- 317 50 Button onClick
+- 341 49 Link href
+- 348 21 Link href
+- 351 34 Button onClick
+- 352 17 details
+- 352 56 summary
+- 357 13 AdmissionDirectory onViewChange onReview onRetry onCancelReview onCreate onClose
+- 357 42 h1
+- 357 133 Button onClick
+- 357 408 Button onClick
+- 359 76 p
+- 361 47 section
+- 376 13 h2
+- 378 15 p
+- 379 15 Link href
+- 382 15 Button onClick
+- 410 13 section
+- 411 15 h2
+- 420 19 Link onClick href
+- 421 19 Link onClick href
+- 422 19 Link onClick href
+- 423 19 Link onClick href
+- 425 17 Button onClick
+- 426 17 Button onClick
+- 429 48 section
+- 430 15 h2
+- 434 19 Button onClick
+- 440 38 section
 - 441 15 h2
 - 442 15 form onSubmit
 - 444 17 Input onChange
-- 446 17 Input onChange
-- 448 19 Button
-- 449 19 Button onClick
-- 453 64 section
-- 454 15 h2
-- 458 15 Button onClick
+- 445 17 TimezoneSelect onChange
+- 447 19 Button
+- 448 19 Button onClick
+- 452 37 section
+- 453 15 h2
+- 454 15 form onSubmit
+- 456 17 Input onChange
+- 458 17 Input onChange
+- 460 19 Button
+- 461 19 Button onClick
+- 465 64 section
+- 466 15 h2
+- 470 15 Button onClick
 
 ### apps/web/src/components/owner-workspace-device.tsx
 
@@ -4598,6 +4705,1201 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 193 33 p
 - 194 7 Button onClick
 - 195 7 Button onClick
+
+### apps/web/src/components/owner/OwnerApexShell.tsx
+
+- 108 7 PersistentWorkspaceShell
+- 115 5 OwnerApexShellProvider
+- 116 7 OwnerShellChrome
+- 231 5 Link href onClick
+- 246 7 aside
+- 253 11 button onClick
+- 269 11 Link href
+- 274 9 nav
+- 302 15 Link href
+- 309 17 Link href
+- 319 13 button onClick
+- 322 13 a href
+- 331 7 nav
+- 333 11 Link href
+- 343 9 button onClick
+- 350 9 div onClick
+- 354 15 button onClick
+- 357 13 Link href onClick
+
+### apps/web/src/components/owner/OwnerAttendanceHubApp.tsx
+
+- 51 10 AttendanceWorkspace
+- 443 11 h1
+- 449 11 input onChange
+- 456 11 button onClick
+- 459 11 Link href
+- 466 7 nav
+- 467 9 Link href
+- 470 9 Link href
+- 473 9 Link href
+- 503 9 div
+- 505 11 button onClick
+- 529 9 div
+- 531 11 button onClick
+- 536 9 SkeletonPage
+- 541 13 section
+- 544 19 h2
+- 568 23 Link href
+- 578 13 section
+- 581 19 h2
+- 584 17 button onClick
+- 595 21 QrCamera onCode onStop
+- 606 19 input onChange
+- 613 19 button onClick
+- 630 25 button onClick
+- 642 11 section
+- 645 17 h2
+- 650 15 div
+- 651 17 button onClick
+- 654 17 button onClick
+- 657 17 button onClick
+- 665 21 p
+- 670 23 input onChange
+- 678 23 button onClick
+- 693 25 button onClick
+- 705 23 button onClick
+- 719 25 select onChange
+- 720 27 option
+- 721 62 option
+- 723 25 select onChange
+- 724 27 option
+- 725 46 option
+- 727 25 input onChange
+- 734 25 button onClick
+- 754 23 select onChange
+- 755 25 option
+- 757 27 option
+- 767 29 button onClick
+- 771 31 button onClick
+- 780 27 QrPrintCard
+- 794 23 select onChange
+- 795 25 option
+- 798 34 option
+- 812 33 select onChange
+- 818 35 option
+- 819 70 option
+- 823 29 input onChange
+- 830 29 button onClick
+- 849 9 section
+- 852 15 button onClick
+- 855 15 button onClick
+- 866 15 table
+- 878 21 tr onClick
+- 888 25 button onClick
+- 900 9 section
+- 903 15 h2
+- 910 15 select onChange
+- 926 17 option
+- 928 19 option
+- 935 17 input onChange
+- 939 17 input onChange
+- 942 13 button onClick
+- 950 7 OwnerDrawer onClose
+- 959 13 button onClick
+- 962 13 button onClick
+- 981 17 input onChange
+
+### apps/web/src/components/owner/OwnerBillingApp.tsx
+
+- 144 10 BillingWorkspace
+- 864 11 h1
+- 873 11 button onClick
+- 884 11 button onClick
+- 900 11 button onClick
+- 915 22 div
+- 922 15 button onClick
+- 935 15 button onClick
+- 949 15 button onClick
+- 958 9 div
+- 965 11 button onClick
+- 972 9 div
+- 974 11 button onClick
+- 981 9 section
+- 982 11 p
+- 985 15 button onClick
+- 989 17 button onClick
+- 993 15 button onClick
+- 1002 9 div
+- 1003 11 button onClick
+- 1010 9 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
+- 1020 9 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
+- 1030 9 section
+- 1031 11 h2
+- 1041 15 button onClick
+- 1051 11 section
+- 1054 17 h2
+- 1066 21 button onClick
+- 1078 15 input onChange
+- 1100 17 table
+- 1160 25 tr onClick
+- 1165 27 td onClick
+- 1174 35 input onChange
+- 1223 29 div onClick
+- 1224 31 button onClick
+- 1236 33 a href
+- 1251 31 button onClick
+- 1267 19 button onClick
+- 1276 21 select onChange
+- 1277 23 option
+- 1278 23 option
+- 1279 23 option
+- 1285 23 select onChange
+- 1286 25 option
+- 1287 25 option
+- 1288 25 option
+- 1289 25 option
+- 1295 21 input onChange
+- 1299 21 input onChange
+- 1303 21 input onChange
+- 1305 19 button onClick
+- 1318 11 OwnerBillingDeskPanel onReload onGoToCatalog onStatementChange
+- 1331 7 OwnerDrawer onClose
+- 1373 25 button onClick
+- 1383 25 Link href
+- 1409 23 button onClick
+- 1426 23 button onClick
+- 1445 21 button onClick
+- 1512 31 button onClick
+- 1562 19 button onClick
+- 1565 19 button onClick
+- 1568 19 button onClick
+- 1571 19 button onClick
+- 1574 19 button onClick
+- 1577 19 button onClick
+- 1586 25 button onClick
+- 1627 23 input onChange
+- 1631 23 input onChange
+- 1635 23 input onChange
+- 1637 21 button onClick
+- 1658 23 input onChange
+- 1660 21 button onClick
+- 1674 25 button onClick
+- 1695 19 div onChangeCapture
+- 1698 23 input onChange
+- 1702 23 input onChange
+- 1706 23 select onChange
+- 1707 25 option
+- 1708 25 option
+- 1713 23 input onChange
+- 1725 31 input onChange
+- 1741 23 input onChange
+- 1744 21 button onClick
+- 1774 23 select onChange
+- 1775 25 option
+- 1777 27 option
+- 1783 23 input onChange
+- 1787 23 input onChange
+- 1789 21 button onClick
+- 1810 23 select onChange
+- 1811 25 option
+- 1813 27 option
+- 1819 23 input onChange
+- 1823 23 input onChange
+- 1825 21 button onClick
+- 1848 7 OwnerDrawer onClose
+- 1867 15 button onClick
+- 1877 13 input onChange
+- 1879 11 button onClick
+- 1892 17 button onClick
+- 1908 15 button onClick
+- 1921 17 button onClick
+
+### apps/web/src/components/owner/OwnerBillingDeskPanel.tsx
+
+- 569 7 section
+- 572 13 h2
+- 578 13 button onClick
+- 588 15 select onChange
+- 600 19 option
+- 608 15 select onChange
+- 610 19 option
+- 618 15 select onChange
+- 619 17 option
+- 620 17 option
+- 629 17 select onChange
+- 630 19 option
+- 632 21 option
+- 641 15 input onChange
+- 643 13 button onClick
+- 671 21 button onClick
+- 674 21 a href
+- 719 25 input onChange
+- 728 21 button onClick
+- 732 23 button onClick
+- 746 23 button onClick
+- 750 23 button onClick
+- 755 23 button onClick
+- 765 21 select onChange
+- 767 25 option
+- 772 21 button onClick
+- 784 21 input onChange
+- 785 21 input onChange
+- 786 21 input onChange
+- 787 21 button onClick
+- 802 7 section
+- 805 13 h2
+- 815 13 select onChange
+- 816 46 option
+- 821 13 select onChange
+- 822 15 option
+- 823 15 option
+- 824 15 option
+- 825 15 option
+- 830 13 input onChange
+- 834 13 input onChange
+- 836 11 button onClick
+- 860 21 button onClick
+- 863 21 button onClick
+- 868 19 button onClick
+- 896 7 section
+- 898 11 h2
+- 909 13 input onChange
+- 913 13 input onChange
+- 917 13 input onChange
+- 921 13 input onChange
+- 925 13 input onChange
+- 929 11 button onClick
+- 936 7 section
+- 938 11 h2
+- 942 11 input onChange
+- 943 11 select onChange
+- 944 13 option
+- 945 13 option
+- 946 13 option
+- 948 11 input onChange
+- 950 13 input onChange
+- 952 11 button onClick
+- 970 7 section
+- 972 11 h2
+- 976 11 input onChange
+- 977 11 input onChange
+- 978 11 select onChange
+- 979 13 option
+- 980 13 option
+- 982 11 input onChange
+- 984 13 input onChange
+- 987 11 button onClick
+
+### apps/web/src/components/owner/OwnerCalendarApp.tsx
+
+- 488 11 h1
+- 495 11 button onClick
+- 498 11 button onClick
+- 501 11 div
+- 503 15 button onClick
+- 508 11 button onClick
+- 509 11 button onClick
+- 518 11 button onClick
+- 519 11 Link href
+- 528 11 Link href
+- 533 9 div
+- 535 34 button onClick
+- 539 7 OwnerCalendarOpsDrawers onClose onExtrasLoaded onCalendarChange
+- 552 9 SkeletonPage
+- 555 11 section
+- 557 15 div
+- 558 17 button onClick
+- 561 17 button onClick
+- 564 17 button onClick
+- 567 17 button onClick
+- 570 17 button onClick
+- 574 15 input onChange
+- 616 23 div onClick
+- 626 27 button onClick
+- 669 25 button onClick
+- 690 21 button onClick
+- 715 17 button onClick
+- 723 11 aside
+- 726 17 h2
+- 730 17 button onClick
+- 783 21 button onClick
+- 790 25 button onClick
+- 810 7 OwnerDrawer onClose
+- 822 15 button onClick
+- 827 15 Link onClick href
+- 831 13 Link onClick href
+- 834 13 Link onClick href
+- 839 17 Link href
+- 842 17 Link href
+- 848 15 Link href
+- 885 19 button onClick
+- 906 25 input onChange
+- 911 41 button onClick
+- 913 23 input onChange
+- 922 27 Link href
+- 931 25 button onClick
+- 956 31 button onClick
+- 968 25 button onClick
+- 998 23 input onChange
+- 1007 29 button onClick
+- 1018 27 button onClick
+
+### apps/web/src/components/owner/OwnerCalendarOpsDrawers.tsx
+
+- 301 9 section
+- 303 13 button onClick
+- 309 7 OwnerDrawer onClose
+- 333 15 input onChange
+- 335 17 input onChange
+- 336 17 input onChange
+- 338 15 button onClick
+- 361 15 select onChange
+- 362 49 option
+- 364 15 input onChange
+- 366 17 input onChange
+- 367 17 input onChange
+- 369 15 button onClick
+- 378 7 OwnerDrawer onClose
+- 388 13 div
+- 395 13 input onChange
+- 400 15 select onChange
+- 401 17 option
+- 402 17 option
+- 403 17 option
+- 404 17 option
+- 409 15 input onChange
+- 415 15 input onChange
+- 419 15 input onChange
+- 425 15 select onChange
+- 426 49 option
+- 431 15 select onChange
+- 432 17 option
+- 433 44 option
+- 440 15 select onChange
+- 441 17 option
+- 442 50 option
+- 447 15 select onChange
+- 448 17 option
+- 449 50 option
+- 455 15 input onChange
+- 461 13 input onChange
+- 463 11 button onClick
+
+### apps/web/src/components/owner/OwnerDatePlanApp.tsx
+
+- 40 10 DatePlanWorkspace
+- 198 11 h1
+- 208 20 Link href
+- 209 11 Link href
+- 213 13 Link href
+- 217 11 Link href
+- 221 13 button onClick
+- 249 9 div
+- 251 11 button onClick
+- 280 9 div
+- 282 11 button onClick
+- 287 9 SkeletonPage
+- 289 9 section
+- 292 15 h2
+- 302 15 button onClick
+- 320 21 Link href
+- 330 7 OwnerDrawer onClose
+- 345 11 button onClick
+- 353 13 input onChange
+- 359 15 input onChange
+- 360 15 button onClick
+- 365 17 button onClick
+- 369 15 button onClick
+- 378 15 input onChange
+- 379 15 button onClick
+- 386 19 button onClick
+- 399 17 button onClick
+- 406 17 button onClick
+
+### apps/web/src/components/owner/OwnerDevelopmentApp.tsx
+
+- 181 11 h1
+- 187 11 button onClick
+- 194 9 div
+- 199 11 button onClick
+- 206 9 div
+- 212 9 SkeletonPage
+- 214 9 section
+- 216 13 div
+- 217 15 button onClick
+- 220 15 button onClick
+- 231 17 button onClick
+- 255 15 button onClick
+- 264 7 OwnerDrawer onClose
+- 276 17 button onClick
+- 279 17 button onClick
+- 285 15 button onClick
+- 316 17 input onChange
+- 318 19 button onClick
+- 321 19 button onClick
+
+### apps/web/src/components/owner/OwnerDrawer.tsx
+
+- 86 7 div onClick
+- 87 7 aside
+- 91 13 h2
+- 94 11 button onClick
+- 97 11 div
+- 113 15 button onClick
+- 116 15 button onClick
+
+### apps/web/src/components/owner/OwnerGalleryApp.tsx
+
+- 67 11 h1
+- 73 11 Link href
+- 76 11 button onClick
+- 83 9 div
+- 89 11 button onClick
+- 95 7 section
+- 114 17 Link href
+- 156 17 button onClick
+
+### apps/web/src/components/owner/OwnerHomeApp.tsx
+
+- 153 11 h1
+- 159 11 Link href
+- 160 11 Link href
+- 161 11 Link href
+- 162 11 Link href
+- 163 11 button onClick
+- 166 11 Link href
+- 173 66 p
+- 177 9 div
+- 179 11 button onClick
+- 186 11 Link href
+- 191 9 section
+- 214 19 Link href
+- 234 9 SkeletonPage
+- 252 21 button onClick
+- 256 23 Link href
+- 270 13 Link href
+- 276 13 Link href
+- 282 13 Link href
+- 288 13 Link href
+- 296 13 section
+- 299 19 h2
+- 302 17 Link href
+- 309 21 button onClick
+- 332 13 section
+- 335 19 h2
+- 344 21 button onClick
+- 353 21 button onClick
+- 362 21 Link href
+- 378 7 OwnerDrawer onClose
+- 389 15 Link href
+- 393 13 Link href
+- 397 15 Link href
+- 428 15 CalendarRosterDisclosure
+
+### apps/web/src/components/owner/OwnerPlatformPlanApp.tsx
+
+- 312 11 h1
+- 318 11 button onClick
+- 321 11 button onClick
+- 325 13 button onClick
+- 335 9 section
+- 336 11 h2
+- 350 9 section
+- 351 11 h2
+- 356 15 select onChange
+- 357 17 option
+- 358 46 option
+- 362 30 button onClick
+- 373 88 button onClick
+- 381 9 div
+- 383 11 button onClick
+- 390 9 div
+- 392 11 button onClick
+- 397 7 section
+- 398 9 h2
+- 433 11 section
+- 434 13 h2
+- 471 11 section
+- 472 13 h2
+- 482 19 button onClick
+- 485 19 button onClick
+- 512 7 OwnerDrawer onClose
+- 516 99 input onChange
+- 517 92 select onChange
+- 517 200 option
+- 517 242 option
+- 518 97 input onChange
+- 519 90 input onChange
+- 520 133 input onChange
+- 521 91 input onChange
+- 522 15 button onClick
+- 528 15 input onChange
+- 532 15 input onChange
+- 534 13 button onClick
+- 553 7 OwnerDrawer onClose
+- 557 13 input onChange
+- 561 13 input onChange
+- 564 13 input onChange
+- 567 11 button onClick
+- 595 17 button onClick
+- 600 19 button onClick
+- 614 19 button onClick
+- 625 7 OwnerDrawer onClose
+- 631 17 input onChange
+- 644 11 button onClick
+
+### apps/web/src/components/owner/OwnerPlayerCardApp.tsx
+
+- 113 11 h1
+- 119 11 Link href
+- 123 13 button onClick
+- 131 9 div
+- 133 11 button onClick
+- 153 9 div
+- 155 11 button onClick
+- 160 9 SkeletonPage
+- 166 15 QrPrintCard
+- 192 11 section
+- 195 17 h2
+- 206 19 button onClick
+- 211 21 button onClick
+- 214 21 button onClick
+
+### apps/web/src/components/owner/OwnerPlayerGuardiansApp.tsx
+
+- 221 11 Link href
+- 224 11 h1
+- 230 11 button onClick
+- 231 11 button onClick
+- 238 9 div
+- 243 11 button onClick
+- 250 9 div
+- 256 9 SkeletonPage
+- 258 9 section
+- 261 15 h2
+- 271 17 button onClick
+- 302 15 button onClick
+- 311 7 OwnerDrawer onClose
+- 330 19 input onChange
+- 334 19 input onChange
+- 340 17 button onClick
+- 348 17 button onClick
+- 353 17 button onClick
+- 358 17 button onClick
+- 367 17 input onChange
+- 369 19 button onClick
+- 372 19 button onClick
+- 381 7 OwnerDrawer onClose
+- 391 15 button onClick
+- 392 15 button
+- 396 15 button onClick
+- 397 15 button onClick
+- 403 11 form onSubmit
+- 406 15 input onChange
+
+### apps/web/src/components/owner/OwnerPlayersApp.tsx
+
+- 758 11 h1
+- 764 11 button onClick
+- 767 11 button onClick
+- 779 9 div
+- 784 11 button onClick
+- 791 9 div
+- 793 34 button onClick
+- 825 9 SkeletonPage
+- 827 9 section
+- 830 15 div
+- 831 17 button onClick
+- 835 19 button onClick
+- 841 17 div
+- 849 21 button onClick
+- 856 13 input onChange
+- 868 13 input onChange
+- 876 13 select onChange
+- 882 15 option
+- 883 15 option
+- 884 15 option
+- 885 15 option
+- 886 15 option
+- 887 15 option
+- 889 13 select onChange
+- 890 15 option
+- 891 15 option
+- 892 15 option
+- 895 15 select onChange
+- 896 17 option
+- 898 19 option
+- 902 13 select onChange
+- 903 15 option
+- 904 15 option
+- 905 15 option
+- 906 15 option
+- 907 15 option
+- 910 15 select onChange
+- 911 17 option
+- 913 19 option
+- 918 15 button onClick
+- 996 19 div onClick onKeyDown
+- 1034 21 div onClick
+- 1035 23 button onClick
+- 1038 23 button onClick
+- 1041 23 button onClick
+- 1044 23 Link href
+- 1048 25 a href
+- 1072 15 button onClick
+- 1081 7 OwnerDrawer onClose
+- 1092 13 div
+- 1093 15 button onClick
+- 1096 15 button onClick
+- 1099 15 button onClick
+- 1102 15 button onClick
+- 1127 25 input onChange
+- 1140 25 button onClick
+- 1166 27 input onChange
+- 1175 27 select onChange
+- 1180 29 option
+- 1181 29 option
+- 1182 29 option
+- 1189 27 select onChange
+- 1194 29 option
+- 1196 31 option
+- 1202 27 select onChange
+- 1207 29 option
+- 1208 29 option
+- 1209 29 option
+- 1210 29 option
+- 1211 29 option
+- 1216 25 button onClick
+- 1226 25 input onChange
+- 1227 25 input onChange
+- 1229 27 button onClick
+- 1244 31 input onChange
+- 1248 31 input onChange
+- 1255 29 input onChange
+- 1259 29 input onChange
+- 1266 31 input onChange
+- 1270 31 input onChange
+- 1276 27 input onChange
+- 1283 31 button onClick
+- 1288 29 input onChange
+- 1293 27 textarea onChange
+- 1296 27 button onClick
+- 1314 25 button onClick
+- 1328 19 button onClick
+- 1334 19 form onSubmit
+- 1336 21 input onChange
+- 1345 21 button
+- 1372 31 input onChange
+- 1380 31 input onChange
+- 1388 31 button onClick
+- 1398 31 button onClick
+- 1401 31 button onClick
+- 1407 29 button onClick
+- 1415 29 input onChange
+- 1422 31 button onClick
+- 1430 31 button onClick
+- 1460 25 QrPrintCard
+- 1477 25 button onClick
+- 1482 27 button onClick
+- 1485 27 button onClick
+- 1490 23 Link href
+- 1505 21 Link href
+- 1517 7 OwnerDrawer onClose
+- 1528 15 button onClick
+- 1529 15 button
+- 1535 15 button onClick
+- 1536 15 button onClick
+- 1549 11 form onSubmit
+- 1552 15 input onChange
+- 1556 15 input onChange
+- 1560 15 input onChange
+- 1576 19 input onChange
+
+### apps/web/src/components/owner/OwnerProgramHubApp.tsx
+
+- 40 10 ProgramWorkspace
+- 682 11 h1
+- 695 11 Link href
+- 699 13 button onClick
+- 704 13 button onClick
+- 713 9 button onClick
+- 733 9 button onClick
+- 754 9 button onClick
+- 775 9 button onClick
+- 797 9 section
+- 825 15 button onClick
+- 830 15 button onClick
+- 835 15 button onClick
+- 841 17 Link href
+- 842 17 Link href
+- 850 9 div
+- 852 11 button onClick
+- 872 9 div
+- 874 11 button onClick
+- 894 9 div
+- 896 11 button onClick
+- 902 9 SkeletonPage
+- 904 9 section
+- 910 9 section
+- 912 13 div
+- 913 15 button onClick
+- 916 15 button onClick
+- 919 15 button onClick
+- 922 15 button onClick
+- 926 13 button onClick
+- 935 15 table
+- 948 21 tr onClick
+- 978 23 td onClick
+- 980 27 button onClick
+- 988 29 button onClick
+- 998 29 Link href
+- 1003 29 button onClick
+- 1013 29 Link href
+- 1031 9 details
+- 1032 11 summary
+- 1053 7 OwnerDrawer onClose
+- 1064 15 button onClick
+- 1069 15 Link onClick href
+- 1074 15 Link onClick href
+- 1115 19 button onClick
+- 1121 21 input onChange
+- 1128 21 button onClick
+- 1136 23 Link href
+- 1142 21 button onClick
+- 1154 17 input onChange
+- 1177 27 button onClick
+- 1189 21 button onClick
+- 1221 21 input onChange
+- 1228 21 button onClick
+- 1233 25 button onClick
+- 1243 23 button onClick
+- 1256 7 OwnerDrawer onClose
+- 1264 11 button onClick
+- 1273 15 input onChange
+- 1277 15 input onChange
+- 1282 13 input onChange
+- 1288 15 input onChange
+- 1289 15 button onClick
+- 1297 17 button onClick
+- 1303 17 Link href
+- 1309 15 button onClick
+- 1318 15 input onChange
+- 1319 15 button onClick
+- 1324 19 button onClick
+- 1331 15 button onClick
+- 1340 7 OwnerDrawer onClose
+- 1349 13 button onClick
+- 1352 13 button onClick
+- 1380 7 OwnerDrawer onClose
+- 1388 11 button onClick
+- 1401 13 input onChange
+- 1405 13 input onChange
+- 1411 7 OwnerDrawer onClose
+- 1420 13 button onClick
+- 1423 13 button onClick
+
+### apps/web/src/components/owner/OwnerProgramSquadModal.tsx
+
+- 887 5 div onClick
+- 904 7 div onClick
+- 934 15 h2
+- 969 15 button onClick
+- 978 13 button onClick
+- 986 11 div
+- 1011 15 button onClick
+- 1014 15 button onClick
+- 1027 11 details
+- 1029 13 summary
+- 1039 15 button onClick
+- 1049 13 button onClick
+- 1085 15 button onClick
+- 1107 17 input onChange
+- 1114 17 input onChange
+- 1118 17 input onChange
+- 1122 17 input onChange
+- 1126 17 input onChange
+- 1130 17 select onChange
+- 1131 19 option
+- 1132 19 option
+- 1133 19 option
+- 1138 17 select onChange
+- 1139 19 option
+- 1140 19 option
+- 1141 19 option
+- 1142 19 option
+- 1143 19 option
+- 1150 17 input onChange
+- 1152 15 button onClick
+- 1155 15 button onClick
+- 1210 31 button onClick
+- 1229 25 select onChange
+- 1230 27 option
+- 1240 31 option
+- 1250 23 input onChange
+- 1315 29 button onClick
+- 1355 33 button onClick
+- 1382 27 button onClick
+- 1394 23 input onChange
+- 1405 25 input onChange
+- 1414 25 select onChange
+- 1421 27 option
+- 1422 27 option
+- 1423 27 option
+- 1425 25 select onChange
+- 1432 27 option
+- 1433 27 option
+- 1434 27 option
+- 1435 27 option
+- 1436 27 option
+- 1450 27 button onClick
+- 1479 31 button onClick
+- 1498 27 input onChange
+- 1513 23 button onClick
+- 1542 19 select onChange
+- 1544 23 option
+- 1547 19 button onClick
+- 1560 25 button onClick
+- 1563 25 button onClick
+- 1584 19 button onClick
+- 1603 21 div onClick onKeyDown
+- 1643 25 div onClick
+- 1645 29 button onClick
+- 1656 29 Link href
+- 1661 29 button onClick
+- 1672 29 Link href
+- 1700 13 button onClick
+- 1704 15 button onClick
+- 1708 15 button onClick
+- 1714 17 button onClick
+- 1718 17 button onClick
+- 1729 13 button onClick
+
+### apps/web/src/components/owner/OwnerProgramsApp.tsx
+
+- 352 11 h1
+- 358 11 button onClick
+- 361 11 button onClick
+- 368 9 div
+- 373 11 button onClick
+- 380 9 div
+- 409 9 SkeletonPage
+- 411 9 section
+- 414 15 div
+- 415 17 button onClick
+- 418 17 button onClick
+- 423 17 div
+- 430 21 button onClick
+- 437 13 input onChange
+- 450 15 select onChange
+- 451 17 option
+- 453 19 option
+- 457 13 select onChange
+- 458 15 option
+- 459 15 option
+- 460 15 option
+- 461 15 option
+- 463 13 input onChange
+- 471 13 select onChange
+- 472 15 option
+- 473 15 option
+- 474 15 option
+- 475 15 option
+- 476 15 option
+- 479 15 button onClick
+- 509 19 div onClick onKeyDown
+- 645 15 button onClick
+- 655 9 OwnerProgramSquadModal onClose onChanged
+- 670 7 OwnerDrawer onClose
+- 680 15 button onClick
+- 681 15 button
+- 685 15 button onClick
+- 686 15 button onClick
+- 692 11 form onSubmit
+- 695 15 input onChange
+- 700 17 select onChange
+- 701 41 option
+- 708 17 input onChange
+- 712 17 input onChange
+- 720 40 button onClick
+- 724 17 select onChange
+- 725 43 option
+- 727 17 input onChange
+- 728 17 input onChange
+- 729 17 button onClick
+
+### apps/web/src/components/owner/OwnerReportsApp.tsx
+
+- 519 11 h1
+- 530 11 button onClick
+- 545 11 button onClick
+- 568 11 section
+- 581 15 button onClick
+- 605 17 input onChange
+- 613 17 input onChange
+- 620 17 button onClick
+- 638 15 button onClick
+- 666 19 article
+- 679 25 h2
+- 702 23 p
+- 727 23 button onClick
+- 735 23 button onClick
+- 743 23 Link href
+- 759 9 section
+- 773 15 h2
+- 780 13 Link href
+- 799 17 h2
+- 808 15 button onClick
+- 856 21 button onClick
+- 870 13 h2
+- 880 15 table
+- 933 11 details
+- 934 13 summary
+- 952 7 OwnerDrawer onClose
+- 965 15 button onClick
+- 973 15 button onClick
+- 983 15 p
+- 986 15 details
+- 987 17 summary
+- 1001 15 table
+- 1039 7 OwnerDrawer onClose
+- 1062 15 h3
+- 1075 25 select onChange
+- 1085 27 option
+- 1086 27 option
+- 1087 27 option
+- 1088 27 option
+- 1089 27 option
+- 1091 25 input onChange
+- 1104 25 button onClick
+- 1122 17 input onChange
+- 1132 17 textarea onChange
+- 1141 17 button onClick
+- 1149 17 button onClick
+- 1157 17 button onClick
+- 1174 17 button onClick
+
+### apps/web/src/components/owner/OwnerSessionChangeApp.tsx
+
+- 152 11 h1
+- 160 11 Link href
+- 163 11 Link href
+- 168 15 button onClick
+- 171 15 button onClick
+- 212 9 div
+- 214 11 button onClick
+- 234 9 div
+- 236 11 button onClick
+- 241 9 SkeletonPage
+- 243 9 section
+- 246 15 h2
+- 276 7 OwnerDrawer onClose
+- 283 11 button onClick
+- 299 17 input onChange
+- 304 19 input onChange
+- 308 19 input onChange
+- 315 13 textarea onChange
+
+### apps/web/src/components/owner/OwnerStaffApp.tsx
+
+- 386 11 h1
+- 392 11 Link href
+- 395 11 button onClick
+- 398 11 button onClick
+- 410 9 div
+- 415 11 button onClick
+- 422 9 div
+- 425 36 button onClick
+- 426 13 button onClick
+- 455 9 SkeletonPage
+- 457 9 section
+- 459 13 div
+- 467 17 button onClick
+- 472 13 input onChange
+- 484 15 select onChange
+- 485 17 option
+- 487 19 option
+- 491 13 select onChange
+- 492 15 option
+- 493 15 option
+- 494 15 option
+- 497 15 select onChange
+- 498 17 option
+- 500 19 option
+- 505 15 button onClick
+- 528 19 div onClick onKeyDown
+- 559 21 div onClick
+- 561 25 button onClick
+- 571 25 a href
+- 581 25 button onClick
+- 590 23 Link href
+- 596 23 button onClick
+- 608 15 button onClick
+- 617 7 OwnerDrawer onClose
+- 626 11 Link href
+- 644 19 input onChange
+- 658 21 input onChange
+- 664 25 a href
+- 674 21 input onChange
+- 679 23 select onChange
+- 680 25 option
+- 681 25 option
+- 682 25 option
+- 687 23 select onChange
+- 688 25 option
+- 690 27 option
+- 697 21 input onChange
+- 701 21 textarea onChange
+- 709 25 input onChange
+- 718 19 button onClick
+- 732 17 button onClick
+- 742 17 button onClick
+- 747 17 button onClick
+- 752 17 button onClick
+- 761 17 input onChange
+- 769 19 button onClick
+- 772 19 button onClick
+- 783 7 OwnerDrawer onClose
+- 794 15 button onClick
+- 795 15 button
+- 799 15 button onClick
+- 800 15 button onClick
+- 806 11 form onSubmit
+- 809 15 input onChange
+- 813 15 input onChange
+
+### apps/web/src/components/owner/OwnerSupportApp.tsx
+
+- 222 11 h1
+- 228 11 button onClick
+- 231 11 button onClick
+- 237 7 section
+- 256 9 div
+- 258 11 button onClick
+- 265 9 div
+- 267 11 button onClick
+- 271 7 section
+- 274 13 button onClick
+- 277 13 button onClick
+- 280 13 button onClick
+- 295 13 table
+- 306 19 tr onClick
+- 315 23 button onClick
+- 328 7 OwnerDrawer onClose
+- 332 13 input onChange
+- 336 13 textarea onChange
+- 338 11 button onClick
+- 350 7 OwnerDrawer onClose
+- 377 19 textarea onChange
+- 380 19 button onClick
+- 383 19 button onClick
+- 389 15 button onClick
+
+### apps/web/src/components/owner/OwnerTrainerPayApp.tsx
+
+- 434 5 button onClick
+- 443 11 h1
+- 450 13 button onClick
+- 453 13 button onClick
+- 458 13 input onChange
+- 460 13 input onChange
+- 462 11 select onChange
+- 468 13 option
+- 470 15 option
+- 473 11 button onClick
+- 493 13 button onClick
+- 515 15 button onClick
+- 519 15 button onClick
+- 534 15 button onClick
+- 538 15 button onClick
+- 542 15 button onClick
+- 553 13 button onClick
+- 586 9 div
+- 588 11 button onClick
+- 595 9 div
+- 597 11 button onClick
+- 608 9 section
+- 611 15 h2
+- 622 13 div onKeyDown
+- 623 15 table
+- 637 21 tr onClick
+- 647 23 td onClick
+- 648 25 button onClick
+- 660 9 section
+- 663 15 h2
+- 670 15 button onClick
+- 684 15 button onClick
+- 692 13 div onKeyDown
+- 693 15 table
+- 717 9 section
+- 720 15 h2
+- 725 17 button onClick
+- 732 15 button onClick
+- 746 13 div onKeyDown
+- 747 15 table
+- 774 27 button onClick
+- 790 29 button onClick
+- 798 27 button onClick
+- 823 15 button onClick
+- 830 9 section
+- 833 15 h2
+- 839 15 button onClick
+- 854 19 button onClick
+- 857 19 button onClick
+- 875 23 button onClick
+- 898 15 div onKeyDown
+- 899 17 table
+- 913 29 button onClick
+- 931 9 section
+- 934 15 h2
+- 940 19 button onClick
+- 943 19 button onClick
+- 953 13 div onKeyDown
+- 954 15 table
+- 978 7 OwnerDrawer onClose
+- 988 13 select onChange
+- 989 15 option
+- 990 15 option
+- 991 15 option
+- 997 15 input onChange
+- 1004 17 input onChange
+- 1008 17 select onChange
+- 1009 19 option
+- 1010 19 option
+- 1017 13 select onChange
+- 1018 15 option
+- 1019 15 option
+- 1024 13 input onChange
+- 1028 13 input onChange
+- 1030 11 button onClick
+- 1057 7 OwnerDrawer onClose
+- 1067 13 input onChange
+- 1069 11 button onClick
+- 1087 7 OwnerDrawer onClose
+- 1096 13 select onChange
+- 1097 15 option
+- 1099 17 option
+- 1105 13 input onChange
+- 1109 13 input onChange
+- 1111 11 button onClick
+- 1134 7 OwnerDrawer onClose
+- 1144 13 select onChange
+- 1145 15 option
+- 1147 17 option
+- 1153 13 input onChange
+- 1155 11 button onClick
+- 1173 7 OwnerDrawer onClose
+- 1179 9 div onChangeCapture
+- 1182 13 input onChange
+- 1186 13 select onChange
+- 1191 15 option
+- 1192 15 option
+- 1193 15 option
+- 1194 15 option
+- 1199 13 input onChange
+- 1203 13 input onChange
+- 1210 34 p
+- 1212 13 input onChange
+- 1217 11 button onClick
+
+### apps/web/src/components/owner/owner-apex-context.tsx
+
+- 9 5 OwnerApexShellContext.Provider
 
 ### apps/web/src/components/people-workspace.tsx
 
@@ -4762,173 +6064,174 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 118 15 p
 - 120 17 Link href
 - 134 10 Commerce
-- 605 7 Select onChange
-- 606 9 option
-- 607 40 option
 - 614 7 Select onChange
-- 615 40 option
-- 646 37 PlatformOwnerCommercialOverview onQueryChange onStatusFilterChange onQueueFilterChange onAcademyOpen
-- 676 13 p
-- 678 7 Button onClick
-- 688 17 CommercialAuditDisclosure
-- 700 10 WorkspaceShell onNavigate
-- 707 66 UserButton
-- 712 11 h1
-- 716 55 p
-- 729 26 span
-- 730 59 a href
-- 734 11 a href
-- 735 11 a href onClick
-- 751 9 nav
-- 752 11 Link href
-- 755 11 Link href
-- 758 11 Link href
-- 763 36 WorkspacePanes onBack
-- 777 29 p
-- 778 19 div
-- 782 15 Link href
-- 783 27 Button onClick
-- 785 21 section
-- 785 233 Button onClick
-- 786 28 SkeletonPage
-- 788 46 section
-- 789 11 h2
-- 791 81 div
-- 797 30 Button onClick
-- 801 9 div
-- 808 13 button onClick
-- 820 27 p
-- 821 17 div
-- 828 44 Link href
-- 830 44 Button onClick
-- 835 19 section
-- 835 231 Button onClick
-- 836 26 SkeletonPage
-- 838 166 section
-- 839 11 h2
-- 846 11 section
-- 848 15 h2
-- 862 30 a href
-- 864 36 a href onClick
-- 870 11 aside
-- 871 13 h2
-- 883 44 a href
-- 884 15 a href
-- 885 15 a href
-- 886 51 a href
-- 889 11 section
-- 890 13 h2
-- 896 11 section
-- 897 13 h2
-- 911 67 section
-- 912 13 h2
-- 914 13 a href
-- 916 68 section
-- 917 13 h2
-- 921 104 PlatformCommercialCatalog onKindChange
-- 928 65 section
-- 928 129 h2
-- 930 35 Button onClick
-- 933 15 Button onClick
-- 936 24 section
-- 937 13 h2
-- 940 101 Input onChange
-- 941 103 Input onChange
-- 942 103 Input onChange
-- 943 15 Button onClick
-- 947 32 article
-- 951 44 PlatformDemoPreview
-- 953 101 Button onClick
-- 954 17 PlatformDemoLifecycleActions
-- 957 19 Button onClick
-- 968 17 DemoConversionFlow onConverted
-- 980 48 section
-- 980 127 h2
-- 981 55 Select onChange
-- 982 15 option
-- 983 42 option
-- 985 65 Input onChange
-- 986 13 Button onClick
-- 991 24 section
-- 991 131 h2
-- 1006 17 a href onClick
-- 1018 73 Button onClick
-- 1023 131 PlatformPrepaidBilling
-- 1025 38 a href
-- 1028 11 details
-- 1029 13 summary
-- 1037 69 PlatformAcademyBillingSettings
-- 1039 106 PlatformReceivables
-- 1041 31 CapacityException
-- 1043 101 section
-- 1044 11 h2
-- 1049 76 Input onChange
-- 1050 55 Input onChange
-- 1051 13 Button onClick
-- 1055 53 Button onClick
-- 1058 11 h3
-- 1061 45 Select onChange
-- 1062 15 option
-- 1063 55 option
-- 1065 46 Input onChange
-- 1066 59 Input onChange
-- 1067 13 Button onClick
-- 1071 11 h3
-- 1072 200 Button onClick
-- 1074 41 Select onChange
-- 1074 142 option
-- 1074 215 option
-- 1074 285 option
-- 1075 42 Input onChange
-- 1076 96 Input onChange
-- 1077 13 Button onClick
-- 1082 121 section
-- 1082 241 h2
-- 1087 15 p
-- 1088 44 section
-- 1088 107 h3
-- 1090 59 Input onChange
-- 1091 13 Button onClick
-- 1094 130 section
-- 1094 258 h2
-- 1095 40 article
-- 1100 67 Select onChange
-- 1101 15 option
-- 1102 87 option
-- 1104 46 Select onChange
-- 1105 15 option
-- 1105 70 option
-- 1108 15 p
-- 1120 57 Input onChange
-- 1121 20 input onChange
-- 1131 13 Button onClick
-- 1137 95 section
-- 1138 11 h2
-- 1140 48 article
-- 1144 15 Button onClick
-- 1145 15 Button onClick
-- 1149 53 Select onChange
-- 1150 15 option
-- 1151 42 option
-- 1153 59 Input onChange
-- 1154 13 Button onClick
-- 1157 68 section
-- 1158 11 h2
-- 1161 45 Input onChange
-- 1162 59 Input onChange
-- 1163 13 Button onClick
-- 1167 92 details
-- 1168 11 summary
-- 1171 46 table
+- 615 9 option
+- 616 40 option
+- 623 7 Select onChange
+- 624 40 option
+- 655 37 PlatformOwnerCommercialOverview onQueryChange onStatusFilterChange onQueueFilterChange onAcademyOpen
+- 685 13 p
+- 687 7 Button onClick
+- 701 17 CommercialAuditDisclosure
+- 721 10 WorkspaceShell onNavigate
+- 728 66 UserButton
+- 735 11 h1
+- 742 13 p
+- 758 28 span
+- 759 61 a href
+- 764 11 a href
+- 765 11 a href onClick
+- 781 9 nav
+- 782 11 Link href
+- 785 11 Link href
+- 788 11 Link href
+- 793 36 WorkspacePanes onBack
+- 807 29 p
+- 808 19 div
+- 812 15 Link href
+- 813 27 Button onClick
+- 815 21 section
+- 815 233 Button onClick
+- 816 28 SkeletonPage
+- 818 46 section
+- 819 11 h2
+- 821 81 div
+- 827 30 Button onClick
+- 831 9 div
+- 838 13 button onClick
+- 850 27 p
+- 851 17 div
+- 858 44 Link href
+- 860 44 Button onClick
+- 865 19 section
+- 865 231 Button onClick
+- 866 26 SkeletonPage
+- 868 166 section
+- 869 11 h2
+- 876 11 section
+- 878 15 h2
+- 892 30 a href
+- 894 36 a href onClick
+- 900 11 aside
+- 901 13 h2
+- 913 44 a href
+- 914 15 a href
+- 915 15 a href
+- 916 51 a href
+- 919 11 section
+- 920 13 h2
+- 926 11 section
+- 927 13 h2
+- 941 67 section
+- 942 13 h2
+- 944 13 a href
+- 946 68 section
+- 947 13 h2
+- 951 104 PlatformCommercialCatalog onKindChange
+- 958 65 section
+- 958 129 h2
+- 960 35 Button onClick
+- 963 15 Button onClick
+- 966 24 section
+- 969 17 h2
+- 976 59 Input onChange
+- 977 61 Input onChange
+- 978 61 Input onChange
+- 980 19 Button onClick
+- 992 36 article
+- 995 23 h3
+- 1007 48 PlatformDemoPreview
+- 1009 105 Button onClick
+- 1010 21 PlatformDemoLifecycleActions
+- 1013 23 Button onClick
+- 1024 21 DemoConversionFlow onConverted
+- 1038 48 section
+- 1038 127 h2
+- 1039 55 Select onChange
+- 1040 15 option
+- 1041 42 option
+- 1043 65 Input onChange
+- 1044 13 Button onClick
+- 1049 24 section
+- 1050 11 h2
+- 1070 19 a href onClick
+- 1082 75 Button onClick
+- 1088 131 PlatformPrepaidBilling
+- 1090 38 a href
+- 1093 11 details
+- 1094 13 summary
+- 1102 69 PlatformAcademyBillingSettings
+- 1104 106 PlatformReceivables
+- 1106 31 CapacityException
+- 1108 101 section
+- 1110 13 h2
+- 1124 78 Input onChange
+- 1125 57 Input onChange
+- 1127 17 Button onClick
+- 1132 13 Button onClick
+- 1136 11 h3
+- 1139 45 Select onChange
+- 1140 15 option
+- 1141 55 option
+- 1143 46 Input onChange
+- 1144 59 Input onChange
+- 1145 13 Button onClick
+- 1149 11 h3
+- 1150 327 Button onClick
+- 1152 41 Select onChange
+- 1152 142 option
+- 1152 215 option
+- 1152 285 option
+- 1153 42 Input onChange
+- 1154 96 Input onChange
+- 1155 13 Button onClick
+- 1160 121 section
+- 1162 13 h2
+- 1179 15 p
+- 1180 44 section
+- 1180 107 h3
+- 1182 59 Input onChange
+- 1183 13 Button onClick
+- 1186 130 section
+- 1188 13 h2
+- 1191 40 article
+- 1208 67 Select onChange
+- 1209 15 option
+- 1210 87 option
+- 1212 46 Select onChange
+- 1213 15 option
+- 1213 70 option
+- 1216 15 p
+- 1228 57 Input onChange
+- 1229 20 input onChange
+- 1239 13 Button onClick
+- 1245 95 section
+- 1246 11 h2
+- 1248 48 article
+- 1252 15 Button onClick
+- 1253 15 Button onClick
+- 1257 53 Select onChange
+- 1258 15 option
+- 1259 42 option
+- 1261 59 Input onChange
+- 1262 13 Button onClick
+- 1265 68 section
+- 1266 11 h2
+- 1269 45 Input onChange
+- 1270 59 Input onChange
+- 1271 13 Button onClick
+- 1275 92 details
+- 1276 11 summary
+- 1279 46 table
 
 ### apps/web/src/components/platform-commercial-catalog.tsx
 
 - 166 10 section
 - 169 11 h2
-- 174 9 div
-- 175 11 Button onClick
-- 179 11 Button onClick
-- 184 9 Button onClick
+- 173 11 div
+- 174 13 Button onClick
+- 178 13 Button onClick
+- 183 11 Button onClick
 - 189 5 dialog onCancel
 - 191 15 form onSubmit
 - 206 11 h2
@@ -4950,54 +6253,52 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 240 78 Input onChange
 - 245 9 Button onClick
 - 246 9 Button
-- 254 9 Input onChange
-- 259 9 Select onChange
-- 260 11 option
-- 261 11 option
-- 262 11 option
+- 257 9 Input onChange
+- 262 9 Select onChange
 - 263 11 option
-- 271 62 Button onClick
-- 284 7 table
-- 285 9 thead
-- 285 32 tr
-- 286 11 th
-- 287 11 th
-- 288 11 th
-- 289 11 th
-- 290 11 th
-- 292 9 tbody
-- 292 58 tr
+- 264 11 option
+- 265 11 option
+- 266 11 option
+- 277 62 Button onClick
+- 290 7 table
+- 291 9 thead
+- 291 32 tr
+- 292 11 th
 - 293 11 th
-- 298 11 td
-- 302 11 td
-- 303 11 td
+- 294 11 th
+- 295 11 th
+- 296 11 th
+- 298 9 tbody
+- 298 58 tr
+- 299 11 th
 - 304 11 td
-- 306 15 Button onClick
-- 309 45 Button onClick
-- 313 69 details
-- 314 15 summary
-- 315 15 CatalogProviderIdsForm
-- 321 5 dialog onCancel
-- 326 13 h2
-- 328 11 Button onClick
-- 330 45 section
-- 331 11 h3
-- 333 13 div
-- 334 15 span
-- 335 15 strong
-- 336 15 strong
-- 343 26 div
-- 344 15 strong
-- 345 15 span
-- 346 15 span
-- 364 11 Button onClick
-- 365 11 Button onClick
-- 392 10 details
-- 393 5 summary
-- 394 5 form onSubmit
-- 406 56 Input onChange
-- 409 52 Input onChange
-- 412 7 Button
+- 308 11 td
+- 309 11 td
+- 310 11 td
+- 312 15 Button onClick
+- 315 45 Button onClick
+- 319 69 details
+- 320 15 summary
+- 321 15 CatalogProviderIdsForm
+- 327 5 dialog onCancel
+- 332 13 h2
+- 334 11 Button onClick
+- 336 45 section
+- 337 11 h3
+- 339 13 div
+- 340 15 span
+- 341 15 strong
+- 342 15 strong
+- 349 26 div
+- 350 15 strong
+- 351 15 span
+- 352 15 span
+- 370 11 Button onClick
+- 371 11 Button onClick
+- 398 10 form onSubmit
+- 410 56 Input onChange
+- 413 52 Input onChange
+- 416 7 Button
 
 ### apps/web/src/components/platform-demo-lifecycle-actions.tsx
 
@@ -5032,76 +6333,77 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/platform-owner-commercial-overview.tsx
 
-- 214 23 a href
-- 218 15 span
-- 220 17 span
-- 220 43 Button onClick
-- 226 7 section
-- 228 11 h2
-- 229 11 a href
-- 234 13 Input onChange
-- 239 13 Select onChange
-- 241 15 option
-- 242 15 option
+- 216 23 a href
+- 220 15 span
+- 222 17 span
+- 222 43 Button onClick
+- 228 7 section
+- 230 11 h2
+- 231 11 a href
+- 236 13 Input onChange
+- 241 13 Select onChange
 - 243 15 option
 - 244 15 option
 - 245 15 option
 - 246 15 option
-- 250 9 p
-- 258 15 Button onClick
-- 259 62 table
-- 271 21 a href onClick
-- 292 7 section
-- 293 9 h2
-- 300 19 a href onClick
-- 321 96 p
-- 329 5 section
-- 332 11 h2
-- 338 9 a href
-- 343 11 Input onChange
-- 348 11 Select onChange
-- 350 13 option
-- 351 13 option
-- 352 13 option
-- 353 13 option
-- 354 13 option
-- 355 13 option
-- 360 7 p
-- 367 44 Button onClick
-- 368 60 table
-- 380 19 a href onClick
-- 407 9 div
-- 413 13 button onClick
-- 427 9 a href
-- 429 7 section
-- 430 9 h2
-- 434 13 a href onClick
-- 446 7 section
-- 447 9 h2
-- 451 13 a href onClick
-- 464 35 section
-- 465 7 h2
-- 466 7 CommercialFinance
-- 468 39 CommercialAuditDisclosure
-- 498 35 p
-- 499 51 p
-- 500 5 Button onClick
-- 539 10 details onToggle
-- 542 5 summary
-- 545 7 CommercialAudit
-- 616 29 p
-- 617 33 p
-- 618 7 Button onClick
-- 623 11 Select onChange
-- 629 13 option
-- 630 61 option
-- 638 11 details
-- 639 13 summary
-- 645 17 Button onClick
-- 652 28 a href
-- 654 22 p
-- 656 34 Button onClick
-- 658 11 Button onClick
+- 247 15 option
+- 248 15 option
+- 252 9 p
+- 260 15 Button onClick
+- 261 62 table
+- 273 21 a href onClick
+- 294 7 section
+- 296 11 h2
+- 309 19 a href onClick
+- 332 96 p
+- 340 5 section
+- 343 11 h2
+- 349 9 a href
+- 354 11 Input onChange
+- 359 11 Select onChange
+- 361 13 option
+- 362 13 option
+- 363 13 option
+- 364 13 option
+- 365 13 option
+- 366 13 option
+- 371 7 p
+- 378 44 Button onClick
+- 379 60 table
+- 391 19 a href onClick
+- 418 9 div
+- 424 13 button onClick
+- 438 9 a href
+- 440 7 section
+- 442 11 h2
+- 449 15 a href onClick
+- 468 7 section
+- 470 11 h2
+- 477 15 a href onClick
+- 497 35 section
+- 498 7 h2
+- 499 7 CommercialFinance
+- 501 39 CommercialAuditDisclosure
+- 531 35 p
+- 532 51 p
+- 533 5 Button onClick
+- 566 7 h3
+- 586 10 details onToggle
+- 589 5 summary
+- 592 7 CommercialAudit
+- 661 29 p
+- 662 65 p
+- 663 7 Button onClick
+- 668 11 Select onChange
+- 674 13 option
+- 675 61 option
+- 683 11 details
+- 684 13 summary
+- 690 17 Button onClick
+- 697 28 a href
+- 699 22 p
+- 701 34 Button onClick
+- 703 11 Button onClick
 
 ### apps/web/src/components/platform-prepaid-billing.tsx
 
@@ -5119,45 +6421,45 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 132 45 p
 - 135 5 Button
 - 189 10 article
-- 190 5 h4
-- 193 5 p
-- 199 7 Button onClick
-- 200 17 p
-- 204 9 Button onClick
-- 208 53 Button onClick
-- 211 51 Input onChange
-- 213 14 input onChange
-- 216 9 Button onClick
-- 218 9 Button onClick
-- 279 21 section
-- 279 61 h2
-- 280 5 p
-- 294 10 section
-- 297 7 h2
-- 303 44 Button onClick
-- 306 54 Select onChange
-- 308 9 option
-- 309 38 option
-- 312 26 p
-- 314 9 h3
-- 317 9 Lines
-- 320 9 Button onClick
-- 326 99 Select onChange
-- 332 7 option
-- 333 34 option
-- 335 5 PrepaidHistory onInvoice
-- 337 7 h3
-- 338 21 Button onClick
-- 350 7 details
-- 350 16 summary
-- 350 72 Lines
-- 352 7 PrepaidDocuments
-- 354 33 ClaimReview
-- 357 9 ClaimForm
-- 360 36 section
-- 361 7 h3
-- 366 42 table
-- 373 18 PrepaidHistory onInvoice
+- 192 9 h4
+- 203 7 span
+- 213 9 Button onClick
+- 218 55 Button onClick
+- 221 15 p
+- 224 7 Button onClick
+- 227 51 Input onChange
+- 229 14 input onChange
+- 232 9 Button onClick
+- 234 9 Button onClick
+- 295 21 section
+- 295 61 h2
+- 296 5 p
+- 310 10 section
+- 314 9 h2
+- 328 75 Button onClick
+- 331 54 Select onChange
+- 333 9 option
+- 334 38 option
+- 337 26 p
+- 339 9 h3
+- 342 9 Lines
+- 345 9 Button onClick
+- 351 99 Select onChange
+- 357 7 option
+- 358 34 option
+- 360 5 PrepaidHistory onInvoice
+- 364 11 h3
+- 371 25 Button onClick
+- 393 7 details
+- 393 16 summary
+- 393 72 Lines
+- 394 7 PrepaidDocuments
+- 396 33 ClaimReview
+- 399 9 ClaimForm
+- 401 36 section
+- 403 9 h3
+- 411 42 table
+- 418 18 PrepaidHistory onInvoice
 
 ### apps/web/src/components/platform-prepaid-history.tsx
 
@@ -5194,46 +6496,398 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 204 7 h3
 - 227 5 form onSubmit
 - 238 7 h3
-- 239 50 Select onChange
-- 241 39 option
-- 243 53 Input onChange
-- 245 7 Button
-- 305 5 section
-- 306 7 h3
-- 314 13 Button onClick
-- 328 5 form onSubmit
-- 345 7 h3
-- 346 64 Input onChange
-- 348 67 Input onChange
-- 350 38 Input onChange
-- 352 7 Button
-- 357 5 form onSubmit
-- 381 7 h3
-- 382 53 Select onChange
-- 384 9 option
-- 385 9 option
-- 386 9 option
-- 389 68 Input onChange
-- 391 70 Input onChange
-- 393 38 Input onChange
-- 395 54 Select onChange
-- 397 9 option
-- 398 9 option
-- 399 9 option
-- 401 58 Input onChange
-- 403 37 Input onChange
-- 405 7 Button
-- 411 36 section
-- 412 7 h3
-- 440 10 details
-- 441 5 summary
-- 443 5 form onSubmit
-- 450 39 Select onChange
-- 451 73 option
-- 453 61 Input onChange
-- 455 73 Input onChange
-- 457 63 Input onChange
-- 459 7 Button
+- 240 52 Select onChange
+- 242 41 option
+- 244 55 Input onChange
+- 247 11 Button
+- 309 5 section
+- 310 7 h3
+- 318 13 Button onClick
+- 332 5 form onSubmit
+- 349 7 h3
+- 350 64 Input onChange
+- 352 67 Input onChange
+- 354 38 Input onChange
+- 356 7 Button
+- 361 5 form onSubmit
+- 385 7 h3
+- 386 53 Select onChange
+- 388 9 option
+- 389 9 option
+- 390 9 option
+- 393 68 Input onChange
+- 395 70 Input onChange
+- 397 38 Input onChange
+- 399 54 Select onChange
+- 401 9 option
+- 402 9 option
+- 403 9 option
+- 405 58 Input onChange
+- 407 37 Input onChange
+- 409 7 Button
+- 415 36 section
+- 416 7 h3
+- 444 10 details
+- 445 5 summary
+- 447 5 form onSubmit
+- 454 39 Select onChange
+- 455 73 option
+- 457 61 Input onChange
+- 459 73 Input onChange
+- 461 63 Input onChange
+- 463 7 Button
+
+### apps/web/src/components/platform/AcademiesView.tsx
+
+- 70 11 h1
+- 76 11 Link href
+- 80 7 section
+- 82 11 div
+- 84 15 button onClick
+- 95 11 input onChange
+- 109 13 table
+- 130 21 tr onClick
+- 153 25 PlatformQuotaBar
+- 156 25 PlatformQuotaBar
+- 164 23 td onClick
+- 165 25 button onClick
+
+### apps/web/src/components/platform/AcademyBillingView.tsx
+
+- 252 11 button onClick
+- 256 13 h1
+- 267 11 select onChange
+- 275 15 option
+- 282 9 section
+- 283 11 h2
+- 291 13 button onClick
+- 299 9 nav
+- 301 13 button onClick
+- 311 13 section
+- 314 19 h2
+- 322 21 select onChange
+- 323 23 option
+- 324 47 option
+- 329 21 input onChange
+- 331 19 button onClick
+- 365 23 button onClick
+- 370 23 button onClick
+- 382 15 section
+- 383 48 h2
+- 394 23 select onChange
+- 395 25 option
+- 396 49 option
+- 401 23 input onChange
+- 403 21 button onClick
+- 410 15 section
+- 411 48 h2
+- 422 23 input onChange
+- 426 23 input onChange
+- 428 21 button onClick
+- 449 13 section
+- 450 46 h2
+- 468 23 select onChange
+- 469 25 option
+- 471 27 option
+- 477 23 input onChange
+- 481 23 input onChange
+- 483 21 button onClick
+- 506 13 section
+- 509 19 h2
+- 513 19 button onClick
+- 522 21 select onChange
+- 539 23 option
+- 540 23 option
+- 541 23 option
+- 542 23 option
+- 552 21 button onClick
+- 592 27 button onClick
+- 610 29 button onClick
+- 623 11 section
+- 626 17 h2
+- 660 21 select onChange
+- 661 23 option
+- 662 47 option
+- 667 21 select onChange
+- 668 23 option
+- 669 23 option
+- 674 21 input onChange
+- 677 21 input onChange
+- 680 19 button onClick
+- 701 13 section
+- 702 46 h2
+- 722 25 button onClick
+- 753 21 input onChange
+- 757 21 input onChange
+- 761 21 input onChange
+- 763 19 button onClick
+- 783 21 select onChange
+- 784 23 option
+- 785 23 option
+- 786 23 option
+- 791 21 input onChange
+- 795 21 select onChange
+- 796 23 option
+- 797 23 option
+- 798 23 option
+- 803 21 input onChange
+- 807 21 input onChange
+- 811 21 input onChange
+- 813 19 button onClick
+- 836 13 section
+- 837 46 h2
+- 845 21 button onClick
+- 853 21 select onChange
+- 854 23 option
+- 855 23 option
+- 860 21 input onChange
+- 865 23 input onChange
+- 868 19 button onClick
+- 886 11 section
+- 889 17 h2
+- 912 25 PlatformQuotaBar
+- 922 13 section
+- 923 46 h2
+- 928 21 select onChange
+- 929 23 option
+- 930 23 option
+- 931 23 option
+- 932 23 option
+- 937 21 input onChange
+- 941 21 input onChange
+- 945 21 input onChange
+- 947 19 button onClick
+- 967 11 section
+- 968 44 h2
+- 973 19 input onChange
+- 977 19 input onChange
+- 979 17 button onClick
+- 1003 11 section
+- 1004 44 h2
+- 1009 19 input onChange
+- 1013 19 input onChange
+- 1016 19 input onChange
+- 1019 17 button onClick
+- 1033 17 button onClick
+- 1042 21 button onClick
+- 1053 21 button onClick
+- 1062 11 section
+- 1064 15 h2
+- 1065 15 button onClick
+- 1090 19 select onChange
+- 1091 21 option
+- 1093 23 option
+- 1099 19 input onChange
+- 1101 17 button onClick
+- 1138 7 PlatformDrawer onClose
+- 1147 13 button onClick
+- 1164 13 button onClick
+- 1205 17 input onChange
+
+### apps/web/src/components/platform/CatalogView.tsx
+
+- 109 11 h1
+- 115 11 div
+- 116 13 button onClick
+- 119 13 button onClick
+- 123 11 button onClick
+- 134 7 section
+- 136 11 h2
+- 147 13 table
+- 177 25 button onClick
+- 181 27 button onClick
+- 191 27 button onClick
+- 215 7 PlatformDrawer onClose
+- 224 13 button onClick
+- 225 13 button
+- 232 11 form onSubmit
+- 235 15 input onChange
+- 239 15 input onChange
+- 244 17 input onChange
+- 248 17 input onChange
+- 256 19 input onChange
+- 260 19 input onChange
+- 264 19 input onChange
+- 268 19 input onChange
+- 272 19 input onChange
+- 279 19 select onChange
+- 280 21 option
+- 281 21 option
+- 282 21 option
+- 287 19 input onChange
+- 296 7 PlatformDrawer onClose
+- 305 13 button onClick
+- 306 13 button onClick
+- 351 7 PlatformDrawer onClose
+- 360 13 button onClick
+- 361 13 button onClick
+- 384 13 input onChange
+- 388 13 input onChange
+
+### apps/web/src/components/platform/DemosAuditView.tsx
+
+- 72 11 h1
+- 80 9 section
+- 83 15 h2
+- 93 17 input onChange
+- 97 17 input onChange
+- 101 17 input onChange
+- 103 15 button onClick
+- 146 25 button onClick
+- 151 25 button onClick
+- 156 25 button onClick
+- 161 25 button onClick
+- 166 25 button onClick
+- 171 25 button onClick
+- 183 23 DemoConversionFlow onConverted
+- 196 9 section
+- 199 15 h2
+- 202 13 select onChange
+- 209 15 option
+- 211 17 option
+- 234 7 PlatformDrawer onClose
+- 248 29 button onClick
+
+### apps/web/src/components/platform/FinanceView.tsx
+
+- 21 11 h1
+- 29 35 div
+- 33 9 div
+- 35 11 button onClick
+- 68 11 section
+- 71 17 h2
+
+### apps/web/src/components/platform/OverviewView.tsx
+
+- 104 11 h1
+- 110 11 Link href
+- 111 11 button onClick
+- 117 7 PlatformHeroStrip
+- 165 9 div
+- 167 11 button onClick
+- 189 9 section
+- 192 15 h2
+- 195 13 button onClick
+- 199 13 input onChange
+- 207 13 select onChange
+- 208 15 option
+- 209 15 option
+- 210 15 option
+- 211 15 option
+- 212 15 option
+- 213 15 option
+- 214 15 option
+- 226 15 table
+- 246 23 tr onClick
+- 270 27 PlatformQuotaBar
+- 291 9 section
+- 294 15 h2
+- 297 13 button onClick
+- 309 19 button onClick
+
+### apps/web/src/components/platform/PaymentReviewView.tsx
+
+- 32 11 h1
+- 38 11 div
+- 39 13 button onClick
+- 42 13 button onClick
+- 45 13 button onClick
+- 49 11 button onClick
+- 55 11 section
+- 58 17 h2
+- 76 21 button onClick
+- 87 11 section
+- 90 17 h2
+- 107 21 button onClick
+
+### apps/web/src/components/platform/PlatformAdmissionApp.tsx
+
+- 48 10 AdmissionSession
+- 205 11 h1
+- 211 11 button onClick
+- 214 11 button onClick
+- 226 9 div
+- 233 11 button onClick
+- 240 66 p
+- 244 9 div
+- 246 11 button onClick
+- 275 9 SkeletonPage
+- 277 9 section
+- 280 15 h2
+- 286 13 div
+- 293 17 button onClick
+- 298 13 input onChange
+- 312 15 table
+- 323 21 tr onClick
+- 361 15 button onClick
+- 370 7 PlatformDrawer onClose
+- 378 11 Link href
+- 419 17 button onClick
+- 423 19 button onClick
+- 428 19 button onClick
+- 446 19 button onClick
+- 449 19 button onClick
+- 460 7 PlatformDrawer onClose
+- 470 15 button onClick
+- 471 15 button
+- 475 15 button onClick
+- 476 15 button onClick
+- 484 11 form onSubmit
+- 487 15 input onChange
+- 491 15 input onChange
+
+### apps/web/src/components/platform/PlatformApexShell.tsx
+
+- 168 9 a href onClick
+- 191 7 Link href onClick
+- 211 7 aside
+- 218 11 button onClick
+- 238 11 Link href
+- 243 9 nav
+- 260 13 button onClick
+- 263 13 a href
+- 279 13 button onClick
+- 282 13 a href
+- 293 7 nav
+- 297 13 Link href onClick
+- 318 9 button onClick
+- 325 9 div onClick
+- 329 15 button onClick
+- 332 13 Link href onClick
+
+### apps/web/src/components/platform/PlatformDrawer.tsx
+
+- 56 7 div onClick
+- 57 7 aside
+- 61 13 h2
+- 64 11 button onClick
+
+### apps/web/src/components/platform/PlatformHeroStrip.tsx
+
+- 67 11 a href
+
+### apps/web/src/components/platform/PlatformPortalApp.tsx
+
+- 67 7 SkeletonPage
+- 71 11 p
+- 72 16 Link href
+- 78 10 SignedInPlatformPortal
+- 330 11 div
+- 337 13 button onClick
+- 346 15 p
+- 352 11 div
+- 354 13 button onClick
+- 359 11 SkeletonPage
+- 363 11 AcademyBillingView onTabChange onSelectAcademy onBack onCommand
+- 386 11 OverviewView onRetryFinance onQueryChange onStatusFilterChange onInspectAcademy onOpenBilling onNavigate
+- 409 11 AcademiesView onQueryChange onStatusFilterChange onInspectAcademy onOpenBilling
+- 428 11 PaymentReviewView onQueueFilterChange onOpenBilling onBackOverview
+- 441 11 FinanceView onRetry
+- 452 11 CatalogView onRun
+- 465 11 DemosAuditView onCommand onConverted
+- 480 7 PlatformDrawer onClose
+- 491 11 button onClick
+- 545 23 PlatformQuotaBar
 
 ### apps/web/src/components/player-lifecycle.tsx
 
@@ -6198,6 +7852,24 @@ Availability requests, coaching library, advanced analytics and new group editin
 - 105 11 div
 - 113 13 button onClick
 
+### apps/web/src/components/workspace-chooser-app.tsx
+
+- 111 11 button onClick
+- 114 11 a href
+- 117 11 UserButton
+- 123 11 aside
+- 126 15 h1
+- 135 11 section
+- 138 17 h2
+- 141 15 button onClick
+- 153 15 SkeletonPage
+- 159 17 button onClick
+- 182 21 Link href
+- 230 25 Link href
+- 242 15 button onClick
+- 247 13 details
+- 248 15 summary
+
 ### apps/web/src/components/workspace-launch.tsx
 
 - 22 7 h1
@@ -6210,41 +7882,50 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/workspace-panes.tsx
 
-- 150 68 Button onClick
-- 151 46 Button onClick
-- 155 5 nav
-- 156 152 button onClick
-- 159 22 h2
-- 160 60 section
-- 161 16 div onScroll
-- 163 7 Button onClick
-- 164 9 WorkspacePanelIcon
-- 168 80 dialog onCancel
-- 171 10 div onKeyDown
-- 173 5 WorkspaceSeparator onResize
-- 174 75 Button onClick
-- 175 7 WorkspacePanelIcon
-- 177 5 aside
-- 178 121 Button onClick
-- 178 347 Button onClick
-- 178 583 Button onClick
-- 179 9 WorkspacePanelIcon
+- 153 11 section
+- 156 17 h2
+- 160 19 button onClick
+- 163 19 button onClick
+- 182 11 aside
+- 190 17 h2
+- 194 19 button onClick
+- 197 19 button onClick
+- 211 17 nav
+- 215 23 button onClick
+- 233 68 Button onClick
+- 234 46 Button onClick
+- 238 5 nav
+- 239 152 button onClick
+- 242 22 h2
+- 243 60 section
+- 244 16 div onScroll
+- 246 7 Button onClick
+- 247 9 WorkspacePanelIcon
+- 251 80 dialog onCancel
+- 254 10 div onKeyDown
+- 256 5 WorkspaceSeparator onResize
+- 257 75 Button onClick
+- 258 7 WorkspacePanelIcon
+- 260 5 aside
+- 261 121 Button onClick
+- 261 347 Button onClick
+- 261 583 Button onClick
+- 262 9 WorkspacePanelIcon
 
 ### apps/web/src/components/workspace-runtime.tsx
 
-- 34 10 RuntimeContext
-- 84 7 SubjectContext
-- 85 9 RuntimeContext
-- 88 15 section
-- 89 17 h1
-- 90 17 p
-- 100 21 button onClick
-- 108 21 Link href
-- 123 7 SubjectContext
-- 124 9 RuntimeContext
-- 130 5 SubjectContext
-- 131 25 AppearancePaint
-- 132 7 ScopedRuntime
+- 33 10 RuntimeContext
+- 83 7 SubjectContext
+- 84 9 RuntimeContext
+- 87 15 section
+- 88 17 h1
+- 89 17 p
+- 99 21 button onClick
+- 107 21 Link href
+- 122 7 SubjectContext
+- 123 9 RuntimeContext
+- 129 5 SubjectContext
+- 130 7 ScopedRuntime
 
 ### apps/web/src/components/workspace-separator.tsx
 
@@ -6287,11 +7968,11 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 ### apps/web/src/components/workspace-shell.tsx
 
-- 101 12 PersistentShellRouteBridge
-- 104 5 WorkspaceLayoutProvider
-- 105 7 WorkspaceShellFrame
-- 120 5 WorkspaceShell
-- 133 7 section
+- 107 12 PersistentShellRouteBridge
+- 110 5 WorkspaceLayoutProvider
+- 111 7 WorkspaceShellFrame
+- 126 5 WorkspaceShell
+- 139 7 section
 
 ### apps/web/src/lib/platform-prepaid-document.tsx
 

@@ -38,6 +38,32 @@ export function billingDeskRequest(input: unknown): { rpc: string; args: Record<
   const a = id(b.academy);
 
   switch (b.action) {
+    case 'review_extras':
+    case 'close_extras':
+      return {rpc:'b21_program_v1',mutating:true,args:{a,act:b.action,body:{
+        subscription:id(b.subscription),
+        ...(b.action==='close_extras'? {quote:obj(b.quote),op:id(b.op)}:{})
+      }}};
+    case 'program_save': {
+      const policy = obj(b.policy);
+      if (!['scheduled','flat','attended'].includes(String(policy.basis)) ||
+          !['days','sessions'].includes(String(policy.first))) throw new BillingDeskInputError();
+      return { rpc:'b21_program_v1', mutating:true, args:{ a, act:'save', body:{
+        op:id(b.op), name:str(b.name,1,120), amount:int(b.amount,1,1_000_000_000),
+        policy:{ basis:policy.basis, first:policy.first, included:int(policy.included,1,500),
+          rate:int(policy.rate,0,1_000_000_000), effective:policy.effective ? day(policy.effective) : null,
+          next:policy.effective ? int(policy.next,1,1_000_000_000) : null }
+      }}};
+    }
+    case 'program_preview':
+    case 'program_issue': {
+      const issue = b.action==='program_issue';
+      if (b.payer!=='guardian' && b.payer!=='self') throw new BillingDeskInputError();
+      return { rpc:'b21_program_v1', mutating:true, args:{a,act:issue?'issue':'preview',body:{
+        player:id(b.player), plan:id(b.plan), program:id(b.program), start:day(b.start), payer:b.payer,
+        ...(issue ? {quote:obj(b.quote),op:id(b.op)} : {})
+      }}};
+    }
     case 'desk_context':
       return { rpc: 'b21_desk_context_v1', args: { a }, mutating: false };
 
@@ -215,6 +241,16 @@ export function billingDeskRequest(input: unknown): { rpc: string; args: Record<
       };
     }
 
+    case 'direct_operation': {
+      if (typeof b.cancel !== 'boolean') throw new BillingDeskInputError();
+      return {
+        rpc: 'b21_direct_operation_v1',
+        args: { a, op: id(b.op), p_cancel: b.cancel },
+        mutating: b.cancel,
+      };
+    }
+
+    case 'direct_entry_checked':
     case 'direct_entry': {
       const kind = b.kind;
       const method = b.method ?? 'cash';
@@ -225,7 +261,7 @@ export function billingDeskRequest(input: unknown): { rpc: string; args: Record<
         throw new BillingDeskInputError();
       }
       return {
-        rpc: 'b21_direct_entry_v1',
+        rpc: b.action === 'direct_entry_checked' ? 'b21_direct_entry_v2' : 'b21_direct_entry_v1',
         args: {
           a,
           op: id(b.op),

@@ -258,11 +258,11 @@ export default function OwnerPlayersApp({
           academy,
           player: p.id,
         }),
-        postJson<{ fields?: PrivateProfile; version?: number; nationalIdPresent?: boolean } & PrivateProfile>('/api/people', {
+        privateProfiles || lifecycleTrial ? postJson<{ fields?: PrivateProfile; version?: number; nationalIdPresent?: boolean } & PrivateProfile>('/api/people', {
           action: lifecycleTrial ? 'extendedPrivateProfile' : 'privateProfile',
           academy,
           player: p.id,
-        }),
+        }) : Promise.resolve(null),
         privateProfiles
           ? postJson<{ image?: string | null; photo_base64?: string | null; version?: number }>('/api/people', {
               action: 'privatePhoto',
@@ -326,11 +326,15 @@ export default function OwnerPlayersApp({
   }, [academy, lifecycleTrial, privateProfiles]);
 
   useEffect(() => {
-    void load(false, '', listMode);
-    try {
-      const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
-      if (raw && typeof raw.op === 'string') setPendingOp(raw.op);
-    } catch { /* ignore */ }
+    // Cancel superseded mount work before reading this academy's pending operation.
+    const task = window.setTimeout(() => {
+      void load(false, '', listMode);
+      try {
+        const raw = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+        if (raw && typeof raw.op === 'string') setPendingOp(raw.op);
+      } catch { /* ignore */ }
+    }, 0);
+    return () => window.clearTimeout(task);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, listMode]);
 
@@ -355,12 +359,15 @@ export default function OwnerPlayersApp({
   // Auto-open inspector if deep-linked via ?player=<id> (even if player is beyond page 1)
   useEffect(() => {
     if (!initialPlayer || autoOpened.current || loading) return;
-    autoOpened.current = true;
     const match = items.find(p => p.id === initialPlayer);
     if (match) {
-      void loadPlayerDetails(match, true);
-      return;
+      const task = window.setTimeout(() => {
+        autoOpened.current = true;
+        void loadPlayerDetails(match, true);
+      }, 0);
+      return () => window.clearTimeout(task);
     }
+    autoOpened.current = true;
     // Player is beyond page 1 — resolve name/branch from QR card endpoint and open drawer directly
     void postJson<QrCard>('/api/qr', { action: 'card', academy, player: initialPlayer })
       .then(card => {
@@ -743,6 +750,8 @@ export default function OwnerPlayersApp({
     ? items.find(p => p.id === selectedId) ?? (deepLinkPlayer?.id === selectedId ? deepLinkPlayer : null)
     : null;
 
+  const billing = deskCtx?.players.find(player => player.id === selectedId);
+  const held = deskCtx?.subscriptions.some(sub => sub.player_id === selectedId && sub.program_quote && sub.program_due);
   return (
     <div className="ao-app">
       <header className="ao-header">
@@ -964,7 +973,7 @@ export default function OwnerPlayersApp({
                 const bInfo = deskById.get(p.id);
                 const due = bInfo?.due_minor ?? 0;
                 const daysLate = bInfo?.days_late ?? 0;
-                const payStatus = bInfo?.payment_status ?? (due > 0 ? 'due_today' : 'paid');
+                const payStatus = !due && !bInfo?.active_plan_name && (!bInfo?.payment_status || bInfo.payment_status==='paid') ? 'none' : bInfo?.payment_status ?? (due > 0 ? 'due_today' : 'paid');
                 const payerTag = bInfo?.self_pay_enabled
                   ? t('Self-pay', 'دفع ذاتي')
                   : bInfo?.guardian_label
@@ -975,7 +984,7 @@ export default function OwnerPlayersApp({
                   : payStatus === 'grace_late' || payStatus === 'due_today' ? 'warn'
                   : payStatus === 'paid' ? 'ok'
                   : 'neutral';
-                const payPillLabel =
+                const payPillLabel = payStatus === 'none' ? t('No plan','بدون خطة') :
                   payStatus === 'overdue' ? t(`Delayed ${daysLate}d`, `متأخر ${daysLate}ي`)
                   : payStatus === 'grace_late' ? t(`Late ${daysLate}d`, `سماح ${daysLate}ي`)
                   : payStatus === 'due_today' ? t('Due today', 'مستحق اليوم')
@@ -1034,7 +1043,7 @@ export default function OwnerPlayersApp({
                       <button type="button" className="ao-btn ao-btn--sm" onClick={() => openTab('qr')}>
                         QR
                       </button>
-                      <Link href={`${base}/billing`} className="ao-btn ao-btn--sm">
+                      <Link href={`${base}/billing?player=${p.id}`} className="ao-btn ao-btn--sm">
                         {t('Billing', 'الفواتير')}
                       </Link>
                       {due > 0 && (
@@ -1490,12 +1499,17 @@ export default function OwnerPlayersApp({
             ) : (
               <div style={{ display: 'grid', gap: 12 }}>
                 <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
-                  <div className="ao-kv-k">{t('Family billing & payer authority', 'فواتير الأسرة وصلاحية الدفع')}</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ao-muted)' }}>
-                    {t('Payer assignment, charges, receipts and adjustments are managed in Family Billing and kept strictly separate from guardian training visibility.', 'تُدار صلاحيات الدافع والفواتير والإيصالات في فواتير الأسرة بشكل مستقل تماماً عن صلاحيات عرض التدريب.')}
-                  </div>
+                  <div className="ao-kv-k">{t('Player billing', 'فواتير اللاعب')}</div>
+                  {billing && typeof billing.due_minor === 'number' ? (
+                    <>
+                      <strong style={{fontSize:22}}><bdi>{(billing.due_minor / 100).toFixed(2)}</bdi> {t('EGP due','ج.م مستحق')}</strong>
+                      <span>{billing.active_plan_name || t('No active plan','لا توجد خطة نشطة')}</span>
+                      {held && <strong>{t('Training on hold','التدريب معلّق')}</strong>}
+                      <small>{t('Guardian access and permission to pay are managed separately.', 'صلاحية الدفع مستقلة عن متابعة التدريب.')}</small>
+                    </>
+                  ) : <span>{t('Open the account to check the balance.', 'افتح الحساب لمعرفة الرصيد.')}</span>}
                   <div>
-                    <Link href={`${base}/billing`} className="ao-btn ao-btn--primary ao-btn--sm">
+                    <Link href={`${base}/billing?player=${selected.id}`} className="ao-btn ao-btn--primary ao-btn--sm">
                       {t('Open Family billing →', 'فتح فواتير الأسرة ←')}
                     </Link>
                   </div>
@@ -1509,6 +1523,7 @@ export default function OwnerPlayersApp({
       {/* RIGHT DRAWER: 2-STEP REGISTER PLAYER WITH DUPLICATE CHECK */}
       <OwnerDrawer
         open={createOpen}
+        dirty={!busy && Boolean(newName || newAltName || newContact || confirmDifferent)}
         onClose={() => { if (!busy) setCreateOpen(false); }}
         eyebrow={createStep === 1 ? t('Step 1 of 2 · Player details', 'الخطوة 1 من 2 · بيانات اللاعب') : t('Step 2 of 2 · Duplicate review', 'الخطوة 2 من 2 · مراجعة التكرار')}
         title={t('Register player', 'تسجيل لاعب')}

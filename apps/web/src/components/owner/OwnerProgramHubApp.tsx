@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
+import { useRecoveryState } from './use-recovery-state';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
@@ -32,20 +33,15 @@ async function postJson<T>(url: string, body: Record<string, unknown>): Promise<
   return json.data as T;
 }
 
-export default function OwnerProgramHubApp({
-  locale,
-  academy,
-  program: programId,
-  initialTab,
-}: {
-  locale: string;
-  academy: string;
-  program: string;
-  initialTab: HubTab;
-}) {
+
+type ProgramHubProps = { locale: string; academy: string; program: string; initialTab: HubTab };
+export default function OwnerProgramHubApp(props: ProgramHubProps) {
+  const subject = useWorkspaceSubject() ?? 'owner';
+  return <ProgramWorkspace key={JSON.stringify([subject, props.academy, props.program])} {...props} subject={subject} />;
+}
+function ProgramWorkspace({ locale, academy, program: programId, initialTab, subject }: ProgramHubProps & { subject: string }) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
-  const subject = useWorkspaceSubject() ?? 'owner';
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
   const base = `/${locale}/workspace/${academy}`;
@@ -102,80 +98,70 @@ export default function OwnerProgramHubApp({
   // Pending operation recovery
   const planOpKey = `academyos:hub-plan-op:${subject}:${academy}:${programId}`;
   const pubOpKey = `academyos:hub-pub-op:${subject}:${academy}:${programId}`;
-  const [pendingPlanOp, setPendingPlanOp] = useState<string | null>(null);
-  const [pendingPubOp, setPendingPubOp] = useState<string | null>(null);
+  const [pendingPlanOp, setPendingPlanOp] = useRecoveryState<string | null>(planOpKey, raw => raw);
+  const [pendingPubOp, setPendingPubOp] = useRecoveryState<string | null>(pubOpKey, raw => raw);
 
   const dayNames = ar
     ? ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
     : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const readRes = await postJson<{ context: ProgramContext; program: ProgramRecord | null }>(
-        '/api/programs',
-        { action: 'read', academy, program: programId, window: 0 },
-      );
-      setCtx(readRes.context ?? null);
-      const prog = readRes.program ?? null;
-      setRecord(prog);
-      if (readRes.context?.academy_name) {
-        window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: readRes.context.academy_name }));
+  const fetchAll = useCallback(async () => {
+    const readRes = await postJson<{ context: ProgramContext; program: ProgramRecord | null }>(
+      '/api/programs', { action: 'read', academy, program: programId, window: 0 },
+    );
+    const prog = readRes.program ?? null;
+    const dates: PublicationDate[] = [];
+    let pub: PubJobSummary[] = [];
+    let plans: PlanJobSummary[] = [];
+    if (prog?.state === 'ready') {
+      let afterDay: string | undefined;
+      for (let page = 0; page < 15; page++) {
+        const pageRes = await postJson<{ items?: PublicationDate[]; more?: boolean }>('/api/publication', {
+          action: 'dates', academy, program: programId, ...(afterDay ? { after_day: afterDay } : {}),
+        });
+        const rows = Array.isArray(pageRes.items) ? pageRes.items : [];
+        dates.push(...rows);
+        if (!pageRes.more || rows.length === 0) break;
+        afterDay = rows.at(-1)?.day;
       }
-      const defFrom = prog?.definition?.from ?? '';
-      const defTo = prog?.definition?.to ?? '';
-      setPlanFrom(prev => prev || defFrom);
-      setPlanTo(prev => prev || defTo);
-      setPubFrom(prev => prev || defFrom);
-      setPubTo(prev => prev || defTo);
-
-      // Only query publication & planning tables once program schedule is 'ready'
-      if (prog?.state === 'ready') {
-        const allDates: PublicationDate[] = [];
-        let afterDay: string | undefined;
-        for (let page = 0; page < 15; page++) {
-          const pageRes = await postJson<{ items?: PublicationDate[]; more?: boolean }>('/api/publication', {
-            action: 'dates',
-            academy,
-            program: programId,
-            ...(afterDay ? { after_day: afterDay } : {}),
-          });
-          const rows = Array.isArray(pageRes.items) ? pageRes.items : [];
-          allDates.push(...rows);
-          if (!pageRes.more || rows.length === 0) break;
-          afterDay = rows.at(-1)?.day;
-        }
-        setSessions(allDates);
-
-        const [pJobsRes, plJobsRes] = await Promise.allSettled([
-          postJson<{ items?: PubJobSummary[] }>('/api/publication', { action: 'jobs', academy, program: programId }),
-          postJson<{ items?: PlanJobSummary[] }>('/api/program-planning', { action: 'list', academy, program: programId }),
-        ]);
-        if (pJobsRes.status === 'fulfilled') setPubJobs(Array.isArray(pJobsRes.value?.items) ? pJobsRes.value.items : []);
-        if (plJobsRes.status === 'fulfilled') setPlanJobs(Array.isArray(plJobsRes.value?.items) ? plJobsRes.value.items : []);
-      } else {
-        setSessions([]);
-        setPubJobs([]);
-        setPlanJobs([]);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
-    } finally {
-      setLoading(false);
+      const [p, pl] = await Promise.allSettled([
+        postJson<{ items?: PubJobSummary[] }>('/api/publication', { action: 'jobs', academy, program: programId }),
+        postJson<{ items?: PlanJobSummary[] }>('/api/program-planning', { action: 'list', academy, program: programId }),
+      ]);
+      if (p.status === 'fulfilled') pub = Array.isArray(p.value?.items) ? p.value.items : [];
+      if (pl.status === 'fulfilled') plans = Array.isArray(pl.value?.items) ? pl.value.items : [];
     }
+    return { readRes, prog, dates, pub, plans };
   }, [academy, programId]);
-
+  const applyAll = useCallback(({ readRes, prog, dates, pub, plans }: Awaited<ReturnType<typeof fetchAll>>) => {
+    setError('');
+    setCtx(readRes.context ?? null);
+    setRecord(prog);
+    if (readRes.context?.academy_name) {
+      window.dispatchEvent(new CustomEvent('academyos:ao-name', { detail: readRes.context.academy_name }));
+    }
+    setPlanFrom(prev => prev || prog?.definition?.from || '');
+    setPlanTo(prev => prev || prog?.definition?.to || '');
+    setPubFrom(prev => prev || prog?.definition?.from || '');
+    setPubTo(prev => prev || prog?.definition?.to || '');
+    setSessions(dates);
+    setPubJobs(pub);
+    setPlanJobs(plans);
+    setLoading(false);
+  }, []);
+  const loadAll = useCallback(async () => {
+    try { applyAll(await fetchAll()); }
+    catch (err) { setError(err instanceof Error ? err.message : 'unavailable'); setLoading(false); }
+  }, [applyAll, fetchAll]);
   useEffect(() => {
-    void loadAll();
-    try {
-      const p1 = sessionStorage.getItem(planOpKey);
-      if (p1) setPendingPlanOp(p1);
-      const p2 = sessionStorage.getItem(pubOpKey);
-      if (p2) setPendingPubOp(p2);
-    } catch { /* ignore */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [academy, programId]);
+    let active = true;
+    void fetchAll().then(result => {
+      if (active) applyAll(result);
+    }, err => {
+      if (active) { setError(err instanceof Error ? err.message : 'unavailable'); setLoading(false); }
+    });
+    return () => { active = false; };
+  }, [fetchAll, applyAll]);
 
   // Stage 1: Finish generating schedule dates if program is still preparing/paused
   const finishSchedule = async () => {
@@ -208,7 +194,7 @@ export default function OwnerProgramHubApp({
       }
       showToast(t('Program schedule is ready.', 'جدول البرنامج جاهز الآن.'), 'success');
       readOwner.invalidatePath('/api/programs');
-      await loadAll();
+      setLoading(true); await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -322,7 +308,7 @@ export default function OwnerProgramHubApp({
       showToast(t('Session coach & roster updated.', 'تم تحديث المدرب وقائمة اللاعبين للحصة.'), 'success');
       readOwner.invalidatePath('/api/programs');
       readOwner.invalidatePath('/api/experience');
-      await loadAll();
+      setLoading(true); await loadAll();
       await openSessionInspector(sessionDay);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -407,7 +393,7 @@ export default function OwnerProgramHubApp({
       });
       setActivePlanJob(fullJob);
       setDrawer('plan-review');
-      await loadAll();
+      setLoading(true); await loadAll();
     } catch (err) {
       const code = err instanceof Error ? err.message : 'unavailable';
       if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'overlap', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
@@ -452,7 +438,7 @@ export default function OwnerProgramHubApp({
       );
       readOwner.invalidatePath('/api/programs');
       readOwner.invalidatePath('/api/experience');
-      await loadAll();
+      setLoading(true); await loadAll();
     } catch (err) {
       const code = err instanceof Error ? err.message : 'unavailable';
       if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'started', 'overlap', 'published_locked', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
@@ -515,33 +501,10 @@ export default function OwnerProgramHubApp({
         after_day: null,
       });
 
-      // 1-click Publish: if publishing with 0 blockers, activate immediately without an extra drawer!
-      if (kind === 'publish' && fullJob.blocked === 0 && fullJob.changes > 0) {
-        const actRes = await postJson<PublicationJob & { error?: string }>('/api/publication', {
-          action: 'change',
-          academy,
-          job: fullJob.job,
-          op: crypto.randomUUID(),
-          version: fullJob.version,
-          act: 'activate',
-        });
-        if (actRes && typeof actRes.error === 'string') {
-          setActivePubJob(fullJob);
-          setDrawer('pub-review');
-          setError(actRes.error);
-          return;
-        }
-        setDrawer('none');
-        showToast(t(`Published ${fullJob.changes} session(s) to coaches & families.`, `تم نشر ${fullJob.changes} حصة للمدربين والأسر.`), 'success');
-        readOwner.invalidatePath('/api/programs');
-        readOwner.invalidatePath('/api/experience');
-        await loadAll();
-        return;
-      }
-
+      // Preparing a visibility change must never activate it before confirmation.
       setActivePubJob(fullJob);
       setDrawer('pub-review');
-      await loadAll();
+      setLoading(true); await loadAll();
     } catch (err) {
       const code = err instanceof Error ? err.message : 'unavailable';
       if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'started', 'overlap', 'published_locked', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
@@ -587,7 +550,7 @@ export default function OwnerProgramHubApp({
       );
       readOwner.invalidatePath('/api/programs');
       readOwner.invalidatePath('/api/experience');
-      await loadAll();
+      setLoading(true); await loadAll();
     } catch (err) {
       const code = err instanceof Error ? err.message : 'unavailable';
       if (['invalid', 'denied', 'conflict', 'stale', 'not_ready', 'started', 'overlap', 'published_locked', 'full', 'trainer_unavailable', 'empty'].includes(code)) {
@@ -678,6 +641,33 @@ export default function OwnerProgramHubApp({
         }).then(r => setPlayerChoices(r.items ?? [])).catch(() => {}),
       ]);
     }
+  };
+
+  const sessionDirty = Boolean(sessionPlan && (
+    sCap !== String(sessionPlan.capacity ?? 18) ||
+    (sTrainer?.id ?? null) !== (sessionPlan.trainer?.id ?? null) ||
+    sAdd.length > 0 || sRemove.length > 0
+  ));
+  const assignDirty = Boolean(selectedTrainer || selectedPlayers.length ||
+    planFrom !== (record?.definition?.from ?? '') || planTo !== (record?.definition?.to ?? '') || planCap !== '18');
+  const rangeDirty = pubFrom !== (record?.definition?.from ?? '') || pubTo !== (record?.definition?.to ?? '');
+  const closeAssign = () => {
+    setSelectedTrainer(null);
+    setSelectedPlayers([]);
+    setTrainerQuery('');
+    setPlayerQuery('');
+    setPlanFrom(record?.definition?.from ?? '');
+    setPlanTo(record?.definition?.to ?? '');
+    setPlanCap('18');
+    setDrawer('none');
+  };
+  const closeRange = () => {
+    setPubFrom(record?.definition?.from ?? '');
+    setPubTo(record?.definition?.to ?? '');
+    setDrawer('none');
+  };
+  const guardSessionLink = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (sessionDirty && !window.confirm(t('Discard unsaved session changes?', 'تجاهل تعديلات الحصة غير المحفوظة؟'))) event.preventDefault();
   };
 
   const sessionLocked = Boolean(sessionPlan?.attendance_locked || sessionPlan?.published || sessionPlan?.canceled);
@@ -841,7 +831,7 @@ export default function OwnerProgramHubApp({
                 {t('Assign coach & players →', 'تعيين المدرب واللاعبين ←')}
               </button>
             )}
-            {currentStage === 3 && (
+            {currentStage !== 1 && readyDraftCount > 0 && (
               <button type="button" className="ao-btn ao-btn--lime" disabled={busy} onClick={() => { setPubKind('publish'); setDrawer('pub-range'); }}>
                 {t(`Publish ready (${readyDraftCount}) →`, `نشر الجاهز (${readyDraftCount}) ←`)}
               </button>
@@ -869,7 +859,7 @@ export default function OwnerProgramHubApp({
                 await postJson('/api/program-planning', { action: 'reconcile', academy, op: pendingPlanOp });
                 sessionStorage.removeItem(planOpKey);
                 setPendingPlanOp(null);
-                await loadAll();
+                setLoading(true); await loadAll();
               } finally { setBusy(false); }
             }}
           >
@@ -891,7 +881,7 @@ export default function OwnerProgramHubApp({
                 await postJson('/api/publication', { action: 'reconcile', academy, op: pendingPubOp });
                 sessionStorage.removeItem(pubOpKey);
                 setPendingPubOp(null);
-                await loadAll();
+                setLoading(true); await loadAll();
               } finally { setBusy(false); }
             }}
           >
@@ -933,7 +923,7 @@ export default function OwnerProgramHubApp({
                 {t('Live / Published', 'منشور')} ({publishedCount})
               </button>
             </div>
-            <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => void loadAll()}>
+            <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => { setLoading(true); void loadAll(); }}>
               {t('Refresh', 'تحديث')}
             </button>
           </div>
@@ -1062,6 +1052,7 @@ export default function OwnerProgramHubApp({
       {/* DRAWER 1: INLINE SINGLE-SESSION ROSTER & COACH INSPECTOR */}
       <OwnerDrawer
         open={drawer === 'session'}
+        dirty={sessionDirty}
         onClose={() => setDrawer('none')}
         locale={locale}
         eyebrow={t('Session roster & coach', 'قائمة ومدرب الحصة')}
@@ -1075,12 +1066,12 @@ export default function OwnerProgramHubApp({
               </button>
             )}
             {sessionPlan.attendance_event && (
-              <Link href={`${base}/attendance/${sessionPlan.attendance_event}`} className="ao-btn ao-btn--lime" style={{ width: '100%' }}>
+              <Link onClick={guardSessionLink} href={`${base}/attendance/${sessionPlan.attendance_event}`} className="ao-btn ao-btn--lime" style={{ width: '100%' }}>
                 {t('Open attendance register →', 'فتح سجل الحضور ←')}
               </Link>
             )}
             {sessionDay && !sessionPlan.attendance_locked && !sessionPlan.canceled && (
-              <Link href={`${base}/programs/${programId}/${sessionDay}/change`} className="ao-btn" style={{ width: '100%' }}>
+              <Link onClick={guardSessionLink} href={`${base}/programs/${programId}/${sessionDay}/change`} className="ao-btn" style={{ width: '100%' }}>
                 {t('Move or cancel this session', 'تعديل أو إلغاء هذه الحصة')}
               </Link>
             )}
@@ -1264,9 +1255,9 @@ export default function OwnerProgramHubApp({
       {/* DRAWER 2: BULK ASSIGN COACH & ROSTER */}
       <OwnerDrawer
         open={drawer === 'assign'}
-        onClose={() => setDrawer('none')}
+        onClose={closeAssign}
         locale={locale}
-        dirty={Boolean(selectedTrainer || selectedPlayers.length > 0)}
+        dirty={assignDirty}
         eyebrow={t('Stage 2 · Bulk Coach & Roster', 'المرحلة ٢ · تعيين جماعي')}
         title={t('Assign coach & players', 'تعيين المدرب واللاعبين')}
         footer={
@@ -1388,7 +1379,8 @@ export default function OwnerProgramHubApp({
       {/* DRAWER 4: PUBLISH / WITHDRAW RANGE */}
       <OwnerDrawer
         open={drawer === 'pub-range'}
-        onClose={() => setDrawer('none')}
+        dirty={rangeDirty}
+        onClose={closeRange}
         locale={locale}
         eyebrow={t('Stage 3 · Publish', 'المرحلة ٣ · النشر')}
         title={pubKind === 'publish' ? t('Publish ready sessions', 'نشر الحصص الجاهزة') : t('Withdraw published sessions', 'سحب الحصص المنشورة')}

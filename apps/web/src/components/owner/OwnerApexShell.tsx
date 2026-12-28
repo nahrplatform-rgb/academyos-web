@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PersistentWorkspaceShell } from '../workspace-shell-context';
 import { OwnerApexShellProvider } from './owner-apex-context';
 import './owner-portal.css';
@@ -99,7 +99,9 @@ export default function OwnerApexShell({ locale, academy, account, children }: P
   const searchParams = useSearchParams();
   const base = `/${locale}/workspace/${academy}`;
   const rest = pathname.slice(base.length).replace(/^\//, '');
-  const isOwnerRoute = isOwnerPortalPath(rest, searchParams.get('from'));
+  const sharedAssessment = rest === 'development' && (searchParams.get('from') === 'trainer' || (searchParams.has('event') && searchParams.has('player')));
+  const sharedCorrection = rest === 'attendance/corrections' && searchParams.has('event');
+  const isOwnerRoute = !sharedCorrection && !sharedAssessment && isOwnerPortalPath(rest, searchParams.get('from'));
 
   if (!isOwnerRoute) {
     return (
@@ -111,60 +113,81 @@ export default function OwnerApexShell({ locale, academy, account, children }: P
 
   return (
     <OwnerApexShellProvider>
-      <OwnerShellChrome locale={locale} academy={academy} pathname={pathname} account={account}>
+      <OwnerShellChrome key={academy} locale={locale} academy={academy} pathname={pathname} account={account}>
         {children}
       </OwnerShellChrome>
     </OwnerApexShellProvider>
   );
 }
 
+function subscribeShellLocation(update: () => void) {
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
+}
+function readHash() { return window.location.hash || ''; }
+function emptyHash() { return ''; }
+function subscribeShellPreferences(update: () => void) {
+  window.addEventListener('storage', update);
+  return () => window.removeEventListener('storage', update);
+}
+function readDark() {
+  try {
+    const saved = localStorage.getItem('academyos:po-theme');
+    return saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
+  } catch { return document.documentElement.dataset.theme === 'dark'; }
+}
+function readCollapsed() {
+  try { return localStorage.getItem('academyos:po-rail-collapsed') === '1'; } catch { return false; }
+}
+function serverFalse() { return false; }
+function subscribeNothing() { return () => {}; }
+function clientTrue() { return true; }
+
 function OwnerShellChrome({ locale, academy, pathname, account, children }: Props & { pathname: string }) {
   const ar = locale === 'ar';
   const t = (en: string, arabic: string) => (ar ? arabic : en);
   const base = `/${locale}/workspace/${academy}`;
 
-  const [academyName, setAcademyName] = useState(t('Academy workspace', 'مساحة الأكاديمية'));
-  const [searchAndHash, setSearchAndHash] = useState('');
-  const [dark, setDark] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [receivedName, setReceivedName] = useState<string | null>(null);
+  const readName = () => {
+    try { return sessionStorage.getItem(`academyos:ao-name:${academy}`); } catch { return null; }
+  };
+  const cachedName = useSyncExternalStore(subscribeShellPreferences, readName, () => null);
+  const academyName = receivedName ?? cachedName ?? t('Academy workspace', 'مساحة الأكاديمية');
+  const searchParams = useSearchParams();
+  const hash = useSyncExternalStore(subscribeShellLocation, readHash, emptyHash);
+  const searchAndHash = `${searchParams.size ? '?' + searchParams.toString() : ''}${hash}`;
+  const hydrated = useSyncExternalStore(subscribeNothing, clientTrue, serverFalse);
+  const storedDark = useSyncExternalStore(subscribeShellPreferences, readDark, serverFalse);
+  const storedCollapsed = useSyncExternalStore(subscribeShellPreferences, readCollapsed, serverFalse);
+  const [darkOverride, setDark] = useState<boolean | null>(null);
+  const [collapsedOverride, setCollapsed] = useState<boolean | null>(null);
+  const dark = darkOverride ?? storedDark;
+  const collapsed = collapsedOverride ?? storedCollapsed;
   const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
-    setSearchAndHash(`${window.location.search || ''}${window.location.hash || ''}`);
-    const nameKey = `academyos:ao-name:${academy}`;
-    try {
-      const cachedName = sessionStorage.getItem(nameKey);
-      if (cachedName) setAcademyName(cachedName);
-    } catch { /* ignore */ }
     const onName = (e: Event) => {
       const name = (e as CustomEvent<string>).detail;
       if (typeof name === 'string' && name.trim()) {
         const clean = name.trim();
-        setAcademyName(clean);
-        try { sessionStorage.setItem(nameKey, clean); } catch { /* ignore */ }
+        setReceivedName(clean);
+        try { sessionStorage.setItem(`academyos:ao-name:${academy}`, clean); } catch { /* ignore */ }
       }
     };
     window.addEventListener('academyos:ao-name', onName);
-    try {
-      const saved = localStorage.getItem('academyos:po-theme');
-      const isDark = saved ? saved === 'dark' : document.documentElement.dataset.theme === 'dark';
-      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-      document.body.classList.toggle('dark', isDark);
-      setDark(isDark);
-      setCollapsed(localStorage.getItem('academyos:po-rail-collapsed') === '1');
-    } catch {
-      setDark(document.documentElement.dataset.theme === 'dark');
-    }
     return () => window.removeEventListener('academyos:ao-name', onName);
-  }, [academy, pathname]);
+  }, [academy]);
+  useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.body.classList.toggle('dark', dark);
+  }, [dark, hydrated]);
 
   const toggleTheme = () => {
     const next = !dark;
     setDark(next);
-    const val = next ? 'dark' : 'light';
-    document.documentElement.dataset.theme = val;
-    document.body.classList.toggle('dark', next);
-    try { localStorage.setItem('academyos:po-theme', val); } catch { /* ignore */ }
+    try { localStorage.setItem('academyos:po-theme', next ? 'dark' : 'light'); } catch { /* ignore */ }
   };
 
   const toggleCollapsed = () => {

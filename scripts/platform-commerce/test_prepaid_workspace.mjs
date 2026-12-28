@@ -8,7 +8,6 @@ import sharp from 'sharp';
 const endpoint = '/api/platform-commerce';
 
 export async function verifyPrepaidWorkspace(fixture, platform, journeys) {
-  assert.equal(await fixture.db({action:'commerce_enable_prepaid'}), true);
   const sample = await sharp({
     create:{width:520,height:230,channels:3,background:'#e1ece6'},
   }).composite([{input:Buffer.from('<svg width="520" height="230" xmlns="http://www.w3.org/2000/svg"><text x="32" y="65" font-size="28">Fictional transfer confirmation</text><text x="32" y="124" font-size="18">AcademyOS payment proof test only</text></svg>')}]).png().toBuffer();

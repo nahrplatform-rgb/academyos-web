@@ -176,7 +176,7 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
     from: progFrom,
     to: progTo,
     rules,
-    ...(progSportId ? { sport_id: progSportId } : {}),
+    ...(ctx?.sports?.length && progSportId ? { sport_id: progSportId } : {}),
   });
 
   const runPreview = async (e: FormEvent) => {
@@ -233,18 +233,22 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
       const createdId = created?.program?.id ?? created?.id;
       let curVersion = created?.program?.version ?? 1;
       let curState = created?.program?.state ?? 'preparing';
+      const totalPreparationWindows = preview.windows ?? 60;
+      let finalize: boolean = false;
       if (createdId && curState === 'preparing') {
         try {
-          for (let i = 0; i < 30 && curState === 'preparing'; i++) {
-            const stepRes = await programsApi<{ program?: { version: number; state: string }; version?: number; state?: string }>({
+          for (let i = 0; i <= totalPreparationWindows && curState === 'preparing'; i++) {
+            const stepRes = await programsApi<{ program?: { version: number; state: string; completed?: number; windows?: number }; version?: number; state?: string; completed?: number; windows?: number }>({
               action: 'step',
               academy,
               program: createdId,
               version: curVersion,
-              step: 'prepare',
+              step: finalize ? 'finalize' : 'prepare',
             });
+            const progress: {windows?:number;completed?:number} = stepRes.program ?? stepRes;
+            finalize = progress.windows !== undefined && progress.completed === progress.windows;
             curVersion = stepRes?.program?.version ?? stepRes?.version ?? curVersion + 1;
-            curState = stepRes?.program?.state ?? stepRes?.state ?? 'ready';
+            curState = stepRes?.program?.state ?? stepRes?.state ?? 'unknown';
           }
         } catch {
           // Non-fatal: user can still inspect inside the Squad Command Modal.
@@ -254,7 +258,8 @@ export default function OwnerProgramsApp({ locale, academy }: Props) {
       setCreateStep(1);
       setProgName('');
       setPreview(null);
-      showToast(t('Program created and schedule ready.', 'تم إنشاء البرنامج وتجهيز جدوله.'), 'success');
+      if (curState !== 'ready') showToast(t('Draft saved. Check the schedule before publishing.', 'تم حفظ المسودة. راجع الجدول قبل النشر.'), 'error');
+      else showToast(t('Program created and schedule ready.', 'تم إنشاء البرنامج وتجهيز جدوله.'), 'success');
       readOwner.invalidatePath('/api/programs');
       await load(false, true);
       if (createdId) {

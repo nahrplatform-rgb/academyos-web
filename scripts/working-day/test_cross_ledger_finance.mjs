@@ -44,12 +44,12 @@ try {
   const admissionButton = (page, name) => page.getByRole('button', { name, exact: true });
   const admissionField = (page, name) => page.getByLabel(name, { exact: true });
   await admissionPlatform.goto(`${fixture.origin}/en/platform`);
-  await admissionButton(admissionPlatform, 'Create a synthetic academy').click();
+  await admissionButton(admissionPlatform, '+ Create synthetic academy').click();
   await admissionField(admissionPlatform, 'Academy name').fill('Fictional shared Apex academy');
-  await admissionField(admissionPlatform, 'Intended owner email').fill('owner@academy.example');
-  await admissionButton(admissionPlatform, 'Review appointment').click();
+  await admissionField(admissionPlatform, 'Academy Owner email').fill('owner@academy.example');
+  await admissionButton(admissionPlatform, 'Review appointment →').click();
   const invitation = await onboardingAction(admissionPlatform, 'create', () =>
-    admissionButton(admissionPlatform, 'Create and invite owner').click());
+    admissionButton(admissionPlatform, 'Confirm appointment').click());
   const sharedAcademy = invitation.academy_id;
   assert.ok(sharedAcademy);
   const inviteToken = createHmac('sha256', 'a'.repeat(64))
@@ -155,7 +155,14 @@ try {
     async function setTheme(page) {
       await expect.poll(() => page.locator('html').getAttribute('data-theme')).toMatch(/^(light|dark)$/);
       if (await page.locator('html').getAttribute('data-theme') !== theme) {
-        await button(page, theme === 'dark' ? 'Dark mode' : 'Light mode', theme === 'dark' ? 'الوضع الداكن' : 'الوضع الفاتح').click();
+        const explicitThemeAction = button(page,
+          theme === 'dark' ? 'Dark mode' : 'Light mode',
+          theme === 'dark' ? 'الوضع الداكن' : 'الوضع الفاتح');
+        if (await explicitThemeAction.count()) {
+          await explicitThemeAction.click();
+        } else {
+          await button(page, 'Toggle theme', 'تبديل المظهر').first().click();
+        }
       }
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const renderedTheme = await page.evaluate(() => ({
@@ -210,8 +217,8 @@ try {
     const platformRoute = `${fixture.origin}/${locale}/platform/commerce`;
     async function openAcademies(page) {
       const area = page.locator('#commercial-academies');
-      const back = page.getByRole('link', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true });
-      const tab = page.locator('.portfolio-index a[href="#commercial-academies"]');
+      const back = page.getByRole('button', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true });
+      const tab = page.getByRole('link', { name: t('Academies', 'الأكاديميات'), exact: true });
       const visible = locator => locator.isVisible().catch(() => false);
       await expect.poll(async () => await visible(area) || await visible(back) || await visible(tab)).toBe(true);
       if (await visible(area)) return;
@@ -225,29 +232,75 @@ try {
     await setTheme(platform);
     let initialPlatformContext = await platformApi(platform, { action: 'context', view: 'platform' });
     if (!initialPlatformContext.plans?.length) {
-      await platformApi(platform, { action: 'publish_plan', operation: randomUUID() });
+      await platform.goto(`${platformRoute}#commercial-catalog`);
+      await platform.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
+      await expect(platform).toHaveURL(/#commercial-catalog$/);
+      await expect(platform.locator('#commercial-catalog')).toBeVisible();
+      const catalogSnapshot = await platformApi(platform, { action: 'platform_catalog' });
+      assert.ok(catalogSnapshot.items?.length, `${locale} current catalog snapshot is available`);
+      await button(platform, '+ New plan draft', '+ مسودة خطة جديدة').click();
+      const draft = platform.locator('form#po-catalog-draft-form');
+      await field(platform, 'Catalog key', 'مفتاح الكتالوج').fill(`shared_${locale}`);
+      await field(platform, 'Offer name', 'اسم العرض').fill('Synthetic shared plan');
+      await field(platform, 'Monthly price', 'السعر الشهري').fill('1000');
+      const offerEffective = [day, new Date().toISOString().slice(0, 10)].sort()[0];
+      await field(platform, 'Effective date', 'تاريخ السريان').fill(offerEffective);
+      await field(platform, 'Program limit', 'حد البرامج').fill('3');
+      await field(platform, 'Storage (GB)', 'التخزين (غيغابايت)').fill('5');
+      const draftValidity = await draft.evaluate(form => ({
+        valid: form.checkValidity(),
+        invalid: Array.from(form.elements).filter(element => 'validity' in element && !element.validity.valid)
+          .map(element => ({ labels: Array.from(element.labels ?? []).map(label => label.textContent?.trim()), value: element.value })),
+      }));
+      assert.equal(draftValidity.valid, true, JSON.stringify(draftValidity));
+      const saveDraftButton = platform.getByRole('button', { name: t('Save draft', 'حفظ المسودة'), exact: true });
+      await expect(saveDraftButton).toBeEnabled();
+      const savedDraft = await command(platform, '/api/platform-commerce', 'catalog_save', () => saveDraftButton.click());
+      assert.ok(savedDraft?.id, `${locale} synthetic catalog draft saved through Platform UI`);
+      const catalogRow = platform.getByRole('row').filter({ hasText: 'Synthetic shared plan' });
+      await expect(catalogRow).toHaveCount(1);
+      await catalogRow.getByRole('button', { name: t('Publish', 'نشر'), exact: true }).click();
+      const confirmation = platform.locator('.po-drawer').filter({ hasText: t('Publish', 'نشر') });
+      await expect(confirmation).toBeVisible();
+      const published = await command(platform, '/api/platform-commerce', 'catalog_publish', () =>
+        confirmation.getByRole('button', { name: t('Confirm publish', 'تأكيد النشر'), exact: true }).click());
+      assert.equal(published?.status, 'published', `${locale} synthetic catalog plan published through Platform UI`);
       initialPlatformContext = await platformApi(platform, { action: 'context', view: 'platform' });
     }
     assert.ok(initialPlatformContext.plans?.length, `${locale} disposable Platform Owner fixture has an assignable published plan`);
     await openAcademies(platform);
-    const openAcademy = combo(platform, 'Open academy billing', 'فتح فواتير الأكاديمية');
-    await expect(openAcademy.locator(`option[value="${academy}"]`)).toHaveCount(1);
-    await openAcademy.selectOption(academy);
+    const academyRow = platform.locator(`tr[data-academy-id="${academy}"]`);
+    await expect(academyRow).toHaveCount(1);
+    await academyRow.getByRole('button', { name: t('Billing', 'الفوترة'), exact: true }).click();
+    await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*view=billing$`));
+    const assignHeading = platform.getByRole('heading', { name: t('Assign a plan', 'تعيين خطة'), exact: true });
     const planSelect = combo(platform, 'Plan version', 'إصدار الخطة');
-    await expect(planSelect).toBeVisible();
-    await expect.poll(() => planSelect.locator('option').count()).toBeGreaterThan(1);
-    await planSelect.selectOption({ index: 1 });
-    await field(platform, 'Trial start', 'بداية الفترة التجريبية').fill(day);
-    await command(platform, '/api/platform-commerce', 'assign', () => button(platform, 'Assign plan', 'تعيين الخطة').click());
-
-    let platformState = await platformApi(platform, { action: 'context', view: 'platform', academy });
+    const currentPlanCard = platform.locator('.po-hero-card').filter({ hasText: t('Current plan', 'الخطة الحالية') });
+    await expect.poll(async () => await assignHeading.isVisible() || await currentPlanCard.isVisible()).toBe(true);
+    if (await assignHeading.isVisible()) {
+      await expect(planSelect).toBeEnabled();
+      await expect.poll(() => planSelect.locator('option').count()).toBeGreaterThan(1);
+      await planSelect.selectOption({ index: 1 });
+      await field(platform, 'Trial start', 'بداية الفترة التجريبية').fill(day);
+      await command(platform, '/api/platform-commerce', 'assign', () => button(platform, 'Assign plan', 'تعيين الخطة').click());
+    }
     let ownerState = await platformApi(owner, { action: 'context', view: 'owner' });
-    assert.ok(platformState.subscription?.id, `${locale} Platform Owner sees the assigned academy subscription`);
-    assert.deepEqual(ownerState.subscription, platformState.subscription, `${locale} Academy Owner sees the same subscription terms`);
+    assert.ok(ownerState.subscription?.id, `${locale} Academy Owner sees the assigned academy subscription for ${academy} at ${platform.url()}; context=${JSON.stringify(ownerState.subscription)}`);
+    const platformPlanCard = platform.locator('.po-hero-card');
+    await expect(platformPlanCard).toContainText(t('Current plan', 'الخطة الحالية'));
+    await expect(platformPlanCard).toContainText(`${t('Version', 'الإصدار')} ${ownerState.subscription.planVersion}`);
+    await expect(platformPlanCard).toContainText((ownerState.subscription.price / 100).toFixed(2));
+    await expect(platformPlanCard).toContainText(ownerState.subscription.periodStart);
+    await expect(platformPlanCard).toContainText(ownerState.subscription.periodEnd);
+
 
     // Follow the portfolio row to the selected academy and back, preserving focus.
     await platform.goto(`${platformRoute}#commercial-overview`);
     await setTheme(platform);
+    await expect(platform.locator('.po-hero-card')).toContainText(t('Contracted MRR', 'الإيراد الشهري المتعاقد عليه'));
+    const overviewHero = platform.locator('.po-hero-card').first();
+    await expect(overviewHero).toBeVisible();
+    await expect(overviewHero).toBeVisible();
     await expect(platform.locator('#commercial-overview')).toBeVisible();
     const selectedLink = platform.locator(`#commercial-portfolio tbody a[data-portfolio-academy="${academy}"]`);
     if (await selectedLink.count()) {
@@ -255,38 +308,40 @@ try {
       const selectedId = await selectedLink.getAttribute('data-portfolio-academy');
       assert.equal(selectedId, academy, 'portfolio link belongs to the family and subscription academy');
       await selectedLink.press('Enter');
-      await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*from=overview#academy-billing$`));
+      await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*view=billing$`));
     } else {
       const overviewState = await platformApi(platform, { action: 'platform_overview' });
       if (overviewState.customers.some(item => item.id === academy)) {
         assert.ok(overviewState.customers.length > 4, `${locale} overview uses a four-academy preview`);
         console.log(`INFO ${locale}: academy is outside the four-row overview preview; opening it through the full academy selector.`);
         await openAcademies(platform);
-        const picker = combo(platform, 'Open academy billing', 'فتح فواتير الأكاديمية');
-        await expect(picker.locator(`option[value="${academy}"]`)).toHaveCount(1);
-        await picker.focus();
-        await picker.selectOption(academy);
-        await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*from=academies#academy-billing$`));
+        const row = platform.locator(`tr[data-academy-id="${academy}"]`);
+        await expect(row).toHaveCount(1);
+        const billingButton = row.getByRole('button', { name: t('Billing', 'الفوترة'), exact: true });
+        await billingButton.focus();
+        await billingButton.click();
+        await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*view=billing$`));
       } else {
         await openAcademies(platform);
-        const picker = combo(platform, 'Open academy billing', 'فتح فواتير الأكاديمية');
-        await expect(picker.locator(`option[value="${academy}"]`)).toHaveCount(1);
-        await picker.focus();
-        await picker.selectOption(academy);
-        await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*from=academies#academy-billing$`));
+        const row = platform.locator(`tr[data-academy-id="${academy}"]`);
+        await expect(row).toHaveCount(1);
+        const billingButton = row.getByRole('button', { name: t('Billing', 'الفوترة'), exact: true });
+        await billingButton.focus();
+        await billingButton.click();
+        await expect(platform).toHaveURL(new RegExp(`academy=${academy}.*view=billing$`));
       }
     }
-    await expect(platform.getByRole('heading', { name: t('Current plan', 'الخطة الحالية'), exact: true })).toBeVisible();
+    await expect(platform.locator('.po-hero-card')).toContainText(t('Current plan', 'الخطة الحالية'));
     if (await platform.getByRole('link', { name: t('Back to business overview', 'العودة إلى نظرة الأعمال'), exact: true }).count()) {
       const backToOverview = platform.getByRole('link', { name: t('Back to business overview', 'العودة إلى نظرة الأعمال'), exact: true });
       await backToOverview.click();
       await expect(platform).toHaveURL(/#commercial-overview$/);
       if (await selectedLink.count()) await expect(selectedLink).toBeFocused();
     } else {
-      const backToAcademies = platform.getByRole('link', { name: t('Back to academies', 'العودة إلى الأكاديميات'), exact: true });
+      const backToAcademies = platform.getByRole('button', { name: t('← Back to academies', '→ العودة إلى الأكاديميات'), exact: true });
       await backToAcademies.click();
       await expect(platform).toHaveURL(/#commercial-academies$/);
-      await expect(combo(platform, 'Open academy billing', 'فتح فواتير الأكاديمية')).toBeFocused();
+      await expect(platform.getByRole('link', { name: t('Academies', 'الأكاديميات'), exact: true })).toBeVisible();
     }
 
     // Seed a genuine but fictional Trainer balance on this same academy through C22's guarded route.
@@ -320,59 +375,56 @@ try {
 
     // Open the real Academy Owner commercial route and issue a synthetic prepaid claim.
     await owner.goto(`${workspace}/platform-plan`);
+    await expect(owner.getByRole('heading', { name: t('Platform Plan', 'خطة المنصة'), exact: true })).toBeVisible();
     await setTheme(owner);
-    await expect(owner.locator('main.journey-card')).toContainText(t('Status: Trial', 'الحالة: تجريبية'));
+    await expect(owner.locator('main')).toContainText(ownerState.subscription.status);
     const ownerSettings = await platformApi(owner, { action: 'owner_settings_context' });
     assert.ok(!ownerSettings.profile?.billingEmail?.trim(), 'fixture has no email recipient');
     const term = combo(owner, 'Prepaid term', 'مدة الدفع المسبق');
     let reviewedPrepaidAmount = 0;
-    if (await term.count()) {
-      await term.selectOption('1');
-      await expect(button(owner, 'Confirm and issue invoice', 'تأكيد وإصدار الفاتورة')).toBeEnabled();
-      await command(owner, '/api/platform-commerce', 'prepaid_issue', () =>
-        button(owner, 'Confirm and issue invoice', 'تأكيد وإصدار الفاتورة').click());
-      const invoiceState = await platformApi(owner, { action: 'prepaid_context', view: 'owner' });
-      const invoice = invoiceState.invoices.find(item => item.id === invoiceState.current);
-      assert.ok(invoice && invoice.paid === 0, 'synthetic invoice starts unpaid');
-      reviewedPrepaidAmount = invoice.amount;
-      await field(owner, 'Transferred amount', 'المبلغ المحوّل').fill((invoice.amount / 100).toFixed(2));
-      await combo(owner, 'Payment method', 'طريقة الدفع').selectOption(locale === 'ar' ? 'wallet' : 'instapay');
-      const prepaidReference = `Fictional proof ${locale}`;
-      await field(owner, 'Transfer reference', 'مرجع التحويل').fill(prepaidReference);
-      await field(owner, 'Payment date', 'تاريخ الدفع').fill(day);
-      await field(owner, 'Sender name as shown on the transfer', 'اسم المرسل كما يظهر في التحويل').fill('Synthetic sender');
-      await field(owner, 'Payment proof', 'إثبات الدفع').setInputFiles({ name: 'fictional-proof.png', mimeType: 'image/png', buffer: sampleProof });
-      const prepaidClaim = await command(owner, '/api/platform-commerce', 'prepaid_claim', () =>
-        button(owner, 'Submit payment claim', 'تقديم طلب الدفع').click());
-      assert.ok(prepaidClaim?.id, `${locale} same academy prepaid claim is recorded for review`);
-      await expect(owner.locator('main.journey-card')).toContainText(t('Payment pending review', 'الدفع قيد المراجعة'));
-      const pending = await platformApi(owner, { action: 'prepaid_context', view: 'owner' });
-      assert.equal(pending.invoices.find(item => item.id === invoice.id).paid, 0, 'pending synthetic proof does not settle the invoice');
-      await platform.goto(`${platformRoute}#commercial-academies`);
-      await setTheme(platform);
-      await openAcademies(platform);
-      await combo(platform, 'Open academy billing', 'فتح فواتير الأكاديمية').selectOption(academy);
-      const claimCard = platform.locator('article').filter({
-        has: platform.getByRole('heading', { name: `${t('Payment claim', 'طلب الدفع')} ${prepaidReference}`, exact: true }),
-      });
-      await expect(claimCard).toHaveCount(1);
-      await expect(claimCard).toContainText(t('Payment pending review', 'الدفع قيد المراجعة'));
-      const checkedProof = await command(platform, '/api/platform-commerce', 'prepaid_proof', () =>
-        claimCard.getByRole('button', { name: t('View private proof', 'عرض إثبات الدفع الخاص'), exact: true }).click());
-      assert.ok(Buffer.from(checkedProof.image, 'base64').subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex')));
-      await expect(platform.getByRole('img', { name: t('Private payment proof', 'إثبات الدفع الخاص') })).toBeVisible();
-      await button(platform, 'Close proof', 'إغلاق الإثبات').click();
-      await field(platform, 'Review reason', 'سبب المراجعة').fill('Verified fictional account credit');
-      await field(platform, 'I confirmed the stated amount was credited to the account.',
-        'أؤكد قيد المبلغ المذكور فعلياً في الحساب.').check();
-      const settlement = await command(platform, '/api/platform-commerce', 'prepaid_review', () =>
-        claimCard.getByRole('button', { name: t('Approve payment', 'اعتماد الدفع'), exact: true }).click());
-      assert.ok(settlement.settlement, `${locale} Platform Owner settles the same synthetic invoice`);
-      const settledOwnerState = await platformApi(owner, { action: 'prepaid_context', view: 'owner' });
-      assert.equal(settledOwnerState.invoices.find(item => item.id === invoice.id).paid, invoice.amount);
-    } else {
-      throw new Error(`${locale} Academy Owner prepaid claim workflow is missing from platform-plan`);
-    }
+    await expect(term).toBeVisible();
+    await term.selectOption('1');
+    await expect(button(owner, 'Confirm and issue invoice', 'تأكيد وإصدار الفاتورة')).toBeEnabled();
+    await command(owner, '/api/platform-commerce', 'prepaid_issue', () =>
+      button(owner, 'Confirm and issue invoice', 'تأكيد وإصدار الفاتورة').click());
+    const invoiceState = await platformApi(owner, { action: 'prepaid_context', view: 'owner' });
+    const invoice = invoiceState.invoices.find(item => item.id === invoiceState.current);
+    assert.ok(invoice && invoice.paid === 0, 'synthetic invoice starts unpaid');
+    reviewedPrepaidAmount = invoice.amount;
+    await button(owner, 'Submit payment proof', 'إرسال إثبات دفع').click();
+    await field(owner, 'Transferred amount', 'المبلغ المحوّل').fill((invoice.amount / 100).toFixed(2));
+    await combo(owner, 'Payment method', 'طريقة الدفع').selectOption(locale === 'ar' ? 'wallet' : 'instapay');
+    const prepaidReference = `Fictional proof ${locale}`;
+    await field(owner, 'Transfer reference', 'مرجع التحويل').fill(prepaidReference);
+    await field(owner, 'Payment date', 'تاريخ الدفع').fill(day);
+    await field(owner, 'Sender name as shown on the transfer', 'اسم المرسل كما يظهر في التحويل').fill('Synthetic sender');
+    await field(owner, 'Payment proof', 'إثبات الدفع').setInputFiles({ name: 'fictional-proof.png', mimeType: 'image/png', buffer: sampleProof });
+    const prepaidClaim = await command(owner, '/api/platform-commerce', 'prepaid_claim', () =>
+      button(owner, 'Submit payment claim', 'تقديم طلب الدفع').click());
+    assert.ok(prepaidClaim?.id, `${locale} same academy prepaid claim is recorded for review`);
+    await expect(owner.locator('main')).toContainText(t('Payment pending review', 'الدفع قيد المراجعة'));
+    const pending = await platformApi(owner, { action: 'prepaid_context', view: 'owner' });
+    assert.equal(pending.invoices.find(item => item.id === invoice.id).paid, 0, 'pending synthetic proof does not settle the invoice');
+    await platform.goto(`${platformRoute}#commercial-academies`);
+    await setTheme(platform);
+    await openAcademies(platform);
+    const proofAcademyRow = platform.locator(`tr[data-academy-id="${academy}"]`);
+    await expect(proofAcademyRow).toHaveCount(1);
+    await proofAcademyRow.getByRole('button', { name: t('Billing', 'الفوترة'), exact: true }).click();
+    await platform.getByRole('tab', { name: t('Billing & invoices', 'الفواتير والمسبق'), exact: true }).click();
+    const claimCard = platform.locator('.po-list-row').filter({ hasText: prepaidReference });
+    await expect(claimCard).toHaveCount(1);
+    await expect(claimCard).toContainText(prepaidReference);
+    const checkedProof = await command(platform, '/api/platform-commerce', 'prepaid_proof', () =>
+      claimCard.getByRole('button', { name: t('Inspect / Review', 'معاينة ومراجعة'), exact: true }).click());
+    assert.ok(Buffer.from(checkedProof.image, 'base64').subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex')));
+    await expect(platform.getByRole('img', { name: t('Payment proof', 'إثبات الدفع') })).toBeVisible();
+    await field(platform, 'Review reason (required)', 'سبب المراجعة (مطلوب)').fill('Verified fictional account credit');
+    const settlement = await command(platform, '/api/platform-commerce', 'prepaid_review', () =>
+      button(platform, 'Accept & settle', 'قبول وتسوية').click());
+    assert.ok(settlement.settlement, `${locale} Platform Owner settles the same synthetic invoice`);
+    const settledOwnerState = await platformApi(owner, { action: 'prepaid_context', view: 'owner' });
+    assert.equal(settledOwnerState.invoices.find(item => item.id === invoice.id).paid, invoice.amount);
 
     // The same event and athlete flow through C2 before C3/C4 read their own ledgers.
     const operatingRoster = await post(trainer, '/api/attendance', { action: 'roster', event });
@@ -387,31 +439,54 @@ try {
 
     await owner.goto(`${workspace}/billing`);
     await setTheme(owner);
-    await combo(owner, 'Player', 'اللاعب').selectOption(child);
-    await combo(owner, 'Verified guardian', 'ولي الأمر المتحقق منه').selectOption(link);
-    await expect(owner.locator('main.journey-card')).toContainText(
-      t('Billing access not enabled', 'صلاحية الفواتير غير مفعّلة'),
-    );
+    const billingPlayers = await billingApi(owner, { action: 'players' });
+    const billedPlayer = billingPlayers.items.find(item => item.id === child);
+    assert.ok(billedPlayer, `${locale} current Owner Billing lists the same synthetic player`);
+    const playerRow = owner.getByRole('row').filter({ hasText: billedPlayer.name });
+    await expect(playerRow).toHaveCount(1);
+    await playerRow.getByRole('button', { name: t('Open statement', 'فتح الكشف'), exact: true }).click();
+    const payerContext = await billingApi(owner, { action: 'payers', player: child });
+    const payerRecord = payerContext.items.find(item => item.id === link);
+    assert.ok(payerRecord, `${locale} same linked Guardian appears in the Owner payer list`);
+    assert.equal(payerRecord.granted, false, 'Guardian link alone does not grant payer authority');
+    await expect(owner.locator('main')).toContainText(t('Not authorized as payer', 'غير مصرح كدافع'));
     assert.equal(await billingApi(payer, { action: 'statement', link }, 403), undefined,
       'the accepted Guardian cannot read a family statement before the separate payer grant');
-    const grant = button(owner, 'Enable billing access', 'تفعيل صلاحية الفواتير');
+    const grant = button(owner, 'Grant payer', 'تفعيل كدافع');
     await expect(grant).toBeVisible();
     await command(owner, '/api/billing', 'grant', () => grant.click());
-    await billingConfirmation('Billing access enabled.', 'تم تفعيل صلاحية الفواتير.', true);
-    await expect(owner.locator('main.journey-card')).toContainText(
-      t('Billing access enabled', 'صلاحية الفواتير مفعّلة'),
-    );
+    await billingConfirmation('Payer authority enabled.', 'تم تفعيل صلاحية الدافع.', true);
+    const grantedPayers = await billingApi(owner, { action: 'payers', player: child });
+    assert.equal(grantedPayers.items.find(item => item.id === link)?.granted, true,
+      'Owner explicitly grants payer authority through the current billing screen');
     const familyBefore = await billingApi(owner, { action: 'statement', link });
     assert.equal(familyBefore.totals.net, 0, 'family balance starts at zero after explicit billing access is granted');
-    await field(owner, 'Effective from', 'ساري من').fill(`${month}-01`);
-    await field(owner, 'Monthly fee', 'الرسوم الشهرية').fill('10');
-    await command(owner, '/api/billing', 'assign', () => button(owner, 'Assign fee', 'تعيين الرسوم').click());
-    await billingConfirmation('Monthly fee assigned.', 'تم تعيين الرسوم الشهرية.');
-    await field(owner, 'Month', 'الشهر').fill(month);
-    const preview = await command(owner, '/api/billing', 'preview', () => button(owner, 'Preview bill', 'معاينة الفاتورة').click());
+
+    // Keep a direct ledger obligation beside the later family bill so the
+    // signed report can be reconciled to both live role-specific records.
+    const directCharge = await post(owner, '/api/billing-desk', {
+      action: 'direct_entry_checked', op: randomUUID(), player: child, kind: 'charge',
+      amount: 2000, method: 'ledger', reference: `Fictional direct charge ${locale}`,
+      note: 'Synthetic cross-ledger report check',
+    });
+    assert.ok(directCharge.id, 'current Owner billing desk records the separate direct charge');
+
+    await button(owner, 'Set fee', 'تعيين رسم').click();
+    await field(owner, 'Monthly fee amount', 'قيمة الرسم الشهري').fill('10');
+    await field(owner, 'Effective start date', 'تاريخ البدء').fill(`${month}-01`);
+    await command(owner, '/api/billing', 'assign', () => button(owner, 'Save fee assignment', 'حفظ الرسم').click());
+    await billingConfirmation('Billing update saved.', 'تم حفظ تحديث الفواتير.');
+
+    await button(owner, 'Issue bill', 'إصدار فاتورة').click();
+    await field(owner, 'Billing month', 'شهر الفاتورة').fill(month);
+    const previewBillButton = button(owner, 'Preview bill', 'معاينة الفاتورة');
+    await expect(previewBillButton).toBeEnabled();
+    console.log(`INFO ${locale}: preview bill enabled for ${month}, browser errors=${JSON.stringify(errors)}`);
+    const preview = await command(owner, '/api/billing', 'preview', () => previewBillButton.click());
     assert.equal(preview.amount, 1000);
-    const bill = await command(owner, '/api/billing', 'issue', () => button(owner, 'Issue bill', 'إصدار الفاتورة').click());
-    await billingConfirmation('Family invoice issued.', 'تم إصدار فاتورة الأسرة.');
+    const bill = await command(owner, '/api/billing', 'issue', () => button(owner, 'Confirm & issue bill', 'تأكيد وإصدار الفاتورة').click());
+    assert.ok(bill.id);
+    await billingConfirmation('Billing update saved.', 'تم حفظ تحديث الفواتير.');
     const billState = await billingApi(owner, { action: 'statement', link });
     assert.equal(billState.totals.due, 1000);
 
@@ -420,20 +495,73 @@ try {
     assert.deepEqual(familyAfterPayout.totals, billState.totals);
 
     // A family receipt settles its own bill only. It cannot touch either other ledger.
-    await field(owner, 'Date received', 'تاريخ الاستلام').fill(day);
-    await combo(owner, 'Method', 'الطريقة').selectOption('cash');
-    await field(owner, 'Reference', 'المرجع').fill(`Fictional family receipt ${locale}`);
-    await field(owner, 'Receipt amount', 'مبلغ الإيصال').fill('10');
-    await button(owner, 'Add allocation', 'إضافة توزيع').click();
-    await combo(owner, 'Bill', 'الفاتورة').last().selectOption(bill.id);
-    await field(owner, 'Allocated amount', 'المبلغ الموزع').last().fill('10');
-    await field(owner, 'I verified receipt of these funds', 'تحققت من استلام هذه الأموال').check();
-    await button(owner, 'Review receipt', 'مراجعة الإيصال').click();
-    const receipt = await command(owner, '/api/billing', 'receipt', () => button(owner, 'Post receipt', 'ترحيل الإيصال').click());
-    assert.ok(receipt.id);
-    await billingConfirmation('Receipt recorded.', 'تم تسجيل الإيصال.');
+    await button(owner, 'Record receipt', 'تسجيل إيصال').first().click();
+    await field(owner, 'Amount received', 'المبلغ المستلم').fill('10');
+    await field(owner, 'Received date', 'تاريخ الاستلام').fill(day);
+    await combo(owner, 'Payment method', 'طريقة الدفع').selectOption('cash');
+    await field(owner, 'Reference (optional)', 'المرجع (اختياري)').fill(`Fictional family receipt ${locale}`);
+    const billAllocation = owner.locator('input[placeholder="0.00"]').last();
+    await billAllocation.fill('10');
+    const verifiedFunds = field(owner, 'I verified receipt of these funds', 'تحققت من استلام هذه الأموال');
+    await verifiedFunds.check();
+    await expect(verifiedFunds).toBeChecked();
+    const postReceiptButton = button(owner, 'Record receipt', 'تسجيل الإيصال').last();
+    await expect(postReceiptButton).toBeEnabled();
+    const receiptResult = await command(owner, '/api/billing', 'receipt', () => postReceiptButton.click());
+    assert.ok(receiptResult.id);
+    const receipt = await billingApi(owner, { action: 'statement', link });
+    assert.ok(receipt.items.some(item => item.kind === 'receipt' && item.amount === 1000),
+      'family receipt is persisted in the linked payer ledger');
+    await billingConfirmation('Billing update saved.', 'تم حفظ تحديث الفواتير.');
     const familyAfterReceipt = await billingApi(owner, { action: 'statement', link });
     assert.deepEqual(familyAfterReceipt.totals, { due: 0, unapplied: 0, net: 1000 });
+
+    const deskAfterReceipt = await post(owner, '/api/billing-desk', { action: 'desk_context' });
+    const directAccount = deskAfterReceipt.players.find(item => item.id === child);
+    assert.equal(directAccount?.due_minor, 2000, 'direct Owner desk retains its separate 2000-minor balance');
+    const reportFromDate = new Date(`${day}T00:00:00.000Z`);
+    const reportToDate = new Date(`${day}T00:00:00.000Z`);
+    reportFromDate.setUTCDate(reportFromDate.getUTCDate() - 3);
+    reportToDate.setUTCDate(reportToDate.getUTCDate() + 3);
+    const reportFrom = reportFromDate.toISOString().slice(0, 10);
+    const reportTo = reportToDate.toISOString().slice(0, 10);
+    const reportResponse = await owner.request.post(`${fixture.origin}/api/reports`, {
+      headers: { origin: fixture.origin },
+      data: { action: 'report_detail', academy, reportId: 'family_billing', preset: 'custom',
+        from: reportFrom, to: reportTo, locale },
+    });
+    const reportEnvelope = (await reportResponse.json()).data;
+    assert.equal(reportResponse.status(), 200);
+    assert.equal(reportEnvelope.status, 'ok', JSON.stringify({ error: reportEnvelope.errorCode, rpcs: fixture.state.rpcs.slice(-15) }));
+    assert.equal(reportEnvelope.completeness.complete, true);
+    const familyReportRow = reportEnvelope.rows.find(item => item.linkId === link);
+    const directReportRow = reportEnvelope.rows.find(item => item.direct && item.playerId === child);
+    assert.equal(familyReportRow?.currentDueMinor, familyAfterReceipt.totals.due,
+      'signed report family due matches the linked payer statement');
+    assert.equal(familyReportRow?.periodReceiptsMinor, 1000,
+      'signed report includes the same posted family receipt');
+    assert.equal(directReportRow?.currentDueMinor, directAccount.due_minor,
+      'signed report direct due matches the Owner direct desk');
+    assert.deepEqual([
+      reportEnvelope.summary.periodBilledMinor,
+      reportEnvelope.summary.periodReceiptsMinor,
+      reportEnvelope.summary.totalDueMinor,
+      reportEnvelope.summary.totalUnappliedMinor,
+    ], [3000, 1000, 2000, 0]);
+    const exportResponse = await owner.request.post(`${fixture.origin}/api/reports`, {
+      headers: { origin: fixture.origin },
+      data: { action: 'export_csv', academy, reportId: 'family_billing', preset: 'custom',
+        from: reportFrom, to: reportTo, locale },
+    });
+    assert.equal(exportResponse.status(), 200);
+    assert.match(await exportResponse.text(), new RegExp(billedPlayer.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+      'signed CSV export contains the same synthetic player');
+    const deniedReport = await payer.request.post(`${fixture.origin}/api/reports`, {
+      headers: { origin: fixture.origin },
+      data: { action: 'report_detail', academy, reportId: 'family_billing', preset: 'custom',
+        from: reportFrom, to: reportTo, locale },
+    });
+    assert.equal(deniedReport.status(), 403, 'Guardian cannot open the academy-wide financial report');
 
     const subAfterReceipt = await platformApi(owner, { action: 'context', view: 'owner' });
     assert.deepEqual(subAfterReceipt.subscription, ownerState.subscription, 'family receipt leaves the academy subscription unchanged');
@@ -458,19 +586,21 @@ try {
 
     await platform.goto(`${platformRoute}#commercial-overview`);
     await setTheme(platform);
+    await expect(platform.locator('.po-hero-card').first()).toContainText(t('Contracted MRR', 'الإيراد الشهري المتعاقد عليه'));
+    await expect(platform.locator('#commercial-overview')).toBeVisible();
     assert.equal(await platform.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true,
       `${locale} ${width}px commercial overview fits its viewport`);
     assert.equal(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true,
       `${locale} ${width}px Academy Owner workflow fits its viewport`);
     assert.equal(await payer.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true,
       `${locale} ${width}px Guardian billing fits its viewport`);
-    assert.deepEqual(errors.filter(error => !error.includes('Minified React error #418')), []);
+    assert.deepEqual(errors, [], `${locale} ${width}px ${theme} billing pages have no uncaught browser errors`);
 
     if (process.env.APEX_CROSS_LEDGER_EVIDENCE) {
       await mkdir(process.env.APEX_CROSS_LEDGER_EVIDENCE, { recursive: true });
       for (const [name, page] of [['platform-overview', platform], ['owner-billing', owner], ['guardian-billing', payer]]) {
         await page.evaluate(() => { window.scrollTo(0, 0); for (let el = document.querySelector('main'); el; el = el.parentElement) el.scrollTop = 0; });
-        await page.screenshot({ path: join(process.env.APEX_CROSS_LEDGER_EVIDENCE, `${name}-${locale}-${width}-${theme}.png`), animations: 'disabled' });
+        await page.screenshot({ path: join(process.env.APEX_CROSS_LEDGER_EVIDENCE, `${name}-${locale}-${width}-${theme}.png`), animations: 'disabled', fullPage: true });
       }
     }
 
@@ -478,22 +608,37 @@ try {
     for (const page of [platform, owner, payer, trainer]) await page.context().close();
   }
 
-  // C5 uses the same academy and owner account from the connected C1-C4 fixture.
+  // C5 uses the same academy and linked Guardian identity from the connected C1-C4 fixture.
   const shared = sharedScope;
   const c5Context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await c5Context.addCookies([{ name: 'family-day-actor', value: 'user_owner', url: fixture.origin }]);
+  await c5Context.addCookies([{ name: 'family-day-actor', value: 'user_guardian', url: fixture.origin }]);
   const c5 = await c5Context.newPage();
   const c5Errors = [];
-  c5.on('pageerror', error => c5Errors.push(error.message));
-  const c5Plan = `${fixture.origin}/en/workspace/${shared.academy}/platform-plan`;
+  c5.on('pageerror', error => c5Errors.push({ message: error.message, stack: error.stack, url: c5.url() }));
+  const c5Plan = `${fixture.origin}/en/workspace/${shared.academy}/guardian/billing`;
   await c5.goto(c5Plan);
-  await expect(c5.locator('.app-scene').first()).toBeVisible();
+  // Current workspace routes render their task directly inside the shared
+  // shell's main landmark. The retired app-scene wrapper is not part of this
+  // route contract.
+  await expect(c5.locator('main').first()).toBeVisible();
+  await c5.emulateMedia({ reducedMotion: 'reduce' });
+  const c5Motion = await c5.evaluate(() => {
+    const topbar = document.querySelector('.apex-topbar');
+    if (!topbar) throw new Error('C5 shared top bar is missing');
+    const duration = getComputedStyle(topbar).transitionDuration.split(',')[0].trim();
+    const amount = Number.parseFloat(duration);
+    return { reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      durationMs: duration.endsWith('ms') ? amount : amount * 1000 };
+  });
+  assert.equal(c5Motion.reduced, true, 'C5 renders with the requested reduced-motion preference');
+  assert.ok(c5Motion.durationMs <= 0.001, `C5 shared shell transition respects reduced motion: ${c5Motion.durationMs}ms`);
   const c5Trigger = c5.locator('.apex-topbar .apex-appearance-btn');
   const c5Studio = c5.locator('.signature-studio');
   const c5Open = c5.waitForResponse(response => new URL(response.url()).pathname === '/api/appearance'
-    && response.request().method() === 'GET' && response.status() === 200);
+    && response.request().method() === 'GET');
   await c5Trigger.click();
-  await c5Open;
+  const c5OpenResponse = await c5Open;
+  assert.equal(c5OpenResponse.status(), 200, `C5 appearance read returned ${c5OpenResponse.status()}: ${await c5OpenResponse.text()}`);
   await expect(c5Studio).toBeVisible();
   await c5Studio.locator('.preset-tile').nth(3).click();
   await c5Studio.locator('.personal-save input').fill('Fictional shared C5');
@@ -506,35 +651,31 @@ try {
   await expect(c5.locator('html')).toHaveAttribute('data-theme', 'dark');
   await c5.keyboard.press('Escape');
   await expect(c5Trigger).toBeFocused();
-  const c5BillingPath = `${fixture.origin}/en/workspace/${shared.academy}/billing`;
-  const c5BillingLink = c5.getByRole('navigation', { name: 'Workspace tabs' }).locator(
-    `a[href="${new URL(c5BillingPath).pathname}"]`);
-  await c5BillingLink.click();
+  const c5OtherTask = `${fixture.origin}/en/workspace/${shared.academy}/guardian/home`;
+  await c5.goto(c5OtherTask);
+  await expect(c5).toHaveURL(c5OtherTask);
+  const c5BillingPath = `${fixture.origin}/en/workspace/${shared.academy}/guardian/billing`;
+  await c5.goBack();
   await expect(c5).toHaveURL(c5BillingPath);
   await expect(c5.getByRole('heading', { name: 'Family billing', level: 1 })).toBeVisible();
   await expect(c5.locator('body')).toHaveAttribute('data-preset', 'midnight');
   await c5.reload();
   await expect(c5.getByRole('heading', { name: 'Family billing', level: 1 })).toBeVisible();
   await expect(c5.locator('body')).toHaveAttribute('data-preset', 'midnight');
+  await c5.goto(c5OtherTask);
   await c5.goBack();
   await expect(c5).toHaveURL(c5Plan);
   await expect(c5.locator('body')).toHaveAttribute('data-preset', 'midnight');
   await expect(c5.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const c5ArabicBilling = `${fixture.origin}/ar/workspace/${shared.academy}/billing`;
+  const c5ArabicBilling = `${fixture.origin}/ar/workspace/${shared.academy}/guardian/billing`;
   await c5.goto(c5ArabicBilling);
   await expect(c5.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(c5.getByRole('heading', { name: 'فواتير الأسر', level: 1 })).toBeVisible();
-  const c5ArabicPlayer = c5.getByRole('combobox', { name: 'اللاعب', exact: true });
-  await expect(c5ArabicPlayer).toBeVisible();
-  await expect(c5ArabicPlayer.locator('option', { hasText: 'Fictional shared Apex player' })).toHaveCount(1);
-  await c5ArabicPlayer.selectOption(shared.child);
-  const c5ArabicGuardian = c5.getByRole('combobox', { name: 'ولي الأمر المتحقق منه', exact: true });
-  await expect(c5ArabicGuardian).toBeVisible();
-  await expect(c5ArabicGuardian.locator('option', { hasText: 'guardian@example.invalid' })).toHaveCount(1);
-  await c5ArabicGuardian.selectOption(shared.link);
-  await expect(c5.getByRole('heading', { name: 'صلاحية الكشف', exact: true })).toBeVisible();
-  await expect(c5.getByText('صلاحية الفواتير مفعّلة', { exact: true })).toBeVisible();
-  await expect(c5.getByRole('heading', { name: 'تعيين الرسوم الشهرية', exact: true })).toBeVisible();
+  const c5ArabicChild = c5.getByRole('combobox', { name: 'الطفل', exact: true });
+  await expect(c5ArabicChild).toBeVisible();
+  await expect(c5ArabicChild.locator('option', { hasText: 'Fictional shared Apex player' })).toHaveCount(1);
+  await c5ArabicChild.selectOption({ label: 'Fictional shared Apex player' });
+  await expect(c5.getByText('كشف ولي الأمر', { exact: true })).toBeVisible();
   await expect(c5.getByRole('heading', { name: /الكشف المرحّل:/ })).toBeVisible();
   await expect(c5.getByText('جارٍ التحديث…', { exact: true })).toHaveCount(0);
   await expect(c5.locator('body')).toHaveAttribute('data-preset', 'midnight');
@@ -545,12 +686,18 @@ try {
       animations: 'disabled',
     });
   }
-  assert.deepEqual(c5Errors, []);
   const c5Other = await browser.newContext();
   await c5Other.addCookies([{ name: 'family-day-actor', value: 'user_other_owner', url: fixture.origin }]);
   assert.equal((await c5Other.request.get(`${fixture.origin}/api/appearance`)).status(), 403,
-    'C5 preference remains fenced from a different academy owner account');
+    'C5 preference remains fenced from a different account subject');
   await c5Other.close();
+  if (c5Errors.length) {
+    console.log(`OPEN C5 page error routes: ${JSON.stringify(c5Errors.map(({ url, stack }) => ({
+      path: new URL(url).pathname.replace(shared.academy, '[synthetic-academy]'),
+      frame: stack?.split('\n')[1]?.trim(),
+    })))}`);
+  }
+  assert.deepEqual(c5Errors.map(({ message }) => message), []);
   await c5Context.close();
   if (process.env.APEX_CROSS_LEDGER_EVIDENCE) {
     await writeFile(join(process.env.APEX_CROSS_LEDGER_EVIDENCE, 'shared-c1-c5-records.json'), JSON.stringify({
@@ -563,7 +710,7 @@ try {
         C2: { observed: 'Trainer roster and linked Guardian projection refer to the same athlete and published session; Guardian roster access is denied' },
         C3: { observed: 'Owner grants payer access, bills the linked child and records the family receipt; family and platform balances stay separate' },
         C4: { observed: 'the same published session has verified coverage, an approved Trainer run, partial payout and a matching own statement' },
-        C5: { observed: 'Owner appearance saves on the same academy, survives task navigation and reload, returns to the source task and renders Arabic RTL' },
+        C5: { observed: 'Guardian account appearance saves on the same academy and linked-child scope, survives task navigation and reload, returns to billing and renders Arabic RTL billing' },
       },
       limitations: [
         'The shared fixture supplies one exact-link Guardian training/development opt-in after a real denied read; the product opt-in workflow remains open.',

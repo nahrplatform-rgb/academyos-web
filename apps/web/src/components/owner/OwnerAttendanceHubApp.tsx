@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useRecoveryState } from './use-recovery-state';
 import { useWorkspaceSubject } from '../workspace-runtime';
 import { useToast } from '../ui/toast';
 import { SkeletonPage } from '../ui/skeleton';
@@ -34,21 +35,27 @@ async function postJson<T>(url: string, body: Record<string, unknown>): Promise<
   return json.data as T;
 }
 
-export default function OwnerAttendanceHubApp({
-  locale,
-  academy,
-  initialTab,
-  initialDay,
-}: {
-  locale: string;
-  academy: string;
-  initialTab: AttendanceTab;
-  initialDay?: string;
-}) {
+function subscribeConnection(update: () => void) {
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  return () => {
+    window.removeEventListener('online', update);
+    window.removeEventListener('offline', update);
+  };
+}
+
+
+type AttendanceHubProps = { locale: string; academy: string; initialTab: AttendanceTab; initialDay?: string };
+export default function OwnerAttendanceHubApp(props: AttendanceHubProps) {
+  const subject = useWorkspaceSubject() ?? 'owner';
+  return <AttendanceWorkspace key={JSON.stringify([subject, props.academy])} {...props} subject={subject} />;
+}
+function AttendanceWorkspace({ locale, academy, initialTab, initialDay, subject }: AttendanceHubProps & { subject: string }) {
   const ar = locale === 'ar';
   const t = useCallback((en: string, arabic: string) => (ar ? arabic : en), [ar]);
-  const subject = useWorkspaceSubject() ?? 'owner';
   const { showToast } = useToast();
+  const online = useSyncExternalStore(subscribeConnection, () => navigator.onLine, () => true);
+  const coachHeading = useId();
   const base = `/${locale}/workspace/${academy}`;
 
   const [ctx, setCtx] = useState<QrContext | null>(null);
@@ -92,59 +99,51 @@ export default function OwnerAttendanceHubApp({
 
   // Pending operation recovery
   const opStorageKey = `academyos:att-hub-op:${subject}:${academy}`;
-  const [pendingOp, setPendingOp] = useState<{ kind: 'settings' | 'correction'; context: string; event?: string; op: string } | null>(null);
+  type PendingAttendance = { kind: 'settings' | 'correction'; context: string; event?: string; op: string };
+  const [pendingOp, setPendingOp] = useRecoveryState<PendingAttendance | null>(opStorageKey, raw => {
+    try { const op = JSON.parse(raw ?? 'null'); return op?.op ? op : null; } catch { return null; }
+  });
 
-  const loadHub = useCallback(async (targetDay = day, targetCorrScope = corrScope) => {
-    setLoading(true);
+  const hubRequest = useRef(0);
+  const fetchHub = useCallback(async (targetDay: string, targetCorrScope: 'pending' | 'all') => {
+    const qCtx = await postJson<QrContext>('/api/qr', { action: 'context', academy });
+    const [sessRes, corrRes, staffRes] = await Promise.allSettled([
+      postJson<{ items: QrSession[] }>('/api/qr', { action: 'sessions', academy, branch: qCtx.branch, day: targetDay, after_at: null, after_id: null }),
+      postJson<{ items: CorrectionRow[] }>('/api/attendance', { action: 'correction_list', academy, event: null, scope: targetCorrScope, after_at: null, after_id: null }),
+      postJson<StaffContext>('/api/trainer-compensation', { action: 'staff_context', academy, branch: qCtx.branch }),
+    ]);
+    return { qCtx, sessRes, corrRes, staffRes };
+  }, [academy]);
+  const applyHub = useCallback((result: Awaited<ReturnType<typeof fetchHub>>) => {
+    const { qCtx, sessRes, corrRes, staffRes } = result;
     setError('');
+    setCtx(qCtx);
+    setWinBefore(String(qCtx.settings.before));
+    setWinAfter(String(qCtx.settings.after));
+    if (sessRes.status === 'fulfilled') setSessions(sessRes.value.items ?? []);
+    if (corrRes.status === 'fulfilled') setCorrections(corrRes.value.items ?? []);
+    if (staffRes.status === 'fulfilled') setStaffCtx(staffRes.value);
+    setLoading(false);
+  }, []);
+  const loadHub = useCallback(async (targetDay: string, targetCorrScope: 'pending' | 'all') => {
+    const request = ++hubRequest.current;
     try {
-      const qCtx = await postJson<QrContext>('/api/qr', { action: 'context', academy });
-      setCtx(qCtx);
-      setWinBefore(String(qCtx.settings.before));
-      setWinAfter(String(qCtx.settings.after));
-
-      const [sessRes, corrRes, staffRes] = await Promise.allSettled([
-        postJson<{ items: QrSession[] }>('/api/qr', {
-          action: 'sessions',
-          academy,
-          branch: qCtx.branch,
-          day: targetDay,
-          after_at: null,
-          after_id: null,
-        }),
-        postJson<{ items: CorrectionRow[] }>('/api/attendance', {
-          action: 'correction_list',
-          academy,
-          event: null,
-          scope: targetCorrScope,
-          after_at: null,
-          after_id: null,
-        }),
-        postJson<StaffContext>('/api/trainer-compensation', {
-          action: 'staff_context',
-          academy,
-          branch: qCtx.branch,
-        }),
-      ]);
-
-      if (sessRes.status === 'fulfilled') setSessions(sessRes.value.items ?? []);
-      if (corrRes.status === 'fulfilled') setCorrections(corrRes.value.items ?? []);
-      if (staffRes.status === 'fulfilled') setStaffCtx(staffRes.value);
+      const result = await fetchHub(targetDay, targetCorrScope);
+      if (request === hubRequest.current) applyHub(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'unavailable');
-    } finally {
-      setLoading(false);
+      if (request === hubRequest.current) { setError(err instanceof Error ? err.message : 'unavailable'); setLoading(false); }
     }
-  }, [academy, corrScope, day]);
-
+  }, [applyHub, fetchHub]);
   useEffect(() => {
-    void loadHub(day, corrScope);
-    try {
-      const raw = JSON.parse(sessionStorage.getItem(opStorageKey) ?? 'null');
-      if (raw?.op) setPendingOp(raw);
-    } catch { /* ignore */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [academy, day, corrScope]);
+    const requests = hubRequest;
+    const request = ++requests.current;
+    void fetchHub(day, corrScope).then(result => {
+      if (request === requests.current) applyHub(result);
+    }, err => {
+      if (request === requests.current) { setError(err instanceof Error ? err.message : 'unavailable'); setLoading(false); }
+    });
+    return () => { ++requests.current; };
+  }, [fetchHub, applyHub, day, corrScope]);
 
   const handleResolvePlayerQr = async (codeOverride?: string) => {
     const code = (codeOverride ?? playerQr).trim();
@@ -172,7 +171,7 @@ export default function OwnerAttendanceHubApp({
 
   const handleCoachQrScan = async (codeOverride?: string, chosenEvent?: string) => {
     const code = (codeOverride ?? staffQr).trim();
-    if (!ctx || !staffQrPattern.test(code) || busy) return;
+    if (!ctx || !navigator.onLine || !staffQrPattern.test(code) || busy) return;
     setBusy(true);
     setError('');
     try {
@@ -189,12 +188,13 @@ export default function OwnerAttendanceHubApp({
         setStaffChoices(res.choices);
         setCoachTab('checkin');
       } else {
+        if (!res.arrival) throw new Error('unavailable');
         setStaffQr('');
         setStaffChoices([]);
         setStaffScanToken('');
-        if (res.arrival) setSelectedArrivalId(res.arrival);
+        setSelectedArrivalId(res.arrival);
         showToast(t('Coach arrival recorded.', 'تم تسجيل وصول المدرب.'), 'success');
-        await loadHub(day, corrScope);
+        setLoading(true); await loadHub(day, corrScope);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
@@ -204,7 +204,7 @@ export default function OwnerAttendanceHubApp({
   };
 
   const handleManualCoachArrival = async () => {
-    if (!ctx || !selectedStaffId || !manualEventId || !manualReason.trim() || busy) return;
+    if (!ctx || !navigator.onLine || !selectedStaffId || !manualEventId || !manualReason.trim() || busy) return;
     setBusy(true);
     setError('');
     try {
@@ -220,7 +220,7 @@ export default function OwnerAttendanceHubApp({
       setManualReason('');
       if (res.arrival) setSelectedArrivalId(res.arrival);
       showToast(t('Manual coach arrival recorded.', 'تم تسجيل وصول المدرب يدوياً.'), 'success');
-      await loadHub(day, corrScope);
+      setLoading(true); await loadHub(day, corrScope);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -248,7 +248,7 @@ export default function OwnerAttendanceHubApp({
         revoke ? t('Coach QR card revoked.', 'تم إلغاء بطاقة المدرب.') : t('Coach QR card issued.', 'تم إصدار بطاقة QR للمدرب.'),
         'success',
       );
-      await loadHub(day, corrScope);
+      setLoading(true); await loadHub(day, corrScope);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -279,7 +279,7 @@ export default function OwnerAttendanceHubApp({
       setCoverageMap({});
       setVerifyReason('');
       showToast(t('Coach payroll coverage verified.', 'تم تأكيد تغطية المدرب للمستحقات.'), 'success');
-      await loadHub(day, corrScope);
+      setLoading(true); await loadHub(day, corrScope);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -317,7 +317,7 @@ export default function OwnerAttendanceHubApp({
       showToast(t(`Marked ${match.name} present.`, `تم تسجيل حضور ${match.name}.`), 'success');
       setPlayerQr('');
       setQrMatches([]);
-      await loadHub(day, corrScope);
+      setLoading(true); await loadHub(day, corrScope);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -381,7 +381,7 @@ export default function OwnerAttendanceHubApp({
         choice === 'approved' ? t('Correction approved.', 'تمت الموافقة على التصحيح.') : t('Correction rejected.', 'تم رفض طلب التصحيح.'),
         'success',
       );
-      await loadHub(day, corrScope);
+      setLoading(true); await loadHub(day, corrScope);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -417,7 +417,7 @@ export default function OwnerAttendanceHubApp({
       sessionStorage.removeItem(opStorageKey);
       setPendingOp(null);
       showToast(t('Check-in window saved.', 'تم حفظ نافذة تسجيل الحضور.'), 'success');
-      await loadHub(day, corrScope);
+      setLoading(true); await loadHub(day, corrScope);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'unavailable');
     } finally {
@@ -450,10 +450,10 @@ export default function OwnerAttendanceHubApp({
             type="date"
             className="ao-input"
             value={day}
-            onChange={e => setDay(e.target.value)}
+            onChange={e => { if (e.target.value !== day) { setLoading(true); setDay(e.target.value); } }}
             aria-label={t('Session date', 'تاريخ الحصة')}
           />
-          <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => void loadHub(day, corrScope)}>
+          <button type="button" className="ao-btn ao-btn--sm" disabled={loading} onClick={() => { setLoading(true); void loadHub(day, corrScope); }}>
             {t('Refresh', 'تحديث')}
           </button>
           <Link href={`${base}/calendar`} className="ao-btn ao-btn--primary ao-btn--sm">
@@ -516,7 +516,7 @@ export default function OwnerAttendanceHubApp({
                 }
                 sessionStorage.removeItem(opStorageKey);
                 setPendingOp(null);
-                await loadHub(day, corrScope);
+                setLoading(true); await loadHub(day, corrScope);
               } finally { setBusy(false); }
             }}
           >
@@ -639,10 +639,10 @@ export default function OwnerAttendanceHubApp({
           </div>
 
           {/* RIGHT: 100% Native Apex Coach Check-in, QR Cards & Coverage */}
-          <section className="ao-panel">
+          <section className="ao-panel" aria-labelledby={coachHeading}>
             <div className="ao-panel-head">
               <div>
-                <h2>{t('Coach attendance & QR', 'حضور المدربين وبطاقات QR')}</h2>
+                <h2 id={coachHeading}>{t('Coach attendance & QR', 'حضور المدربين وبطاقات QR')}</h2>
                 <p>{t('Check in coaches, issue printable QR cards, and verify session coverage.', 'سجّل حضور المدربين، أصدر بطاقات QR، وتأكد من تغطية الحصص.')}</p>
               </div>
             </div>
@@ -661,12 +661,16 @@ export default function OwnerAttendanceHubApp({
 
               {coachTab === 'checkin' ? (
                 <div style={{ display: 'grid', gap: 12 }}>
-                  <label className="ao-field">
-                    <span>{t('Coach QR token', 'رمز QR للمدرب')}</span>
+                  {!online && (
+                    <p role="status">{t('Coach arrival is unavailable offline.', 'تسجيل وصول المدرب غير متاح دون اتصال.')}</p>
+                  )}
+                  <div className="ao-field">
+                    <label htmlFor={`${coachHeading}-token`}>{t('Coach QR token', 'رمز QR للمدرب')}</label>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <input
                         className="ao-input"
                         style={{ flex: 1 }}
+                        id={`${coachHeading}-token`}
                         placeholder="aos:staff:1:..."
                         value={staffQr}
                         onChange={e => setStaffQr(e.target.value)}
@@ -674,13 +678,13 @@ export default function OwnerAttendanceHubApp({
                       <button
                         type="button"
                         className="ao-btn ao-btn--primary ao-btn--sm"
-                        disabled={busy || !staffQrPattern.test(staffQr.trim())}
+                        disabled={busy || !ctx || !online || !staffQrPattern.test(staffQr.trim())}
                         onClick={() => void handleCoachQrScan()}
                       >
                         {t('Check in', 'تسجيل')}
                       </button>
                     </div>
-                  </label>
+                  </div>
 
                   {staffChoices.length > 0 && (
                     <div className="ao-kv" style={{ display: 'grid', gap: 8 }}>
@@ -691,7 +695,7 @@ export default function OwnerAttendanceHubApp({
                           type="button"
                           className="ao-btn ao-btn--sm"
                           style={{ justifyContent: 'space-between' }}
-                          disabled={busy}
+                          disabled={busy || !online}
                           onClick={() => void handleCoachQrScan(staffScanToken, slot.id)}
                         >
                           <span>{slot.name}</span>
@@ -730,7 +734,7 @@ export default function OwnerAttendanceHubApp({
                         <button
                           type="button"
                           className="ao-btn ao-btn--primary ao-btn--sm"
-                          disabled={busy || !selectedStaffId || !manualEventId || !manualReason.trim()}
+                          disabled={busy || !online || !selectedStaffId || !manualEventId || !manualReason.trim()}
                           onClick={() => void handleManualCoachArrival()}
                         >
                           {t('Record manual arrival', 'حفظ الوصول اليدوي')}
@@ -845,10 +849,10 @@ export default function OwnerAttendanceHubApp({
         <section className="ao-panel">
           <div className="ao-toolbar">
             <div className="ao-filters">
-              <button type="button" className="ao-fpill" aria-pressed={corrScope === 'pending'} onClick={() => setCorrScope('pending')}>
+              <button type="button" className="ao-fpill" aria-pressed={corrScope === 'pending'} onClick={() => { if (corrScope !== 'pending') { setLoading(true); setCorrScope('pending'); } }}>
                 {t('Pending', 'معلّقة')} ({pendingCorrCount})
               </button>
-              <button type="button" className="ao-fpill" aria-pressed={corrScope === 'all'} onClick={() => setCorrScope('all')}>
+              <button type="button" className="ao-fpill" aria-pressed={corrScope === 'all'} onClick={() => { if (corrScope !== 'all') { setLoading(true); setCorrScope('all'); } }}>
                 {t('All requests', 'كل الطلبات')} ({corrections.length})
               </button>
             </div>

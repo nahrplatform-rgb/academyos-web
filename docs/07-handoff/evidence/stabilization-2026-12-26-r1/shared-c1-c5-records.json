@@ -1,0 +1,35 @@
+{
+  "schema": "apex-shared-records-v1",
+  "environment": "Node 24.14.0; disposable PostgreSQL 17 and isolated local Next fixture",
+  "academy": "one synthetic academy created through the C1 invitation and setup UI",
+  "records": "one product-created synthetic athlete, one fixture-published session, and its accepted synthetic Guardian link",
+  "stories": {
+    "C1": {
+      "observed": "admission, Owner acceptance and setup, plan assignment, invoice, private proof submission and Platform Owner review of the same invoice"
+    },
+    "C2": {
+      "observed": "Trainer roster and linked Guardian projection refer to the same athlete and published session; Guardian roster access is denied"
+    },
+    "C3": {
+      "observed": "Owner grants payer access, bills the linked child and records the family receipt; family and platform balances stay separate"
+    },
+    "C4": {
+      "observed": "the same published session has verified coverage, an approved Trainer run, partial payout and a matching own statement"
+    },
+    "C5": {
+      "observed": "Guardian account appearance saves on the same academy and linked-child scope, survives task navigation and reload, returns to billing and renders Arabic RTL billing"
+    }
+  },
+  "limitations": [
+    "The shared fixture supplies one exact-link Guardian training/development opt-in after a real denied read; the product opt-in workflow remains open.",
+    "The shared chain verifies the principal handovers; separately captured story suites retain detailed negative, race and recovery cases.",
+    "S23 remains Owner-deferred, so this receipt does not authorize Apex completion or an EX transition."
+  ],
+  "evidence": [
+    "shared-c1-owner-setup-en-1440.png",
+    "shared-c5-ar-billing-rtl-1440-midnight.png",
+    "platform-overview-en-1440-light.png",
+    "owner-billing-en-1440-light.png",
+    "guardian-billing-en-1440-light.png"
+  ]
+}

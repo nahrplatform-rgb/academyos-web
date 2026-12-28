@@ -129,6 +129,7 @@ export default function AcademiesView({
                   return (
                     <tr
                       key={item.id}
+                      data-academy-id={item.id}
                       className={`po-row-clickable${selectedId === item.id ? ' po-row-selected' : ''}`}
                       onClick={() => onInspectAcademy(item.id)}
                     >

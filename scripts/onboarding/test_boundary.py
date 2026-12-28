@@ -32,8 +32,8 @@ class Boundary(unittest.TestCase):
             raise RuntimeError('PostgreSQL runtime missing; set M1_POSTGRES_BIN. No skipped pass.')
         cls.tmp=tempfile.mkdtemp(prefix='academyos-m1-')
         subprocess.run([str(BIN/'initdb'),'-D',cls.tmp+'/db','-A','trust','--no-locale','--encoding=UTF8'],check=True,stdout=subprocess.DEVNULL)
-        subprocess.run([str(BIN/'pg_ctl'),'-D',cls.tmp+'/db','-l',cls.tmp+'/log','-o',f'-p 55441 -h 127.0.0.1 -k {cls.tmp}','start'],check=True,stdout=subprocess.DEVNULL)
-        cls.base=[str(BIN/'psql'),'-X','-qAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','55441','postgres']
+        subprocess.run([str(BIN/'pg_ctl'),'-D',cls.tmp+'/db','-l',cls.tmp+'/log','-o',f'-p 55441 -c listen_addresses= -k {cls.tmp}','start'],check=True,stdout=subprocess.DEVNULL)
+        cls.base=[str(BIN/'psql'),'-X','-qAt','-v','ON_ERROR_STOP=1','-h',cls.tmp,'-p','55441','postgres']
         # Storage migration does not belong to this plain PG authorization harness.
         for f in ['supabase/tests/harness.sql','supabase/migrations/20261021165259_identity_baseline.sql','supabase/migrations/20261021165332_membership_reads.sql','supabase/migrations/20261021165645_restrict_auto_rls_trigger.sql','supabase/migrations/20261022130955_controlled_onboarding_m1.sql','supabase/migrations/20261022133922_bounded_onboarding_conflicts.sql','supabase/migrations/20261023114520_m1_restore_function_execution_limits.sql','supabase/tests/membership_boundary.sql','supabase/migrations/20261023135233_m1_require_throttled_gateway.sql']:
             subprocess.run(cls.base+['-f',str(ROOT/f)],check=True,stdout=subprocess.DEVNULL)
@@ -184,9 +184,9 @@ class Boundary(unittest.TestCase):
 
     def test_09_backup_restore_preserves_private_boundary(self):
         dump=self.tmp+'/synthetic.dump'
-        subprocess.run([str(BIN/'pg_dump'),'-h','127.0.0.1','-p','55441','-Fc','-f',dump,'postgres'],check=True,capture_output=True)
-        subprocess.run([str(BIN/'createdb'),'-h','127.0.0.1','-p','55441','m1_restored'],check=True,capture_output=True)
-        subprocess.run([str(BIN/'pg_restore'),'-h','127.0.0.1','-p','55441','--no-owner','--exit-on-error','-d','m1_restored',dump],check=True,capture_output=True)
+        subprocess.run([str(BIN/'pg_dump'),'-h',self.tmp,'-p','55441','-Fc','-f',dump,'postgres'],check=True,capture_output=True)
+        subprocess.run([str(BIN/'createdb'),'-h',self.tmp,'-p','55441','m1_restored'],check=True,capture_output=True)
+        subprocess.run([str(BIN/'pg_restore'),'-h',self.tmp,'-p','55441','--no-owner','--exit-on-error','-d','m1_restored',dump],check=True,capture_output=True)
         result=subprocess.run(self.base[:-1]+['m1_restored'],input="select count(*) from academy.owner_invitations; select bool_and(c.relrowsecurity and not has_table_privilege('authenticated',c.oid,'select')) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='academy' and c.relkind='r';",text=True,capture_output=True,check=True)
         self.assertTrue(int(result.stdout.strip().splitlines()[0])>0)
         self.assertEqual(result.stdout.strip().splitlines()[1],'t')
