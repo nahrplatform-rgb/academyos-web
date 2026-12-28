@@ -353,7 +353,13 @@ export async function ownerFixture(root, temp, {playerJourney=false, pilot=false
         export default async function Page({params}){const {locale}=await params;return <PlayerGuardians locale={locale} mode="invitation"/>}`);
     }
     const workspaceLayout=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]/layout.tsx'),'utf8');
-    await page('layout.tsx',clientImports(workspaceLayout,'__CLIENT__')
+    // The synthetic pre-rendered register has no request URL at build time.
+    // Keep the production shell and let its query hooks resume at hydration.
+    const layoutSource = pilot || familyAttendance ? workspaceLayout :
+      "import {Suspense} from 'react';\n" + workspaceLayout
+        .replace('<OwnerApexShell', '<Suspense fallback={null}><OwnerApexShell')
+        .replace('</OwnerApexShell>', '</OwnerApexShell></Suspense>');
+    await page('layout.tsx',clientImports(layoutSource,'__CLIENT__')
       .replace("import OwnerApexShell from '@/components/owner/OwnerApexShell';","import {OwnerApexShell} from '__CLIENT__'; import '@/components/owner/owner-portal.css';")
       .replace("import WorkspaceRuntime from '@/components/workspace-runtime';","import {Runtime as WorkspaceRuntime} from '__CLIENT__';")
       .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
