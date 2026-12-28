@@ -1,0 +1,96 @@
+{
+  "database_restore_passed": true,
+  "membership_boundary_passed": true,
+  "counts": {
+    "identities": 4,
+    "academies": 3,
+    "memberships": 10,
+    "private_tables_with_rls": 150
+  },
+  "existing_row_comparison": {
+    "existing_tables_checked": 144,
+    "existing_rows_checked": 1672,
+    "existing_rows_preserved": true,
+    "before_sha256": "50ee6414823b841bce4ee693918b98d6b88d5c03b7f11e4c03d55d914da9abc5",
+    "after_existing_sha256": "50ee6414823b841bce4ee693918b98d6b88d5c03b7f11e4c03d55d914da9abc5",
+    "new_tables": [
+      "billing_generation_items",
+      "billing_generation_operations",
+      "billing_generation_runs",
+      "direct_entry_operations",
+      "session_pack_attendance_history",
+      "subscription_operations"
+    ],
+    "new_player_columns_excluded_from_fingerprint": []
+  },
+  "hosted_storage_restore_tested": false,
+  "alias_drift_probe": true,
+  "rollback_probe": true,
+  "ledger_guard": true,
+  "postconditions": true,
+  "backup_run": "52359673278",
+  "storage_objects_verified": 2,
+  "verified_at": "2026-12-28T18:38:11.207209+00:00",
+  "release": {
+    "backup_run": "52359673278",
+    "before": "28ba3a8ad5776cc7bed494fbc9b6ec844337943cadbfe02c037f764aba983dca",
+    "after": "04bc6a9181fbf44bfe904a7efad4569c2fc19e44a85722f4bf75ea3af1553995",
+    "migrations": [
+      {
+        "file": "20261221153000_apex_platform_portfolio_values.sql",
+        "sha256": "35575be4acd9de3a56df4fbc39e788b1ff930a1b8fc3cd5192b0b49cefa77d77"
+      },
+      {
+        "file": "20261221180000_ex21_family_bill_generation.sql",
+        "sha256": "e8124f442629298e5b46b4eceef733268009624e236a9429d4afd3c6b0d701e9"
+      },
+      {
+        "file": "20261224093000_guardian_visibility_grants.sql",
+        "sha256": "dc89c2365591029061a7cf2061fd7d3b0fd4d4f08f0cc65f0e184411ca21b110"
+      },
+      {
+        "file": "20261224093500_s23_calendar_exception_indicators.sql",
+        "sha256": "62388756fab253d5e72e724c786cdc8bd740372d8e4d91de5fbc2ffa6337f1e4"
+      },
+      {
+        "file": "20261226110000_stabilization_gateway.sql",
+        "sha256": "79d42993d008c3f96049409489584153cb69a1b19d880825c3b60a69dfd854f9"
+      },
+      {
+        "file": "20261226111000_stabilization_aging.sql",
+        "sha256": "bb947bd42198f8cdb0273ce43f640168082276ab778234f1e41056d924fc1d93"
+      },
+      {
+        "file": "20261226120000_r1_direct_entry_recovery.sql",
+        "sha256": "1e00f0c4338b8860f0fdd552ae277d865c6ab376759af6c0ee8b15fdcaa0f4f4"
+      },
+      {
+        "file": "20261226121000_r1_session_pack_attendance.sql",
+        "sha256": "d91f25c3c7d804e238f601ef8c19cb4c17965a5b2844c1e1b899e91c2e2cc418"
+      },
+      {
+        "file": "20261226122000_stabilization_direct_report.sql",
+        "sha256": "1bbca569488e38f35a79b2a34d2f1d9d5e359a16f84969f61274a408d5a65f9b"
+      },
+      {
+        "file": "20261226123000_r1_payment_proof_recovery.sql",
+        "sha256": "9df66a895e7321fae63fba41cb184404ed74c6cb94b793f2bf3c118dd4a409f5"
+      },
+      {
+        "file": "20261226124000_r1_subscription_recovery.sql",
+        "sha256": "cfc9280204bffafa4531fd3d764b1fb5436f07ffd63e1206e15f6a66ce936c7f"
+      },
+      {
+        "file": "20261227140000_player_program_billing.sql",
+        "sha256": "27061e9fc07b587150da31ec1e37e9aab76c5686037aa78670d68ecbedcf67e7"
+      },
+      {
+        "file": "20261228004500_player_billing_bulk_renew_access.sql",
+        "sha256": "948a6e3e81edfbaad3621a091d6d87b89de0c383e43c5050c1b18efbafc5329c"
+      }
+    ],
+    "backup_sha256": "430f17d371974fcb6db5bb47fa42aa3bfc7c021f2c7868b3bf7f0f8b503ed845",
+    "hosted_aliases_sha256": "41b2c387c43a61e4c51d2fabba9326bcca5a9f27cc93e6bdb9aa9386ff1fe6ce"
+  },
+  "hosted_apply": false
+}

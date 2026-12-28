@@ -1,4 +1,4 @@
-"""Pinned player billing release. No remote writes outside the guarded workflow."""
+"""Pinned integrated Players release. No remote writes outside the guarded workflow."""
 import argparse
 import hashlib
 import json
@@ -13,12 +13,44 @@ from apply_capacity_migration import ROOT, connect_env, psql
 RELEASE = json.loads(Path(__file__).with_suffix('.json').read_text())
 DIGEST = """(select encode(extensions.digest(string_agg(version, ',' order by version collate "C"),'sha256'),'hex')
               from supabase_migrations.schema_migrations)"""
+# The hosted wave migrations used different timestamps and split two scripts.
+# Check the actual recorded SQL as well as the full version set before and after.
+ALIASES = f"""if (select encode(extensions.digest(string_agg(
+    version || ':' || encode(extensions.digest(array_to_string(statements,chr(10)),'sha256'),'hex'),
+    ',' order by version collate "C"),'sha256'),'hex')
+    from supabase_migrations.schema_migrations
+    where version between '20261225125450' and '20261226004048')
+    is distinct from '{RELEASE["hosted_aliases_sha256"]}'
+    then raise exception 'Hosted migration contents changed'; end if;"""
 BASE = f"""do $$ begin
+ {ALIASES}
+ if (select encode(extensions.digest(prosrc,'sha256'),'hex') from pg_proc
+     where oid='academy.x30_platform_overview()'::regprocedure)
+     is distinct from '5dac65d2521dfacb8e076de2b9a94d4108fab6871ceddf8ec2a56fe86d2b8b60'
+ or (select encode(extensions.digest(prosrc,'sha256'),'hex') from pg_proc
+     where oid='academy.x15_calendar(uuid,text,uuid,date,date,timestamptz,uuid,date)'::regprocedure)
+     is distinct from '7dc1c11c19b9389b9dca5190340e20b5f8b4e62ceeae6a27f450fd2ca03782c4'
+ then raise exception 'Unexpected calendar or portfolio definition'; end if;
  if {DIGEST} is distinct from '{RELEASE["before"]}' then raise exception 'Unexpected staging ledger'; end if;
 end $$;"""
 CHECK = f"""do $$
 declare rpc text; target regprocedure;
 begin
+ {ALIASES}
+ foreach target in array array['academy.x30_platform_overview()'::regprocedure,
+    'academy.x15_calendar(uuid,text,uuid,date,date,timestamptz,uuid,date)'::regprocedure] loop
+    if has_function_privilege('anon',target,'EXECUTE')
+       or has_function_privilege('authenticated',target,'EXECUTE')
+       or (select prosecdef from pg_proc where oid=target)
+    then raise exception 'Internal read access mismatch %',target; end if;
+ end loop;
+ if (select encode(extensions.digest(prosrc,'sha256'),'hex') from pg_proc
+     where oid='academy.x30_platform_overview()'::regprocedure)
+     is distinct from '556e5bfdb9a4b12138e24810fe269b933bf979b31ef6becb97651129edb98367'
+ or (select encode(extensions.digest(prosrc,'sha256'),'hex') from pg_proc
+     where oid='academy.x15_calendar(uuid,text,uuid,date,date,timestamptz,uuid,date)'::regprocedure)
+     is distinct from 'fcfb2e47b977057c0cdaa4b6881ce21ae938b2b8389577aea332700078a2798e'
+ then raise exception 'Missing integrated read projections'; end if;
  if {DIGEST} is distinct from '{RELEASE["after"]}' then raise exception 'Unexpected final ledger'; end if;
  if (select count(*) from pg_class where relnamespace='academy'::regnamespace and relkind='r'
    and relname in ('billing_generation_runs','billing_generation_operations','billing_generation_items',
@@ -57,7 +89,7 @@ def files():
         if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
             raise ValueError('Migration differs from rehearsal: ' + name)
         paths.append(path)
-    if not paths or paths != sorted(set(paths)):
+    if len({path.name[:14] for path in paths}) != 13 or len(paths) != 13 or paths != sorted(paths):
         raise ValueError('Invalid migration order')
     return paths
 
@@ -101,6 +133,17 @@ def main():
                     command(['psql','-X','-v','ON_ERROR_STOP=1','-c',BASE],local)
                 else:
                     raise BackupError('Rollback probe did not fail')
+            # A matching version list alone must not permit altered SQL.
+            command(['psql','-X','-v','ON_ERROR_STOP=1','-c',BASE],env)
+            try:
+                command(['psql','-X','-v','ON_ERROR_STOP=1','-c',
+                         "begin; update supabase_migrations.schema_migrations "
+                         "set statements=array['drift probe'] where version='20261225125450';"
+                         + BASE + "rollback;"],env)
+            except BackupError:
+                pass
+            else:
+                raise BackupError('Baseline guard accepted changed wave SQL')
             transaction(env, reviewed, rollback_probe)
             transaction(env, reviewed, run)
             try:
@@ -111,7 +154,7 @@ def main():
                 raise BackupError('Baseline guard accepted the migrated ledger')
             command(['psql','-X','-v','ON_ERROR_STOP=1','-c',CHECK],env)
         report = rehearse(args.payload, paths, True, billing_replay=replay)
-        report.update(rollback_probe=True, ledger_guard=True, postconditions=True)
+        report.update(alias_drift_probe=True, rollback_probe=True, ledger_guard=True, postconditions=True)
         print(json.dumps(report))
         return
     if (os.getenv('GITHUB_WORKFLOW_REF') !=
@@ -122,15 +165,16 @@ def main():
     state = psql(env, 'select '+DIGEST)
     if state == RELEASE['after']:
         psql(env, CHECK)
-        print('Player billing ledger and access checks passed. Already applied.')
+        print('Integrated Players ledger and access checks passed. Already applied.')
     elif state != RELEASE['before'] or args.operation == 'readback':
         raise ValueError('Ledger differs from expected state')
     elif args.operation == 'plan':
-        print('Player billing ledger matches baseline. Pending:', len(paths))
+        psql(env, BASE)
+        print('Integrated Players ledger matches baseline. Pending:', len(paths))
     else:
         transaction(connect_env(read_only=False), paths, psql)
         psql(env, CHECK)
-        print('Player billing transaction and readback passed.')
+        print('Integrated Players transaction and readback passed.')
 
 
 if __name__ == '__main__':
@@ -138,4 +182,4 @@ if __name__ == '__main__':
         main()
     except Exception as exc:
         # PostgreSQL diagnostics can include restored data.
-        sys.exit('Player billing check failed: ' + (str(exc) if isinstance(exc, ValueError) else type(exc).__name__))
+        sys.exit('Integrated Players check failed: ' + (str(exc) if isinstance(exc, ValueError) else type(exc).__name__))

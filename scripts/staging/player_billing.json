@@ -1,8 +1,12 @@
 {
-  "backup_run": "52182295278",
+  "backup_run": "52359673278",
   "before": "28ba3a8ad5776cc7bed494fbc9b6ec844337943cadbfe02c037f764aba983dca",
-  "after": "3047323a9889f0407f2cf0992a89398dc4b8d9287380f4c03286422e06e3db05",
+  "after": "04bc6a9181fbf44bfe904a7efad4569c2fc19e44a85722f4bf75ea3af1553995",
   "migrations": [
+    {
+      "file": "20261221153000_apex_platform_portfolio_values.sql",
+      "sha256": "35575be4acd9de3a56df4fbc39e788b1ff930a1b8fc3cd5192b0b49cefa77d77"
+    },
     {
       "file": "20261221180000_ex21_family_bill_generation.sql",
       "sha256": "e8124f442629298e5b46b4eceef733268009624e236a9429d4afd3c6b0d701e9"
@@ -10,6 +14,10 @@
     {
       "file": "20261224093000_guardian_visibility_grants.sql",
       "sha256": "dc89c2365591029061a7cf2061fd7d3b0fd4d4f08f0cc65f0e184411ca21b110"
+    },
+    {
+      "file": "20261224093500_s23_calendar_exception_indicators.sql",
+      "sha256": "62388756fab253d5e72e724c786cdc8bd740372d8e4d91de5fbc2ffa6337f1e4"
     },
     {
       "file": "20261226110000_stabilization_gateway.sql",
@@ -47,5 +55,7 @@
       "file": "20261228004500_player_billing_bulk_renew_access.sql",
       "sha256": "948a6e3e81edfbaad3621a091d6d87b89de0c383e43c5050c1b18efbafc5329c"
     }
-  ]
+  ],
+  "backup_sha256": "430f17d371974fcb6db5bb47fa42aa3bfc7c021f2c7868b3bf7f0f8b503ed845",
+  "hosted_aliases_sha256": "41b2c387c43a61e4c51d2fabba9326bcca5a9f27cc93e6bdb9aa9386ff1fe6ce"
 }
