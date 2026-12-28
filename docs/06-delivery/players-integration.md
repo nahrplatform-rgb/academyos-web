@@ -21,3 +21,13 @@ On the integrated application from `46084c22`, the production build and build re
 1. Check the eight recorded browser suites and both generated inventories listed in the [independent audit](players-independent-audit.md). Regenerate through the underlying journeys after source changes.
 2. Reconcile the exact candidate, backup and migration scope. Keep staging and production data separate.
 3. After the Owner releases a staging candidate, record its deployed revision and exercise real sign-in, cross-academy isolation, payment proof and receipt, attendance, archive and return. Record device checks and Owner acceptance separately.
+
+## Combined verification status · Hold promotion
+
+Nine of the ten checks from the independent audit passed. The eight browser evidence checks passed together after regeneration (register download, workspace transport, offline dispatch, register key, Owner next step, Owner startup, additive attendance and normal attendance). The design execution validator passed after source inventory regeneration.
+
+The remaining check is `node scripts/experience-review/build.mjs --check`. The existing package is stale. Local collection passed 21 of 22 browser journeys plus static entry. Platform commerce assigned the newly published version 3 with two program slots, then stopped at the legacy Issue invoice action. The fixture enables prepaid billing before that action, so that screen offers Manage prepaid term instead. This concerns the academy's platform subscription, separate from player fees. Keep the original review package until its replacement can be verified.
+
+Next, split historical invoice coverage from the prepaid fixture at the migration boundary. Preserve the original catalog, quota, transfer, settlement, restriction, version retention and benefit assertions in both languages. Collect platform commerce again, regenerate any other changed inputs, rebuild the review package, run its standalone browser test and repeat the freshness check. Keep the release on hold until this passes.
+
+Separate checks passed for current platform settlement and prepaid recovery (`node scripts/stabilization/test_p01.mjs` with and without `--prepaid`, English desktop). Prepaid recovery included proof upload, denial for unauthorized roles, retry, one persisted settlement, zero balance and restored registration. The platform navigation run passed six views and Back in English and Arabic at 1440 and 360 pixels, with locale workspace 404 responses observed in the fixture. These checks do not replace the complete commerce journey. Later version retention assertions after the legacy action remain unexecuted.
