@@ -385,11 +385,18 @@ try {
     assert.deepEqual(dateCellStyle,{whiteSpace:'nowrap',overflowWrap:'normal'},'statement dates stay intact and scroll inside the focused ledger');
     await payer.screenshot({path:resolve(visualDir,`current-${locale}-360-light.png`)});
     await phoneLedger.scrollIntoViewIfNeeded();
-    await phoneLedger.evaluate(el=>{el.scrollLeft=0;});
+    await phoneLedger.evaluate(el=>el.scrollTo({left:0,behavior:'instant'}));
+    await expect.poll(()=>phoneLedger.evaluate(el=>el.scrollLeft)).toBe(0);
     await payer.screenshot({path:resolve(visualDir,`current-${locale}-360-ledger-left.png`)});
-    await phoneLedger.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
-    const ledgerScrolled=await phoneLedger.evaluate(el=>({pageY:scrollY,left:el.scrollLeft}));
-    assert.ok(ledgerScrolled.pageY>0&&ledgerScrolled.left>0,JSON.stringify(ledgerScrolled));
+    // The ledger can have its own direction. RTL scrollLeft moves toward negative values.
+    await phoneLedger.evaluate(el=>{
+      const sign=getComputedStyle(el).direction==='rtl'?-1:1;
+      el.scrollTo({left:sign*el.scrollWidth,behavior:'instant'});
+    });
+    await expect.poll(()=>phoneLedger.evaluate(el=>{
+      const distance=el.scrollLeft*(getComputedStyle(el).direction==='rtl'?-1:1);
+      return scrollY>0 && distance>0 && Math.abs(el.scrollWidth-el.clientWidth-distance)<=1;
+    }),{message:'phone ledger reaches its far edge while the page remains scrolled'}).toBe(true);
     await payer.screenshot({path:resolve(visualDir,`current-${locale}-360-light-scrolled.png`)});
     const phoneDownloadPromise=payer.waitForEvent('download');
     await button(payer,'Download CSV','تنزيل CSV').click();
