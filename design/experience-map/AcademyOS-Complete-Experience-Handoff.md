@@ -1,7 +1,7 @@
 # AcademyOS experience handoff
 
-Source HEAD 4bba04dda798f910ffe151d423c97a1090771798 · working product SHA256 cd4a91181ed3960c31e627562a595f8563856ca2415ddcd4c249924e17ac2e2e
-Review capture timestamp 2026-12-28T18:19:36.252Z. Capture inputs changed since then: 0. Treat prior captures as historical until freshness checks pass.
+Source HEAD 73fb7b7914a74ffb1fb9dcac577ae6f596c41c83 · working product SHA256 45b911510fc27ee19241f6fbd2205a053c725c487f0789998828b07d83d4ad48
+Review capture timestamp 2026-12-29T00:07:12.402Z. Capture inputs changed since then: 0. Treat prior captures as historical until freshness checks pass.
 
 
 Use screen IDs for coverage. Review real journeys in checkpoint order. Return the observed gap, target composition, interactions, role constraints, failure and return paths, and verification needed. Keep recommendations separate from observed facts. No authority to change permissions or approve release. This is a text inventory. Original HTML, screenshots, account data and runtime traces are excluded. Historical source links can differ from current routes. Source candidates do not prove visibility or execution. Register notes are scoped observations from earlier reviews.
@@ -2598,15 +2598,15 @@ planning · 06 · Plan one date · Academy Owner · J09; J10 · Date → capacit
 
 program-planning · 07 · Plan a whole program atomically · Academy Owner · J09; J10 · Shared/weekday choices → preserve individual plans → review all → prepare → save all together → recovery · frames 112
 
-publication · 08 · Publish → assigned Trainer schedule → withdraw · Academy Owner / Trainer · J09; J10 · Review future planned dates → prepare/publish together → assigned schedule → own roster → withdraw before editing · frames 112
+publication · 08 · Publish → assigned Trainer schedule → withdraw · Academy Owner / Trainer · J09; J10 · Review future planned dates → prepare/publish together → assigned schedule → own roster → withdraw before editing · frames 114
 
 session-changes · 09 · Move/cancel a dated session · Academy Owner · J09 · Private future date → old/new time and reason → conflict checks → confirm → retained history / cancellation · frames 83
 
-attendance · 10 · Online attendance and Owner correction · Trainer / Academy Owner · IMP-J13-A01 · Authorized session → full roster → Present/Absent review → commit → Owner correction reason/history · frames 261
+attendance · 10 · Online attendance and Owner correction · Trainer / Academy Owner · IMP-J13-A01 · Authorized session → full roster → Present/Absent review → commit → Owner correction reason/history · frames 260
 
 guardian-training · 11 · Guardian linked-player schedule and attendance · Guardian · J13; J15 · Approved player → week/list/calendar → published session → own current attendance → access removed · frames 21
 
-corrections · 12 · Trainer requests an attendance correction · Trainer / different-account Academy Owner / Guardian · J13 · Saved mark → request/reason → Pending unchanged → Owner approve/reject → retained result/history · frames 102
+corrections · 12 · Trainer requests an attendance correction · Trainer / different-account Academy Owner / Guardian · J13 · Saved mark → request/reason → Pending unchanged → Owner approve/reject → retained result/history · frames 103
 
 qr-attendance · 13 · Player card, windows and automatic QR matching · Academy Owner / Trainer · J13; J14 · Issue/replace/revoke card → scan windows → scoped scanner → one match / choose simultaneous match → duplicate protection · frames 113
 
@@ -2616,11 +2616,11 @@ experience-projections · 15 · Role homes and dated calendars · Academy Owner 
 
 workspace-layout · 17 · Shared adaptive layout controls and scrolling · Owner / shared presentation · J01; J06; J09; J12 · Actual shell/panes with explicitly fictional long content → independent scroll → resize/hide → compact navigation → reset → responsive dialog. Structural evidence, not domain/API permission proof. · frames 285
 
-billing · 18 · Family billing to reconciled statement · Academy Owner / verified Guardian with a billing grant · J17-A01; J18-A01 · Scoped Academy Owner grant → effective fee → preview and issue → verified receipt → lost reply recovery → credit and allocation correction → Guardian statement, paginated CSV and revocation. Local synthetic roles and signed disposable data. · frames 130
+billing · 18 · Family billing to reconciled statement · Academy Owner / verified Guardian with a billing grant · J17-A01; J18-A01 · Scoped Academy Owner grant → effective fee → preview and issue → verified receipt → lost reply recovery → credit and allocation correction → Guardian statement, paginated CSV and revocation. Local synthetic roles and signed disposable data. · frames 128
 
-trainer-compensation · 19 · Staff attendance to Trainer earnings and payout · Academy Owner / assigned or substitute Trainer · IMP-J19-A01 · Verify completed session coverage → apply effective terms → prepare and approve → recover original payout → reconcile private Trainer statement and post linked correction · frames 135
+trainer-compensation · 19 · Staff attendance to Trainer earnings and payout · Academy Owner / assigned or substitute Trainer · IMP-J19-A01 · Verify completed session coverage → apply effective terms → prepare and approve → recover original payout → reconcile private Trainer statement and post linked correction · frames 126
 
-platform-commerce · Platform plan and billing · Platform Owner / Academy Owner · IMP-J04-A01; IMP-J04-A02; IMP-J04-A03 · Invite and accept → save initial academy setup → assign the fictional plan → issue invoice → recover original claim → verify settlement and restored access · frames 881
+platform-commerce · Platform plan and billing · Platform Owner / Academy Owner · IMP-J04-A01; IMP-J04-A02; IMP-J04-A03 · Invite and accept → save initial academy setup → assign the fictional plan → issue invoice → recover original claim → verify settlement and restored access · frames 885
 
 class-media · Private class photos · Academy Owner / explicitly assigned Manager · IMP-J21-A01 · Prepare synthetic photos on the device → recover the original draft → verify each depicted player's consent → publish to class staff → open → withdraw → confirm deletion and expiry · frames 23
 
@@ -4540,100 +4540,100 @@ Availability requests, coaching library, advanced analytics and new group editin
 
 - 35 10 WorkspaceHandoff
 - 58 10 JourneyWorkspace
-- 184 37 section
-- 186 15 h2
-- 188 58 form onSubmit
-- 190 17 Input onChange
-- 192 17 Input onChange
-- 195 19 Button
-- 198 17 h3
-- 202 19 Button onClick
-- 203 19 Button onClick
-- 208 78 section
-- 210 15 h2
-- 212 48 Button onClick
-- 213 15 Button onClick
-- 216 104 section
-- 217 20 h2
-- 217 230 Button onClick
-- 218 20 p
-- 218 177 Button onClick
-- 221 37 h3
-- 225 99 WorkspaceShell onNavigate
-- 245 27 UserButton
-- 246 9 WorkspacePanes
-- 247 118 h1
-- 249 11 nav
-- 250 13 Link href onClick
-- 253 13 Link href onClick
-- 258 19 div
-- 259 110 section
-- 260 11 h1
-- 264 11 Button onClick
-- 266 20 span
-- 267 40 span
-- 268 35 span
-- 269 83 section
-- 270 11 h2
-- 272 11 Button onClick
-- 274 434 Button onClick
-- 275 38 Button onClick
-- 276 37 section
-- 294 39 SignUpButton
-- 295 15 Button
-- 297 13 SignInButton
-- 298 15 Button
-- 302 94 SkeletonPage
-- 304 111 Button onClick
-- 306 13 section
-- 307 15 aside
-- 309 17 h1
-- 313 15 section
-- 316 21 h2
-- 317 50 Button onClick
-- 341 49 Link href
-- 348 21 Link href
-- 351 34 Button onClick
-- 352 17 details
-- 352 56 summary
-- 357 13 AdmissionDirectory onViewChange onReview onRetry onCancelReview onCreate onClose
-- 357 42 h1
-- 357 133 Button onClick
-- 357 408 Button onClick
-- 359 76 p
-- 361 47 section
-- 376 13 h2
-- 378 15 p
-- 379 15 Link href
-- 382 15 Button onClick
-- 410 13 section
-- 411 15 h2
-- 420 19 Link onClick href
-- 421 19 Link onClick href
-- 422 19 Link onClick href
-- 423 19 Link onClick href
-- 425 17 Button onClick
-- 426 17 Button onClick
-- 429 48 section
-- 430 15 h2
-- 434 19 Button onClick
-- 440 38 section
-- 441 15 h2
-- 442 15 form onSubmit
-- 444 17 Input onChange
-- 445 17 TimezoneSelect onChange
-- 447 19 Button
-- 448 19 Button onClick
-- 452 37 section
-- 453 15 h2
-- 454 15 form onSubmit
-- 456 17 Input onChange
-- 458 17 Input onChange
-- 460 19 Button
-- 461 19 Button onClick
-- 465 64 section
-- 466 15 h2
-- 470 15 Button onClick
+- 190 37 section
+- 192 15 h2
+- 194 58 form onSubmit
+- 196 17 Input onChange
+- 198 17 Input onChange
+- 201 19 Button
+- 204 17 h3
+- 208 19 Button onClick
+- 209 19 Button onClick
+- 214 78 section
+- 216 15 h2
+- 218 48 Button onClick
+- 219 15 Button onClick
+- 222 104 section
+- 223 20 h2
+- 223 230 Button onClick
+- 224 20 p
+- 224 177 Button onClick
+- 227 37 h3
+- 231 99 WorkspaceShell onNavigate
+- 251 27 UserButton
+- 252 9 WorkspacePanes
+- 253 118 h1
+- 255 11 nav
+- 256 13 Link href onClick
+- 259 13 Link href onClick
+- 264 19 div
+- 265 110 section
+- 266 11 h1
+- 270 11 Button onClick
+- 276 20 span
+- 277 40 span
+- 278 35 span
+- 279 83 section
+- 280 11 h2
+- 282 11 Button onClick
+- 284 434 Button onClick
+- 285 38 Button onClick
+- 286 37 section
+- 304 39 SignUpButton
+- 305 15 Button
+- 307 13 SignInButton
+- 308 15 Button
+- 312 94 SkeletonPage
+- 314 111 Button onClick
+- 316 13 section
+- 317 15 aside
+- 319 17 h1
+- 323 15 section
+- 326 21 h2
+- 327 50 Button onClick
+- 351 49 Link href
+- 358 21 Link href
+- 361 34 Button onClick
+- 362 17 details
+- 362 56 summary
+- 367 13 AdmissionDirectory onViewChange onReview onRetry onCancelReview onCreate onClose
+- 367 42 h1
+- 367 133 Button onClick
+- 367 408 Button onClick
+- 369 76 p
+- 371 47 section
+- 386 13 h2
+- 388 15 p
+- 389 15 Link href
+- 392 15 Button onClick
+- 420 13 section
+- 421 15 h2
+- 430 19 Link onClick href
+- 431 19 Link onClick href
+- 432 19 Link onClick href
+- 433 19 Link onClick href
+- 435 17 Button onClick
+- 436 17 Button onClick
+- 439 48 section
+- 440 15 h2
+- 444 19 Button onClick
+- 450 38 section
+- 451 15 h2
+- 452 15 form onSubmit
+- 454 17 Input onChange
+- 455 17 TimezoneSelect onChange
+- 457 19 Button
+- 458 19 Button onClick
+- 462 37 section
+- 463 15 h2
+- 464 15 form onSubmit
+- 466 17 Input onChange
+- 468 17 Input onChange
+- 470 19 Button
+- 471 19 Button onClick
+- 475 64 section
+- 476 15 h2
+- 480 15 Button onClick
 
 ### apps/web/src/components/owner-workspace-device.tsx
 

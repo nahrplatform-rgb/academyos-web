@@ -2,6 +2,16 @@
 
 **Applied and verified. Web promotion remains with the Owner.** All 13 migrations from `7e9c3e4b` are present on AcademyOS staging. Do not rerun apply. Main remains at `894c43bc`. The web alias remained at `b7b7d9b0` before and after the database change.
 
+## Web candidate checks
+
+[PR #37](https://github.com/nahrplatform-rgb/academyos-web/pull/37) remains under Owner control. Check the [latest revision](https://github.com/nahrplatform-rgb/academyos-web/pull/37/checks) after each push. Earlier runs stopped on the launch receipt and the EX02 fixture build.
+
+- The connected Players run (`node scripts/working-day/test_players_local.mjs`, PostgreSQL 17) passed P1–P8 locally, including normal navigation, private data and role isolation, guardian links, QR attendance, archive and restore, and English and Arabic layouts. CI runs this separately with fictional accounts.
+- EX02 uses six route adapters from `9b74c593` under `scripts/navigation/legacy` for components replaced by Apex. It still exercises Next routing, the current shared component implementations, and guarded return. It does not establish coverage of the replacement route handlers. The bilingual run passed all 12 chooser cases, including interrupted reads and retry focus, and preserved the selected session on locale change.
+- The layout probe passed 20 cases with zero temporary scroll clamps. It checks removal of the temporary minimum height directly. A neighboring column can keep desktop height unchanged. Stacked mobile content must shrink.
+- The 320 × 700 landing page now leaves room for chapter controls. The local end-to-end run passed all 18 tests. Attendance checks exercise keyboard return and retained focus during a held read. The mobile platform test can reopen a dismissed menu and retries only destination selection. The development attendance and bilingual commerce reruns passed.
+- After Owner promotion, match the deployed revision to the approved merge and perform the hosted checks below. Do not reapply the database migrations.
+
 ## Live database evidence
 
 The [fresh encrypted backup](https://github.com/nahrplatform-rgb/academyos-web/actions/runs/52405338246) completed before the write. The encrypted package matched the logged digest and both storage object checksums passed. The local PostgreSQL 17 restore passed membership isolation, changed-history rejection, rollback and the migration rehearsal. All 1,672 original rows in 144 tables matched in the rehearsal. Hosted storage recovery was not exercised.

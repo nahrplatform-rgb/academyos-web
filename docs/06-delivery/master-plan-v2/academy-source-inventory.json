@@ -1,6 +1,6 @@
 {
   "purpose": "Safe inspected-source metadata, not complete semantic reachability or runtime proof",
-  "source_anchor": "79a2868a3bcb79ac623d7c4f0c237e8930ef2fdd",
+  "source_anchor": "73fb7b7914a74ffb1fb9dcac577ae6f596c41c83",
   "anchor_rule": "Keep the inspected source base while selected file hashes are unchanged; docs commits do not fabricate a new product baseline",
   "files": [
     {
@@ -555,8 +555,8 @@
     },
     {
       "path": "apps/web/src/app/globals.css",
-      "sha256": "3f4be4e8594cae25724e927e57ea4ece3a901a1a33c410ab359ddb3c47d4fa3b",
-      "bytes": 236279
+      "sha256": "0f8c1da28b79b2fae4f1474e32e5222932a03ca53ef16591465a07f198a1a035",
+      "bytes": 236289
     },
     {
       "path": "apps/web/src/app/layout.tsx",
@@ -715,8 +715,8 @@
     },
     {
       "path": "apps/web/src/components/onboarding-workspace.tsx",
-      "sha256": "b3b2fbd167db03c1afdbfd4ab38be58e5540c52bc216b952ab73c59b2cbd11f7",
-      "bytes": 53278
+      "sha256": "aa77aeef9f56ac18b9a1c9363cda3289107e4df60fd979287487e32a1b5b2b2a",
+      "bytes": 53715
     },
     {
       "path": "apps/web/src/components/owner/OwnerApexShell.tsx",

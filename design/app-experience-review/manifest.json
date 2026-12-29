@@ -1,6 +1,6 @@
 {
-  "source": "4bba04dda798f910ffe151d423c97a1090771798",
-  "generatedAt": "2026-12-28T18:19:36.252Z",
+  "source": "73fb7b7914a74ffb1fb9dcac577ae6f596c41c83",
+  "generatedAt": "2026-12-29T00:07:12.402Z",
   "inputs": {
     "apps/web/public/brand/academy-mark.svg": "9b831635692b2e6b12b08d33e0a2afd0ceccdd84b03ca3866c3001835115e93d",
     "apps/web/public/brand/academy-sports.webp": "945e1ecff2e888e4f2d6811b1a808f8089c9ba29380058a5d7612be116f5c978",
@@ -73,7 +73,7 @@
     "apps/web/src/app/api/support/route.ts": "6f89388de5c72bf03b668b34ab488b4c4efcacaf88b4f6170d137e9046f71079",
     "apps/web/src/app/api/trainer-compensation/route.ts": "0d6d2ddd7a697a54ff2141b745d6d602d6c95197c8157e5423b4a7ac083c840b",
     "apps/web/src/app/global-error.tsx": "b330a5d869f37a7ac638357d50c1764b797828e7a034e1e8c341f6f70ce40927",
-    "apps/web/src/app/globals.css": "3f4be4e8594cae25724e927e57ea4ece3a901a1a33c410ab359ddb3c47d4fa3b",
+    "apps/web/src/app/globals.css": "0f8c1da28b79b2fae4f1474e32e5222932a03ca53ef16591465a07f198a1a035",
     "apps/web/src/app/layout.tsx": "e914e77390b8570ad78b83f94d3ca526e299c4d3c9b5fc6fbdef12a82013e202",
     "apps/web/src/app/not-found.tsx": "6cb8d050cb84ea8713010bb8581106fe1aa89117d18b52379d72d920ba4392ed",
     "apps/web/src/app/page.tsx": "c9a2c1e855fdb86224c93f3b7cf45ee26248eb3ba5da3bc33d89b8dd9ee5655f",
@@ -104,7 +104,7 @@
     "apps/web/src/components/guardian-workspace.tsx": "39a02410d55a8c9a4ecf8c29a990715269281e3878e9e60680b615fb6661f4b1",
     "apps/web/src/components/locale-context.tsx": "b19da38b40af6caf00fbb75caa9386814c488ded8ddd94349c0023945bd237cb",
     "apps/web/src/components/mrr-dashboard.tsx": "77371eb249bc5623e1477b0f5d29a7b47170b956c6a85b710cf4c0d493beb123",
-    "apps/web/src/components/onboarding-workspace.tsx": "b3b2fbd167db03c1afdbfd4ab38be58e5540c52bc216b952ab73c59b2cbd11f7",
+    "apps/web/src/components/onboarding-workspace.tsx": "aa77aeef9f56ac18b9a1c9363cda3289107e4df60fd979287487e32a1b5b2b2a",
     "apps/web/src/components/owner-navigation.ts": "1cd9f8613b80e830b357a344d7e86b58559aa6f5c3fadf13a2ed3c432367f152",
     "apps/web/src/components/owner-workspace-device.tsx": "daec761d7c217a59cddec2ecff022eb90963ca17d215a62c11bb8c0554a4fdb6",
     "apps/web/src/components/owner/OwnerApexShell.tsx": "447caf7125a86e4237d91eb846c1cbe1ea42b876e614c9e60df97e9ce2f43218",
@@ -237,7 +237,7 @@
     "scripts/appointments/directory.mjs": "76aaf88ad6e596758f1effc03f5efed344814a20d72f856a3c96605966e197eb",
     "scripts/appointments/save_followup.mjs": "24790cbff5a0368b07f2491f5fe131f9baa95e06ae4ebb258eb7a6b89118fa75",
     "scripts/attendance/save_followup.mjs": "6b019cf00ba707f8e8af16a8e49136e9c577ae799368bb52c75462fbd01d722b",
-    "scripts/attendance/test_ui.mjs": "24e55c9aef1c09cac979a5a2584ce8b98fb1100ce158eece8a5c063113546b07",
+    "scripts/attendance/test_ui.mjs": "dea444b1af0056e3062bbeb9e32122f7915fdfab095332a244b84a49365f13f7",
     "scripts/class-media/fixtures.mjs": "81285f9570b26ff4c2cb847c85a0ad58c07b7e3bf21319ec3953ba7693a51341",
     "scripts/class-media/local-db.py": "b8396dbbbc25e68fcaa3b79928d9950c78982731dcbd1fa33e70efaf62bf7e5b",
     "scripts/class-media/local-fixture.mjs": "3551ed27c2e83855e5eee037536a5f73ad319dc0fc0474b7ecd3797c41660fe5",
@@ -280,7 +280,7 @@
     "scripts/working-day/owner_fixture.mjs": "164ac8c4ab57231d53af3a2ed6de1b5a76bdda62fe9b7f970840aa4708d4244b",
     "scripts/working-day/test_family_billing_day.mjs": "319858e0e8cc75fa99bd6221700d0c7f695f66194f07b43ee9625f568e321f5a",
     "scripts/working-day/test_family_billing_generation.mjs": "ab065bd1c0047d87c4c7d169734fa521ae4eea79896de329e7ec1e17ba5abfcb",
-    "scripts/working-day/test_platform_commerce.mjs": "81ed13d439f9aab80eefa5afc308fce7f8bb7a9adffe4a3ee48eb4ae8a478bf8",
+    "scripts/working-day/test_platform_commerce.mjs": "7de52811b87333a1f7cae788d938910f823f686cb3cafaa038839f12924ca6ca",
     "scripts/working-day/test_support_connected.mjs": "4d5d1e05a8fee8b163a49a9e9647526618b4e63bfb36f3f8c708a4664b49fb90",
     "scripts/working-day/test_trainer_compensation.mjs": "1b85b01e31ad1613239807a2062efffc653003e990d8e294a9b75b304ba9e93d",
     "scripts/workspace-layout/test_ui.mjs": "4f0bce850510fed0ca5f6e34a80915dcbf0bb1a5fa30a1619fed5a4a5a865971",
@@ -305,10 +305,10 @@
     "supabase/migrations/20261218120000_apex_user_appearance_preferences.sql": "dd64f0ce1cadf952627c58045f57156c57ceee1e310fdcf58ad5cf41a6296e0a",
     "supabase/migrations/20261221180000_ex21_family_bill_generation.sql": "e8124f442629298e5b46b4eceef733268009624e236a9429d4afd3c6b0d701e9"
   },
-  "capturePackSha256": "3cccb15520efa08fe2b3bc3b9d684bd65608db568d34c7701ed905e3e36da306",
-  "htmlSha256": "d32d86cc156dfea25324e9206c4d017ea2eb34590afb2eba0e973e3484d3c7cd",
-  "frames": 3786,
-  "transitions": 4369,
+  "capturePackSha256": "f0036f0cc41f9df40f1173381f857c7cb944c3cb6ec5d5dfa4a0dadc72c13068",
+  "htmlSha256": "37faaf3d90d9b122a70bb900d23dddac126b5cf2d43b5543a8f42cf25dfbc33f",
+  "frames": 3781,
+  "transitions": 4370,
   "sourceFiles": 198,
   "sourceLiterals": 35596,
   "journeys": [
@@ -346,7 +346,7 @@
     },
     {
       "id": "publication",
-      "frames": 112
+      "frames": 114
     },
     {
       "id": "session-changes",
@@ -354,7 +354,7 @@
     },
     {
       "id": "attendance",
-      "frames": 261
+      "frames": 260
     },
     {
       "id": "guardian-training",
@@ -362,7 +362,7 @@
     },
     {
       "id": "corrections",
-      "frames": 102
+      "frames": 103
     },
     {
       "id": "qr-attendance",
@@ -382,15 +382,15 @@
     },
     {
       "id": "billing",
-      "frames": 130
+      "frames": 128
     },
     {
       "id": "trainer-compensation",
-      "frames": 135
+      "frames": 126
     },
     {
       "id": "platform-commerce",
-      "frames": 881
+      "frames": 885
     },
     {
       "id": "class-media",

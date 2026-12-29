@@ -4,6 +4,8 @@
 
 **Web promotion review** · [PR #37](https://github.com/nahrplatform-rgb/academyos-web/pull/37) combines the preserved AcademyOS and Players work. Verify [checks on the latest revision](https://github.com/nahrplatform-rgb/academyos-web/pull/37/checks) before the Owner merges. Keep auto-merge off. The staging migrations are complete. After the Owner promotes, confirm the deployed revision and verify signed-in roles and device flows before closing acceptance.
 
+**PR #37 verification update · 29 December.** The local Players P1–P8 browser run passed on the integrated app. Foundation now runs it separately from the EX02 navigation regression suite. The workspace retry keeps keyboard focus during verification and moves it to the new heading on success. See the [verification scope](../../06-delivery/integrated-staging.md#web-candidate-checks) and confirm green checks on the exact PR head before Owner action. A preview does not establish hosted role acceptance.
+
 **Pre-merge baseline.** [Independent audit](../../06-delivery/players-independent-audit.md) on application commit `9940104a` recorded the original ten gaps. The integration report above supersedes that status.
 
 **Historical report · [Players local review](../../06-delivery/players-local-review.md)** — Independent P1–P8 audit & local acceptance passed at `9d8c6c3a` (`codex/players-module-local-20261229`). Separate unpublished `OwnerPlayersApp.tsx` redesign remains uncommitted in `/Users/moamenghareeb/AcademyOS` and outside this candidate. Promotion remains exclusively with the Owner.
