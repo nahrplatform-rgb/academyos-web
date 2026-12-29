@@ -1,7 +1,7 @@
 # AcademyOS experience handoff
 
-Source HEAD 73fb7b7914a74ffb1fb9dcac577ae6f596c41c83 · working product SHA256 45b911510fc27ee19241f6fbd2205a053c725c487f0789998828b07d83d4ad48
-Review capture timestamp 2026-12-29T00:07:12.402Z. Capture inputs changed since then: 0. Treat prior captures as historical until freshness checks pass.
+Source HEAD 1b40ad0452e91b2523d8bdb36ab9392021d4bb74 · working product SHA256 45b911510fc27ee19241f6fbd2205a053c725c487f0789998828b07d83d4ad48
+Review capture timestamp 2026-12-29T00:49:35.896Z. Capture inputs changed since then: 0. Treat prior captures as historical until freshness checks pass.
 
 
 Use screen IDs for coverage. Review real journeys in checkpoint order. Return the observed gap, target composition, interactions, role constraints, failure and return paths, and verification needed. Keep recommendations separate from observed facts. No authority to change permissions or approve release. This is a text inventory. Original HTML, screenshots, account data and runtime traces are excluded. Historical source links can differ from current routes. Source candidates do not prove visibility or execution. Register notes are scoped observations from earlier reviews.
