@@ -10,6 +10,7 @@ import { useConfirmDialog } from './ui/confirm-dialog';
 import { SkeletonPage } from './ui/skeleton';
 import { Button, Input, Select } from './ui/controls';
 import { WorkspaceReadFailure, type WorkspaceCapability, type WorkspaceReadOwner } from '@/lib/workspace-read-owner';
+import GuardianPaymentProofPanel from './guardian-payment-proof-panel';
 
 type Person = {
   id: string;
@@ -17,6 +18,8 @@ type Person = {
   granted?: boolean;
   account?: boolean;
 };
+type BillingAction = 'grant' | 'assign' | 'issue' | 'receipt' | 'credit' | 'unapply';
+type BillingSection = 'fees' | 'bills' | 'receipts' | 'corrections' | 'reconcile';
 type Entry = {
   seq: string;
   id: string;
@@ -42,6 +45,49 @@ type Statement = {
   items: Entry[];
 };
 type Original = { player: string; link: string; operation: string };
+type GenerationScopeMember = { player: string; link: string; name: string; payer: string };
+type GenerationInput = { player: string; link: string };
+type GenerationIntent = {
+  operation: string;
+  month: string;
+  scope: GenerationInput[];
+  review: string;
+  run?: string;
+};
+type GenerationPreviewItem = {
+  ordinal: number;
+  player: string;
+  link: string;
+  state: 'ready' | 'blocked';
+  code: string | null;
+  amount?: number;
+  start?: string;
+  end?: string;
+  due?: string;
+  plan?: string;
+};
+type GenerationPreview = {
+  month: string;
+  review: string;
+  expected: number;
+  ready: number;
+  unresolved: number;
+  items: GenerationPreviewItem[];
+};
+type GenerationRunItem = Omit<GenerationPreviewItem, 'state'> & {
+  state: 'ready' | 'blocked' | 'retryable' | 'issued';
+  bill: string | null;
+  snapshot: GenerationPreviewItem;
+};
+type GenerationRun = {
+  id: string;
+  month: string;
+  state: 'complete' | 'partial' | 'ready' | 'needs_attention';
+  expected: number;
+  completed: number;
+  failed: number;
+  items: GenerationRunItem[];
+};
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 function minor(value: string) {
   const decimal = value
@@ -108,6 +154,30 @@ function readOriginal(key: string): Original | null {
     )
       throw Error();
     return v;
+  } catch {
+    throw new Failure('recovery');
+  }
+}
+function readGenerationIntent(key: string): GenerationIntent | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    const keys = Object.keys(value).sort().join(',');
+    if (keys !== 'month,operation,review,scope' && keys !== 'month,operation,review,run,scope') throw Error();
+    if (typeof value.operation !== 'string' || !uuid.test(value.operation) ||
+        typeof value.review !== 'string' || !/^[a-f0-9]{64}$/.test(value.review) ||
+        typeof value.month !== 'string' || !/^\d{4}-\d{2}$/.test(value.month) ||
+        !Array.isArray(value.scope) || value.scope.length < 1 || value.scope.length > 50 ||
+        (value.run !== undefined && (typeof value.run !== 'string' || !uuid.test(value.run)))) throw Error();
+    const seen = new Set<string>();
+    for (const item of value.scope) {
+      if (!item || Object.keys(item).sort().join(',') !== 'link,player' ||
+          typeof item.player !== 'string' || !uuid.test(item.player) ||
+          typeof item.link !== 'string' || !uuid.test(item.link) || seen.has(item.player.toLowerCase())) throw Error();
+      seen.add(item.player.toLowerCase());
+    }
+    return value as GenerationIntent;
   } catch {
     throw new Failure('recovery');
   }
@@ -241,6 +311,7 @@ export default function BillingWorkspace(props: {
   locale: string;
   academy: string;
   family?: boolean;
+  section?: BillingSection;
 }) {
   const serverSubject = useWorkspaceSubject();
   const { isLoaded, user } = useUser();
@@ -308,16 +379,20 @@ function Billing({
   locale,
   academy,
   family = false,
+  section = 'fees',
   subject,
 }: {
   locale: string;
   academy: string;
   family?: boolean;
+  section?: BillingSection;
   subject: string;
 }) {
   const ar = locale === 'ar',
     t = (en: string, arabic: string) => (ar ? arabic : en),
     key = `academyos:billing:${subject}:${academy}`;
+  const basePath = `/${locale}/workspace/${academy}/${family ? 'guardian/' : ''}billing`;
+  const familySelectionKey = `${key}:family-selection`;
   const capability: WorkspaceCapability = family ? 'guardian' : 'owner';
   const readOwner = useWorkspaceReadOwner(subject, academy);
   const { showToast } = useToast();
@@ -346,6 +421,13 @@ function Billing({
       plan: string;
       review: string;
     } | null>(null);
+  const [generationScope, setGenerationScope] = useState<GenerationScopeMember[]>([]);
+  const [generationPreview, setGenerationPreview] = useState<GenerationPreview | null>(null);
+  const [generationRun, setGenerationRun] = useState<GenerationRun | null>(null);
+  const [generationPending, setGenerationPending] = useState<GenerationIntent | null>(null);
+  const [generationBusy, setGenerationBusy] = useState(false);
+  const [generationError, setGenerationError] = useState('');
+  const generationStorageKey = `${key}:monthly-run`;
   const [received, setReceived] = useState(''),
     [method, setMethod] = useState<'cash' | 'bank'>('cash'),
     [reference, setReference] = useState(''),
@@ -405,6 +487,35 @@ function Billing({
       activeControllers.clear();
     };
   }, []);
+  useEffect(() => {
+    if (family) return;
+    let intent: GenerationIntent | null;
+    try {
+      intent = readGenerationIntent(generationStorageKey);
+    } catch (e) {
+      setGenerationError(e instanceof Failure ? e.code : 'recovery');
+      return;
+    }
+    if (!intent) return;
+    setGenerationPending(intent);
+    if (!intent.run) return;
+    let active = true;
+    void api<GenerationRun>(academy, { action: 'generationRun', run: intent.run })
+      .then((run) => {
+        if (!active) return;
+        setGenerationRun(run);
+        if (run.state === 'complete') {
+          sessionStorage.removeItem(generationStorageKey);
+          setGenerationPending(null);
+        } else {
+          setGenerationPending({ ...intent, run: run.id });
+        }
+      })
+      .catch((e) => {
+        if (active) setGenerationError(mapReadError(e).code);
+      });
+    return () => { active = false; };
+  }, [academy, family, generationStorageKey]);
   const clearPrivateState = useCallback(() => {
     setPeople([]);
     setPayers([]);
@@ -464,6 +575,37 @@ function Billing({
     // Initial load per mounted subject/academy/role.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [academy, family, key]);
+  useEffect(() => {
+    if (!family || people.length === 0) return;
+    try {
+      const remembered = sessionStorage.getItem(familySelectionKey);
+      if (!remembered) return;
+      if (!people.some((person) => person.id === remembered)) {
+        sessionStorage.removeItem(familySelectionKey);
+        if (link === remembered) {
+          setLink('');
+          setLedger(null);
+        }
+        return;
+      }
+      if (!link) setLink(remembered);
+    } catch {
+      // Selection continuity is optional; current server authorization remains authoritative.
+    }
+  }, [family, familySelectionKey, link, people]);
+  const selectFamilyChild = (value: string) => {
+    setLink(value);
+    if (!family) return;
+    try {
+      if (value && people.some((person) => person.id === value)) {
+        sessionStorage.setItem(familySelectionKey, value);
+      } else {
+        sessionStorage.removeItem(familySelectionKey);
+      }
+    } catch {
+      // Failure to remember a selection must not block the statement or weaken access checks.
+    }
+  };
   useEffect(() => {
     setPayers([]);
     setLink('');
@@ -593,7 +735,7 @@ function Billing({
     if (!family || !link) return;
     return listenForVisibleResume(() => resumeRefresh());
   }, [family, link]);
-  async function mutate(action: string, fields: Record<string, unknown>) {
+  async function mutate(action: BillingAction, fields: Record<string, unknown>) {
     if (busy || pending || !player || !link) return;
     const original = { player, link, operation: crypto.randomUUID() };
     try {
@@ -636,7 +778,20 @@ function Billing({
     sessionStorage.removeItem(key);
     setPending(null);
     readOwner.invalidatePath('/api/billing');
-    showToast(t('Changes saved.', 'تم حفظ التغييرات.'), 'success');
+    const confirmation = action === 'grant'
+      ? fields.enabled === true
+        ? t('Billing access enabled.', 'تم تفعيل صلاحية الفواتير.')
+        : t('Billing access revoked.', 'أُلغيت صلاحية الفواتير.')
+      : action === 'assign'
+        ? t('Monthly fee assigned.', 'تم تعيين الرسوم الشهرية.')
+        : action === 'issue'
+          ? t('Family invoice issued.', 'تم إصدار فاتورة الأسرة.')
+          : action === 'receipt'
+            ? t('Receipt recorded.', 'تم تسجيل الإيصال.')
+            : action === 'credit'
+              ? t('Credit applied.', 'تم تطبيق الرصيد.')
+              : t('Receipt allocation reversed.', 'تم إلغاء تخصيص الإيصال.');
+    showToast(confirmation, 'success', { replaceGroup: 'billing-confirmation' });
     setPreview(null);
     setReviewReceipt(false);
     if (action === 'receipt') {
@@ -700,6 +855,128 @@ function Billing({
       setError(mapped.code);
     } finally {
       setBusy(false);
+    }
+  }
+  function addGenerationMember() {
+    if (!player || !link || generationScope.some((item) => item.player === player)) return;
+    const person = people.find((item) => item.id === player);
+    const payer = payers.find((item) => item.id === link);
+    setGenerationScope((current) => [...current, {
+      player,
+      link,
+      name: person?.name ?? t('Selected child', 'الطفل المحدد'),
+      payer: payer?.name ?? t('Selected payer', 'الدافع المحدد'),
+    }]);
+    setGenerationPreview(null);
+    setGenerationRun(null);
+    setGenerationError('');
+  }
+  async function reviewGeneration() {
+    if (!month || generationScope.length === 0 || busy || generationBusy || pending || generationPending) return;
+    setGenerationBusy(true);
+    setGenerationError('');
+    try {
+      const result = await api<GenerationPreview>(academy, {
+        action: 'generationPreview', month,
+        scope: generationScope.map(({ player: selectedPlayer, link: selectedLink }) => ({ player: selectedPlayer, link: selectedLink })),
+      });
+      setGenerationPreview(result);
+      setGenerationRun(null);
+    } catch (e) {
+      setGenerationError(mapReadError(e).code);
+    } finally {
+      setGenerationBusy(false);
+    }
+  }
+  async function freezeGeneration(intent?: GenerationIntent) {
+    if (busy || generationBusy || pending) return;
+    const original = intent ?? (generationPreview ? {
+      operation: crypto.randomUUID(),
+      month: generationPreview.month,
+      scope: generationScope.map(({ player: selectedPlayer, link: selectedLink }) => ({ player: selectedPlayer, link: selectedLink })),
+      review: generationPreview.review,
+    } : null);
+    if (!original) return;
+    try {
+      sessionStorage.setItem(generationStorageKey, JSON.stringify(original));
+      if (sessionStorage.getItem(generationStorageKey) !== JSON.stringify(original)) throw Error();
+    } catch {
+      setGenerationError('storage');
+      return;
+    }
+    setGenerationPending(original);
+    setGenerationBusy(true);
+    setGenerationError('');
+    try {
+      const run = await api<GenerationRun>(academy, {
+        action: 'generationStart', month: original.month, scope: original.scope,
+        review: original.review, operation: original.operation,
+      });
+      const saved = { ...original, run: run.id };
+      setGenerationRun(run);
+      setGenerationPending(saved);
+      try {
+        sessionStorage.setItem(generationStorageKey, JSON.stringify(saved));
+      } catch {
+        setGenerationError('storage');
+      }
+    } catch (e) {
+      const code = mapReadError(e).code;
+      setGenerationError(code);
+      if (['sign_in_required', 'denied', 'invalid', 'conflict', 'review_required'].includes(code)) {
+        sessionStorage.removeItem(generationStorageKey);
+        setGenerationPending(null);
+        if (code === 'review_required') setGenerationPreview(null);
+      }
+    } finally {
+      setGenerationBusy(false);
+    }
+  }
+  async function recoverGeneration() {
+    if (!generationPending || generationBusy || busy) return;
+    if (generationPending.run) {
+      setGenerationBusy(true);
+      setGenerationError('');
+      try {
+        const run = await api<GenerationRun>(academy, { action: 'generationRun', run: generationPending.run });
+        setGenerationRun(run);
+        if (run.state === 'complete') {
+          sessionStorage.removeItem(generationStorageKey);
+          setGenerationPending(null);
+        } else {
+          setGenerationPending({ ...generationPending, run: run.id });
+        }
+      } catch (e) {
+        setGenerationError(mapReadError(e).code);
+      } finally {
+        setGenerationBusy(false);
+      }
+      return;
+    }
+    await freezeGeneration(generationPending);
+  }
+  async function processGeneration(runId: string) {
+    if (generationBusy || busy || pending) return;
+    setGenerationBusy(true);
+    setGenerationError('');
+    try {
+      const run = await api<GenerationRun>(academy, { action: 'generationProcess', run: runId });
+      setGenerationRun(run);
+      const intent = readGenerationIntent(generationStorageKey);
+      if (run.state === 'complete') {
+        sessionStorage.removeItem(generationStorageKey);
+        setGenerationPending(null);
+      } else if (intent) {
+        const saved = { ...intent, run: run.id };
+        sessionStorage.setItem(generationStorageKey, JSON.stringify(saved));
+        setGenerationPending(saved);
+      }
+      readOwner.invalidatePath('/api/billing');
+      if (link) await refresh(link, player, true);
+    } catch (e) {
+      setGenerationError(mapReadError(e).code);
+    } finally {
+      setGenerationBusy(false);
     }
   }
   const balances = new Map<string, number>();
@@ -972,7 +1249,7 @@ function Billing({
                     type="button"
                     className={link === p.id ? 'tab active' : 'tab'}
                     aria-pressed={link === p.id}
-                    onClick={() => setLink(p.id)}
+                    onClick={() => selectFamilyChild(p.id)}
                   >
                     {p.name}
                   </button>
@@ -981,7 +1258,7 @@ function Billing({
             ) : (
               label(
                 t('Child', 'الطفل'),
-                <Select value={link} onChange={(e) => setLink(e.target.value)}>
+                <Select value={link} onChange={(e) => selectFamilyChild(e.target.value)}>
                   <option value="">{t('Select a child', 'اختر طفلاً')}</option>
                   {people.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -1036,9 +1313,196 @@ function Billing({
             </div>
           )}
         </section>
+        {!family && (
+          <nav className="apex-tabs" aria-label={t('Billing tasks', 'مهام الفوترة')}>
+            {([
+              ['fees', t('Fee plans', 'خطط الرسوم')],
+              ['bills', t('Bill generation', 'إصدار الفواتير')],
+              ['receipts', t('Receipts', 'الإيصالات')],
+              ['corrections', t('Corrections', 'التصحيحات')],
+              ['reconcile', t('Reconcile', 'التسوية')],
+            ] as const).map(([id, label]) => (
+              <Link
+                key={id}
+                href={`${basePath}?section=${id}`}
+                className={section === id ? 'tab active' : 'tab'}
+                aria-current={section === id ? 'page' : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {!family && section === 'bills' && (
+          <section className="apex-planning-card" aria-labelledby="billing-generation-title">
+            <div>
+              <span className="apex-role-badge">{t('Monthly billing', 'الفوترة الشهرية')}</span>
+              <h2 id="billing-generation-title">{t('Bill generation review', 'مراجعة إصدار الفواتير')}</h2>
+              <p>{t(
+                'Choose each child and verified payer above. Review the exact period and amounts before freezing the run.',
+                'اختر كل طفل والدافع المتحقق منه أعلاه. راجع الفترة والمبالغ قبل تثبيت الدفعة.',
+              )}</p>
+            </div>
+            {label(
+              t('Month', 'الشهر'),
+              <Input
+                type="month"
+                value={month}
+                disabled={generationBusy || !!generationPending}
+                onChange={(e) => {
+                  setMonth(e.target.value);
+                  setPreview(null);
+                  setGenerationPreview(null);
+                  setGenerationRun(null);
+                }}
+              />,
+            )}
+            <div className="journey-actions">
+              <Button
+                disabled={busy || generationBusy || !!pending || !!generationPending || !player || !link || generationScope.length >= 50 || generationScope.some((item) => item.player === player)}
+                onClick={addGenerationMember}
+              >
+                {t('Add selected child', 'إضافة الطفل المحدد')}
+              </Button>
+              <Button
+                variant="primary"
+                disabled={busy || generationBusy || !!pending || !!generationPending || !month || generationScope.length === 0}
+                onClick={() => void reviewGeneration()}
+              >
+                {t('Review monthly run', 'مراجعة الدفعة الشهرية')}
+              </Button>
+            </div>
+            {generationScope.length > 0 && (
+              <ul className="apex-checklist" aria-label={t('Selected billing scope', 'نطاق الفوترة المحدد')}>
+                {generationScope.map((member) => (
+                  <li className="apex-checklist-row" key={member.player}>
+                    <span><strong>{member.name}</strong><br /><small>{member.payer}</small></span>
+                    <Button
+                      size="small"
+                      disabled={generationBusy || !!generationPending}
+                      onClick={() => {
+                        setGenerationScope((current) => current.filter((item) => item.player !== member.player));
+                        setGenerationPreview(null);
+                        setGenerationRun(null);
+                      }}
+                    >
+                      {t('Remove', 'إزالة')}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {generationPreview && (
+              <div className="apex-focus-card" role="region" aria-label={t('Reviewed bill run', 'دفعة الفواتير التي تمت مراجعتها')}>
+                <h3>{t('Review for', 'مراجعة شهر')} {generationPreview.month}</h3>
+                <p>{t('Ready', 'جاهزة')}: {generationPreview.ready} · {t('Needs attention', 'تحتاج إلى معالجة')}: {generationPreview.unresolved}</p>
+                <ul className="apex-checklist">
+                  {generationPreview.items.map((item) => {
+                    const member = generationScope.find((row) => row.player === item.player);
+                    return (
+                      <li className="apex-checklist-row" key={item.player}>
+                        <span>
+                          <strong>{member?.name ?? item.player}</strong>
+                          <br />
+                          <small>{item.state === 'ready'
+                            ? `${item.start} – ${item.end} · ${t('Due', 'الاستحقاق')} ${item.due} · ${money(item.amount ?? 0)}`
+                            : item.code === 'already_issued'
+                              ? t('An invoice already exists for this period.', 'توجد فاتورة لهذا الشهر بالفعل.')
+                              : item.code === 'fee_unavailable'
+                                ? t('No active fee plan covers this period.', 'لا توجد خطة رسوم سارية لهذه الفترة.')
+                                : t('Payer access needs attention.', 'تحتاج صلاحية الدافع إلى معالجة.')}</small>
+                        </span>
+                        <span className={`badge ${item.state === 'ready' ? 'green' : 'amber'}`}>
+                          {item.state === 'ready' ? t('Ready', 'جاهزة') : t('Review', 'مراجعة')}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="journey-actions">
+                  <Button
+                    variant="primary"
+                    disabled={generationBusy || !!pending || !!generationPending}
+                    onClick={() => void freezeGeneration()}
+                  >
+                    {t('Freeze reviewed run', 'تثبيت الدفعة التي تمت مراجعتها')}
+                  </Button>
+                </div>
+              </div>
+            )}
+            {generationPending && !generationRun && (
+              <div role="status" className="apex-recovery-panel">
+                <p>{t('Saved request:', 'الطلب المحفوظ:')} {generationPending.month} · {generationPending.scope.length} {t('children', 'أطفال')}</p>
+                <p>{generationPending.run
+                  ? t('A bill run may already be saved. Check that same run before retrying.', 'قد تكون الدفعة محفوظة. تحقق من الدفعة نفسها قبل إعادة المحاولة.')
+                  : t('The original bill-run result is unknown. Check the same operation before starting another.', 'نتيجة دفعة الفواتير الأصلية غير معروفة. تحقق من العملية نفسها قبل بدء دفعة أخرى.')}</p>
+                <Button disabled={generationBusy || busy} onClick={() => void recoverGeneration()}>
+                  {t('Check original bill run', 'تحقق من دفعة الفواتير الأصلية')}
+                </Button>
+              </div>
+            )}
+            {generationRun && (
+              <div className="apex-focus-card" role="region" aria-label={t('Bill run status', 'حالة دفعة الفواتير')}>
+                <h3>{t('Run status', 'حالة الدفعة')}: {generationRun.state === 'complete'
+                  ? t('Complete', 'مكتملة')
+                  : generationRun.state === 'partial'
+                    ? t('Partial', 'جزئية')
+                    : generationRun.state === 'ready'
+                      ? t('Ready to issue', 'جاهزة للإصدار')
+                      : t('Needs attention', 'تحتاج إلى معالجة')}</h3>
+                <p>{generationRun.month} · {t('Issued', 'صدرت')}: {generationRun.completed} / {generationRun.expected} · {t('Remaining', 'المتبقية')}: {generationRun.failed}</p>
+                <ul className="apex-checklist">
+                  {generationRun.items.map((item) => {
+                    const member = generationScope.find((row) => row.player === item.player);
+                    const memberName = member?.name ?? people.find((row) => row.id === item.player)?.name ?? t('Selected child', 'الطفل المحدد');
+                    const detail = item.state === 'issued'
+                      ? t('Invoice issued', 'صدرت الفاتورة')
+                      : item.code === 'access_changed'
+                        ? t('Payer access changed. Restore it, then resume this run.', 'تغيرت صلاحية الدافع. أعد تفعيلها ثم استأنف الدفعة نفسها.')
+                        : item.code === 'already_issued'
+                          ? t('An invoice exists. Check the statement before a new run.', 'توجد فاتورة. تحقق من الكشف قبل بدء دفعة جديدة.')
+                          : item.code === 'fee_unavailable'
+                            ? t('No fee plan covers this period. Correct it and review a new run.', 'لا توجد خطة رسوم لهذه الفترة. صححها وراجع دفعة جديدة.')
+                            : item.code === 'payer_unavailable'
+                              ? t('The selected payer is unavailable. Review the payer access.', 'الدافع المحدد غير متاح. راجع صلاحية الدافع.')
+                              : t('This item needs review before it can be issued.', 'يحتاج هذا البند إلى مراجعة قبل إصداره.');
+                    return (
+                      <li className="apex-checklist-row" key={item.player}>
+                        <span><strong>{memberName}</strong><br /><small>{detail}</small></span>
+                        <span className={`badge ${item.state === 'issued' ? 'green' : 'amber'}`}>
+                          {item.state === 'issued' ? t('Issued', 'صدرت') : t('Open', 'مفتوح')}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="journey-actions">
+                  <Button disabled={generationBusy || busy} onClick={() => void processGeneration(generationRun.id)}>
+                    {generationRun.state === 'ready'
+                      ? t('Issue reviewed bills', 'إصدار الفواتير التي تمت مراجعتها')
+                      : generationRun.failed > 0
+                        ? t('Resume this exact run', 'استئناف الدفعة نفسها')
+                        : t('Verify run status', 'التحقق من حالة الدفعة')}
+                  </Button>
+                  <Button disabled={generationBusy || busy} onClick={() => void recoverGeneration()}>
+                    {t('Refresh status', 'تحديث الحالة')}
+                  </Button>
+                </div>
+              </div>
+            )}
+            {generationError && (
+              <div role="alert" className="apex-recovery-panel">
+                <p>{message(generationError)}</p>
+                {generationError === 'sign_in_required' && (
+                  <Link className="button primary" href={`/${locale}/sign-in`}>{t('Sign in', 'تسجيل الدخول')}</Link>
+                )}
+              </div>
+            )}
+          </section>
+        )}
         {!family && link && (
           <div className="apex-finance-grid">
-            <section className="apex-focus-card">
+            {section === 'fees' && <section className="apex-focus-card">
               <span className="apex-role-badge">
                 {selectedPayer?.granted
                   ? t('Billing access enabled', 'صلاحية الفواتير مفعّلة')
@@ -1076,8 +1540,8 @@ function Billing({
                     : t('Enable billing access', 'تفعيل صلاحية الفواتير')}
                 </Button>
               </div>
-            </section>
-            <section className="apex-planning-card">
+            </section>}
+            {section === 'fees' && <section className="apex-planning-card">
               <h2>{t('Assign monthly fee', 'تعيين الرسوم الشهرية')}</h2>
               {label(
                 t('Effective from', 'ساري من'),
@@ -1123,20 +1587,12 @@ function Billing({
                   {t('Assign fee', 'تعيين الرسوم')}
                 </Button>
               </div>
-            </section>
-            <section className="apex-planning-card">
-              <h2>{t('Issue monthly bill', 'إصدار فاتورة شهرية')}</h2>
-              {label(
-                t('Month', 'الشهر'),
-                <Input
-                  type="month"
-                  value={month}
-                  onChange={(e) => {
-                    setMonth(e.target.value);
-                    setPreview(null);
-                  }}
-                />,
-              )}
+            </section>}
+            {section === 'bills' && <section className="apex-planning-card">
+              <h2>{t('Issue one bill', 'إصدار فاتورة واحدة')}</h2>
+              <p>{month
+                ? t(`Selected period: ${month}`, `الفترة المحددة: ${month}`)
+                : t('Choose a month in Bill generation review above.', 'اختر الشهر في مراجعة إصدار الفواتير أعلاه.')}</p>
               <div className="journey-actions">
                 <Button
                   disabled={busy || !!pending || !month}
@@ -1185,8 +1641,8 @@ function Billing({
                   </div>
                 </div>
               )}
-            </section>
-            <section className="apex-planning-card">
+            </section>}
+            {section === 'receipts' && <section className="apex-planning-card">
               <h2>{t('Record verified receipt', 'تسجيل إيصال متحقق منه')}</h2>
               {label(
                 t('Date received', 'تاريخ الاستلام'),
@@ -1396,8 +1852,8 @@ function Billing({
                   </div>
                 </div>
               )}
-            </section>
-            <section className="apex-planning-card">
+            </section>}
+            {section === 'corrections' && <section className="apex-planning-card">
               <h2>{t('Credit or unapply', 'رصيد دائن أو إلغاء توزيع')}</h2>
               {label(
                 t('Amount', 'المبلغ'),
@@ -1494,10 +1950,10 @@ function Billing({
                   </div>
                 </div>
               </div>
-            </section>
+            </section>}
           </div>
         )}
-        {ledger && (
+        {ledger && (family || section === 'reconcile') && (
           <section className="apex-ledger-card">
             <div className="apex-money-hero">
               <div className="apex-money-hero-head">
@@ -1544,8 +2000,19 @@ function Billing({
                 </div>
               </div>
             </div>
-            <div className="apex-ledger-scroll">
-              <table className="apex-ledger-table">
+            <div
+              className="apex-ledger-scroll"
+              role="region"
+              aria-label={t('Statement entries', 'سجلات الكشف')}
+              tabIndex={0}
+            >
+              <table
+                className={
+                  family
+                    ? 'apex-ledger-table apex-ledger-table-family'
+                    : 'apex-ledger-table'
+                }
+              >
                 <thead>
                   <tr>
                     {[
@@ -1601,6 +2068,16 @@ function Billing({
               </table>
             </div>
           </section>
+        )}
+        {family && (
+          <GuardianPaymentProofPanel
+            key={link}
+            subject={subject}
+            locale={locale}
+            academy={academy}
+            playerId={ledger?.player}
+            linkId={link || undefined}
+          />
         )}
           </>
         )}

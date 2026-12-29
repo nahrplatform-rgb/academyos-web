@@ -1,0 +1,178 @@
+{
+  "status": "passed",
+  "route": "/{locale}/sign-in",
+  "allowedOrigins": [
+    "http://localhost:3000",
+    "https://immune-grizzly-7875.clerk.accounts.dev"
+  ],
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "height": 900,
+      "direction": "ltr",
+      "providerEmailLabel": "Email address",
+      "providerEmailPlaceholder": "Enter your email address",
+      "continueLabel": "Continue",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": "not checked at desktop",
+      "returnHref": "/en",
+      "returnedToOverview": true,
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "height": 844,
+      "direction": "ltr",
+      "providerEmailLabel": "Email address",
+      "providerEmailPlaceholder": "Enter your email address",
+      "continueLabel": "Continue",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": true,
+      "returnHref": "/en",
+      "returnedToOverview": true,
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "height": 900,
+      "direction": "rtl",
+      "providerEmailLabel": "العنوان الإلكتروني",
+      "providerEmailPlaceholder": "أدخل عنوان بريدك الإلكتروني",
+      "continueLabel": "متابعة",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": "not checked at desktop",
+      "returnHref": "/ar",
+      "returnedToOverview": true,
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "height": 844,
+      "direction": "rtl",
+      "providerEmailLabel": "العنوان الإلكتروني",
+      "providerEmailPlaceholder": "أدخل عنوان بريدك الإلكتروني",
+      "continueLabel": "متابعة",
+      "darkContrast": [
+        {
+          "name": "heading",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "subtitle",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 7.17
+        },
+        {
+          "name": "field label",
+          "foreground": "rgb(237, 240, 247)",
+          "background": "rgb(40, 46, 61)",
+          "contrast": 11.89
+        },
+        {
+          "name": "input placeholder",
+          "foreground": "rgb(179, 189, 207)",
+          "background": "rgb(31, 36, 48)",
+          "contrast": 8.2
+        }
+      ],
+      "providerPasswordStep": "not reached; no identity submitted",
+      "signUpUnobscuredAfterScroll": true,
+      "returnHref": "/ar",
+      "returnedToOverview": true,
+      "noCredentialsEntered": true,
+      "noFormSubmitted": true
+    }
+  ],
+  "blockedNonGetRequests": 4,
+  "blockedExternalGetOrigins": [],
+  "noCredentialsEntered": true,
+  "noFormSubmitted": true
+}

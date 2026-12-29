@@ -1,0 +1,69 @@
+screen_id,chapter,primary_pattern,related_workflows
+S01,shared,XP22,W24
+S02,shared,XP22,W02 W07 W10 W24
+S03,shared,XP01,W02 W24
+S04,shared,XP23,W24
+S05,shared,XP04,W25
+S06,platform,XP02,W05
+S07,platform,XP07,W03 W05 W06
+S08,platform,XP18,W03 W06
+S09,platform,XP15,W04 W05
+S10,platform,XP19,
+S11,academy,XP03,
+S12,academy,XP03,W24
+S13,academy,XP08,W02
+S14,academy,XP23,
+S15,academy,XP23,
+S16,academy,XP05,W09
+S17,academy,XP07,W09 W12
+S18,academy,XP08,W09
+S19,family,XP21,W10 W11 W24
+S20,academy,XP05,W07 W08 W23 W24
+S21,academy,XP08,W07 W24
+S22,academy,XP05,W12 W13
+S23,academy,XP09,W13 W14 W15
+S24,academy,XP10,W08 W13 W14 W15 W16 W23
+S25,academy,XP15,W13 W14 W15
+S26,academy,XP05,W08 W12 W16
+S27,trainer,XP03,W08 W12 W13 W14 W15 W16 W18
+S28,trainer,XP11,W16 W17
+S29,academy,XP15,W17
+S30,shared,XP24,W16 W17
+S31,trainer,XP12,W18 W19
+S32,family,XP12,W11 W18 W19
+S33,family,XP21,W24
+S34,academy,XP05,
+S35,shared,XP07,W25
+S36,academy,XP08,W20
+S37,academy,XP15,W20
+S38,family,XP14,W20 W21 W22
+S39,academy,XP14,W21 W22
+S40,academy,XP15,W21 W22
+S41,academy,XP13,W22
+S42,academy,XP16,W23
+S43,academy,XP16,W23
+S44,trainer,XP16,W23
+S45,academy,XP17,W03 W04 W05 W06
+S46,family,XP21,W10 W11 W12 W13 W14 W15 W16 W17 W19 W20 W24
+S47,family,XP21,W19 W24
+S48,academy,XP13,W24
+S49,family,XP23,W11 W19 W24
+S50,shared,XP24,W25
+S51,platform,XP19,
+S52,platform,XP19,
+S53,platform,XP19,
+S54,platform,XP19,
+S55,platform,XP19,
+S56,platform,XP19,
+S57,platform,XP19,
+S58,platform,XP19,
+S59,platform,XP15,W01
+S60,platform,XP05,W01
+S61,platform,XP08,W01
+S62,platform,XP22,W02
+S63,shared,XP22,W24
+S64,shared,XP01,W24
+S65,shared,XP08,W25
+S66,academy,XP08,W09
+S67,platform,XP15,W24
+S68,shared,XP20,

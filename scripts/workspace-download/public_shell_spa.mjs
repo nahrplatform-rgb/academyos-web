@@ -13,8 +13,8 @@ export async function checkPublicShellSpa({root,browser,pass}) {
 const worker=await readFile(resolve(root,'apps/web/public/prepared-workspace-worker.js'));
 const bundle=(await build({stdin:{contents:"import {prepareWorkspaceShell} from './apps/web/src/lib/workspace-public-shell.ts'; window.prepareWorkspaceShell=prepareWorkspaceShell;",resolveDir:root},bundle:true,platform:'browser',format:'iife',write:false})).outputFiles[0].text;
 const academy=randomUUID(), players=`/en/workspace/${academy}/players`;
-const js='/_next/static/fictional.js', css='/_next/static/fictional.css';
-let connected=true, publicShellRequests=0;
+const js='/_next/static/fictional.js', css='/_next/static/fictional.css', mark='/brand/academy-mark.svg';
+let connected=true, publicShellRequests=0, badMarkMime=false, shellRevision=0;
 const server=createServer((req,res)=>{
   if(!connected){req.socket.destroy();return;}
   const path=new URL(req.url,'http://localhost').pathname;
@@ -22,9 +22,10 @@ const server=createServer((req,res)=>{
   if(path==='/prepared-workspace-worker.js')return reply(worker,'application/javascript');
   if(path==='/diagnostic-worker.js')return reply(`self.addEventListener('message',e=>e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>e.ports[0].postMessage(cs.map(c=>c.url)))));`,'application/javascript');
   if(path==='/adapter.js')return reply(bundle,'application/javascript');
-  if(path==='/prepared-workspace'){publicShellRequests++;return reply(`<!doctype html><link rel="stylesheet" href="${css}"><div id="academyos-public-workspace-shell"></div><script src="${js}"></script>`,'text/html',{'x-academyos-public-shell':'workspace-v1'});}
+  if(path==='/prepared-workspace'){publicShellRequests++;return reply(`<!doctype html><link rel="stylesheet" href="${css}"><div id="academyos-public-workspace-shell"><img src="/unapproved.png"></div><script src="${js}"></script>${'<!--revision-'+shellRevision+'-->'}`,'text/html',{'x-academyos-public-shell':'workspace-v1'});}
   if(path===js)return reply('window.fictionalPublicAsset=true;','application/javascript');
   if(path===css)return reply('body { color: black; }','text/css');
+  if(path===mark)return reply('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0 0h1v1H0z"/></svg>',badMarkMime?'text/plain':'image/svg+xml');
   if(path==='/en/sign-in'||path===players)return reply('<!doctype html><script src="/adapter.js"></script>','text/html');
   res.writeHead(404).end();
 });
@@ -61,9 +62,10 @@ try {
     return {result,pointer};
   });
   assert.ok(entries.pointer?.current);
-  assert.deepEqual(entries.result[entries.pointer.current],[css,js,'/prepared-workspace'].sort());
+  assert.deepEqual(entries.result[entries.pointer.current],[css,js,mark,'/prepared-workspace'].sort());
+  assert.ok(!Object.values(entries.result).flat().includes('/unapproved.png'),'arbitrary images must not enter the public cache');
   assert.ok(Object.values(entries.result).flat().every(p=>!p.startsWith('/api/')&&!p.includes('/workspace/')));
-  pass('SPA preparation caches only public shell and assets');
+  pass('SPA preparation caches only public shell, checked assets and the exact required brand mark');
   // All invalid messages must be silently ignored, leaving the pointer unchanged.
   const invalid=[{type:'prepare-workspace-public-shell',route:'https://example.invalid'+players},
     {type:'prepare-workspace-public-shell',route:'//example.invalid'+players},
@@ -100,12 +102,25 @@ try {
   });
   assert.equal(legacyReply,'ready');await legacy.close();
   pass('Malformed and unsupported messages ignored; legacy normal route accepted');
+  shellRevision++;badMarkMime=true;
+  const wrongMime=await page.evaluate(async()=>{try{await window.prepareWorkspaceShell();return 'ready';}catch{return 'unavailable';}});
+  assert.equal(wrongMime,'unavailable','unexpected SVG content type must prevent replacing the existing public cache');
+  const afterWrongMime=await page.evaluate(async()=>{
+    const names=await caches.keys(),result={};
+    for(const name of names)result[name]=(await(await caches.open(name)).keys()).map(r=>new URL(r.url).pathname).sort();
+    const index=await caches.open('academyos-workspace-public-v1:index');
+    const pointer=await(await index.match('/prepared-workspace/cache-pointer'))?.json();
+    return {result,pointer};
+  });
+  assert.deepEqual(afterWrongMime,entries,'a failed SVG MIME check must retain the prior usable public cache');
+  pass('Wrong SVG content type is refused while the previous public cache remains intact');
   connected=false;await context.setOffline(true);
-  const assets=await page.evaluate(async paths=>Promise.all(paths.map(async path=>{const response=await fetch(path);return {status:response.status,body:await response.text()};})),[js,css]);
-  assert.ok(assets.every(a=>a.status===200));
+  const assets=await page.evaluate(async paths=>Promise.all(paths.map(async path=>{try{const response=await fetch(path);return {path,status:response.status,body:await response.text(),type:response.headers.get('content-type')};}catch{return {path,status:0,body:'',type:null};}})),[js,css,mark,'/unapproved.png']);
+  assert.ok(assets.slice(0,3).every(a=>a.status===200));assert.equal(assets[3].status,0);
   assert.match(assets[0].body,/fictionalPublicAsset/);assert.match(assets[1].body,/color: black/);
-  pass('Public assets available offline to the SPA document');
-  return {spaClientUrlRetained:true,publicEntries:entries.result[entries.pointer.current].length,invalidMessages:invalid.length,offlineAssets:assets.length,legacyNormalRoute:true};
+  assert.match(assets[2].body,/<svg\b/);assert.equal(assets[2].type,'image/svg+xml');
+  pass('Exact public mark, CSS and JS are available offline while another image is not cached');
+  return {spaClientUrlRetained:true,publicEntries:entries.result[entries.pointer.current].length,invalidMessages:invalid.length,offlineAssets:3,unapprovedImageNotCached:true,legacyNormalRoute:true};
 } finally {
   await context.close();await new Promise(ok=>server.close(ok));
 }

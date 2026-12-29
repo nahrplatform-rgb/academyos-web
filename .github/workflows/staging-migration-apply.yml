@@ -2,6 +2,12 @@ name: Guarded staging migration apply
 on:
   workflow_dispatch:
     inputs:
+      release:
+        description: 'Choose the reviewed migration set'
+        type: choice
+        required: true
+        default: appearance
+        options: [appearance, integrated-players]
       operation:
         description: 'Read-only preflight, exact reviewed-migration transaction, or signed functional readback'
         required: true
@@ -35,7 +41,12 @@ jobs:
           BACKUP_DATABASE_PASSWORD: ${{ secrets.BACKUP_DATABASE_PASSWORD }}
         run: |
           export PATH="/usr/lib/postgresql/17/bin:$PATH"
-          if [ "${{ inputs.operation }}" = "readback" ]; then
+          if [ "${{ inputs.release }}" = "integrated-players" ]; then
+            python3 scripts/staging/player_billing.py "${{ inputs.operation }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ inputs.release }}" != "appearance" ]; then
+            echo "Unknown staging release" >&2
+            exit 1
+          elif [ "${{ inputs.operation }}" = "readback" ]; then
             python3 scripts/staging/signed_readback.py | tee -a "$GITHUB_STEP_SUMMARY"
           else
             python3 scripts/staging/apply_capacity_migration.py "${{ inputs.operation }}" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "runtime": {
+    "node": "v24.14.0",
+    "browser": "156.0.8078.4",
+    "platform": "darwin"
+  },
+  "hashes": {
+    "scripts/working-day/test_owner_full_working_day.mjs": "16a8a2ba85ce553453638acc7f4c791385ba6eb4f733f60fb55e3f2ea82ea83c",
+    "scripts/working-day/owner_day_return.mjs": "81dd6577bfdd339a0116cc7f09bb9d8ae705ea993a7f1d6685b98fca4c6f4a5c",
+    "scripts/working-day/owner_fixture.mjs": "a515ea8c6066e3a1b1a3c95d00adf36bf520460ea08c6bb65028372ed0c348f7",
+    "scripts/working-day/owner_db.py": "ff9b4bdd400a92ec1c6e131db9b1bfb1159d8d72072afa13214f2015b8105d4e",
+    "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "cdbf69a94274e952f661764af7f68b14db01a8e84f58058e95e2a41da169a501",
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
+    "apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx": "996a2c5b6b19600ac0500b8718f50fc658a337571278c08e8aefaac579906ef4",
+    "apps/web/src/lib/owner-session-navigation.ts": "43a1351ce8e9fce6ef26db52386ac86ad715302f50a4bd408a6cfdd77ba987d1",
+    "apps/web/src/components/people-workspace.tsx": "c04884978c75e7dfc303cffab41651de0532e70603eb14e374c1e44c6d92a63f",
+    "apps/web/src/components/attendance-workspace.tsx": "7655ef1eb222ee4dfae8c0f72e8b37c3258838a43a9692d7570322f4c740cc55",
+    "apps/web/src/components/experience-workspace.tsx": "a19942fc74797e56c6cec61e7a7a2772ee8557655eeecc421fee7fedd398a394",
+    "apps/web/src/components/workspace-shell-context.tsx": "c48271e7292f02362102c39c59827da21236b878bf9d5713bc8e60f337e1ab17",
+    "apps/web/src/app/globals.css": "45172764674d8b879564ba10e0eb711c44e901a4515e39d9ff235cd51b1bb585",
+    "apps/web/src/app/api/people/route.ts": "ba14a43b77a6c24bcb725e868e10cd9e0e7e747df038af7b23efd87fac843a2f",
+    "apps/web/src/app/api/attendance/route.ts": "663d1a4629d9e3a21081af4fa51a21d63f6fe0238416d562dc01f25253e25571"
+  },
+  "result": {
+    "locale": "en",
+    "width": 390,
+    "motionPreference": "no-preference",
+    "sessionUrl": "http://127.0.0.1:63951/en/workspace/e5ed8d4f-367e-43a1-b24d-5d01a9c8f76b/calendar?anchor=2026-12-24",
+    "attendanceUrl": "http://127.0.0.1:63951/en/workspace/e5ed8d4f-367e-43a1-b24d-5d01a9c8f76b/attendance/45b0d50c-0360-467f-8422-ade22ab4dbc7#from=2026-12-24&return=calendar",
+    "players": 18,
+    "filteredPlayer": "لاعب خيالي للاختبار في الأكاديمية 18",
+    "savedBeforeAndAfterReload": true,
+    "profileReturn": "browser history restored the exact Attendance session and confirmed saved mark",
+    "returnedToCalendarAndToday": true,
+    "errors": []
+  },
+  "scope": "Local production Next/Chromium, disposable PostgreSQL and synthetic Owner identity. Not hosted, installed-device or Owner acceptance evidence."
+}

@@ -1,0 +1,260 @@
+{
+  "kind": "development",
+  "baseline": false,
+  "cases": [
+    {
+      "locale": "en",
+      "decision": "publish",
+      "outcome": "success",
+      "original": "2d062626-ae25-4524-80df-1f366d15efaa",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "publish",
+      "outcome": "read_failure",
+      "original": "8208b991-4383-4038-9134-62c11d6ff130",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "publish",
+      "outcome": "lost_reply",
+      "original": "ced3c436-b89b-4a4a-bfe1-9f48505a6463",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "operation",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "publish",
+      "outcome": "denied_read",
+      "original": "7f80d409-5ed5-4815-8afa-9d3cc6d8733f",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "return",
+      "outcome": "success",
+      "original": "baef44f4-7bee-4fd7-bcc7-786a1660253a",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "return",
+      "outcome": "read_failure",
+      "original": "6ff19e68-72dd-495e-8ac5-22565fa1dbdb",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "return",
+      "outcome": "lost_reply",
+      "original": "5eb524dd-3ab3-4a9b-90e1-01dc93df9ce0",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "operation",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "decision": "return",
+      "outcome": "denied_read",
+      "original": "22ca71aa-7fd5-4c1e-b4bb-0e48ca9d9f41",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "publish",
+      "outcome": "success",
+      "original": "89923064-a64e-4180-bcc9-9be4abebdc20",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "publish",
+      "outcome": "read_failure",
+      "original": "78099f90-7a91-4047-8626-b52e154a3d66",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "publish",
+      "outcome": "lost_reply",
+      "original": "8a87247f-cafe-4523-b9c7-b37c5bf390fe",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "operation",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "publish",
+      "outcome": "denied_read",
+      "original": "484d4e68-9f50-40bc-99cb-11c1a6e5d750",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "return",
+      "outcome": "success",
+      "original": "b17f878b-e880-4a47-8a28-e1195e5280c7",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "return",
+      "outcome": "read_failure",
+      "original": "f75899e3-3073-4ffe-b36c-b9bc216e2e66",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "return",
+      "outcome": "lost_reply",
+      "original": "0cf13d26-4b0e-4367-99e1-123a174d0ad5",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "operation",
+        "detail",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "decision": "return",
+      "outcome": "denied_read",
+      "original": "d8efd49a-939e-4b11-afa3-5a95463948ee",
+      "reviewedVersion": 7,
+      "resultVersion": 8,
+      "actions": [
+        "command",
+        "detail"
+      ],
+      "writes": 1,
+      "prematureFailure": false,
+      "errors": []
+    }
+  ],
+  "gaps": [],
+  "scope": "Actual product React; fictional current-owner/different-author HTTP. Not hosted identity, SQL effects or route-return proof."
+}

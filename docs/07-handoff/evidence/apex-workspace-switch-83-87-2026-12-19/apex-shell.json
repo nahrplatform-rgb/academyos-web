@@ -1,0 +1,142 @@
+[
+  {
+    "locale": "en",
+    "width": 1440,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "list",
+      "profile",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home"
+    ],
+    "documents": 2,
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/en/workspace",
+        "/en/platform",
+        "http://127.0.0.1:64137/en/workspace/00000000-0000-4000-8000-000000000001/home"
+      ]
+    },
+    "errors": []
+  },
+  {
+    "locale": "en",
+    "width": 360,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "profile",
+      "list",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home"
+    ],
+    "documents": 2,
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/en/workspace",
+        "/en/platform",
+        "http://127.0.0.1:64137/en/workspace/00000000-0000-4000-8000-000000000001/home"
+      ]
+    },
+    "errors": []
+  },
+  {
+    "locale": "ar",
+    "width": 1440,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "list",
+      "profile",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home"
+    ],
+    "documents": 2,
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/ar/workspace",
+        "/ar/platform",
+        "http://127.0.0.1:64137/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+      ]
+    },
+    "errors": []
+  },
+  {
+    "locale": "ar",
+    "width": 360,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "profile",
+      "list",
+      "list",
+      "owner_home",
+      "owner_calendar",
+      "context",
+      "platform",
+      "context",
+      "owner_home"
+    ],
+    "documents": 2,
+    "workspaceSwitch": {
+      "actions": [
+        "context",
+        "platform",
+        "context"
+      ],
+      "routes": [
+        "/ar/workspace",
+        "/ar/platform",
+        "http://127.0.0.1:64137/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+      ]
+    },
+    "errors": []
+  }
+]

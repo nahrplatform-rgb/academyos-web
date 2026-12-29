@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-22",
+  "phase": "11.7",
+  "screen": "S08",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_source_sha256": "b46798dc243011dcca8cde3b4712fb18a84f75f809d4ee526c0b9cef961d04a6"
+  },
+  "evidence_layer": "local connected browser with synthetic identities and disposable PostgreSQL",
+  "runtime": {
+    "node": "24.14.0",
+    "motion_preference": "normal default; no reduced-motion emulation"
+  },
+  "checks": [
+    {
+      "command": "node scripts/working-day/test_platform_commerce.mjs",
+      "result": "pass",
+      "coverage": "EN/AR admission and existing-academy paths; real catalog Plan/Add-on selection, version draft, create, publish, retire, cancellation, search/filter/reset, recovery and Academy Owner 403; connected billing and prepaid recovery workflows"
+    },
+    {
+      "command": "node scripts/apex/test_platform_destinations.mjs",
+      "result": "pass",
+      "coverage": "EN/AR, 1440/1024/768/390/320 CSS px, Light/Dark, all six Platform Owner destinations, catalog-only and empty projections, history, retry and return"
+    },
+    {
+      "command": "npm run typecheck",
+      "result": "pass"
+    },
+    {
+      "command": "node --check scripts/platform-commerce/test_prepaid_workspace.mjs",
+      "result": "pass"
+    },
+    {
+      "command": "python3 scripts/design/build_master_plan.py --check",
+      "result": "pass"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "visual_review": {
+    "reference": "docs/07-handoff/evidence/apex-phase11-s08-catalog-2026-12-22/run-20/catalog-reference-nov30-plans-en-1440.png",
+    "supplement": "design/apex-reference/local-pack/dec22/screenshots/platform-catalog-dec22.png",
+    "current": [
+      "docs/07-handoff/evidence/apex-phase11-s08-catalog-2026-12-22/run-20/commerce/overview-en.png",
+      "docs/07-handoff/evidence/apex-phase11-s08-catalog-2026-12-22/run-20/commerce/addon-published-after-recovery-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-s08-catalog-2026-12-22/run-20/commerce/catalog-version-comparison-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-s08-catalog-2026-12-22/run-20/commerce/catalog-version-comparison-ar-390.png"
+    ],
+    "assessment": "Current table preserves the original comparison hierarchy while using a more compact lifecycle summary. Unsupported accepted-use counts and complete agreement impact were not invented. The Arabic phone confirmation keeps both decision actions visible."
+  },
+  "status": "partial local milestone; S08 remains open",
+  "open_cases": [
+    "accepted-use counts and complete agreement impact are absent from the authorized catalog projection",
+    "numeric add-on version history is not projected",
+    "hosted identity, physical-device, uncoached human, complete route-row and Owner acceptance evidence"
+  ],
+  "side_effects": "synthetic fixture only; no provider call, real payment/message, deployment or promotion"
+}

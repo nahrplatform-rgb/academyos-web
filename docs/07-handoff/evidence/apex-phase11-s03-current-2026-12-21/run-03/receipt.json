@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Fictional Routing Academy B', { exact: true })\nExpected: visible\nError: strict mode violation: getByText('Fictional Routing Academy B', { exact: true }) resolved to 2 elements:\n    1) <p class=\"sidebar-context\">Fictional Routing Academy B</p> aka locator('[id=\"_r_21_\"]').getByText('Fictional Routing Academy B')\n    2) <p class=\"sidebar-context\">Fictional Routing Academy B</p> aka locator('[id=\"_r_22_\"]').getByText('Fictional Routing Academy B')\n\nCall log:\n  - Expect \"toBeVisible\" getByText('Fictional Routing Academy B', { exact: true }) with timeout 5000ms\n  - waiting for getByText('Fictional Routing Academy B', { exact: true })\n",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-XEG71e"
+}

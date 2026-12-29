@@ -1,5 +1,11 @@
 # One application implementation plan
 
+**Players integration · ten local checks passed.** Follow the [merged candidate evidence and execution order](players-integration.md). Staging database applied and verified, 13 of 13 migrations. Follow the [staging plan](integrated-staging.md) for Owner-controlled web promotion and signed-in acceptance.
+
+**Pre-merge baseline.** [Independent audit](players-independent-audit.md) on application commit `9940104a` recorded the original ten gaps. The integration report above supersedes that status.
+
+**Historical report · [Players local review](players-local-review.md)** — Full independent P1–P8 local acceptance passed (directory/registration, private details/conflicts/reconcile, photo upload/conflict/replace/reconcile/remove, Guardian invitation/expiry/revoke/duplicate/accept/visibility grant/end, QR card `training_hold` & Trainer attendance, commitment-protected archive/restore with full DB history & billing sidebar, participation/recovery, and Light/Dark EN/AR RTL desktop/390px/360px). Promotion remains exclusively with the Owner.
+
 **13 November delivery method:** apply the [live local development/compact verification manual](local-development-and-verification.md) and [actual tooling receipt](../07-handoff/local-first-workflow-2026-11-13.md). EX-07/MP-B01 remains current in the single tracker; real routed return, original keyboard and device-lifecycle corrections are locally demonstrated. Continue its ready accepted Operations work through visible local editing and coherent checkpoints. Older next-step paragraphs below are historical; hosted/installed/Owner gates and new business decisions retain their separate scope.
 
 ## Canonical version2 entry point —7November2026

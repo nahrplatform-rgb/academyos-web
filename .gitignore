@@ -18,6 +18,7 @@ __pycache__/
 *.age
 *.dump
 
-# Regenerable local DOM capture streams; compressed review pack is versioned.
+# Local capture and review bundles can contain environment data; keep them out of Git.
 design/app-experience-review/captures/
+design/app-experience-review/bundles/
 scripts/*/.experience-capture.mjs

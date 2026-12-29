@@ -416,6 +416,10 @@ try:
         'user_platform')) == renewed
     assert test.sql(f"select version from academy.platform_plan_versions p join academy.platform_subscriptions s on s.plan_id=p.id where s.academy_id='{foreign}'") == '1'
     assert test.sql(f"select count(*) from academy.platform_invoices where academy_id='{foreign}'") == '1'
+    test.sql(
+        f"select public.x30_commercial_completion_v1('{foreign}','{uid()}','renew','{{}}'::jsonb)",
+        'user_other_owner', ok=False)
+    assert test.sql(f"select count(*) from academy.platform_invoices where academy_id='{foreign}'") == '1'
     addon_op = uid()
     addon = json.loads(test.sql(
         f"select public.x30_commercial_completion_v1('{foreign}','{addon_op}','addon_add',jsonb_build_object('code','extra_programs','quantity',2,'effectiveOn','2027-01-01'))",

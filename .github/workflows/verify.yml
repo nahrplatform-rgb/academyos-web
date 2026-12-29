@@ -13,7 +13,7 @@ jobs:
   verify:
     # Public PR checks use disposable fixtures and no protected environment.
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -142,7 +142,11 @@ jobs:
         run: |
           node --test scripts/local/workflow.test.mjs scripts/local/runtime.test.mjs scripts/local/editor-worker.test.mjs
           python3 -m unittest discover -s scripts/local -p 'test_runtime_keys.py'
-      - name: Verify real Next task navigation and guarded return
+      - name: Verify current Players P1–P8 in the connected local app
+        env:
+          M1_POSTGRES_BIN: /usr/lib/postgresql/17/bin
+        run: node scripts/working-day/test_players_local.mjs
+      - name: Verify EX02 task navigation and guarded return in Next
         run: EX02_READ_OWNER_MEASURE=1 node scripts/navigation/test_next.mjs
       - name: Verify Owner return continuity and failed-read privacy fences
         run: node scripts/navigation/measure_geometry.mjs

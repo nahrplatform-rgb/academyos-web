@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { WorkspaceSubjectContext as SubjectContext } from './register-account-context';
 import { useParams } from 'next/navigation';
 import {
   createContext,
@@ -16,7 +17,7 @@ import { WorkspaceReadOwner } from '@/lib/workspace-read-owner';
 
 const RuntimeContext = createContext<WorkspaceReadOwner | null>(null);
 const subscribeToNothing = () => () => {};
-const SubjectContext = createContext<string | null>(null);
+
 
 function ScopedRuntime({
   subject,

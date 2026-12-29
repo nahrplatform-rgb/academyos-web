@@ -1,0 +1,55 @@
+{
+  "recorded_at_utc": "2026-12-23T03:41:30+00:00",
+  "phase": "11.7",
+  "screen": "S15 Branches and sports",
+  "status": "open; supported M1 setup and two catalog sports verified locally; broader directory/resource operations remain unsupported or unverified",
+  "reference": {
+    "path": "docs/07-handoff/evidence/apex-phase11-s15-branches-2026-12-23/run-01/original-nov30-s15-en-1440.png",
+    "sha256": "4bdb217eb5e07fff1d9035856367b9b3a4412aae899d3587f02132ae5b648239",
+    "render": "November 30 interactive Apex, Owner, English, light, 1440x900; illustrative/read-only sample"
+  },
+  "supplement": "December 22 contract requires schema-backed branch/sport directory, selected resource and dependency-safe archive only where contracted; no inferred Manager permission.",
+  "current_source_sha256": {
+    "apps/web/src/components/onboarding-workspace.tsx": "166a8841a7ee3e62c756f7ad277f8691ae8e2171fa00675177bbd26a9d1422f9",
+    "apps/web/src/app/api/onboarding/route.ts": "c4353e9cdcffcd6f2238e519524999cc7c029ed6c0fbc659d53d230e38ed100a",
+    "apps/web/src/lib/onboarding-server.ts": "09463f10d44762ed4f74ec06e5b7faf8e02f84653b36c5ce7bddaae3b984ec66",
+    "supabase/migrations/20261121014923_ex17_multisport_foundation.sql": "1da8b75e0276ea9c653692ed9929889ba1b20f4c4d0e888ea5c91599878cbdb5",
+    "scripts/onboarding/test_ui.mjs": "86262b3dd4ccf93bcd41d9d91830be7643aa86cccb0b10514f8445335f5a30af",
+    "scripts/workspace-download/test_multisport.py": "910cb0c000701807deafbdcf846e1501e14ca01e237360ca80ff105ba8ee6a45",
+    "scripts/onboarding/test_boundary.py": "ea7cb8fdb976852bad214d83cc9ef3572cf81810bb07d47851bc29c4dc8c180d"
+  },
+  "current_rendered_images": {
+    "docs/07-handoff/evidence/apex-phase11-s15-branches-2026-12-23/run-01/review/s15-enabled-sports-en-1440.png": "25f3fa797fec51e4d70d02cf4d10273847b081a84cafeed9256cc6745c95e756",
+    "docs/07-handoff/evidence/apex-phase11-s15-branches-2026-12-23/run-01/review/s15-enabled-sports-ar-360.png": "299c93b40bad293f66da908212716ab9a2f329371e95cb21e8c39aa3a5ad2271"
+  },
+  "component_test": {
+    "path": "docs/07-handoff/evidence/apex-phase11-s15-branches-2026-12-23/run-01/component-receipt.json",
+    "sha256": "fe6b6fbaf8183f7f9a65ee5154f50f9c4b1e7f23ed4c3c3a71e96f29fdecab9f",
+    "runtime": "Node 24.14.0",
+    "result": "passed",
+    "coverage": "synthetic transport; English desktop and Arabic RTL phone; supported enable-sport action followed by reload"
+  },
+  "database_tests": [
+    {
+      "command": "python3 scripts/workspace-download/test_multisport.py",
+      "result": "passed; disposable PostgreSQL; idempotency, supported key, unsupported key denial, foreign-owner denial and historical program preservation"
+    },
+    {
+      "command": "python3 scripts/onboarding/test_boundary.py",
+      "result": "passed; 16 M1 boundary cases including role/tenant denial, revoked membership, conflict, rollback and operation budgets"
+    }
+  ],
+  "current_scope": [
+    "One initial setup branch/timezone and bilingual initial sport.",
+    "Post-setup enable of the supported football/swimming catalog.",
+    "No general branch directory, branch selection/creation, resource archive/dependency review or delegated Manager action."
+  ],
+  "limits": [
+    "No hosted signed-in/RLS, installed physical device, screen-reader, uncoached human or Owner acceptance.",
+    "No evidence of general multi-branch administration or archive.",
+    "The live component evidence uses synthetic adapters; SQL tests use disposable PostgreSQL."
+  ],
+  "decision": "Keep S15 open. Continue only supported existing actions; do not add broader resource actions without accepted data and permission contracts.",
+  "comparison": "docs/07-handoff/evidence/apex-phase11-s15-branches-2026-12-23/run-01/comparison.md",
+  "no_external_effects": true
+}

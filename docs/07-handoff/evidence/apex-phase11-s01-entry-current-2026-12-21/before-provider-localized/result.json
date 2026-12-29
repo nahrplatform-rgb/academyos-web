@@ -1,0 +1,39 @@
+{
+  "result": "Arabic Clerk component uses English labels on the current sign-in route",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "providerEmailLabel": "English",
+      "providerPasswordLabel": "English",
+      "providerContinueLabel": "English",
+      "noCredentialsEntered": true
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "providerEmailLabel": "English",
+      "providerPasswordLabel": "English",
+      "providerContinueLabel": "English",
+      "noCredentialsEntered": true
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "providerEmailLabel": "English",
+      "providerPasswordLabel": "English",
+      "providerContinueLabel": "English",
+      "noCredentialsEntered": true
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "providerEmailLabel": "English",
+      "providerPasswordLabel": "English",
+      "providerContinueLabel": "English",
+      "noCredentialsEntered": true
+    }
+  ],
+  "externalGetRequests": 48,
+  "externalNonGetRequestsBlocked": 4
+}

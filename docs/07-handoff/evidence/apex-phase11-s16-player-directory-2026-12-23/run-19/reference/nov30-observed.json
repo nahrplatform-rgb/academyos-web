@@ -1,0 +1,18 @@
+[
+  {
+    "width": 1440,
+    "height": 1000,
+    "motion": true,
+    "profileText": "CONTEXT\nProfile\nAN\nAdam Nasser\nP1 · 10 years · Demo player\nProgram\nU12 Football\nAttendance\n96%\nGuardians\nFamily relationships\nAttendance\nTraining record\nDevelopment\nProgress & feedback\nBilling\nFamily invoice\nSchedule\nProgram occurrences\nActivity\nRecord history concept",
+    "panelBackAndClose": "guardian details → Back → selected profile → Close → directory; all verified",
+    "captureTiming": "1 second after each state transition"
+  },
+  {
+    "width": 360,
+    "height": 844,
+    "motion": true,
+    "profileText": "CONTEXT\nProfile\nAN\nAdam Nasser\nP1 · 10 years · Demo player\nProgram\nU12 Football\nAttendance\n96%\nGuardians\nFamily relationships\nAttendance\nTraining record\nDevelopment\nProgress & feedback\nBilling\nFamily invoice\nSchedule\nProgram occurrences\nActivity\nRecord history concept",
+    "panelBackAndClose": "guardian details → Back → selected profile → Close → directory; all verified",
+    "captureTiming": "1 second after each state transition"
+  }
+]

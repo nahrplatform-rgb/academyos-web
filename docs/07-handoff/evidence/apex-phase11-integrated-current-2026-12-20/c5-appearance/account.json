@@ -1,0 +1,37 @@
+{
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "height": 900,
+      "firstVisit": true,
+      "saved": true,
+      "preHydration": true,
+      "routeNavigation": true,
+      "destinationRendered": true,
+      "noPlanEmptyState": true,
+      "reload": true,
+      "return": true,
+      "textZoom": true,
+      "sessionFence": true
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "height": 844,
+      "firstVisit": true,
+      "saved": true,
+      "preHydration": true,
+      "routeNavigation": true,
+      "destinationRendered": true,
+      "noPlanEmptyState": true,
+      "reload": true,
+      "return": true,
+      "textZoom": true,
+      "sessionFence": true
+    }
+  ],
+  "errors": [],
+  "unexpected": [],
+  "omittedPrefetches": 12
+}

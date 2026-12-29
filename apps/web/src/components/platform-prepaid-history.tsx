@@ -61,7 +61,7 @@ export function PrepaidHistory({ t, read, view, section, refresh, allowed, state
           </span>
         </li> : <li key={item.id} className="apex-checklist-row" style={{ flexWrap: 'wrap' }}>
           <span className="apex-checklist-label">
-            <bdi>{item.start} – {item.end}</bdi> · {stateLabels[item.state] ?? item.state} · <bdi>{(item.amount / 100).toFixed(2)}</bdi>
+            <bdi>{item.start} – {item.end}</bdi> · {stateLabels[item.state] ?? item.state} · <bdi>{(item.amount / 100).toFixed(2)}</bdi> {t('fictional units', 'وحدة افتراضية')}
           </span>
           <Button disabled={!allowed} aria-label={`${t('Open invoice', 'فتح الفاتورة')} ${item.id}`}
             onClick={event => onInvoice(item.id, event.currentTarget)}>{t('Open invoice', 'فتح الفاتورة')}</Button>

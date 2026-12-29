@@ -17,8 +17,8 @@ const stage = 'https://staging.academy.nahr.dev';
 
 const key = 'a'.repeat(64); // Matches the disposable PostgreSQL signing fixture only.
 
-function pgBridge(root, multiScope, familyDay, billing, compensation, commerce, support) {
-  const child = spawn('python3', ['-u', join(root, 'scripts/working-day/owner_db.py'), ...(multiScope?['--multi-scope']:[]), ...(familyDay?['--family-day']:[]), ...(billing?['--billing']:[]), ...(compensation?['--compensation']:[]), ...(commerce?['--commerce']:[]), ...(support?['--support']:[])], {stdio: ['pipe', 'pipe', 'inherit']});
+function pgBridge(root, multiScope, familyDay, billing, compensation, commerce, support, players) {
+  const child = spawn('python3', ['-u', join(root, 'scripts/working-day/owner_db.py'), ...(multiScope?['--multi-scope']:[]), ...(familyDay?['--family-day']:[]), ...(billing?['--billing']:[]), ...(compensation?['--compensation']:[]), ...(commerce?['--commerce']:[]), ...(support?['--support']:[]), ...(players?['--players']:[])], {stdio: ['pipe', 'pipe', 'inherit']});
   const pending = new Map();
   let ready, rejectReady, sequence = 0;
   const fixture = new Promise((resolve, reject) => {ready = resolve; rejectReady = reject;});
@@ -57,19 +57,24 @@ async function listen(server) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 
-export async function ownerFixture(root, temp, {pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false} = {}) {
-  const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY;
-  if(commerce){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
-  const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(billing?['billing']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
-  if (compensation) routes.push('qr');
+export async function ownerFixture(root, temp, {componentReview=false, playerJourney=false, pilot=false, reviews=false, multiScope=false, datedPlan=false, familyDay=false, billing=false, compensation=false, commerce=false, support=false, players=false, realOwnerRoutes=false} = {}) {
+  const previousAppEnv=process.env.APP_ENV, previousOnboardingKey=process.env.ONBOARDING_PROOF_KEY, previousGuardianRecipients=process.env.GUARDIAN_STAGING_RECIPIENTS;
+  if(commerce||playerJourney){process.env.APP_ENV='staging';process.env.ONBOARDING_PROOF_KEY=key;}
+  if(playerJourney){process.env.GUARDIAN_STAGING_RECIPIENTS='guardian-invitee@example.invalid';}
+  const routes = [...new Set(['experience','planning','register-download','register-dispatch',...(pilot?['register-key','attendance']:familyDay?['attendance']:[]),...(reviews?['development','publication']:[]),...(datedPlan?['programs','onboarding']:[]),...(familyDay?['guardians','guardian-training']:[]),...(players?['people']:[]),...(billing?['billing','billing-desk','reports']:[]),...(compensation?['trainer-compensation']:[]),...(commerce?['platform-commerce','onboarding','programs','people','publication','attendance']:[]),...(support?['support']:[])])];
+  if (playerJourney || compensation || (billing && realOwnerRoutes)) routes.push('qr');
+  const familyAttendance = familyDay && !pilot;
+  if (familyAttendance) routes.push('people');
+  const familyPublication = reviews && (familyAttendance || realOwnerRoutes);
+  if (familyPublication) routes.push('programs', 'program-planning');
   const multiActor = familyDay || compensation || commerce || support;
-  const bridge = pgBridge(root,multiScope,familyDay,billing,compensation,commerce,support);
+  const bridge = pgBridge(root,multiScope,familyDay,billing,compensation,commerce,support,players);
   const actor = new AsyncLocalStorage();
   let api, entry, app, appClosed, log = '', origin, appOrigin;
   const state = {subject: 'user_owner', sessionValid:true, sessionRefresh:'ok', sessionRefreshes:0,
-    events: [], dispatchBodies: [], rpcs: [], limits: [],originReachable:true};
+    events: [], dispatchBodies: [], dispatchedGuardians: [], rpcs: [], limits: [],originReachable:true};
   const env = {PATH:process.env.PATH, ...(process.env.TMPDIR ? {TMPDIR:process.env.TMPDIR} : {}),
-    NODE_ENV:'production', NEXT_TELEMETRY_DISABLED:'1'};
+    NODE_ENV:'production', NEXT_TELEMETRY_DISABLED:'1', ...(playerJourney ? {APP_ENV:'staging', PLAYER_PRIVATE_PROFILE_TRIAL:'true', PLAYER_NAME_CORRECTION_TRIAL:'true', PLAYER_PROFILE_LIFECYCLE_TRIAL:'true'} : {})};
   async function put(path, body) {
     const file = join(temp, path);
     await mkdir(dirname(file), {recursive: true});
@@ -82,9 +87,12 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     if (api?.listening) await new Promise(resolve => api.close(resolve));
     delete globalThis.ownerDayFixture;
     await bridge.close();
-    if(commerce){
+    if(commerce||playerJourney){
       if(previousAppEnv===undefined)delete process.env.APP_ENV;else process.env.APP_ENV=previousAppEnv;
       if(previousOnboardingKey===undefined)delete process.env.ONBOARDING_PROOF_KEY;else process.env.ONBOARDING_PROOF_KEY=previousOnboardingKey;
+    }
+    if(playerJourney){
+      if(previousGuardianRecipients===undefined)delete process.env.GUARDIAN_STAGING_RECIPIENTS;else process.env.GUARDIAN_STAGING_RECIPIENTS=previousGuardianRecipients;
     }
   }
   try {
@@ -102,7 +110,10 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         export class JourneyError extends Error{constructor(code,http=503){super(code);this.code=code;this.http=http;}}
         export function recipientProof(subject,invitation,token){
           const emails = subject === 'user_owner' ? ['owner@academy.example'] :
-            subject === 'user_other_owner' ? ['other@academy.example'] : [];
+            subject === 'user_other_owner' ? ['other@academy.example'] :
+            subject === 'user_guardian' ? ['guardian@example.invalid'] :
+            subject === 'user_guardian_invitee' ? ['guardian-invitee@example.invalid'] :
+            subject === 'user_wrong_guardian' ? ['wrong-guardian@example.invalid'] : [];
           return signProof('recipient',invitation+':'+tokenHash(token),subject,emails,'${key}');
         }
         export async function onboardingSession(){
@@ -123,23 +134,24 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
           })(DATABASE_ORIGIN+'/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)});
           const result=await response.json();
           if(result.error){
-            const code=databaseError(result.error), billingRpc=name.startsWith('f21_')||name.startsWith('c22_')||${commerce};
-            const status=code==='denied'?403:code==='conflict'||code==='program_limit'||(billingRpc&&code==='review_required')?409:
-              code==='plan_restricted'?423:billingRpc&&code==='invalid'?422:billingRpc&&code==='setup_required'?428:503;
+            const code=databaseError(result.error);
+            const status=code==='denied'?403:['conflict','review_required','training_hold','program_limit'].includes(code)?409:
+              code==='plan_restricted'?423:code==='invalid'?422:code==='setup_required'?428:503;
             throw new JourneyError(code,status);
           }
           return result.data;
         }`,
       delivery: `export function dispatchInvitation(){throw new Error('Invitation delivery is outside this fixture');}
-        export const dispatchGuardian = dispatchInvitation;`,
+        export async function dispatchGuardian(id){globalThis.ownerDayFixture.dispatchedGuardians.push(id);}`,
       limiter: `export const stagingRedis=()=>({}),rateLimitSubject=s=>s,rateLimitAllowed=r=>r.success;
         export function stagingLimiter(_,bucket){return{limit:async()=>{globalThis.ownerDayFixture.limits.push(bucket);return{success:true};}}}`,
     };
     const serverCode = await build({
       stdin:{contents: routes.map((r,i)=>`export {POST as route${i}} from './apps/web/src/app/api/${r}/route.ts';`).join('\n')+
+        (commerce ? "\nexport {GET as readAppearance, PUT as saveAppearance} from './apps/web/src/app/api/appearance/route.ts';" : '') +
         "\nexport {NextRequest} from 'next/server';",resolveDir:root},
       tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,format:'esm',platform:'node',packages:'external',write:false,
-      define:{'process.env.APP_ENV':'"staging"','process.env.LOCAL_REGISTER_TRANSFER_ENABLED':'"true"',
+      define:{...(billing?{'process.env.PLAYER_PROFILE_LIFECYCLE_TRIAL':'"true"','process.env.PLAYER_PRIVATE_PROFILE_TRIAL':'"true"','process.env.PLAYER_NAME_CORRECTION_TRIAL':'"true"','process.env.ONBOARDING_PROOF_KEY':JSON.stringify(key),'process.env.GUARDIAN_STAGING_RECIPIENTS':'"guardian-invitee@example.invalid"'}:{}),'process.env.APP_ENV':'"staging"','process.env.LOCAL_REGISTER_TRANSFER_ENABLED':'"true"',
         'process.env.LOCAL_REGISTER_DISPATCH_ENABLED':'"true"',
         ...(pilot?{'process.env.LOCAL_REGISTER_KEY_ENABLED':'"true"',
           'process.env.LOCAL_REGISTER_MULTI_SCOPE_ENABLED':JSON.stringify(multiScope?'true':'false'),
@@ -159,13 +171,15 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     globalThis.ownerDayFixture = Object.assign(state, {db: bridge.db, currentSubject: () => multiActor ? actor.getStore() : state.subject});
     api = createServer(async (req, res) => {
       try {
-        if (req.method !== 'POST' || req.headers.origin !== origin) {res.writeHead(403).end(); return;}
+        const appearance = commerce && req.url === '/api/appearance';
+        const validMethod = appearance ? ['GET','PUT'].includes(req.method) : req.method === 'POST';
+        if (!validMethod || (req.method !== 'GET' && req.headers.origin !== origin)) {res.writeHead(403).end(); return;}
         const name = req.url?.slice('/api/'.length);
-        if (!req.url?.startsWith('/api/') || ![...routes,'fixture-key','fixture-signout',...(pilot?['fixture-session']:[])].includes(name)) {res.writeHead(404).end(); return;}
+        if (!appearance && (!req.url?.startsWith('/api/') || ![...routes,'fixture-key','fixture-signout',...(pilot?['fixture-session']:[])].includes(name))) {res.writeHead(404).end(); return;}
         const chunks = [];
         for await (const chunk of req) chunks.push(chunk);
         const body = Buffer.concat(chunks).toString('utf8');
-        const payload = JSON.parse(body);
+        const payload = req.method === 'GET' ? {} : JSON.parse(body);
         const record = {route:name, action:payload.action ?? null, requestBytes:Buffer.byteLength(body)};
         state.events.push(record);
         let reply;
@@ -190,12 +204,13 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         } else {
           if (name === 'register-dispatch') state.dispatchBodies.push(body);
           const headers = {origin:stage,'content-type':'application/json',...(req.headers.cookie?{cookie:req.headers.cookie}:{})};
-          for (const name of ['x-academyos-original-subject','x-academyos-register-namespace','x-academyos-register-device']) {
+          for (const name of ['x-academyos-original-subject','x-academyos-register-namespace','x-academyos-register-device','x-academyos-photo-upload']) {
             if (req.headers[name]) headers[name] = req.headers[name];
           }
-          const request = new handlers.NextRequest(`${stage}/api/${name}`,{method:'POST',headers,body});
-          const subject = /(?:^|; )family-day-actor=(user_(?:owner|trainer|guardian|other_owner|other_trainer|manager|platform|multi|support_peer))(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-          reply = await actor.run(subject, () => handlers['route'+routes.indexOf(name)](request));
+          const request = new handlers.NextRequest(`${stage}/api/${name}`,{method:req.method,headers,body:req.method==='GET'?undefined:body});
+          const subject = /(?:^|; )family-day-actor=(user_(?:owner|trainer|guardian_invitee|wrong_guardian|guardian|other_owner|other_trainer|manager|platform|multi|support_peer))(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
+          const handler = appearance ? (req.method==='GET' ? handlers.readAppearance : handlers.saveAppearance) : handlers['route'+routes.indexOf(name)];
+          reply = await actor.run(subject, () => handler(request));
         }
         const output = Buffer.from(await reply.arrayBuffer());
         Object.assign(record,{status:reply.status,responseBytes:output.byteLength});
@@ -213,32 +228,47 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     const apiOrigin = await listen(api);
     const client = await build({
       stdin:{contents:`export{default as Runtime}from'./apps/web/src/components/workspace-runtime.tsx';
+        export{default as OwnerApexShell}from'./apps/web/src/components/owner/OwnerApexShell.tsx';
         export{PersistentWorkspaceShell}from'./apps/web/src/components/workspace-shell-context.tsx';
         export{ToastProvider}from'./apps/web/src/components/ui/toast.tsx';
         export{ConfirmDialogProvider}from'./apps/web/src/components/ui/confirm-dialog.tsx';
         export{UserButton}from'@clerk/nextjs';
+        export{default as Chooser}from'./apps/web/src/components/workspace-chooser-app.tsx';
         export{default as Experience}from'./apps/web/src/components/experience-workspace.tsx';
+        ${realOwnerRoutes?`export{default as OwnerHomeApp}from'./apps/web/src/components/owner/OwnerHomeApp.tsx';
+        export{default as OwnerCalendarApp}from'./apps/web/src/components/owner/OwnerCalendarApp.tsx';
+        export{default as OwnerDatePlanApp}from'./apps/web/src/components/owner/OwnerDatePlanApp.tsx';
+        export{default as OwnerPlayersApp}from'./apps/web/src/components/owner/OwnerPlayersApp.tsx';
+`:''}
+        ${billing&&!realOwnerRoutes?`export{default as OwnerPlayersApp}from'./apps/web/src/components/owner/OwnerPlayersApp.tsx';`:''}
+        ${familyPublication?`export{default as OwnerProgramsApp}from'./apps/web/src/components/owner/OwnerProgramsApp.tsx';export{default as OwnerProgramHubApp}from'./apps/web/src/components/owner/OwnerProgramHubApp.tsx';`:''}
         export{default as Planning}from'./apps/web/src/components/date-planning-workspace.tsx';
         ${datedPlan||commerce?`export{default as Program}from'./apps/web/src/components/program-workspace.tsx';
         export{default as Onboarding}from'./apps/web/src/components/onboarding-workspace.tsx';`:''}
         export{default as Register}from'./scripts/working-day/owner-register.tsx';
-        ${billing?`export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
-        ${compensation?`export{default as Compensation}from'./apps/web/src/components/trainer-compensation-workspace.tsx';
-        export{default as Qr}from'./apps/web/src/components/qr-workspace.tsx';`:''}
-        ${commerce?`export{default as Commerce}from'./apps/web/src/components/platform-commerce-workspace.tsx';`:''}
+        ${billing?`export{default as OwnerBillingApp}from'./apps/web/src/components/owner/OwnerBillingApp.tsx';export{default as Billing}from'./apps/web/src/components/billing-workspace.tsx';`:''}
+        ${compensation?`export{default as OwnerTrainerPayApp}from'./apps/web/src/components/owner/OwnerTrainerPayApp.tsx';
+        export{default as Compensation}from'./apps/web/src/components/trainer-compensation-workspace.tsx';
+        export{default as OwnerAttendanceHubApp}from'./apps/web/src/components/owner/OwnerAttendanceHubApp.tsx';`:''}
+        ${commerce?`export{default as Commerce}from'./apps/web/src/components/platform-commerce-workspace.tsx';
+        export{default as PlatformPortalApp}from'./apps/web/src/components/platform/PlatformPortalApp.tsx';
+        export{default as PlatformAdmissionApp}from'./apps/web/src/components/platform/PlatformAdmissionApp.tsx';\n        export{default as OwnerPlatformPlanApp}from'./apps/web/src/components/owner/OwnerPlatformPlanApp.tsx';`:''}
+        ${playerJourney?`        export{default as PlayerQr}from'./apps/web/src/components/qr-workspace.tsx';
+        export{default as PlayerGuardians}from'./apps/web/src/components/guardian-workspace.tsx';`:''}
         ${support?`export{default as Support}from'./apps/web/src/components/support-workspace.tsx';`:''}
+        ${familyAttendance||players?`export{default as People}from'./apps/web/src/components/people-workspace.tsx';`:''}
         ${familyDay?`export{default as FamilyTraining}from'./apps/web/src/components/guardian-training-workspace.tsx';`:''}
         ${reviews?`export{default as Corrections}from'./apps/web/src/components/correction-workspace.tsx';
         export{default as Development}from'./apps/web/src/components/development-workspace.tsx';
         export{default as Publication}from'./apps/web/src/components/publication-workspace.tsx';`:''}
-        ${pilot?`export{default as Attendance}from'./apps/web/src/components/attendance-workspace.tsx';
-        export{default as RegisterAccountBoundary}from'./apps/web/src/components/register-account-boundary.tsx';
+        ${pilot||familyAttendance?`export{default as Attendance}from'./apps/web/src/components/attendance-workspace.tsx';`:''}
+        ${pilot?`export{default as RegisterAccountBoundary}from'./apps/web/src/components/register-account-boundary.tsx';
         export{default as PreparedRegisterStartup}from'./apps/web/src/components/prepared-register-startup.tsx';
         export{default as PreparedWorkspaceStartup}from'./apps/web/src/components/prepared-workspace-startup.tsx';`:''}`,
         resolveDir:root,loader:'tsx'},
       tsconfig:join(root,'apps/web/tsconfig.json'),bundle:true,write:false,format:'esm',jsx:'automatic',
       // Keep React and its renderer together in Next's client and prerender bundles.
-      external:['react','react-dom','next/*'],banner:{js:'"use client";'},
+      outfile:join(temp,'fixture-client.jsx'),loader:{'.css':'empty','.module.css':'local-css'},external:['react','react-dom','next/*'],banner:{js:'"use client";'},
       define:pilot?{'process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY':JSON.stringify('pk_test_'+Buffer.from('fixture.clerk.accounts.dev$').toString('base64'))}:{},
       plugins:[{name:'fictional-clerk-presentation',setup(b){
         b.onResolve({filter:/^@clerk\/nextjs$/},()=>({path:'clerk',namespace:'fixture'}));
@@ -280,12 +310,25 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       }}],
     });
     await put('package.json','{"name":"academyos-owner-working-day-fixture","private":true}');
-    await put('next.config.mjs',`export default {devIndicators:false,async rewrites(){return[{source:'/api/:path*',destination:'${apiOrigin}/api/:path*'}]},
+    await put('tsconfig.json', JSON.stringify({compilerOptions:{
+      paths:{'@/*':[join(root,'apps/web/src/*')]},skipLibCheck:true,jsx:'react-jsx',moduleResolution:'bundler',module:'esnext',target:'ES2022',allowJs:true,noEmit:true
+    }}));
+    await put('next.config.mjs',`export default {devIndicators:false,
+      webpack(config){config.resolve.alias['@']=${JSON.stringify(join(root,'apps/web/src'))};return config},
+      async rewrites(){return[{source:'/api/:path*',destination:'${apiOrigin}/api/:path*'}]},
       async headers(){return [{source:'/prepared-register',headers:[{key:'X-AcademyOS-Public-Shell',value:'register-v1'}]}${pilot?`,
         {source:'/prepared-workspace',headers:[{key:'X-AcademyOS-Public-Shell',value:'workspace-v1'}]}`:''}]}};`);
+    await put('public/brand/academy-mark.svg', await readFile(join(root, 'apps/web/public/brand/academy-mark.svg')));
     await put('app/globals.css',await readFile(join(root,'apps/web/src/app/globals.css'),'utf8'));
-    await put('app/layout.jsx',"import './globals.css';export default function Layout({children}){return <html lang='en'><body>{children}</body></html>}");
-    await put('fixture-client.jsx',client.outputFiles[0].text);
+    await put('app/platform-console.css',await readFile(join(root,'apps/web/src/app/platform-console.css'),'utf8'));
+    await put('app/layout.jsx',"import './globals.css';import './platform-console.css';export default function Layout({children}){return <html lang='en'><body>{children}</body></html>}");
+    await put('fixture-client.jsx',client.outputFiles.find(file=>file.path.endsWith('.jsx')).text);
+    const moduleStyles = client.outputFiles.find(file=>file.path.endsWith('.css'));
+    if (moduleStyles) {
+      await put('app/fixture-modules.css', moduleStyles.text);
+      const layout = await readFile(join(temp,'app/layout.jsx'),'utf8');
+      await put('app/layout.jsx', "import './fixture-modules.css';" + layout);
+    }
     const clientImports = (source, entry) => source.replace(
       /from ['"](?:@clerk\/nextjs|@\/components\/(?:ui\/toast|ui\/confirm-dialog|workspace-shell-context))['"]/g,
       `from '${entry}'`,
@@ -298,18 +341,52 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       const path=join(workspace,subpath), entry='./'+relative(dirname(join(temp,path)),join(temp,'fixture-client.jsx'));
       await put(path,content.replaceAll('__CLIENT__',entry));
     }
+    if(playerJourney){
+      await page('players/[player]/card/page.jsx',`import{PlayerQr}from'__CLIENT__';
+        export default async function Page({params}){return <PlayerQr {...await params} view="card"/>}`);
+      await page('players/[player]/guardians/page.jsx',`import{PlayerGuardians}from'__CLIENT__';
+        export default async function Page({params}){return <PlayerGuardians {...await params} mode="owner"/>}`);
+      await page('guardian/page.jsx',`import{PlayerGuardians}from'__CLIENT__';
+        export default async function Page({params}){return <PlayerGuardians {...await params} mode="guardian"/>}`);
+      await page('attendance/scan/page.jsx',`import{PlayerQr}from'__CLIENT__';
+        export default async function Page({params,searchParams}){const p=await params,q=await searchParams;return <PlayerQr {...p} view="scan" event={q.event} day={q.day}/>}`);
+      await put('app/[locale]/guardian-invitation/page.jsx',`import{PlayerGuardians}from'../../../fixture-client.jsx';
+        export default async function Page({params}){const {locale}=await params;return <PlayerGuardians locale={locale} mode="invitation"/>}`);
+    }
     const workspaceLayout=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]/layout.tsx'),'utf8');
-    await page('layout.tsx',clientImports(workspaceLayout,'__CLIENT__')
+    // The synthetic pre-rendered register has no request URL at build time.
+    // Keep the production shell and let its query hooks resume at hydration.
+    const layoutSource = pilot || familyAttendance ? workspaceLayout :
+      "import {Suspense} from 'react';\n" + workspaceLayout
+        .replace('<OwnerApexShell', '<Suspense fallback={null}><OwnerApexShell')
+        .replace('</OwnerApexShell>', '</OwnerApexShell></Suspense>');
+    const reviewLayout = componentReview && (support || commerce)
+      ? workspaceLayout.replace("import OwnerApexShell from '@/components/owner/OwnerApexShell';","import {PersistentWorkspaceShell as OwnerApexShell} from '__CLIENT__';")
+      : layoutSource;
+    await page('layout.tsx',clientImports(reviewLayout,'__CLIENT__')
+      .replace("import OwnerApexShell from '@/components/owner/OwnerApexShell';","import {OwnerApexShell} from '__CLIENT__'; import '@/components/owner/owner-portal.css';")
       .replace("import WorkspaceRuntime from '@/components/workspace-runtime';","import {Runtime as WorkspaceRuntime} from '__CLIENT__';")
       .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
       .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=(_env: NodeJS.ProcessEnv)=>true;")
       .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
-    for (const view of ['home','calendar']) await page(view+'/page.jsx',`import{Experience}from'__CLIENT__';
-      export default async function Page({params,searchParams}){const p=await params,q=await searchParams;
-      return <Experience {...p} role="owner" calendar={${view==='calendar'}} anchor={q.anchor}/>}`);
-    await page('programs/[program]/[day]/page.jsx',`import{Planning}from'__CLIENT__';
-      export default async function Page({params,searchParams}){const p=await params,q=await searchParams;
-      return <Planning {...p} from={q.from} returnTo={q.return==='calendar'||q.return==='home'?q.return:undefined}/>}`);
+    if (realOwnerRoutes) {
+      for(const [path,component] of [['home','OwnerHomeApp'],['calendar','OwnerCalendarApp'],['programs/[program]/[day]','OwnerDatePlanApp'],['players','OwnerPlayersApp']]){
+        const relativePath=path+'/page.tsx';
+        const route=await readFile(join(root,'apps/web/src',workspace,relativePath),'utf8');
+        await page(relativePath,route
+          .replace(/import\s*\{\s*auth\s*\}\s*from\s*'@clerk\/nextjs\/server';/,serverIdentity)
+          .replace(new RegExp("import\\s+"+component+"\\s+from\\s*'@/components/owner/"+component+"';"),"import {"+component+"} from '__CLIENT__';"));
+      }
+    } else {
+      for (const view of ['home','calendar']) await page(view+'/page.jsx',`import{Experience}from'__CLIENT__';
+        export default async function Page({params,searchParams}){const p=await params,q=await searchParams;
+        return <Experience {...p} role="owner" calendar={${view==='calendar'}} anchor={q.anchor}/>}`);
+      await page('programs/[program]/[day]/page.jsx',`import{Planning}from'__CLIENT__';
+        export default async function Page({params,searchParams}){const p=await params,q=await searchParams;
+        return <Planning {...p} from={q.from} returnTo={q.return==='calendar'||q.return==='home'?q.return:undefined}/>}`);
+    }
+    if (billing && familyPublication && !commerce) await page('programs/page.jsx',`import{OwnerProgramsApp}from'__CLIENT__';
+      export default async function Page({params}){return <OwnerProgramsApp {...await params}/>}`);
     if (commerce) await page('programs/page.jsx',`import{Program}from'__CLIENT__';
       export default async function Page({params}){const p=await params;return <Program locale={p.locale} academy={p.academy}/>}`);
     if (datedPlan) await page('programs/[program]/page.jsx',`import{Program}from'__CLIENT__';
@@ -318,6 +395,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
     if (datedPlan) {
       const chooser = await readFile(join(root,'apps/web/src/app/[locale]/workspace/page.tsx'),'utf8');
       await page('../page.tsx',clientImports(chooser,'__CLIENT__')
+        .replace('import WorkspaceChooserApp from "@/components/workspace-chooser-app";',"import {Chooser as WorkspaceChooserApp} from '__CLIENT__';")
         .replace('import { auth } from "@clerk/nextjs/server";',serverIdentity)
         .replace('"@/lib/class-media-store"',JSON.stringify(join(root,'apps/web/src/lib/class-media-store')))
         .replace('import OnboardingWorkspace from "@/components/onboarding-workspace";',
@@ -330,10 +408,39 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       const entry='./'+relative(dirname(join(temp,path)),join(temp,'fixture-client.jsx'));
       await put(path,clientImports(platformLayout,entry)
         .replace("import { authenticationConfigured } from '@/lib/config';","const authenticationConfigured=(_env: NodeJS.ProcessEnv)=>true;"));
-      for (const [suffix, name, exportName] of [['', 'OnboardingWorkspace', 'Onboarding'], ['commerce', 'PlatformCommerceWorkspace', 'Commerce']]) {
+      for (const [suffix, name, exportName] of [['', 'PlatformAdmissionApp', 'PlatformAdmissionApp'], ['commerce', 'PlatformPortalApp', 'PlatformPortalApp']]) {
         const file = join('app/[locale]/platform', suffix, 'page.tsx');
         const route = await readFile(join(root, 'apps/web/src', file), 'utf8');
         const entry = './' + relative(dirname(join(temp, file)), join(temp, 'fixture-client.jsx'));
+        // Exercise the retained commerce workspace across the original invoice
+        // schema and its prepaid migration. Portal tests use the default route.
+        if (componentReview && suffix === 'commerce') {
+          await put(file, `import {notFound} from 'next/navigation';
+            import {Commerce} from '${entry}';
+            ${serverIdentity}
+            const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+            export default async function Page({ params, searchParams }: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ academy?: string | string[]; invoice?: string | string[]; from?: string | string[]; view?: string | string[]; catalogKind?: string | string[] }>;
+}) {
+  const { userId } = await auth.protect();
+  const [{ locale }, { academy, invoice, from, view, catalogKind }] = await Promise.all([params, searchParams]);
+  if (!['en', 'ar'].includes(locale)) notFound();
+  if (academy !== undefined && (typeof academy !== 'string' || !uuidPattern.test(academy))) notFound();
+  if (invoice !== undefined && (!academy || typeof invoice !== 'string' || !uuidPattern.test(invoice))) notFound();
+  const returnSection = typeof from === 'string' && [
+    'overview', 'academies', 'customers', 'payment-review', 'claims', 'invoices', 'finance', 'catalog', 'demos-audit', 'demos', 'audit', 'admission',
+  ].includes(from) ? from : undefined;
+  const initialSelectedMode = academy
+    ? returnSection === 'academies' && view !== 'billing' ? 'summary' : 'billing'
+    : undefined;
+  const initialCatalogKind = catalogKind === 'addon' || catalogKind === 'plan' ? catalogKind : undefined;
+  return <Commerce locale={locale} view="platform" initialAcademy={academy} initialInvoice={invoice}
+    initialSelectedMode={initialSelectedMode} initialCatalogKind={initialCatalogKind} returnSection={returnSection} serverSubject={userId} />;
+}
+`);
+          continue;
+        }
         await put(file, route
           .replace(/import\s*\{\s*auth\s*\}\s*from ['"]@clerk\/nextjs\/server['"];/, serverIdentity)
           .replace("import { uuidPattern } from '@/lib/onboarding';",
@@ -358,22 +465,30 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
         .replace("import { uuidPattern } from '@/lib/onboarding';",
           'const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;'));
     }
+    if (familyPublication) {
+      const path = 'programs/[program]/publish/page.tsx';
+      const route = await readFile(join(root, 'apps/web/src', workspace, path), 'utf8');
+      await page(path, route
+        .replace("import{auth}from'@clerk/nextjs/server';", serverIdentity)
+        .replace("import OwnerProgramHubApp from'@/components/owner/OwnerProgramHubApp';",
+          "import {OwnerProgramHubApp} from '__CLIENT__';"));
+    }
     if (reviews || compensation || commerce) {
       for (const [path, localName, exportName, file] of [
         ...(reviews ? [
           ['attendance/corrections', 'CorrectionWorkspace', 'Corrections', 'correction-workspace'],
           ['development', 'DevelopmentWorkspace', 'Development', 'development-workspace'],
-          ['programs/[program]/publish', 'PublicationWorkspace', 'Publication', 'publication-workspace'],
+          ...(!familyPublication ? [['programs/[program]/publish', 'PublicationWorkspace', 'Publication', 'publication-workspace']] : []),
         ] : []),
         ...(compensation ? [
-          ['attendance/scan', 'QrWorkspace', 'Qr', 'qr-workspace'],
-          ['trainer-compensation', 'TrainerCompensationWorkspace', 'Compensation', 'trainer-compensation-workspace'],
+          ['attendance/scan', 'OwnerAttendanceHubApp', 'OwnerAttendanceHubApp', 'owner/OwnerAttendanceHubApp'],
+          ['trainer-compensation', 'OwnerTrainerPayApp', 'OwnerTrainerPayApp', 'owner/OwnerTrainerPayApp'],
           ['trainer/compensation', 'TrainerCompensationWorkspace', 'Compensation', 'trainer-compensation-workspace'],
           ...(!familyDay ? [['trainer/home', 'ExperienceWorkspace', 'Experience', 'experience-workspace']] : []),
         ] : []),
-        ...(commerce ? [['platform-plan', 'PlatformCommerceWorkspace', 'Commerce', 'platform-commerce-workspace']] : []),
+        ...(commerce ? [['platform-plan', 'OwnerPlatformPlanApp', 'OwnerPlatformPlanApp', 'owner/OwnerPlatformPlanApp']] : []),
         ...(billing ? [
-          ['billing', 'BillingWorkspace', 'Billing', 'billing-workspace'],
+          ['billing', 'OwnerBillingApp', 'OwnerBillingApp', 'owner/OwnerBillingApp'],
           ['guardian/billing', 'BillingWorkspace', 'Billing', 'billing-workspace'],
         ] : []),
         ...(familyDay ? [
@@ -384,6 +499,28 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
           ['guardian/development', 'DevelopmentWorkspace', 'Development', 'development-workspace'],
         ] : []),
       ]) {
+        if (!familyPublication && path === 'programs/[program]/publish') {
+          // Exercise the saved-job return path for the original working-day UI.
+          await page(path+'/page.jsx',`import{Publication}from'__CLIENT__';
+            export default async function Page({params,searchParams}){return <Publication {...await params} mode="owner" initialJob={(await searchParams).job}/>}`);
+          continue;
+        }
+        if (componentReview && path === 'platform-plan') {
+          await page(path+'/page.jsx',`import{Commerce}from'__CLIENT__';
+            export default async function Page({params}){return <Commerce {...await params} view="owner"/>}`);
+          continue;
+        }
+        // Legacy ledger journeys still exercise the original components and real APIs.
+        // Keep the default Owner routes for the connected portal tests.
+        if (componentReview && ['billing', 'trainer-compensation'].includes(path)) {
+          const component = path === 'billing' ? 'Billing' : 'Compensation';
+          await page(path+'/page.jsx',`import{${component} as Ledger}from'__CLIENT__';
+            export default async function Page({params,searchParams}){
+              const {section,month}=await searchParams;
+              return <Ledger {...await params} section={section ?? 'fees'} month={month}/>;
+            }`);
+          continue;
+        }
         const route=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]',path,'page.tsx'),'utf8');
         await page(path+'/page.tsx',route
           .replace(/import\s*\{\s*auth\s*\}\s*from\s*'@clerk\/nextjs\/server';/,"const auth={protect:async()=>({userId:'user_owner'})};")
@@ -391,21 +528,40 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
           .replace(/import\s*\{\s*uuidPattern\s*\}\s*from\s*'@\/lib\/onboarding';/,"const uuidPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;"));
       }
     }
-    if (support) {
-      // Mirrors the real locale layout wrapper (lang/dir) used by the app shell.
-      const supportEntry = './' + relative(dirname(join(temp, 'app/[locale]/workspace/[academy]/support/page.tsx')), join(temp, 'fixture-client.jsx'));
-      await put('app/[locale]/workspace/[academy]/support/page.tsx', `import {Support} from '${supportEntry}';
-        export const dynamic='force-dynamic';
-        export default async function Page({params}){const p=await params;
-          return <div lang={p.locale} dir={p.locale==='ar'?'rtl':'ltr'}><Support locale={p.locale} academy={p.academy}/></div>}`);
+    if (support && componentReview) {
+      await page('support/page.jsx',`import{Support}from'__CLIENT__';
+        export default async function Page({params}){return <Support {...await params}/>}`);
+    } else if (support) {
+      const supportPage = await readFile(join(root,'apps/web/src',workspace,'support/page.tsx'),'utf8');
+      await page('support/page.tsx',supportPage
+        .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
+        .replace("import SupportWorkspace from '@/components/support-workspace';","import {Support as SupportWorkspace} from '__CLIENT__';")
+        .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
     }
-    if (pilot) {
+    if (!pilot && (support || compensation || billing || commerce)) {
+      await put('app/[locale]/layout.tsx',`export default async function Layout({children,params}){
+        const {locale}=await params;
+        return <div lang={locale} dir={locale==='ar'?'rtl':'ltr'}>{children}</div>;
+      }`);
+    }
+    if (!realOwnerRoutes && (familyAttendance || players)) {
+      const people = await readFile(join(root,'apps/web/src',workspace,'players/page.tsx'),'utf8');
+      await page('players/page.tsx',people
+        .replace("import OwnerPlayersApp from '@/components/owner/OwnerPlayersApp';",billing?"import {OwnerPlayersApp} from '__CLIENT__';":"import OwnerPlayersApp from '@/components/owner/OwnerPlayersApp';")
+        .replace("import { auth } from '@clerk/nextjs/server';",serverIdentity)
+        .replace("import PeopleWorkspace from '@/components/people-workspace';","import {People as PeopleWorkspace} from '__CLIENT__';")
+        .replace("from '@/lib/config'",`from ${JSON.stringify(join(root,'apps/web/src/lib/config'))}`)
+        .replace("from '@/lib/onboarding'",`from ${JSON.stringify(join(root,'apps/web/src/lib/onboarding'))}`));
+    }
+    if (pilot || familyAttendance) {
       const eventRoute=await readFile(join(root,'apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx'),'utf8');
       await page('attendance/[event]/page.tsx',eventRoute
-        .replace("import {auth} from '@clerk/nextjs/server';","const auth={protect:async()=>({userId:'user_owner'})};")
+        .replace("import {auth} from '@clerk/nextjs/server';",serverIdentity)
         .replace("import AttendanceWorkspace from '@/components/attendance-workspace';","import {Attendance as AttendanceWorkspace} from '__CLIENT__';")
-        .replace("import {offlineRegisterPilotEnabled} from '@/lib/config';","const offlineRegisterPilotEnabled=(_env: unknown)=>true;")
+        .replace("import {offlineRegisterPilotEnabled} from '@/lib/config';",`const offlineRegisterPilotEnabled=(_env: unknown)=>${pilot};`)
         .replace("import {uuidPattern} from '@/lib/onboarding';","const uuidPattern=/^[a-f0-9-]{36}$/i;"));
+    }
+    if (pilot) {
       await put('app/[locale]/layout.jsx',`import {RegisterAccountBoundary} from '../../fixture-client.jsx';
         export default async function Layout({children,params}){
           const {locale}=await params;
@@ -422,7 +578,7 @@ export async function ownerFixture(root, temp, {pilot=false, reviews=false, mult
       await put('app/[locale]/page.jsx','export default function Landing(){return <h1>Fictional signed-out landing</h1>}');
       await put('public/prepared-register-worker.js',await readFile(join(root,'apps/web/public/prepared-register-worker.js'),'utf8'));
       await put('public/prepared-workspace-worker.js',await readFile(join(root,'apps/web/public/prepared-workspace-worker.js'),'utf8'));
-    } else {
+    } else if (!familyAttendance) {
       await page('attendance/[event]/page.jsx',`import{Register}from'__CLIENT__';
         export const dynamicParams=false;export function generateStaticParams(){return ${JSON.stringify(params)}}
         export default async function Page({params}){const p=await params;return <Register key={p.locale+':'+p.event}

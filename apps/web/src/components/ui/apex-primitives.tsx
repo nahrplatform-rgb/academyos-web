@@ -2,7 +2,7 @@
 
 import {
   useCallback,
-  useEffect,
+  useEffect, useLayoutEffect,
   useId,
   useRef,
   type ComponentProps,
@@ -224,10 +224,12 @@ export function FocusModal({
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   const handleClose = useCallback(() => {
-    onClose();
-  }, [onClose]);
+    onCloseRef.current();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -244,7 +246,7 @@ export function FocusModal({
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
-        handleClose();
+        onCloseRef.current();
       }
     };
 
@@ -257,7 +259,7 @@ export function FocusModal({
         target.focus({ preventScroll: true });
       }
     };
-  }, [open, handleClose]);
+  }, [open]);
 
   if (!open) return null;
 

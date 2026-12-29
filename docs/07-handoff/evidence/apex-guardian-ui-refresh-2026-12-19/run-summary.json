@@ -1,0 +1,280 @@
+{
+  "recordedAtUtc": "2026-12-19T21:00:51.200754+00:00",
+  "localServer": {
+    "origin": "http://localhost:3000",
+    "readiness": "current",
+    "routes": {
+      "/en": 200,
+      "/ar": 200
+    },
+    "action": "left running; no restart or termination"
+  },
+  "node": "v24.14.0",
+  "guardianApi": {
+    "command": "node scripts/guardians/test_api.mjs",
+    "result": "passed",
+    "budgetFailures": 30,
+    "invalidBodies": 3,
+    "crossOriginDenied": true,
+    "scope": "actual Next handler and gateway with synthetic providers; no real email"
+  },
+  "guardianUi": {
+    "command": "UI_EVIDENCE_DIR=<dated evidence folder> node scripts/guardians/test_ui.mjs",
+    "runs": [
+      {
+        "reactMode": "production",
+        "result": "passed",
+        "heldSaveCases": 40,
+        "gaps": 0,
+        "creates": 2,
+        "accepts": 1,
+        "ends": 1,
+        "pageErrors": [],
+        "receipt": "docs/07-handoff/evidence/apex-guardian-ui-refresh-2026-12-19/entry-layout/receipt-refresh/production/ui-receipt.json"
+      },
+      {
+        "reactMode": "development",
+        "result": "passed",
+        "heldSaveCases": 40,
+        "gaps": 0,
+        "creates": 2,
+        "accepts": 1,
+        "ends": 1,
+        "pageErrors": [],
+        "receipt": "docs/07-handoff/evidence/apex-guardian-ui-refresh-2026-12-19/entry-layout/receipt-refresh/development/ui-receipt.json"
+      }
+    ],
+    "scope": "actual React component with synthetic session and transport adapters; not live Clerk authentication"
+  },
+  "guardianSqlBoundary": {
+    "result": "passed",
+    "runner": "disposable local PostgreSQL 17",
+    "testsPassed": 8,
+    "testIds": [
+      "guardian_01",
+      "guardian_02",
+      "guardian_03",
+      "guardian_04",
+      "guardian_05",
+      "guardian_06",
+      "guardian_07",
+      "guardian_08"
+    ],
+    "scope": "synthetic data only; no hosted connection",
+    "notRun": "guardian_09 atomic rollback, multirole projection and performance measurements were not refreshed because that method writes the existing i2b-local benchmark artifact"
+  },
+  "guardianDelivery": {
+    "command": "node scripts/guardians/test_delivery.mjs",
+    "result": "passed",
+    "cases": [
+      "opaque signed queue job",
+      "stable provider idempotency",
+      "domain-separated worker proof",
+      "blocked unauthorized recipient",
+      "provider accepted distinct from inbox",
+      "unknown provider result",
+      "lease retry",
+      "forged callback denial"
+    ],
+    "scope": "actual worker with synthetic provider, queue and database adapters; no mail"
+  },
+  "sourceSha256": {
+    "scripts/guardians/test_api.mjs": "72b4e52dc7d004dd033fbe1886c1dd433e718dd72700027fccda858d400b263b",
+    "scripts/guardians/test_ui.mjs": "34e4bb2ac1089d2a409227b1b9c29ec57c28aa18f727c7f17186f66b08d18b50",
+    "scripts/guardians/test_delivery.mjs": "e3b4bf67a3f93017ec8819cdb65f58d13b1ae275e4dbebb398add8a3123d0cc9",
+    "scripts/guardians/test_boundary.py": "bc454dc4302b7310cf26e6db4478c8346a17a76a83648ac711d85e6a7604622d",
+    "apps/web/src/app/api/guardians/route.ts": "9ec2e75394554a3b5c8dabdb2bcf85cb8095c63e282c2ddb8bfa1fd971d379b6",
+    "apps/web/src/lib/guardian-delivery.ts": "d481bf1c745f8c6317bcf2321bbe6b47f3c5177b025f98dcbd4a304f8aa654c7",
+    "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+    "apps/web/src/app/globals.css": "b95bd2d799dc7522a5a9e675d33ec054f26672eac2eb6c7d7ace1a6ee095d92f",
+    "supabase/migrations/20261025111253_i2b_synthetic_guardian_appointments.sql": "dfe70ce6098a347c07c38d7c2754b982e8cbf3f5cc416b65942303e2a986a1cb",
+    "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
+    "scripts/guardians/test_entry_route.mjs": "bf497160aca85c47b7a76f630547251e76b379852be9dd0c74d5b183b98911b2"
+  },
+  "limits": [
+    "No live Clerk sign-in or post-provider return was exercised; four Clerk POSTs were blocked before transmission during the actual-route read-only check.",
+    "Case 2 remains open because no approved URL contract reaches its optional UUID guard.",
+    "Case 16 route-push branch remains unreachable through supported non-owner routes.",
+    "S23 remains deferred and blocks an Apex-complete claim."
+  ],
+  "guardianActualRoute": {
+    "result": "passed",
+    "receipt": "docs/07-handoff/evidence/apex-guardian-ui-refresh-2026-12-19/entry-layout/actual-route/route-receipt.json",
+    "scope": "Read-only actual Next route with fresh browser context; only local GET/HEAD and configured Clerk GET allowed; all other requests blocked before transmission; no sign-in or invitation action.",
+    "results": [
+      {
+        "locale": "en",
+        "width": 1440,
+        "status": 200,
+        "direction": "ltr",
+        "horizontalOverflow": false,
+        "artAndTaskPresent": true,
+        "layout": "two-column",
+        "signInVisible": true,
+        "createAccountVisible": true
+      },
+      {
+        "locale": "en",
+        "width": 390,
+        "status": 200,
+        "direction": "ltr",
+        "horizontalOverflow": false,
+        "artAndTaskPresent": true,
+        "layout": "stacked",
+        "signInVisible": true,
+        "createAccountVisible": true
+      },
+      {
+        "locale": "ar",
+        "width": 1440,
+        "status": 200,
+        "direction": "rtl",
+        "horizontalOverflow": false,
+        "artAndTaskPresent": true,
+        "layout": "two-column",
+        "signInVisible": true,
+        "createAccountVisible": true
+      },
+      {
+        "locale": "ar",
+        "width": 390,
+        "status": 200,
+        "direction": "rtl",
+        "horizontalOverflow": false,
+        "artAndTaskPresent": true,
+        "layout": "stacked",
+        "signInVisible": true,
+        "createAccountVisible": true
+      }
+    ],
+    "blockedRequests": [
+      {
+        "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+        "method": "POST",
+        "path": "/v1/environment"
+      },
+      {
+        "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+        "method": "POST",
+        "path": "/v1/environment"
+      },
+      {
+        "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+        "method": "POST",
+        "path": "/v1/environment"
+      },
+      {
+        "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+        "method": "POST",
+        "path": "/v1/environment"
+      }
+    ],
+    "pageErrors": [],
+    "sourceSha256": {
+      "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+      "apps/web/src/app/globals.css": "b95bd2d799dc7522a5a9e675d33ec054f26672eac2eb6c7d7ace1a6ee095d92f",
+      "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b"
+    }
+  },
+  "experienceReview": {
+    "journeyGroups": 23,
+    "frames": 3381,
+    "transitions": 4043,
+    "sourceFiles": 149,
+    "sourceLiterals": 18486,
+    "captureGaps": [],
+    "themeChecks": 86,
+    "themeResult": "passed with current globals.css"
+  },
+  "guardianRouteThemeMatrix": {
+    "result": "passed",
+    "receipt": "docs/07-handoff/evidence/apex-guardian-ui-refresh-2026-12-19/entry-layout/theme-matrix-settled/route-theme-receipt.json",
+    "variants": 4,
+    "themeStates": 8,
+    "results": [
+      {
+        "locale": "en",
+        "width": 1440,
+        "direction": "ltr",
+        "layout": "two-column",
+        "lightButtonContrast": [
+          15.146446697729223,
+          15.146446697729223
+        ],
+        "darkButtonContrast": [
+          11.888370675635114,
+          11.888370675635114
+        ]
+      },
+      {
+        "locale": "en",
+        "width": 390,
+        "direction": "ltr",
+        "layout": "stacked",
+        "lightButtonContrast": [
+          15.146446697729223,
+          15.146446697729223
+        ],
+        "darkButtonContrast": [
+          11.888370675635114,
+          11.888370675635114
+        ]
+      },
+      {
+        "locale": "ar",
+        "width": 1440,
+        "direction": "rtl",
+        "layout": "two-column",
+        "lightButtonContrast": [
+          15.146446697729223,
+          15.146446697729223
+        ],
+        "darkButtonContrast": [
+          11.888370675635114,
+          11.888370675635114
+        ]
+      },
+      {
+        "locale": "ar",
+        "width": 390,
+        "direction": "rtl",
+        "layout": "stacked",
+        "lightButtonContrast": [
+          15.146446697729223,
+          15.146446697729223
+        ],
+        "darkButtonContrast": [
+          11.888370675635114,
+          11.888370675635114
+        ]
+      }
+    ],
+    "themeToggle": "Actual Appearance control switched light to dark and back. Captures waited for the CSS transition to settle.",
+    "blockedRequests": [
+      {
+        "method": "POST",
+        "path": "/v1/environment"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/environment"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/environment"
+      },
+      {
+        "method": "POST",
+        "path": "/v1/environment"
+      }
+    ],
+    "pageErrors": [],
+    "sourceSha256": {
+      "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+      "apps/web/src/app/globals.css": "b95bd2d799dc7522a5a9e675d33ec054f26672eac2eb6c7d7ace1a6ee095d92f",
+      "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
+      "scripts/guardians/test_entry_route.mjs": "bf497160aca85c47b7a76f630547251e76b379852be9dd0c74d5b183b98911b2"
+    },
+    "scope": "Actual signed-out Next route; fresh local browser contexts; only local requests and read-only GETs to the configured Clerk asset origin allowed; all other external requests blocked before transmission; no sign-in or invitation action."
+  }
+}

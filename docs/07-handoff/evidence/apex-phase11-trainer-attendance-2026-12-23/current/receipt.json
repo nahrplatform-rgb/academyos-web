@@ -1,0 +1,176 @@
+{
+  "recordedAtUtc": "2026-12-23T00:25:09Z",
+  "result": "passed",
+  "task": "Trainer attendance reference replay against current connected local workflow",
+  "runtime": {
+    "node": "v24.14.0",
+    "browser": "156.0.8078.4",
+    "motion": "no-preference"
+  },
+  "candidate": {
+    "productInventorySha256": "04d4ccfa8bcf19aa4d7d177252012f59055079e26a8aa2c0059c86ec56ab8890",
+    "routeSource": "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx",
+    "routeSourceSha256": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
+    "testSource": "scripts/working-day/test_family_development_day.mjs",
+    "testSourceSha256": "7e1db13900d4dde4311bfb49d5f753b24526dbcd7388bde1368a56e784490883"
+  },
+  "reference": {
+    "receipt": "original/receipt.json",
+    "sourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+    "role": "Trainer",
+    "task": "Scheduling → open active session → Attendance register → return to selected session/week",
+    "limits": [
+      "Reference data is illustrative; it does not verify current product data, routes, authority or writes.",
+      "Prototype-only role and synthetic-review controls were excluded from the customer workflow."
+    ]
+  },
+  "execution": {
+    "profile": "APEX_PHONE_REGISTER=1",
+    "fixture": "disposable local PostgreSQL and synthetic actors; local production Next build; no provider or external side effects",
+    "connectedChecks": 22,
+    "locales": [
+      "English",
+      "Arabic RTL"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      "desktop 1440×1000",
+      "phone 390×844",
+      "narrow phone 360×844"
+    ],
+    "checks": [
+      "assigned Trainer opens the selected session and register",
+      "18-player roster with long and similar names",
+      "present, absent and unmarked status; selected-player write",
+      "lost first reply, reload and reconcile the same operation without duplicate write",
+      "wrong Trainer and Guardian roster reads refused",
+      "linked Guardian receives only the permitted attendance state",
+      "browser Back returns to the selected Trainer session",
+      "linked Guardian withdrawal and history behavior"
+    ],
+    "phoneLayout": {
+      "390px": {
+        "completeRowsAboveDock": {
+          "en": 3,
+          "ar": 3
+        },
+        "dockVisible": true,
+        "horizontalOverflow": false
+      },
+      "360px": {
+        "completeRowsAboveDock": {
+          "en": 2,
+          "ar": 2
+        },
+        "dockVisible": true,
+        "horizontalOverflow": false
+      }
+    },
+    "pageErrors": []
+  },
+  "log": {
+    "path": "current/workflow.log",
+    "sha256": "78930ec30b12197591c1b8e5ffee04e1aa92ea0fcef98bda7be7ab8d2fc85d5a"
+  },
+  "screenshots": [
+    {
+      "path": "current/guardian-ended-ar.png",
+      "sha256": "55d2f0e88c63e02630eb6f0f1fba5ba63ecf70646d24f8f7dc528df60e40fc18"
+    },
+    {
+      "path": "current/guardian-ended-en.png",
+      "sha256": "87e110652582fe0a290f64937441e42d465926d4b7dac8710097ac424ff9b7eb"
+    },
+    {
+      "path": "current/guardian-result-ar.png",
+      "sha256": "df2eba604d6ffe33e97b55965e438be1f4f435f8ed181b38b67eddf08f9ffd55"
+    },
+    {
+      "path": "current/guardian-result-en.png",
+      "sha256": "28754c64f2d4f956bbca2db6f9ec6b07ff553db1cd8bddad0a7558da99294c1e"
+    },
+    {
+      "path": "current/guardian-return-ar.png",
+      "sha256": "bc68194633ea1bd34d39fbb6f94adbed4603c142ca45d70a8eb869db1d54a83e"
+    },
+    {
+      "path": "current/guardian-return-en.png",
+      "sha256": "898c986b22a00e272ce2204788801899e089b3fde111b16a7bad9c3a2b17fc9f"
+    },
+    {
+      "path": "current/trainer-home-desktop-ar.png",
+      "sha256": "d8c1c9fd46a396478abaa156b6a39a9289bd0419091458165c73bd1c2eaa1f45"
+    },
+    {
+      "path": "current/trainer-home-desktop-en.png",
+      "sha256": "a27113dbaa3e7c70be6cc625ff2d50dd74977700263f7a7ede8957c070afcda7"
+    },
+    {
+      "path": "current/trainer-last-row-ar.png",
+      "sha256": "8524587fbcb736d54457011aa72c7d6ea65024aa769c459bf47ec6666c06fd47"
+    },
+    {
+      "path": "current/trainer-last-row-en.png",
+      "sha256": "fe37d3220e72ceae76f1bf2a33ebb5dddd5b806645093ec69a2bacf5b73c3d76"
+    },
+    {
+      "path": "current/trainer-original-ar.png",
+      "sha256": "e43d658e423a4ddb294b86d0f5a884bb84b1d4014898629915e719e69fc82fe8"
+    },
+    {
+      "path": "current/trainer-original-en.png",
+      "sha256": "16daf0873da0223f818d1cf9a0314aa95c2b4358604d1e8d8817fae9bf4b74f5"
+    },
+    {
+      "path": "current/trainer-roster-360-ar.png",
+      "sha256": "774a6fc1970a6fb51c015501a058f7952a239cca8957388473ab006a106016c0"
+    },
+    {
+      "path": "current/trainer-roster-360-en.png",
+      "sha256": "af7ca063529bdbc3e99b855596e8fd9727993dcf1957f775c237cf9895f3ccdd"
+    },
+    {
+      "path": "current/trainer-roster-ar.png",
+      "sha256": "d46c884ff3e06e7390d1695883325c0324b60d034640e3c85ff9e7c0240fb127"
+    },
+    {
+      "path": "current/trainer-roster-desktop-ar.png",
+      "sha256": "2b3ed800eecd43c6c3a2a7b30a32a9e12ebc46ef61ceb91680294d2398b8ba38"
+    },
+    {
+      "path": "current/trainer-roster-desktop-en.png",
+      "sha256": "f4210714eb5f093339bf909b65cb382dd7301da4cfd278fc85a1dae154f12ede"
+    },
+    {
+      "path": "current/trainer-roster-en.png",
+      "sha256": "30a0972e1980654fc7c846e4a5d489c4c970af1dce81970537506a5e98e6a026"
+    },
+    {
+      "path": "current/trainer-roster-light-ar.png",
+      "sha256": "23097a389556e1d2ff73c9098273506f5dd5c91bae20169944b9b6d9c0a71080"
+    },
+    {
+      "path": "current/trainer-roster-light-en.png",
+      "sha256": "8563276ed42822a9b5c11893d8e6d16367586043bb500ec34a191a812f8620a1"
+    },
+    {
+      "path": "current/trainer-saved-ar.png",
+      "sha256": "d1bfc0789df414e7079a23dad95ec7701f497d55f6eff22c058779f67863a55f"
+    },
+    {
+      "path": "current/trainer-saved-en.png",
+      "sha256": "9a0755b46d497fa338cba66dea8d5cad62691587510dc421d381c76e3bf508b6"
+    },
+    {
+      "path": "current/trainer-session-ar.png",
+      "sha256": "8fc36c7de3e0e20ad63d1d6180e4542b414369bb3a7e50acb5a9480521a7e963"
+    },
+    {
+      "path": "current/trainer-session-en.png",
+      "sha256": "dfbe16a63a7d49d7de51897f1ae6879a5a06c6054e3a7cb0cd3a5935f2a5c1b7"
+    }
+  ]
+}

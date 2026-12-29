@@ -1,0 +1,34 @@
+{
+  "recordedAt": "2026-12-19T14:10:18.348612+00:00",
+  "phase": "11.6",
+  "scope": "Local Next routes, fictional identity and disposable PostgreSQL fixture. No shared data or external payment, email, provider, deployment or promotion action.",
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_platform_commerce.mjs",
+  "runtime": "Node 24.14.0, Playwright Chromium, disposable PostgreSQL 17",
+  "passed": [
+    "English admission and owner setup through billing and settlement",
+    "Arabic admission and owner setup through billing and settlement",
+    "Existing English academy and Attendance through billing and settlement",
+    "English signed-in fixture prepaid selection, private proof, recovery, settlement, invoice archive and private PDF downloads",
+    "Arabic signed-in fixture prepaid selection, private proof, recovery, settlement, invoice archive and private PDF downloads"
+  ],
+  "expectedNegativeResponses": [
+    "403 scope denials",
+    "409 document conflict or review-required state",
+    "422 invalid proof",
+    "413 oversized payload"
+  ],
+  "sourceSha256": {
+    "scripts/working-day/test_platform_commerce.mjs": "172085a38625fd5e00bf89bc079ad25e9f48305cd397d95d4011a08fc01b7077",
+    "scripts/working-day/owner_fixture.mjs": "3946e21c6727fb0b680a8b33dca59d36c0afbdad4761b185e144e81ce847f96e",
+    "apps/web/src/components/admission-directory.tsx": "ab50b3a737befe414975d78ace113aba38e3531a415b762c91db03d54d57887e",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "29fd04be9e2ad7e748544a248c090bab8cefb39419ce73ddf230b32459981b63",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "4ccd64d746d4d5b49924f5d8b40528facfe2e2d7ce8422159f1b098667db6d69",
+    "apps/web/src/components/platform-prepaid-billing.tsx": "7166ea31d1d63982af4acbe7fe21c3b988d42008d5c157ddacae5e51ff933d10",
+    "apps/web/src/components/platform-prepaid-history.tsx": "81a4c76496639cd8b0f5d006c5c17e3c6b02b6dbef02027b5a2e65d5aa5db4ae"
+  },
+  "limits": [
+    "Synthetic local fixtures do not prove hosted identity or provider behavior",
+    "No real payment or email was sent",
+    "Owner acceptance remains open"
+  ]
+}

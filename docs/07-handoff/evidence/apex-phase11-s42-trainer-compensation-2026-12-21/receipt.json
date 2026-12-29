@@ -1,0 +1,135 @@
+{
+  "schema": "apex-phase11-s42-local-v1",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "18c90b52ded5d8f79978cb0feb50f608f583fdb902f974b5bfc44d91135b8d36",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "runtime": "Node v24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixtures and fictional Owner, Trainer, manager and outsider identities",
+    "real_data_or_external_writes": false
+  },
+  "result": "S42 local implementation evidence passed on the updated compensation component and shared CSS; route-level, S43/S44 and whole-app Apex handoff remain open.",
+  "reference": {
+    "original_html": "design/apex-reference/local-pack/apex-complete/application.html",
+    "original_state": "compensation → Terms",
+    "captured_reference": "docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-15/original-s42-terms-en-1440.png",
+    "html_sha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8"
+  },
+  "checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    "syntax_and_diff": {
+      "command": "node --check scripts/working-day/test_trainer_compensation.mjs && git diff --check",
+      "result": "passed"
+    },
+    "connected_workflow": {
+      "command": "APEX_S42_VISUAL_DIR=docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_trainer_compensation.mjs",
+      "result": "passed en and ar",
+      "coverage": [
+        "versioned effective terms",
+        "completed, substitute, absent and cancelled coverage",
+        "stale approval refusal",
+        "exact-original prepare/approve/payout recovery",
+        "approval, correction and payout arithmetic",
+        "private Trainer statement and PDF",
+        "unauthorized role and foreign-scope denials",
+        "URL-selected task tabs",
+        "browser Back/Forward and coverage return focus",
+        "desktop/phone Light/Dark and RTL",
+        "no horizontal viewport overflow",
+        "Save terms action stays above phone bottom navigation"
+      ]
+    }
+  },
+  "source_fingerprints": {
+    "component_sha256": "c3f655f075bb5888c230ee75c38f87771d3a819706eeccffd502ec156e1ade2e",
+    "shared_css_sha256": "65a8906d62cc3f1edb483e0ca46c8e09b9e6fa4fb9b1c3d56e756f47a96e2280",
+    "test_sha256": "2e5a963aa0095e6015b35c8b0a6ffe35d808a6ebf1b71b121bf303cd53d8ecff",
+    "screenshots_sha256_manifest": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/screenshots.sha256"
+  },
+  "comparison": {
+    "classification": "B",
+    "summary": "Matched the original four-task composition and short Terms hierarchy. The current app keeps the authorized trainer selector and real versioned terms, uses URL-selected tasks in the existing Academy Owner shell, and does not copy the original illustrative EGP totals. Terms does not show the unrelated month filter. Arabic phone labels remain intact in a two-by-two task grid.",
+    "visual_correction": "Final EN/AR desktop and phone Light/Dark rerun corrected broken Arabic task labels, removed the irrelevant Terms month filter, and kept compensation table names intact. Mobile ledger columns now scroll inside a named, keyboard-focusable region with a localized hint; the full connected flow was rerun.",
+    "review": "Coordinator self-review against the original screenshot and final local captures; not independent or Owner acceptance."
+  },
+  "recovery_and_return": "Task, month, period and trainer stay in the URL. Back/Forward restores task sections; coverage deep-link return restores the pay-run task and initiating focus. The connected workflow reconciles exact original operation IDs after lost prepare, approval and payout responses.",
+  "captures": {
+    "task_matrix_count": 32,
+    "terms_detail_count": 8,
+    "terms_action_count": 8,
+    "approved_statement_count": 8,
+    "total_png_count": 56,
+    "manifest": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/screenshots.sha256"
+  },
+  "items": {
+    "S42": {
+      "status": "verified",
+      "open": [],
+      "reference": "Original application.html compensation → Terms, matched to the preserved English 1440px reference capture.",
+      "comparison": "B adaptation retains the original focused task and versioned-terms hierarchy. It uses current D-008 authorized records and does not copy illustrative EGP totals. Irrelevant month selection was removed from Terms.",
+      "workflow": "The connected disposable database workflow saved effective synthetic per-session terms and verified the server-side compensation task with permitted Owner actions and role/scope denials.",
+      "recovery": "Explicit task/month/staff URL state, reload, Back/Forward and coverage-to-run focus return passed. Exact original prepare/approve/payout recovery passed within the connected flow.",
+      "review": "Final visual review caught and corrected Arabic label word breaks and a redundant month filter. Repeated the connected EN/AR workflow and all task variants. This is local self-review only.",
+      "variants": {
+        "en-desktop-light": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-en-1440-light.png"
+        },
+        "en-desktop-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-en-1440-dark.png"
+        },
+        "en-phone-light": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-en-390-light.png"
+        },
+        "en-phone-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-en-390-dark.png"
+        },
+        "ar-desktop-light": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-ar-1440-light.png"
+        },
+        "ar-desktop-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-ar-1440-dark.png"
+        },
+        "ar-phone-light": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-ar-390-light.png"
+        },
+        "ar-phone-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Terms task renders in the requested locale, viewport and theme without horizontal overflow. Trainer selection and the original versioned-terms hierarchy remain; the irrelevant month filter is absent. The linked form-action capture shows Save terms reachable above mobile navigation.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/final/task-terms-ar-390-dark.png"
+        }
+      }
+    }
+  },
+  "still_open": [
+    "S43 and S44 are separate screen rows and remain open for their own matched final-state review.",
+    "The owner and trainer route rows remain open pending route-level reconciliation of all mapped screens.",
+    "All hosted, installed-device, uncoached human, independent-review and Owner acceptance gates remain separate.",
+    "S23 remains deferred. EX-26 / MP-B11 remains held until the verified whole Apex implementation handoff."
+  ],
+  "side_effects": "No live/staging/production writes, deployment, promotion, provider probe, protected setting change or external communication."
+}

@@ -1,0 +1,194 @@
+{
+  "schema": "apex-platform-owner-p6-current-source-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "e8899dff2d1cd7fd30ecb527432a0e3d08089e15c66394d4df5045a0a341cb3f",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node 24.14.0 / npm 11.19.1",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "hosted_or_customer_data": false
+  },
+  "result": "passed",
+  "checks": {
+    "platform_destinations": {
+      "path": "scripts/apex/test_platform_destinations.mjs",
+      "sha256": "7ef3c9e3df1ce1a2ff36c02da0657d5748f7aa85c455d73dc514f2f6eea1975a",
+      "result": "passed",
+      "variants": [
+        "English and Arabic RTL",
+        "320, 390, 768, 1024 and 1440 CSS pixels",
+        "Light and Dark themes"
+      ],
+      "destinations": [
+        "Business overview",
+        "Academies",
+        "Payment review",
+        "Finance",
+        "Product catalog",
+        "Demos and audit"
+      ],
+      "interactions": [
+        "Destination navigation and active state",
+        "Academy selected summary and full billing view",
+        "Browser Back and list filter/search/focus return",
+        "Keyboard inspector resize/collapse and phone Escape return",
+        "Legacy links, empty states and failed-read retry",
+        "Filtered KPI to queue to claim and return",
+        "Direct selected-academy context denial and no-projection negative control",
+        "Unselected Academies directory collapses the empty inspector on desktop and hides its empty phone control",
+        "Back from a selected academy restores the full-width directory and initiating selector focus",
+        "Demos and commercial audit render side by side on desktop and stack on phone",
+        "No horizontal document overflow on all six destinations across five viewport widths, both locales and both themes",
+        "Selected academy billing section navigation, Academy directory inspector and admission detail return exercised across all five widths, both locales and both themes"
+      ],
+      "permissions": [
+        "Academy Owner received 403 with no projection for overview, finance summary and commercial audit",
+        "Academy Owner direct context request with a selected academy UUID returned 403 with no projection or write"
+      ],
+      "duplicate_entry_point_correction": [
+        "Removed the extra header payment-review CTA",
+        "Removed duplicate claim and invoice links in the attention summary",
+        "Retained linked Claims and Outstanding balance KPI filters and per-record actions"
+      ],
+      "captured_png_count": 293,
+      "screenshots_manifest": "screenshots.sha256",
+      "layout_corrections": {
+        "academies": "The empty desktop details pane no longer narrows the directory. Selecting a real synthetic academy opens the same server-authorized inspector; Back returns to the directory with status filter and selector focus retained.",
+        "demos_and_audit": "Demo management and the existing commercial audit occupy two columns at desktop widths. They remain one column below 1100 CSS pixels. No general jobs or operations data was added."
+      },
+      "responsive_widths_css_pixels": [
+        320,
+        390,
+        768,
+        1024,
+        1440
+      ]
+    },
+    "connected_commerce_workflow": {
+      "path": "scripts/working-day/test_platform_commerce.mjs",
+      "sha256": "edf48a97981cce237e1efd0886938a28936f44b3dc64cb0843159dc51e027e84",
+      "result": "passed",
+      "coverage": "EN/AR admission and setup, existing academy and Attendance, prepaid proof/recovery/settlement/archive/private PDF; 5 scenario groups",
+      "rerun_current_candidate": {
+        "path": "scripts/working-day/test_platform_commerce.mjs",
+        "sha256": "edf48a97981cce237e1efd0886938a28936f44b3dc64cb0843159dc51e027e84",
+        "result": "passed",
+        "coverage": "Five EN/AR admission/setup, existing-academy/Attendance, and prepaid selection/proof/recovery/settlement/archive/private-PDF scenario groups; fictional identities and disposable local database."
+      }
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    "master_plan": {
+      "commands": [
+        "python3 scripts/design/build_master_plan.py",
+        "python3 scripts/design/validate_master_plan.py"
+      ],
+      "result": "passed"
+    },
+    "compiled_local_production_build": {
+      "command": "node scripts/verification/web-build.mjs --check",
+      "result": "passed",
+      "source_sha256": "b096c78fc189845cf4798ac2e496d9320bfb8d79e05bd5d243da6cbbeed1426b",
+      "artifact_sha256": "b6401165e3d66253aef01326195e7f2d063ce216f3cc963c0dd1c2b3be7fa229"
+    },
+    "actual_not_found_return": {
+      "path": "scripts/navigation/apex_not_found_return.mjs",
+      "sha256": "8b182cdda6196feb8312d6636c5bace7e2084a83857c955762506188b54fb6a8",
+      "result": "passed in refreshed all-group review against the current candidate",
+      "coverage": "Real local 404 screen and AcademyOS return in EN/AR at desktop/phone widths"
+    }
+  },
+  "visual_review": {
+    "classifications": {
+      "S06": "A · original Apex commercial.html platformPage; overview changes remain limited to authorized commercial fields and the existing separate admission route.",
+      "S07": "B · original Apex commercial.html platformPanel; real selected academy identity and current server permission checks are preserved.",
+      "S10": "C · original Apex application.html services is the closest donor. The current commercial audit is not presented as an operational jobs feed."
+    },
+    "inspected": [
+      "overview-en-1440-light.png",
+      "academies-en-1440-light.png",
+      "academy-inspector-en-1440-light.png",
+      "academy-detail-billing-en-1440-light.png",
+      "academy-detail-billing-ar-390-light.png",
+      "demos-audit-en-1440-light.png",
+      "demos-audit-ar-390-light.png",
+      "overview-en-320-light.png",
+      "academy-detail-billing-en-320-light.png",
+      "academy-inspector-en-768-light.png",
+      "admission-selected-ar-1024-light.png"
+    ],
+    "correction_pairs": [
+      {
+        "state": "Unselected Academies directory",
+        "before": "../run-04/academies-en-1440-light.png",
+        "after": "academies-en-1440-light.png",
+        "observation": "The before image used a large empty inspector. The after image uses the available directory width. Existing selected-academy inspector remains separately exercised."
+      },
+      {
+        "state": "Demos and commercial audit",
+        "before": "../run-04/demos-audit-en-1440-light.png",
+        "after": "demos-audit-en-1440-light.png",
+        "observation": "Demo management and commercial audit now share the wide-screen row. The Arabic phone render remains stacked with no horizontal overflow."
+      }
+    ],
+    "source_comparison": "../../apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+    "reference_html": "design/apex-reference/local-pack/apex-complete/commercial.html",
+    "findings": [
+      "The compact six-destination workspace and separate Academy admission entry remain.",
+      "The directory now uses available space before a selection and returns to that state with existing search/filter focus and history behavior.",
+      "Demos and audit use a responsive two-column/one-column layout without changing the synthetic demo workflow or commercial audit projection.",
+      "Existing commercial fields retain fictional-unit labels. No sample EGP data was imported.",
+      "S10 service, job, cost, backup, recovery and incident data remain absent and open. The current commercial audit is not an operations projection.",
+      "Selected academy billing is grouped into four existing task sections. Remaining detail density, full route variants and Owner acceptance remain open."
+    ]
+  },
+  "limitations": [
+    "Local synthetic route evidence only, not staging or production proof.",
+    "The 118-row full-app reconciliation remains open. This receipt does not close Platform Owner screen rows or complete P6.",
+    "No direct Apex implementation action IDs match S06/S07/S10. S10 general operations scope still needs an authorized existing data projection and acceptance mapping.",
+    "Selected-academy billing density, full route/state variants, hosted identity, physical-device behavior, uncoached human usability, independent review, Owner acceptance and S23 remain unresolved."
+  ],
+  "additional_checks": {
+    "typecheck": {
+      "command": "npm run typecheck",
+      "result": "passed after current Platform Owner workspace change"
+    },
+    "compiled_local_production_build": {
+      "command": "npm run local:production -- --restart; node scripts/verification/web-build.mjs --check",
+      "source_sha256": "b096c78fc189845cf4798ac2e496d9320bfb8d79e05bd5d243da6cbbeed1426b",
+      "artifact_sha256": "b6401165e3d66253aef01326195e7f2d063ce216f3cc963c0dd1c2b3be7fa229",
+      "result": "passed; local 3000 and 3100 report current"
+    },
+    "full_app_review": {
+      "command": "node scripts/experience-review/collect.mjs; static.mjs; build.mjs; test.mjs; build.mjs --check",
+      "result": "passed all 22 registered journey groups and 12 entry variants; 3533 frames, 4141 transitions, 149 source files, 19397 literals, zero capture gaps",
+      "generated_at": "2026-12-21T17:13:37.390Z",
+      "manifest_sha256": "edcbfff51d2952b0d107b4ba17401f983a64c3671e12cca99474d6a394f1ed85"
+    },
+    "not_found_return": {
+      "path": "scripts/navigation/apex_not_found_return.mjs",
+      "result": "passed EN/AR desktop/phone in the current full-app review"
+    },
+    "diff_check": {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    "responsive_breakpoint_retest": {
+      "path": "scripts/apex/test_platform_destinations.mjs",
+      "sha256": "7ef3c9e3df1ce1a2ff36c02da0657d5748f7aa85c455d73dc514f2f6eea1975a",
+      "result": "passed in English and Arabic across 320, 390, 768, 1024 and 1440 CSS pixels in Light and Dark; six destination layouts and selected detail/return patterns have no horizontal document overflow",
+      "screenshots": 293,
+      "manifest": "screenshots.sha256"
+    }
+  }
+}

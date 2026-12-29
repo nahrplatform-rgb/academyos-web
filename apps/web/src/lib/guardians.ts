@@ -55,6 +55,15 @@ export function guardianRequest(body: unknown): {
             dispatch = args.invitation as string;
             break;
         }
+        case 'set-visibility': {
+            keys = ['action', 'academy', 'link', 'op', 'training_enabled', 'development_enabled'];
+            rpc = 'g3_set_visibility_v1';
+            if (typeof b.training_enabled !== 'boolean' || typeof b.development_enabled !== 'boolean')
+                throw new GuardianInputError();
+            args = { a: id(b.academy), op: id(b.op), link: id(b.link), training_enabled: b.training_enabled, development_enabled: b.development_enabled };
+            mutating = true;
+            break;
+        }
         case 'end':
         case 'revoke':
         case 'retry':

@@ -1,0 +1,6 @@
+{
+  "mode": "production",
+  "scope": "actual shell/panes; fictional long list/details; no data API or domain permission proof",
+  "checks": "independent 3-column scrolling, short desktop, keyboard/pointer RTL sizing, clamps, compact/reset/persistence, exact presentation-only storage, desktop sidebars and navigation footer, collapsed detail access with retained input and scroll, one accessible phone footer and separate navigation drawer,320360390720768102412801440 reflow, phone dialog Escape and focus return, apex brand mark, workspace tabs, command search, appearance studio 6 presets/4 materials/7 color slots/restore signature, pin/expand/history inspector, anonymous zero /api/appearance calls",
+  "errors": []
+}

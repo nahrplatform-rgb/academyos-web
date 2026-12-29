@@ -1,0 +1,138 @@
+{
+  "recordedAtUtc": "2026-12-19T21:33:21+00:00",
+  "candidate": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "scope": "Apex Phase 11 connected-story evidence from the real local application handlers, rendered routes and disposable PostgreSQL fixtures. Existing EX rows and tracker status were not changed.",
+  "environment": {
+    "node": "v24.14.0",
+    "database": "temporary local PostgreSQL fixture removed by each test",
+    "actors": "fictional Owner, Trainer, Guardian, payer and outsider identities"
+  },
+  "runs": [
+    {
+      "story": "C3 family account",
+      "command": "/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node scripts/working-day/test_family_billing_day.mjs",
+      "exitCode": 0,
+      "observedOutput": [
+        "PASS en EX-21 Owner workflow, lost receipt response, payer ledger and CSV",
+        "PASS ar EX-21 Owner workflow, lost receipt response, payer ledger and CSV"
+      ],
+      "sourceSha256": {
+        "scripts/working-day/test_family_billing_day.mjs": "57f283ab656b07797af68dd396eaa0e3b5c04bce846ac797144b064c312ae3c5",
+        "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+        "scripts/working-day/owner_db.py": "41475d1f3a355031edfbb28fbf284462c68971188d89fc0f85b5fccf6fca4b96",
+        "apps/web/src/app/[locale]/workspace/[academy]/billing/page.tsx": "a7a0f91a6c22afce5230fc374d5e4a7c94341f5498230eadb0a1f3aaf20eb1ae",
+        "apps/web/src/app/[locale]/workspace/[academy]/guardian/billing/page.tsx": "8a516f1ef0ac5006cdea2c9ff96f61812f80a34a7726ca6cfc2d87f4f5dfb1a0",
+        "apps/web/src/app/api/billing/route.ts": "a3e00f0af206ee2510144e61f416359986357d93e62c13efa81e8e82930f2373",
+        "apps/web/src/components/billing-workspace.tsx": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3"
+      },
+      "coverage": [
+        "English and Arabic billing workflows",
+        "foreign academy, sibling and revoked-grant denials",
+        "duplicate receipt prevention and lost-reply reconciliation",
+        "credit, allocation reversal, paginated payer statement and CSV permission after revocation"
+      ]
+    },
+    {
+      "story": "C2 operating day",
+      "command": "/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node scripts/working-day/test_family_development_day.mjs",
+      "exitCode": 0,
+      "observedOutput": [
+        "PASS en Owner registers a new player and the linked Guardian accepts through the real routes",
+        "PASS en Owner reviews and saves the new player on the dated schedule",
+        "PASS en Owner checks the player and dated plan, confirms publication and exposes one assigned event",
+        "PASS en Trainer recovers an interrupted register after reload and the linked Guardian sees Present",
+        "PASS en Trainer Today resumes the assigned draft and rejects out-of-scope feedback",
+        "PASS en different Owner returns and publishes only three public fields to the linked child",
+        "PASS en Guardian navigation keeps selected-child Calendar, Attendance, Progress, and Home",
+        "PASS en Trainer resumes the exact pending request, Owner decides, Guardian sees only corrected attendance",
+        "PASS en Ending the original Guardian link fences the corrected event",
+        "PASS en prior publication survives amendment review and withdrawal clears family view while retaining history",
+        "PASS ar Owner registers a new player and the linked Guardian accepts through the real routes",
+        "PASS ar Owner reviews and saves the new player on the dated schedule",
+        "PASS ar Owner checks the player and dated plan, confirms publication and exposes one assigned event",
+        "PASS ar Trainer recovers an interrupted register after reload and the linked Guardian sees Present",
+        "PASS ar Trainer Today resumes the assigned draft and rejects out-of-scope feedback",
+        "PASS ar different Owner returns and publishes only three public fields to the linked child",
+        "PASS ar Guardian navigation keeps selected-child Calendar, Attendance, Progress, and Home",
+        "PASS ar Trainer resumes the exact pending request, Owner decides, Guardian sees only corrected attendance",
+        "PASS ar Ending the original Guardian link fences the corrected event",
+        "PASS ar prior publication survives amendment review and withdrawal clears family view while retaining history",
+        "PASS EX-20: 20 connected EN/AR verifications on one local production build"
+      ],
+      "sourceSha256": {
+        "scripts/working-day/test_family_development_day.mjs": "dac02c9a55e42ba15c9ff40eaea0d69fcbe896b72603026d86b56bd3e1641241",
+        "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+        "scripts/working-day/owner_db.py": "41475d1f3a355031edfbb28fbf284462c68971188d89fc0f85b5fccf6fca4b96",
+        "apps/web/src/app/globals.css": "8784b381d394c591364b2a209d6b8adb2e2da95ed4f215971e29dbb1446eb116",
+        "apps/web/src/app/api/people/route.ts": "ba14a43b77a6c24bcb725e868e10cd9e0e7e747df038af7b23efd87fac843a2f",
+        "apps/web/src/app/api/guardians/route.ts": "9ec2e75394554a3b5c8dabdb2bcf85cb8095c63e282c2ddb8bfa1fd971d379b6",
+        "apps/web/src/app/api/planning/route.ts": "a173b1a05ebe305ac0acf5536552bd148e74232b954ecca11a0ddcd3fe89b205",
+        "apps/web/src/app/api/publication/route.ts": "c5524f40b662fcd7d8e19833a644fa1d58e6026a909444622783291b88349073",
+        "apps/web/src/app/api/attendance/route.ts": "663d1a4629d9e3a21081af4fa51a21d63f6fe0238416d562dc01f25253e25571",
+        "apps/web/src/app/api/development/route.ts": "c816b2ffc991e615d220fa355ec3c3acfa5e745bcf61e33d6ec8e0479fe5c4ca",
+        "apps/web/src/app/api/guardian-training/route.ts": "4328bfaf7d1678e2befa6b7732b15563e9d56ee3006a44ffc98eb496efc3c704",
+        "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
+        "apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx": "61034ff3ce57b7e5716a63e803e9dac5f37543c89d2d20d4bea3d584e93b188a",
+        "apps/web/src/app/[locale]/workspace/[academy]/development/page.tsx": "8074590459d29e349a843286f358479b4c96dd08bf97f66756a3d6046ae59df1",
+        "apps/web/src/app/[locale]/workspace/[academy]/guardian/home/page.tsx": "81dfcaf82214702ccbd09e7b3e25a9e53e89d69ba8192f189e40a6c184b317ac",
+        "apps/web/src/app/[locale]/workspace/[academy]/guardian/calendar/page.tsx": "a5ed84737703b64436697070a776508316155f210503ea940eb28ac3c9c6654b",
+        "apps/web/src/app/[locale]/workspace/[academy]/guardian/training/page.tsx": "37e6c1b42656fe26f850a9549e751f1d395aea116b5f6cef21c5168722ffa13b",
+        "apps/web/src/components/people-workspace.tsx": "c04884978c75e7dfc303cffab41651de0532e70603eb14e374c1e44c6d92a63f",
+        "apps/web/src/components/attendance-workspace.tsx": "419dc814b368251b24dc6948213260dfd1e45b1f329024663a3b7a60c9970b73",
+        "apps/web/src/components/correction-workspace.tsx": "34a9870196cc01252e3971979ae1345ba5d73909c2fac63cc6f61bb9903e4e11",
+        "apps/web/src/components/development-workspace.tsx": "64e072ea8a584b743431471f43477daf8f52aaa8a4f614e8efbd6db8b176a265",
+        "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+        "apps/web/src/components/guardian-training-workspace.tsx": "4f4816b96d4446295a70fc744bfcc9c99d324d7ab2b3dc9e7d07cfb310445b85"
+      },
+      "coverage": [
+        "New fictional player creation through the actual People API, followed by Guardian appointment, signed invitation exchange, acceptance and linked-child read through the actual Guardian API in English and Arabic.",
+        "Owner reviewed and saved that new player on the dated schedule through the actual Planning API, then published one event through the existing publication workflow.",
+        "Trainer attended the published event and recovered the same original after an interrupted response.",
+        "Owner decided the attendance correction. The linked Guardian saw only corrected attendance, private correction history remained denied, and ending the original link fenced access.",
+        "The prior publication survived amendment review and withdrawal removed the family view while retaining history.",
+        "360 CSS-pixel Guardian training views in English and Arabic were checked for horizontal overflow and return behavior after the responsive linked-player tab fix."
+      ],
+      "assertionCounts": {
+        "en": 10,
+        "ar": 10,
+        "total": 20
+      },
+      "limitations": [
+        "Training and development opt-in rows were prepared in the disposable fixture after Guardian acceptance because the product has no supported opt-in command. This is fixture setup, not a demonstrated user action.",
+        "All evidence is local and synthetic. It does not establish hosted identity, deployed permissions, physical-device behavior, Owner acceptance or production readiness."
+      ],
+      "screenshots": [
+        "new-player-c2/guardian-result-en-360.png",
+        "new-player-c2/guardian-ended-en-360.png",
+        "new-player-c2/guardian-return-en-360.png",
+        "new-player-c2/guardian-result-ar-360.png",
+        "new-player-c2/guardian-ended-ar-360.png",
+        "new-player-c2/guardian-return-ar-360.png"
+      ]
+    }
+  ],
+  "limits": [
+    "C2 now begins with a newly registered fictional player, but training and development opt-in state remains a disposable fixture precondition because no supported user opt-in command exists.",
+    "The C3 test proves the family ledger path. A single-academy navigation chain across the platform, academy and family ledgers remains unverified.",
+    "These local fixture runs do not establish hosted identity, deployed permissions, physical-device behavior, Owner acceptance or production readiness."
+  ],
+  "sideEffects": {
+    "realPayment": false,
+    "emailSent": false,
+    "externalProviderCall": false,
+    "persistentBusinessData": false
+  },
+  "workingTreeEvidence": {
+    "baseCommit": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "productSourceFingerprint": "c22680da7d3012ca964c225cf363671c432a68c3b1727f285b7a78a428d37567",
+    "note": "The candidate field is the unchanged base HEAD. The tested application and test sources include the documented dirty working tree; source hashes below identify the tested inputs."
+  },
+  "localDevelopmentServer": {
+    "port": 3000,
+    "status": "left running",
+    "listener": "127.0.0.1",
+    "enHttp": 200,
+    "arHttp": 200,
+    "restarted": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "step": "11.7 · Platform Owner P4",
+  "status": "local-verified",
+  "date": "2026-12-20",
+  "branch": "main",
+  "baseHead": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "productSha256": "6761424e669376c9233e1039b9a7e1bfebda8fafc77961f20ab98667dadf841d",
+  "compiledBuild": {
+    "node": "v24.14.0",
+    "sourceHash": "bac3cc517cfcd9345cb71eab11889de38334b8097a407508c7308888834d3551",
+    "artifactHash": "149396c5c27a670da6cb1f5914c4989423d21e573bf53ba9549b85a68f496292"
+  },
+  "nodeVersion": "v24.14.0",
+  "changes": [
+    "apps/web/src/components/platform-commercial-catalog.tsx: added search + lifecycle Select filter (All statuses / Draft / Published / Retired) with Clear filters reset and flex column layout for bottom-aligned Version details button.",
+    "apps/web/src/app/globals.css: balanced .commercial-canvas .apex-mrr-strip to a 4x2 desktop / 2-column phone grid.",
+    "apps/web/src/components/platform-commerce-workspace.tsx: stacked labels above aligned inputs in the synthetic demo creation form."
+  ],
+  "verification": {
+    "testPlatformDestinations": {
+      "command": "node scripts/apex/test_platform_destinations.mjs",
+      "result": "PASS (en & ar, 85 captures under Node v24.14.0)"
+    },
+    "visualInspection": [
+      "platform-destinations/catalog-en-1440-light.png",
+      "platform-destinations/finance-en-1440-light.png",
+      "platform-destinations/demos-audit-en-1440-light.png"
+    ],
+    "rootBuild": "PASS (npm run build && node scripts/verification/web-build.mjs --check under Node v24.14.0)",
+    "masterPlanAndValidators": "PASS (build_master_plan.py, validate_experience_execution.py, coverage.py)"
+  },
+  "openLimits": [
+    "Synthetic disposable fixture only; no live publishing, real emails, payments or production promotion.",
+    "Grouped sidebar destinations without implemented backend projections (Support, Services & Health, Jobs & Automation, Usage & Costs) belong to P5 gap recording.",
+    "S23 remains Owner-deferred; Guardian training/development opt-in remains unsupported."
+  ]
+}

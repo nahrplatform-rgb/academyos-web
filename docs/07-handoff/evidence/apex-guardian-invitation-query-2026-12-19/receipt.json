@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "date": "2026-12-19",
+  "localOrigin": "http://localhost:3000",
+  "allowedOrigins": [
+    "http://localhost:3000",
+    "https://immune-grizzly-7875.clerk.accounts.dev"
+  ],
+  "scope": "Current local dev route. Malformed query values only. Only configured Clerk GETs were allowed. All non-GET requests and other origins were intercepted. No sign-in, invitation exchange, business write or email occurred.",
+  "results": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "status": 200,
+      "heading": "Your guardian invitation",
+      "lang": "en",
+      "dir": "ltr",
+      "noPlayerDetails": true,
+      "queryCleared": true,
+      "blocked": [
+        {
+          "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+          "method": "POST",
+          "path": "/v1/environment"
+        }
+      ],
+      "nonGetTransmitted": 0,
+      "pageErrors": [],
+      "screenshot": "malformed-query-en-1440.png"
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "status": 200,
+      "heading": "Your guardian invitation",
+      "lang": "en",
+      "dir": "ltr",
+      "noPlayerDetails": true,
+      "queryCleared": true,
+      "blocked": [
+        {
+          "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+          "method": "POST",
+          "path": "/v1/environment"
+        }
+      ],
+      "nonGetTransmitted": 0,
+      "pageErrors": [],
+      "screenshot": "malformed-query-en-390.png"
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "status": 200,
+      "heading": "دعوة ولي الأمر",
+      "lang": "ar",
+      "dir": "rtl",
+      "noPlayerDetails": true,
+      "queryCleared": true,
+      "blocked": [
+        {
+          "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+          "method": "POST",
+          "path": "/v1/environment"
+        }
+      ],
+      "nonGetTransmitted": 0,
+      "pageErrors": [],
+      "screenshot": "malformed-query-ar-1440.png"
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "status": 200,
+      "heading": "دعوة ولي الأمر",
+      "lang": "ar",
+      "dir": "rtl",
+      "noPlayerDetails": true,
+      "queryCleared": true,
+      "blocked": [
+        {
+          "origin": "https://immune-grizzly-7875.clerk.accounts.dev",
+          "method": "POST",
+          "path": "/v1/environment"
+        }
+      ],
+      "nonGetTransmitted": 0,
+      "pageErrors": [],
+      "screenshot": "malformed-query-ar-390.png"
+    }
+  ],
+  "sourceHashes": {
+    "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
+    "apps/web/src/components/guardian-workspace.tsx": "9489e0691e95de5bfcff714f476079606c40e9f92e91c89e76314eb347edb46e",
+    "apps/web/src/lib/guardian-delivery.ts": "d481bf1c745f8c6317bcf2321bbe6b47f3c5177b025f98dcbd4a304f8aa654c7"
+  }
+}

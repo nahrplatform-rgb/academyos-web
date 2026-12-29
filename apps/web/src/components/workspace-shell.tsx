@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { WorkspaceLayoutProvider } from "./workspace-layout";
+import { useIsInsideOwnerApexShell } from "./owner/owner-apex-context";
 import {
   WorkspaceShellFrame,
   useIsInsidePersistentShell,
@@ -22,6 +23,7 @@ const useIsomorphicLayoutEffect =
 
 function PersistentShellRouteBridge(props: WorkspaceShellProps) {
   const bridge = useWorkspaceShellBridge()!;
+  const { syncRoute, clearRoute } = bridge;
   const routeId = useId();
   const {
     locale,
@@ -60,9 +62,9 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
       prefetch,
       hasExplicitNullAccount: account === null,
     };
-    bridge.syncRoute(routeId, meta, onNavigate);
+    syncRoute(routeId, meta, onNavigate);
   }, [
-    bridge,
+    syncRoute,
     routeId,
     locale,
     context,
@@ -83,9 +85,9 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
 
   useEffect(() => {
     return () => {
-      bridge.clearRoute(routeId);
+      clearRoute(routeId);
     };
-  }, [bridge, routeId]);
+  }, [clearRoute, routeId]);
 
   return (
     <>
@@ -96,7 +98,11 @@ function PersistentShellRouteBridge(props: WorkspaceShellProps) {
 }
 
 export default function WorkspaceShell(props: WorkspaceShellProps) {
+  const insideOwnerApex = useIsInsideOwnerApexShell();
   const insidePersistent = useIsInsidePersistentShell();
+  if (insideOwnerApex) {
+    return <>{props.children}</>;
+  }
   if (insidePersistent) {
     return <PersistentShellRouteBridge {...props} />;
   }

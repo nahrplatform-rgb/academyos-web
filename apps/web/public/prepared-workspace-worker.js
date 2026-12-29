@@ -3,7 +3,9 @@ const shell='/prepared-workspace';
 const cachePrefix='academyos-workspace-public-v1:';
 const indexName=cachePrefix+'index';
 const pointer='/prepared-workspace/cache-pointer';
+const academyMark='/brand/academy-mark.svg';
 const staticAsset=/^\/_next\/static\/[a-zA-Z0-9_./-]+\.(?:js|css)$/;
+const publicAsset=path=>staticAsset.test(path)||path===academyMark;
 const route=/^\/(en|ar)\/workspace\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(players|calendar|attendance\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/;
 let preparation;
 const editingOrigin=self.location.origin==='http://localhost:3000';
@@ -41,6 +43,7 @@ async function loadPublic(path,remaining) {
   if (!response.ok || Number(response.headers.get('content-length'))>remaining) throw new Error('public_response_unavailable');
   const content=response.headers.get('content-type')??'';
   if (path===shell ? !content.includes('text/html') || response.headers.get('x-academyos-public-shell')!=='workspace-v1' :
+      path===academyMark ? !content.includes('image/svg+xml') :
       path.endsWith('.css') ? !content.includes('text/css') : !content.includes('javascript')) throw new Error('unexpected_public_content');
   const reader=response.body?.getReader();
   if (!reader) throw new Error('empty_public_response');
@@ -61,8 +64,11 @@ async function prepare() {
   remaining-=publicPage.count;
   const html=await publicPage.response.clone().text();
   if (!html.includes('id="academyos-public-workspace-shell"')) throw new Error('invalid_public_shell');
-  const assets=[...new Set([...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match=>match[1])
-    .filter(path=>staticAsset.test(path)&&!path.includes('..')))];
+  const assets=[...new Set([
+    ...[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match=>match[1])
+      .filter(path=>publicAsset(path)&&!path.includes('..')),
+    academyMark,
+  ])];
   if (!assets.some(path=>path.endsWith('.js')) || assets.length>48) throw new Error('public_asset_bound');
   const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html))))
     .map(value=>value.toString(16).padStart(2,'0')).join('');
@@ -116,12 +122,12 @@ self.addEventListener('fetch',event=>{
       // Keep each navigation's requested URL, including on consecutive offline opens.
       return response?new Response(response.body,{headers:response.headers}):Response.error();
     }));
-  } else if (request.mode!=='navigate'&&!url.search&&staticAsset.test(url.pathname)&&!url.pathname.includes('..')&&event.clientId) {
+  } else if (request.mode!=='navigate'&&!url.search&&publicAsset(url.pathname)&&!url.pathname.includes('..')&&event.clientId) {
     event.respondWith((async()=>{
       const client=await self.clients.get(event.clientId);
       if (client?.type==='window'&&client.url) {
         const source=new URL(client.url);
-        // These entries contain only the checked public shell's JS/CSS.
+        // These entries contain only the checked public shell's JS/CSS and exact Academy mark.
         // Client.url may retain an earlier SPA route; it is not a reliable
         // current-path fence and never establishes private-data authority.
         if (source.origin===self.location.origin) {

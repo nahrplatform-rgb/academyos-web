@@ -1,0 +1,52 @@
+{
+  "recordedAtUtc": "2026-12-24T07:35:22.855Z",
+  "result": "passed",
+  "reference": "November 30 Apex Signature local application.html",
+  "sourcePath": "design/apex-reference/local-pack/nov30/apex-complete/application.html",
+  "sourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+  "browser": "156.0.8078.4",
+  "motion": "no-preference",
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sessions": 1,
+    "selectedSession": "U12 Football",
+    "selectedRow": "15:00 U12 Football West campus · 24/28 — Scheduled",
+    "detailContainsSelectedText": true,
+    "role": "Guardian",
+    "locale": "English"
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "sessions": 1,
+    "selectedSession": "U12 Football",
+    "selectedRow": "15:00 U12 Football West campus · 24/28 — Scheduled",
+    "detailContainsSelectedText": true,
+    "role": "Guardian",
+    "locale": "Arabic RTL"
+  },
+  "screenshots": [
+    "en-desktop-home.png",
+    "en-desktop-selected-session.png",
+    "rtl-phone-home.png",
+    "rtl-phone-selected-session.png"
+  ],
+  "screenshotSha256": {
+    "en-desktop-home.png": "eb36dbefef7ab79a7907556eeec15c769a6083dcc0abfe00f7190b8c7d98298c",
+    "en-desktop-selected-session.png": "7b7dbdb5e14f0832a5a0dd962fc31e6f053dd53a681c1484b5c3b61f79cf8839",
+    "rtl-phone-home.png": "e8d9a9131971e5d71b1c6147ad96dfff25a26c8c37df7b9812599290f0505f60",
+    "rtl-phone-selected-session.png": "a6cef0491a388d28ac91066d597150ca309d6fdeba0dbaf2ec8f36567233c349"
+  },
+  "pageErrors": [],
+  "limits": [
+    "Reference prototype content only; no current-product data, route, permission or guardian-link claim.",
+    "Visible operational counts and sample session values are prototype content, not approved current projections.",
+    "The prototype exposes role switching and synthetic-review labels for preview operation; these controls/commentary are not approved customer UI.",
+    "Local file fixture, external requests blocked; no real-world effects."
+  ]
+}

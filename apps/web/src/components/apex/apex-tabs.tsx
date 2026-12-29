@@ -28,6 +28,7 @@ export function ApexTabs({
   prefetch,
 }: ApexTabsProps) {
   const ar = locale === 'ar';
+  const tabLinks = useRef(new Map<string, HTMLAnchorElement>());
   const activeRef = useRef<HTMLDivElement | null>(null);
   const activeKey = tabs.find((t) => t.active)?.id ?? '';
 
@@ -40,7 +41,7 @@ export function ApexTabs({
         inline: 'nearest',
       });
     }
-  }, [activeKey]);
+  }, [activeKey, tabs.length]);
 
   return (
     <nav
@@ -54,6 +55,10 @@ export function ApexTabs({
           className={`tab ${tab.active ? 'active' : ''}`.trim()}
         >
           <Link
+            ref={node => {
+              if (node) tabLinks.current.set(tab.id, node);
+              else tabLinks.current.delete(tab.id);
+            }}
             href={tab.href}
             prefetch={prefetch}
             aria-label={ar ? `تبويب ${tab.label}` : `${tab.label} tab`}
@@ -67,7 +72,15 @@ export function ApexTabs({
               type="button"
               className="iconbtn"
               aria-label={ar ? `إغلاق ${tab.label}` : `Close ${tab.label}`}
-              onClick={() => onCloseTab(tab.id)}
+              onClick={() => {
+                onCloseTab(tab.id);
+                if (tab.active) {
+                  const destination = tabs.findLast(item => !item.active);
+                  if (destination) tabLinks.current.get(destination.id)?.click();
+                } else {
+                  activeRef.current?.querySelector('a')?.focus({preventScroll: true});
+                }
+              }}
             >
               <svg
                 aria-hidden="true"

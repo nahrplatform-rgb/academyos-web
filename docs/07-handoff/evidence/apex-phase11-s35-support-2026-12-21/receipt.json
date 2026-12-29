@@ -1,0 +1,85 @@
+{
+  "status": "open",
+  "phase": "11.7",
+  "screen": "S35",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "5a1ad7ca18c740ebf843f962db3bf43612ad24893bc5729593417f746499349e"
+  },
+  "environment": {
+    "runtime": "Node v24.14.0",
+    "app": "local Next/API routes",
+    "database": "disposable PostgreSQL 17",
+    "identities": "synthetic fixture actors",
+    "external_delivery": false
+  },
+  "checks": {
+    "connected": "passed: EN/AR thread-specific drafts, held message reads, confirmed reply then read retry without a second write, EX-24 create/reload/reply/resolve/reopen and return, academy switching isolation",
+    "lifecycle": "passed: ticket create/reply/resolve/reopen, original-operation recovery and negative control, changed-payload refusal, stale state refusal, cross-academy and membership denials, direct table access denied, gateway proof required, invalid input refused, one operation/audit each",
+    "rendered": "passed: EN/AR RTL, desktop 1440px and phone 360/320px, Light/Dark, no document overflow, selected action and return visible"
+  },
+  "source_hashes": {
+    "scripts/working-day/test_support_connected.mjs": "5e62a9e1fc7b1a61f695f70f644dd0f9fb467add63ae55042edb8459b3925f11",
+    "scripts/working-day/test_support_lifecycle.mjs": "3055e85da4997163da3746e15998934979c3900a605da57ee53ae9d191708543",
+    "apps/web/src/components/support-workspace.tsx": "8ac9d41a38f5d3b0ff48f1050303f1fcba4211493170412177205df6e4f98514",
+    "apps/web/src/app/api/support/route.ts": "6f89388de5c72bf03b668b34ab488b4c4efcacaf88b4f6170d137e9046f71079"
+  },
+  "screenshots": [
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-ar-dark-1440.png",
+      "sha256": "8a9f57157f3016601db7126f9be5abb11cb4633a1acf880779f4d16a9a2f6d84"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-ar-dark-320.png",
+      "sha256": "ae4e1830ed840a4d12b9aceccc839348d0ecf3439598d8c3998a7897260361a8"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-ar-dark-360.png",
+      "sha256": "84467bf2fb6309ffcb7f648f05dbfabbb97457218970bd32cf5abf14c7e59666"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-ar-light-1440.png",
+      "sha256": "9acbb87cea77728a31c7374eb1406fcf8acb7004ac628111cf58a7a26e07ff88"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-ar-light-320.png",
+      "sha256": "585912c5656e037f235720fd5dcfed6a8a4c4898cc6eee96b888e1bb4bc4fe98"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-ar-light-360.png",
+      "sha256": "91781277edcb36f3c6cfe6884049a8010fcb357f82f41a99c9643582206a7bcb"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-en-dark-1440.png",
+      "sha256": "1dcadcc861ff8ec5c413781edc6ea4706e4fed976e9c4ff116c577c780ef3b04"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-en-dark-320.png",
+      "sha256": "33b9f8afa5841df102057fd03260158ecdc42dca55b3bb9137808bac09dc4a31"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-en-dark-360.png",
+      "sha256": "59353c7c2e06cd2d4b64ec1dc9e9c7d181870caeb877394505c91eff05fb2c3e"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-en-light-1440.png",
+      "sha256": "46b0fbc63e0c129e9decde3f7888249edf67185a0478f1a45d01db4eaa303831"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-en-light-320.png",
+      "sha256": "b90d9bcbd2f2b16923353c89bf630b5cbba0bcd88693b043227559598417a95b"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/screenshots/support-en-light-360.png",
+      "sha256": "7489116072085b97997af521ec6d156e17bf0076d68eddc29b341c4e0f85ca54"
+    }
+  ],
+  "limitations": [
+    "All evidence is local synthetic fixture evidence.",
+    "No hosted signed-in identity, physical device, uncoached human usability or Owner acceptance.",
+    "Broader communications and attachments scope remains open.",
+    "No external delivery occurred."
+  ]
+}

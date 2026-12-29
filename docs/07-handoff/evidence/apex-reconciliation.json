@@ -1,0 +1,435 @@
+{
+  "S01": {
+    "status": "open",
+    "notes": "Current local production sign-in subset passed EN/AR, desktop/phone and Light/Dark, including localized first-step controls, dark contrast, sign-up reachability after phone scroll, and real return clicks to /en and /ar. Receipt: docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/receipt.json; captures and hashes in the same directory. No credentials entered or form submitted. Provider password/identity, sign-up, provider failure, hosted/device/security/Owner cases remain open.\nCurrent-source local development retest 2026-12-21: `docs/07-handoff/evidence/apex-phase11-s01-current-source-2026-12-21/receipt.json` passed the real sign-in route for EN/AR, desktop/phone and light/dark (8 combinations), measured contrast >=7.17:1, no horizontal overflow and locale-matching returns. No credentials or forms; non-GET requests were blocked. I inspected EN desktop and AR phone captures against the original preview-only Apex entry; the two-panel hierarchy remains, with the real provider control retained. A separate sign-up click probe blocked Clerk POST before transmission, so sign-up/provider behavior remains unverified. S01 stays open for sign-up, provider identity/failure, hosted/device/security and Owner cases.\n23 Dec local production landing motion replay: `docs/07-handoff/evidence/apex-phase11-landing-motion-2026-12-23/scroll-retest/receipt.json` passed at `/ar`: the chapter and progress stayed unchanged over 1.2 seconds at rest, document scroll to 39% selected chapter 1, and the actual Reduce Motion control produced a static presentation. Page errors: 0. A non-GET Clerk environment request was blocked before transmission. This does not measure refresh-rate smoothness or a physical device; sign-in/provider, hosted, device and Owner cases stay open.\n23 Dec Node 24.14.0 runtime correction: the pinned landing-motion route passed and was visually inspected. Receipt/screenshots: docs/07-handoff/evidence/apex-phase11-landing-motion-2026-12-23/scroll-retest-node24/receipt.json. The earlier scroll-retest was run with the incorrect PATH and is retained as historical only, not Node 24 proof."
+  },
+  "S02": {
+    "status": "open",
+    "notes": "Current-candidate local invitation subset is recorded in docs/07-handoff/evidence/apex-phase11-s02-invitation-2026-12-21.json. The actual Next fixture passed EN/AR synthetic create -> wrong-identity 403 -> intended Owner acceptance -> setup. The component adapter passed token-exchange ordering/failure and EN/AR phone sign-in/create-account return checks. No email or hosted identity was used. Expired/revoked/consumed rendered states and hosted/device/human/Owner checks remain open. Current-source connected test was rerun during the required whole-app review refresh: `scripts/working-day/test_platform_commerce.mjs` SHA a213e38216315841c1fab6ded827dcdace977f7edb4457a11c0845f86cc40929 passed (receipt in `design/app-experience-review/captures/collection-result.json`); the full-app manifest is current at SHA cc8d1fc8b7d53b069a086bc2acaf1a8cfa1b4cf7455cb152152b699d7543405c. The rerun retains the existing synthetic invitation, wrong-identity refusal and setup path. The row remains open for recipient edge states and hosted/human/device/Owner acceptance.\n23 Dec current-source invitation/commercial replay: `docs/07-handoff/evidence/apex-phase11-s02-invitation-2026-12-23/receipt.json` records the fresh Node 24 route suite with exit 0, including English/Arabic synthetic invitations, wrong-identity refusal, intended Owner acceptance, setup, existing academy/attendance cases, and the prepaid proof/recovery/settlement/archive paths. The live 22-group review receipt matched all 150 source inputs and 27 dependencies to current files; the older embedded 21 Dec journey receipt was stale for nine files and is retained as historical only. S02 stays open for expired/revoked/consumed states, hosted identity/session, physical device, human usability and Owner acceptance.\nNode-pinned S02 correction: the current receipt at `docs/07-handoff/evidence/apex-phase11-s02-invitation-2026-12-23/receipt.json` is from Node 24.14.0 and exited 0. The initial Node 26 diagnostic and log are preserved under `run-01-node26-diagnostic/`; run 02 is the accepted current receipt target. S02 remains open for the listed identity and acceptance gaps."
+  },
+  "S03": {
+    "status": "open",
+    "notes": "Current local S03 route/visual subset passed in EN/AR, 1440x900 and 360x844, Light/Dark. It uses real Next product routes with synthetic identity and read-only fictional APIs; no hosted authorization claim. Owner to Platform to Owner, Trainer, Guardian linked-player selection, empty state, failed-read retry, and denied-context clearing/recheck passed. The chooser was compared with the original and compacted to the same two-column desktop composition. Receipt and captures: docs/07-handoff/evidence/apex-phase11-s03-current-2026-12-21/run-11/receipt.json. The S03 row remains open for hosted/current-role revocation/direct-link, saved Appearance Studio persistence, full membership catalog, human, physical-device and Owner acceptance. Current-source run 13 retested the unchanged S03 route after shared CSS changed. EN/AR at 1440/360px and Light/Dark passed role switching, locale returns, empty/unavailable/denied reads and recovery. The new phone assertion verifies the Platform workspace choice scrolls fully clear of the persistent dock in both locales. Receipt: `docs/07-handoff/evidence/apex-phase11-s03-current-2026-12-21/run-13/receipt.json`. S03 remains open for hosted role revocation/direct-link checks, saved appearance persistence, full membership categories, physical-device/human and Owner acceptance.\n23 Dec Node 24 current-source retest: docs/07-handoff/evidence/apex-phase11-s03-current-2026-12-23/run-02/receipt.json passed with 39/39 source inputs current, EN/AR at 1440/360, Light/Dark, workspace role context, unavailable/denied recovery, Guardian/QR returns, dirty-tab cancellation, draft retention and focus. It produced 138 screenshots and a SHA-256 manifest. Hosted revocation/direct-link, saved appearance, complete membership catalogue, device, human and Owner cases remain open. The earlier Node 26 attempt under run-01-node26-diagnostic is excluded."
+  },
+  "S04": {
+    "status": "open",
+    "notes": "\nCurrent-source reconciliation 2026-12-21: route inventory contains no self-service Profile and security page. Platform/academy layouts expose the existing Clerk UserButton; shared shell provides locale switching and Appearance. No custom name/security editing, session management, reauthentication or failure-recovery journey was found. Source paths: apps/web/src/app/[locale]/platform/layout.tsx, apps/web/src/app/[locale]/workspace/[academy]/layout.tsx, apps/web/src/components/workspace-shell-context.tsx, apps/web/src/components/theme-toggle.tsx. Provider and appearance primitives do not establish the gated full screen; S04 remains open.\n23 Dec current-source route/control inventory: docs/07-handoff/evidence/apex-phase11-s04-account-route-2026-12-23.json. Reconfirmed no custom Profile/security route in the app route tree; existing Clerk UserButton and shell Appearance/locale controls do not evidence the full gated S04 task. No product behavior was added. S04 remains open for approved action mapping and actual provider/session checks."
+  },
+  "S05": {
+    "status": "open",
+    "notes": "\nCurrent-source reconciliation 2026-12-21: no notification-center route exists. `academy.inbox_messages` is explicitly schema-only with no reader/writer; billing notification logs are not a general inbox or read-state projection. Channel consent/preferences/quiet hours and privacy/retention depend on D-014/D-015. No reader, writer, preference or notification authority was added. Sources: docs/02-workflows/privacy-reporting-and-exports.md; supabase/migrations/20261124125237_ex24_communications_support.sql; supabase/migrations/20261213120000_ex30_email_verification_and_notifications.sql; supabase/migrations/20261216120000_ex30_cron_billing_reminders.sql. S05 remains open.\n23 Dec current-source notification inventory: docs/07-handoff/evidence/apex-phase11-s05-notification-source-2026-12-23.json. No notification-center route or inbox reader/writer exists; the inbox table remains schema-only. The staged fictional billing-notification endpoint is a separate guarded test and was not invoked. Channel/quiet-hour policy D-014 and retention policy D-015 remain open. S05 remains open; no recipient, channel, preference, retention or delivery behavior was added."
+  },
+  "S06": {
+    "status": "open",
+    "notes": "Route/authority map: docs/07-handoff/evidence/apex-phase11-platform-route-authority-2026-12-21.json. /[locale]/platform remains signed-in Academy admission; business overview is /[locale]/platform/commerce#commercial-overview. Current platform overview projection is active-platform-grant checked and limited to commercial fields. No direct implementation action ID matches S06 in app-implementation-action-matrix.csv. Screen stays open for full acceptance. Current-source P6 responsive proof: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-07/receipt.json (320/390/768/1024/1440, EN/AR, Light/Dark). Current-source P6 run 08 passed and was visually inspected. Receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-08/receipt.json; screenshot SHA-256 manifest is in the same directory. Rows remain open for full acceptance, route/state coverage and existing gaps. Current-source P6 run 11 now verifies overview selection → summary → explicit full billing → overview return with restored keyboard focus, EN/AR, 320/390/768/1024/1440, Light/Dark, and the Academy Owner 403/no-projection control. The selected current capture was compared with the original at 1440×900 EN Light; synthetic record values differ. Receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-11/receipt.json. Whole-app review recapture passed all registered groups; neither result closes S06.\nCurrent pinned Node 24 P6 run 19 retested the six Platform Owner areas and the overview/list/detail/return path in EN/AR at five widths and Light/Dark; fresh evidence: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-19/receipt.json and screenshots.sha256. The rendered overview was compared with the original EN desktop. S06 remains open for full implementation/hosted/device/human/Owner acceptance and unsupported operational measures.\nCurrent-source P6 run 24 is the matched selected-overview comparison at 1440x960 EN/AR Light/Dark within the six-area, five-width matrix. The reference-aligned Contracted MRR caption is retained; the selected inspector return label now stays on one line, three utility controls stay grouped at 44px, and row focus restores on return. Receipt and captures: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-24/receipt.json. Current fictional amounts are not replaced with the prototype EGP values. S06 stays open for complete mapped acceptance, hosted/device/human/independent and Owner evidence.\nMatched-size visual record: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-24/s06-visual-comparison.md. The final 1440x960 selected view is reviewed against the original; the initial wrap-defect baseline was 1440x900, so that particular before/after comparison remains explicitly partial.\n23 Dec current-source Platform Owner destination replay: `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json` passed EN/AR, 1440/1024/768/390/320px, Light/Dark and normal motion with six areas, overview selection, legacy links/history, keyboard return, empty/retry and Academy Owner denial/no-projection. The matched November overview, current selected destination screens and their differences are documented in `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/comparison.md`. Current values are synthetic and not reference data. S06 remains open for unsupported operations measures and complete hosted/device/human/Owner acceptance.\nThe 23 Dec Node 26 run-02 captures are retained as diagnostic only after the incorrect PATH was detected; the accepted current-source route result is the Node 24 run-03 receipt.\n23 Dec current-source overview reconciliation: docs/07-handoff/evidence/apex-phase11-s06-business-overview-source-2026-12-23.json. Reconciled the actual route distinction, current active-platform-grant checks, four displayed signals, bounded commercial rows and unavailable operations measures. The Node 24 run-03 route suite source fingerprints all match current files. No action ID, metric or permission was invented. S06 remains open for the complete task denominator, unsupported operational data and hosted/device/human/Owner acceptance."
+  },
+  "S07": {
+    "status": "open",
+    "notes": "Route/authority map: docs/07-handoff/evidence/apex-phase11-platform-route-authority-2026-12-21.json. Current academy selection uses the UUID query/state and preserves origin/section/history. P6 run 12 verifies Academy Owner denial (403, no projection or write) and the existing selected-academy commercial-audit read with real synthetic rows for two academies: only the selected event returns, and a 503 retry preserves the academy filter. No direct action ID matches S07. Agreement, Usage and Invoices remain mapped to tested current sections. History is partial: current commercial labels/timestamps do not reproduce the original contextual actor/title/detail timeline. Data lifecycle request/review and renewal-equivalence remain open. Full acceptance, hosted/device/human and Owner checks remain outstanding. Receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-12/receipt.json; action map: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-12/s07-panel-action-map.json.\nCurrent pinned Node 24 P6 run 19 retested selected-academy detail sections, plan forms, navigation and return in EN/AR at five widths and Light/Dark; fresh evidence: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-19/receipt.json. Form widths are compact, but some desktop whitespace remains. Existing Data lifecycle request/review and renewal-terms preview still have no authorized matching action; history stays partial. S07 remains open.\nCurrent-source P6 run 24 retested the selected-academy summary, full billing transition, return, selected sections, history and denial/retry paths with the P6 matrix. The inspector return action is now legible at the matched 1440x960 reference size. No data-lifecycle request/review, renewal-terms preview or new permission was added; those remain unmatched and open. Receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-24/receipt.json.\n22 December billing UI correction: the current selected-plan view was reflowed from two half-width stacked operations to a responsive paired desktop grid; both forms stack on narrow screens. `test_platform_destinations.mjs` passed EN/AR, 1440/1024/768/390/320px, Light/Dark, six destinations, layout/overflow, navigation, return, error/retry and Academy Owner denial. `test_platform_commerce.mjs` passed the local synthetic admission/setup, billing, prepaid proof, recovery, settlement and archive/download journey. Screenshots and receipt: docs/07-handoff/evidence/apex-phase11-platform-billing-2026-12-22/. This is partial local evidence only; original lifecycle request/review and renewal preview remain unmatched, history remains partial, and S07 stays open.\n22 December follow-up: the bilingual isolated platform-commerce replay exposed the Academy Owner Plan changes panel hidden by a Platform Owner-only layout wrapper. The component now renders the existing proposal/review action for the subscribed Academy Owner; server authority and business rules are unchanged. The current synthetic commerce replay passes the Academy Owner proposal and acceptance in EN/AR. S07 remains open. Comparison and receipt: docs/07-handoff/evidence/apex-phase11-platform-billing-2026-12-22/comparison.md and receipt.json; focused replay and decision captures: docs/07-handoff/evidence/apex-phase11-payment-review-2026-12-22/.\n23 Dec current-source Platform Owner destination replay: `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json` passed the selected academy and billing navigation/return cases in EN/AR, five widths and Light/Dark, including error/retry and role denial. The matched composition decision is in `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/comparison.md`. The current authorized projection still has no data-lifecycle request/review action, renewal-terms preview or full actor/title/detail history, so S07 remains open.\nThe 23 Dec Node 26 run-02 captures are retained as diagnostic only after the incorrect PATH was detected; the accepted current-source route result is the Node 24 run-03 receipt.\n23 Dec current-source selected-academy reconciliation: docs/07-handoff/evidence/apex-phase11-s07-selected-academy-source-2026-12-23.json. Current Node 24 destination and commerce receipts cover selected academy, plan review, invoices/prepaid recovery, usage/finance, navigation/return and role denial. The history projection remains partial; data request/review and renewal preview have no approved mapped task/action. S07 remains open; no business rule, data projection or permission was added."
+  },
+  "S08": {
+    "status": "open",
+    "notes": "P6 run-03 exercised the real product catalog on the six-destination route in EN/AR, desktop/phone and Light/Dark. It checked published plan/add-on rows and keyboard switching between the Plans and Add-ons groups. Evidence: docs/07-handoff/evidence/apex-phase11-p6-platform-owner-return-2026-12-21/run-03/receipt.json and catalog captures. Drafting/retiring versions and their permission, validation and recovery paths were not exercised by this matrix; the full S08 acceptance is not mapped. Keep open. P6 run-02 rechecked catalog within the six-destination EN/AR desktop/phone Light/Dark suite. It did not exercise all draft/retire mutation permissions, validation and recovery; see docs/07-handoff/evidence/apex-phase11-p6-selected-academy-sections-2026-12-21/run-02/receipt.json. Keep open. Current-source P6 run-14 rechecked the catalog destination in EN/AR, desktop/phone, Light/Dark. Draft/retire mutation permissions, validation and recovery are not established by this run; partial only, keep open.\n22 December S08 comparison and local replay: the matched November 30 Plans/Add-ons reference was rendered beside the current catalog; the December 22 preview controls and commentary remain out of the customer app. Current table keeps the original aligned offer/price/terms/status/actions hierarchy and replaces three verbose lifecycle cards with labelled counts from loaded results. Accepted-use counts and full agreement impact are absent from the permitted catalog projection; add-ons have no numeric version in that projection. Both were left unclaimed. `run-20/comparison.md` records the decision and links reference/current images. Node 24 connected commerce passed EN/AR create/publish/retire, validation, search/filter/reset, cancel, failure recovery and Academy Owner 403, alongside billing/prepaid paths. The six-destination replay passed EN/AR across five widths and both themes, including add-on-only and empty projection, history and retry. S08 stays open for missing projection/numbered add-on history, complete route-row reconciliation, hosted, device, human and Owner evidence. Receipt: docs/07-handoff/evidence/apex-phase11-s08-catalog-2026-12-22/run-20/receipt.json.\n23 Dec current-source Platform Owner replay: `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json` exercised the populated Plans/Add-ons catalog, explicit tab selection and URL/history state, empty tab/catalog, desktop comparison table and narrow stacked rows in EN/AR across five widths and Light/Dark. This adds current route and layout proof only. Draft/version mutation permission, validation, interrupted save and full S08 acceptance remain open.\nThe 23 Dec Node 26 run-02 captures are retained as diagnostic only after the incorrect PATH was detected; the accepted current-source route result is the Node 24 run-03 receipt.\n23 Dec Node 24 current-source connected commerce route replay: the same current-source suite recorded in docs/07-handoff/evidence/apex-phase11-s02-invitation-2026-12-23/receipt.json invokes the current platform catalog and prepaid workspace test modules. It exercised plan/add-on draft, validation, create/publish/retire, cancellation, search/filter/reset, lost-reply recovery and Academy Owner 403 controls; source review inputs matched current files. The 23 Dec destination matrix remains the separate visual/layout/history/empty-state proof. S08 stays open for missing authorized accepted-use/affected-agreement and numeric add-on history data plus hosted/device/human/Owner acceptance."
+  },
+  "S09": {
+    "status": "open",
+    "notes": "P6 run-03 covers the payment-review destination and, in the current platform-commerce test, the synthetic claim queue-to-academy-to-review return path, including the disabled decision until a claim is selected. EN/AR phone and desktop states were exercised; the focused queue return is only tested in one desktop/light subcase. Evidence: docs/07-handoff/evidence/apex-phase11-p6-platform-owner-return-2026-12-21/run-03/receipt.json and scripts/apex/test_platform_destinations.mjs. Invoice/reconciliation scope and every required screen variant are not packeted. Keep open. P6 run-02 rechecked the payment-review route and the selected academy claim link, including cross-section navigation and Academy Owner 403/no-projection denial; see docs/07-handoff/evidence/apex-phase11-p6-selected-academy-sections-2026-12-21/run-02/receipt.json. The complete queue decision, persisted ledger/audit and full variant packet remain separate; keep open. Current-source P6 run-14 rechecked payment review, synthetic selected-claim navigation and Academy Owner 403/no-projection controls. Full decision, persisted ledger/audit and complete action packet remain open; partial only, keep open.\n22 December S09 retest: the original Payment review reference was captured at 1440x960 EN Light and compared to the current real route. Current queue filters and selected-academy drill-in preserve the review task with available authorized data; the original settled-invoice KPI and paid rows are not in the current overview projection and were not invented. The focused destination replay passed EN/AR, five widths, both themes, queue-to-record-to-queue restoration and focus; six destination suite produced 231 screenshots and a 47.84s no-preference motion recording. A separate isolated synthetic commerce replay passed visible decision impact, accept/reject, duplicate prevention, lost-reply recovery and billing return. Evidence: docs/07-handoff/evidence/apex-phase11-payment-review-2026-12-22/. S09 remains open for complete visual/action parity, historical coverage and remaining hosted/device/human/Owner gates.\n23 Dec current-source Platform Owner replay: `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json` exercised payment-review navigation, selected invoice/claim context, queue-to-academy review return, disabled decision before required selection, empty/retry and role-denial paths in the EN/AR five-width Light/Dark matrix. It does not prove every invoice/reconciliation or decision recovery case. S09 remains open.\nThe 23 Dec Node 26 run-02 captures are retained as diagnostic only after the incorrect PATH was detected; the accepted current-source route result is the Node 24 run-03 receipt."
+  },
+  "S10": {
+    "status": "open",
+    "notes": "Route/authority map: docs/07-handoff/evidence/apex-phase11-platform-route-authority-2026-12-21.json. Existing #commercial-demos-audit/#commercial-audit exposes only platform_commerce/platform_prepaid audit events through x30_commercial_audit with 20-row cursor pagination and active platform-grant enforcement. It does not provide general job/service/status/time/cost/recovery/incident data. No direct action or workflow ID matches S10; no unrelated action assigned. Screen stays open. Current-source P6 responsive proof: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-07/receipt.json (320/390/768/1024/1440, EN/AR, Light/Dark). Current-source P6 run 08 passed and was visually inspected. Receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-08/receipt.json; screenshot SHA-256 manifest is in the same directory. Rows remain open for full acceptance, route/state coverage and existing gaps. Current-source P6 run 11 refreshed the commercial audit rendering and EN/AR/responsive/theme checks, but it still supplies only commercial audit events. General jobs, service health, cost, incidents and recovery remain outside the available authorized projection; receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-11/receipt.json. No action ID is assigned.\nCurrent pinned Node 24 P6 run 19 refreshed commercial-audit rendering and retry/role denial checks in the full Platform Owner matrix; receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-19/receipt.json. Existing audit contains commercial events only; no general job/service/health/cost/incident/recovery projection is available. S10 remains open.\nCurrent-source P6 run 24 rechecked Demos and commercial audit in the full bilingual responsive/theme matrix, including error/retry and Academy Owner 403/no-projection. This confirms only the current commercial-audit surface; no job/service/health/cost/incident/recovery projection exists or was added. Receipt: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-24/receipt.json. S10 stays open.\nCurrent-source run 08 passed the Platform Owner route matrix (EN/AR, five widths, Light/Dark), including filtered commercial-audit failure/retry, selected-academy scoping, exact clipboard copy, and Academy Owner denial for platform finance, audit and demo creation. Normal-motion demo lifecycle playback also passed in EN desktop and AR RTL phone, including localized hold/reactivate/delete audit labels and browser Back return. Receipt and comparisons: docs/07-handoff/evidence/apex-phase11-s10-demos-audit-2026-12-22/run-08/receipt.json and comparison.md. S10 remains open: the permitted audit projection omits actor, and general jobs/health/cost/incident/backup/recovery projections are unsupported. Do not infer closure from these partial local results.\n23 Dec current-source Platform Owner destination replay: `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/receipt.json` passed Demos and audit navigation, synthetic lifecycle, scoped audit, denial, empty/retry and return checks in EN/AR, five widths and Light/Dark with normal motion. The matched comparison is in `docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/comparison.md`. Current audit is limited to commercial events; jobs, service health, cost, incidents, backup and recovery projections remain unsupported. S10 remains open.\nThe 23 Dec Node 26 run-02 captures are retained as diagnostic only after the incorrect PATH was detected; the accepted current-source route result is the Node 24 run-03 receipt.\n23 Dec current-source audit reconciliation: docs/07-handoff/evidence/apex-phase11-s10-audit-source-2026-12-23.json. Reconfirmed that the current route returns commercial/prepaid events only, with active Platform Owner grant enforcement, cursor/filter and no general jobs/health/cost/incidents/backups/recovery. The Node 24 run-03 route suite covers current Demos/audit navigation, retry and denial. The 21 Dec route map is historical for source fingerprints. S10 remains open; no new data source or permission was added."
+  },
+  "S11": {
+    "status": "open",
+    "notes": "The refreshed experience-projections and Owner Today evidence includes current rendered EN/AR states; the 21 Dec integrated receipt records the final shared-capture repair and hashes. Evidence: docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json and owner-home-en-1440.png / owner-home-ar-390.png. This broad Owner workspace screen has no direct action ID, and its exact task denominator and required variants are not reconciled. Keep open.\nCurrent-source matched Owner Today check (22 Dec 2026): compared the rendered Nov 30 home with current EN desktop 1440x1000 and AR RTL phone 390x844. The current projection shows synthetic sessions and actionable task counts; scheduled-place and occupancy values remain unknown because the authorized projection does not supply them. Corrected the unselected preview pane heading to Next published session. Evidence and hashes: docs/07-handoff/evidence/apex-phase11-s11-owner-today-2026-12-22/receipt.json and comparison.md. The current local synthetic Owner Today-to-Attendance suite passed 29 cases and --check, including return, denial, storage failure and original-operation recovery. The refreshed 22-group review, 12 static entry variants, 88 theme checks, experience-map generation/check and whitespace check passed. This does not close S11: complete action/variant denominator, matching data, hosted/device/human/Owner evidence remain open. S23 remains deferred and EX remains held.\n23 Dec current-source refresh: the prior S11 component receipt fingerprinted stale experience-workspace.tsx and globals.css. A new pinned Node v24.14.0 run of scripts/experience-projections/test_ui.mjs passed against the current component and CSS; current Owner Today EN desktop/AR phone, role-home, theme and Calendar captures plus source/screenshot hashes are in docs/07-handoff/evidence/apex-phase11-s11-current-2026-12-23/. The 29-check connected Owner Today-to-Attendance route suite was also rerun and its --check passes against current hashes. This is local synthetic evidence only. S11 remains open for complete action/variant denominator, unsupported projections, hosted/device/human and Owner acceptance."
+  },
+  "S12": {
+    "status": "open",
+    "notes": "Current-source audit 2026-12-23: the product accepts manager membership and has task-scoped Manager behavior in class-media and gallery routes. There is no dedicated Manager workspace/home route, no S12 action mapping, and the existing route checks do not define a general workspace or imply Owner authority. November marks the Manager concept as not an enabled production capability; December says Manager concept plus scoped Owner home with no inherited permissions. Evidence: docs/07-handoff/evidence/apex-phase11-s12-manager-scope-2026-12-23.json. Keep S12 open pending a bounded approved workflow, policy, data operation and server-side capability.",
+    "observed": "Current-source audit 2026-12-23: the product accepts manager membership and has task-scoped Manager behavior in class-media and gallery routes. There is no dedicated Manager workspace/home route, no S12 action mapping, and the existing route checks do not define a general workspace or imply Owner authority. November marks the Manager concept as not an enabled production capability; December says Manager concept plus scoped Owner home with no inherited permissions. Evidence: docs/07-handoff/evidence/apex-phase11-s12-manager-scope-2026-12-23.json. Keep S12 open pending a bounded approved workflow, policy, data operation and server-side capability.",
+    "source_excerpt": "Current-source audit 2026-12-23: the product accepts manager membership and has task-scoped Manager behavior in class-media and gallery routes. There is no dedicated Manager workspace/home route, no S12 action mapping, and the existing route checks do not define a general workspace or imply Owner authority. November marks the Manager concept as not an enabled production capability; December says Manager concept plus scoped Owner home with no inherited permissions. Evidence: docs/07-handoff/evidence/apex-phase11-s12-manager-scope-2026-12-23.json. Keep S12 open pending a bounded approved workflow, policy, data operation and server-side capability.",
+    "gap": "No general Manager workspace or approved S12 action/data contract. Existing manager role checks are scoped to particular routes.",
+    "evidence_label": "Source audit; workspace workflow not implemented or verified"
+  },
+  "S13": {
+    "status": "open",
+    "notes": "Compared the November 30 interactive checklist and December 22 setup contract with current Academy Owner source. Fixed and replayed crowded progress labels and inline form fields. Current evidence links exact reference/current images, focused Node 24 synthetic UI recovery test and the 22-group review at current product-source fingerprints. S13 remains open for complete screen/action/role variants, branch and timezone/DST cases, hosted identity/RLS, installed device, screen-reader, human and Owner acceptance. See docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-04/current-source-evidence.json."
+  },
+  "S14": {
+    "status": "open",
+    "notes": "Source/route reconciliation found no general Academy settings route or settings mode. The academy root route renders the authorized initial setup flow. `/attendance/settings` is a separate attendance control surface. Existing M1 action contracts support the bounded Academy Owner initial branch/timezone, bilingual sport and completion actions; they do not authorize general profile, locale, operating-rule or Manager-delegated writes. See docs/07-handoff/evidence/apex-phase11-s14-settings-source-2026-12-23.json. Keep S14 open and gated; do not add fields/actions without accepted schema and permission contracts."
+  },
+  "S15": {
+    "status": "open",
+    "notes": "Compared the November 30 illustrative/read-only two-branch table and December 22 contract with the current Academy Owner setup and enabled-sports view. Local Node 24 component replay confirmed enable of the supported second sport and persistence after reload; disposable PostgreSQL EX-17 and M1 boundary tests passed supported-key/idempotency, historical-program, wrong-role, wrong-academy, conflict and recovery checks. Current source lacks a general branch directory/selection and archive workflow, so those remain open. No Manager grant or broader branch action was inferred. See docs/07-handoff/evidence/apex-phase11-s15-branches-2026-12-23/run-01/comparison.md and current-source-evidence.json."
+  },
+  "S16": {
+    "status": "open",
+    "notes": "The current people group uses `scripts/people/test_ui.mjs` (SHA256 58ae2b830cd2d65bc94327a8a2c0901455981c7f1e863105debef8f58faf4078) and covers the player directory, pagination, profile open/close, focus return, search, refresh, denial and retry in a synthetic React/transport harness. The 21 Dec integrated receipt confirms this exact group passed and the shared capture helper fingerprint. The whole S16 route/action denominator and all eight visual variants are not reconciled; keep open."
+  },
+  "S17": {
+    "status": "open",
+    "notes": "The current people group exercises selected-player profile entry and return to the same directory context, including current-read and denial/retry cases; `scripts/people/test_ui.mjs` and the integrated 21 Dec receipt are the evidence. The UI harness uses fictional identity/transport and is not the actual route/API authorization boundary. Full profile task scope, direct-link and all eight visual variants are not packeted. Keep open."
+  },
+  "S18": {
+    "status": "open",
+    "notes": "The current people UI group covers bilingual alternate-name/name-correction flows, original-operation recovery and selected lifecycle actions. Source exposes name correction and archive controls, not a general player-edit form covering all S18 fields. Evidence: scripts/people/test_ui.mjs and the `people` result in docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Full edit scope, current server permission/validation and all row variants remain open."
+  },
+  "S19": {
+    "status": "open",
+    "notes": "The current `guardians` journey uses `scripts/guardians/test_ui.mjs` (SHA256 34e4bb2ac1089d2a409227b1b9c29ec57c28aa18f727c7f17186f66b08d18b50) and covers Owner appointment, recipient review/acceptance, the minimal linked-player view, ending/revocation, denial and identity-change clearing with fictional session/transport adapters. The narrow I2b implementation and prior synthetic hosted acceptance remain scoped evidence in docs/07-handoff/i2b-guardian-implementation.md. Real-family scope, separate consent/payer grants, direct route authority and all eight row variants remain open."
+  },
+  "S20": {
+    "status": "open",
+    "notes": "Current route source maps `/workspace/[academy]/staff` to `TrainerWorkspace` in Owner mode. The 21 Dec trainers group test (scripts/trainers/test_ui.mjs, SHA256 f9c4fecc7fa113bd3c64dbca6ec5e37f1472dc1554358d9b40c95648381b3ce9) exercises a narrow Trainer appointment directory, recipient acceptance, staff profile and end-access recovery through synthetic session/HTTP adapters. This is not the full staff list, assignments or permission matrix. Keep open."
+  },
+  "S21": {
+    "status": "open",
+    "notes": "The current trainers component test exercises explicit fictional Trainer appointment review/acceptance, recipient scope, end/revoke and recovery. It does not provide the broader roles/invitations scope in IMP-J05-A01: D-003 beyond M1 and D-021 remain unresolved. Evidence: the `trainers` group in docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json and scripts/trainers/test_ui.mjs. No role grant was added. Keep open."
+  },
+  "S22": {
+    "status": "open",
+    "notes": "The current Programs real-React component run (`scripts/programs/test_ui.mjs`, SHA256 6d535a985bd42d91898fff8063862f7183db28e88609b07ddb513947d7fe786b) passes in the 21 Dec integrated receipt and focused rerun under `docs/07-handoff/evidence/apex-phase11-programs-calendar-2026-12-21/programs/production/`. It covers the 40-date synthetic draft, review, save, date list, direct selected-program entry, EN/AR Back-to-Today hrefs, stale preview, denial, retry and lost-operation recovery. Identity/HTTP are synthetic; this is not Next route/API/database/hosted authority proof, nor all required row variants. Keep open."
+  },
+  "S23": {
+    "status": "open",
+    "notes": "Matched November 30 original and current Calendar renders and replay: `docs/07-handoff/evidence/apex-phase11-calendar-2026-12-22/comparison.md`. The original standalone app showed 29 session records; its first published session was opened in EN desktop and RTL phone, with normal motion, detail, actual Back semantics and return to weekly briefing. `original/receipt.json` records source/capture hashes and no browser errors. Current React component test `scripts/experience-projections/test_operations_calendar.mjs` (SHA256 37a5812788f7c0b43460fd5d16444f0e595a2e2bce092784f564b8b63f4811e0) passed 32 EN/AR × Light/Dark × 320, 360, 390, 768, 1024, 1280, 1440 and 1600 layouts, with normal motion, keyboard/pointer selection, focus-preserving Back, bounded period reads, empty/unavailable/denied/partial and moved/cancelled cases, long Arabic and touch targets. It uses a synthetic component transport; it does not navigate the actual localized Next date route under a signed-in Owner or establish production data/permission. Desktop link repetition was corrected by keeping Calendar in the workspace rail and moving Programs to the existing header actions; both links remain in the mobile row. Owner's 19 Dec deferral of calendar-wide exception/completion indicators remains in force; do not add/infer a broader projection or exception authority. Keep S23 deferred and open."
+  },
+  "S24": {
+    "status": "open",
+    "notes": "The 21 Dec isolated real-Next continuity run in `docs/07-handoff/evidence/apex-phase11-programs-calendar-2026-12-21/next-continuity-final/` exercised the localized date-planning route from Calendar and Back for EN/AR desktop/phone, retained the selected occurrence/group, and reopened after reload. The route uses a fictional identity/API adapter; an earlier Arabic Appearance keyboard run failed once, then diagnostic and clean runs passed all four cases; the first failure remains preserved under `next-continuity/` and its cause is unconfirmed. The focused Calendar component evidence is linked under S23. Full authenticated identity, all row variants and complete visual/reference comparison remain open."
+  },
+  "S25": {
+    "status": "open",
+    "notes": "Current `scripts/session-changes/test_ui.mjs` (SHA256 0102a34e72c2e32e6760fd7a27e1566296cfca25729249effc1436092aada0c2) passed in the integrated receipt and focused production run; saved captures/JSON are under `docs/07-handoff/evidence/apex-phase11-programs-calendar-2026-12-21/session-change/`. It covers move/cancel impact review, stale, denied, published-lock and domain refusal, original-operation recovery, failed read, EN/AR and 320/360/926/1440 widths. The connected browser workflow passed both locales using the disposable local PG fixture; see `connected-schedule-browser.txt`. These are synthetic/component or local-fixture checks, not this change route's hosted authority or the complete row variants. Keep open."
+  },
+  "S26": {
+    "status": "open",
+    "notes": "Current S26 evidence is partial. `scripts/planning/test_ui.mjs` passed in production React mode with synthetic identity/HTTP adapters; its receipt and EN/AR desktop/phone captures are under `docs/07-handoff/evidence/apex-phase11-programs-calendar-2026-12-21/planning-ui/production/`. It covers roster add/remove, review, capacity and staff eligibility, stale/denied/published states, candidate-read errors, lost-reply and same-original recovery, plus return and identity-change guards. `scripts/planning/test_api.mjs` passed against the actual planning API route/gateway with synthetic providers (18 budget failures, 3 invalid bodies and cross-origin refusal); output is in `planning-api.log`. `scripts/planning/test_boundary.py` passed 50 disposable PostgreSQL 17 cases on a clean rerun, including atomicity, capacity/duplicate and last-place race, overlap, role/scope denial, eligibility, bounded reads, SQL budgets, ACL and save/cancel/staff-ending races; the first run's process result was inconsistent with its captured all-pass log, so it was rerun and exited 0. The date-planning route calls `auth.protect()` and validates academy/program UUIDs, but no authenticated real Next route session was exercised here. All row variants, full original-screen comparison, hosted identity and complete Owner acceptance remain open. Keep S26 open."
+  },
+  "S27": {
+    "status": "open",
+    "notes": "Current Trainer Today evidence is partial. The route `apps/web/src/app/[locale]/workspace/[academy]/trainer/home/page.tsx` applies `auth.protect()`, validates the academy UUID and renders the Trainer role; the route itself was not exercised with a real hosted identity. The unchanged `scripts/experience-projections/test_ui.mjs` passed in the 21 Dec 22-group integrated run and covers Trainer home in EN/AR at 320, 390, 768 and 1440 px, plus Dark mode, unavailable and revoked states; its current SHA matches the integrated receipt. `scripts/experience-projections/test_api.mjs` passed against the actual handler/gateway with synthetic providers (24 budget failures, 3 invalid bodies and cross-origin refusal). `scripts/experience-projections/test_boundary.py` passed 10 disposable PostgreSQL 17 projection cases, including Trainer published-only results, ended-assignment denial, current counts, role/academy isolation and ACL. The connected local-production Next fixture `scripts/working-day/test_family_development_day.mjs` passed 22 EN/AR checks with synthetic actors and a disposable database: Trainer Today opened the exact assigned event, an unassigned Trainer was refused, the 18-player attendance roster handled long/similar names, the interrupted save recovered, and the same result returned to the linked synthetic Guardian. Its 360 px phone run had no overflow and kept the fixed action dock visible; 3 full actionable rows fit in English and 2 in Arabic. Screens and logs are under `docs/07-handoff/evidence/apex-phase11-programs-calendar-2026-12-21/trainer-day/`. The Guardian path requires a separate seeded test grant; invitation alone does not grant training access. Hosted identity, physical device/human timing, all row variants and complete Owner acceptance remain open. Keep S27 open.\n\n23 Dec current-source recheck: `scripts/working-day/test_family_development_day.mjs` SHA256 `7e1db13900d4dde4311bfb49d5f753b24526dbcd7388bde1368a56e784490883` passed 22 connected EN/AR checks on the disposable local production fixture. It captured Trainer Today, the 18-player register at 390 and 360 px, Light/Dark phone and return states; both widths had no horizontal overflow, dock visible and at least two full rows. Lost-reply reload/reconcile reused the original operation and browser Back returned to the selected Trainer event. Exact current evidence is `docs/07-handoff/evidence/apex-phase11-trainer-attendance-2026-12-23/comparison.md` and `current/receipt.json`; current Next route source SHA256 is `551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297`. This remains synthetic local evidence, not hosted identity, physical-device or human acceptance; S27 stays open.\n\n23 Dec shared pane retest: the 26-check connected current-production workflow reran Trainer Today after the shared empty-inspector presentation change. With no session selected the empty inspector is collapsed; selecting the assigned event still exposes the real register action. Trainer attendance denial, 18-player layout, same-operation lost-reply recovery and return remain passing in this run. Current test SHA256 f77d06041ca30c78c7b4a7edfca42141a4350fa77f0f41d7395c0f5609e31c66; receipt `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/current/receipt.json`; rendered Trainer Today screenshot `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/current/trainer-home-desktop-en.png`. Local synthetic only; hosted identity, physical-device/human, variants and Owner acceptance remain open."
+  },
+  "S28": {
+    "status": "open",
+    "notes": "S28 has current local end-to-end and server-boundary evidence, but remains open. The owning `scripts/working-day/test_normal_attendance.mjs --record` suite passed 29 connected checks under Node v24.14.0; its receipt was refreshed after `--check` found stale hashes for current shared CSS and the disposable DB fixture. `--check` now passes. The local production Next/Chromium/IndexedDB/signed-API/PostgreSQL fixture confirms 18 marks under one original, refusal and return, stale/denied scopes, session expiry, lost-reply same-original recovery, retry without duplicate, bilingual/RTL routes and public-worker restart. It is not installed-device or hosted-provider proof. `scripts/attendance/test_api.mjs` passed against the actual route/gateway with synthetic providers (15 budget refusals, 3 invalid requests, cross-origin refusal; `evidence/apex-phase11-attendance-2026-12-21/api.log`). `scripts/attendance/test_boundary.py` passed 7 disposable PostgreSQL 17 cases for mark/reopen/history/replay, eligibility and scope denials, atomicity, concurrency, correction races/revocation, withdrawal ordering, and bounded large-roster/history reads (`boundary.log`). The current integrated real-component Attendance test also passed and its source hash still matches the 21 Dec receipt. Hosted identity, installed-device/human validation, full Signature row variants and Owner acceptance remain open. Keep S28 open. The 360 px action controls were also checked after the shared layout correction: Present, Absent and Unmarked stay distinct and single-line in EN/AR, with no horizontal overflow; see `docs/07-handoff/evidence/apex-phase11-attendance-layout-2026-12-21/ui/`. The 29 connected check receipt was refreshed for the changed CSS. Keep S28 open.\n\n23 Dec matched-reference replay: `docs/07-handoff/evidence/apex-phase11-trainer-attendance-2026-12-23/comparison.md` separates the November prototype subset from the current authorized roster. `scripts/working-day/test_family_development_day.mjs` SHA256 `7e1db13900d4dde4311bfb49d5f753b24526dbcd7388bde1368a56e784490883` passed 22 connected EN/AR checks under Node 24.14.0. Current route source `apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx` SHA256 `551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297`. It verifies selected mark, lost-reply reload/reconcile with the same operation, wrong Trainer and Guardian refusal, allowed Guardian result, 390/360 px EN/AR layout and return to Trainer Today. Exact receipt, log and 24 images are under `docs/07-handoff/evidence/apex-phase11-trainer-attendance-2026-12-23/current/`. This is local synthetic proof, not hosted, device or human acceptance. Keep S28 open.\n\n23 Dec composite current-production route replay: the same connected workflow passed its Trainer attendance submission/reload reconciliation, 18-player EN/AR phone layout, permission denial and Guardian return checks after the shared ExperienceWorkspace presentation change. Test SHA256 f77d06041ca30c78c7b4a7edfca42141a4350fa77f0f41d7395c0f5609e31c66 and run log `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/current/workflow.log`. This supplements the separate 29-check attendance receipt and does not replace its boundary tests. Hosted/device/human, row variants and Owner acceptance remain open."
+  },
+  "S29": {
+    "status": "open",
+    "notes": "Current S29 evidence is partial and does not replace the separately scoped 28 October Owner acceptance or reopen ended Trainer access. `scripts/corrections/test_ui.mjs` passed against production React with synthetic identity/HTTP, required reason, cancellation, Owner accept/reject history, duplicate/superseded requests, same-original recovery after lost reply, denial/stale handling, deep-link validation, return/focus and EN/AR 320/360/926/1440 px; captures and receipt are under `docs/07-handoff/evidence/apex-phase11-corrections-2026-12-21/ui/`. `scripts/corrections/test_api.mjs` passed the actual current route/gateway with synthetic providers (21 budget refusals, 3 invalid bodies and cross-origin refusal; `api.log`). `scripts/corrections/test_boundary.py` passed 11 disposable PostgreSQL 17 cases for replay, current authority/fences, races and atomicity, self-review/window closure, direct-correction race, queue bounds and receipt rollback (`boundary.log`). `scripts/working-day/test_family_development_day.mjs` passed all 22 connected local-production Next/Chromium/PG EN/AR checks under Node v24.14.0 with synthetic actors; 360 px phone evidence in the log records 18 players, no overflow, fully visible dock and 3 EN/2 AR actionable rows (`connected.log`). This does not establish hosted identity/API behavior, installed-device or human use, all route-row variants, independent review or formal Owner acceptance. No access was restored and no product source changed. Keep S29 open."
+  },
+  "S30": {
+    "status": "open",
+    "notes": "The current bounded Owner Attendance register and prepared/offline recovery path has source-current local evidence. Under Node v24.14.0, `scripts/register-key/test_key.mjs --record` passed 23 checks and refreshed its receipt: default-off activation, signed authority, separate event keys/namespaces, exact legacy and pending-original preservation, offline reopen of two independent originals, byte-identical lost-reply replay with one result per event, concurrent same-scope idempotency, foreign-scope refusal and lifecycle fences (`docs/07-handoff/evidence/apex-phase11-s30-register-key-2026-12-21.log`, `owner-register-key-2026-11-04.json`). The current ordinary Attendance suite's 29 connected checks and receipt are current under Node v24.14.0; `scripts/offline-register/test_dispatch.mjs --check` and `scripts/working-day/test_normal_attendance.mjs --check` also pass. Current EN desktop and Arabic phone prepared/offline captures are under `docs/07-handoff/evidence/ex07-normal-attendance/`. The actual original `apex-complete/application.html` S30 Offline & recovery screen was opened in the Experience atlas in its Prepared register state and captured at `design/apex-reference/runs/phase11-s30/original-offline-register-en-light-1440.png`; it is a prototype with “Not prepared” and recovery states, not authority for a generalized offline queue. The crosswalk marks a separate broad tray design-only/gated. This proves only the existing bounded Owner register operation. Hosted multi-scope/device behavior, full Signature row coverage, broader local datasets, human use and formal acceptance remain open. Keep S30 open. The related 360 px normal Attendance layout now keeps all three explicit choices on one line in EN/AR; no register or offline semantics changed. See `docs/07-handoff/evidence/apex-phase11-attendance-layout-2026-12-21/ui/` and the refreshed `docs/07-handoff/evidence/ex07-normal-attendance/runtime.json`. Keep S30 open."
+  },
+  "S31": {
+    "status": "open",
+    "notes": "The actual production-mode React UI suite passed 13 cases with synthetic identity/HTTP adapters for Trainer draft/review, assignment, Guardian denial and unpublished-draft privacy in EN/AR. The actual API route/gateway passed 33 synthetic budget refusals, 3 invalid requests and cross-origin refusal. The disposable PostgreSQL 17 boundary suite passed 11 role, scope, opt-in, replay, version, pagination and rollback cases. The connected local Next/Chromium workflow passed 22 EN/AR checks with a disposable database, covering draft save, review, privacy, Guardian result, publication/revision/withdrawal and return/recovery. Logs and screenshots: `docs/07-handoff/evidence/apex-phase11-s31-development-2026-12-21/`. This is local synthetic evidence only; hosted identity, physical-device/human behavior, formal Owner acceptance and full row variants remain open. Keep S31 open. After the shared Attendance phone-layout CSS change, the connected local-production `scripts/working-day/test_family_development_day.mjs` rerun passed all 22 EN/AR checks under Node v24.14.0 with a disposable PostgreSQL 17 fixture. At 360 px the 18-player register shows two full actionable rows above the fixed dock with no overflow. Dark phone captures are under `docs/07-handoff/evidence/apex-phase11-s31-development-2026-12-21/connected-layout-retest/`. Hosted identity, installed-device/human behavior, formal Owner acceptance and full row variants remain open."
+  },
+  "S32": {
+    "status": "open",
+    "notes": "Current local evidence: `scripts/development/test_ui.mjs` passed 13 production-React cases, including direct Guardian-home selection and Back focus return (receipt: `docs/07-handoff/evidence/apex-phase11-s32-development-history-2026-12-21/ui-return-fixed/react-production.json`). The connected `scripts/working-day/test_family_development_day.mjs` run passed 22 EN/AR checks on a disposable PostgreSQL 17/Next fixture. Eight current Guardian detail captures cover EN/AR, desktop/360px phone and Light/Dark in `docs/07-handoff/evidence/apex-phase11-s32-development-history-2026-12-21/connected-return-fixed/`. Original comparison: Apex's mapped screen is a B/design illustration and does not define a published Guardian detail; the current authorized published narrative was retained without invented scores. All prior review rows remain open because required route variants and hosted, device, human and Owner evidence are missing."
+  },
+  "S33": {
+    "status": "open",
+    "notes": "Current local synthetic evidence: `scripts/class-media/test_connected.mjs` passed the private upload, partial failure/recovery, consent and membership revalidation, withdrawal/deletion, Manager scope, EN/AR return and 100-photo scale cases; image-quality and simulated-storage contract checks passed. Thirteen EN desktop/AR RTL phone captures cover Light/Dark. Representative empty/Gallery states were visually inspected against the B/design source; actual empty storage remains empty. See `docs/07-handoff/evidence/apex-phase11-s33-private-media-2026-12-21/receipt.json`. Open for hosted identity, device HEIC, all route variants, human and Owner acceptance."
+  },
+  "S34": {
+    "status": "open",
+    "notes": "Blocked by MP-Q18 / D-017 Product Owner rules for negative stock, adjustment, transfer, units, valuation and purchasing. Current source has no inventory route or authorized movement model; the B/design reference does not authorize a writer. No product or inventory data changed. Keep open and resume after the exact rules are recorded."
+  },
+  "S35": {
+    "status": "open",
+    "notes": "Current local synthetic evidence is in `docs/07-handoff/evidence/apex-phase11-s35-support-2026-12-21/receipt.json`: connected English/Arabic route workflow and lifecycle checks passed for thread isolation/races, create/reply/resolve/reopen/return, lost response, read retry without a duplicate write, tenant membership denials and direct-table/gateway controls. Twelve rendered EN/AR desktop/320/360 phone captures cover Light/Dark. No external delivery. Open for broader communications/attachments requirements, full route variants, hosted/device/human and Owner acceptance."
+  },
+  "S36": {
+    "status": "open",
+    "notes": "Current-source local synthetic evidence: `scripts/working-day/test_family_billing_day.mjs` passed EN/AR Owner billing and payer workflows on local Next routes with disposable PostgreSQL. It checked effective fee/date proration, invoice generation and duplicate refusal, receipt commit/lost-response recovery using the original operation, statement totals, allocations/credit/unapply, payer grants and foreign/sibling denials, audit and CSV. Rendered variants are separately represented in the unchanged-source 11.7 review capture pack and C1–C5 EN desktop/AR phone Light/Dark evidence. The suite itself uses 1440px desktop only. Row remains open for exact route-matrix evidence, independent/full financial reconciliation, hosted identity, physical device, human usability and Owner acceptance. Receipt: `docs/07-handoff/evidence/apex-phase11-s36-family-billing-2026-12-21/receipt.json`."
+  },
+  "S37": {
+    "status": "open",
+    "notes": "Current local synthetic S37 evidence: the actual Next/API workflow passed EN/AR with disposable PostgreSQL. It froze an explicit child/payer scope, preserved April fee proration against a later May version, enforced Owner-only access, handled post-freeze payer revocation as one issued and one open item, recovered lost freeze and process replies across reload with the same original run, then resumed without duplicates after access restoration. Eight rendered EN/AR 1440/360 Light/Dark screenshots are in `docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822335728/`. This is local synthetic evidence only. The matched original finance visual comparison and complete row variants remain open, as do hosted identity, physical device, human usability, full 11.7 reconciliation and Owner acceptance. Receipt: `docs/07-handoff/evidence/apex-phase11-s37-bill-generation-2026-12-21/run-1797822335728/receipt.json`."
+  },
+  "S38": {
+    "status": "open",
+    "notes": "Node 24.14.0 current local synthetic Next/API route test passed EN/AR with scoped payer/outsider denials, complete statement/CSV, lost-reply original receipt recovery, revocation refusal, reload clearing and Home→Back child restoration. Matched original B-state captures and rendered EN desktop/phone plus AR RTL desktop/phone are in `docs/07-handoff/evidence/apex-phase11-s38-family-billing-2026-12-21/visual-run-02/receipt.json`; local Light-only comparison and justified adaptations are recorded there. S38 remains open for dark and other route states, hosted identity, physical device, human usability and Owner acceptance. Test: `scripts/working-day/test_family_billing_day.mjs`."
+  },
+  "S39": {
+    "status": "open",
+    "notes": "Node 24 local synthetic route test passed in EN/AR for verified manual cash/bank receipts, explicit bill allocation, same-original lost-reply recovery, correction/unapply, exact ledger arithmetic, foreign-write denial, payer scope and CSV; the AR phone layout assertion found no horizontal overflow or fixed-nav overlap. The original B state is a design-only Receipts tab; the current actual receipt form is compared in `docs/07-handoff/evidence/apex-phase11-s39-receipt-entry-2026-12-21/run-01/receipt.json`. Its broader Academy billing work area leaves an information-architecture discrepancy open, so no visual pass is claimed. Hosted, device, human and Owner acceptance also remain open. Test: `scripts/working-day/test_family_billing_day.mjs`."
+  },
+  "S40": {
+    "status": "open",
+    "notes": "Current-source S40 inspection on 21 Dec 2026 compared `billingOps` → Corrections in the original HTML with the real billing workspace and route. The original calls this linked charge/allocation correction review and explicitly says it does not implement refunds or the financial engine. Current signed billing actions are grant, assign, issue, receipt, credit and unapply; there is no family refund action. The current component and owning test hashes match the S39 local route receipt exactly; that synthetic route test verifies a reasoned charge credit, explicit allocation unapply, resulting totals, one-time behavior and payer/foreign-scope boundaries. Evidence: docs/07-handoff/evidence/apex-phase11-s39-receipt-entry-2026-12-21/run-01/receipt.json. D-007 authority, thresholds, refund destination, partial-refund and accounting-document policy remain open; refund and payment reversal cases are not implemented or passed. Keep open. Current-source run-13 reran the synthetic family billing workflow through credit/unapply and reconciliation; EN/AR passed. Combined S41/P6 receipt: docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-15/receipt.json. This still does not implement refunds or payment reversals; D-007 and D-010 remain open."
+  },
+  "S41": {
+    "status": "open",
+    "notes": "Current local synthetic statement evidence verifies posted bill/receipt/credit/unapply row arithmetic and totals after those operations; see docs/07-handoff/evidence/apex-phase11-s39-receipt-entry-2026-12-21/run-01/receipt.json (component and owning test hashes match current source). It does not establish net-cash reconciliation across confirmed refunds or payment reversals, provider-reference reconciliation, every screen/variant or the whole S41 route. D-007 / D-010 dependent cases remain open; keep open. Current-source run-13 passed the focused five-section billing route in EN/AR with totals, receipt recovery, payer/foreign-scope denials, Back/Forward and keyboard phone ledger. Dark selected-tab and Appearance controls passed >=4.5:1 contrast and no-transition assertions. Screenshots and details: docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-15/receipt.json. Refund/reversal and provider reconciliation remain open."
+  },
+  "S42": {
+    "status": "verified",
+    "evidence": "docs/07-handoff/evidence/apex-phase11-s42-trainer-compensation-2026-12-21/receipt.json",
+    "notes": "Local S42 acceptance is verified against the original compensation Terms state. The connected disposable database workflow passed EN/AR, role and foreign-scope denials, versioned effective terms, four URL-selected tasks, history/focus recovery and the desktop/phone Light/Dark matrix. Final captures also verify Arabic task labels and Save terms above fixed phone navigation. The original illustrative EGP amounts were not copied. This closes only S42 local screen evidence. S43, S44, both compensation route rows and all hosted, device, human, independent and Owner acceptance gates remain open."
+  },
+  "S43": {
+    "status": "verified",
+    "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/receipt.json",
+    "notes": "Local S43 Pay run screen evidence is verified against the original and current-source EN/AR, desktop/phone, Light/Dark matrix. The connected fictional workflow passed terms, coverage, stale refusal, approval, payout, correction, statement arithmetic, exact-original recovery, private PDF and role/scope denials. This closes only the S43 local screen row. The compensation route rows, S44, hosted/device/human/independent/Owner gates, broader Phase 11.7 and deferred S23 remain open."
+  },
+  "S44": {
+    "status": "open"
+  },
+  "S45": {
+    "status": "open"
+  },
+  "S46": {
+    "status": "open",
+    "notes": "23 Dec matched-reference replay and shared empty-pane correction: the November 30 Guardian home and selected-session states were compared with current local production routes at EN desktop 1440x1000 and AR RTL phone 390x844, Light/Dark, normal motion. The current home uses the active linked child and real schedule, latest permitted attendance and published feedback. The fixture has an ended session and no payer grant, so no upcoming item or finance summary is invented. Removed the large empty desktop inspector and phone toggle while no session is selected; selecting a session still opens desktop context or the phone dialog, and Escape restores focus to the same row.\n`scripts/working-day/test_family_development_day.mjs` SHA256 f77d06041ca30c78c7b4a7edfca42141a4350fa77f0f41d7395c0f5609e31c66 passed 26 connected EN/AR local-production checks with fictional actors and disposable PostgreSQL, including sibling scope, private-field exclusion, attendance/development return, denial, correction, publication, revocation, and Trainer attendance recovery. Comparison and paired original/before/final captures: `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/comparison.md`; receipt: `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/current/receipt.json`. Hosted identity, Owner acceptance, human/device, upcoming/cancelled/moved, partial-load, full route/permission variants and complete SEC-J15 remain open. Keep S46 open."
+  },
+  "S47": {
+    "status": "open"
+  },
+  "S48": {
+    "status": "open"
+  },
+  "S49": {
+    "status": "open"
+  },
+  "S50": {
+    "status": "open",
+    "notes": "The refreshed Support journey covers a private synthetic support case. It is not the S50 general help/service-status screen. No permitted service-health projection or direct S50 action mapping exists. The Support receipt cannot verify service health. Keep open."
+  },
+  "S51": {
+    "status": "open"
+  },
+  "S52": {
+    "status": "open"
+  },
+  "S53": {
+    "status": "open"
+  },
+  "S54": {
+    "status": "open"
+  },
+  "S55": {
+    "status": "open"
+  },
+  "S56": {
+    "status": "open"
+  },
+  "S57": {
+    "status": "open"
+  },
+  "S58": {
+    "status": "open"
+  },
+  "S59": {
+    "status": "open",
+    "notes": "22 Dec current-source UIUX evidence: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-22/academy-directory/comparison.md. Original/current unselected EN 1440x900 captures are byte-identical; selected detail was reviewed EN desktop and AR phone. The current billing link is an identified cross-workspace difference, and the exact selected academy ID and admission return were exercised in the P6 route suite. Component test and screenshots are linked in that note. This remains local and partial; keep S59 open."
+  },
+  "S60": {
+    "status": "open"
+  },
+  "S61": {
+    "status": "open",
+    "notes": "22 Dec current-source UI evidence: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-22/academy-directory/ui-receipt.json. The actual React component test covered synthetic creation, invitation/setup and lost-response/unknown-state recovery, bilingual phone/desktop variants and focus. It uses synthetic identity/transport adapters and is not API/database or hosted authorization proof. The broader catalog screen and dependent policy remain incomplete; keep S61 open."
+  },
+  "S62": {
+    "status": "open"
+  },
+  "S63": {
+    "status": "open"
+  },
+  "S64": {
+    "status": "open"
+  },
+  "S65": {
+    "status": "open"
+  },
+  "S66": {
+    "status": "open"
+  },
+  "S67": {
+    "status": "open"
+  },
+  "S68": {
+    "status": "open"
+  },
+  "[locale]/[...unknown]/page.tsx": {
+    "status": "open",
+    "notes": "scripts/navigation/apex_not_found_return.mjs and the 21 Dec not-found render group tested the actual 404 and AcademyOS return in EN/AR at 1440px and 390px, with no horizontal overflow or browser errors. The exact test is included in docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Light/Dark variants and a row-level eight-variant packet remain open."
+  },
+  "[locale]/guardian-invitation/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/invitation/page.tsx": {
+    "status": "open",
+    "notes": "The current synthetic connected platform-commerce journey creates and accepts an Owner invitation in EN/AR, then continues into setup; it also checks wrong-identity denial. Evidence is linked from docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. This route lacks a row-level eight-variant packet, including all theme and width states. Keep open."
+  },
+  "[locale]/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/platform/commerce/page.tsx": {
+    "status": "open",
+    "notes": "Current query, UUID, context, denial and return trace: docs/07-handoff/evidence/apex-phase11-platform-route-authority-2026-12-21.json. Local P6 destination/detail workflow and Academy Owner direct UUID-context denial are current; full route row remains open. Current-source P6 responsive proof: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-07/receipt.json (320/390/768/1024/1440, EN/AR, Light/Dark)."
+  },
+  "[locale]/platform/page.tsx": {
+    "status": "open",
+    "notes": "Current route and actor trace: docs/07-handoff/evidence/apex-phase11-platform-route-authority-2026-12-21.json. Signed-in admission remains at /platform; overview is separately reachable under /platform/commerce. Route row remains open for exact route/role variants and whole-app acceptance. Current-source P6 responsive proof: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-07/receipt.json (320/390/768/1024/1440, EN/AR, Light/Dark).\nCurrent route and actor trace: docs/07-handoff/evidence/apex-phase11-platform-route-authority-2026-12-21.json. Signed-in admission remains at /platform; overview is separately reachable under /platform/commerce. 22 Dec S59 original/current visual and local workflow evidence: docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-22/academy-directory/comparison.md. The current P6 route suite passed selection, Escape return, exact academy billing link, route return, error/retry and denial; its screenshots are in p6-retest/. The route row stays open for full route/role variants, hosted/device/human and whole-app acceptance."
+  },
+  "[locale]/service-setup/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/sign-in/[[...sign-in]]/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/trainer-invitation/page.tsx": {
+    "status": "open",
+    "notes": "Current trainers component evidence covers the narrow synthetic invitation review, acceptance and denial/recovery workflow, but the group uses a component harness rather than this Next route. Broader role grants and direct-route current-authority checks are not demonstrated. See the `trainers` group in docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Keep open."
+  },
+  "[locale]/workspace/[academy]/attendance/[event]/page.tsx": {
+    "status": "open",
+    "notes": "23 Dec composite current-production route replay: the same connected workflow passed its Trainer attendance submission/reload reconciliation, 18-player EN/AR phone layout, permission denial and Guardian return checks after the shared ExperienceWorkspace presentation change. Test SHA256 f77d06041ca30c78c7b4a7edfca42141a4350fa77f0f41d7395c0f5609e31c66 and run log `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/current/workflow.log`. This supplements the separate 29-check attendance receipt and does not replace its boundary tests. Hosted/device/human, row variants and Owner acceptance remain open."
+  },
+  "[locale]/workspace/[academy]/attendance/corrections/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/attendance/scan/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/attendance/settings/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/billing/page.tsx": {
+    "status": "open",
+    "notes": "S38/S39 current Node 24 local synthetic routes exercised fee assignment/proration, bill preview/issue, verified receipt/allocation, lost-response original recovery, credit/unapply, audit and payer denial in EN/AR. S39 comparison `docs/07-handoff/evidence/apex-phase11-s39-receipt-entry-2026-12-21/run-01/receipt.json` identifies the remaining receipt-task information-architecture gap; wider theme/state, hosted identity, physical-device, human and Owner evidence remain open. Workflow: `scripts/working-day/test_family_billing_day.mjs`."
+  },
+  "[locale]/workspace/[academy]/calendar/page.tsx": {
+    "status": "open",
+    "notes": "Matched original/current Calendar render and local actual-component interaction evidence is linked under S23. The actual localized Next Calendar route, signed-in Owner authority, selected-date navigation into the current date route and return path were not established in this run; the separate prior S24 synthetic-identity continuity receipt retains only its original scope. The calendar-wide indicator policy remains Owner-deferred. Keep open."
+  },
+  "[locale]/workspace/[academy]/class-media/[event]/page.tsx": {
+    "status": "open",
+    "notes": "S33 local synthetic route evidence is linked from `S33`: class-specific audience and private media checks, partial recovery, consent/membership loss, Arabic/phone return and 13 rendered variants. Row remains open for the full required route/permission matrix, hosted identity and physical-device HEIC."
+  },
+  "[locale]/workspace/[academy]/commercial/page.tsx": {
+    "status": "open",
+    "notes": "scripts/working-day/test_platform_commerce.mjs exercises the legacy commercial entry in EN/AR: the Academy Owner reaches the protected platform-plan route and an outsider receives an access-denied state without billing values. This is local synthetic permission/redirect evidence from the platform-commerce group in docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Phone/theme variants and a row-level packet are not recorded; keep open."
+  },
+  "[locale]/workspace/[academy]/development/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/gallery/page.tsx": {
+    "status": "open",
+    "notes": "S33 local synthetic Gallery evidence is linked from `S33`: permitted-class discovery, direct entry, same-locale return, EN desktop/AR RTL phone and Light/Dark captures. Row remains open for all required route variants, hosted identity, physical device, human and Owner evidence."
+  },
+  "[locale]/workspace/[academy]/guardian/billing/page.tsx": {
+    "status": "open",
+    "notes": "S38 current route test passed in EN/AR for separately granted child selection, complete statement pagination/CSV, sibling/foreign/outsider/revoked denial, browser Back selection restoration and post-revocation reload clearing. Original B-state visual comparison and EN/AR desktop/phone Light screenshots: `docs/07-handoff/evidence/apex-phase11-s38-family-billing-2026-12-21/visual-run-02/receipt.json`. The route row stays open for remaining exact variants, Dark, hosted identity, physical-device, human and Owner evidence."
+  },
+  "[locale]/workspace/[academy]/guardian/calendar/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/guardian/development/page.tsx": {
+    "status": "open",
+    "notes": "Current local Guardian published-detail/Back return evidence is linked from S32 in the checkpoint and `docs/07-handoff/evidence/apex-reconciliation.json`. Direct task entry and return focus passed in the production React suite; connected EN/AR flows and eight visual variants passed. The original mapped state is a B/design illustration rather than this published-family route. Current route-level permission proof, all required variants, hosted identity, installed device, human use and Owner acceptance remain open."
+  },
+  "[locale]/workspace/[academy]/guardian/home/page.tsx": {
+    "status": "open",
+    "notes": "23 Dec matched-reference replay and shared empty-pane correction: the November 30 Guardian home and selected-session states were compared with current local production routes at EN desktop 1440x1000 and AR RTL phone 390x844, Light/Dark, normal motion. The current home uses the active linked child and real schedule, latest permitted attendance and published feedback. The fixture has an ended session and no payer grant, so no upcoming item or finance summary is invented. Removed the large empty desktop inspector and phone toggle while no session is selected; selecting a session still opens desktop context or the phone dialog, and Escape restores focus to the same row.\n`scripts/working-day/test_family_development_day.mjs` SHA256 f77d06041ca30c78c7b4a7edfca42141a4350fa77f0f41d7395c0f5609e31c66 passed 26 connected EN/AR local-production checks with fictional actors and disposable PostgreSQL, including sibling scope, private-field exclusion, attendance/development return, denial, correction, publication, revocation, and Trainer attendance recovery. Comparison and paired original/before/final captures: `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/comparison.md`; receipt: `docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/current/receipt.json`. Hosted identity, Owner acceptance, human/device, upcoming/cancelled/moved, partial-load, full route/permission variants and complete SEC-J15 remain open. Keep S46 open."
+  },
+  "[locale]/workspace/[academy]/guardian/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/guardian/training/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/home/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/page.tsx": {
+    "status": "open",
+    "notes": "The current connected platform-commerce journey opens the Academy Owner setup route and saves branch/timezone, sport and initial completion in EN/AR. The onboarding group separately covers resumable setup, draft conflict and recovery in the actual React component with synthetic transport/identity adapters. See docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. The exact route variants and full row acceptance are not packeted; keep open."
+  },
+  "[locale]/workspace/[academy]/platform-plan/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/players/[player]/card/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/players/[player]/guardians/page.tsx": {
+    "status": "open",
+    "notes": "Current `guardian` component tests cover the narrow Owner appointment and minimal linked-player flows with synthetic transport; the route source calls `auth.protect()` and rejects malformed academy/player UUIDs, but no current real-route run is linked here. See scripts/guardians/test_ui.mjs and docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Full route authority, all required variants and broader relationship/consent scope remain open."
+  },
+  "[locale]/workspace/[academy]/players/[player]/page.tsx": {
+    "status": "open",
+    "notes": "The current `people` group covers selected-player profile content, return to the directory, profile-read retry/denial and a bounded name-correction flow through an actual React component with synthetic transport. It does not establish a general edit form. Evidence: docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Direct route identity, server authority, and all required locale/viewport/theme states are not packeted; keep open."
+  },
+  "[locale]/workspace/[academy]/players/page.tsx": {
+    "status": "open",
+    "notes": "The current `people` journey group renders the actual People component through a synthetic local React/transport harness and checks directory pagination, profile return, refresh, denial and retry. Evidence: docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json (`people`, current test SHA 58ae2b830cd2d65bc94327a8a2c0901455981c7f1e863105debef8f58faf4078). This is not route-level server authorization evidence or an eight-variant route packet. Keep open."
+  },
+  "[locale]/workspace/[academy]/programs/[program]/[day]/change/page.tsx": {
+    "status": "open",
+    "notes": "The route wrapper calls `auth.protect()` and validates academy/program UUID and the date before rendering SessionChangeWorkspace. The focused component and connected local-fixture workflow are linked under S25, but the actual Next change route and current signed-in role were not exercised. Keep open."
+  },
+  "[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx": {
+    "status": "open",
+    "notes": "The isolated Next continuity run linked under S24 exercised this current route with `return=calendar` and verified the return to Calendar in EN/AR desktop/phone under fictional identity/API adapters. The wrapper's UUID/date guards are present in source; this does not establish real provider identity, full row variants, or Owner acceptance. Keep open."
+  },
+  "[locale]/workspace/[academy]/programs/[program]/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/programs/[program]/plan/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/programs/[program]/publish/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/programs/page.tsx": {
+    "status": "open",
+    "notes": "The Programs component run linked under S22 covers draft, dated rows, direct component entry, return hrefs and recovery with synthetic identity/HTTP. It does not exercise this actual localized Next route, its server authorization, or the full row variant set. Keep open."
+  },
+  "[locale]/workspace/[academy]/staff/page.tsx": {
+    "status": "open",
+    "notes": "The current page uses `TrainerWorkspace` Owner mode, whose narrow workflow is Trainer appointments. The current trainers group tests that component with synthetic session/HTTP adapters; it does not verify a full staff directory or assignment management at the actual route. Evidence: docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Keep open."
+  },
+  "[locale]/workspace/[academy]/support/page.tsx": {
+    "status": "open",
+    "notes": "S35 route test and captures are linked from `S35`. The local workflow verifies thread isolation, original-operation recovery, authoritative membership denial and same-locale return in EN/AR. This does not cover all EX-24 communication/attachment scope or hosted/device/human/Owner acceptance; row remains open."
+  },
+  "[locale]/workspace/[academy]/trainer-compensation/page.tsx": {
+    "status": "open",
+    "notes": "S42 and S43 local screen evidence are linked from their exact screen rows. Route-level reconciliation remains open for the full mapped route states, required variants and actor/return boundaries. S44 and Owner, hosted, device, human and independent acceptance remain separate."
+  },
+  "[locale]/workspace/[academy]/trainer/calendar/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/trainer/compensation/page.tsx": {
+    "status": "open",
+    "notes": "The connected EX-22 workflow exercises the Trainer statement and PDF using synthetic identities. This route remains open pending S44 matched visual variants and route-level review; local flow evidence is not hosted, device, human or Owner acceptance."
+  },
+  "[locale]/workspace/[academy]/trainer/home/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/[academy]/trainer/page.tsx": {
+    "status": "open",
+    "notes": "The current trainers group captures/tests a narrow staff profile through the Trainer component using fictional session/HTTP adapters. It does not establish actual Next-route authority or all role/assignment states. Evidence: docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/receipt.json. Keep open."
+  },
+  "[locale]/workspace/[academy]/trainer/schedule/page.tsx": {
+    "status": "open"
+  },
+  "[locale]/workspace/page.tsx": {
+    "status": "open"
+  },
+  "page.tsx": {
+    "status": "open"
+  },
+  "prepared-register/page.tsx": {
+    "status": "open"
+  },
+  "prepared-workspace/page.tsx": {
+    "status": "open"
+  }
+}

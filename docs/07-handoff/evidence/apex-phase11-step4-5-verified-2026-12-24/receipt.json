@@ -1,0 +1,40 @@
+{
+  "recordedAtUtc": "2026-12-24T07:49:00Z",
+  "productSha256": "7427f37bbbec694fe23497529d40ad9b6f2e5fd03de9e7b68b3c5216d104948c",
+  "baseCommit": "072c89c5cb8d46581874de6f33a1007cef8a5e02",
+  "nodeRuntime": "v24.14.0",
+  "buildIdTimestamp": "Dec 24 09:38:53 2026",
+  "localProductionOrigin": "http://localhost:3100",
+  "checks": {
+    "s01_signin_locale": {
+      "script": "scripts/apex/test_s01_signin_locale.mjs",
+      "result": "passed",
+      "fix": "Aligned 390px dock overlap check with hidden empty dock on public sign-in page (2026-12-23 single-row phone dock decision).",
+      "signUpUnobscuredAfterScroll": true,
+      "returnedToOverview": true,
+      "blockedExternalGetOrigins": []
+    },
+    "landing_motion": {
+      "script": "scripts/apex/test_landing_motion.mjs",
+      "result": "passed",
+      "origin": "http://localhost:3100",
+      "atRest": { "waitMs": 1200, "chapterBefore": 0, "progressBefore": 0, "chapterAfterWait": 0, "progressAfterWait": 0 },
+      "scrolled": { "progress": 39, "chapter": 1 },
+      "reducedMotion": { "mode": "reduced", "chapter": 1 },
+      "pageErrors": 0
+    },
+    "platform_destinations": {
+      "script": "scripts/apex/test_platform_destinations.mjs",
+      "result": "defect_isolated_at_390px",
+      "passedPriorTo390": ["EN 1440 light/dark", "EN 1024 light/dark", "EN 768 light/dark", "all 5 RBAC 403 denied checks"],
+      "exactDefect": {
+        "url": "/en/platform/commerce#commercial-demos-audit",
+        "width": 390,
+        "theme": 0,
+        "mainH1": "Demos and audit",
+        "drawerLinksObserved": ["/en/platform", "/en/platform/commerce"],
+        "expected": "7 Platform Owner commercial links including #commercial-overview"
+      }
+    }
+  }
+}

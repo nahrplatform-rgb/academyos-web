@@ -1,0 +1,13 @@
+{
+  "locale": "ar",
+  "players": 18,
+  "counts": {
+    "present": 9,
+    "absent": 9,
+    "unmarked": 0
+  },
+  "uncertainOriginalReconciled": true,
+  "distinctOperation": 1,
+  "historyRows": 18,
+  "errors": []
+}

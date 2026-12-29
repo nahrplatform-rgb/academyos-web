@@ -1,0 +1,31 @@
+{
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "height": 900,
+      "firstVisit": true,
+      "saved": true,
+      "preHydration": true,
+      "routeNavigation": true,
+      "reload": true,
+      "return": true,
+      "sessionFence": true
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "height": 844,
+      "firstVisit": true,
+      "saved": true,
+      "preHydration": true,
+      "routeNavigation": true,
+      "reload": true,
+      "return": true,
+      "sessionFence": true
+    }
+  ],
+  "errors": [],
+  "unexpected": [],
+  "omittedPrefetches": 12
+}

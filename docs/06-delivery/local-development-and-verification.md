@@ -1,5 +1,7 @@
 # Local development and proportionate verification
 
+For direct Node 24 commands, diagnostics, visual comparisons and accessibility triage use the [local Apex review tools](apex-review-tooling.md).
+
 13 November 2026 · applies to the current master-plan batches in every AI client. The [EX tracker](experience-execution.csv) remains the only execution queue. This manual implements the Owner's local-first development direction; it does not replace the product's local-data/synchronization contracts.
 
 **Later Owner clarification:** local development is the primary working environment for all implemented journeys, including protected local data/offline commands. Editing, application use, focused/integrated tests, documentation, Git commits and pushes happen from this workspace. A successful local batch does not need a promotion before the next edit. Automatic CI/preview builds may still follow a push; canonical staging promotion stays Owner-only and belongs to a meaningful release checkpoint. [Local functional setup/evidence](../07-handoff/local-functional-environment-2026-11-13.md).

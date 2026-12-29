@@ -1,0 +1,223 @@
+{
+  "schema": "apex-owner-today-exception-v1",
+  "recorded_at_utc": "2026-12-20T07:47:51.024Z",
+  "result": "passed",
+  "runtime": {
+    "node": "v24.14.0",
+    "browser": "156.0.8078.4"
+  },
+  "command": "node --input-type=module <temporary wrapper> using scripts/working-day/owner_fixture.mjs and checkOwnerQueueReturn",
+  "fixture": "Disposable PostgreSQL 17 and synthetic owner actors, removed after the run",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "height": 900,
+      "resolved": false,
+      "handoff": [
+        [
+          "attendance",
+          "roster",
+          200
+        ]
+      ],
+      "returned": [],
+      "documents": 1,
+      "beforeScroll": {
+        "center": 0,
+        "document": 0
+      },
+      "afterScroll": {
+        "center": 0,
+        "document": 0
+      },
+      "focus": {
+        "id": "",
+        "task": "#attendance-return=0fead74a-94e4-4d94-b86b-9232552176cc"
+      },
+      "dirtyCancelPreservedChoice": true,
+      "heldReturnMasksUncheckedQueue": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "height": 900,
+      "resolved": true,
+      "handoff": [
+        [
+          "attendance",
+          "roster",
+          200
+        ]
+      ],
+      "saveCalls": [
+        [
+          "attendance",
+          "register",
+          200
+        ],
+        [
+          "attendance",
+          "roster",
+          200
+        ]
+      ],
+      "returned": [
+        [
+          "experience",
+          "owner_home",
+          200
+        ]
+      ],
+      "documents": 1,
+      "beforeScroll": {
+        "center": 0,
+        "document": 0
+      },
+      "afterScroll": {
+        "center": 0,
+        "document": 0
+      },
+      "focus": {
+        "id": "owner-today-attention",
+        "task": null
+      },
+      "dirtyCancelPreservedChoice": true,
+      "heldReturnMasksUncheckedQueue": true
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "height": 844,
+      "resolved": false,
+      "handoff": [
+        [
+          "attendance",
+          "roster",
+          200
+        ]
+      ],
+      "returned": [],
+      "documents": 1,
+      "beforeScroll": {
+        "center": 0,
+        "document": 766
+      },
+      "afterScroll": {
+        "center": 0,
+        "document": 766
+      },
+      "focus": {
+        "id": "",
+        "task": "#attendance-return=1e655b44-ebcd-4747-b51f-129eb14471e9"
+      },
+      "dirtyCancelPreservedChoice": true,
+      "heldReturnMasksUncheckedQueue": true
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "height": 844,
+      "resolved": true,
+      "handoff": [
+        [
+          "attendance",
+          "roster",
+          200
+        ]
+      ],
+      "saveCalls": [
+        [
+          "attendance",
+          "register",
+          200
+        ],
+        [
+          "attendance",
+          "roster",
+          200
+        ]
+      ],
+      "returned": [
+        [
+          "experience",
+          "owner_home",
+          200
+        ]
+      ],
+      "documents": 1,
+      "beforeScroll": {
+        "center": 0,
+        "document": 766
+      },
+      "afterScroll": {
+        "center": 0,
+        "document": 766
+      },
+      "focus": {
+        "id": "owner-today-attention",
+        "task": null
+      },
+      "dirtyCancelPreservedChoice": true,
+      "heldReturnMasksUncheckedQueue": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "currentOwnerDenied": true,
+      "returned": [
+        [
+          "experience",
+          "owner_home",
+          403
+        ]
+      ],
+      "documents": 1,
+      "privateTaskVisible": false
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "currentOwnerDenied": true,
+      "returned": [
+        [
+          "experience",
+          "owner_home",
+          403
+        ]
+      ],
+      "documents": 1,
+      "privateTaskVisible": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "unrelatedVisit": true,
+      "interactionDuringReturn": false,
+      "automaticFocusSuppressed": true
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "unrelatedVisit": false,
+      "interactionDuringReturn": true,
+      "automaticFocusSuppressed": true
+    }
+  ],
+  "source_sha256": {
+    "scripts/working-day/owner_queue_return.mjs": "fe897c420c8ad9ef20082ff1f074c8cccf182d6319544b14aa8d41103357a489",
+    "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+    "scripts/working-day/owner_db.py": "bdc63cda1b368c3e4bad61d01c5dc13cc0108f8e7a8469d80fcc437446408e32",
+    "apps/web/src/components/experience-workspace.tsx": "fc3a9271519a9b3b1397611258f5553a29b22384d96adcf69ebc7dcbbbd35bbf",
+    "apps/web/src/components/attendance-workspace.tsx": "419dc814b368251b24dc6948213260dfd1e45b1f329024663a3b7a60c9970b73",
+    "apps/web/src/components/prepared-register-panel.tsx": "376f73546b30d3cad13c5124dea89ca78465c945d324ffb53e7639e56c7338db",
+    "apps/web/src/lib/owner-session-navigation.ts": "539b53276dd368dfbf12ab0a06ad4b29743b5236cf4e4f8d9a31c0914abdb584",
+    "apps/web/src/app/api/experience/route.ts": "5f0ee55ac44af37dd3b42f57fac3919328fff6a5f037c62f6c49cb0ef197ccea",
+    "apps/web/src/app/api/attendance/route.ts": "663d1a4629d9e3a21081af4fa51a21d63f6fe0238416d562dc01f25253e25571"
+  },
+  "limits": [
+    "Local synthetic identity and data only",
+    "No hosted identity, real customer data, provider, email, payment, deployment or Owner acceptance",
+    "This selected-operation queue proof does not establish calendar-wide S23"
+  ]
+}

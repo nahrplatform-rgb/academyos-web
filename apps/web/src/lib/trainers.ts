@@ -33,6 +33,72 @@ export function trainerRequest(body: unknown): {
             rpc = 't4_owner_list_v1';
             args = { a: id(b.academy), after_id: optional(b.after), inspect_id: optional(b.inspect) };
             break;
+        case 'staff-details':
+            keys = ['action', 'academy', 'invitation'];
+            rpc = 't4_staff_details_v1';
+            args = { a: id(b.academy), invitation: id(b.invitation) };
+            break;
+        case 'my-permissions':
+            keys = ['action', 'academy'];
+            rpc = 't4_my_permissions_v1';
+            args = { a: id(b.academy) };
+            break;
+        case 'reactivate': {
+            keys = ['action', 'academy', 'op', 'invitation', 'version', 'reason'];
+            rpc = 't4_reactivate_v1';
+            if (!Number.isSafeInteger(b.version) || (b.version as number) < 1)
+                throw new TrainerInputError();
+            const r = b.reason == null ? 'Reactivated by owner' : text(b.reason, 240);
+            args = { a: id(b.academy), op: id(b.op), invitation: id(b.invitation), expected_version: b.version, reason: r };
+            mutating = true;
+            break;
+        }
+        case 'update-profile': {
+            const hasV2 = Object.hasOwn(b, 'gender') || Object.hasOwn(b, 'sport_id');
+            keys = ['action', 'academy', 'op', 'invitation', 'name', 'phone', 'specialty', 'bio', 'active', 'permissions', 'gender', 'sport_id'];
+            rpc = hasV2 ? 't4_update_profile_v2' : 't4_update_profile_v1';
+            const optText = (v: unknown, max: number) => {
+                if (v == null) return '';
+                if (typeof v !== 'string' || v.length > max || /[\u0000-\u001f\u007f]/.test(v)) throw new TrainerInputError();
+                return v.trim();
+            };
+            if (typeof b.active !== 'boolean' || !b.permissions || typeof b.permissions !== 'object' || Array.isArray(b.permissions)) {
+                throw new TrainerInputError();
+            }
+            const permKeys = [
+                'can_record_attendance',
+                'can_evaluate_players',
+                'can_view_phone_numbers',
+                'can_send_group_notices',
+                'can_view_reports',
+                'can_manage_events',
+                'can_invite_players',
+            ];
+            const rawPerms = b.permissions as Record<string, unknown>;
+            if (Object.keys(rawPerms).some(k => !permKeys.includes(k) || typeof rawPerms[k] !== 'boolean')) {
+                throw new TrainerInputError();
+            }
+            args = {
+                a: id(b.academy),
+                op: id(b.op),
+                invitation: id(b.invitation),
+                p_display_name: text(b.name, 160),
+                p_phone: optText(b.phone, 40),
+                p_specialty: optText(b.specialty, 120),
+                p_bio: optText(b.bio, 500),
+                p_active: b.active,
+                p_permissions: rawPerms,
+            };
+            if (hasV2) {
+                const g = b.gender == null || b.gender === '' ? null : String(b.gender);
+                if (g !== null && g !== 'male' && g !== 'female') throw new TrainerInputError();
+                const sp = b.sport_id == null || b.sport_id === '' ? null : id(b.sport_id);
+                args.p_gender = g;
+                args.p_sport_id = sp;
+            }
+            mutating = true;
+            break;
+        }
         case 'profile':
             keys = ['action', 'academy'];
             rpc = 't4_profile_v1';

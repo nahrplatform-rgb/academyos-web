@@ -14,6 +14,8 @@ The subsequent [profile/toolbar checkpoint](../../07-handoff/mp-b01-profile-cont
 
 ## Start here
 
+Use [the universal prompt](../../../CONTINUE.md) for the complete plan and [first-release priorities](first-release.md) for triage, customer tasks and operating milestones. Finish verified Apex implementation, then continue the sole current EX development action. Retain human acceptance, release and provider controls separately. Dated entries below record earlier positions.
+
 The Owner selected **Commercial & Business Operations** as the next stage on 26 November 2026, after the verified synthetic EX-25 Gallery. EX-30 / MP-B15 begins with the repository audit and Phase 1a. The [frozen vision](commercial-and-business-operations-vision.md) governs the commercial stage and the [entry handoff](../../07-handoff/ex30-commercial-and-business-operations-entry-2026-11-26.md) records what to reuse, verify and carry forward.
 
 The Trainer QR and payslip follow-up specifies one shared scanner, block arrival with per-session coverage, three earning models and independently selected weekly or monthly statements. It links the EX-19 and EX-22 baselines and records the calculation and attendance decisions needed to start implementation. [Requirements and acceptance cases](../trainer-qr-and-payslip-requirements.md)
@@ -55,7 +57,7 @@ The package replaces the accumulated execution narrative in the older [implement
 
 1. Latest explicit Owner instructions and accepted AcademyOS decisions govern. This request authorizes the planning package and tooling; it does not approve unchosen fee formulas, identity/medical field collection, player-account ages, new permissions, offline commands or real-data launch.
 2. Specific current domain/action/authority/recovery contracts govern implementation. Later scoped decisions supersede older proposals only for their stated scope. Keep the [decision history](../../00-governance/decisions-and-open-questions.md) and linked accepted packets.
-3. The [Operations reference](../../03-design/operations-design-reference.md) governs presentation: **light default, Charcoal alternative**, compact resizable panes, coherent controls, useful density and complete workflows. The earlier dark-default and imported blue recommendations remain provenance.
+3. The [6 December decision](../../03-design/operations-design-reference.md) establishes [Apex Signature](../../03-design/apex-signature/DESIGN-SYSTEM.md) as the visual and interaction reference. Use the [product quality rules](product-outcomes-and-simplicity.md#ten-product-quality-rules) for each connected outcome. The [Apex checkpoint](../../07-handoff/apex-current-checkpoint.md) selects scoped design work ahead of EX-26 and EX-27. The general tracker retains its own position. Earlier Operations comparisons remain historical evidence.
 4. PYSA is a read-only capability/workflow and defect reference. Its source UI, validation, action, database mapping and audit evidence are separate layers. They neither prove hosted behavior nor authorize copying its schema, private records or permission defects. Owner direction explicitly calls for simplifying or replacing unnecessary legacy work, especially finance. Retain useful business outcomes and accepted controls; justify fields, steps and reviews rather than chasing implementation parity.
 5. Tools assist design and checking. A plugin suggestion, screenshot, generated rating or repository README cannot approve a business rule or establish working acceptance.
 

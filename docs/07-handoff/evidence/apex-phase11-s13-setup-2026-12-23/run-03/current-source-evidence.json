@@ -1,0 +1,86 @@
+{
+  "recorded_at_utc": "2026-12-23T03:16:04+00:00",
+  "phase": "11.7",
+  "screen": "S13 Setup checklist",
+  "status": "local current-source component/layout verification passed; screen remains open",
+  "reference": {
+    "november_30": "design/apex-reference/local-pack/nov30/apex-complete/application.html, admin/setup; five concise illustrative checklist rows",
+    "december_22": "design/apex-reference/dec22-contracts.json, screens.S13; persisted ordered setup, separate required steps and recovery constraints",
+    "current_source": "apps/web/src/components/onboarding-workspace.tsx"
+  },
+  "runtime": {
+    "node": "v24.14.0",
+    "browser": "156.0.8078.4",
+    "test_mode": "production"
+  },
+  "focused_test": {
+    "path": "scripts/onboarding/test_ui.mjs",
+    "sha256": "89d3c4120f0f69c8ba59ba0622f585d2a3f97d8ae3e0c89cebf5662d9cd917d1",
+    "result": "passed",
+    "component_sha256": "7456c50ceae1ae868e6f8bcdbada8b546c891b5b7359c03f83b72de62f285350",
+    "stylesheet_sha256": "5ba32ffb83cd63113bd63b0f7e3970886caeaf8ba116b579b16271cf975716e0",
+    "verified": "stacked branch, timezone search and timezone controls plus both sport labels in EN/AR at 360px and 1440px; synthetic save, lost-response original-operation reconciliation, conflict and reload path remained passing",
+    "workflow": "create → invitation → accept → setup → lost-response reconcile → stale-receipt acknowledgement → conflict → complete → refresh"
+  },
+  "whole_app_capture": {
+    "result_path": "design/app-experience-review/captures/collection-result.json",
+    "sha256": "b0112c127462d856a5516b100cc7733a5545ec9a2ff463d529d663b0ab171ebe",
+    "groups": 22,
+    "passed": 22,
+    "failed": [],
+    "onboarding_test_sha256": "89d3c4120f0f69c8ba59ba0622f585d2a3f97d8ae3e0c89cebf5662d9cd917d1",
+    "onboarding_input_count": 150,
+    "onboarding_dependency_count": 2
+  },
+  "review_build": {
+    "frames": 3811,
+    "transitions": 4372,
+    "source_files": 149,
+    "literals": 19731,
+    "capture_gaps": 0,
+    "static_entry": "12 EN/AR variants passed",
+    "integrity": "passed",
+    "shared_theme": "88 EN/AR phone/desktop checks passed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-branch-ar-1440.png",
+      "sha256": "7c8f1ff26f350dfa8f00ce36d6ce7a08ac330712a86b1d252f0c16b837caf352"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-branch-ar-360.png",
+      "sha256": "5cf802c8edfae4c67934b90019c2241e6344456eaf3f879fa87e9df052e2daae"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-branch-en-1440.png",
+      "sha256": "0c5069891600757b13897d468474b44db0a0367d224e907493b5fe332f2d3c64"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-branch-en-360.png",
+      "sha256": "4d5d968a52948a9097037654289e667a264431fa1215b6a40ebe85101df7e99b"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-sport-ar-1440.png",
+      "sha256": "2c00b2241bd38b641d2daa5dfa969344a87e5e829bddfb096271dd8932a9c4c6"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-sport-ar-360.png",
+      "sha256": "fedd2482b5975925a188f1956e647f2b4ff86a62c2e5fc8b0f21dd0b13f3c724"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-sport-en-1440.png",
+      "sha256": "112e44f45151fbe97098bede3d7e8aa1e9f9883e60d39d6b9d4a59ecab726e98"
+    },
+    {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/review/setup-sport-en-360.png",
+      "sha256": "6c7e05cb8feaaa5c1f669f97190fb50062e633ef80995660c7b713fa53e92bf4"
+    }
+  ],
+  "decision": "Use a one-column, stacked field layout for the branch/timezone and sport drafts so names remain visibly associated with their controls. Keep the existing separate writes, saved summary, conflict and recovery behavior unchanged.",
+  "limitations": [
+    "Synthetic component/identity/transport evidence, not hosted signed-in or RLS acceptance.",
+    "Does not prove human usability, installed-device behavior, every branch/timezone reference or DST boundary, or the full S13 screen/action denominator.",
+    "The focused S13 captures are EN/AR at 360px and 1440px in the harness default theme. The 88 shared theme checks are separate and do not establish every S13 theme state.",
+    "S13 remains open. S14 and S15 remain separate and open."
+  ]
+}

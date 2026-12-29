@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { UserButton, useUser } from '@clerk/nextjs';
 import { useWorkspaceReadOwner, useWorkspaceSubject } from './workspace-runtime';
@@ -49,6 +49,23 @@ type Page = {
     more: boolean;
     revision: number;
 } & Context;
+// Keep only return hints in the mounted subject/academy runtime. Unprepared
+// visits always re-read the directory and profile before showing a selection.
+type RelatedAction = 'guardians' | 'card';
+type DirectoryReturn = {
+    related?: RelatedAction;
+    online?: boolean;
+    search: string;
+    after?: string;
+    player?: string;
+    section: ProfileTab;
+    center: number;
+    document: number;
+};
+function playerInitials(name: string) {
+    return name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase();
+}
+const directoryReturns = new WeakMap<ReturnType<typeof useWorkspaceReadOwner>, DirectoryReturn>();
 type ProfileTab = 'profile' | 'participation' | 'finance' | 'actions';
 type Stage = 'directory' | 'form' | 'duplicates' | 'review' | 'saving' | 'unknown' | 'profile';
 class RequestFailure extends Error {
@@ -138,6 +155,9 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
     const nameStorageKey = (player:string) => `${storageKey}:names:${player}`;
     const viewKey = `academyos:people-view:${subject}:${academy}:owner:v1`;
     const pendingView=useRef<PeopleViewContext|null>(null);
+    const returning = useRef<DirectoryReturn | null>(null);
+    const relatedFocus = useRef<{player: string; action: RelatedAction; section: ProfileTab} | null>(null);
+    const restorePosition = useRef<DirectoryReturn | null>(null);
     const authenticationRequired=useRef(false);
     // A superseded read must never resurrect a mask that a newer authenticated read cleared.
     const authenticationEpoch=useRef(0);
@@ -160,6 +180,11 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
     function failure(e: unknown, epoch?: number) { if (!active.current)
         return; const code = e instanceof RequestFailure ? e.code : 'unavailable';
         if(code==='authentication_required'&&epoch!==undefined&&epoch!==authenticationEpoch.current)return; setError(code);
+        if (['authentication_required', 'denied', 'setup_required'].includes(code)) {
+            directoryReturns.delete(readOwner);
+            relatedFocus.current = null;
+            returning.current = restorePosition.current = null;
+        }
         if(code==='authentication_required') {
             authenticationRequired.current=true;
             setBlocked(true);setContext(null);setPlayers([]);setCandidates([]);setSelected(null);
@@ -212,6 +237,32 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             if(profileController.current===controller)profileController.current=null;
         }
     }
+    function restoreDirectory(rows: Player[]) {
+        const previous = returning.current;
+        returning.current = null;
+        if (!previous) return;
+        setSearch(previous.search);
+        restorePosition.current = previous;
+        if (!previous.player) return;
+        if (rows.some(row => row.id === previous.player)) {
+            if (previous.related) relatedFocus.current = {player: previous.player, action: previous.related, section: previous.section};
+            void openProfile(previous.player, false, false, previous.section);
+        } else if (previous.related) {
+            // A changed page must not silently substitute another player or revive an old profile.
+            go('directory');
+            directoryFocus.current = {ticket: directoryTicket.current, player: previous.player};
+            setNotice(t('This player is no longer in these results.', 'لم يعد هذا اللاعب ضمن نتائج البحث.'));
+        }
+    }
+    async function openRelated(related: RelatedAction, href: string) {
+        if (profileBusy || busy || publicOffline || !(await canLeaveProfile()) || !active.current) return;
+        if (!archivedOnly && players.some(p => p.id === profileId)) {
+            const center = heading.current?.closest<HTMLElement>('.workspace-center');
+            directoryReturns.set(readOwner, {search, after: onlinePage?.after, player: profileId,
+                section: profileTab, related, online: searchOnline, center: center?.scrollTop ?? 0, document: window.scrollY});
+        }
+        router.push(href);
+    }
     async function loadDirectory(after?:string, position:LocalPosition=null, quiet=false, recheck=false,
         source?: { online: boolean; query: string; archived?: boolean }, requestedPlayer?: string) {
         const archived=(source?.archived??archivedOnly)&&!device.offline;
@@ -256,7 +307,9 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
                     if(localResult.count>0)setRegistrationCommitted(false);
                     const restore=pendingView.current;
                     pendingView.current=null;
-                    if(requestedPlayer&&!device.offline){
+                    if(returning.current?.related && !device.offline){
+                        restoreDirectory(rows);
+                    } else if(requestedPlayer&&!device.offline){
                         void openProfile(requestedPlayer);
                     } else if(restore?.selection&&!operation.current){
                         const selected=rows.find(row=>row.id===restore.selection);
@@ -281,9 +334,11 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             setOnlinePage({query:q,after:cursor});
             authenticationRequired.current=false;authenticationEpoch.current++;setError('');
             namesChanged.current=false;
-            setContext(result);setPlayers(q.length===1?[]:result.items.map(playerRow));setMore(q.length!==1&&result.more);
+            const rows=q.length===1?[]:result.items.map(playerRow);
+            setContext(result);setPlayers(rows);setMore(q.length!==1&&result.more);
             setMissing(false);setLocalRows(false);setLocalUpdating(false);setBlocked(false);
-            if(requestedPlayer)void openProfile(requestedPlayer);
+            if (requestedPlayer) void openProfile(requestedPlayer);
+            else if (returning.current?.search.normalize('NFKC').trim() === q) restoreDirectory(rows);
         } catch(e) {
             if(!quiet&&ticket===directoryTicket.current){setContext(null);setPlayers([]);setMore(false);setBlocked(true);failure(e);}
         } finally {
@@ -333,7 +388,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         profileController.current=null;
         setProfileBusy(false);setProfileChecking(false);
     }
-    async function openProfile(id: string, wasSaved = false, resume=false) {
+    async function openProfile(id: string, wasSaved = false, resume=false, section: ProfileTab = 'profile') {
         pendingView.current=null;
         setSummaryOnly(false);
         if(!resume){
@@ -342,7 +397,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
                 try {recoverNames=Boolean(sessionStorage.getItem(nameStorageKey(id)));} catch {}
             }
             const recoverLifecycle=lifecycleTrial&&readPendingLifecycle(lifecycleKey)?.player===id;
-            setProfileTab(recoverLifecycle?'actions':'profile');
+            setProfileTab(recoverLifecycle?'actions':recoverNames?'profile':section);
             setCorrectingNames(recoverNames&&!recoverLifecycle);
         }
         const keep=resume&&stage==='profile'&&selected?.id===id&&!blocked&&!error;
@@ -515,7 +570,15 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
     }
     const pendingLifecycle=lifecycleTrial?readPendingLifecycle(lifecycleKey):null;
     const requestedPlayer=operation.current?undefined:pendingLifecycle?.player??initialPlayer;
-    void loadDirectory(undefined,null,false,false,undefined,requestedPlayer);
+    const hint = !operation.current && !pendingLifecycle && !publicOffline ? directoryReturns.get(readOwner) : undefined;
+    const related = hint?.related && !device.offline && (!initialPlayer || initialPlayer === hint.player);
+    const previous = related || (!prepared && !requestedPlayer) ? hint : undefined;
+    returning.current = previous ?? null;
+    if (hint?.related) directoryReturns.delete(readOwner);
+    if (previous?.online) setSearchOnline(true);
+    void loadDirectory(previous?.after, null, false, false,
+        previous ? {online: !prepared || Boolean(previous.online || previous.after), query: previous.search} : undefined,
+        related ? undefined : requestedPlayer);
     });
     const searchDirectory=useEffectEvent(()=>{
         if(searchPending&&stage==='directory'&&!unavailable)void loadDirectory();
@@ -538,6 +601,39 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
     else if (['duplicates', 'review'].includes(stage)) { setDifferent(false); setStage('form'); setNotice(t('Draft retained. Recheck matching records before confirming.', 'حُفظت المسودة في الذاكرة. أعد مراجعة السجلات المطابقة قبل التأكيد.')); } });
     useEffect(() => { active.current = true; const ticket = ++lifecycleTicket.current; const currentControllers = controllers.current; void Promise.resolve().then(() => { if (active.current && ticket === lifecycleTicket.current)
         initialize(); }); return () => { active.current = false; currentControllers.forEach(c => c.abort()); }; }, []);
+    useLayoutEffect(() => {
+        if (publicOffline) return;
+        if (unavailable || archivedOnly || operation.current || (stage !== 'profile' && stage !== 'directory')) {
+            directoryReturns.delete(readOwner);
+            return;
+        }
+        if (!context || busy || searchPending) return;
+        const center = heading.current?.closest<HTMLElement>('.workspace-center');
+        if (!center) return;
+        const saved = restorePosition.current;
+        if (saved) {
+            restorePosition.current = null;
+            center.scrollTop = saved.center;
+            window.scrollTo({top: saved.document, behavior: 'instant'});
+        }
+        if (prepared || !onlinePage) return;
+        const remember = () => {
+            if (accessDenied.current || authenticationRequired.current) return;
+            directoryReturns.set(readOwner, {
+                search, after: onlinePage.after, section: profileTab,
+                player: stage === 'profile' && selected?.id === profileId ? profileId : undefined,
+                center: center.scrollTop, document: window.scrollY,
+            });
+        };
+        remember();
+        center.addEventListener('scroll', remember, {passive: true});
+        window.addEventListener('scroll', remember, {passive: true});
+        return () => {
+            center.removeEventListener('scroll', remember);
+            window.removeEventListener('scroll', remember);
+        };
+    }, [readOwner, prepared, publicOffline, unavailable, archivedOnly, busy, context, stage,
+        search, searchPending, onlinePage, profileTab, profileId, selected]);
     useEffect(()=>{if(searchPending)return queueSearch();},[searchQuery,searchPending]);
     useEffect(()=>{
         if(searchOnline||!prepared||!viewRestored||pendingView.current||!localRows||!device.active||blocked||operation.current||
@@ -587,6 +683,17 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         if (!['profile','review','saving','unknown'].includes(stage)&&document.activeElement!==searchInput.current)
             heading.current?.focus();
     }, [stage]);
+    useEffect(() => {
+        const target = relatedFocus.current;
+        if (!target || profileBusy) return;
+        if (stage === 'profile' && profileId === target.player && !selected && !unavailable) return;
+        relatedFocus.current = null;
+        if (stage !== 'profile' || target.player !== selected?.id || profileTab !== target.section || unavailable) return;
+        const link = document.getElementById('player-action-' + target.action);
+        if (document.activeElement === document.body || document.activeElement?.matches('.inspector-heading h2')) {
+            link?.focus();
+        }
+    }, [profileBusy, profileTab, profileId, selected, stage, unavailable]);
     useEffect(() => {
         const pending=directoryFocus.current;
         if(!pending)return;
@@ -714,9 +821,27 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
     const registrationSaved=t('Registration saved','حُفظ التسجيل');
     const showSavedResult=saved&&device.phase!=='denied'&&error!=='denied'&&error!=='setup_required'&&
         (stage==='directory'||(stage==='profile'&&error==='authentication_required'));
+    const relatedLinks = selected && fullProfile && !publicOffline && !correctingNames && (
+        <nav className="player-relationships" aria-label={t('Related records', 'السجلات المرتبطة')}>
+            {(['guardians', 'card'] as const).map(action => {
+                const href = `/${locale}/workspace/${academy}/players/${selected.id}/${action}`;
+                const guardians = action === 'guardians';
+                const label = guardians ? t('Guardian appointments', 'دعوات أولياء الأمور') : t('Player QR card', 'بطاقة QR للاعب');
+                return <Link key={action} id={'player-action-' + action} href={href} prefetch={false}
+                    aria-label={label} onNavigate={event => {event.preventDefault(); void openRelated(action, href);}}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                        {guardians ? <><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14q4 1 4 6"/></>
+                          : <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4M14 21h3M21 21h.1M21 14h.1"/>}
+                    </svg>
+                    <span><strong>{label}</strong><small>{guardians ? t('Family access and invitations', 'صلاحيات الأسرة والدعوات') : t('Attendance card', 'بطاقة الحضور')}</small></span>
+                    <span aria-hidden="true">{ar ? '‹' : '›'}</span>
+                </Link>;
+            })}
+        </nav>
+    );
     const inspector = protectedViewGone?null:<>
       {stage==='profile'&&profileBusy&&<p role="status" className={profileChecking?'visually-hidden':'notice'}>{profileChecking?t('Checking current player…','جارٍ التحقق من بيانات اللاعب…'):t('Loading profile…','جارٍ تحميل الملف…')}</p>}
-      {stage === 'profile' && selected && fullProfile && profileTab!=='participation' && !correctingNames && <div className="read-toolbar"><Button disabled={busy||profileBusy} onClick={() => void openProfile(profileId, saved)}>{profileChecking?t('Checking…','جارٍ التحقّق…'):t(error ? 'Retry current read' : 'Refresh view', error ? 'إعادة محاولة قراءة الحالة' : 'تحديث العرض')}</Button></div>}
+
 
       {(stage === 'profile' || registrationTask) && error && <p className="journey-error" role="alert">{errorText(error)}</p>}
       {(stage === 'profile' || registrationTask) && notice && <p className="notice" role="status">{notice}</p>}
@@ -754,13 +879,16 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         {stage === 'unknown' && <section className="journey-card apex-focus-card"><span className="apex-role-badge">{t('Recovery required', 'يتطلب التحقق')}</span><h2>{t('Save outcome is uncertain', 'نتيجة الحفظ غير مؤكدة')}</h2><p>{t('We could not confirm whether the save completed. Check the original save before trying again.', 'تعذّر تأكيد إتمام الحفظ. تحقّق من الحفظ الأصلي قبل المحاولة مجددًا.')}</p><Button className="button" disabled={busy} onClick={() => void reconcile()}>{t('Check original save', 'التحقق من الحفظ الأصلي')}</Button></section>}
 
         {stage === 'profile' && saved && !selected && !busy && !profileBusy && !error && <p role="status">{t('Registration confirmed; current view unavailable. Retry loading the profile without saving again.','تأكد التسجيل؛ العرض الحالي غير متاح. أعد تحميل الملف دون الحفظ مجدداً.')}</p>}
-        {stage === 'profile' && !selected && !busy && !profileBusy && <Button onClick={() => void openProfile(profileId, saved)}>{t('Retry loading profile', 'إعادة تحميل الملف')}</Button>}
-        {stage === 'profile' && selected && <section className="journey-card apex-planning-card">
+        {stage === 'profile' && !selected && !busy && !profileBusy && <Button onClick={() => void openProfile(profileId, saved, false, relatedFocus.current?.section ?? profileTab)}>{t('Retry loading profile', 'إعادة تحميل الملف')}</Button>}
+        {stage === 'profile' && selected && <section className="player-context">
           <div className="apex-profile-hero">
-            <span className="apex-role-badge">{selected.archived ? t('Archived record', 'سجل مؤرشف') : t('Active record', 'سجل نشط')}</span>
-            <h2><bdi>{selected.name}</bdi></h2>
-            <p role="status">{saved ? registrationSaved : fullProfile?t('Saved player profile', 'ملف اللاعب المحفوظ'):t('Player summary on this device','ملخص اللاعب على هذا الجهاز')}</p>
+            <span className="player-initial" aria-hidden="true">{playerInitials(selected.name)}</span>
+            <div>
+              <h2><bdi>{selected.name}</bdi></h2>
+              <p><bdi>{selected.branch}</bdi>{selected.archived !== undefined && <> · {selected.archived ? t('Archived record', 'سجل مؤرشف') : t('Active record', 'سجل نشط')}</>}</p>
+            </div>
           </div>
+          <p role="status" className={saved || !fullProfile ? 'notice' : 'visually-hidden'}>{saved ? registrationSaved : fullProfile?t('Saved player profile', 'ملف اللاعب المحفوظ'):t('Player summary on this device','ملخص اللاعب على هذا الجهاز')}</p>
           {fullProfile && <div role="tablist" aria-label={t('Player profile sections','أقسام ملف اللاعب')} className="player-profile-tabs"
             onKeyDown={event=>{
                 const tabs=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab]'));
@@ -779,6 +907,7 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
               tabIndex={profileTab===tab.id?0:-1} onClick={()=>switchProfileTab(tab.id)}>{tab.label}</Button>)}
           </div>}
           <div hidden={fullProfile&&profileTab!=='profile'} id="player-profile-panel-profile" role={fullProfile?'tabpanel':undefined} aria-labelledby={fullProfile?'player-profile-tab-profile':undefined}>
+            {profileTab === 'profile' && relatedLinks}
             <section className="player-profile-section">
               <h3>{t('Identity', 'الهوية')}</h3>
               <dl className="admission-properties">
@@ -812,20 +941,24 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             {fullProfile&&name&&!saved&&<Button onClick={()=>{void (async () => { if(await canLeaveProfile())go('form'); })();}}>{t('Return to registration draft', 'العودة لمسودة التسجيل')}</Button>}
           </div>
           {fullProfile&&<div hidden={profileTab!=='participation'} id="player-profile-panel-participation" role="tabpanel" aria-labelledby="player-profile-tab-participation">
-            <p className="notice">{t('Sport participation, groups and schedule assignments will appear here.','ستظهر هنا مشاركات اللاعب في الرياضات والمجموعات والجدول.')}</p>
+            <p>{t('Open a program to review its roster, or check the academy calendar for session times.','افتح البرنامج لمراجعة قائمة اللاعبين أو راجع تقويم الأكاديمية لمعرفة مواعيد الحصص.')}</p>
+            <div className="journey-actions">
+              <Link className="button" href={`/${locale}/workspace/${academy}/programs`}>{t('Open programs','فتح البرامج')}</Link>
+              <Link className="button" href={`/${locale}/workspace/${academy}/calendar`}>{t('Open calendar','فتح التقويم')}</Link>
+            </div>
           </div>}
           {fullProfile&&<div hidden={profileTab!=='finance'} id="player-profile-panel-finance" role="tabpanel" aria-labelledby="player-profile-tab-finance">
-            <p className="notice">{t('Billing, payments and financial records will appear here.','ستظهر هنا الفواتير والمدفوعات والسجلات المالية.')}</p>
+            {selected.archived ? <p>{t('Restore this player to open billing.', 'استعد اللاعب لفتح الفواتير.')}</p> :
+              <Link className="button" href={`/${locale}/workspace/${academy}/billing?player=${selected.id}`}>{t('Open player billing','فتح فواتير اللاعب')}</Link>}
           </div>}
-          {fullProfile&&<div hidden={profileTab!=='actions'} id="player-profile-panel-actions" role="tabpanel" aria-labelledby="player-profile-tab-actions"><div className="journey-actions">
-            <Link className="button" href={`/${locale}/workspace/${academy}/players/${selected.id}/card`}>{t('Player QR card', 'بطاقة QR للاعب')}</Link>
-            <Link className="button" href={`/${locale}/workspace/${academy}/players/${selected.id}/guardians`}>{t('Guardian appointments', 'دعوات أولياء الأمور')}</Link>
-          </div>
+          {fullProfile&&<div hidden={profileTab!=='actions'} id="player-profile-panel-actions" role="tabpanel" aria-labelledby="player-profile-tab-actions">
+          {profileTab === 'actions' && relatedLinks}
           {profileTab==='actions'&&lifecycleTrial&&typeof selected.archived==='boolean'&&selected.version!==undefined&&
             <PlayerLifecycle key={selected.id} player={selected.id} version={selected.version} archived={selected.archived}
               ref={lifecycleRef} storageKey={lifecycleKey} request={request} t={t} onFailure={failure}
               onConfirmed={archived=>verifyLifecycle(selected.id,archived)}/>}
           </div>}
+          {stage === 'profile' && selected && fullProfile && profileTab!=='participation' && !correctingNames && <div className="read-toolbar"><Button disabled={busy||profileBusy} onClick={() => void openProfile(profileId, saved, false, profileTab)}>{profileChecking?t('Checking…','جارٍ التحقّق…'):t(error ? 'Retry current read' : 'Refresh view', error ? 'إعادة محاولة قراءة الحالة' : 'تحديث العرض')}</Button></div>}
         </section>}
 
       {stage === 'directory' && <section className="apex-focus-card"><span className="apex-role-badge">{t('Directory guide', 'دليل القائمة')}</span><h3>{t('Working with players','إدارة اللاعبين')}</h3><p>{t('Select a saved player to inspect their profile. New registration keeps duplicate review and confirmation separate.','اختر لاعباً محفوظاً لفحص ملفه. يظل التسجيل الجديد منفصلاً عن مراجعة التكرار والتأكيد.')}</p>{context && <p>{context.branch_name}</p>}</section>}
@@ -855,9 +988,9 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         })();
     }} account={publicOffline?null:<UserButton />} tools={<WorkspaceDeviceTools device={device} locale={locale} verified={Boolean(context)&&!blocked}/>}>
       {initialLoading ? <SkeletonPage variant="directory" delayMs={150} label={title} /> : <WorkspacePanes task={registrationTask} arabic={ar} title={stage === 'profile' ? t('Player profile','ملف اللاعب') : t('Current task','المهمة الحالية')} inspector={inspector} selected={!protectedViewGone&&(stage === 'profile' || registrationTask)} blocked={busy || stage === 'unknown' || stage === 'saving'} onBack={closeProfile} selectionKey={stage + profileId} backLabel={stage === 'profile' ? t('Back to players','العودة للاعبين') : undefined}>
-      <header className={directoryView?'task-header people-directory-header apex-studio-head':'task-header apex-studio-head'}>
+      <header className={directoryView?'task-header people-directory-header':'task-header apex-studio-head'}>
       {directoryView?<div>
-        <span className="apex-role-badge">{t('People workspace', 'مساحة الأشخاص')}</span>
+        <span className="eyebrow">{t('People & relationships', 'الأشخاص والعلاقات')}</span>
         <h1 id="people-directory-title" ref={heading} tabIndex={-1}>{title}</h1>
         {context&&!protectedViewGone&&<p>{context.branch_name}</p>}
       </div>:<div><span className="apex-role-badge">{t('Registration workflow', 'مسار التسجيل')}</span><h1 ref={heading} tabIndex={-1}>{title}</h1></div>}
@@ -881,10 +1014,6 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
         <Button disabled={busy||profileBusy} onClick={retryBlockedView}>{error==='authentication_required'&&stage==='unknown'?t('Check original save','التحقق من الحفظ الأصلي'):error==='authentication_required'&&stage==='profile'?t('Retry loading profile','إعادة تحميل الملف'):t('Try again', 'إعادة المحاولة')}</Button>
       </section> : <>
         {directoryView && <section className="people-directory apex-directory-card" aria-labelledby="people-directory-title">
-          {context && searchMode!=='online' && !shortSearch && (!busy||checking||(localRows&&device.active)) && <div className="apex-kpi-strip" aria-label={t('Directory summary', 'ملخص القائمة')}>
-            <div><span>{t('Loaded rows', 'السجلات المحمّلة')}</span><strong>{players.length}</strong></div>
-            <div><span>{t('Directory view', 'عرض القائمة')}</span><strong>{archivedOnly ? t('Archived list', 'قائمة الأرشيف') : searchOnline ? t('Online search', 'بحث عبر الإنترنت') : localRows ? t('On this device', 'على هذا الجهاز') : t('Active list', 'القائمة النشطة')}</strong></div>
-          </div>}
           <div className="people-directory-controls">
             <div className="people-directory-search">
               <div>
@@ -917,8 +1046,13 @@ export function PeopleJourney({ locale, academy, subject,prepared,publicOffline,
             :!localRows&&onlinePage?.after?t('No players on this page. Go to the first page.','لا يوجد لاعبون في هذه الصفحة. انتقل إلى الصفحة الأولى.')
             :archivedOnly&&!search.trim()?t('No archived players.','لا يوجد لاعبون مؤرشفون.')
             :search.trim()?t('No matching players. Try another name.','لا يوجد لاعبون مطابقون. جرّب اسماً آخر.'):t('No players registered yet. Register the first fictional player.','لا يوجد لاعبون مسجلون بعد. سجّل أول لاعب خيالي.')}</p>}
-          {context && searchMode!=='online' && !shortSearch && (!busy||checking||(localRows&&device.active)) && <p className="directory-page-summary">{formatQuantity(locale,players.length,'player')} {t('on this page','في هذه الصفحة')}{more?t(' · More players available',' · يتوفر مزيد من اللاعبين'):''}</p>}
-          <table className="workspace-table" aria-busy={searchPending||undefined}><caption className="visually-hidden">{archivedOnly?t('Archived players','اللاعبون المؤرشفون'):t('Player directory','قائمة اللاعبين')}</caption><thead><tr><th>{t('Player','اللاعب')}</th><th>{t('Branch','الفرع')}</th></tr></thead><tbody>{!onlineSearchDisconnected&&!shortSearch && (!busy||checking||localRows||previousSearchRows) && (!localRows||device.active) && players.map(player => <tr key={player.id} className={profileId === player.id && stage === 'profile' ? 'selected' : undefined}><th scope="row"><Button ref={node => { if (node) profileOpeners.current.set(player.id,node); else profileOpeners.current.delete(player.id); }} disabled={busy&&(!localRows||checking||searchPending)} onClick={() => selectPlayer(player)}>{player.name}</Button></th><td>{player.branch}</td></tr>)}</tbody></table>
+          {context && searchMode!=='online' && !shortSearch && (!busy||checking||(localRows&&device.active)) && <div className="directory-summary">
+            <strong>{archivedOnly ? t('Archived list', 'قائمة الأرشيف') : searchOnline ? t('Online search', 'بحث عبر الإنترنت') : localRows ? t('On this device', 'على هذا الجهاز') : t('Active list', 'القائمة النشطة')}</strong>
+            <p className="directory-page-summary">{formatQuantity(locale,players.length,'player')} {t('on this page','في هذه الصفحة')}{more?t(' · More players available',' · يتوفر مزيد من اللاعبين'):''}</p></div>}
+          <table className="workspace-table" aria-busy={searchPending||undefined}><caption className="visually-hidden">{archivedOnly?t('Archived players','اللاعبون المؤرشفون'):t('Player directory','قائمة اللاعبين')}</caption><thead><tr><th>{t('Player','اللاعب')}</th><th>{t('Branch','الفرع')}</th></tr></thead><tbody>{!onlineSearchDisconnected&&!shortSearch && (!busy||checking||localRows||previousSearchRows) && (!localRows||device.active) && players.map(player => <tr key={player.id} className={profileId === player.id && stage === 'profile' ? 'selected' : undefined}><th scope="row"><Button ref={node => { if (node) profileOpeners.current.set(player.id,node); else profileOpeners.current.delete(player.id); }} disabled={busy&&(!localRows||checking||searchPending)} aria-pressed={profileId === player.id && stage === 'profile'} onClick={() => selectPlayer(player)}>
+                  <span className="player-initial" aria-hidden="true">{playerInitials(player.name)}</span>
+                  <bdi>{player.name}</bdi>
+                </Button></th><td>{player.branch}</td></tr>)}</tbody></table>
           <div className="people-directory-footer">
             {context && !shortSearch && <div className="people-directory-pages"><Button disabled={busy} onClick={() => {void (async () => { if(!(await canLeaveProfile()))return;if(stage==='profile')go('directory');setSaved(false);void loadDirectory(); })();}}>{t('First page', 'الصفحة الأولى')}</Button>{more && <Button disabled={busy} onClick={() => {void (async () => { if(!(await canLeaveProfile()))return;if(stage==='profile')go('directory');setSaved(false);void (localRows?loadDirectory(undefined,localNext.current):loadDirectory(players.at(-1)?.id)); })();}}>{t('Next page', 'الصفحة التالية')}</Button>}</div>}
             <small>{t('Up to 25 players per page. Contact details appear only in profiles.', 'حتى 25 لاعباً في الصفحة. بيانات الاتصال في الملفات فقط.')}</small>

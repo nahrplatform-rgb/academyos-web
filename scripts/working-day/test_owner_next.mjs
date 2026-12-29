@@ -603,7 +603,7 @@ try {
     assert.equal(old?.status,200);
     assert.ok(old.payload.data.panels.today.items.some(item=>item.program===draft.program));
     const documentCount = documents.length;
-    await link('Switch workspace').click();
+    await link('Switch workspace →').click();
     await page.waitForURL(origin+'/en/workspace');
     await expect(draftSession).toHaveCount(0);
     const choice = link('Open academy').and(page.locator(`a[href="${secondHome}"]`));

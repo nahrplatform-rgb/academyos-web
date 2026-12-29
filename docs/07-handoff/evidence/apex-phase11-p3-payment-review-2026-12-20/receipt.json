@@ -1,0 +1,38 @@
+{
+  "step": "11.7 · Platform Owner P3",
+  "status": "local-verified",
+  "date": "2026-12-20",
+  "branch": "main",
+  "baseHead": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "productSha256": "3db9f7475ba44130f2670739cb34d859b95fd6addaf8fe3bb4ea2f252d56a2b9",
+  "compiledBuild": {
+    "node": "v24.14.0",
+    "sourceHash": "1f9a6c4a99f19d7dc0266bf28689ec8cd29344260ec1ae8be8d25f1fce906495",
+    "artifactHash": "f0af8286e94c6606b036cb2ffbb9fe33143c5e4a10cc846d63dbfdecb371c38b"
+  },
+  "nodeVersion": "v24.14.0",
+  "changes": [
+    "apps/web/src/components/platform-commerce-workspace.tsx: added P3/G4 decision effect preview (accept vs reject impact against invoice balance) and disabled-action hint inside #academy-payment-claims; tracked inPageInvoice and forwarded invoiceId through changeAcademy/onAcademyOpen without stale closure.",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx: forwarded prepaid invoiceId through onAcademyOpen from attention rows, claims queue, and invoices queue so in-page drill-in preserves the exact &invoice=<id> deep link.",
+    "scripts/platform-commerce/test_prepaid_workspace.mjs: updated stale reset button selector from 'No matches · Clear search' to 'No matches · Clear filters' (matching P2)."
+  ],
+  "verification": {
+    "testPlatformCommerce": {
+      "command": "node scripts/working-day/test_platform_commerce.mjs",
+      "result": "PASS (all 5 groups under Node v24.14.0)",
+      "groups": [
+        "en admission and setup through billing and settlement",
+        "ar admission and setup through billing and settlement",
+        "en existing academy and Attendance through billing and settlement",
+        "en signed-in fixture prepaid selection, private proof, recovery, settlement, invoice archive and private PDF downloads",
+        "ar signed-in fixture prepaid selection, private proof, recovery, settlement, invoice archive and private PDF downloads"
+      ]
+    },
+    "rootBuild": "PASS (npm run build && node scripts/verification/web-build.mjs --check under Node v24.14.0)",
+    "masterPlanAndValidators": "PASS (build_master_plan.py, validate_experience_execution.py, coverage.py)"
+  },
+  "openLimits": [
+    "Synthetic disposable fixture only; no live payment, real bank transfer, external email or production promotion.",
+    "S23 remains Owner-deferred; Guardian training/development opt-in remains unsupported."
+  ]
+}

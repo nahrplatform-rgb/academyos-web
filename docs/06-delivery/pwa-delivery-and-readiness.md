@@ -89,7 +89,7 @@ Source inspected at1347470/current docs HEAD546efe4:
 
 | Current registration | Public cache ownership | Navigation coverage and limits |
 |---|---|---|
-| `workspace-public-shell.ts` registers `/prepared-workspace-worker.js` with scope `/` | `academyos-workspace-public-v1:` and its index/revision pointer | Validated EN/AR Players/Calendar UUID routes and optional valid Calendar anchor; public `/prepared-workspace` and checked Next JS/CSS; network-first route fallback |
+| `workspace-public-shell.ts` registers `/prepared-workspace-worker.js` with scope `/` | `academyos-workspace-public-v1:` and its index/revision pointer | Validated EN/AR Players/Calendar UUID routes and optional valid Calendar anchor; public `/prepared-workspace`, checked Next JS/CSS and the exact Academy mark SVG; network-first route fallback |
 | `register-public-shell.ts` registers `/prepared-register-worker.js` with scope `/prepared-register` | `academyos-prepared-public-v1:` and its separate index/revision pointer | Public `/prepared-register` startup; not ordinary Attendance offline navigation |
 
 Both current workers bound preparation to48 assets/8MiB, omit credentials for public-shell fetches, validate content and retain a previous cache revision. Both currently call `skipWaiting` and `clients.claim`. Their presence is not installed-update/migration evidence. A root scope is not blanket route support or permission to cache private data; the narrower registration has separate ownership. Extend/reconcile these exact registrations under EX-15. Never introduce a second competing root worker, automatic `cacheEverything` plugin, opaque private-response fallback, or broad cache deletion that removes another prefix or pending IndexedDB records.

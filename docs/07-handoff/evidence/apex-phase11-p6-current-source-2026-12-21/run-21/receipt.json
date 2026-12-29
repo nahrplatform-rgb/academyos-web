@@ -1,0 +1,53 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "2dc84db30cb2a8dd6d3edbd058c0fe309447d74e33ab0b358da8470c31473c60",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0, npm 11.9.0, Python 3",
+    "browser": "Playwright Chromium headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "source_sha256": {
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "ab73c39d86cf38d215fc338168ad10b00e659f10bc92b6a1af30b90c6f23098a",
+    "apps/web/src/app/globals.css": "377c478f5ac29ee6f81a3bcae61238f5c38240ef49c8f2f5d7936b10d5044e57",
+    "scripts/apex/test_platform_destinations.mjs": "0f7dffd14ff4b907930dd17205d0dbbb7ea986c963dc2fe67ade618dc2d67fc2"
+  },
+  "captures": {
+    "png_count": 305,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "a9e6922c842d27d5fae7b09e2375b318f5508f6c8cac9e8315399bdf6758d1fd",
+    "reviewed": [
+      "overview-en-1440-light.png",
+      "overview-inspector-en-1440-light.png",
+      "overview-inspector-ar-390-light.png"
+    ],
+    "reference": "design/apex-reference/runs/dec17/ref-platform.png",
+    "reference_viewport": "1440x960 CSS px; overview capture matches; selected-overview inspector capture is 1440x900 and is not a matched comparison",
+    "observed_difference": "Selected-academy return action wraps to three lines in the 1440x900 capture; correct at the reference-matched 1440x960 state and retest."
+  },
+  "checks": [
+    {
+      "command": "env PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_PLATFORM_NAV_EVIDENCE=.../run-21 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "0f7dffd14ff4b907930dd17205d0dbbb7ea986c963dc2fe67ade618dc2d67fc2",
+      "result": "Passed EN/AR RTL across six Platform Owner work areas, 320/390/768/1024/1440 CSS-pixel widths, Light/Dark, navigation, history, keyboard/pointer return, empty/error/retry, legacy links and Academy Owner 403/no-projection. The default overview capture is 1440x960; the selected overview-inspector capture is 1440x900, so its matched-size visual comparison remains open."
+    },
+    {
+      "command": "node scripts/experience-review/static.mjs; node scripts/experience-review/build.mjs; node scripts/experience-review/test.mjs; node scripts/experience-review/build.mjs --check; node scripts/experience-review/test-theme.mjs",
+      "result": "passed: 22 journey groups plus public entry; 3,752 frames; 4,308 transitions; 149 source files; 19,526 literals; zero capture gaps; 88 EN/AR phone/desktop theme checks."
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "outcome": "Behavioral and responsive checks passed. The default overview capture matches the original 1440x960 viewport and confirms the Contracted MRR label. The selected overview-inspector screenshot is 1440x900, not a matched comparison; it shows a three-line return action. Correct the capture viewport and inspector wrapping, then retest. S06, S07 and S10 remain open."
+}

@@ -71,9 +71,9 @@ export interface SavedAppearance {
   appearance: ApexAppearance;
 }
 
-export const APPEARANCE_STORAGE_KEY = 'academy-apex-signature-v1';
-export const PERSONAL_STORAGE_KEY = 'academy-apex-personal-v1';
-export const APPEARANCE_CHANGE_EVENT = 'academy-apex-appearance-change';
+export function appearanceStorageKey(subject: string | null) {
+  return `academy-apex-personal-v2:${subject ?? 'browser'}`;
+}
 export const MAX_SAVED_APPEARANCES = 24;
 
 const BASE_DECORATIVE_COLORS = {

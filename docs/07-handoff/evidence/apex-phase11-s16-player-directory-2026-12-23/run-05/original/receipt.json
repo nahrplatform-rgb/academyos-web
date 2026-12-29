@@ -1,0 +1,38 @@
+{
+  "recordedAtUtc": "2026-12-23T04:19:54.553Z",
+  "result": "observed",
+  "sourcePath": "design/apex-reference/local-pack/nov30/apex-complete/application.html",
+  "sourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+  "browser": "156.0.8078.4",
+  "motion": "no-preference; waited for finite animations before capture",
+  "state": "Owner > Players > first of 16 > Profile",
+  "captures": [
+    {
+      "locale": "EN",
+      "width": 360,
+      "height": 844,
+      "dir": "ltr",
+      "theme": null,
+      "motion": "no-preference",
+      "selected": "CONTEXT\nProfile\nAN\nAdam Nasser\nP1 · 10 years · Demo player\nProgram\nU12 Football\nAttendance\n96%\nGuardians\nFamily relationships\nAttendance\nTraining record\nDevelopment\nProgress & feedback\nBilling\nFamily ",
+      "screenshot": "s16-selected-first-en-360.png",
+      "sha256": "8b961dee7fb536a2dd7d319e3d01664cef7be4f1242073cf505975caaa9a2768"
+    },
+    {
+      "locale": "RTL",
+      "width": 360,
+      "height": 844,
+      "dir": "rtl",
+      "theme": null,
+      "motion": "no-preference",
+      "selected": "CONTEXT\nProfile\nAN\nAdam Nasser\nP1 · 10 years · Demo player\nProgram\nU12 Football\nAttendance\n96%\nGuardians\nFamily relationships\nAttendance\nTraining record\nDevelopment\nProgress & feedback\nBilling\nFamily ",
+      "screenshot": "s16-selected-first-rtl-360.png",
+      "sha256": "2ee8c50e29d39ad717f144fc17419b74c439c4806fc36b81ccf8be838ae89125"
+    }
+  ],
+  "pageErrors": [],
+  "limits": [
+    "Prototype sample fields are not current product permissions or data.",
+    "External requests blocked; no product writes or external effects."
+  ]
+}

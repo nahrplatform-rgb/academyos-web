@@ -1,0 +1,185 @@
+{
+  "schema": "apex-finance-feedback-v1",
+  "recorded_at_utc": "2026-12-20T09:08:05Z",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "e28514d2296df1a97c82722286f907785bf11ae6a98c26f091f8f6489c55578d",
+    "working_tree": "existing uncommitted candidate"
+  },
+  "runtime": "Node 24.14.0, Chromium, production Next route fixtures, disposable PostgreSQL 17 and fictional actors",
+  "billing_feedback": {
+    "original_capture": "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger/owner-billing-ar-390.png",
+    "current_captures": [
+      "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/current-source-refresh/billing-toast-rapid-light/owner-billing-ar-390-light.png",
+      "docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/current-source-refresh/billing-toast-ordinary-light/owner-billing-ar-390-light.png"
+    ],
+    "producing_actions": [
+      "enable payer access",
+      "assign monthly fee",
+      "issue family invoice",
+      "post receipt"
+    ],
+    "result": "Action-specific English and Arabic confirmations replace the prior billing confirmation. Four generic messages no longer accumulate over the phone billing controls.",
+    "negative_control": "The old screenshot visibly shows four stacked generic messages. The current rapid and ordinary runs show the specific latest result one at a time."
+  },
+  "focused_checks": [
+    {
+      "command": "APEX_CROSS_LEDGER_THEME=light APEX_CROSS_LEDGER_EVIDENCE=.../billing-toast-rapid-light node scripts/working-day/test_cross_ledger_finance.mjs",
+      "result": "passed in EN desktop and AR RTL phone at rapid pacing"
+    },
+    {
+      "command": "APEX_CROSS_LEDGER_THEME=light APEX_CROSS_LEDGER_TOAST_PACE=ordinary APEX_CROSS_LEDGER_EVIDENCE=.../billing-toast-ordinary-light node scripts/working-day/test_cross_ledger_finance.mjs",
+      "result": "passed in EN desktop and AR RTL phone at ordinary pacing. Each confirmation cleared before the next action."
+    },
+    {
+      "command": "node scripts/working-day/test_family_billing_day.mjs",
+      "result": "passed for EN and AR with six action-specific billing results, denied scope, lost-reply receipt recovery, ledger arithmetic, credit and allocation reversal"
+    },
+    {
+      "command": "node scripts/working-day/test_trainer_arrival.mjs",
+      "result": "passed all 22 listed checks including same-original recovery and stale coverage refusal"
+    }
+  ],
+  "current_review": {
+    "journey_groups": 22,
+    "passed": 22,
+    "failed": 0,
+    "journeys": [
+      {
+        "journey": "onboarding",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "people",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "guardians",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "trainers",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "programs",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "planning",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "program-planning",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "session-changes",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "publication",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "attendance",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "guardian-training",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "corrections",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "qr-attendance",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "development",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "experience-projections",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "workspace-layout",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "billing",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "trainer-compensation",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "platform-commerce",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "class-media",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "support",
+        "status": "passed",
+        "exit": 0
+      },
+      {
+        "journey": "not-found",
+        "status": "passed",
+        "exit": 0
+      }
+    ],
+    "static": "passed 12 EN/AR/configuration/empty-offline-launch/width captures",
+    "review_build": {
+      "frames": 3439,
+      "transitions": 4075,
+      "source_files": 149,
+      "literals": 18546,
+      "capture_gaps": 0
+    },
+    "review_test": "passed",
+    "freshness_check": "passed"
+  },
+  "runtime_recovery": "The first not-found capture could not connect because the repository-managed localhost:3100 preview was offline. The launcher reported stale lock PID 67688. Process, handles, port and exact lock contents were checked before only the verified stale owner record and empty lock directory were removed. The preview started with Node 24.14.0 and the not-found capture then passed. The existing localhost:3000 development server remained current.",
+  "source_sha256": {
+    "apps/web/src/components/ui/toast.tsx": "3184f0d468bf01cb6014925da63c3a003729213ba52ecccd9c51fc433829c3e3",
+    "apps/web/src/components/billing-workspace.tsx": "695def4cdeb79db4c2d2090defbd348b771f7b405cd15af909ce9894dc653296",
+    "scripts/working-day/test_cross_ledger_finance.mjs": "a2e0c785fc9aaf38827a9e5bb3087b3a0a5f993b159539aa56d4b4aef3410df3",
+    "scripts/working-day/test_family_billing_day.mjs": "12f6626bcb1e24d5b423582e096db3b4d62f9f68bb2d9f9ee63be81d836adbad",
+    "scripts/working-day/test_trainer_arrival.mjs": "8e83161a237dcf3efb16948c91ac4089683ea9c59f1b800d7dbf215842017cc3"
+  },
+  "limits": [
+    "Synthetic local route tests only. No live account or payment was used.",
+    "No hosted identity, physical device, human usability session or Owner acceptance is established.",
+    "Guardian training and development opt-ins still lack a supported product actor and consent step.",
+    "S23 remains Owner-deferred and Apex completion remains open."
+  ]
+}

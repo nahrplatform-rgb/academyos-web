@@ -189,3 +189,4 @@ print(f'PASS: {len(rows)} execution batches, {len(findings)} findings, G01–G09
 subprocess.run([sys.executable, str(ROOT / 'scripts/design/build_continuation_prompt.py'), '--check'], check=True)
 subprocess.run([sys.executable, str(ROOT / 'scripts/design/validate_master_plan.py')], check=True)
 subprocess.run([sys.executable, str(ROOT / 'scripts/design/test_continuation_prompt.py')], check=True)
+subprocess.run([sys.executable, str(ROOT / 'scripts/apex/test_continuation.py')], check=True)

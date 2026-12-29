@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-19",
+  "buildId": "E160BRlMuPDrAXlq6uR8k",
+  "route": "/${locale}/guardian-invitation?academy=not-a-uuid&player=not-a-uuid",
+  "result": "The unsupported query is ignored by the current page. It renders the signed-out invitation screen with no player details. It does not exercise the optional route-param UUID guard.",
+  "cases": [
+    {
+      "locale": "en",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "status": 200,
+      "expectedHeading": "Your guardian invitation",
+      "documentLang": "en",
+      "documentDir": "ltr",
+      "mainCount": 1,
+      "scrollWidth": 1440,
+      "viewportWidth": 1440,
+      "text": "Guardian invitation\nYour guardian invitation\n\nVerify your intended email, then review the invitation. Creating an account alone grants no player access.\n\nSign in\nCreate account",
+      "mainDirection": "ltr",
+      "pageErrors": [],
+      "requestSummary": {
+        "local": 27,
+        "externalGetOnly": true
+      }
+    },
+    {
+      "locale": "en",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "expectedHeading": "Your guardian invitation",
+      "documentLang": "en",
+      "documentDir": "ltr",
+      "mainCount": 1,
+      "scrollWidth": 390,
+      "viewportWidth": 390,
+      "text": "Guardian invitation\nYour guardian invitation\n\nVerify your intended email, then review the invitation. Creating an account alone grants no player access.\n\nSign in\nCreate account",
+      "mainDirection": "ltr",
+      "pageErrors": [],
+      "requestSummary": {
+        "local": 27,
+        "externalGetOnly": true
+      }
+    },
+    {
+      "locale": "ar",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "status": 200,
+      "expectedHeading": "دعوة ولي الأمر",
+      "documentLang": "ar",
+      "documentDir": "rtl",
+      "mainCount": 1,
+      "scrollWidth": 1440,
+      "viewportWidth": 1440,
+      "text": "دعوة ولي الأمر\nدعوة ولي الأمر\n\nوثّق بريدك المقصود ثم راجع الدعوة. تسجيل الحساب وحده لا يمنح صلاحية.\n\nتسجيل الدخول\nإنشاء حساب",
+      "mainDirection": "rtl",
+      "pageErrors": [],
+      "requestSummary": {
+        "local": 27,
+        "externalGetOnly": true
+      }
+    },
+    {
+      "locale": "ar",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "expectedHeading": "دعوة ولي الأمر",
+      "documentLang": "ar",
+      "documentDir": "rtl",
+      "mainCount": 1,
+      "scrollWidth": 390,
+      "viewportWidth": 390,
+      "text": "دعوة ولي الأمر\nدعوة ولي الأمر\n\nوثّق بريدك المقصود ثم راجع الدعوة. تسجيل الحساب وحده لا يمنح صلاحية.\n\nتسجيل الدخول\nإنشاء حساب",
+      "mainDirection": "rtl",
+      "pageErrors": [],
+      "requestSummary": {
+        "local": 27,
+        "externalGetOnly": true
+      }
+    }
+  ],
+  "sourceHashes": {
+    "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
+    "apps/web/src/lib/guardian-delivery.ts": "d481bf1c745f8c6317bcf2321bbe6b47f3c5177b025f98dcbd4a304f8aa654c7"
+  },
+  "limits": [
+    "anonymous local production only",
+    "only external GET assets were allowed; external non-GET requests were blocked",
+    "no invitation exchange, account sign-in, write or email"
+  ]
+}

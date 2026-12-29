@@ -1,0 +1,62 @@
+{
+  "recordedAtUtc": "2026-12-19T20:42:15.930Z",
+  "candidate": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "origin": "http://localhost:3000",
+  "scope": "Actual signed-out Next route; fresh local browser contexts; only local requests and read-only GETs to the configured Clerk asset origin allowed; all other external requests blocked before transmission; no sign-in or invitation action.",
+  "results": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "direction": "ltr",
+      "layout": "two-column"
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "direction": "ltr",
+      "layout": "stacked"
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "direction": "rtl",
+      "layout": "two-column"
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "direction": "rtl",
+      "layout": "stacked"
+    }
+  ],
+  "sourceReturnContract": "Both real provider controls specify the same-locale invitation route. Provider sign-in and return were not clicked or exercised.",
+  "themeToggle": "Actual Appearance theme control switched light to dark and back for every locale and viewport.",
+  "blockedExternalOrigins": [
+    "https://immune-grizzly-7875.clerk.accounts.dev"
+  ],
+  "blockedRequests": [
+    {
+      "method": "POST",
+      "path": "/v1/environment"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/environment"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/environment"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/environment"
+    }
+  ],
+  "pageErrors": [],
+  "sourceSha256": {
+    "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+    "apps/web/src/app/globals.css": "b95bd2d799dc7522a5a9e675d33ec054f26672eac2eb6c7d7ace1a6ee095d92f",
+    "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
+    "scripts/guardians/test_entry_route.mjs": "eb842c2b74245987b463dca8f4e0fc07d07b7f3e2f1589ca6512bb54193ad857"
+  }
+}

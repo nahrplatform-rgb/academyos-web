@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator: locator('.signature-studio').getByRole('button', { name: 'داكن', exact: true })\nExpected: \"true\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveAttribute\" locator('.signature-studio').getByRole('button', { name: 'داكن', exact: true }) with timeout 5000ms\n  - waiting for locator('.signature-studio').getByRole('button', { name: 'داكن', exact: true })\n",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-n6Ak4x"
+}

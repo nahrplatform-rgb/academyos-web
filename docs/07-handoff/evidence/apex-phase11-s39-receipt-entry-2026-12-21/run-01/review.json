@@ -1,0 +1,42 @@
+{
+  "schema": "apex-screen-review-v1",
+  "screen": "S39 · Receipt entry / detail",
+  "state": "Academy Owner records a cash receipt with explicit bill allocations; current posted ledger and recovery remain available",
+  "class": "B · analogous or partial",
+  "reference": {
+    "path": "design/apex-reference/local-pack/apex-complete/application.html",
+    "view": "Owner → Experience atlas → S39 mapped design → Receipts",
+    "anatomy": "Finance workspace header, five task tabs, three summary measures and a receipt/allocation entry-point invoice table"
+  },
+  "conditions": {
+    "locales": "Original English; candidate English and Arabic RTL",
+    "viewports": "Matched 1440×1000; candidate Arabic RTL phone 360×844",
+    "theme": "Light",
+    "zoom": "100% default",
+    "fixtures": "Original has illustrative sample data. Candidate uses disposable PostgreSQL and synthetic fixture actors."
+  },
+  "observations": [
+    {
+      "status": "justified adaptation",
+      "difference": "The original Receipts tab is only an illustrative invoice list with issued/applied/outstanding values; it does not collect or post a receipt. The candidate exposes the real date, method, reference, amount, explicit allocation, verification and review controls.",
+      "reason": "The screen must preserve the approved manual verification and immutable ledger workflow. The visual sample cannot authorize payment or replace the current financial engine."
+    },
+    {
+      "status": "justified adaptation",
+      "difference": "The candidate shows Academy billing, Trainer earnings and Platform plan as role-scoped top-level choices, then the Academy billing form. The original finance example combines all billing operations under a five-tab Billing operations workspace.",
+      "reason": "Current route preserves separate family, trainer and platform ledgers and real route permissions; no fake combined total or cross-ledger action is presented."
+    },
+    {
+      "status": "passed local layout check",
+      "difference": "The original 360px table clips later columns. The current Arabic phone form stays inside the viewport, and the Review receipt control is not overlapped by the fixed bottom navigation.",
+      "correction": "No code change was needed for this observation; the existing mobile overflow/overlap assertion passed in the current workflow run."
+    },
+    {
+      "status": "remaining visual gap",
+      "difference": "The real receipt form sits within a broader Academy billing work area and requires page scrolling; the original uses a dedicated Receipts tab with compact summary/table content.",
+      "next": "Keep this information-architecture difference explicit for the later S39 simplification pass; do not call this screen visually equivalent."
+    }
+  ],
+  "task_result": "Actual local synthetic workflow exercised verified cash/bank receipt, explicit allocation, exact-original lost-reply recovery, statement totals, credit/unapply, foreign allocation denial, complete CSV and payer denial. EN/AR run passed; mobile viewport and fixed-action geometry assertions passed.",
+  "review": "Self-review. Visual match is not accepted for S39 until the remaining information-architecture difference is resolved or justified against its approved task design. No external payment was sent."
+}

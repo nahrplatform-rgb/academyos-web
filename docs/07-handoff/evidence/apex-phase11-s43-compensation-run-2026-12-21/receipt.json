@@ -1,0 +1,135 @@
+{
+  "schema": "apex-phase11-s43-local-v1",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "5103131b8f7b12bfb47335bd791c978fac4e04061a8d1adf875dccc612c9ce32",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "runtime": "Node v24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional Owner, Trainer, manager and outsider identities",
+    "real_data_or_external_writes": false
+  },
+  "result": "S43 local screen evidence passed. This does not close the compensation route row or Apex Phase 11.",
+  "source_fingerprints": {
+    "component": "f0bcdf953b3e61887b143f3f98a821d5510cedea4c304858f6ad863284a40859",
+    "shared_css": "5805ed065af82b36d4600d717589c54fcc0a619b42cc5f9b41b54eba63e01df5",
+    "test": "04056425ef9d142f57112073ce9143d54aca475e1eca28399099ecb1e167e420"
+  },
+  "reference": {
+    "original_html": "design/apex-reference/local-pack/apex-complete/application.html",
+    "original_state": "Compensation → Pay run",
+    "captured_reference": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/original/pay-run-en-1440.png"
+  },
+  "checks": {
+    "connected_workflow": {
+      "command": "APEX_S43_VISUAL_DIR=docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21 node scripts/working-day/test_trainer_compensation.mjs",
+      "result": "passed for English and Arabic",
+      "cases": [
+        "effective terms and attendance coverage",
+        "prepared earnings and stale-attendance refusal",
+        "concurrent approval conflict",
+        "approval and payout lost-reply recovery using the original operation",
+        "partial payout and over-balance refusal",
+        "correction while preserving approved history",
+        "statement arithmetic and private PDF",
+        "role, manager, outsider and foreign-academy denials",
+        "URL-selected tasks, Back/Forward and coverage-to-run focus return"
+      ]
+    },
+    "visual_matrix": {
+      "result": "passed",
+      "variants": [
+        "en-desktop-light",
+        "en-desktop-dark",
+        "en-phone-light",
+        "en-phone-dark",
+        "ar-desktop-light",
+        "ar-desktop-dark",
+        "ar-phone-light",
+        "ar-phone-dark"
+      ],
+      "captured_png_count": 52,
+      "screenshots_manifest": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/current-candidate-screenshots.sha256"
+    },
+    "whole_app_current_source_recheck": {
+      "collection": "design/app-experience-review/captures/collection-result.json",
+      "journey_groups": 22,
+      "passed": 22,
+      "failed": 0,
+      "review_manifest": "design/app-experience-review/manifest.json",
+      "frames": 3523,
+      "transitions": 4141,
+      "source_files": 149,
+      "source_literals": 19397,
+      "capture_gaps": 0,
+      "review_checks": "passed"
+    }
+  },
+  "items": {
+    "S43": {
+      "status": "verified",
+      "open": [],
+      "reference": "Original Apex application.html Compensation → Pay run state, preserved at the linked 1440px reference capture.",
+      "comparison": "B adaptation retains the separate compensation ledger, task order, selected month/trainer context and current authorized synthetic facts. The oversized title and nested date/trainer filter cards were removed after the matched comparison. Original illustrative EGP amounts were not copied.",
+      "workflow": "The connected disposable database workflow exercised versioned pay terms, attendance coverage, preparation, stale-input refusal, approval, payout, correction, balance arithmetic, private statements and permissions through the actual local route.",
+      "recovery": "Reload and exact-original operation recovery passed for preparation, approval and payout after lost replies. Back/Forward returns between URL-selected tasks, and coverage return restores the pay-run task and initiating focus.",
+      "review": "Final self-review compared the original screenshot with current English desktop, Arabic phone and all eight local variants. The adjusted final state was retested after the hierarchy correction. The ledger remains keyboard-scrollable on phone with a localized hint. This is not independent review, hosted verification, device acceptance or Owner acceptance.",
+      "variants": {
+        "en-desktop-light": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in EN at 1440px with the light theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-en-1440-light.png"
+        },
+        "en-desktop-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in EN at 1440px with the dark theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-en-1440-dark.png"
+        },
+        "en-phone-light": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in EN at 390px with the light theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-en-390-light.png"
+        },
+        "en-phone-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in EN at 390px with the dark theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-en-390-dark.png"
+        },
+        "ar-desktop-light": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in AR at 1440px with the light theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-ar-1440-light.png"
+        },
+        "ar-desktop-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in AR at 1440px with the dark theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-ar-1440-dark.png"
+        },
+        "ar-phone-light": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in AR at 390px with the light theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-ar-390-light.png"
+        },
+        "ar-phone-dark": {
+          "status": "passed",
+          "observed": "The URL-selected Pay run shows the corrected current synthetic ledger in AR at 390px with the dark theme, without document overflow. The matching adjusted-ledger capture records the detailed ledger state and phone scroll access where applicable.",
+          "evidence": "docs/07-handoff/evidence/apex-phase11-s43-compensation-run-2026-12-21/final/s43-current-candidate-2026-12-21/run-adjusted-ar-390-dark.png"
+        }
+      }
+    }
+  },
+  "still_open": [
+    "The Academy Owner and Trainer compensation route rows remain open for route-level reconciliation of their mapped screens and variants.",
+    "S44, hosted and physical-device verification, human usability, independent review and Owner acceptance remain open.",
+    "S06/S07/S10 mapping and wider Platform Owner authority/projection gaps remain open.",
+    "S23 remains Owner-deferred and open. Apex cannot be called complete until its required work and handoff gates are met."
+  ],
+  "side_effects": "No live/staging/production write, deployment, promotion, provider probe, protected setting change or external communication."
+}

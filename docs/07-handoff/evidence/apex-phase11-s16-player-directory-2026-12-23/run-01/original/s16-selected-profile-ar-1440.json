@@ -1,0 +1,24 @@
+{
+  "recordedAtUtc": "2026-12-23T04:09:14.484Z",
+  "result": "observed",
+  "reference": "November 30 Apex Signature local application.html",
+  "sourcePath": "design/apex-reference/local-pack/nov30/apex-complete/application.html",
+  "sourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+  "browser": "156.0.8078.4",
+  "motion": "no-preference",
+  "locale": "Arabic RTL",
+  "theme": "light",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "screen": "S16 selected first player profile",
+  "selected": "P1",
+  "screenshot": "s16-selected-profile-ar-1440.png",
+  "screenshotSha256": "21825161386bae05acf45f52b3ce24c01c5574468f88260cf6d8f77183390572",
+  "pageErrors": [],
+  "limits": [
+    "Prototype design and interaction only; sample data is not current product data or permissions.",
+    "External requests blocked. No product writes or external effects."
+  ]
+}

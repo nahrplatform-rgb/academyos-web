@@ -1,0 +1,168 @@
+{
+  "status": "passed",
+  "runtime": "v24.14.0",
+  "origin": "http://localhost:3100",
+  "scope": "actual current local production routes; anonymous browser context; no credentials or private API data",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "missingPath": "/en/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "en",
+        "dir": "",
+        "mainLocale": {
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "horizontalOverflow": false,
+        "heading": "Page not found",
+        "localeContainer": [
+          {
+            "lang": "en",
+            "dir": null
+          },
+          {
+            "lang": "en",
+            "dir": "ltr"
+          },
+          {
+            "lang": "en",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "returnHref": "/en",
+      "after": {
+        "path": "/en",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "Different sports. One powerful system."
+      },
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "missingPath": "/en/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "en",
+        "dir": "",
+        "mainLocale": {
+          "lang": "en",
+          "dir": "ltr"
+        },
+        "horizontalOverflow": false,
+        "heading": "Page not found",
+        "localeContainer": [
+          {
+            "lang": "en",
+            "dir": null
+          },
+          {
+            "lang": "en",
+            "dir": "ltr"
+          },
+          {
+            "lang": "en",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "returnHref": "/en",
+      "after": {
+        "path": "/en",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "Different sports. One powerful system."
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "missingPath": "/ar/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "en",
+        "dir": "",
+        "mainLocale": {
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "horizontalOverflow": false,
+        "heading": "الصفحة غير موجودة",
+        "localeContainer": [
+          {
+            "lang": "en",
+            "dir": null
+          },
+          {
+            "lang": "ar",
+            "dir": "rtl"
+          },
+          {
+            "lang": "ar",
+            "dir": "rtl"
+          }
+        ]
+      },
+      "returnHref": "/ar",
+      "after": {
+        "path": "/ar",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "رياضات مختلفة. نظام واحد متكامل."
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "missingPath": "/ar/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "en",
+        "dir": "",
+        "mainLocale": {
+          "lang": "ar",
+          "dir": "rtl"
+        },
+        "horizontalOverflow": false,
+        "heading": "الصفحة غير موجودة",
+        "localeContainer": [
+          {
+            "lang": "en",
+            "dir": null
+          },
+          {
+            "lang": "ar",
+            "dir": "rtl"
+          },
+          {
+            "lang": "ar",
+            "dir": "rtl"
+          }
+        ]
+      },
+      "returnHref": "/ar",
+      "after": {
+        "path": "/ar",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "رياضات مختلفة. نظام واحد متكامل."
+      },
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "No signed-in route or hosted identity was exercised."
+  ],
+  "inputs": {
+    "apps/web/src/app/not-found.tsx": "6cb8d050cb84ea8713010bb8581106fe1aa89117d18b52379d72d920ba4392ed",
+    "apps/web/src/app/[locale]/not-found.tsx": "f0468039ab8094c43d07e1e257d52b97b900bb695b5d51936c4c09fe4922db1c",
+    "apps/web/src/app/[locale]/[...unknown]/page.tsx": "5394fc281bb2e6d4b418816402993eede77e5ce1a2d492b9adada2065a872f3e",
+    "apps/web/src/app/layout.tsx": "173dd5e7439877f9d2e4a0051586c14d47c903859357fcc7dea8a6040f7563cc",
+    "apps/web/src/app/[locale]/layout.tsx": "e78d87fc094fadf873020cc74122f64f4e71371309ace67cb25411b9de1bf0ed",
+    "apps/web/src/components/locale-context.tsx": "b19da38b40af6caf00fbb75caa9386814c488ded8ddd94349c0023945bd237cb",
+    "scripts/navigation/apex_not_found_return.mjs": "8b182cdda6196feb8312d6636c5bace7e2084a83857c955762506188b54fb6a8"
+  }
+}

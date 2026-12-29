@@ -1,0 +1,64 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "b55566e376da9b98180aa840083cca41b031734a11bd54eaa0c95b1a1fd4a5f8",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "node --check scripts/apex/test_platform_destinations.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-10 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "01e298d11cdd0f340e541a8dcc31fd3d6c9e96ba3352fadaf9f348428af465b6",
+      "result": "passed EN and AR; all six commercial work areas, 320/390/768/1024/1440 CSS-pixel widths, Light/Dark themes, legacy links, history, detail and admission return, empty states, failed-read recovery, filtered claim path, Academy Owner 403/no-projection controls, and current-snapshot/read-received marker assertions."
+    },
+    {
+      "command": "node scripts/working-day/test_platform_commerce.mjs",
+      "script_sha256": "edf48a97981cce237e1efd0886938a28936f44b3dc64cb0843159dc51e027e84",
+      "result": "passed EN and AR",
+      "coverage": "Disposable local PostgreSQL and fictional identities: academy admission/setup, existing academy/Attendance, prepaid selection and proof, invalid-proof/oversized-input controls, original-operation recovery, Platform Owner review and settlement, archive and private PDF downloads. The test server received only fixture environment values; no external provider credentials or live effects."
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "d164bab07f0d3c3d2c49a5673d9a91eb2b5ef41149bd0c8122b52249c55ac760",
+    "apps/web/src/app/globals.css": "9d8e916714a281534a6fcf0aa8cf791fe67e5dd0d21fc0475c074c31d56e9101",
+    "scripts/apex/test_platform_destinations.mjs": "01e298d11cdd0f340e541a8dcc31fd3d6c9e96ba3352fadaf9f348428af465b6"
+  },
+  "captures": {
+    "png_count": 293,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "4c7b32adb12d78485ce4ee8af9c2d9d4076a06b5d4025fb417dbae9fac5ec6ce",
+    "reviewed": [
+      "overview-en-1440-light.png",
+      "overview-ar-390-light.png"
+    ]
+  },
+  "design_note": "Current snapshot and successful overview response receipt time are browser-observed; the label does not claim a backend source-as-of time. The marker clears when current context/read fails and returns after successful retry.",
+  "limits": [
+    "S06/S07/S10 remain open; this test proves existing commercial projections only.",
+    "No hosted, physical-device, uncoached human, independent review or Owner acceptance claim.",
+    "S23 remains deferred; Apex completion and EX handoff remain blocked."
+  ]
+}

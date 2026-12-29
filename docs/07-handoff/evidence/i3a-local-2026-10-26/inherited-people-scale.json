@@ -6,19 +6,19 @@
     {
       "operation": "i2_people_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 4.05,
-      "responseBytes": 5645
+      "serverExecutionP95Ms": 3.83,
+      "responseBytes": 5653
     },
     {
       "operation": "i2_people_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 4.162,
+      "serverExecutionP95Ms": 3.915,
       "responseBytes": 5629
     },
     {
       "operation": "i2_candidates_v1",
       "observations": 50,
-      "serverExecutionP95Ms": 4.628,
+      "serverExecutionP95Ms": 6.159,
       "responseBytes": 4142
     }
   ]

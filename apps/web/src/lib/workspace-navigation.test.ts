@@ -23,6 +23,7 @@ test('attendance queue return is a bounded one-use focus hint and retains the or
  assert.equal(ownerSessionReturn('ar',academy,source)?.href,`/ar/workspace/${academy}/home#attendance-return=${event}`);
  assert.equal(ownerSessionSourceSuffix('?',source),'?return=home');
  assert.equal(ownerSessionReturn('en',academy,{returnTo:'calendar',attendanceTask:event})?.href,path);
+ assert.equal(ownerSessionReturn('en',academy,{returnTo:'calendar',from:'2026-11-01'})?.href,path+'?anchor=2026-11-01');
  assert.equal(ownerTodayReturnHint(`#attendance-return=${event}`),`#attendance-return=${event}`);
  for(const fragment of ['',`#attendance-return=${event}&extra=1`,'#attendance-return=/platform','#attendance-return=invalid'])
   assert.equal(ownerTodayReturnHint(fragment),null);
@@ -65,10 +66,12 @@ test('Platform admission and billing use the same bilingual navigation across ro
   for (const locale of ['en', 'ar']) {
     const base = `/${locale}/platform`;
     const urls = [base, base + '/commerce'];
+    const destinations = [base, ...['overview', 'academies', 'payment-review', 'finance', 'catalog', 'demos-audit']
+      .map(key => base + '/commerce#commercial-' + key)];
     const menus = urls.map(href => platformNavigation(locale, href));
     for (const [index, menu] of menus.entries()) {
-      assert.deepEqual(menu.map(item => item.href), urls);
-      assert.deepEqual(menu.filter(item => item.current).map(item => item.href), [urls[index]]);
+      assert.deepEqual(menu.map(item => item.href), destinations);
+      assert.deepEqual(menu.filter(item => item.current).map(item => item.href), [destinations[index]]);
     }
     assert.deepEqual(menus[0].map(item => item.label), menus[1].map(item => item.label));
   }

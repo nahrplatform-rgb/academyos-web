@@ -1,0 +1,45 @@
+{
+  "schema": "apex-connected-story-refresh-v1",
+  "story": "C1 Academy lifecycle",
+  "recorded_at_utc": "2026-12-20T07:39:39+00:00",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "dfbbc8a2dba97b97758856eb6c09045a45e2752b45c3eb4bc0158fb97b010445",
+    "working_tree": "existing uncommitted candidate"
+  },
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_platform_commerce.mjs",
+  "runtime": "Node 24.14.0, Playwright Chromium, disposable PostgreSQL 17 and local production Next fixture",
+  "result": "passed",
+  "observed": [
+    "English admission and Owner setup through billing and settlement",
+    "Arabic admission and Owner setup through billing and settlement",
+    "Existing English academy and Attendance through billing and settlement",
+    "English signed-in prepaid selection, private proof, recovery, settlement, invoice archive and private PDF downloads",
+    "Arabic signed-in prepaid selection, private proof, recovery, settlement, invoice archive and private PDF downloads"
+  ],
+  "negative_controls": [
+    "Wrong academy/account scope denied",
+    "Invalid proof rejected",
+    "Oversized proof rejected",
+    "Duplicate and interrupted-operation recovery exercised",
+    "No live provider call, real email or real payment"
+  ],
+  "test_repair": "The first run stopped at an assertion for the former Status: Trial and Billing period wording. Updated the assertion to check the compact Platform Owner Status and Coverage fields with their dates. The complete C1 suite then passed. No business rule was changed.",
+  "source_sha256": {
+    "apps/web/src/app/api/onboarding/route.ts": "c4353e9cdcffcd6f2238e519524999cc7c029ed6c0fbc659d53d230e38ed100a",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/app/globals.css": "f49183fe7695b3869cfd8334acc6148f196358a7e91ab9cf038abb0954e5fffc",
+    "apps/web/src/components/admission-directory.tsx": "ab50b3a737befe414975d78ace113aba38e3531a415b762c91db03d54d57887e",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "a09848a31ba852b240f481c8468f5650c51052a5dba4c5fe86e27266a69b7e95",
+    "apps/web/src/components/platform-commercial-catalog.tsx": "1b24a6ec7ed70828cd64543bee2fe0d45d6c6275ef84d041ec74b46ce3ab7693",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "e3592840614a8d08cac9f72184d52dd84fa61f4191ed520c287b506baeac1c96",
+    "apps/web/src/components/platform-prepaid-billing.tsx": "7166ea31d1d63982af4acbe7fe21c3b988d42008d5c157ddacae5e51ff933d10",
+    "apps/web/src/components/platform-prepaid-history.tsx": "81a4c76496639cd8b0f5d006c5c17e3c6b02b6dbef02027b5a2e65d5aa5db4ae",
+    "scripts/platform-commerce/test_prepaid_workspace.mjs": "caa19783ed81207f1b60a01920c9d56d176ff9a50d8035585b7aa5e84f47fd77",
+    "scripts/working-day/owner_db.py": "bdc63cda1b368c3e4bad61d01c5dc13cc0108f8e7a8469d80fcc437446408e32",
+    "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+    "scripts/working-day/test_platform_commerce.mjs": "67fa93c6979147be350d30cc26ee767504b87127a08916c97bddd6e3b9c9c5c6"
+  },
+  "prior_visual_evidence": "../apex-platform-commerce-regression-current-2026-12-19/ remains historical. Current Platform Owner summary visuals are in ../apex-platform-commercial-followup-2026-12-20/."
+}

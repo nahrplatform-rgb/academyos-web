@@ -133,6 +133,9 @@ function Journey({locale,academy,family=false,initialEvent,initialPlayer,initial
    if(family){
     setRole('guardian');
     if(initialLink){
+     // Direct Guardian-home entry has no click opener in this component. Keep
+     // the selected published row as the focus target for the detail Back action.
+     if(initialAssessment&&uuid.test(initialAssessment))openerId.current=initialAssessment;
      const loaded=await load({action:'family_list',link:initialLink});
      if(loaded&&initialAssessment){
       const currentGeneration=generation.current;

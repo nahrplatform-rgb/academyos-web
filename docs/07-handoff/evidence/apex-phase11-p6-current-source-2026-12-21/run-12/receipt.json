@@ -1,0 +1,93 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "25c07fb771a5b0ec5e19daa86eeda2ce99dff851886234a4af40ee487cc55f28",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "node --check scripts/apex/test_platform_destinations.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "python3 -m py_compile scripts/working-day/owner_db.py",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=.../run-12 /Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "5a53d05bd690457bbe5d71e4dd4c6373e5ce10d0feedbd3ba9a08f23b641e5d8",
+      "fixture_sha256": "6d9f754deeee5099f41f7ff712c5ab69d8dfbb6f2ce1cd713f6c6e3240be073b",
+      "result": "passed EN and AR; six commercial work areas, 320/390/768/1024/1440 CSS-pixel widths, Light/Dark, selected-academy commercial History with synthetic events for two academies, selected-only results, Academy Owner 403/no projection, injected 503 and retry, legacy links, navigation/history, return focus, empty states and recovery."
+    },
+    {
+      "command": "scripts/experience-review/collect.mjs; static.mjs; build.mjs; test.mjs; build.mjs --check",
+      "result": "passed; 23 journey groups, 3,521 frames, 4,141 transitions, 149 source files, 19,487 literals, zero capture gaps; offline review integrity and current fingerprints passed."
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "3452ce6b0b293560d43e0033e36db6bfa0d8d6c4a310c48c63ccc023909bbac9",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "8cbeb8305577709915ea7a2c083e2295dd1ad66c0f3963c46e741d7e17cbae08",
+    "apps/web/src/app/globals.css": "69044af287b2a54b33ea0024a34aa937d0aef1827b1f55901242ab36a8e1f31d",
+    "scripts/apex/test_platform_destinations.mjs": "5a53d05bd690457bbe5d71e4dd4c6373e5ce10d0feedbd3ba9a08f23b641e5d8",
+    "scripts/working-day/owner_db.py": "6d9f754deeee5099f41f7ff712c5ab69d8dfbb6f2ce1cd713f6c6e3240be073b",
+    "design/app-experience-review/manifest.json": "e31bb0770d33b74b381ee5e896b11ee66f98cb11dabe4a519df834bcacf8392f",
+    "design/app-experience-review/evidence/verification.json": "e5a45bae9d06b90e53d86541827a448554a921d53ee26de06c8c88444f310eae"
+  },
+  "captures": {
+    "png_count": 301,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "54bd01ebbc5a6817dc85dee458ab8f3acdc4844b861b29795dcdeda72fbea951",
+    "reviewed": [
+      "academy-inspector-en-1440-light.png",
+      "academy-inspector-ar-390-light.png"
+    ]
+  },
+  "action_mapping": "s07-panel-action-map.json",
+  "design_comparison": {
+    "S06": {
+      "class": "A",
+      "reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+      "current": "overview-inspector-en-1440-light.png",
+      "conditions": "1440x900, English, Light, selected overview summary; same task and shell scale, synthetic academy names and values differ.",
+      "observation": "The current screen preserves the four-summary row, searchable portfolio, attention work and selected-academy context beside the work. It labels fictional units and the successful response receipt time. Full billing is a separate explicit action."
+    },
+    "S07": {
+      "class": "B",
+      "reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+      "current": "academy-inspector-en-1440-light.png; selected-history workflow at the same inspector route",
+      "observation": "Selected academy History now reads the existing platform commercial audit projection with academy_id filter; local fixture returned one selected synthetic event and excluded a second academy event. Academy Owner received 403 with no data. The existing 503 failure path and retry preserved the selected academy filter. Current rows show commercial event labels and time only; they do not reproduce the original full actor/title/detail timeline. This mapping is partial and S07 remains open. Data lifecycle and renewal remain unresolved."
+    }
+  },
+  "corrected_iterations": [
+    "An earlier focused run showed that selection from the overview needed to preserve its origin and remain in the summary state. The handler now receives an explicit overview origin; the final EN/AR run passed summary, full-detail and return checks.",
+    "Attention and queue links retain direct task entry; only explicit portfolio selection opens the overview summary. The final run passed both paths.",
+    "The first history test pass had removed its injected audit failure too early, and an empty event seed made filtering vacuous. The fixture now seeds one synthetic commercial event for each of two academies; the final EN/AR run verifies only the selected event is returned, the other academy is excluded, Academy Owner access is denied without data, and a failed read retries with the same academy filter."
+  ],
+  "limits": [
+    "S06, S07 and S10 remain open; no direct action IDs or new permissions were added.",
+    "S07 History is a selected-academy commercial-audit subset and does not expose the original full actor/title/detail timeline; Data lifecycle and renewal mapping remain open.",
+    "No hosted, physical-device, uncoached human, independent-review or Owner-acceptance claim.",
+    "S10 still has no authorized general jobs, service health, cost, incident or recovery projection.",
+    "S23 remains Owner-deferred; Apex completion and the EX handoff remain blocked."
+  ]
+}

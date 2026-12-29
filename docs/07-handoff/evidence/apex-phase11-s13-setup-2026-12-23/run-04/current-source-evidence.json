@@ -1,0 +1,79 @@
+{
+  "recorded_at_utc": "2026-12-23T03:58:00+00:00",
+  "phase": "11.7",
+  "screen": "S13 Setup checklist",
+  "status": "open; current presentation defects corrected and replayed; acceptance and route variants remain open",
+  "original_intent": {
+    "november_30": "One broad five-row setup checklist; completion labels are explicitly illustrative and read-only.",
+    "december_22": "Persisted ordered setup steps, current academy identity, resumable partial progress, failure recovery and Academy Owner control."
+  },
+  "current_source": {
+    "component": "apps/web/src/components/onboarding-workspace.tsx",
+    "stylesheet": "apps/web/src/app/globals.css",
+    "focused_test": "scripts/onboarding/test_ui.mjs",
+    "changes": [
+      "Separated each setup step name from its persisted-state label.",
+      "Moved exact saved branch, IANA timezone and sport values to the saved setup summary.",
+      "Stacked branch/timezone and bilingual sport labels above their controls for narrow and desktop layouts."
+    ],
+    "behavior_preserved": [
+      "Academy Owner-scoped existing server commands only.",
+      "Separate branch/timezone, sport and completion save boundaries.",
+      "Existing version conflict, unknown-operation reconciliation and reload behavior.",
+      "No changes to business rules, permissions, schema or persistence."
+    ]
+  },
+  "evidence": {
+    "nov30_reference": {
+      "path": "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-03/original-nov30-s13-en-1440.png",
+      "sha256": "7659e9eac0ee71ff466ff777c6aa6753add65547ebda1f399f2bf8e1aca8e63b"
+    },
+    "focused_component_receipt": {
+      "path": "create → invitation → accept → setup → lost-response reconciliation → conflict → complete → reload, plus enabled-sport persistence",
+      "sha256": "fe6b6fbaf8183f7f9a65ee5154f50f9c4b1e7f23ed4c3c3a71e96f29fdecab9f",
+      "result": "passed",
+      "runtime": "Node 24.14.0",
+      "browser": "Chromium 156.0.8078.4",
+      "local_synthetic_transport": true,
+      "variants": "English and Arabic at 360 and 1440 CSS px; keyboard, no-overflow, label/status separation and saved-value summary assertions"
+    },
+    "current_rendered_images": {
+      "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-04/review/setup-checklist-en-1440.png": "179963243673f9a6488c64f6da83b2430746da0ed6c1fad480f7f577b0e35c4d",
+      "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-04/review/setup-checklist-ar-360.png": "1e12b981b988feec3bc4b57ab4a770e02f7360126334d1974dd8962ed68e4aa6",
+      "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-04/review/setup-branch-en-1440.png": "90d562a76bf72effce672cecb697cf2c814f5c8cc4c0c96e9f5076cdec0bf646",
+      "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-04/review/setup-branch-ar-360.png": "9cab22f9136a42661ead7bfc5dd83abeda55ef24f644c112754e7f4c9ce1801b",
+      "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-04/review/setup-sport-en-1440.png": "f1ca8125b29997774f8a2128027460a43a6dd40977fd7b009dc6d75883b0d401",
+      "docs/07-handoff/evidence/apex-phase11-s13-setup-2026-12-23/run-04/review/setup-sport-ar-360.png": "0d6995939f5f3916ff70b1b250fc40215083fd13c83904805210041a4417a53e"
+    },
+    "whole_app_collection": {
+      "path": "design/app-experience-review/captures/collection-result.json",
+      "sha256": "4a71fa76a50ec6d73159a439e0f13e71b097203e4696b455e7a99c22bc8149b4",
+      "passed": 22,
+      "total": 22,
+      "all_inputs_each": 150
+    },
+    "offline_review_manifest": {
+      "path": "design/app-experience-review/manifest.json",
+      "sha256": "8e5ec9a6a36a69c6f68a29709f14e38271427f04ec1becc68e77693155034b7b",
+      "frames": 3827,
+      "transitions": 4372,
+      "source_files": 149,
+      "literals": 19741,
+      "capture_gaps": 0
+    },
+    "offline_review_integrity": {
+      "path": "design/app-experience-review/evidence/verification.json",
+      "sha256": "e5a45bae9d06b90e53d86541827a448554a921d53ee26de06c8c88444f310eae",
+      "static_entry_variants": 12,
+      "shared_theme_checks": 88,
+      "theme_result": "passed"
+    }
+  },
+  "limits": [
+    "Local synthetic component/transport proof is not hosted signed-in or RLS evidence.",
+    "No installed physical-device, screen-reader, uncoached human or Owner acceptance was performed.",
+    "Complete branch-reference and timezone/DST boundary coverage remains open.",
+    "The S13 focused captures do not close the full screen/action/role variant denominator."
+  ],
+  "no_external_effects": true
+}

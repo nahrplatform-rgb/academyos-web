@@ -1,0 +1,26 @@
+{
+  "schema": "apex-s05-notification-route-source-audit-v1",
+  "recordedAtUtc": "2026-12-23T02:34:12Z",
+  "result": "source_reconciled_open",
+  "scope": "Read-only route, table and policy inventory. No notification, email or external action was sent.",
+  "sourceSha256": {
+    "supabase/migrations/20261124125237_ex24_communications_support.sql": "809cd7d98b5dbf629149fbb999b82f27a678dcf8faa3705b6f346dc4192258f3",
+    "apps/web/src/app/api/platform-commerce/billing-notification-test/route.ts": "0ff1a752f321e81717f70dc19b0263739c9fb5785db0df582888196c8db31c3e",
+    "docs/02-workflows/privacy-reporting-and-exports.md": "0684c7df7648d9e6abcc764188ae47ab9e287b1666f34f2b24550b2e4ec5a323",
+    "docs/07-handoff/ex24-communications-support-readiness-2026-11-24.md": "88213ef41bb9fdcc5eefe31c4ed97a25e3f2b9b05b2fe485fadb9ac5bf0f4955",
+    "apps/web/src/components/ui/toast.tsx": "3184f0d468bf01cb6014925da63c3a003729213ba52ecccd9c51fc433829c3e3"
+  },
+  "observed": [
+    "No general notification-center route exists.",
+    "The inbox_messages table is documented as schema-only; current app source has no inbox reader or writer.",
+    "The app has a separate staged fictional billing-notification test endpoint. It requires the staging environment, exact origin, special synthetic header and Platform Owner grant. It is not a general inbox or per-user read-state projection.",
+    "A toast dismissal control is transient interface feedback, not a message-center record or notification preference.",
+    "Channel consent, quiet hours and notification preferences depend on D-014. Retention/legal policy depends on D-015."
+  ],
+  "limits": [
+    "No new recipient, audience, channel, quiet-hour, retention or delivery policy was added.",
+    "No customer/account email or notification was sent.",
+    "Rendered notification, consent and retention journeys remain unverified because the authorized general inbox flow and policy are absent."
+  ],
+  "next": "Reconcile S06 Business overview against the current source projection and the original Apex task structure, separating supported signals from unavailable operational measures."
+}

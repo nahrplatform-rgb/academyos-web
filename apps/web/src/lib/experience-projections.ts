@@ -112,6 +112,7 @@ export type CalendarSession = {
   title: string; branch: string; sport: string; sport_ar: string; timezone: string;
   state: 'draft' | 'published' | 'moved' | 'cancelled'; published: boolean;
   capacity: number | null; roster_count: number | null; cursor: CalendarCursor;
+  missing_register?: boolean;
 };
 export type CalendarProjection = { context: ExperienceContext; as_of: string; from: string; to: string; total: number; items: CalendarSession[]; more: boolean; next: CalendarCursor | null };
 

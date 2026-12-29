@@ -1,0 +1,130 @@
+{
+  "schema": "apex-phase11-owner-today-followup-v1",
+  "recorded_at_utc": "2026-12-20T07:39:55+00:00",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "dfbbc8a2dba97b97758856eb6c09045a45e2752b45c3eb4bc0158fb97b010445",
+    "working_tree": "existing uncommitted candidate"
+  },
+  "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH APEX_SHELL_ONLY=1 UI_EVIDENCE_DIR=test-results/local-workflow/apex-phase11-c-today-20261220 node scripts/navigation/test_next.mjs",
+  "result": "passed",
+  "scenarios": {
+    "locale_width_pairs": [
+      [
+        "en",
+        1440
+      ],
+      [
+        "en",
+        360
+      ],
+      [
+        "ar",
+        1440
+      ],
+      [
+        "ar",
+        360
+      ]
+    ],
+    "owner_today_theme_returns": 8,
+    "each_read_failure_recovery": [
+      [
+        503,
+        200
+      ],
+      [
+        503,
+        200
+      ],
+      [
+        503,
+        200
+      ],
+      [
+        503,
+        200
+      ]
+    ],
+    "page_errors": 0
+  },
+  "observed": [
+    "Owner Today selected-session detail return restored focus by Escape or Back and left the empty inspector collapsed",
+    "Controlled Owner Today read failure returned 503, retry returned 200, and the session list remained available",
+    "Workspace switching stayed on the current locale and returned to the same academy home",
+    "Guardian and QR scoped return and denial checks passed alongside the shell test"
+  ],
+  "source_hashes": "apex-inputs.json contains the source fingerprints used for this run.",
+  "screenshots": [
+    {
+      "path": "owner-today-selected-en-1440-light.png",
+      "sha256": "2177724466602229e7db83692abdac6297fa14beb56fd6fa90ea928ea2292960"
+    },
+    {
+      "path": "owner-today-returned-en-1440-light.png",
+      "sha256": "ec47efe546f02f27507f761894daa1a68302ec8bee54d10c3558336e45790ad3"
+    },
+    {
+      "path": "owner-today-error-en-1440-light.png",
+      "sha256": "87a1fc844a279e8937ccdff4df17ad4b1a9a0d6a0145673d936cc7a08f017911"
+    },
+    {
+      "path": "owner-today-error-recovered-en-1440-light.png",
+      "sha256": "108d92039cc9885f5d16f000c4762e6be4e186c32617b40abc04ec1c1c71f2d8"
+    },
+    {
+      "path": "owner-today-selected-en-360-light.png",
+      "sha256": "97a89a44963d671567887f33e1550c1d7505be1e327f01c2e6cf29df0b9b4a22"
+    },
+    {
+      "path": "owner-today-returned-en-360-light.png",
+      "sha256": "e7cb740f9910c4350900884dc00c3e4fd12b29efca47e656ba145025cbf0aa0e"
+    },
+    {
+      "path": "owner-today-error-en-360-light.png",
+      "sha256": "b63f18463e8fcbc5c24f878ee0ec935df3f48e45b596143a494f6f79681d3a2b"
+    },
+    {
+      "path": "owner-today-error-recovered-en-360-light.png",
+      "sha256": "ff1215a18067c49c138cd557a324adbe9917100de25f58747d08f25fc000f900"
+    },
+    {
+      "path": "owner-today-selected-ar-1440-light.png",
+      "sha256": "84a057069f04ece23d9ef16eecb8e490a8dd82be764ae5c07e9567896bf378f2"
+    },
+    {
+      "path": "owner-today-returned-ar-1440-light.png",
+      "sha256": "1f736567b52de8acc09fda11eb53c63eecebc06324b17c5b9b7ff58948d0e451"
+    },
+    {
+      "path": "owner-today-error-ar-1440-light.png",
+      "sha256": "048536bf8f24210ad0afd5efd4d2287c29f497f483aedb6cfd1b138c9531c912"
+    },
+    {
+      "path": "owner-today-error-recovered-ar-1440-light.png",
+      "sha256": "2202f60945255bcfd0477581c9f99ad1e8eecc7efa41f5b70e4b782307babc26"
+    },
+    {
+      "path": "owner-today-selected-ar-360-light.png",
+      "sha256": "3e200bf102fcac10e5c8d11022b291ffad048c889a48a16922054ef8e266ac9a"
+    },
+    {
+      "path": "owner-today-returned-ar-360-light.png",
+      "sha256": "42adfb9a9509fcce2a285a196c9666f83ca3fa070b9c4dbf90493be863a5a2fa"
+    },
+    {
+      "path": "owner-today-error-ar-360-light.png",
+      "sha256": "6f28612464883f59d4b6562cf04408e0a588773da7915ead67f8be41675db35f"
+    },
+    {
+      "path": "owner-today-error-recovered-ar-360-light.png",
+      "sha256": "ecfd0136d5e02bb490eea43033a3827c3d8096d197839be3d3174c7c1b34ad1b"
+    }
+  ],
+  "limits": [
+    "Synthetic identity and read adapters only",
+    "No hosted identity or Owner usability result",
+    "Calendar-wide exception/completion policy S23 remains deferred"
+  ]
+}

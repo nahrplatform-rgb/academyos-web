@@ -1,0 +1,172 @@
+{
+  "status": "passed",
+  "runtime": "v24.14.0",
+  "sourceReceipt": "apex-inputs.json",
+  "scope": "actual Next production pages and product shell with fictional identity and read-only onboarding and experience API fixtures; no hosted identity or authorization claim",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "documents": 3,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/en/workspace",
+          "/en/platform",
+          "http://127.0.0.1:64352/en/workspace/00000000-0000-4000-8000-000000000001/home"
+        ],
+        "roleSwitches": [
+          "trainer academy B",
+          "guardian academy A linked-player selection",
+          "owner academy A return"
+        ],
+        "memberships": [
+          "owner academy A",
+          "trainer academy B",
+          "guardian academy A"
+        ],
+        "lightDark": true,
+        "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+        "themeAtRouteEntry": {
+          "platform": "light",
+          "chooserAfterPlatform": "light",
+          "academyAfterReturn": "light"
+        },
+        "localePreserved": true,
+        "emptyContext": true,
+        "unavailableRetry": true,
+        "deniedProjectionCleared": true
+      },
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "width": 360,
+      "documents": 3,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/en/workspace",
+          "/en/platform",
+          "http://127.0.0.1:64352/en/workspace/00000000-0000-4000-8000-000000000001/home"
+        ],
+        "roleSwitches": [
+          "trainer academy B",
+          "guardian academy A linked-player selection",
+          "owner academy A return"
+        ],
+        "memberships": [
+          "owner academy A",
+          "trainer academy B",
+          "guardian academy A"
+        ],
+        "lightDark": true,
+        "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+        "themeAtRouteEntry": {
+          "platform": "light",
+          "chooserAfterPlatform": "light",
+          "academyAfterReturn": "light"
+        },
+        "localePreserved": true,
+        "emptyContext": true,
+        "unavailableRetry": true,
+        "deniedProjectionCleared": true
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "documents": 3,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/ar/workspace",
+          "/ar/platform",
+          "http://127.0.0.1:64352/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+        ],
+        "roleSwitches": [
+          "trainer academy B",
+          "guardian academy A linked-player selection",
+          "owner academy A return"
+        ],
+        "memberships": [
+          "owner academy A",
+          "trainer academy B",
+          "guardian academy A"
+        ],
+        "lightDark": true,
+        "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+        "themeAtRouteEntry": {
+          "platform": "light",
+          "chooserAfterPlatform": "light",
+          "academyAfterReturn": "light"
+        },
+        "localePreserved": true,
+        "emptyContext": true,
+        "unavailableRetry": true,
+        "deniedProjectionCleared": true
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 360,
+      "documents": 3,
+      "workspaceSwitch": {
+        "actions": [
+          "context",
+          "platform",
+          "context"
+        ],
+        "routes": [
+          "/ar/workspace",
+          "/ar/platform",
+          "http://127.0.0.1:64352/ar/workspace/00000000-0000-4000-8000-000000000001/home"
+        ],
+        "roleSwitches": [
+          "trainer academy B",
+          "guardian academy A linked-player selection",
+          "owner academy A return"
+        ],
+        "memberships": [
+          "owner academy A",
+          "trainer academy B",
+          "guardian academy A"
+        ],
+        "lightDark": true,
+        "quickThemeToggle": "temporary preview; saved appearance persistence is a separate C5 check",
+        "themeAtRouteEntry": {
+          "platform": "light",
+          "chooserAfterPlatform": "light",
+          "academyAfterReturn": "light"
+        },
+        "localePreserved": true,
+        "emptyContext": true,
+        "unavailableRetry": true,
+        "deniedProjectionCleared": true
+      },
+      "errors": []
+    }
+  ],
+  "screenshots": [
+    "apex-workspace-switch-list-{locale}-{width}.png",
+    "apex-workspace-switch-list-{locale}-{width}-dark.png",
+    "apex-workspace-switch-platform-{locale}-{width}.png",
+    "apex-workspace-switch-return-{locale}-{width}.png",
+    "apex-workspace-switch-trainer-{locale}-{width}.png",
+    "apex-workspace-switch-guardian-{locale}-{width}.png"
+  ]
+}

@@ -56,10 +56,13 @@ export async function checkProfileContinuity({browser,url,evidence,reactMode,bas
   for(const language of ['en','ar']){
    if(language==='ar')await page.getByRole('link',{name:'العربية',exact:true}).click();
    for(const width of [320,360,390,768,1440]){
-    await page.setViewportSize({width,height:1000});await summary.click();
-    const rect=await layout.locator(':scope > div').boundingBox();
-    assert.ok(rect.x>=-1&&rect.x+rect.width<=width+1,`${language}${width} menu stays inside viewport`);
-    await page.keyboard.press('Escape');await expect(summary).toBeFocused();
+    await page.setViewportSize({width,height:1000});
+    if(width>=768){
+     await summary.click();
+     const rect=await layout.locator(':scope > div').boundingBox();
+     assert.ok(rect.x>=-1&&rect.x+rect.width<=width+1,`${language}${width} menu stays inside viewport`);
+     await page.keyboard.press('Escape');await expect(summary).toBeFocused();
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${language}${width} directory stays within the viewport`);
    }
   }

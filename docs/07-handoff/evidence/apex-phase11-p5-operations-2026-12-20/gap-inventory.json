@@ -1,0 +1,81 @@
+{
+  "step": "11.7 · Platform Owner P5",
+  "status": "gap-inventory-recorded",
+  "date": "2026-12-20",
+  "branch": "main",
+  "baseHead": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "productSha256": "6761424e669376c9233e1039b9a7e1bfebda8fafc77961f20ab98667dadf841d",
+  "authorityNote": "No new privileges, provider probes, credentials, impersonation, or mocked health indicators were added. S10/G7 capabilities without backend projections stay explicitly open/planned.",
+  "supportedExisting": [
+    {
+      "capability": "Commercial audit history (cursor-paginated)",
+      "route": "/[locale]/platform/commerce#commercial-audit",
+      "handler": "POST /api/platform-commerce { action: 'commercial_audit' } -> public.x30_commercial_audit",
+      "role": "Platform Owner (Academy Owner returns 403 denied)",
+      "scopeLimit": "Commercial events only (platform_commerce.* / platform_prepaid.*); does not cover operational jobs or infrastructure events."
+    },
+    {
+      "capability": "Platform finance summary",
+      "route": "/[locale]/platform/commerce#commercial-finance",
+      "handler": "POST /api/platform-commerce { action: 'platform_finance_summary' } -> public.x23_context_v1",
+      "role": "Platform Owner (Academy Owner returns 403 denied)",
+      "scopeLimit": "Synthetic AcademyOS subscription ledger only; does not report external provider invoices or infrastructure spend."
+    },
+    {
+      "capability": "Commercial overview & admission delivery status",
+      "route": "/[locale]/platform/commerce & /[locale]/platform",
+      "handler": "x30_platform_overview / /api/onboarding",
+      "role": "Platform Owner",
+      "scopeLimit": "Admission tracks email delivery state per invitation (queued/sending/accepted/failed/unknown/blocked); no general job queue or retry dashboard."
+    },
+    {
+      "capability": "App liveness & build info endpoints",
+      "route": "/api/health & /api/build-info",
+      "role": "Public/internal probe",
+      "scopeLimit": "Liveness only; cannot prove database auth, external provider health, backup integrity, or workflow reliability."
+    }
+  ],
+  "missingCapabilities": [
+    {
+      "id": "G7-SERVICES-HEALTH",
+      "area": "Services & Health / Impact Map",
+      "missing": "Server-side provider adapter projections for Vercel, Clerk, Supabase DB/Storage, Upstash Redis, QStash, Resend, Sentry, Cloudflare DNS/R2, and GitHub Actions with source timestamp, freshness, and directed dependency edges.",
+      "authorityDependency": "Explicit Owner approval for read-only least-privilege provider scopes and secret references per environment.",
+      "customerImpact": "Platform Owner cannot observe external dependency degradation from inside the workspace; relies on provider consoles and external Sentry alerts.",
+      "reopeningCondition": "Approved read-only adapter contract, retention policy, and server-enforced platform capability."
+    },
+    {
+      "id": "G7-JOBS-AUTOMATION",
+      "area": "S10 · Jobs & Automation",
+      "missing": "Unified read-only durable job projection spanning /api/jobs/{guardians,invitations,setup,trainers} and /api/cron/commercial-lifecycle distinguishing pending, running, succeeded, failed, and retry eligibility with time/status/service filters.",
+      "authorityDependency": "Server-side job ledger schema and explicit platform operations-read capability (separate from commercial audit).",
+      "customerImpact": "Delayed or failed background jobs require inspecting individual records or server logs rather than one filtered operational queue.",
+      "reopeningCondition": "Approved S10 schema, route, and action ID mapping plus cursor-preserving error/retry tests."
+    },
+    {
+      "id": "G7-USAGE-COSTS",
+      "area": "Usage & Limits / Costs & Plans",
+      "missing": "Provider meter snapshots (egress, DB compute, storage, email quota, queue deliveries, CI minutes), versioned limit policies, breach classification, and reported vs estimated cost records with currency/lag labels.",
+      "authorityDependency": "Read-only billing-read capability and verified provider plan/pricing references; no auto-upgrade or spend.",
+      "customerImpact": "Capacity and billing warnings rely on external provider dashboards instead of proactive workspace summaries.",
+      "reopeningCondition": "Approved provider billing-read scope and versioned limit policy data model."
+    },
+    {
+      "id": "G7-BACKUPS-RECOVERY",
+      "area": "Backups & Recovery",
+      "missing": "Redacted projection of latest independent encrypted backup copy and latest verified restore rehearsal result (keeping copy completion separate from restore success).",
+      "authorityDependency": "Read-only backup-receipt manifest feed and separate restore-verification record.",
+      "customerImpact": "Recovery confidence cannot be reviewed directly inside the Platform Owner workspace.",
+      "reopeningCondition": "Approved non-secret receipt projection bound to guarded CI backup/restore artifacts."
+    },
+    {
+      "id": "G7-INCIDENTS-CHANGES",
+      "area": "Incidents & Changes / Delegated Management",
+      "missing": "Incident timeline, operator acknowledgement/assignment, deployment/config change feed, and redacted cross-tenant Support metadata view.",
+      "authorityDependency": "Explicit Platform Owner decision on Support privacy boundaries, incident workflow, and any future delegated roles (operations viewer/operator, billing viewer).",
+      "customerImpact": "Cross-tenant incident coordination and support triage stay outside the current commercial workspace.",
+      "reopeningCondition": "Approved S06/S07/S10 action mappings and privacy/redaction contract."
+    }
+  ],
+  "followUp": "Proceed to Platform Owner P6 (cross-engine audit & final consistency check) while keeping these five G7/S10 capabilities explicitly open under closure rules."
+}

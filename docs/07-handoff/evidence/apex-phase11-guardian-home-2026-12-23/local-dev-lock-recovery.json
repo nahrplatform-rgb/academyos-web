@@ -1,0 +1,11 @@
+{
+  "recordedAtUtc": "2026-12-23T00:55:39Z",
+  "port": 3000,
+  "listenerPids": [],
+  "recordedLauncherPid": 45520,
+  "recordedLauncherAlive": false,
+  "recordedStart": "Mon Dec 21 17:44:14 2026",
+  "staleLockOwnerJsonSha256": "5e800d42110fdcbf9485ce4817643df3e349f46757ada8eb71ed9737c270a20d",
+  "action": "removed only the stale test-results/local-workflow/locks/server-dev directory after verifying the recorded PID is absent and the port has no listener",
+  "productionPort3100": "not changed"
+}

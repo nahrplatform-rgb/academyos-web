@@ -32,8 +32,8 @@ class Boundary(unittest.TestCase):
             raise RuntimeError('PostgreSQL runtime missing; set M1_POSTGRES_BIN. No skipped pass.')
         cls.tmp=tempfile.mkdtemp(prefix='academyos-m1-')
         subprocess.run([str(BIN/'initdb'),'-D',cls.tmp+'/db','-A','trust','--no-locale','--encoding=UTF8'],check=True,stdout=subprocess.DEVNULL)
-        subprocess.run([str(BIN/'pg_ctl'),'-D',cls.tmp+'/db','-l',cls.tmp+'/log','-o',f'-p 55441 -h 127.0.0.1 -k {cls.tmp}','start'],check=True,stdout=subprocess.DEVNULL)
-        cls.base=[str(BIN/'psql'),'-X','-qAt','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','55441','postgres']
+        subprocess.run([str(BIN/'pg_ctl'),'-D',cls.tmp+'/db','-l',cls.tmp+'/log','-o',f'-p 55441 -c listen_addresses= -k {cls.tmp}','start'],check=True,stdout=subprocess.DEVNULL)
+        cls.base=[str(BIN/'psql'),'-X','-qAt','-v','ON_ERROR_STOP=1','-h',cls.tmp,'-p','55441','postgres']
         # Storage migration does not belong to this plain PG authorization harness.
         for f in ['supabase/tests/harness.sql','supabase/migrations/20261021165259_identity_baseline.sql','supabase/migrations/20261021165332_membership_reads.sql','supabase/migrations/20261021165645_restrict_auto_rls_trigger.sql','supabase/migrations/20261022130955_controlled_onboarding_m1.sql','supabase/migrations/20261022133922_bounded_onboarding_conflicts.sql','supabase/migrations/20261023114520_m1_restore_function_execution_limits.sql','supabase/tests/membership_boundary.sql','supabase/migrations/20261023135233_m1_require_throttled_gateway.sql']:
             subprocess.run(cls.base+['-f',str(ROOT/f)],check=True,stdout=subprocess.DEVNULL)
@@ -136,14 +136,24 @@ class Boundary(unittest.TestCase):
     def test_05_two_academies_wrong_roles_revocation(self):
         r,_,inv,token,_=self.create();a=r['academy_id'];self.accept(inv,token)
         other,_,iv,tk,_=self.create();b=other['academy_id'];self.accept(iv,tk,subject='user_b')
+        owner_context=json.loads(self.sql('select public.m1_context_v1()','user_owner'))
+        second_context=json.loads(self.sql('select public.m1_context_v1()','user_b'))
+        owner_memberships={(m['academy_id'],m['role']) for m in owner_context['memberships']}
+        second_memberships={(m['academy_id'],m['role']) for m in second_context['memberships']}
+        self.assertFalse(owner_context['platform']);self.assertIn((a,'owner'),owner_memberships);self.assertNotIn((b,'owner'),owner_memberships)
+        self.assertFalse(second_context['platform']);self.assertIn((b,'owner'),second_memberships);self.assertNotIn((a,'owner'),second_memberships)
         self.sql(f"select public.m1_setup_v1('{b}')",'user_owner',ok=False)
         self.save(b,0,'branch',{'name':'foreign','timezone':'Africa/Cairo'},ok=False)
         for role in ['manager','trainer','guardian','player']:
             subject='user_'+role
             self.sql(f"insert into academy.identities(clerk_subject) values('{subject}') on conflict do nothing;insert into academy.memberships(identity_id,academy_id,role,status) select id,'{a}','{role}','active' from academy.identities where clerk_subject='{subject}';")
+            context=json.loads(self.sql('select public.m1_context_v1()',subject))
+            self.assertFalse(context['platform']);self.assertEqual([(m['academy_id'],m['role']) for m in context['memberships']],[(a,role)])
             self.save(a,0,'branch',{'name':'wrong role','timezone':'Africa/Cairo'},subject=subject,ok=False)
         self.sql(f"select public.m1_setup_v1('{a}')",'user_platform',ok=False)
         self.sql(f"update academy.memberships set status='suspended' where academy_id='{a}' and role='owner'")
+        revoked_context=json.loads(self.sql('select public.m1_context_v1()','user_owner'))
+        self.assertNotIn((a,'owner'),{(m['academy_id'],m['role']) for m in revoked_context['memberships']},'suspended membership is removed from the current workspace chooser')
         self.sql(f"select public.m1_setup_v1('{a}')",'user_owner',ok=False)
         self.accept(inv,token,ok=False)
 
@@ -174,9 +184,9 @@ class Boundary(unittest.TestCase):
 
     def test_09_backup_restore_preserves_private_boundary(self):
         dump=self.tmp+'/synthetic.dump'
-        subprocess.run([str(BIN/'pg_dump'),'-h','127.0.0.1','-p','55441','-Fc','-f',dump,'postgres'],check=True,capture_output=True)
-        subprocess.run([str(BIN/'createdb'),'-h','127.0.0.1','-p','55441','m1_restored'],check=True,capture_output=True)
-        subprocess.run([str(BIN/'pg_restore'),'-h','127.0.0.1','-p','55441','--no-owner','--exit-on-error','-d','m1_restored',dump],check=True,capture_output=True)
+        subprocess.run([str(BIN/'pg_dump'),'-h',self.tmp,'-p','55441','-Fc','-f',dump,'postgres'],check=True,capture_output=True)
+        subprocess.run([str(BIN/'createdb'),'-h',self.tmp,'-p','55441','m1_restored'],check=True,capture_output=True)
+        subprocess.run([str(BIN/'pg_restore'),'-h',self.tmp,'-p','55441','--no-owner','--exit-on-error','-d','m1_restored',dump],check=True,capture_output=True)
         result=subprocess.run(self.base[:-1]+['m1_restored'],input="select count(*) from academy.owner_invitations; select bool_and(c.relrowsecurity and not has_table_privilege('authenticated',c.oid,'select')) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='academy' and c.relkind='r';",text=True,capture_output=True,check=True)
         self.assertTrue(int(result.stdout.strip().splitlines()[0])>0)
         self.assertEqual(result.stdout.strip().splitlines()[1],'t')

@@ -98,7 +98,7 @@ export class WorkspaceReadOwner {
   constructor(
     private subject: string,
     private academy: string,
-    private transport: typeof fetch = (...args) => fetch(...args),
+    private transport: typeof fetch = (input, init) => fetch(input, init),
     private clock: () => number = Date.now,
   ) {}
 

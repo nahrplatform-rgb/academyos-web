@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { UserButton, useUser } from '@clerk/nextjs';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sessionTime } from '@/lib/experience-format';
 import WorkspaceShell from './workspace-shell';
@@ -111,10 +112,18 @@ export default function TrainerCompensationWorkspace(props: { locale: string; ac
 function Compensation({ locale, academy, trainer = false, subject }: { locale: string; academy: string; trainer?: boolean; subject: string }) {
   const ar = locale === 'ar', t = (en: string, arabic: string) => ar ? arabic : en;
   const { showToast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const role = trainer ? 'trainer' : 'owner';
   const key = `academyos:trainer-compensation:${subject}:${academy}:${role}`;
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
-  const [period, setPeriod] = useState('');
+  const baseHref = `/${locale}/workspace/${academy}/${trainer ? 'trainer/compensation' : 'trainer-compensation'}`;
+  const requestedSection = searchParams.get('section');
+  const section = trainer ? 'statement' : ['coverage', 'terms', 'run', 'statement'].includes(requestedSection ?? '') ? requestedSection! : 'terms';
+  const requestedMonth = searchParams.get('month');
+  const hasRequestedMonth = Boolean(requestedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth));
+  const requestedPeriod = searchParams.get('period');
+  const [month, setMonth] = useState(() => hasRequestedMonth ? requestedMonth! : new Date().toISOString().slice(0, 7));
+  const [period, setPeriod] = useState(() => requestedPeriod && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(requestedPeriod) ? requestedPeriod : '');
   const [basis, setBasis] = useState('session');
   const [frequency, setFrequency] = useState('');
   const [fixedUnit, setFixedUnit] = useState('month');
@@ -122,7 +131,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   const [end, setEnd] = useState('');
   const [extra, setExtra] = useState('');
   const [extraReason, setExtraReason] = useState('');
-  const [staff, setStaff] = useState('');
+  const [staff, setStaff] = useState(() => searchParams.get('staff') ?? '');
   const [context, setContext] = useState<Context | null>(null);
   const [busy, setBusy] = useState(true), [refreshing, setRefreshing] = useState(false), [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false), [downloadError, setDownloadError] = useState('');
@@ -134,7 +143,21 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   const [approvalReason, setApprovalReason] = useState('');
   const [line, setLine] = useState(''), [correction, setCorrection] = useState(''), [correctionReason, setCorrectionReason] = useState(''), [requestId, setRequestId] = useState('');
   const [payout, setPayout] = useState(''), [method, setMethod] = useState<'cash' | 'bank'>('cash'), [date, setDate] = useState(''), [reference, setReference] = useState(''), [payoutVerified, setPayoutVerified] = useState(false);
-  const readVersion = useRef(0), mutation = useRef(false), monthEdited = useRef(false), coverageScope = useRef('');
+  const readVersion = useRef(0), mutation = useRef(false), monthEdited = useRef(hasRequestedMonth), coverageScope = useRef('');
+  const taskHref = (target: string, patch: { month?: string; period?: string; staff?: string } = {}) => {
+    const query = new URLSearchParams(searchParams.toString());
+    query.set('section', target);
+    const nextMonth = patch.month ?? month;
+    const nextPeriod = Object.hasOwn(patch, 'period') ? patch.period : period;
+    const nextStaff = Object.hasOwn(patch, 'staff') ? patch.staff : staff;
+    if (nextMonth) query.set('month', nextMonth); else query.delete('month');
+    if (nextPeriod) query.set('period', nextPeriod); else query.delete('period');
+    if (nextStaff) query.set('staff', nextStaff); else query.delete('staff');
+    return `${baseHref}?${query.toString()}`;
+  };
+  const replaceTaskContext = (patch: { month?: string; period?: string; staff?: string }) => {
+    router.replace(taskHref(section, patch), { scroll: false });
+  };
   const errorMessage = (code: string) => ({
     sign_in_required: t('Your session expired. Sign in again to continue.', 'انتهت جلستك. سجّل الدخول مجدداً للمتابعة.'),
     denied: t('Access is unavailable. Check your account and current permission.', 'الصلاحية غير متاحة. تحقق من الحساب والصلاحية الحالية.'),
@@ -234,19 +257,30 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
   }
   const view = trainer ? 'trainer/compensation' : 'trainer-compensation';
   const title = trainer ? t('My earnings', 'مستحقاتي') : t('Trainer earnings', 'مستحقات المدربين');
+  const pageHeading = trainer ? title : t('Compensation', 'تعويضات المدربين');
   const canAct = Boolean(context) && recoveryReady && !recoveryBlocked && !busy && !pending;
   const run = context?.run;
   useEffect(() => {
-    if (source) returnToReview.current?.focus();
-  }, [source]);
+    if (section === 'coverage' && source) {
+      requestAnimationFrame(() => {
+        document.getElementById(`coverage-${source.event}`)?.scrollIntoView({
+          block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        });
+        returnToReview.current?.focus();
+      });
+    } else if (section === 'run' && source) {
+      requestAnimationFrame(() => source.trigger.isConnected && source.trigger.focus());
+    } else requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('.app-scene .main > main')?.scrollTo(0, 0);
+      window.scrollTo(0, 0);
+    });
+  }, [section, source]);
   const openCoverage = (event: string, trigger: HTMLButtonElement) => {
     setSource({ event, trigger });
-    requestAnimationFrame(() => document.getElementById(`coverage-${event}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    router.push(taskHref('coverage'), { scroll: false });
   };
   const returnFromCoverage = () => {
-    const trigger = source?.trigger;
-    setSource(null);
-    requestAnimationFrame(() => trigger?.focus());
+    router.push(taskHref('run'), { scroll: false });
   };
   async function downloadPayslip(runId: string) {
     setDownloading(true);
@@ -284,18 +318,8 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
     title={title} homeHref={`/${locale}/workspace`} languageHref={`/${ar ? 'en' : 'ar'}/workspace/${academy}/${view}`}
     navigation={[{ href: `/${locale}/workspace/${academy}/${view}`, label: title, current: true }]} account={<UserButton />}>
     <main className="journey-card apex-compensation-workspace">
-      <header className="apex-studio-head">
-        <div className="apex-studio-title">
-          <span className="apex-role-badge">
-            {trainer ? t('Own earnings statement', 'كشف مستحقاتي') : t('Trainer compensation', 'مستحقات المدربين')}
-          </span>
-          <h1>{title}</h1>
-          <p>{trainer ? t('Review your sessions, approved payslips, and payouts.', 'راجع جلساتك وقسائم المستحقات المعتمدة والدفعات.') : t('Verify trainer attendance, contract rates, approved payslips, and payouts.', 'تحقق من حضور المدربين وشروط العقود والقسائم المعتمدة والدفعات.')}</p>
-        </div>
-        {isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
-      </header>
       {!trainer && (
-        <nav className="apex-tabs" aria-label={t('Finance sections', 'أقسام المالية')}>
+        <nav className="apex-tabs apex-compensation-sections" aria-label={t('Finance sections', 'أقسام المالية')}>
           <Link href={`/${locale}/workspace/${academy}/billing`} className="tab">
             {t('Academy billing', 'فواتير الأكاديمية')}
           </Link>
@@ -307,6 +331,27 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
           </Link>
         </nav>
       )}
+      <header className="apex-compensation-heading">
+        <div className="apex-studio-title">
+          <span className="apex-compensation-eyebrow">
+            {trainer ? t('Own earnings statement', 'كشف مستحقاتي') : t('Separate trainer ledger', 'سجل مستقل للمدربين')}
+          </span>
+          <h1>{pageHeading}</h1>
+          <p>{trainer ? t('Review your sessions, approved payslips, and payouts.', 'راجع جلساتك وقسائم المستحقات المعتمدة والدفعات.') : t('Scheduled assignment, arrival, verified coverage and approved pay are separate.', 'التكليف المجدول والحضور والتغطية المتحققة والأجر المعتمد أمور منفصلة.')}</p>
+        </div>
+        {isRefreshing && <span className="apex-role-badge" aria-live="polite">{t('Refreshing…', 'جارٍ التحديث…')}</span>}
+      </header>
+      {!trainer && <nav className="apex-tabs apex-compensation-tabs" aria-label={t('Trainer tasks', 'مهام المدربين')}>
+        {([
+          ['coverage', t('Arrival & coverage', 'الوصول والتغطية')],
+          ['terms', t('Terms', 'الشروط')],
+          ['run', t('Pay run', 'دفعة المستحقات')],
+          ['statement', t('Statements', 'الكشوفات')],
+        ] as const).map(([id, label]) => <Link key={id} href={taskHref(id)} scroll={false}
+          className={`tab${section === id ? ' active' : ''}`} aria-current={section === id ? 'page' : undefined}>
+          {label}
+        </Link>)}
+      </nav>}
       {recoveryBlocked && <p role="alert" className="apex-recovery-panel">{errorMessage('recovery')}</p>}
       {error && <div role="alert" className="apex-recovery-panel">
         <p>{errorMessage(error)}</p>
@@ -326,24 +371,24 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
         <SkeletonPage variant="table" delayMs={150} label={t('Loading earnings…', 'جارٍ تحميل المستحقات…')} />
       ) : (
         <>
-      <section className="apex-planning-card">
+      <section className="apex-planning-card apex-compensation-filters" aria-label={t('Earnings filters', 'مرشحات المستحقات')}>
         <div className="apex-compare">
-          <div>
-            <label className="apex-field-label"><span>{t('Month', 'الشهر')}</span> <Input type="month" value={month} disabled={busy || !!pending} onChange={e => { monthEdited.current = true; setContext(null); setPeriod(''); setMonth(e.target.value); }} /></label>
-          </div>
-          <div>
+          {(trainer || section !== 'terms') && <div>
+            <label className="apex-field-label"><span>{t('Month', 'الشهر')}</span> <Input type="month" value={month} disabled={busy || !!pending} onChange={e => { const value = e.target.value; monthEdited.current = true; setContext(null); setSource(null); setPeriod(''); setMonth(value); replaceTaskContext({ month: value, period: '', staff }); }} /></label>
+          </div>}
+          {(section === 'run' || section === 'statement') && <div>
             <label className="apex-field-label"><span>{t('Payslip date', 'تاريخ قسيمة المستحقات')}</span> <Input type="date" value={period} disabled={busy || !!pending}
-              onChange={e => { setContext(null); setPeriod(e.target.value); }} /></label>
-          </div>
+              onChange={e => { const value = e.target.value; setContext(null); setSource(null); setPeriod(value); replaceTaskContext({ period: value }); }} /></label>
+          </div>}
         </div>
         {context && <>
-          {!trainer && <label className="apex-field-label"><span>{t('Trainer', 'المدرب')}</span> <Select value={staff} disabled={busy || !!pending} onChange={e => { setContext(null); setStaff(e.target.value); }}><option value="">{t('Select a trainer', 'اختر مدرباً')}</option>{context.staff.map(item => <option key={item.id} value={item.id}>{item.name} · {item.branch}</option>)}</Select></label>}
+          {!trainer && <label className="apex-field-label"><span>{t('Trainer', 'المدرب')}</span> <Select value={staff} disabled={busy || !!pending} onChange={e => { const value = e.target.value; setContext(null); setSource(null); setStaff(value); replaceTaskContext({ staff: value }); }}><option value="">{t('Select a trainer', 'اختر مدرباً')}</option>{context.staff.map(item => <option key={item.id} value={item.id}>{item.name} · {item.branch}</option>)}</Select></label>}
           <p className="muted">{t('Academy time zone', 'المنطقة الزمنية للأكاديمية')}: {context.timezone}</p>
         </>}
       </section>
       {context && <>
-        {!trainer && <div className="apex-finance-grid">
-          <section className="apex-planning-card">
+        {!trainer && <div className="apex-finance-grid" hidden={section !== 'coverage' && section !== 'terms'}>
+          <section className="apex-planning-card" hidden={section !== 'coverage'}>
             <h2>{t('Staff attendance', 'حضور المدربين')}</h2>
             {context.events.map(event => {
               const entry = coverage[event.id] ?? { staff: event.coverage?.staff ?? event.assigned ?? '', status: event.coverage?.status ?? 'present' };
@@ -362,7 +407,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
             })}
             {context.next && <div className="journey-actions"><Button disabled={!canAct} onClick={() => void load(true)}>{t('More sessions', 'المزيد من الجلسات')}</Button></div>}
           </section>
-          {staff && <section className="apex-planning-card">
+          {staff && <section className="apex-planning-card" hidden={section !== 'terms'}>
             <h2>{t('Effective contract', 'العقد الساري')}</h2>
             {context.terms.length > 0 && <div className="apex-ledger-notes">
               {context.terms.map(term => <p key={term.id}><bdi>{term.start}{term.end && ` – ${term.end}`}</bdi>
@@ -394,32 +439,18 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
                   : { basis, rate: basis==='fixed' ? 0 : minor(rate), fixed: basis==='session' ? 0 : minor(fixed),
                     ...(basis!=='session' && {fixedUnit}), ...(end && {end}), ...(frequency && {frequency}) }) })}>{t('Save terms', 'حفظ شروط العقد')}</Button>
             </div>
-            {period && <div className="apex-focus-card">
-              <label className="apex-field-label"><span>{t('Extra session', 'جلسة إضافية')}</span> <Select value={extra} onChange={e => setExtra(e.target.value)} disabled={!canAct}>
-                <option value="">{t('Select a session', 'اختر جلسة')}</option>
-                {context.events.filter(event => event.status!=='cancelled').map(event => <option key={event.id} value={event.id}>{event.name} · {event.day}</option>)}
-              </Select></label>
-              <label className="apex-field-label"><span>{t('Extra session reason', 'سبب الجلسة الإضافية')}</span> <Input value={extraReason} onChange={e => setExtraReason(e.target.value)} disabled={!canAct} /></label>
-              <div className="journey-actions">
-                <Button disabled={!canAct || !extra || !extraReason.trim()} onClick={() => void command('extra',{staff,event:extra,reason:extraReason.trim()})}>{t('Save extra session', 'حفظ الجلسة الإضافية')}</Button>
-              </div>
-            </div>}
-            <div className="apex-focus-card">
-              <h2>{t('Prepare earnings', 'تجهيز المستحقات')}</h2>
-              {context.periodStart && <p><bdi>{context.periodStart} – {context.periodEnd}</bdi></p>}
-              <div className="journey-actions">
-                <Button variant="primary" disabled={!canAct || !(period || month)} onClick={() => void command('prepare', { staff, ...(period ? {period} : {month}) })}>{t('Prepare earnings', 'تجهيز المستحقات')}</Button>
-              </div>
-            </div>
           </section>}
         </div>}
-        {context.statements && context.statements.length>0 && <section className="apex-planning-card">
+        {!trainer && section === 'terms' && !staff && <p className="muted">{t('Select a trainer to review or update effective terms.', 'اختر مدرباً لمراجعة الشروط السارية أو تحديثها.')}</p>}
+
+        {context.statements && context.statements.length > 0 && <section className="apex-planning-card" hidden={!trainer && section !== 'statement'}>
           <h2>{t('Approved payslips', 'القسائم المعتمدة')}</h2>
           <div className="journey-actions">
-            {context.statements.map(item => <Button key={item.id} disabled={!canAct} onClick={() => setPeriod(item.day)}>{item.day}</Button>)}
+            {context.statements.map(item => <Link key={item.id} className="button" href={taskHref('statement', { period: item.day })}
+              aria-current={period === item.day ? 'date' : undefined}><bdi>{item.day}</bdi></Link>)}
           </div>
         </section>}
-        {run && <section className="apex-ledger-card">
+        {run && <section className="apex-ledger-card" hidden={!trainer && section !== 'run'}>
           <div className="apex-money-hero">
             <div className="apex-money-hero-head">
               <div className="apex-studio-title">
@@ -450,7 +481,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
               {!trainer && context.events.some(event => event.id === item.id) && <> <Button disabled={!canAct} onClick={e => openCoverage(item.id, e.currentTarget)}>{t('Review coverage', 'مراجعة التغطية')}</Button></>}
             </p>)}
           </div>}
-          <div className="apex-ledger-scroll">
+          <div className="apex-ledger-scroll" role="region" aria-label={t('Earning lines', 'تفاصيل المستحقات')} tabIndex={0}>
             <table className="apex-ledger-table">
               <thead><tr><th>{t('Session', 'الجلسة')}</th><th>{t('Date', 'التاريخ')}</th><th>{t('Effective from', 'ساري من')}</th><th>{t('Amount', 'المبلغ')}</th></tr></thead>
               <tbody>{run.lines.map(item => <tr key={item.id}>
@@ -460,6 +491,7 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
               </tr>)}</tbody>
             </table>
           </div>
+          <p className="muted apex-ledger-scroll-hint">{t('Swipe the table to see all columns.', 'مرّر الجدول أفقياً لعرض كل الأعمدة.')}</p>
           {(run.adjustments.length > 0 || run.payouts.length > 0 || run.requests.length > 0) && <div className="apex-ledger-notes">
             {run.adjustments.map(item => <p key={item.id}>{t('Adjustment', 'التسوية')}: {money(item.amount)}</p>)}
             {run.payouts.map(item => <p key={item.id}>{t('Payout', 'الدفعة')}: {money(item.amount)} · {item.date} · {item.method === 'bank' ? t('Bank transfer', 'تحويل بنكي') : t('Cash', 'نقداً')}</p>)}
@@ -496,6 +528,63 @@ function Compensation({ locale, academy, trainer = false, subject }: { locale: s
                 <Button variant="primary" disabled={!canAct || !payoutVerified || !date || !Number.isSafeInteger(minor(payout)) || minor(payout) > run.payable || (method === 'bank' && !reference.trim())} onClick={() => void command('payout', { run: run.id, amount: minor(payout), method, date, reference: reference.trim() })}>{t('Record payout', 'تسجيل الدفعة')}</Button>
               </div>
             </section>}
+          </div>}
+        </section>}
+        {!trainer && <section className="apex-planning-card" hidden={section !== 'run'}>
+          <h2>{t('Prepare earnings', 'تجهيز المستحقات')}</h2>
+          {staff ? <>
+            {period && <div className="apex-focus-card">
+              <label className="apex-field-label"><span>{t('Extra session', 'جلسة إضافية')}</span> <Select value={extra} onChange={e => setExtra(e.target.value)} disabled={!canAct}>
+                <option value="">{t('Select a session', 'اختر جلسة')}</option>
+                {context.events.filter(event => event.status !== 'cancelled').map(event => <option key={event.id} value={event.id}>{event.name} · {event.day}</option>)}
+              </Select></label>
+              <label className="apex-field-label"><span>{t('Extra session reason', 'سبب الجلسة الإضافية')}</span> <Input value={extraReason} onChange={e => setExtraReason(e.target.value)} disabled={!canAct} /></label>
+              <div className="journey-actions">
+                <Button disabled={!canAct || !extra || !extraReason.trim()} onClick={() => void command('extra', { staff, event: extra, reason: extraReason.trim() })}>{t('Save extra session', 'حفظ الجلسة الإضافية')}</Button>
+              </div>
+            </div>}
+            {context.periodStart && <p><bdi>{context.periodStart} – {context.periodEnd}</bdi></p>}
+            <div className="journey-actions">
+              <Button variant="primary" disabled={!canAct || !(period || month)} onClick={() => void command('prepare', { staff, ...(period ? { period } : { month }) })}>{t('Prepare earnings', 'تجهيز المستحقات')}</Button>
+            </div>
+          </> : <p className="muted">{t('Select a trainer to review or prepare earnings.', 'اختر مدرباً لمراجعة المستحقات أو تجهيزها.')}</p>}
+        </section>}
+        {!trainer && <section className="apex-ledger-card" hidden={section !== 'statement'}>
+          {run?.status === 'approved' ? <>
+            <div className="apex-money-hero">
+              <div className="apex-money-hero-head">
+                <div className="apex-studio-title">
+                  <span className="apex-role-badge">{statusLabel(run.status)}</span>
+                  <h2>{t('Approved earnings statement', 'كشف المستحقات المعتمد')}</h2>
+                  {run.periodStart && <p><bdi>{run.periodStart} – {run.periodEnd}</bdi></p>}
+                </div>
+                <Button variant="soft" disabled={!canAct || downloading} onClick={() => void downloadPayslip(run.id)}>
+                  {downloading ? t('Preparing PDF…', 'جارٍ تجهيز القسيمة…') : t('Download approved PDF', 'تنزيل القسيمة المعتمدة PDF')}
+                </Button>
+              </div>
+              <div className="apex-money-hero-metrics">
+                <div><span>{t('Earnings', 'المستحقات')}</span><strong><bdi>{money(run.total)}</bdi></strong></div>
+                <div><span>{t('Approved after corrections', 'المعتمد بعد التصحيحات')}</span><strong><bdi>{money(run.approved)}</bdi></strong></div>
+                <div><span>{t('Paid', 'المدفوع')}</span><strong><bdi>{money(run.payouts.reduce((sum, item) => sum + item.amount, 0))}</bdi></strong></div>
+                <div><span>{t('Still owed', 'المتبقي للدفع')}</span><strong><bdi>{money(run.payable)}</bdi></strong></div>
+              </div>
+            </div>
+            <div className="apex-ledger-scroll" role="region" aria-label={t('Earning lines', 'تفاصيل المستحقات')} tabIndex={0}>
+              <table className="apex-ledger-table">
+                <thead><tr><th>{t('Session', 'الجلسة')}</th><th>{t('Date', 'التاريخ')}</th><th>{t('Effective from', 'ساري من')}</th><th>{t('Amount', 'المبلغ')}</th></tr></thead>
+                <tbody>{run.lines.map(item => <tr key={item.id}><td>{item.name}</td><td>{item.day}</td><td>{item.start}</td><td>{money(item.amount)}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <p className="muted apex-ledger-scroll-hint">{t('Swipe the table to see all columns.', 'مرّر الجدول أفقياً لعرض كل الأعمدة.')}</p>
+            {(run.adjustments.length > 0 || run.payouts.length > 0) && <div className="apex-ledger-notes">
+              {run.adjustments.map(item => <p key={item.id}>{t('Adjustment', 'التسوية')}: {money(item.amount)}</p>)}
+              {run.payouts.map(item => <p key={item.id}>{t('Payout', 'الدفعة')}: {money(item.amount)} · <bdi>{item.date}</bdi> · {item.method === 'bank' ? t('Bank transfer', 'تحويل بنكي') : t('Cash', 'نقداً')}</p>)}
+            </div>}
+          </> : <div role="status">
+            <h2>{t('Approved statement', 'كشف المستحقات المعتمد')}</h2>
+            <p className="muted">{context.statements?.length
+              ? t('Choose an approved payslip above to view its statement.', 'اختر قسيمة معتمدة أعلاه لعرض كشفها.')
+              : t('No approved payslips are available for this trainer.', 'لا توجد قسائم معتمدة لهذا المدرب.')}</p>
           </div>}
         </section>}
       </>}

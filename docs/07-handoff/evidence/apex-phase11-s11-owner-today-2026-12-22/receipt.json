@@ -1,0 +1,80 @@
+{
+  "id": "APEX-11.7-S11-current-owner-today-2026-12-22",
+  "status": "open",
+  "source": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "2317ff288326992dced2d7feec08db39024f9712e14c7a46d023ce112f55fb65",
+    "experience_review_manifest_sha256": "f3846e89ac1c33fae4cdc01b2a8d5cf51b1ca25f17072ba2d1f00ad839768a8e"
+  },
+  "comparison": {
+    "reference": "November 30 rendered Apex Owner Today, unselected state, English, Light, 1440x1000",
+    "current": [
+      "Local actual-component Owner Today, unselected state, English, Light, 1440x1000",
+      "Local actual-component Owner Today, unselected state, Arabic RTL, Light, 390x844"
+    ],
+    "files": [
+      "original-nov30-owner-today-en-1440x1000.png",
+      "current-owner-today-en-1440-unselected.png",
+      "current-owner-today-ar-390-unselected.png"
+    ],
+    "finding": "Corrected the preview pane heading to Next published session. Existing authorized projection does not supply the original's scheduled-place, register-progress, occupancy or lower chart totals; current unknown values remain unknown. Current screenshots use synthetic values.",
+    "prototype_controls_added": false
+  },
+  "checks": [
+    {
+      "name": "Owner Today rendered component",
+      "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/experience-review/collect.mjs",
+      "result": "pass",
+      "cases": "experience-projections; cleared selection; correct next-session heading; loaded brand mark; EN desktop and AR RTL phone; full group continues with existing empty, partial, failure, denial, selection and calendar coverage",
+      "source_sha256": {
+        "apps/web/src/components/experience-workspace.tsx": "b614438690c5c024e6791d81dafcf3292bea715af75657ef84761097d1261873",
+        "scripts/experience-projections/test_ui.mjs": "18e534da269dc28b1d39e0af206f882f79d56fcab2c3f0a31b22a90ba0ed810b"
+      },
+      "scope": "actual React component with bounded synthetic read adapters; not the authenticated hosted route"
+    },
+    {
+      "name": "Owner Today to normal Attendance route suite",
+      "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_normal_attendance.mjs --record; PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_normal_attendance.mjs --check",
+      "result": "pass",
+      "cases": 29,
+      "runtime_receipt": "../ex07-normal-attendance/runtime.json",
+      "runtime_receipt_sha256": "975c8ffd64c5641e939db52babd7f52257a7837c0615e6a3b3916ddb96c3ab5f",
+      "test_sha256": "8f979c9e850c9a4a7fe28bfb1b6be64cff990acaa3fde5c0c8ebcc0fab136106",
+      "scope": "disposable PostgreSQL; local Next/Chromium/IndexedDB/current signed API; fictional Clerk/provider wire; not hosted or installed-device evidence"
+    },
+    {
+      "name": "Whole-app review refresh",
+      "result": "pass",
+      "journey_groups": 22,
+      "frames": 3806,
+      "transitions": 4364,
+      "source_files": 149,
+      "literals": 19728,
+      "capture_gaps": 0,
+      "static_entry_variants": 12,
+      "theme_cases": 88,
+      "collection_result": "../../../../design/app-experience-review/captures/collection-result.json",
+      "verification_sha256": "e5a45bae9d06b90e53d86541827a448554a921d53ee26de06c8c88444f310eae"
+    },
+    {
+      "name": "Experience map generation and freshness",
+      "result": "pass",
+      "exports": 8,
+      "differences": 0
+    },
+    {
+      "name": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "side_effects": "Synthetic local fixtures only. No provider call, external send, payment, promotion, deployment or protected setting change.",
+  "remaining": [
+    "S11 full route/action denominator and all required variants are not reconciled.",
+    "Reference metrics without a matching authorized projection are not implemented.",
+    "Hosted identity, installed-device behavior, uncoached human usability and Owner acceptance are unverified.",
+    "S10 actor and operational projections remain unsupported.",
+    "S23 remains Owner-deferred; Apex implementation handoff and EX-26 remain held."
+  ],
+  "next_action": "Compare the original Owner Calendar to the current rendered Calendar in EN desktop and AR RTL phone, then replay supported date/session/detail/return and failure/retry behavior. Keep deferred S23 calendar-wide indicators out of scope."
+}

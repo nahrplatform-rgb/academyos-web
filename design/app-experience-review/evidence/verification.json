@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "journeyGroups": 21,
+  "journeyGroups": 23,
   "checks": [
     "standalone file URL opens offline",
     "all journey groups have visible captured states",

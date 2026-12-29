@@ -1,0 +1,54 @@
+{
+  "schema": "apex-platform-owner-s07-action-map-v1",
+  "date": "2026-12-21",
+  "product_sha256": "e47ad047546141ece9ec1c9f8e9c7ff3e68110d0bee5a3a3e069aee813b6fea7",
+  "screen": "S07",
+  "reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+  "current_route": "/[locale]/platform/commerce?academy=<permitted-academy>&from=<overview-or-academies>#academy-billing",
+  "role": "Platform Owner with active server-checked platform grant",
+  "status": "open",
+  "mappings": [
+    {
+      "original_action": "Agreement",
+      "current_destination": "Selected academy billing > Plan and subscription",
+      "route_state": "view=billing&section=plan#academy-billing",
+      "result": "supported local route; P6 run 11 verifies entry, selected academy context and return"
+    },
+    {
+      "original_action": "Usage",
+      "current_destination": "Selected academy billing > Usage and limits",
+      "route_state": "view=billing&section=usage#academy-billing",
+      "result": "supported local route; P6 run 11 verifies section state"
+    },
+    {
+      "original_action": "Invoices",
+      "current_destination": "Selected academy billing > Invoices and payments",
+      "route_state": "view=billing&section=billing#academy-billing",
+      "result": "supported local route; P6 run 11 verifies invoices, claims, audit disclosure and return"
+    },
+    {
+      "original_action": "History",
+      "current_destination": "Platform workspace > Demos and audit > Commercial audit history",
+      "route_state": "#commercial-demos-audit then #commercial-audit",
+      "result": "partial; current audit is platform commercial history with cursor pagination, not proven as an academy-filtered history view; keep that original contextual behavior open"
+    },
+    {
+      "original_action": "Data",
+      "current_destination": "Selected academy billing > Finance and records > Retention lifecycle",
+      "route_state": "view=billing&section=finance#commercial-retention",
+      "result": "partial; retention metadata is present, but the original Data lifecycle request workflow is not established by this mapping; keep it open"
+    },
+    {
+      "original_action": "Prepare renewal invoice",
+      "current_destination": null,
+      "route_state": null,
+      "result": "unmapped; current Issue invoice and Apply renewal controls have distinct existing business effects. Do not treat them as equivalent or trigger either during this visual mapping. Verify the original accepted renewal behavior and existing server guards before mapping"
+    }
+  ],
+  "negative_control": "The current selected-academy context request denies an Academy Owner with 403 and returns no platform projection; P6 run 11 exercises this control.",
+  "evidence": "docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-11/receipt.json",
+  "limits": [
+    "Source and local synthetic fixture evidence only; hosted, installed-device, independent, human and Owner acceptance remain separate.",
+    "No new action ID, permission, projection, route or billing behavior was added."
+  ]
+}

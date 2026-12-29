@@ -1,0 +1,94 @@
+{
+  "recordedAt": "2026-12-19T22:52:05Z",
+  "phase": "11.6",
+  "story": "C3 cross-ledger finance scope, return and rendered Dark theme",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "workingTree": "existing dirty checkout; no files staged"
+  },
+  "environment": {
+    "runtime": "Node 24.14.0",
+    "browser": "local Playwright Chromium",
+    "database": "disposable PostgreSQL fixture destroyed after run",
+    "application": "fixture-built local Next routes and current repository handlers"
+  },
+  "command": "APEX_CROSS_LEDGER_THEME=dark APEX_CROSS_LEDGER_EVIDENCE=docs/07-handoff/evidence/apex-phase11-connected-stories-2026-12-20/cross-ledger-dark-recheck /Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node scripts/working-day/test_cross_ledger_finance.mjs",
+  "result": "passed",
+  "exitCode": 0,
+  "variants": [
+    {
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "result": "passed"
+    },
+    {
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": "390x844",
+      "theme": "dark",
+      "result": "passed"
+    }
+  ],
+  "themeAssertions": [
+    "The real Appearance theme button was used when needed.",
+    "After every full-page navigation, the root theme, body dark class and computed background color matched the requested theme."
+  ],
+  "verified": [
+    "Platform Owner opened the same fictional academy from the overview and returned to the originating view with keyboard focus restored.",
+    "Academy Owner, Guardian and Platform Owner retained the same academy context across subscription and family billing steps.",
+    "Synthetic prepaid payment proof remained pending and unpaid; family receipt changed only the family ledger; Trainer earnings remained separate.",
+    "Guardian platform-context read, Trainer owner-compensation read and Trainer family-statement read returned HTTP 403 as expected.",
+    "English desktop and Arabic RTL phone cases had no horizontal overflow and no non-hydration page errors."
+  ],
+  "expectedNegativeControl": "Two synthetic cross-ledger reads returned HTTP 403; emitted denial telemetry was expected.",
+  "limits": [
+    "All accounts, records, uploaded proof and payout entries were synthetic in a disposable fixture.",
+    "No external provider, real payment, email, live data, staging account or transfer was used.",
+    "Dark theme is verified for these two variants only; other locale/device/theme combinations, hosted identity, physical devices and Owner acceptance remain open.",
+    "Independent review remains deferred; this receipt does not establish Apex completion."
+  ],
+  "screenshots": [
+    {
+      "path": "guardian-billing-ar-390-dark.png",
+      "sha256": "470dd3275461aadabcfae5f90dcf68d879bb20b582f1dad62359d08b320a21a1"
+    },
+    {
+      "path": "guardian-billing-en-1440-dark.png",
+      "sha256": "02e1ab6b5cbf87bfedf43e9acd98c39ac12d3512bcc5675fe0afcb057d6f716c"
+    },
+    {
+      "path": "owner-billing-ar-390-dark.png",
+      "sha256": "084b9048afca4cf8a886a7a9b6705a7a25337c468117767342bad7a151a35359"
+    },
+    {
+      "path": "owner-billing-en-1440-dark.png",
+      "sha256": "c323eb6ac55bf8936b490fb109a2f88f3859cb678a0d08042eb5e89e1d490904"
+    },
+    {
+      "path": "platform-overview-ar-390-dark.png",
+      "sha256": "fe8632d508d812b69d65ca5dbfe35c3ee39dd4f481f5987900603723bc8213c4"
+    },
+    {
+      "path": "platform-overview-en-1440-dark.png",
+      "sha256": "66f6e1bf349ae30e1780ce5f3bf6db7546f0f620814cf6ad65557a0ae0f9dbd3"
+    }
+  ],
+  "sourceSha256": {
+    "scripts/working-day/test_cross_ledger_finance.mjs": "ad7a7c9dce1a7ea72051642680d9865e63e4a911a67544d2cbf60148cc10057d",
+    "scripts/working-day/owner_fixture.mjs": "bd1cc0a26f9ae15342460163316ffe445bbd6ffc686ac5ff9765e05ffd6388a9",
+    "apps/web/src/components/platform-commerce-workspace.tsx": "5a08ca6d23f400b816e4ee397df69471f92be1a0f7997a073948e5147a68b30d",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "b082caa1611316e330bfeebe09f68edb7d3407784fb6118fe3d21be2350389d4",
+    "apps/web/src/components/billing-workspace.tsx": "026dca98467e5bd44f8e34baf4d62524a67d5cb445215fbb04d41303f5c478f3",
+    "apps/web/src/components/trainer-compensation-workspace.tsx": "e8845f70b9d3a15abf9bb4e79af52cff59020e2e2c8c7738eeec53b6d19103a6",
+    "apps/web/src/components/theme-toggle.tsx": "37be47b9ce97c299690521a25f834238c9b73490141eb10178c22f870fd5127d",
+    "apps/web/src/lib/apex-appearance.ts": "120f1a301be26c2a2c5e1dfff3ccf1c8b8ee5eb4f0e49e54eb9fd0024cd00039",
+    "apps/web/src/lib/apex-appearance-schema.ts": "f65a7d115e2ffe487c0deabca4c391550b9f45d1aa351ee761ee57c94b405517",
+    "apps/web/src/app/globals.css": "8784b381d394c591364b2a209d6b8adb2e2da95ed4f215971e29dbb1446eb116",
+    "apps/web/src/app/api/platform-commerce/route.ts": "985c1169748bf88e052bdcf4d808e909b648f29600bbacb3b786bd61377c2b29",
+    "apps/web/src/app/api/billing/route.ts": "a3e00f0af206ee2510144e61f416359986357d93e62c13efa81e8e82930f2373",
+    "apps/web/src/app/api/trainer-compensation/route.ts": "0d6d2ddd7a697a54ff2141b745d6d602d6c95197c8157e5423b4a7ac083c840b"
+  }
+}

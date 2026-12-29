@@ -1,0 +1,362 @@
+{
+  "schema": "apex-phase11-integrated-review-recheck-v1",
+  "recorded_at": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "a35891b1f5763d42f10475b73f1e1a3a73378ae0b142f99e5a9daa272e508cfa",
+    "runtime_node": "v24.14.0"
+  },
+  "local_runtime": {
+    "dev": {
+      "origin": "http://localhost:3000",
+      "status": "current",
+      "anonymous_en": 200,
+      "anonymous_ar": 200
+    },
+    "production_preview": {
+      "origin": "http://localhost:3100",
+      "status": "current",
+      "anonymous_en": 200,
+      "anonymous_ar": 200
+    },
+    "compiled_build": {
+      "receipt": "apps/web/.next/academyos-build-source.json",
+      "receipt_sha256": "d6444c942b1f937d6fd8dc67560d5c9ff04ce263b38c933acd6fc45202ebf922",
+      "input_count": 340,
+      "artifact_count": 1824
+    }
+  },
+  "checks": {
+    "journey_groups": {
+      "required": 22,
+      "passed": 22,
+      "failed": 0,
+      "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2",
+      "groups": [
+        {
+          "journey": "attendance",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "fdc159529c91d6adc1a5030e6de3195a12f5067d76638b87865b7e47652d9a71",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "billing",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "12f6626bcb1e24d5b423582e096db3b4d62f9f68bb2d9f9ee63be81d836adbad",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "class-media",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "b84c4bf5c17284637b1c1ceb54579a3915f923b60174f33b331ffc714755886b",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "corrections",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "5ad371e98d4b5bcb88ef3a622dda8d766da042a9ef65f0abb17e077b0a386a0a",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "development",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "91ab324b9a75651ea3729f927d6d2e0d5a13d757e43623bf1d12b8138104da6f",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "experience-projections",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "c72db6ce2664176864a6a34204704af94a53b18bc1be2cadce1c70bb2bd26b5f",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "guardian-training",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "ff4c3aec140cbae62fa858ba8588141292cd0b8cf0b254bf9888973bbaa543c9",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "guardians",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "34e4bb2ac1089d2a409227b1b9c29ec57c28aa18f727c7f17186f66b08d18b50",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "not-found",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "8b182cdda6196feb8312d6636c5bace7e2084a83857c955762506188b54fb6a8",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "onboarding",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "7d5dfd44cf006976ba8e86f32b5de78f9866f2855d53723563f6496ed5720d3b",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "people",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "58ae2b830cd2d65bc94327a8a2c0901455981c7f1e863105debef8f58faf4078",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "planning",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "645431e45c7958b3176f5cafeda8075000a07415b8ee1e43d487f20d4de0a99b",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "platform-commerce",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "1c0e3bfbfefb12c9415855cb3701bc78a8088e5d795bc31f36335ae871394e84",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "program-planning",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "bf5c6868fa09a1d26628960353f94f4c88fb39af2ee02122cf3686a0c1489515",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "programs",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "6d535a985bd42d91898fff8063862f7183db28e88609b07ddb513947d7fe786b",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "publication",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "68245058776d782b21e238cc099c195b9bba9c5f4ce747b58898b628fea20c17",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "qr-attendance",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "c78a865ccd699f5ed967ebe447c992a14e1c754b0b6b99b09d9c56f502c01faf",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "session-changes",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "0102a34e72c2e32e6760fd7a27e1566296cfca25729249effc1436092aada0c2",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "support",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "5e62a9e1fc7b1a61f695f70f644dd0f9fb467add63ae55042edb8459b3925f11",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "trainer-compensation",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "c2ae9142d034d837546b1bec330a0176d15360cb9ef9ccefba3c77e6ff87131b",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "trainers",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "f9c4fecc7fa113bd3c64dbca6ec5e37f1472dc1554358d9b40c95648381b3ce9",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        },
+        {
+          "journey": "workspace-layout",
+          "status": "passed",
+          "exit": 0,
+          "test_sha256": "67d709771d49dedc1ab3c10b423f1d31ba653bfec4cbadabf1c8fab5694f6399",
+          "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+        }
+      ]
+    },
+    "public_entry_static": {
+      "required": 12,
+      "passed": 12,
+      "command": "node scripts/experience-review/static.mjs"
+    },
+    "review_integrity": {
+      "status": "passed",
+      "command": "node scripts/experience-review/test.mjs"
+    },
+    "review_freshness": {
+      "status": "passed",
+      "command": "node scripts/experience-review/build.mjs --check"
+    },
+    "theme_layout": {
+      "required": 86,
+      "passed": 86,
+      "command": "node scripts/experience-review/test-theme.mjs"
+    },
+    "inventory": {
+      "source_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+      "journey_groups": [
+        {
+          "id": "entry",
+          "frames": 12
+        },
+        {
+          "id": "onboarding",
+          "frames": 269
+        },
+        {
+          "id": "people",
+          "frames": 244
+        },
+        {
+          "id": "guardians",
+          "frames": 177
+        },
+        {
+          "id": "trainers",
+          "frames": 93
+        },
+        {
+          "id": "programs",
+          "frames": 282
+        },
+        {
+          "id": "planning",
+          "frames": 93
+        },
+        {
+          "id": "program-planning",
+          "frames": 127
+        },
+        {
+          "id": "publication",
+          "frames": 120
+        },
+        {
+          "id": "session-changes",
+          "frames": 83
+        },
+        {
+          "id": "attendance",
+          "frames": 262
+        },
+        {
+          "id": "guardian-training",
+          "frames": 21
+        },
+        {
+          "id": "corrections",
+          "frames": 102
+        },
+        {
+          "id": "qr-attendance",
+          "frames": 114
+        },
+        {
+          "id": "development",
+          "frames": 153
+        },
+        {
+          "id": "experience-projections",
+          "frames": 72
+        },
+        {
+          "id": "workspace-layout",
+          "frames": 285
+        },
+        {
+          "id": "billing",
+          "frames": 113
+        },
+        {
+          "id": "trainer-compensation",
+          "frames": 114
+        },
+        {
+          "id": "platform-commerce",
+          "frames": 579
+        },
+        {
+          "id": "class-media",
+          "frames": 23
+        },
+        {
+          "id": "support",
+          "frames": 118
+        },
+        {
+          "id": "not-found",
+          "frames": 12
+        }
+      ],
+      "frames": 3468,
+      "transitions": 4103,
+      "source_files": 149,
+      "source_literals": 18989,
+      "capture_gaps": [],
+      "manifest_sha256": "25481fb272d74c97e8bf81b52862f57c34c3b5e23ddb3c1a5ca69fd55ab91f82",
+      "capture_pack_sha256": "6ab5e75a730708c9dd4aa52960872fa99a2d69238b2299d80628041673439c41",
+      "html_sha256": "a56ab369790fa38d50e3f6bad8e37b9b987fcd91b27b1edaa7ef6837b9ef7ca0"
+    }
+  },
+  "visual_review": {
+    "original_reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+    "current_platform_owner_examples": [
+      "docs/07-handoff/evidence/apex-phase11-p6-platform-owner-return-2026-12-21/run-03/overview-en-1440-light.png",
+      "docs/07-handoff/evidence/apex-phase11-p6-platform-owner-return-2026-12-21/run-03/overview-ar-390-light.png",
+      "docs/07-handoff/evidence/apex-phase11-p6-platform-owner-return-2026-12-21/run-03/academy-inspector-en-1440-light.png"
+    ],
+    "owner_today_examples": [
+      "docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/owner-home-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-integrated-recheck-2026-12-21/owner-home-ar-390.png"
+    ],
+    "observations": [
+      "The current Platform Owner has six focused sidebar destinations, a compact academy portfolio, payment attention and a selected-academy inspector.",
+      "Monthly price and due date appear in the portfolio; the selected detail keeps offer version and billing action together. The data model has no currency, so amounts say fictional units.",
+      "Original and current screenshots use different synthetic fixture values; this pass compares hierarchy and interaction, not numerical equivalence.",
+      "The shared capture helper and Owner Today production React fixture now both serve the checked public AcademyOS SVG instead of test-server HTML. The Owner Today fixture asserts positive naturalWidth; all 22 final capture groups fingerprint the shared helper and pass."
+    ],
+    "related_test": "scripts/experience-projections/test_ui.mjs"
+  },
+  "coverage_register": {
+    "screen_ids": 68,
+    "page_routes": 50,
+    "total": 118,
+    "open": 118,
+    "verified": 0
+  },
+  "limitations": [
+    "The 22 journey captures and review checks are local component/fixture evidence, not hosted identity or production evidence.",
+    "All 118 screen and route reconciliation rows remain open pending row-level evidence packets and required variants.",
+    "S23 remains Owner-deferred; Guardian training/development access still lacks a product opt-in, actor and audit rule.",
+    "Broader S06/S07/S10 actions and permitted data, S11/S12/S50, and historical cases 2/16/548 remain open.",
+    "Hosted signed-in verification, physical devices, uncoached human usability, Owner acceptance and independent review remain unverified.",
+    "The new Platform portfolio-value migration has not been applied to staging or production. No deployment, promotion, provider action or external effect occurred."
+  ],
+  "durable_review": {
+    "readme": "design/app-experience-review/README.md",
+    "html": "design/app-experience-review/AcademyOS-experience-review.html",
+    "html_sha256": "a56ab369790fa38d50e3f6bad8e37b9b987fcd91b27b1edaa7ef6837b9ef7ca0",
+    "capture_pack": "design/app-experience-review/capture-pack.json.gz",
+    "capture_pack_sha256": "6ab5e75a730708c9dd4aa52960872fa99a2d69238b2299d80628041673439c41",
+    "manifest": "design/app-experience-review/manifest.json",
+    "manifest_sha256": "25481fb272d74c97e8bf81b52862f57c34c3b5e23ddb3c1a5ca69fd55ab91f82",
+    "verification": "design/app-experience-review/evidence/verification.json"
+  },
+  "capture_helper_sha256": "aa0d6333214fb4776175b4fc9b5caf8d04a6a36b7cb2632f384e19acd2d873f2"
+}

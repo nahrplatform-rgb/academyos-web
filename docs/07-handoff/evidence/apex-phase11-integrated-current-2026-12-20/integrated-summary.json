@@ -1,0 +1,375 @@
+{
+  "schema": "apex-integrated-evidence-v1",
+  "date": "2026-12-20",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "c30c245e3481bf015db0f7f938d12d3c4f25a04e0f24cbb3bfbff36678a81093",
+    "git_state": {
+      "staged": 0,
+      "unstaged": 174,
+      "untracked": 2346
+    },
+    "build": {
+      "receipt": "apps/web/.next/academyos-build-source.json",
+      "node": "v24.14.0",
+      "source_sha256": "cf96b95fc34d7b6e623c281e78f55f5db2cbe2e0cac928b27705d6cc1523b7d6",
+      "artifact_sha256": "eb42146fe22ff78de597cf89f993987bfb71562d2a40d7099c30718020b2813d",
+      "receipt_file_sha256": "fea80d281a0b5e72d1947ae3d83c28b13a820de83a7eb44f9458f1afb44d0c71"
+    },
+    "local_runtime": {
+      "development": "current on http://localhost:3000",
+      "production_preview": "offline on http://localhost:3100"
+    }
+  },
+  "story_runs": {
+    "C1": {
+      "status": "passed for tested local synthetic routes",
+      "test": "scripts/working-day/test_platform_commerce.mjs",
+      "test_sha256": "67fa93c6979147be350d30cc26ee767504b87127a08916c97bddd6e3b9c9c5c6",
+      "evidence": [
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/c1-platform-commerce.log",
+        "docs/07-handoff/evidence/apex-phase11-commercial-audit-recovery-2026-12-20/receipt.json"
+      ],
+      "observed": [
+        "English and Arabic admission/setup/billing/settlement",
+        "English existing-academy Attendance/billing/settlement",
+        "English and Arabic prepaid selection, private proof, recovery, settlement, invoice archive and private PDF"
+      ],
+      "supporting_test_sources": {
+        "scripts/platform-commerce/test_prepaid_workspace.mjs": "f7f5a2e3eb7ed7c6946e2f6bda77ef9812b7351d9ec3c82effe0cad9ea42e530",
+        "scripts/working-day/test_platform_commerce.mjs": "67fa93c6979147be350d30cc26ee767504b87127a08916c97bddd6e3b9c9c5c6"
+      }
+    },
+    "C2": {
+      "status": "passed for tested local synthetic routes",
+      "test": "scripts/working-day/test_family_development_day.mjs",
+      "test_sha256": "ae0baef9d5df893f8723f3cf245b1036b7a872f86aa89465fa74b217ed39aacb",
+      "reported_connected_verifications": 22,
+      "evidence": [
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/c2-current-source/run.log",
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/c2-current-source"
+      ],
+      "observed": [
+        "English and Arabic connected operating day",
+        "18-player phone register with three complete English rows and two Arabic rows above the visible dock",
+        "lost-reply recovery, correction, published Guardian view, revoked link and withdrawal"
+      ]
+    },
+    "C3": {
+      "status": "passed for tested local synthetic routes",
+      "test": "scripts/working-day/test_cross_ledger_finance.mjs",
+      "test_sha256": "d7898d5c9f14ec44e169d7dd7a7065b8a380d1f0f155e86328495112c2815ca7",
+      "runs": 6,
+      "variants": [
+        "English and Arabic Light rapid",
+        "English and Arabic Dark rapid",
+        "English and Arabic Light ordinary"
+      ],
+      "evidence": [
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/light-rapid/run.log",
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/dark-rapid/run.log",
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/light-ordinary/run.log"
+      ],
+      "observed": [
+        "family, academy subscription and Trainer ledgers kept separate",
+        "denied-scope controls retained",
+        "action-specific billing confirmations"
+      ]
+    },
+    "C4": {
+      "status": "passed for tested local synthetic routes",
+      "test": "scripts/working-day/test_trainer_compensation.mjs",
+      "test_sha256": "c2ae9142d034d837546b1bec330a0176d15360cb9ef9ccefba3c77e6ff87131b",
+      "runs": 2,
+      "locales": [
+        "en",
+        "ar"
+      ],
+      "evidence": [
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/c4-trainer-compensation.log"
+      ],
+      "observed": [
+        "verified attendance, effective terms, approval, payout recovery, correction and private statement"
+      ]
+    },
+    "C5": {
+      "status": "passed for two local rendered variants",
+      "test": "scripts/workspace-layout/test_appearance.mjs",
+      "test_sha256": "47d794b1f6b5f7d5f96d5b0c1d581f9aed481040c5a4ec6d24a471741408c188",
+      "cases": [
+        {
+          "locale": "en",
+          "width": 1440,
+          "height": 900,
+          "firstVisit": true,
+          "saved": true,
+          "preHydration": true,
+          "routeNavigation": true,
+          "destinationRendered": true,
+          "noPlanEmptyState": true,
+          "reload": true,
+          "return": true,
+          "textZoom": true,
+          "sessionFence": true
+        },
+        {
+          "locale": "ar",
+          "width": 360,
+          "height": 844,
+          "firstVisit": true,
+          "saved": true,
+          "preHydration": true,
+          "routeNavigation": true,
+          "destinationRendered": true,
+          "noPlanEmptyState": true,
+          "reload": true,
+          "return": true,
+          "textZoom": true,
+          "sessionFence": true
+        }
+      ],
+      "errors": [],
+      "unexpected": [],
+      "evidence": [
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/c5-appearance/account.json",
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/c5-appearance",
+        "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar"
+      ],
+      "observed": [
+        "first visit, save, pre-hydration reload, navigation, destination, expected no-plan empty state, reload, return, text zoom and session fence in English desktop and Arabic phone"
+      ]
+    }
+  },
+  "current_experience_review": {
+    "collection": "design/app-experience-review/captures/collection-result.json",
+    "collection_log": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/experience-collect.log",
+    "groups_required": 22,
+    "groups_passed": 22,
+    "frames": 3445,
+    "transitions": 4075,
+    "source_files": 149,
+    "literals": 18546,
+    "capture_gaps": 0,
+    "static_check": {
+      "status": "passed",
+      "logged": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/experience-static.log",
+      "actual_entry_variants": 12
+    },
+    "review_build": {
+      "status": "passed",
+      "frames": 3445,
+      "transitions": 4075,
+      "capture_gaps": 0,
+      "log": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/experience-build.log"
+    },
+    "review_test": {
+      "status": "passed",
+      "log": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/experience-test.log"
+    },
+    "freshness_check": {
+      "status": "passed",
+      "log": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/experience-build-check.log"
+    },
+    "theme_check": {
+      "status": "passed",
+      "real_component_variants": 86,
+      "log": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/experience-theme.log"
+    }
+  },
+  "scorecards": {
+    "screen_quality": {
+      "status": "not scored",
+      "reason": "Phase 2 expected role × task × state × variant denominator and recorded visual judgments are not yet reconciled; current rendered captures and theme checks are evidence subsets."
+    },
+    "workflow_quality": {
+      "status": "not scored as a whole-app score",
+      "reason": "The principal C1-C5 handovers now pass in one shared synthetic fixture. The full route/action/outcome denominator and case-by-case mapping of all required negative and recovery variants are not reconciled."
+    }
+  },
+  "implementation_blockers": [
+    {
+      "id": "S23",
+      "status": "owner-deferred",
+      "impact": "calendar-wide exception/completion visibility, authority and audit are not authorized; Apex cannot be completed until the Owner decides and the approved behavior is implemented and verified."
+    },
+    {
+      "id": "guardian-training-development-access",
+      "status": "unsupported product path",
+      "impact": "No supported grant/opt-in actor, consent step or audit rule; invitation acceptance alone remains denied."
+    },
+    {
+      "id": "platform-owner-s06-s07-s10-scope",
+      "status": "unresolved route/action/policy mapping",
+      "impact": "The current six-destination commerce slice is verified locally, but the required broader tenant health, tenant metadata/support, jobs and operational audit scope cannot be scored or called complete until route, action, permission, data projection and acceptance mapping are reconciled."
+    }
+  ],
+  "open_cases": [
+    "2: no supported URL contract reaches the optional UUID guard",
+    "16: no supported non-owner inspector state",
+    "548: cold start cannot render an in-app warning when both network and worker are unavailable"
+  ],
+  "unverified": [
+    "hosted signed-in identity and provider return",
+    "physical-device behavior",
+    "uncoached human usability and Owner acceptance",
+    "real payments and external effects",
+    "full original-to-current visual equivalence across all expected variants",
+    "independent review",
+    "whole-app screen and workflow scores; denominator still lacks S06/S07/S10 and other unlinked scope dispositions"
+  ],
+  "boundaries": "All runs used local synthetic fixtures. No live payment, email, production data, deployment, promotion, protected-setting change or external side effect occurred.",
+  "cross_story_continuity": {
+    "status": "principal C1-C5 handovers passed in one shared disposable fixture in three current-source runs; whole-app coverage remains open",
+    "verified_within_one_fixture": "The app created one synthetic academy through Platform admission and Owner setup. A product-created player, its fixture-published session, and its accepted Guardian link were carried through the C1-C5 path. C1 used the same academy for subscription and synthetic prepaid review. C2 checked the same player/session in Trainer and Guardian projections and denied Guardian roster access. C3 recorded the family bill/receipt with separate ledgers. C4 verified the session coverage, Trainer payout and own statement. C5 saved appearance, navigated, reloaded, returned and then selected the same player and Guardian on the Arabic RTL billing page; the posted statement and Owner controls loaded.",
+    "gap": "The program/session and training/development test entitlement use the disposable fixture helper; the latter is added only after an actual 403, because there is no supported product opt-in, actor, consent step or audit rule. This principal chain does not replace the separate negative/recovery suites or reconcile the expected whole-app route/action/state/role denominator. S23 remains Owner-deferred.",
+    "required_reopen": "Keep the expected coverage counts and separate screen/workflow scores open until all Phase 2 cases are classified and linked. Keep Guardian training/development access blocked until a supported product authority and consent rule exists. After the Owner authorizes S23, preserve the decision, implement the exact rule and verify it before Apex handoff."
+  },
+  "connected_chain": {
+    "test": "scripts/working-day/test_cross_ledger_finance.mjs",
+    "test_sha256": "d7898d5c9f14ec44e169d7dd7a7065b8a380d1f0f155e86328495112c2815ca7",
+    "runs": 3,
+    "variants": [
+      "English and Arabic C3 light/rapid",
+      "English and Arabic C3 dark/rapid",
+      "English and Arabic C3 light/ordinary"
+    ],
+    "evidence": [
+      "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/light-rapid/run.log",
+      "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/dark-rapid/run.log",
+      "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/light-ordinary/run.log",
+      "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/shared-c1-c5-records.json",
+      "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/shared-c1-owner-setup-en-1440.png",
+      "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/dark-rapid/shared-c5-ar-billing-rtl-1440-midnight.png"
+    ],
+    "observed": "Each run passed C3 in English and Arabic and then passed the C5 shared-record route. C5 waited for the same synthetic player and Guardian, confirmed billing access and monthly-fee controls, waited for the same posted statement to load, and checked saved dark theme, navigation, reload, return and RTL."
+  },
+  "coverage_inventory": {
+    "status": "structural route and join checks passed; behavioral whole-app denominator and scores remain open",
+    "route_templates": {
+      "current_discovered": 50,
+      "phase2_planned": 50,
+      "unmatched_plan_templates": 0,
+      "other_entries": {
+        "route_handlers": 39,
+        "layouts": 4,
+        "loading_boundaries": 8,
+        "error_boundaries": 1,
+        "global_error_boundaries": 1,
+        "not_found_boundaries": 2
+      },
+      "evidence": "python3 scripts/apex/coverage.py and python3 scripts/design/build_master_plan.py --check"
+    },
+    "signature_crosswalk": {
+      "route_rows": 48,
+      "coverage_labels": {
+        "scoped_visual_preview": 22,
+        "representative_destination": 25,
+        "separate_gallery_candidate": 1
+      },
+      "screen_rows": 68,
+      "implementation_screen_rows": 68,
+      "action_rows": 30,
+      "requirement_rows": 180,
+      "unresolved_canonical_joins": 0,
+      "screens_without_signature_action_ids": [
+        "S06",
+        "S07",
+        "S10",
+        "S11",
+        "S12",
+        "S50"
+      ],
+      "screens_without_signature_action_details": {
+        "S06": "The screen catalog defines Platform overview and tenant health, while Phase 5B assigns the commercial overview to /platform/commerce. The live /platform route is Academy admission. No distinct health projection or action ID exists.",
+        "S07": "Admission details and selected commercial academy billing details exist. The screen catalog also describes tenant usage, metadata and support. No dedicated approved metadata/support projection or action ID exists.",
+        "S10": "Commercial audit history and pagination exist. Broader operational-job status and recovery projection is absent from current app source and has no action ID.",
+        "S11": "Owner workspace; custom product screen not implemented; bounded action and current policy are not selected.",
+        "S12": "Manager workspace; custom product screen not implemented; bounded action and current policy are not selected.",
+        "S50": "Help/operational status; custom product screen not implemented; bounded action and current policy are not selected."
+      }
+    },
+    "historical_control_candidates": {
+      "records": 2030,
+      "single_route_records": 514,
+      "shared_route_records": 1516,
+      "current_pages_without_source_candidate": [
+        "/[locale]/[...unknown]",
+        "/[locale]/workspace/[academy]/commercial",
+        "/[locale]/workspace/[academy]/gallery"
+      ],
+      "dispositions": "The localized unknown path is the planned error/return surface; commercial is the protected legacy redirect; gallery is the separate EX-25 candidate. Candidate matching is source syntax evidence only, not runtime proof.",
+      "historical_source_gap": {
+        "candidate_records": 168,
+        "sources": [
+          "apps/web/src/components/apex-calendar-studio.tsx",
+          "apps/web/src/components/apex-calendar-roster.tsx",
+          "apps/web/src/components/apex-calendar-appearance.tsx"
+        ]
+      }
+    },
+    "score_rule": "Do not compute a percentage from route, screen, candidate or test-row totals. Each expected supported role × task × state × variant and unique action/outcome case still needs a stable disposition and exact evidence mapping.",
+    "next_action": "Decide the route, actor and allowed data for S06/S07/S10 work beyond the verified Phase 5B commercial destinations.",
+    "platform_route_reconciliation": {
+      "evidence": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/platform-current-source-reconciliation.json",
+      "current_test": "PASS on current product fingerprint c30c245e3481bf015db0f7f938d12d3c4f25a04e0f24cbb3bfbff36678a81093; six commercial destinations, EN/AR, desktop/phone, Light/Dark, return/recovery, and denied finance/audit reads.",
+      "test_source_sha256": "9a14efecdc3e48abe153a9a7ab8d6acfcc5d26df3ea4ec42335f93cf5600f909",
+      "screenshots": 85,
+      "open_scope": "The Phase 5B commercial slice is locally verified. The separate Platform Owner operational health, support, tenant metadata, and durable-job projections do not exist in current app source; their route/action and read-capability mapping remains open.",
+      "commercial_workflow": {
+        "result": "PASS",
+        "test": "scripts/working-day/test_platform_commerce.mjs",
+        "test_source_sha256": "67fa93c6979147be350d30cc26ee767504b87127a08916c97bddd6e3b9c9c5c6",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/platform-current-source/commercial-workflow.log",
+        "observed": "Five PASS groups: EN/AR admission/setup through billing and settlement; existing academy through billing; EN/AR prepaid proof/recovery/settlement/archive/private PDF; synthetic demo lifecycle and denial; catalog/version and program-limit refusal."
+      },
+      "screenshot_manifest": "docs/07-handoff/evidence/apex-phase11-commercial-audit-recovery-2026-12-20/platform-destinations/screenshots.sha256",
+      "screenshot_manifest_sha256": "9a23a675c75e204da8954eea9d506a170fe9b6761ad20c88e9eec99af0e1880c",
+      "audit_recovery": {
+        "evidence": "docs/07-handoff/evidence/apex-phase11-commercial-audit-recovery-2026-12-20/receipt.json",
+        "test_source_sha256": "f7f5a2e3eb7ed7c6946e2f6bda77ef9812b7351d9ec3c82effe0cad9ea42e530",
+        "result": "English and Arabic older-page HTTP 503 recovery reused the same cursor and returned the same page identifiers."
+      }
+    },
+    "platform_screen_scope_details": {
+      "S06": "The screen catalog defines Platform tenant health, billing exceptions and jobs. The screen crosswalk says /platform and points to onboarding, but the live /platform route is admission; /platform/commerce supplies commercial portfolio and billing attention. No action ID exists and broader health/jobs are not covered.",
+      "S07": "The screen catalog defines tenant subscription, usage, metadata and support. Admission detail covers invitation/setup and commerce detail covers selected billing/usage; no action ID or complete metadata/support scope is mapped.",
+      "S10": "Commercial audit history exists and current local UI checks open it; the broader operational jobs/audit screen has no action ID or settled current product scope.",
+      "S11": "Owner workspace; custom product screen not implemented; bounded action and current policy are not selected.",
+      "S12": "Manager workspace; custom product screen not implemented; bounded action and current policy are not selected.",
+      "S50": "Help/operational status; custom product screen not implemented; bounded action and current policy are not selected."
+    },
+    "platform_owner_scope_reconciliation": {
+      "current_route": "Phase 5B maps S06-S10 to /[locale]/platform/commerce and explicitly defines the six commercial destinations. Current local UI and workflow checks pass for this slice.",
+      "current_source": "No dedicated service health/usage/support or general durable-job projection was found in apps/web/src. Commercial audit is an existing read-only scoped RPC.",
+      "authority_limit": "The Platform Owner Services contract marks detailed behavior as proposed and requires explicit environment/capability scopes; no provider scope or privileged support action is available to infer.",
+      "remaining": "Keep wider S06/S07/S10 screens open until the route, permitted data, actor and action mapping is settled. Do not add provider reads, tenant-private access or support actions from implication."
+    }
+  },
+  "superseded_candidate_before_audit_recovery": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "e28514d2296df1a97c82722286f907785bf11ae6a98c26f091f8f6489c55578d",
+    "git_state": {
+      "staged": 0,
+      "unstaged": 173,
+      "untracked": 2258
+    },
+    "build": {
+      "receipt": "apps/web/.next/academyos-build-source.json",
+      "node": "v24.14.0",
+      "source_sha256": "a0ff027a3b4ae2af298b5dcd4350a4e17b87c8e808bec95f1c3ac0744310f917",
+      "artifact_sha256": "bc90f212881a9f530b4c466a94c79435f60c6061b6741cb5b2dc72d32018b913"
+    }
+  },
+  "platform_admission_ui_recheck": {
+    "status": "passed in a production React harness using synthetic identity and transport adapters",
+    "test": "scripts/onboarding/test_ui.mjs",
+    "test_sha256": "7d5dfd44cf006976ba8e86f32b5de78f9866f2855d53723563f6496ed5720d3b",
+    "evidence": "docs/07-handoff/evidence/apex-phase11-admission-current-2026-12-20/onboarding-ui.json",
+    "evidence_sha256": "9a6f2e491349c70b09f6a491e03c0baa1a22ae3c8b153de872abc66a66089944",
+    "variants": "24 locale/theme/viewport layouts; English and Arabic, Light and Dark, widths 320, 360, 390, 768, 1280 and 1600 CSS pixels",
+    "observed": "Selected desktop list/detail containers ended within 32px of their contents. Phone layouts had no horizontal overflow. Keyboard selection, detail focus, Back, Escape and initiating-row focus return passed.",
+    "limits": "Test-only synthetic transport and identity adapters. Does not establish hosted identity or API authorization."
+  }
+}

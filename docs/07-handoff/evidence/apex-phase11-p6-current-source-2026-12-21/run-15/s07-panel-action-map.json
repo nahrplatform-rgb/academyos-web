@@ -1,0 +1,55 @@
+{
+  "schema": "apex-platform-owner-s07-action-map-v1",
+  "date": "2026-12-21",
+  "product_sha256": "5a3418ff5adaf115e02a99d7fc46f9d9aec64b4d379052407709b5d8ad06b25d",
+  "screen": "S07",
+  "reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+  "current_route": "/[locale]/platform/commerce?academy=<permitted-academy>&from=<overview-or-academies>#academy-billing",
+  "role": "Platform Owner with active server-checked platform grant",
+  "status": "open",
+  "mappings": [
+    {
+      "original_action": "Agreement",
+      "current_destination": "Selected academy billing > Plan and subscription",
+      "route_state": "view=billing&section=plan#academy-billing",
+      "result": "Supported local route. Run 15 verifies selected academy context, all destination variants and responsive/theme states."
+    },
+    {
+      "original_action": "Usage",
+      "current_destination": "Selected academy billing > Usage and limits",
+      "route_state": "view=billing&section=usage#academy-billing",
+      "result": "Supported local route. Run 15 verifies selected academy state and responsive/theme variants."
+    },
+    {
+      "original_action": "Invoices",
+      "current_destination": "Selected academy billing > Invoices and payments",
+      "route_state": "view=billing&section=billing#academy-billing",
+      "result": "Supported local workflow with due-only manual invoice issue; run 15 tests the rendered control in English and Arabic on separate synthetic academies. Both create exactly one unpaid next-cycle invoice, preserve paid-through and clear the due state. Academy Owner platform-view is refused."
+    },
+    {
+      "original_action": "History",
+      "current_destination": "Selected academy inspector > Commercial history (collapsed disclosure)",
+      "route_state": "?academy=<selected-academy>&from=<overview-or-academies>#academy-billing",
+      "result": "Partial. The existing permission-checked audit read is scoped to the selected academy. Run 15 includes selected academy issue and export-request synthetic events, excludes another academy, denies Academy Owner with 403/no projection, and retries injected 503 without losing academy filter. Current rows show event labels/timestamps, not original contextual actor/title/detail timeline."
+    },
+    {
+      "original_action": "Data",
+      "current_destination": "Selected academy billing > Finance and records > Recent data export requests and retention summary",
+      "route_state": "view=billing&section=finance#commercial-retention",
+      "result": "Partial/read-only addition. Existing owner_export_status returns selected-academy export job status, scopes, requested time and expiry with retention metadata under current role checks. No export artifact, download, lifecycle request/review queue, decision workflow or retention state change was added."
+    },
+    {
+      "original_action": "Prepare renewal invoice",
+      "current_destination": "Selected academy billing > Invoices and payments > Issue next invoice (due only)",
+      "route_state": "view=billing&section=billing#academy-billing; action=prepaid_cycle",
+      "result": "Partial/adapted. Existing manual-prepaid action is available only when the next cycle is due. Rendered English synthetic action creates one unpaid next-cycle invoice, preserves paid-through and clears due condition. Owner role boundary and replay idempotency are covered. Original separate renewal proposal/terms preview remains unmatched; no payment/provider charge."
+    }
+  ],
+  "negative_control": "The fixture creates one queued synthetic data-export request through the existing Academy Owner route for the selected fictional academy only, then verifies the Platform Owner read displays it and another academy has no such request. The audit read excludes the other academy; Academy Owner gets 403/no private projection; injected 503 retry preserves selected academy. No export is generated or downloaded.",
+  "evidence": "docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-15/receipt.json",
+  "limits": [
+    "Local source/rendered and disposable synthetic-fixture evidence only; hosted identity, installed devices, independent review, uncoached human use and Owner acceptance remain separate.",
+    "No new permission, action ID, schema, data projection, retention mutation, export artifact/download or provider behavior was added.",
+    "Full contextual History timeline, data lifecycle request/review decision path, and original renewal proposal/terms preview remain unmatched; S07 stays open."
+  ]
+}

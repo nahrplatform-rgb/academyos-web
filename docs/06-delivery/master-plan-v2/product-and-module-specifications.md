@@ -4,6 +4,8 @@ This is the full-product work specification, not a declaration that all capabili
 
 ## Specification required for every capability
 
+For each capability, use the [first-release priorities](first-release.md) in its existing case. Answer the [simplicity questions](product-outcomes-and-simplicity.md#simplify-before-building) and verify one customer outcome through the real controls. Use the [original Apex design and interaction contract](../../03-design/apex-signature/DESIGN-SYSTEM.md) for additions, including future reports, privacy, inventory and advanced channels.
+
 Each implementation packet must identify the user job and applicable `VAL` outcomes, purpose of mandatory steps/fields/reviews, actor/academy/branch/sport and resource scope; entry/destination/return; exact visible controls and copy in EN/AR; data shape and field policy; current/target/source evidence; permission and entitlement; input validation; expected revision; canonical operation and receipt; audit/side effects; local projection/command coverage; loading/empty/dirty/saving/confirmed/pending/unknown/stale/denied/recovery; affected-view invalidation; request/byte budgets; and specific positive/negative acceptance cases. This is a complete action, not a screenshot or a field list.
 
 Each field needs an owner/entity, stable key, label/help, type/unit, required/optional/conditional rule, default source, constraints, view/edit roles, sensitivity and retention/local coverage, source-of-truth mapping, create/edit/import/read/export behavior, version/conflict behavior, downstream uses and a realistic synthetic example. Distinguish an absent value from zero, false, unknown and not applicable. Do not fabricate personal or commercial values to make a dashboard look complete.

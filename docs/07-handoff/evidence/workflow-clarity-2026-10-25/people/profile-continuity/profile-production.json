@@ -5,17 +5,17 @@
     "rowHeight": 60.5,
     "paddingBlock": "8px",
     "buttonHeight": 44,
-    "firstRowTop": 479,
-    "searchTop": 374
+    "firstRowTop": 373,
+    "searchTop": 266
   },
   "held": {
     "rows": 18,
     "minimumRows": 18,
     "blankMs": 0,
-    "centerScroll": 683,
+    "centerScroll": 577,
     "backDisabled": false
   },
-  "scrollBefore": 683,
+  "scrollBefore": 577,
   "checks": [
     "toolbar menu closes with Escape/outside press and restores keyboard opener",
     "Search and Register share the desktop controls row; 8px desktop rows retain44px targets; EN/AR directory and menus fit320/360/390/768/1440; Charcoal menu restores focus",

@@ -1,0 +1,108 @@
+{
+  "task": "Apex Phase 11.7 S01 local sign-in entry and return check",
+  "recorded_at_utc": "2026-12-21T18:28:31.354504+00:00",
+  "result": "passed_local_screen_subset",
+  "register_status": "open",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "dirty_worktree_preserved": true,
+    "product_sha256": "540392bfb8dc554ef24c9b7d2b9ef8231a7b6196200e9602a8b52bbe56e65167"
+  },
+  "runtime": {
+    "mode": "local production build",
+    "origin": "http://localhost:3100",
+    "node": "v24.14.0",
+    "build_id": "yNAXzNTzpJUjNnYttbkiM",
+    "compiled_source_sha256": "1a5e79e1fe62a489a0eb9f87083bef9f8e7dea7acde893c86b8ad0357bed577f",
+    "compiled_artifact_sha256": "8fa675d01c712eadf67ce2372efa218d926ef66b61bb1bdf9d2de9710f29c417"
+  },
+  "test": {
+    "path": "scripts/apex/test_s01_signin_locale.mjs",
+    "sha256": "0b0a65e733d5b62ca1bedce022cdc6213bb77623ac3e339f845c0fd8cb191122",
+    "output": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/result.json",
+    "status": "passed",
+    "cases": 4,
+    "variants": {
+      "en-desktop-light": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-en-1440-light.png"
+      },
+      "en-desktop-dark": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-en-1440-dark.png"
+      },
+      "en-phone-light": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-en-390-light.png"
+      },
+      "en-phone-dark": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-en-390-dark.png"
+      },
+      "ar-desktop-light": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-ar-1440-light.png"
+      },
+      "ar-desktop-dark": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-ar-1440-dark.png"
+      },
+      "ar-phone-light": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-ar-390-light.png"
+      },
+      "ar-phone-dark": {
+        "status": "passed",
+        "observed": "Actual local provider sign-in screen rendered with locale direction and expected first-step controls; dark text/field contrast >= 4.5:1; no horizontal overflow.",
+        "evidence": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/sign-in-ar-390-dark.png"
+      }
+    },
+    "no_browser_page_errors": true
+  },
+  "request_boundary": {
+    "allowed_get_origins": [
+      "http://localhost:3100",
+      "https://immune-grizzly-7875.clerk.accounts.dev"
+    ],
+    "non_get_requests_blocked": 4,
+    "unapproved_external_get_origins": [],
+    "credentials_entered": false,
+    "forms_submitted": false,
+    "product_or_external_writes": false
+  },
+  "interaction": {
+    "localized_email_label_placeholder_and_continue": true,
+    "sign_up_link_present": true,
+    "phone_sign_up_reachable_after_scroll": true,
+    "return_link_clicked_and_overview_reached": true,
+    "return_paths": [
+      "/en",
+      "/ar"
+    ],
+    "password_step": "not reached; no identity submitted"
+  },
+  "visual_review": {
+    "reference": "Read-only original Apex application.html S01 entry/sign-in definition and static sign-in view. The reference is a preview-only identity field. Current app keeps the brand/hero + provider-card hierarchy and uses the real provider boundary.",
+    "reference_sha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+    "current_captures_self_inspected": [
+      "sign-in-en-1440-dark.png",
+      "sign-in-ar-390-light.png"
+    ],
+    "scope_limit": "Representative local S01 render review only; this does not establish full original-reference equivalence or uncoached human usability."
+  },
+  "capture_manifest": "docs/07-handoff/evidence/apex-phase11-s01-entry-current-2026-12-21/final-local-production/screenshots.sha256",
+  "capture_count": 10,
+  "limitations": [
+    "Provider password/identity step not reached.",
+    "Sign-up, provider failure, hosted identity, physical device, broader security and Owner acceptance remain unverified.",
+    "This result does not close S01 or the full Apex handoff."
+  ]
+}

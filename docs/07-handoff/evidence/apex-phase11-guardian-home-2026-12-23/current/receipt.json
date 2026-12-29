@@ -1,0 +1,81 @@
+{
+  "recordedAtUtc": "2026-12-23T00:53:33Z",
+  "result": "passed",
+  "screen": "S46 Guardian home",
+  "reference": "November 30 Apex Signature local application.html, Guardian home and selected session",
+  "referenceSourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+  "runtime": {
+    "node": "v24.14.0",
+    "browser": "Chromium 156.0.8078.4"
+  },
+  "motion": "no-preference",
+  "candidate": {
+    "kind": "isolated local production Next build",
+    "identity": "fictional synthetic actors",
+    "database": "disposable PostgreSQL fixture"
+  },
+  "viewports": [
+    {
+      "locale": "en",
+      "direction": "ltr",
+      "device": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "themes": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "locale": "ar",
+      "direction": "rtl",
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  ],
+  "connectedChecks": 26,
+  "pageErrors": [],
+  "workflow": [
+    "Guardian Home is scoped to the active linked child; the fixture has one ended session and accurately reports no upcoming published session while retaining recent attendance and published feedback.",
+    "Switching to the linked sibling clears the previous child data; switching back restores the selected child.",
+    "The unselected home has no permanent empty inspector. Selecting a session opens contextual details on desktop; Escape closes and returns focus to the same row.",
+    "On phone, the empty-context toggle is absent; selecting a session opens the focused detail dialog and Escape returns focus to the same row.",
+    "Guardian navigation preserves selected-child context across Calendar, Attendance, Development and Home; sibling/out-of-scope reads are denied and private staff fields stay hidden.",
+    "The connected Trainer Today, assigned 18-player attendance, lost-reply recovery with the original operation, correction/publication and return were rerun after the shared pane change."
+  ],
+  "sourceSha256": {
+    "workflowLog": "510a390decaeef59be0f2541ff1d02cc490a14f187014c216673faa29a5bb46c",
+    "test": "f77d06041ca30c78c7b4a7edfca42141a4350fa77f0f41d7395c0f5609e31c66",
+    "guardianRoute": "81dfcaf82214702ccbd09e7b3e25a9e53e89d69ba8192f189e40a6c184b317ac",
+    "sharedExperienceWorkspace": "a19942fc74797e56c6cec61e7a7a2772ee8557655eeecc421fee7fedd398a394",
+    "sharedStyles": "4fb5f353b8b50e083c92f6a1e7634ae846d3c4a033453f23ceb245da1cd69494"
+  },
+  "screenshots": {
+    "s46-guardian-home-ar-dark-ar.png": "32a1b4c09e1e16b8fd91818c01e324fec63a40c89fec71d581ae1b79eb02ae7a",
+    "s46-guardian-home-ar-light-ar.png": "ac65612617029a5a73367a63ca0e10af22ab868a5eed3b72d23e19f4e5012fc8",
+    "s46-guardian-home-en-dark-en.png": "d16917904d29cc5d8a8212e828d3b4a425d29e37146112843b57d9787b8314db",
+    "s46-guardian-home-en-light-en.png": "ec8b62d72bf75129ab6fad817777f49bec8aa94d194a0572a90b6e5475d2f435",
+    "s46-home-selected-desktop-en.png": "bef83a3c0ad642981a4048877514be651f1d360d04d13a603633cf2ead18730e",
+    "s46-home-selected-phone-ar.png": "b6a06900ec2c3ccf7f5a3133bd1e202049aa90029590e94912504d1fb3516255"
+  },
+  "sharedConsumerScreenshots": {
+    "trainer-home-desktop-ar.png": "8fd468484e2f663ddce03b0f60bd978d8b97cec5d25cc4e8061a6888522404c4",
+    "trainer-home-desktop-en.png": "4d1bc09560af47ce98e9666df15fa2913c14d75a625fddf97c61155a8bf4e5d3"
+  },
+  "artifacts": {
+    "comparison": "docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/comparison.md",
+    "original": "docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/original/receipt.json",
+    "beforeCorrection": "docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/before-empty-inspector/",
+    "currentDirectory": "docs/07-handoff/evidence/apex-phase11-guardian-home-2026-12-23/current/"
+  },
+  "limits": [
+    "Local synthetic route evidence only; hosted identity/session behavior, installed device, human usability and Owner acceptance remain unverified.",
+    "The fixture has one ended event and no authorized payer grant. Upcoming, cancellation, moved event, partial-load and all route/permission variants remain open.",
+    "This is implementer self-review, not independent review."
+  ]
+}

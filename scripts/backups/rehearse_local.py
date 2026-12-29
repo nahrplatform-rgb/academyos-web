@@ -28,7 +28,7 @@ def reviewed_migrations(repo, migration):
     return checked
 
 
-def existing_rows(env, new_player_columns=(), player_private_additions=False):
+def existing_rows(env, new_player_columns=(), player_private_additions=False, billing=False):
     # Disposable restored database only. Return counts/hashes, never row values.
     return json.loads(command(["psql", "-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", """
     create function pg_temp.rehearsal_rows() returns jsonb language plpgsql as $$
@@ -37,7 +37,7 @@ def existing_rows(env, new_player_columns=(), player_private_additions=False):
       for relation in select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace
         where n.nspname='academy' and c.relkind='r' order by c.relname
       loop
-        projection := case when relation.relname='players'
+        projection := case BILLING_COLUMNS when relation.relname='players'
           then '(to_jsonb(t)PLAYER_ADDITIONS)::text'
           when relation.relname='player_private_details'
           then '(to_jsonb(t)PRIVATE_ADDITIONS)::text' else 'to_jsonb(t)::text' end;
@@ -50,14 +50,19 @@ def existing_rows(env, new_player_columns=(), player_private_additions=False):
       return result;
     end $$;
     select pg_temp.rehearsal_rows();
-    """.replace("PLAYER_ADDITIONS", "".join(
+    """.replace("BILLING_COLUMNS", """
+          when relation.relname='billing_entries' then '(to_jsonb(t)-''generation_run'')::text'
+          when relation.relname='player_direct_entries' then '(to_jsonb(t)-''program_subscription'')::text'
+          when relation.relname='billing_catalog_plans' then '(to_jsonb(t)-''program_policy'')::text'
+          when relation.relname='player_subscriptions' then '(to_jsonb(t)-''program_quote''-''program_close''-''pack_cycle'')::text'
+        """ if billing else "").replace("PLAYER_ADDITIONS", "".join(
         f"-''{column}''" for column in ("academy_member_number", "alternate_name", "archived_at")
         if column in new_player_columns)).replace("PRIVATE_ADDITIONS", "".join(
         f"-''{column}''" for column in ("date_of_birth", "primary_phone", "emergency_name", "emergency_phone")
         if player_private_additions))], env))
 
 
-def rehearse(payload, migration=None, preserve_existing_rows=False, player_additions=False):
+def rehearse(payload, migration=None, preserve_existing_rows=False, player_additions=False, *, billing_replay=None):
     manifest = json.loads((payload / "manifest.json").read_text())
     if manifest["project"] != PROJECT:
         raise BackupError("Wrong recovery project")
@@ -119,14 +124,26 @@ def rehearse(payload, migration=None, preserve_existing_rows=False, player_addit
             if adding_lifecycle:
                 new_player_columns.append("archived_at")
             before = existing_rows(env, new_player_columns, adding_lifecycle) if preserve_existing_rows else None
-            if migrations:
+            if billing_replay:
+                billing_replay(env, migrations)
+                command(["psql","-X","-v","ON_ERROR_STOP=1","-c", """
+                  do $$ begin
+                    if exists(select from academy.player_subscriptions where program_quote is not null
+                      or program_close is not null or pack_cycle is distinct from 1)
+                      or exists(select from academy.billing_entries where generation_run is not null)
+                      or exists(select from academy.player_direct_entries where program_subscription is not null)
+                      or exists(select from academy.billing_catalog_plans where program_policy is not null)
+                    then raise exception 'Unexpected billing backfill'; end if;
+                  end $$;
+                """],env)
+            elif migrations:
                 # One transaction for the complete reviewed release. An error
                 # cannot leave an intermediate public function/grant in place.
                 command(["psql", "-X", "-v", "ON_ERROR_STOP=1", "--single-transaction",
                          *[arg for path in migrations for arg in ("-f", str(path))]], env)
             integrity = None
             if before is not None:
-                after = existing_rows(env, new_player_columns, adding_lifecycle)
+                after = existing_rows(env, new_player_columns, adding_lifecycle, billing=billing_replay is not None)
                 if any(after.get(table) != fingerprint for table, fingerprint in before.items()):
                     raise BackupError("Reviewed migration changed existing academy rows")
                 integrity = {"existing_tables_checked": len(before),

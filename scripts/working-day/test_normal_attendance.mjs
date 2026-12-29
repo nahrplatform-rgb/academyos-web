@@ -16,12 +16,12 @@ import {checkPhoneRegister} from './register_geometry.mjs';
 const root=resolve(import.meta.dirname,'../..');
 const output=join(root,'docs/07-handoff/evidence/ex07-normal-attendance');
 const receipt=join(output,'runtime.json');
-const expectedChecks=28;
+const expectedChecks=29;
 const returnCaptures=join(root,'docs/07-handoff/evidence/mp-b01-phone-register');
 const queueCaptures=join(root,'docs/07-handoff/evidence/mp-b01-today-queue');
 const reviewCaptures=join(root,'docs/07-handoff/evidence/mp-b01-owner-reviews');
 const publicationCaptures=join(root,'docs/07-handoff/evidence/mp-b01-publication-entry');
-const sources=['apps/web/src/components/workspace-launch.tsx','apps/web/src/lib/workspace-launch.ts','apps/web/src/lib/workspace-device-slots.ts','apps/web/src/lib/experience-format.ts','apps/web/src/lib/owner-session-navigation.ts',
+const sources=['apps/web/public/brand/academy-mark.svg','apps/web/src/components/workspace-launch.tsx','apps/web/src/lib/workspace-launch.ts','apps/web/src/lib/workspace-device-slots.ts','apps/web/src/lib/experience-format.ts','apps/web/src/lib/owner-session-navigation.ts',
   'scripts/working-day/test_normal_attendance.mjs','scripts/working-day/owner_day_return.mjs','scripts/working-day/owner_queue_return.mjs','scripts/working-day/owner_review_return.mjs','scripts/working-day/owner_publication_return.mjs','scripts/working-day/register_geometry.mjs','scripts/working-day/owner_fixture.mjs','scripts/working-day/owner_db.py',
   'apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx',
   'apps/web/src/app/[locale]/workspace/[academy]/attendance/corrections/page.tsx',
@@ -85,9 +85,40 @@ try{
   await settled();
  }
  await browser();await prepare(a);
+ // A backwards device clock must not expose the prepared roster before online recovery.
+ const clockStart=state.events.length;
+ await page.evaluate(()=>localStorage.setItem('__testClockOffset','-3600000'));
+ await page.reload();
+ await expect(page.locator('main').getByRole('alert')).toContainText('The device clock changed. Verify access online.');
+ await expect(page.locator('.register-roster')).toHaveCount(0);
+ let releaseClock,enterClock;
+ const clockHeld=new Promise(r=>releaseClock=r),clockEntered=new Promise(r=>enterClock=r);
+ await page.route('**/api/register-key',async route=>{
+   assert.equal(route.request().postDataJSON().action,'recover');enterClock();await clockHeld;await route.continue();
+ },{times:1});
+ await button('Recover saved work').click();await clockEntered;
+ await expect(page.locator('.register-roster')).toHaveCount(0);
+ assert.equal(apiAfter(clockStart).filter(r=>r.route==='register-dispatch').length,0);
+ releaseClock();
+ await expect(page.locator('.register-roster li')).toHaveCount(18);
+ await page.evaluate(()=>localStorage.removeItem('__testClockOffset'));
+ // The same fence applies to an open register, preserving unsaved choices.
+ const clockDraft=page.locator('.register-options').first();
+ await clockDraft.getByRole('button',{name:'Present',exact:true}).click();
+ await page.evaluate(()=>{localStorage.setItem('__testClockOffset','-7200000');window.dispatchEvent(new Event('focus'));});
+ await expect(page.locator('main').getByRole('alert')).toContainText('The device clock changed. Verify access online.');
+ await expect(page.locator('.register-roster')).toHaveCount(0);
+ await button('Recover saved work').click();
+ await expect(page.locator('.register-roster li')).toHaveCount(18);
+ await expect(clockDraft.getByRole('button',{name:'Present',exact:true})).toHaveAttribute('aria-pressed','true');
+ await clockDraft.getByRole('button',{name:'Unmarked',exact:true}).click();
+ await page.evaluate(()=>localStorage.removeItem('__testClockOffset'));
+ metrics.clockRollback={maskedBeforeRecovery:true,maskedDuringRecovery:true,maskedOnOpenResume:true,restoredRows:18,dispatches:0};
+
  const sourceHint=`?from=${a.day}&return=calendar`;
  const linkedAttendance=url(a)+'#'+sourceHint.slice(1);
  const calendarPath=`/en/workspace/${a.academy}/calendar`;
+ const calendarReturn=`${calendarPath}?anchor=${a.day}`;
  await page.goto(origin+calendarPath);
  await button('Month').click();
  const calendarSelection=page.locator(`[data-occurrence="${data.program}:${a.day}"][data-state="published"]`).first();
@@ -111,7 +142,7 @@ try{
  const preparedReturn=page.getByRole('link',{name:'Back to calendar',exact:true});
  const linkedDate=`/en/workspace/${a.academy}/programs/${data.program}/${a.day}${sourceHint}`;
  await expect(preparedBack).toHaveAttribute('href',linkedDate);
- await expect(preparedReturn).toHaveAttribute('href',calendarPath);
+ await expect(preparedReturn).toHaveAttribute('href',calendarReturn);
  const firstMark=page.locator('.register-options').first().getByRole('button',{name:'Present',exact:true});
  await firstMark.click();
  await expect(firstMark).toHaveAttribute('aria-pressed','true');
@@ -124,7 +155,7 @@ try{
  await preparedReturn.click();
  await expect(page.getByRole('dialog')).toBeVisible();
  await page.getByRole('dialog').getByRole('button').last().click();
- await page.waitForURL(origin+calendarPath);
+ await page.waitForURL(origin+calendarReturn);
  await expect(page.locator('.calendar-toolbar')).toHaveAttribute('aria-busy','false');
  await expect(button('Month')).toHaveAttribute('aria-pressed','true');
  await expect(calendarSelection).toHaveAttribute('aria-pressed','true');
@@ -149,7 +180,7 @@ try{
  await context.setOffline(false);
  await settled();
  await expect(preparedBack).toHaveAttribute('href',linkedDate);
- await expect(preparedReturn).toHaveAttribute('href',calendarPath);
+ await expect(preparedReturn).toHaveAttribute('href',calendarReturn);
  await preparedBack.click();
  await page.waitForURL(origin+linkedDate);
  await expect(button('Back to calendar')).toBeEnabled();
@@ -235,8 +266,23 @@ try{
  await page.getByRole('dialog').getByRole('button',{name:'Stay',exact:true}).click();
  assert.equal(page.url(),url(a));await expect(first).toHaveAttribute('aria-pressed','true');
  before=state.events.length;fixture.disconnect();await context.setOffline(true);await page.getByLabel('Find a loaded player',{exact:true}).fill('');
+ const preparedFilter=page.locator('.register-filters select'),preparedRows=page.locator('.register-roster li');
+ await preparedFilter.selectOption('unmarked');
+ const second=preparedRows.nth(0);
+ await second.getByRole('button',{name:'Present',exact:true}).click();
+ await expect(preparedFilter).toBeFocused();
+ await preparedFilter.selectOption('selected');
+ await expect(preparedRows).toHaveCount(2);
+ await preparedRows.nth(1).getByRole('button',{name:'Unmarked',exact:true}).click();
+ await expect(preparedFilter).toBeFocused();await preparedFilter.selectOption('all');
  const rows=page.locator('.register-options');await expect(rows).toHaveCount(18);
  for(let i=0;i<18;i++)await rows.nth(i).getByRole('button',{name:i%2?'Absent':'Present',exact:true}).click();
+ await button('Review register').click();
+ await page.keyboard.press('Escape');await expect(button('Review register')).toBeFocused();
+ await expect(page.locator('.register-options [aria-pressed=true]')).toHaveCount(18);
+ await button('Review register').click();await button('Back to editing').click();
+ await expect(button('Review register')).toBeFocused();
+ await expect(page.locator('.register-options [aria-pressed=true]')).toHaveCount(18);
  await button('Review register').click();
  await page.evaluate(()=>{const original=IDBObjectStore.prototype.add;IDBObjectStore.prototype.add=function(value,...args){if(this.name==='originals'){IDBObjectStore.prototype.add=original;this.transaction.abort();throw new Error('fixture_disk_abort');}return original.call(this,value,...args);};});
  await button('Save selected marks').click();
@@ -250,15 +296,17 @@ try{
  await expect(page.getByText('Present · Saved on this device',{exact:true})).toHaveCount(9);
  await expect(page.getByText('Absent · Saved on this device',{exact:true})).toHaveCount(9);
  assert.equal(state.events.length,before);
- const cached=await page.evaluate(async()=>{const result=[];for(const name of await caches.keys()){const cache=await caches.open(name);for(const r of await cache.keys()){const u=new URL(r.url);if(!u.pathname.startsWith('/_next/static/')&&!['/prepared-workspace','/prepared-workspace/cache-pointer'].includes(u.pathname))throw new Error('private_cached_path');if(u.pathname==='/prepared-workspace'){const html=await(await cache.match(r)).text();if(/user_owner|لاعب خيالي|accounts\.dev/.test(html))throw new Error('private_shell');}result.push(u.pathname);}}return result.length;});
- metrics.cachedPublicEntries=cached;
- pass('All 18 selected marks commit locally under one original and only bounded public code is cached');
+ const cached=await page.evaluate(async()=>{const result=[];for(const name of await caches.keys()){const cache=await caches.open(name);for(const r of await cache.keys()){const u=new URL(r.url);if(!u.pathname.startsWith('/_next/static/')&&!['/brand/academy-mark.svg','/prepared-workspace','/prepared-workspace/cache-pointer'].includes(u.pathname))throw new Error('private_cached_path');if(u.pathname==='/prepared-workspace'){const html=await(await cache.match(r)).text();if(/user_owner|لاعب خيالي|accounts\.dev/.test(html))throw new Error('private_shell');}result.push(u.pathname);}}const mark=await caches.match(new URL('/brand/academy-mark.svg',location.origin).href);if(!mark||!mark.headers.get('content-type')?.includes('image/svg+xml')||!/<svg\b/.test(await mark.clone().text()))throw new Error('public_mark_missing_or_invalid');return result;});
+ assert.ok(cached.includes('/brand/academy-mark.svg'));
+ metrics.cachedPublicEntries=cached.length;metrics.cachedAcademyMark=true;
+ pass('All 18 selected marks commit locally under one original; bounded public code and exact SVG are cached');
 
  await context.close();await browser(true,390);before=state.events.length;
  const response=await page.goto(url(a,'ar'));assert.ok(response.fromServiceWorker());
  await expect(page.getByRole('heading',{name:'حضور التدريب',exact:true})).toBeVisible();
  await expect(page.getByText('محفوظ على هذا الجهاز · بانتظار المزامنة',{exact:true})).toBeVisible();
  await expect(page.getByText('١٨ / ١٨ محمّلون من هذا الجهاز',{exact:true})).toBeVisible();
+ await expect.poll(()=>page.locator('img[src="/brand/academy-mark.svg"]').first().evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
  assert.equal(state.events.length,before);metrics.offlineNormalRoute={fullBrowserRestart:true,operatingRequests:0,normalArabicUrl:true};
  const widths=[];
  for(const width of [320,360,390]){
@@ -272,7 +320,7 @@ try{
   await button('الوضع الداكن').click();await page.screenshot({path:join(output,'offline-ar-390-charcoal.png'),fullPage:true});
   await button('الوضع الفاتح').click();
  }
- pass('Actual root public worker reopens the normal Arabic Attendance URL and durable original after full browser restart with zero API calls');
+ pass('Actual root public worker reopens Arabic Attendance, the durable original and exact brand SVG after full browser restart with zero API calls');
 
  const key=`attendance:user_owner:${a.academy}:${a.event}`;
  await page.evaluate(({key,id})=>sessionStorage.setItem(key,id),{key,id:randomUUID()});await page.reload();
@@ -405,6 +453,25 @@ try{
  const scroll=await page.locator('.workspace-center').evaluate(el=>{el.scrollTop=240;return el.scrollTop;});
  await page.getByRole('link',{name:'العربية',exact:true}).click();await page.locator('.register-person button').first().click();await button('السجل والتصحيحات').click();
  await expect(button('تصحيح التسجيل المحفوظ')).toBeVisible();await expect(button('عرض السجل')).toBeVisible();
+ const initialLanguageEnd=state.events.length;
+ // Exercise the actual locale route with a dirty canonical register.
+ const languageDraft=page.locator('.register-options').first().getByRole('button',{name:'حاضر',exact:true});
+ await languageDraft.click();await expect(languageDraft).toHaveAttribute('aria-pressed','true');
+ const languageUrl=page.url(),languageWrites=state.events.filter(e=>e.route==='attendance'&&['mark','register'].includes(e.action)).length;
+ await page.getByRole('link',{name:'English',exact:true}).click();
+ await page.getByRole('dialog').getByRole('button',{name:'البقاء',exact:true}).click();
+ assert.equal(page.url(),languageUrl);await expect(languageDraft).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('link',{name:'English',exact:true}).click();
+ await page.getByRole('dialog').getByRole('button',{name:'تجاهل ومغادرة',exact:true}).click();
+ await expect.poll(()=>new URL(page.url()).pathname.startsWith('/en/workspace/')).toBe(true);
+ await expect.poll(()=>{const u=new URL(page.url());u.pathname=u.pathname.replace(/^\/en\//,'/ar/');return u.href;}).toBe(languageUrl);
+ await expect(button('Review register')).toBeDisabled();
+ await page.getByRole('link',{name:'العربية',exact:true}).click();
+ await expect(page).toHaveURL(languageUrl);
+ await expect(page.locator('.register-savebar button')).toBeDisabled();
+ assert.equal(state.events.filter(e=>e.route==='attendance'&&['mark','register'].includes(e.action)).length,languageWrites);
+ await page.locator('.register-person button').first().click();await button('السجل والتصحيحات').click();
+ pass('Canonical Arabic and English language navigation retains on Stay and discards only after confirmation without a write');
  const selectedName=await page.locator('.register-person button[aria-pressed=true]').innerText();
  const onlineQuery=page.getByLabel('البحث في اللاعبين المحمّلين',{exact:true});
  await onlineQuery.fill(' ');
@@ -464,8 +531,9 @@ try{
  await button('العودة إلى الحضور').click();await expect(page.getByText('١٨ / ١٨ محمّلون من هذا الجهاز',{exact:true})).toBeVisible();
  await expect(page.getByLabel('البحث في اللاعبين المحمّلين',{exact:true})).toHaveValue('');
  await expect(page.locator('.register-person button').first()).toHaveAttribute('aria-pressed','true');
+ await expect(button('السجل والتصحيحات')).toBeFocused();
  await page.getByRole('link',{name:'English',exact:true}).click();await settled();
- assert.equal(state.events.slice(before,resumeStart).filter(r=>r.route==='attendance'&&r.action==='roster').length,1);
+ assert.equal(state.events.slice(before,initialLanguageEnd).filter(r=>r.route==='attendance'&&r.action==='roster').length,1);
  assert.equal(apiAfter(localReturnStart).filter(r=>r.route==='attendance'&&r.action==='roster').length,0);
  assert.equal(apiAfter(localReturnStart).filter(r=>r.route==='register-key').length,0);
  pass('Saved-mark history/correction handoff uses the existing current online task and returns to the same prepared register');

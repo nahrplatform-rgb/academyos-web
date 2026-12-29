@@ -1,0 +1,60 @@
+{
+  "status": "open",
+  "phase": "11.7",
+  "screen": "S36",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "5a1ad7ca18c740ebf843f962db3bf43612ad24893bc5729593417f746499349e"
+  },
+  "environment": {
+    "node": "v24.14.0",
+    "app": "local Next/API routes",
+    "database": "disposable PostgreSQL 17",
+    "identities": "synthetic Owner, payer, outsider",
+    "viewport_in_test": "1440px desktop"
+  },
+  "checks": [
+    "EN/AR effective fee assignments, partial-period proration, preview dates and invoice generation",
+    "Duplicate invoice refusal and current persisted statement rows",
+    "Manual receipt allocation, lost response after commit, reload and original-operation recovery without duplicate",
+    "Due/unapplied/net totals, credit, allocation reversal, audit rows and CSV export",
+    "Payer access, sibling/foreign academy denial, grant removal, private details and return"
+  ],
+  "rendered_evidence": {
+    "source": "Current 11.7 shared review capture pack and C1-C5 current billing captures for unchanged billing components",
+    "files": [
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/light-rapid/owner-billing-en-1440-light.png",
+        "sha256": "24056a2cbf63e6815bccbb005f9fdca58461d572a2637e45edb85b167e3fd998"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/light-rapid/owner-billing-ar-390-light.png",
+        "sha256": "cfb2e54734f18f5b980c5eb48dfb24bd1c4801401c5a8a7a2aed711bdbfc18e2"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/dark-rapid/owner-billing-en-1440-dark.png",
+        "sha256": "910e0e798940c7f761a9343558fe87a394158dc909ea42f59a1d3065f78d8964"
+      },
+      {
+        "path": "docs/07-handoff/evidence/apex-phase11-integrated-current-2026-12-20/shared-records-en-ar/dark-rapid/owner-billing-ar-390-dark.png",
+        "sha256": "3a7675fe9ac1558cbff302d2f96de76b05965ba2f44d14a9182e522d4da130bf"
+      }
+    ]
+  },
+  "source_hashes": {
+    "scripts/working-day/test_family_billing_day.mjs": "12f6626bcb1e24d5b423582e096db3b4d62f9f68bb2d9f9ee63be81d836adbad",
+    "apps/web/src/components/billing-workspace.tsx": "695def4cdeb79db4c2d2090defbd348b771f7b405cd15af909ce9894dc653296",
+    "apps/web/src/app/api/billing/route.ts": "a3e00f0af206ee2510144e61f416359986357d93e62c13efa81e8e82930f2373"
+  },
+  "test_log": {
+    "path": "docs/07-handoff/evidence/apex-phase11-s36-family-billing-2026-12-21/connected.log",
+    "sha256": "c65539c8456cc88de6ad8cfb7cab6649354680391c7e1f60175feff2997d7b07"
+  },
+  "limitations": [
+    "The owning route suite used 1440px desktop only; phone, themes and Arabic RTL rendered evidence is separate capture evidence, not this workflow run.",
+    "No hosted identity, physical-device, human usability or Owner acceptance.",
+    "Row remains open."
+  ]
+}

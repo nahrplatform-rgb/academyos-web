@@ -1,0 +1,51 @@
+{
+  "recordedAtUtc": "2026-12-22T21:56:14.591Z",
+  "result": "passed",
+  "reference": "November 30 Apex Signature local application.html",
+  "sourcePath": "design/apex-reference/local-pack/nov30/apex-complete/application.html",
+  "sourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+  "browser": "156.0.8078.4",
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "sessionCount": 29,
+    "preference": {
+      "locale": "EN",
+      "motion": "no-preference",
+      "active": "calendar"
+    },
+    "task": "Scheduling → open first published session → return to weekly briefing"
+  },
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "preference": {
+      "locale": "RTL",
+      "motion": "no-preference",
+      "active": "calendar"
+    },
+    "task": "RTL Scheduling → open session → return to weekly briefing"
+  },
+  "screenshots": [
+    "calendar-en-desktop-unselected.png",
+    "calendar-en-desktop-selected.png",
+    "calendar-ar-390-unselected.png",
+    "calendar-ar-390-selected.png"
+  ],
+  "screenshotSha256": {
+    "calendar-en-desktop-unselected.png": "08fe3371072b5b7dc223e32d59f00ff05c508f19c82c576555ca4e652f5837ac",
+    "calendar-en-desktop-selected.png": "c30d9bf872bb340df1c44319b6190b0f5adeb91300607915917601a2af2affa8",
+    "calendar-ar-390-unselected.png": "0c32b771351b01c11f02965d5b21c9acef183c9abfbf375119d6ed289d60bd33",
+    "calendar-ar-390-selected.png": "2289b8c5bc276905d71a0d4f405623ae4ac00d062ab332edf2cad57bea5c7484"
+  },
+  "pageErrors": [],
+  "limits": [
+    "Reference prototype data only; not current product data, permissions, route or persistence evidence.",
+    "The reference has no Arabic content variant; RTL capture verifies mirrored navigation and layout only.",
+    "Local file fixture, no external requests or real-world effects."
+  ]
+}

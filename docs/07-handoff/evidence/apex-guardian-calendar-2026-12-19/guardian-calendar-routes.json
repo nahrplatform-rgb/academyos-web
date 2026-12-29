@@ -1,0 +1,306 @@
+{
+  "status": "passed",
+  "runtime": "v24.14.0",
+  "inputs": {
+    "scripts/navigation/test_next.mjs": "059bf873ddb64acc33179ff324077a088062459f7b7625b35e7810552650bd50",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/page.tsx": "6a8431b732699b1b48a82f35808f59ab679fb908fa712d5e3ffd20f65c32c6d8",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/home/page.tsx": "81dfcaf82214702ccbd09e7b3e25a9e53e89d69ba8192f189e40a6c184b317ac",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/calendar/page.tsx": "a5ed84737703b64436697070a776508316155f210503ea940eb28ac3c9c6654b",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/training/page.tsx": "37e6c1b42656fe26f850a9549e751f1d395aea116b5f6cef21c5168722ffa13b",
+    "apps/web/src/app/[locale]/workspace/[academy]/guardian/development/page.tsx": "a85462d0cf1ef491fd1f2ed2135cca0dc12a2238c4424ed4116fdcd2816f88a7",
+    "apps/web/src/components/guardian-workspace.tsx": "743c034d5b1c3a9e819fbce6e8db77957bdbf3354b353b1b183acd1fdeb9b5ba",
+    "apps/web/src/components/experience-workspace.tsx": "f4c9dbe0bb0ce3fa1d2eede8b64ef6f8820d74fa6a9df6f3c6cfeaa07f71ff78",
+    "apps/web/src/components/guardian-training-workspace.tsx": "4f4816b96d4446295a70fc744bfcc9c99d324d7ab2b3dc9e7d07cfb310445b85",
+    "apps/web/src/components/development-workspace.tsx": "64e072ea8a584b743431471f43477daf8f52aaa8a4f614e8efbd6db8b176a265",
+    "scripts/navigation/apex_day.mjs": "5bb82fd8b27ccd319da3c77fb76e3e394bc1d0a1ccbc58f9c94de9d5bad4fc4f",
+    "apps/web/src/components/schedule-briefing.tsx": "7db6d9528a0cc7b1f8844b5ffcf5859de3f159be6c8ca87b1c28dacab10e0373",
+    "apps/web/src/components/schedule-clock.tsx": "137b56b9cf0213bd8ab712fb2dc567230b9fdea6df7145c896797a6ac3bd04a9",
+    "apps/web/src/components/schedule-views.tsx": "df3e1f1f6911d2d9db57bf9b5fc2ca4027b63c4b41fba3b234fcc429235fea9f",
+    "apps/web/src/components/workspace-panes.tsx": "a4965013c0424a203140cf031db7605658a25df837b4e56b3523aa41872e221f",
+    "apps/web/src/app/globals.css": "32b0580642d07ae6892a6cfac5e85b1a11b76c6e2d0406dccdd7c06a337dc8b1",
+    "scripts/navigation/apex_shell.mjs": "249ba63a76c234a45c4f3e9b17982eb03ffc31423c630d3fcf5313131348f65f",
+    "apps/web/src/components/apex/apex-command-search.tsx": "398300a4765719ec651b421d95ebebc8ec41fab224c83b026b1ea4a465830d19",
+    "apps/web/src/components/apex/apex-tabs.tsx": "d1815a984bbdced7b3f3dba13a75e35a2eb443f9bfa447580fcee67b4bd851ef",
+    "apps/web/src/components/workspace-shell-context.tsx": "30320a672a6353a58cbf7004e117320c384827e5cdd1d6d1b47c6111ff505737",
+    "scripts/navigation/owner_entry.mjs": "8cf2a6ae0a01fbc6089910fdb82db771eb332f16f1eb7afe10e51677e1ded430",
+    "scripts/navigation/setup_shortcuts.mjs": "49bc0086a3157d200750ce19f44624841011d573790ba69db595b737fe6fb6d2",
+    "apps/web/src/app/[locale]/workspace/[academy]/page.tsx": "e7b8f45570ae8f1e23410041927f906d30a943e75f9637f456020abe9e02c3e8",
+    "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "cdbf69a94274e952f661764af7f68b14db01a8e84f58058e95e2a41da169a501",
+    "apps/web/src/components/people-workspace.tsx": "c04884978c75e7dfc303cffab41651de0532e70603eb14e374c1e44c6d92a63f",
+    "apps/web/src/lib/config.ts": "549cb8148482222f7ffd637ea5c8c39f9370142929f7081361c368a9988a5153",
+    "apps/web/src/app/[locale]/workspace/page.tsx": "b1bad70ffdd122337bc36ba9b71b43215387b08c0477c3ae01f0168684799bcd",
+    "apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx": "327e6f24cb9e326e805bbba9ea32d6b24573b913f11c2147c5be9235dd0c2d5b",
+    "apps/web/src/components/onboarding-workspace.tsx": "a3081dc9bb5545dfe7cde01cb0a2e6dd2fe03b4825de632820817606b121f128",
+    "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
+    "apps/web/src/components/workspace-layout.tsx": "038c629443d35a2bbcf1c539265d58b819b3f11c8bdd0e7dc11dce61642cb6b7",
+    "apps/web/src/components/workspace-runtime.tsx": "c36ee635dfd80e8f23e91a94d4473d7acd9a43271e1db02989351c4edfee8411",
+    "apps/web/src/lib/workspace-read-owner.ts": "b22866fe577facce56dd0fc3c623b3edcfa060323643b66517ab105cb313a25a",
+    "apps/web/src/app/[locale]/workspace/[academy]/layout.tsx": "2015fb47c2ad162f04bc791f638e96b789fd524275c26b5a7384083e75bf6ab7",
+    "apps/web/src/app/layout.tsx": "173dd5e7439877f9d2e4a0051586c14d47c903859357fcc7dea8a6040f7563cc",
+    "apps/web/src/components/date-planning-workspace.tsx": "d4b01d331ab720f56b9907cabc56e8bd0a011556bc0ac71836c23468080a2cc2",
+    "apps/web/src/lib/visible-resume.ts": "8a0fcda8dd942b711afa06609be860cdb33ab6ed15edd0636f292a6814ca8e2d",
+    "apps/web/src/components/program-workspace.tsx": "46f36c07434bcbbbfeb06d1a65ce7845c0053cb0b0da444b0d84153e9d3626cd",
+    "apps/web/src/components/program-planning-workspace.tsx": "92f075621acaec5c78808a67d8701d16448baf7a1fc038af5597551044f28796"
+  },
+  "viewports": [
+    1440,
+    390
+  ],
+  "locales": [
+    "en",
+    "ar"
+  ],
+  "selectedLink": "00000000-0000-4000-8000-000000000002",
+  "selectedEvent": "00000000-0000-4000-8000-000000000003",
+  "invalidCalendarLinkStatus": 404,
+  "invalidTrainingLinkEventStatus": 404,
+  "orphanTrainingEventStatus": 404,
+  "calls": [
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links"
+    },
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links",
+      "after": null
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_home",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_calendar",
+      "cursor": null,
+      "from": "2026-11-01",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "to": "2026-11-07"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "links",
+      "after": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "schedule",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "from": "2026-11-01",
+      "after_at": null,
+      "after_event": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "detail",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "event": "00000000-0000-4000-8000-000000000003",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_list",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_detail",
+      "assessment": "00000000-0000-4000-8000-000000000003",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links"
+    },
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links",
+      "after": null
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_home",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_calendar",
+      "cursor": null,
+      "from": "2026-11-01",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "to": "2026-11-07"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "links",
+      "after": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "schedule",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "from": "2026-11-01",
+      "after_at": null,
+      "after_event": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "detail",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "event": "00000000-0000-4000-8000-000000000003",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_list",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_detail",
+      "assessment": "00000000-0000-4000-8000-000000000003",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links"
+    },
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links",
+      "after": null
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_home",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_calendar",
+      "cursor": null,
+      "from": "2026-11-01",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "to": "2026-11-07"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "links",
+      "after": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "schedule",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "from": "2026-11-01",
+      "after_at": null,
+      "after_event": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "detail",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "event": "00000000-0000-4000-8000-000000000003",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_list",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_detail",
+      "assessment": "00000000-0000-4000-8000-000000000003",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links"
+    },
+    {
+      "endpoint": "guardians",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "links",
+      "after": null
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_home",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "experience",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "guardian_calendar",
+      "cursor": null,
+      "from": "2026-11-01",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "to": "2026-11-07"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "links",
+      "after": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "schedule",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "from": "2026-11-01",
+      "after_at": null,
+      "after_event": null,
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "guardian-training",
+      "action": "detail",
+      "link": "00000000-0000-4000-8000-000000000002",
+      "event": "00000000-0000-4000-8000-000000000003",
+      "academy": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_list",
+      "link": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "endpoint": "development",
+      "academy": "00000000-0000-4000-8000-000000000001",
+      "action": "family_detail",
+      "assessment": "00000000-0000-4000-8000-000000000003",
+      "link": "00000000-0000-4000-8000-000000000002"
+    }
+  ],
+  "errors": [],
+  "scope": "actual Next route entry points and product components with synthetic identity and read-only fictional APIs; not hosted authorization or provider evidence"
+}

@@ -11,7 +11,7 @@ export async function checkOwnerEntry(browser, origin, context, session) {
     const ar = locale === 'ar', chooser = `/${locale}/workspace`, today = `${chooser}/${academy}/home`;
     const w = (en, arabic) => ar ? arabic : en;
     const noMembership = w('No active academy membership.', 'لا توجد عضوية أكاديمية نشطة.');
-    const lookupGuidance = w('We couldn’t check your workspaces. Try again.', 'تعذر التحقق من مساحات عملك. حاول مرة أخرى.');
+    const lookupGuidance = w('We couldn’t verify current workspace access. Saved choices are hidden until access can be checked.', 'تعذر التحقق من صلاحية مساحات العمل الحالية. أُخفيت الخيارات المحفوظة حتى يمكن التحقق من الصلاحية.');
     for (const scenario of ['permitted', 'no-membership', 'platform-only', 'unavailable', 'interrupted', 'denied']) {
       const page = await browser.newPage({viewport: {width: 1440, height: 1000}});
       const calls = [], documents = [], prefetches = [], errors = [];
@@ -47,14 +47,16 @@ export async function checkOwnerEntry(browser, origin, context, session) {
       try {
         const firstRead = page.waitForRequest('**/api/onboarding');
         await Promise.all([page.goto(origin + chooser), firstRead]);
-        await expect(heading).toBeVisible();
-        await expect(main.getByRole('button', {name: w('Checking…', 'جارٍ التحقق…')})).toBeDisabled();
+        await expect(main.getByLabel(w('Loading workspace…', 'جارٍ تحميل مساحة العمل…')).and(main.locator('[aria-busy="true"]'))).toBeVisible();
+        await expect(main.getByRole('button', {name: /Refresh view|تحديث العرض/})).toHaveCount(0);
         await expect(open).toHaveCount(0);
         await expect(empty).toHaveCount(0);
         hold.resolve();
+        await expect(heading).toBeVisible();
         if (scenario === 'permitted') {
           await expect(open).toHaveAttribute('href', today);
-          await expect(open.locator('..')).toContainText(`${academyName} · ${w('Academy Owner', 'مالك الأكاديمية')}`);
+          await expect(open.locator('..').locator('strong')).toHaveText(academyName);
+          await expect(open.locator('..').locator('.apex-role-badge')).toHaveText(w('Academy Owner', 'مالك الأكاديمية'));
           await open.hover();
           await page.waitForLoadState('networkidle');
           assert.deepEqual(calls.map(call => call.action), ['context']);
@@ -105,14 +107,14 @@ export async function checkOwnerEntry(browser, origin, context, session) {
             await expect(retry).toBeFocused();
             await page.keyboard.press('Enter');
             await expect(main.getByRole('button', {name: w('Checking…', 'جارٍ التحقق…')})).toBeDisabled();
-            const stayedFocused = await page.evaluate(() => document.activeElement?.matches('main .read-toolbar button[aria-disabled="true"]') ?? false);
+            const stayedFocused = await page.evaluate(() => document.activeElement?.matches('main .apex-workspace-context-retry button[aria-disabled="true"]') ?? false);
             note(stayedFocused, 'Retry loses keyboard focus during the read');
             await page.keyboard.press('Enter');
             await expect(open).toHaveCount(0);
             retryHold.resolve();
             await expect(open).toBeVisible();
             await expect(alert).toHaveCount(0);
-            evidence.focusRetained = stayedFocused && await page.evaluate(() => document.activeElement?.matches('main .read-toolbar button') ?? false);
+            evidence.focusRetained = stayedFocused && await page.evaluate(() => document.activeElement?.matches('main .apex-workspace-entry-refresh, main .apex-workspace-choice-action, main h1') ?? false);
             note(!stayedFocused || evidence.focusRetained, 'Retry loses keyboard focus when the read succeeds');
             assert.deepEqual(calls.map(call => call.action), ['context','context']);
           }

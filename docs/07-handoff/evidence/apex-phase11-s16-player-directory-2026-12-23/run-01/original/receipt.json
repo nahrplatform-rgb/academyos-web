@@ -1,0 +1,76 @@
+{
+  "recordedAtUtc": "2026-12-23T04:00:59.602Z",
+  "result": "observed",
+  "reference": "November 30 Apex Signature local application.html",
+  "sourcePath": "design/apex-reference/local-pack/nov30/apex-complete/application.html",
+  "sourceSha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+  "browser": "156.0.8078.4",
+  "motion": "no-preference",
+  "locale": "English",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "screen": "S16",
+  "state": {
+    "snapshot": {
+      "role": "Owner",
+      "active": "players",
+      "tabs": [
+        "home",
+        "players"
+      ],
+      "context": {
+        "date": "2026-11-28",
+        "period": "Week",
+        "group": "Sessions",
+        "monthMode": "Schedule",
+        "zoom": 1,
+        "branch": "All branches",
+        "trainer": "All trainers",
+        "exceptions": false,
+        "search": "",
+        "filter": "All",
+        "panel": false,
+        "stack": [],
+        "forward": [],
+        "pin": false,
+        "width": 340,
+        "scroll": 0,
+        "selected": null,
+        "briefTab": "Overview"
+      },
+      "sessions": 112,
+      "photos": 2
+    },
+    "title": "Players",
+    "rows": [
+      {
+        "text": "AN\nAdam Nasser\nP1 · Age 10\n\tU12 Football\t\n96%\n\t\n1,200 EGP",
+        "act": "root:player:P1"
+      },
+      {
+        "text": "YH\nYassin Hassan\nP2 · Age 11\n\tU16 Elite\t\n87%\n\t—",
+        "act": "root:player:P2"
+      },
+      {
+        "text": "OA\nOmar Ashraf\nP3 · Age 12\n\tAthletics\t\n100%\n\t—",
+        "act": "root:player:P3"
+      }
+    ],
+    "text": "✳\nacademyos\nN\nNorthfield\nOwner workspace\nWORKSPACE\nToday\nScheduling\nPlayers\nTrainers\nPrograms\nIntelligence\nOperations\nAttendance\nDevelopment\nBUSINESS & SERVICE\nFinance\nGallery\nSupport\n1\nDesign system\nExperience atlas\nPreferences\nCollapse navigation\nDO\nSynthetic preview\nToday\nPlayers\nFind anything\n⌘ K\nOW\nPEOPLE & RELATIONSHIPS\nPlayers\n\n16 synthetic records · select a record to explore\n\nOpen schedule\nACTIVE PLAYERS\n16\nPROGRAMS\n6\nAVG. ATTENDANCE\n90%\nAll\nU12 Football\nU16 Elite\nAthletics\nTechnical Skills\nU10 Foundations\nStrength & Mobility\n16 records\nSort name\nNAME\tPROGRAM\tATTENDANCE\tBALANCE\n\nAN\nAdam Nasser\nP1 · Age 10\n\tU12 Football\t\n96%\n\t\n1,200 EGP\n\nYH\nYassin Hassan\nP2 · Age 11\n\tU16 Elite\t\n87%\n\t—\n\nOA\nOmar Ashraf\nP3 · Age 12\n\tAthletics\t\n100%\n\t—\n\nLA\nLaila Ahmed\nP4 · Age 13\n\tTechnical Skills\t\n93%\n\t—\n\nMS\nMalek Samir\nP5 · Age 14\n\tU10 Foundations\t\n78%\n\t\n1,200 EGP\n\nNK\nNour Khaled\nP6 · Age 15\n\tStrength & Mobility\t\n90%\n\t\n600 EGP\n\nAM\nAli Mostafa\nP7 · Age 16\n\tU12 Football\t\n95%\n\t—\n\nFA\nFarida Adel\nP8 · Age 10\n\tU16 Elite\t\n83%\n\t—\n\nZA\nZiad Amr\nP9 · Age 11\n\tAthletics\t\n96%\n\t\n1,200 EGP\n\nMT\nMaya Tarek\nP10 · Age 12\n\tTechnical Skills\t\n87%\n\t—\n\nHK\nHassan Karim\nP11 · Age 13\n\tU10 Foundations\t\n100%\n\t\n600 EGP\n\nSO\nSalma Omar\nP12 · Age 14\n\tStrength & Mobility\t\n93%\n\t—\n\nYH\nYoussef Hany\nP13 · Age 15\n\tU12 Football\t\n78%\n\t\n1,200 EGP\n\nLM\nLina Mahmoud\nP14 · Age 16\n\tU16 Elite\t\n90%\n\t—\n\nSS\nSeif Sherif\nP15 · Age 10\n\tAthletics\t\n95%\n\t—\n\nJA\nJana Ali\nP16 · Age 11\n\tTechnical Skills\t\n83%\n\t\n600 EGP"
+  },
+  "screenshots": [
+    "s16-directory-en-1440.png",
+    "s16-selected-profile-en-1440.png"
+  ],
+  "screenshotSha256": {
+    "s16-directory-en-1440.png": "0a3808684daaa259e351d334c9ec77e374b736173f4d860b1d9d77865417e692",
+    "s16-selected-profile-en-1440.png": "6c811b2af930c38587b35599c629897c498943a7bcc3ff48731ec9ea9659f7c9"
+  },
+  "pageErrors": [],
+  "limits": [
+    "Prototype design/interaction evidence only. Sample rows and values do not authorize current product data or permissions.",
+    "External network requests blocked. No product writes or external effects."
+  ]
+}

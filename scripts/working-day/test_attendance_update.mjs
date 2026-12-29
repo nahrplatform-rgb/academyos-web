@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {once} from 'node:events';
-import {cp,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises';
 import {createServer,request} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -37,7 +37,7 @@ const refusedWrite=process.argv.includes('--refused-write');
 const accountChange=process.argv.includes('--account-change');
 const signOut=process.argv.includes('--sign-out');
 const thirtyDayRetention=process.argv.includes('--thirty-day-retention');
-const locale=(refusedWrite||accountChange||signOut||thirtyDayRetention)&&process.argv.includes('--arabic')?'ar':'en';
+const locale=process.argv.includes('--arabic')?'ar':'en';
 const language=(en,ar)=>locale==='ar'?ar:en;
 const pendingLabel=language('Saved on this device · Awaiting sync','محفوظ على هذا الجهاز · بانتظار المزامنة');
 const syncedLabel=language('Synced · Server recorded the register.','تمت المزامنة · سجّل الخادم الحضور.');
@@ -46,6 +46,7 @@ const startsOnB=preparedWorkspace||abortUpgrade||refusedWrite||accountChange||si
 assert.ok([loseReply,unsaved,interruptAssets,rollback,unsupportedStore,abortUpgrade,refusedWrite,accountChange,signOut,thirtyDayRetention].filter(Boolean).length<=1,
   'Choose one Attendance update scenario at a time');
 const temp=await mkdtemp(join(tmpdir(),'academyos-attendance-update-'));
+const evidenceDir=process.env.APEX_UPDATE_EVIDENCE_DIR;
 const aDir=join(temp,'a'),bDir=join(temp,'b');
 const next=join(root,'node_modules/next/dist/bin/next');
 const workerPath='/prepared-workspace-worker.js';
@@ -195,8 +196,10 @@ const cacheState=()=>page.evaluate(async({cachePrefix,index,pointer,shellPath})=
   const ref=await (await (await caches.open(index)).match(pointer)).json();
   const get=async name=>name?await (await (await caches.open(name)).match(shellPath)).text():null;
   const active=await get(ref.current),previous=await get(ref.previous);
+  const currentCache=ref.current?await caches.open(ref.current):null;
+  const mark=currentCache?await currentCache.match(new URL('/brand/academy-mark.svg',location.origin).href):null;
   const generations=(await caches.keys()).filter(name=>name.startsWith(cachePrefix)&&name!==index).sort();
-  return {...ref,generations,isB:active.includes('data-fixture-release="b"'),previousIsB:previous?.includes('data-fixture-release="b"')??null};
+  return {...ref,generations,isB:active.includes('data-fixture-release="b"'),previousIsB:previous?.includes('data-fixture-release="b"')??null,markAvailable:!!mark};
 },{cachePrefix,index,pointer,shellPath});
 
 async function prepareUpdate(builds,firstCache,{activate=true,expected='ready'}={}){
@@ -258,6 +261,7 @@ async function prepareUpdate(builds,firstCache,{activate=true,expected='ready'}=
       return secondCache;
     }
     assert.equal(secondCache.isB,true);
+    assert.equal(secondCache.markAvailable,true,'new public cache must retain the exact Academy mark asset');
     assert.notEqual(secondCache.revision,firstCache.revision);
     assert.equal(secondCache.previous,firstCache.current);
     assert.equal(secondCache.previousIsB,false);
@@ -563,6 +567,9 @@ async function checkRollback({builds,firstCache,scope,url,assertOffline,rows,cou
 }
 
 async function reconnectOriginal({scope,row,counts,one,earlierWires,expectedMarks=['present']}){
+  await expect(page.locator('.apex-toast-region')).toHaveCount(1);
+  await expect(page.locator('.apex-toast-region')).toHaveAttribute('dir',locale==='ar'?'rtl':'ltr');
+  await expect(page.locator('html')).toHaveAttribute('data-theme',process.argv.includes('--dark')?'dark':'light');
   const coldDocument=await page.evaluate(()=>performance.timeOrigin);
   fixture.state.sessionValid=false;
   const reconnectStart=fixture.state.events.length;
@@ -588,7 +595,19 @@ async function reconnectOriginal({scope,row,counts,one,earlierWires,expectedMark
     await expect(page.getByText(syncedLabel,{exact:true})).toBeVisible({timeout:25000});
   }catch(error){
     const afterReconnect=await page.evaluate(()=>({online:navigator.onLine,visibility:document.visibilityState}));
-    console.error(JSON.stringify({beforeReconnect,afterReconnect,requestFailures,
+    const visibleFeedback=await page.evaluate(()=>({
+      route:location.pathname,
+      toastRegions:Array.from(document.querySelectorAll('.apex-toast-region'),node=>({
+        childCount:node.childElementCount,
+        visible:node.getClientRects().length>0,
+        text:node.innerText,
+      })),
+      statuses:Array.from(document.querySelectorAll('[role="status"]'),node=>node.innerText),
+      alerts:Array.from(document.querySelectorAll('[role="alert"]'),node=>node.innerText),
+      registerRows:document.querySelectorAll('.register-roster li').length,
+      presentMarks:document.querySelectorAll('.register-roster .attendance-status.present').length,
+    }));
+    console.error(JSON.stringify({beforeReconnect,afterReconnect,visibleFeedback,requestFailures,
       reconnectCalls:fixture.state.events.slice(reconnectStart).map(({route,status})=>({route,status})),
       dispatches:fixture.state.dispatchBodies.length}));
     throw error;
@@ -614,6 +633,15 @@ async function reconnectOriginal({scope,row,counts,one,earlierWires,expectedMark
     }
   };
   await assertSavedMarks();
+  await expect(page.locator('.register-roster .attendance-status.present'))
+    .toContainText(language('Present','حاضر'));
+  if(evidenceDir){
+    await mkdir(evidenceDir,{recursive:true});
+    const theme=await page.locator('html').getAttribute('data-theme')??'unknown';
+    const scenario=refusedWrite?'refused-write':loseReply?'lost-reply':'worker-update';
+    const suffix=[scenario,locale,process.argv.includes('--phone')?'phone':'desktop',theme].join('-');
+    await page.screenshot({path:join(evidenceDir,`attendance-update-${suffix}.png`),fullPage:true});
+  }
   assert.deepEqual(await counts(),one);
   const confirmed=await original();
   assert.equal(confirmed.length,1);
@@ -628,6 +656,14 @@ async function reconnectOriginal({scope,row,counts,one,earlierWires,expectedMark
   assert.deepEqual(await counts(),one);
   await installedConnection?.detach();
   return reconnectCalls;
+}
+
+async function applyRequestedDarkTheme(){
+  if(!process.argv.includes('--dark'))return;
+  const beforeTheme=fixture.state.events.length;
+  await page.getByRole('button',{name:language('Dark mode','الوضع الداكن'),exact:true}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  assert.equal(fixture.state.events.length,beforeTheme,'The theme change must stay local and send no API request');
 }
 
 async function checkRefusedWrite({builds,firstCache,scope,url}){
@@ -681,6 +717,7 @@ async function checkRefusedWrite({builds,firstCache,scope,url}){
   assert.deepEqual(await count(row.op),zero);
   await reopen(url);
   const reopenTiming=await checkCachedDocument();
+  await applyRequestedDarkTheme();
   await expect(page.getByText(pendingLabel,{exact:true})).toBeVisible();
   await expect(page.locator('.register-roster .attendance-status.unsaved')).toHaveCount(2);
   assert.deepEqual(await original(),rows);
@@ -1087,7 +1124,7 @@ async function run(){
     const api=url.pathname.startsWith('/api/');
     if(phase==='offline'){req.socket.destroy();return;}
     if(phase==='update'&&api){held.add(res);res.on('close',()=>held.delete(res));req.resume();return;}
-    if(phase==='update'&&![workerPath,shellPath].includes(url.pathname)&&!url.pathname.startsWith('/_next/static/')){
+    if(phase==='update'&&![workerPath,shellPath,'/brand/academy-mark.svg'].includes(url.pathname)&&!url.pathname.startsWith('/_next/static/')){
       req.socket.destroy();return;
     }
     if(phase==='update'&&interruptDownload&&url.pathname===asset.path){
@@ -1134,7 +1171,11 @@ async function run(){
   origin=`http://127.0.0.1:${proxy.address().port}`;
   const scope=fixture.data.events[0],path=`/${locale}/workspace/${scope.academy}/attendance/${scope.event}`;
   const url=origin+path;
-  browser=await chromium.launchPersistentContext(join(temp,'profile'),{headless:!installed});
+  browser=await chromium.launchPersistentContext(join(temp,'profile'),{
+    headless:!installed,
+    viewport:process.argv.includes('--phone')?{width:390,height:844}:{width:1440,height:900},
+    colorScheme:process.argv.includes('--dark')?'dark':'light',
+  });
   browser.on('requestfailed',request=>{
     const pathname=new URL(request.url()).pathname;
     if(pathname.startsWith('/api/'))requestFailures.push({phase,path:pathname,error:request.failure()?.errorText});
@@ -1185,7 +1226,7 @@ async function run(){
     await expect(page.locator('#academyos-public-workspace-shell')).toHaveCount(1);
     assert.equal(await page.locator('body').getAttribute('data-fixture-release'),release);
     await expectUnconfirmed();
-    await expect(button('Review register')).toBeDisabled();
+    await expect(button(language('Review register','راجع الحضور'))).toBeDisabled();
     return timing;
   };
   assert.equal(digest(await (await fetch(origin+workerPath)).text()),builds.workerHashes[startsOnB?1:0]);
@@ -1336,6 +1377,7 @@ async function run(){
   await assertOffline();
   const updatedTiming=await cold('b');
   if(interruptedUpdate)interruptedUpdate.updatedTiming=updatedTiming;
+  await applyRequestedDarkTheme();
   assert.deepEqual(await original(),rows);
   assert.deepEqual(await counts(),beforeUpdate);
   await expect(page.locator('.register-roster li')).toHaveCount(18);

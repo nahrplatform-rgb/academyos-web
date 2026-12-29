@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "runtime": {
+    "node": "v24.14.0",
+    "browser": "156.0.8078.4",
+    "platform": "darwin"
+  },
+  "hashes": {
+    "apps/web/src/components/owner/OwnerApexShell.tsx": "d6334cbb23e1b92ed14ff65b1ec8708e4e3791095bf847033ed7249c1fa03766",
+    "apps/web/src/components/owner/OwnerDrawer.tsx": "b04bdd3c9d2832c95fad659e7f31e6f0528e86e81372815fb3764337a3cb6771",
+    "apps/web/src/components/owner/OwnerHomeApp.tsx": "a04ebf92db61a92a8635f9b690f38a546e26e136ebd189ce2a3887d6acf461d3",
+    "apps/web/src/components/owner/OwnerCalendarApp.tsx": "d06de31ddbffd7c8f9a83a4a1335624703eb7d98dc015458269c9897580db9d7",
+    "apps/web/src/components/owner/OwnerDatePlanApp.tsx": "d84472285b8088897229e9292a91230522d6f0f08b54980e162146a9927f5ae6",
+    "apps/web/src/components/owner/OwnerAttendanceHubApp.tsx": "2769c1264847df86f1036276d3c086b361be3c9d0fb14edef0bd96d65abaf15f",
+    "apps/web/src/components/owner/OwnerPlayersApp.tsx": "4c1b42f14f2156df8ad8f5d35ac3743b00f1c7a2abc4455b2fcee2ff67caa269",
+    "apps/web/src/components/owner/owner-portal.css": "06af0f77968bfb2274c8fbdc188c463663ee695aced2e3d07e02fe40e31de779",
+    "apps/web/src/app/[locale]/workspace/[academy]/home/page.tsx": "74ad0976edf7375e659c6ef1055b6ba194dea6838a91d88e2e86d254fd4e67a9",
+    "apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx": "18aa783abb566a8b7409e78ddbc2b5f519e30cc93d892f57d2d95fdf3c5a2d5d",
+    "scripts/working-day/test_owner_full_working_day.mjs": "ae9e5052dd48f1b4de370cd34829ce713572c90c67d82a894b95bc36ca68c3cf",
+    "scripts/working-day/owner_day_return.mjs": "262a2ca12d5588f0976b88f03afdf7b5bd597bf872cd01d31e0f2692902a5c00",
+    "scripts/working-day/owner_fixture.mjs": "3d83e1bb7deb914b7114510f650341d39961a296a1ecbccc9336e10c42efccb6",
+    "scripts/working-day/owner_db.py": "28019ba628626da40b9f6a30cfda44e3d47fce2f5ff8c350bea4f4dd09804a9f",
+    "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "d78e700a74c957602e9c74eeec0a07f332d95b0960c774cc798a3299660069e4",
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
+    "apps/web/src/app/[locale]/workspace/[academy]/programs/[program]/[day]/page.tsx": "3c82860b234730384697a8a46fae464b42e100763f564f08690429a6b3e71c6c",
+    "apps/web/src/lib/owner-session-navigation.ts": "43a1351ce8e9fce6ef26db52386ac86ad715302f50a4bd408a6cfdd77ba987d1",
+    "apps/web/src/components/people-workspace.tsx": "c04884978c75e7dfc303cffab41651de0532e70603eb14e374c1e44c6d92a63f",
+    "apps/web/src/components/attendance-workspace.tsx": "7655ef1eb222ee4dfae8c0f72e8b37c3258838a43a9692d7570322f4c740cc55",
+    "apps/web/src/components/experience-workspace.tsx": "2864adb75d2e72c547c3b858347d5e6c58995af469f85a57ecc44132b362ce7b",
+    "apps/web/src/components/workspace-shell-context.tsx": "74a7c266d803322d26c462e73132bf07145f30ffbe6a0e77b8d46465f6bb971a",
+    "apps/web/src/app/globals.css": "22656f94a67abe108b4900a6059d511ecff930f52f517398f0cef71641308b1a",
+    "apps/web/src/app/api/people/route.ts": "ba14a43b77a6c24bcb725e868e10cd9e0e7e747df038af7b23efd87fac843a2f",
+    "apps/web/src/app/api/attendance/route.ts": "663d1a4629d9e3a21081af4fa51a21d63f6fe0238416d562dc01f25253e25571"
+  },
+  "result": {
+    "locale": "en",
+    "width": 390,
+    "motionPreference": "no-preference",
+    "sessionUrl": "http://127.0.0.1:50220/en/workspace/eb42b1f6-edd5-4036-bf14-d392d34d72d0/programs/a9597836-8579-42fc-8289-d2094c330ec7/2026-12-27?from=2026-12-27&return=calendar",
+    "attendanceUrl": "http://127.0.0.1:50220/en/workspace/eb42b1f6-edd5-4036-bf14-d392d34d72d0/attendance/d134a56e-ffc4-4caf-908b-6d205c82e2ae#from=2026-12-27&return=calendar",
+    "players": 18,
+    "filteredPlayer": "لاعب خيالي للاختبار في الأكاديمية 18",
+    "savedBeforeAndAfterReload": true,
+    "profileReturn": "browser history restored the exact Attendance session and confirmed saved mark",
+    "returnedToCalendarAndToday": true,
+    "errors": []
+  },
+  "scope": "Local production Next/Chromium, disposable PostgreSQL and synthetic Owner identity. Not hosted, installed-device or Owner acceptance evidence."
+}

@@ -106,7 +106,9 @@ try {
   });
   assert.equal(cache.privateDocument,false);
   assert.ok(cache.paths.includes('/prepared-workspace'));
-  assert.ok(cache.paths.every(path=>path==='/prepared-workspace'||path==='/prepared-workspace/cache-pointer'||path.startsWith('/_next/static/')));
+  assert.ok(cache.paths.every(path=>path==='/prepared-workspace'||path==='/prepared-workspace/cache-pointer'||path==='/brand/academy-mark.svg'||path.startsWith('/_next/static/')));
+  const mark=await page.evaluate(async()=>{const response=await caches.match(new URL('/brand/academy-mark.svg',location.origin).href);return response?{type:response.headers.get('content-type'),svg:/<svg\b/.test(await response.clone().text())}:null;});
+  assert.deepEqual(mark,{type:'image/svg+xml',svg:true});
   metrics.cachedPublicEntries=cache.paths.length;
   pass('Explicit personal-device choice uses four scoped requests and caches only a public shell and its static assets');
 
@@ -149,7 +151,7 @@ try {
     };
   });
   const signOutBefore=state.events.filter(x=>x.route==='fixture-signout').length;
-  await online.locator('.workspace-dock').getByLabel('Account',{exact:true}).click();
+  await online.getByLabel('Account',{exact:true}).filter({visible:true}).click();
   await button('Sign out',online).click();
   await expect(online.locator('main').getByRole('alert')).toHaveText('Downloads could not be cleared. Pending work remains protected.');
   await expect(page.getByText('١٨ / ١٨ محمّلون من هذا الجهاز',{exact:true})).toHaveCount(0);

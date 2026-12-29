@@ -1,0 +1,5 @@
+{
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: mobile Platform workspace action and dock have geometry (en)",
+  "fixture": "/var/folders/pg/dj4sr3bn5yx7gy5kk39gp03w0000gn/T/academyos-next-routing-9ORFUT"
+}

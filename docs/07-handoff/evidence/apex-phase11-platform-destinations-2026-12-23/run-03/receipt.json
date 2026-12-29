@@ -1,0 +1,89 @@
+{
+  "schema": "apex-platform-destinations-run-v1",
+  "completedAtUtc": "2026-12-23T02:26:57Z",
+  "result": "passed",
+  "command": "node scripts/apex/test_platform_destinations.mjs",
+  "exitCode": 0,
+  "runtime": {
+    "node": "v24.14.0",
+    "nodePath": "/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node",
+    "browser": "Playwright Chromium"
+  },
+  "environment": {
+    "app": "Current-source isolated local production Next application",
+    "identity": "Fictional synthetic owner identities via test session adapter",
+    "database": "Disposable local PostgreSQL fixture, removed after run",
+    "externalEffects": "No hosted application, payment provider, deployment, promotion, or protected configuration used."
+  },
+  "matrix": {
+    "locales": [
+      "en",
+      "ar"
+    ],
+    "widthsCssPx": [
+      1440,
+      1024,
+      768,
+      390,
+      320
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "motion": "no-preference"
+  },
+  "verified": [
+    "Six Platform Owner work areas",
+    "Legacy links and browser history",
+    "Academy selection, billing detail, section navigation and return",
+    "Keyboard focus restoration",
+    "Empty states and failed-read retry",
+    "Academy Owner denial with no protected projection or gateway write",
+    "Synthetic demo/audit lifecycle paths"
+  ],
+  "evidence": {
+    "comparison": "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/comparison.md",
+    "log": "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/platform-destinations.log",
+    "screenshots": {
+      "directory": "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/current",
+      "count": 315,
+      "sha256Manifest": "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/screenshots.sha256",
+      "manifestSha256": "4fb73076ec9103c76c41be9697b525dbcf005ce87880b8a6bedab5ebf0722d54"
+    },
+    "normalMotionVideos": [
+      "docs/07-handoff/evidence/apex-phase11-platform-destinations-2026-12-23/run-03/motion/payment-review-queue-en-normal-motion.webm"
+    ]
+  },
+  "sha256": {
+    "referenceHtml": {
+      "path": "design/apex-reference/local-pack/nov30/apex-complete/commercial.html",
+      "value": "ab78f53e111b7af2ac81733580e92243e32a320d8ecfda90e4eef9df615b157e"
+    },
+    "referenceRender": {
+      "path": "design/apex-reference/local-pack/nov30/apex-complete/platform.png",
+      "value": "ac9d2e3e512d234e2a42817c706eba7ac5f4f12c1d249ee8837470f3a9c1ffb8"
+    },
+    "platformWorkspace": {
+      "path": "apps/web/src/components/platform-commerce-workspace.tsx",
+      "value": "ab73a41176d0b28b924c7de7fe713222320d5bcbb06354adb1a662355aa84bf6"
+    },
+    "catalog": {
+      "path": "apps/web/src/components/platform-commercial-catalog.tsx",
+      "value": "3bbf5dd64516adad954548b50bb695af079ecdcda6272fb66da3785c6cb72817"
+    },
+    "sharedStyles": {
+      "path": "apps/web/src/app/globals.css",
+      "value": "4fb5f353b8b50e083c92f6a1e7634ae846d3c4a033453f23ceb245da1cd69494"
+    },
+    "test": {
+      "path": "scripts/apex/test_platform_destinations.mjs",
+      "value": "67a090830ceaada30d4c473e7a30a4c30b2a4f606efc69394b1e80b8aeb80c57"
+    }
+  },
+  "limitations": [
+    "Local synthetic fixture evidence only; not hosted identity/session, physical-device, uncoached human or Owner acceptance.",
+    "Prototype EGP values do not match current synthetic fixture data and were not copied.",
+    "Unsupported S07 lifecycle/renewal/history fields and S10 operational projections remain open."
+  ]
+}

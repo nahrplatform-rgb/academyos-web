@@ -228,10 +228,14 @@ def run(test):
     day('2027-02-15')
     assert scope(academy_a)['needsCycleInvoice']
     assert quote(academy_a, 1)['planVersion'] == 3
+    # The due-cycle control is exposed to the Platform Owner in the UI. Prove
+    # the same role can issue it and that an Academy Owner cannot claim that
+    # platform view.
+    cmd(academy_a, 'prepaid_cycle', {'view': 'platform'}, 'user_owner', ok=False)
     cycle_op = uid()
-    next_cycle = cmd(academy_a, 'prepaid_cycle', {'view': 'owner'}, operation=cycle_op)
-    assert cmd(academy_a, 'prepaid_cycle', {'view': 'owner'}, operation=cycle_op) == next_cycle
-    upcoming = scope(academy_a)
+    next_cycle = cmd(academy_a, 'prepaid_cycle', {'view': 'platform'}, 'user_platform', operation=cycle_op)
+    assert cmd(academy_a, 'prepaid_cycle', {'view': 'platform'}, 'user_platform', operation=cycle_op) == next_cycle
+    upcoming = scope(academy_a, 'platform', 'user_platform')
     assert upcoming['invoices'][0]['start'] == '2027-02-15' and upcoming['invoices'][0]['paid'] == 0
     assert upcoming['paidThrough'] == '2027-02-14'
     assert upcoming['invoices'][0]['id'] == next_cycle['id']

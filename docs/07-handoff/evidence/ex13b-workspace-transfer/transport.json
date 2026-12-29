@@ -6,8 +6,11 @@
     "apps/web/src/app/api/workspace-key/route.ts": "b193dfb7e1a326397423eebddc11d0928bb1625a9254474cc690abed0f19620f",
     "apps/web/src/lib/workspace-key-server.ts": "832cdbecd5c05d185d294a105dbcf604474774f33c145d01c639c787e48d07a0",
     "apps/web/src/app/api/people/route.ts": "ba14a43b77a6c24bcb725e868e10cd9e0e7e747df038af7b23efd87fac843a2f",
-    "apps/web/src/lib/people.ts": "dc3d3e7165ff5fac507a37fbded3d603b3b2d911ea27523c4123c3bf071b3df5",
-    "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
+    "apps/web/src/lib/people.ts": "6d9cc5a5e6d2e28ed1e7244cc61d023b3e2b7d25f918ed1ef0b40ce3e69bbb79",
+    "apps/web/public/brand/academy-mark.svg": "9b831635692b2e6b12b08d33e0a2afd0ceccdd84b03ca3866c3001835115e93d",
+    "apps/web/src/components/schedule-briefing.tsx": "a0d18c78482962af8dfca7ba41cf08163ee5b19a8f3b5d655295123a6efd0ab9",
+    "apps/web/src/components/schedule-clock.tsx": "137b56b9cf0213bd8ab712fb2dc567230b9fdea6df7145c896797a6ac3bd04a9",
+    "apps/web/src/components/schedule-views.tsx": "df3e1f1f6911d2d9db57bf9b5fc2ca4027b63c4b41fba3b234fcc429235fea9f",
     "supabase/migrations/20261024100827_i2a_synthetic_player_registration.sql": "1342009f1ce0b32f3559010effc7cc1bc491265930d423f422c2c449226f3eec",
     "supabase/migrations/20261119233028_player_alternate_name.sql": "18d3d31ba1778ef1612ae077674c5918ffd9e6f042eda5abd29c392fd53e4f23",
     "supabase/migrations/20261120072229_player_name_correction.sql": "3f4af22d5d3b80c60bd147aab4e0334021c3ea4210dd112bba4bcca247563fe7",
@@ -19,48 +22,49 @@
     "apps/web/src/lib/workspace-device-slots.ts": "20c96cd521a16ed901cf469d23aea99cd1474f1bd61f81cad8de8621bf5cb8b5",
     "apps/web/src/lib/workspace-device.ts": "4ca7cdc65ba0703cedd001194b1c4afd7b782e8a7e3ed054a0c827786f2021f5",
     "apps/web/src/lib/workspace-client-transport.ts": "e62113b4e8c4456f9cd32a06f65e7b28d46a6ebb3bdef17cb55e4155e2d85d68",
-    "apps/web/src/lib/onboarding-server.ts": "478be37fea3fbc1c8d688d812928c5f7fe1e1da518238a8802cb3d24125bde09",
-    "apps/web/src/lib/onboarding-gateway.ts": "c112bc1106d6d748c98f6215e189285c39be56b12a1779e6bbfc67e4652124bc",
-    "apps/web/src/lib/onboarding.ts": "31253ea3ce45cad0452f99cb38aa793760ac6267240f71f903c0271c965cf018",
+    "apps/web/src/lib/onboarding-server.ts": "9d1855a2450c41efd462a4612a97d32744729d6d2a376ce40bef8d3a934f31ea",
+    "apps/web/src/lib/onboarding-gateway.ts": "3360c14c5ff596f4e3eef48054810515d3be284b9e230fed6359933223f12eb3",
+    "apps/web/src/lib/onboarding.ts": "028968988f612d42909f01d3a452e9ea3a7f2ba024288f28ecada8911fee795e",
     "apps/web/src/lib/config.ts": "549cb8148482222f7ffd637ea5c8c39f9370142929f7081361c368a9988a5153",
+    "apps/web/src/lib/experience-format.ts": "93e7163b4738af1762646d11911b7cbea72926942a5963349c0083b48d79ff18",
     "apps/web/src/lib/local-register-codec.ts": "75bd2ba32ebf8da06ce43bdcfe7e6075d7042f7a50957a3592557d5832f66462",
     "apps/web/src/lib/people-view-context.ts": "660e6fb79808aedab76ab6e3ad90d2c90c1d14053ee5772c4582c554bb13586c",
     "apps/web/src/lib/people-view-context.test.ts": "00dbd427c73b6c2c4d1905db8ce370d23775c0dfcee3234c296626f8cfc4f2b1",
     "supabase/migrations/20261105003702_owner_workspace_transfer_contract.sql": "6a0055045cdb9f0b72e6b08797af96b66425c2b8ea3ce7ce1ad067a59b8a5cdf",
-    "scripts/workspace-download/test_transport.mjs": "72402f076885fb16aee9d124853ea7da6c2bf2f35d4f6548e00cac5f59403e76",
+    "scripts/workspace-download/test_transport.mjs": "56ce58867a01d11328c0425ad72502dc15f70f6cde9307e82ae502524c854f75",
     "scripts/workspace-download/bridge.py": "9fd802f972570a0e3d0089e854e457c5cf6c64421fa6750c542e73a8e4197ef4",
     "scripts/workspace-download/test_boundary.py": "04ba04a628680b002a47a5c48df24831164db6b5329c37b754445de9b4bfc420",
-    "scripts/workspace-download/normal_workspace.mjs": "8469638e3473010fc2967d938b50375bcaf7eb8a0c09721457f92cef2ba1f494",
-    "scripts/workspace-download/calendar_controls.mjs": "77939ec8ec76c364ff0f903799c2301e77fa743ee8e0e91fce884122de2f4622",
+    "scripts/workspace-download/normal_workspace.mjs": "f56e554cda40580e218f1cc77bcf532bee4bffbfda011bdffe9af892d32af9c1",
+    "scripts/workspace-download/calendar_controls.mjs": "5f64f0bba49273f5f90e01d342737b658a8b6a5d91b3b78fcae69930ab4f3a6f",
     "scripts/workspace-download/empty_online_registration.mjs": "aa475ecd1fc48623e9ee6ba0fca6712072db207dd910f3a9bbd747e48110886f",
     "scripts/workspace-download/empty_prepared_registration.mjs": "6aae1f007e38d76c2d1ca5c5ee1edc85f673e02fd88810be347c4d937c68ecba",
     "scripts/workspace-download/duplicate_registration.mjs": "448847783a4991017eeb5bbea678130fbf67c4ee0cb1b42a7c30c4b3ea1df4ae",
     "scripts/verification/web-build.mjs": "3d234f949ded13bd1eb836b666ca88bb1e6f1bf418d6d04dd2e188fc25c88fd2",
-    "package.json": "20d5e1336952b114f0b438e811f937505dcc8a48e6aa674521f498b52c5a8d14",
+    "package.json": "cf3f414d622419e2084a9f62964be24639eead6b96cd72f9595fe4d6dbdab634",
     "scripts/workspace-download/capability_cleanup.mjs": "03826a637bcd36175f368b70eb41a07079e87ebe9025b9f00ec329403b99a37a",
     "scripts/workspace-download/startup_resume.mjs": "a8650b1df8babf956186e802e69e0e000dd99d2ef5b97d3383830e3489064eb6",
-    "scripts/workspace-download/public_shell_spa.mjs": "f0885bae589a35eda453e9c6a8ea68e687f1451ec653d3a34472a5c810ae133a",
+    "scripts/workspace-download/public_shell_spa.mjs": "eb20a93726fe23fe6f61617638bf50038566ee291ea74f89a31ab046b0079710",
     "apps/web/src/components/register-account-boundary.tsx": "da8cf6c53df546b61a493e886906c0b5eb9b17718df4b08af3432ddcfca24708",
-    "apps/web/src/components/register-account-context.tsx": "644c347e5089db45905f2e45f051ec64ff7cb04149904acabccaffb858e43395",
+    "apps/web/src/components/register-account-context.tsx": "a9a1e67630f6ce7a7d2811caf45ed554133ee0910f282bc833c8473a50f64a43",
     "apps/web/src/lib/register-device-slots.ts": "2ada83a4af5cf13626c8d2666163dee20230d0fc9868eb8f4814c47bb82be632",
     "apps/web/src/lib/local-register-repository.ts": "cbf50fdf3f8175e610a8532ce635ca6c804b3e295ebcc8c120666ec6b2c4349e",
-    "apps/web/public/prepared-workspace-worker.js": "46b3719173d6dd8ea04bc63f4210d1e14352f39ffaaa5ed6f149441018258df3",
+    "apps/web/public/prepared-workspace-worker.js": "32b0736b46f4bf9948decf21c4c0dcd3213101b37dc23b3611fed0d53645d89c",
     "apps/web/src/lib/workspace-public-shell.ts": "0ad6d6a3809deaf7c5ddedf2247e064d00392c933dac1b9f99f4fc8782cd4f41",
-    "apps/web/src/components/prepared-workspace-startup.tsx": "1f23cb9831d23f6fe8cdfc2509e009553cff4b4233c437484e5c0407f39473c0",
+    "apps/web/src/components/prepared-workspace-startup.tsx": "e71b24dbea4578a87f47a5e708b50cf6e77926a4ff598c0b297acfe4024674ee",
     "apps/web/src/components/owner-workspace-device.tsx": "daec761d7c217a59cddec2ecff022eb90963ca17d215a62c11bb8c0554a4fdb6",
     "apps/web/src/components/workspace-launch.tsx": "7e153f9a9a53979bbc89ac1b1c9db2c155cf1fa20ab7662aa608a687ef78db1d",
     "apps/web/src/lib/workspace-launch.ts": "cfcdf09033bba47a75a20b78c8834def92b7e7bc23e31c5f32f80e7d88674c73",
     "apps/web/src/components/prepared-register-session.tsx": "6749e66ea7c0f7e562e586abd910e1eab8f171ca97a841204998f428e49c56a6",
     "apps/web/src/lib/register-session.ts": "b03b3136e633bebf75e746245f84f306812e3ec62591e4a7cd2a7a9717bcef32",
-    "apps/web/src/components/people-workspace.tsx": "3c685d262a5cd509a8521b0d83dbc2a8d929633a7e70b80cb432e179aae49c4c",
-    "apps/web/src/components/experience-workspace.tsx": "928ad2e50f62d9b743a3db95841595ec24d4f441cbc85689558d004c92578509",
+    "apps/web/src/components/people-workspace.tsx": "e31429c6a6ce5f2023525b7d9743cca901117e80edd681a84c9d1b9e9cb60b89",
+    "apps/web/src/components/experience-workspace.tsx": "2864adb75d2e72c547c3b858347d5e6c58995af469f85a57ecc44132b362ce7b",
     "apps/web/src/app/prepared-workspace/page.tsx": "07adeda8bf4da5cd0b6c0f6d2edbce9c3d68e4a2c222d75c12fbc8e07d609924",
-    "apps/web/src/app/layout.tsx": "051f52b664deb37788c7092baa54a46e20314436be695c5f20823b3d453eb798",
+    "apps/web/src/app/layout.tsx": "e914e77390b8570ad78b83f94d3ca526e299c4d3c9b5fc6fbdef12a82013e202",
     "apps/web/next.config.ts": "86ab6102dbfe0602e47cc2e764fc8df745df9be6ed9786cc60798369aba28d32",
-    "apps/web/src/components/workspace-shell.tsx": "720409b5e150f75ed759f7a3a8b3b8c76475a24842323c16fd944fea444cdbd8",
-    "apps/web/src/app/[locale]/layout.tsx": "ba9ca0ef249a7bacd32dfa200cfc4d47c0c2c3b8ab7e072ac535b92e7ab5dd97",
-    "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "cdbf69a94274e952f661764af7f68b14db01a8e84f58058e95e2a41da169a501",
-    "apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx": "753574a57ba87dcb623d77ce3fe1c3aa8ec70414eca638eff4df26767c8cf516"
+    "apps/web/src/components/workspace-shell.tsx": "d66b42cda5dfca14100a732fbf39ab523fdc749e803caa95506256b85861519d",
+    "apps/web/src/app/[locale]/layout.tsx": "a5345b336649ba812a8bab9dd1a57de35e872824c18fdeb1a7cd5a0fe2e673fd",
+    "apps/web/src/app/[locale]/workspace/[academy]/players/page.tsx": "ae5af9f4fea95c7ac256c032af34cc103c3384f0735de683422518e883fa345a",
+    "apps/web/src/app/[locale]/workspace/[academy]/calendar/page.tsx": "18aa783abb566a8b7409e78ddbc2b5f519e30cc93d892f57d2d95fdf3c5a2d5d"
   },
   "checks": [
     "Closed default performs zero authentication, limiter and database calls",
@@ -96,6 +100,7 @@
     "An original registration recovery reference takes precedence over saved navigation",
     "WD-70 prepared Calendar filter, Week/Month and period controls make zero operating or transfer requests in EN/AR",
     "Covered Calendar view change sends zero requests and an unchanged check downloads zero pages, retaining selection",
+    "Prepared AR month workload survives offline reload, returning to the original selection without API requests",
     "Same-tab AR Calendar retains month, period and selection through offline reload, reentry and scoped check",
     "Same-tab offline Players retains its query and permitted summary through reload",
     "Cold manifest /en launch reaches real prepared Players and encrypted data without operating requests",
@@ -134,9 +139,10 @@
     "A browser reporting online with an unavailable origin retains the public workspace without reloading it",
     "A late public reachability response cannot replace an outgoing task navigation",
     "Real WindowClient URL remains sign-in after history navigation",
-    "SPA preparation caches only public shell and assets",
+    "SPA preparation caches only public shell, checked assets and the exact required brand mark",
     "Malformed and unsupported messages ignored; legacy normal route accepted",
-    "Public assets available offline to the SPA document"
+    "Wrong SVG content type is refused while the previous public cache remains intact",
+    "Exact public mark, CSS and JS are available offline while another image is not cached"
   ],
   "metrics": {
     "initialPeople": {
@@ -152,7 +158,7 @@
       "rows": 1000,
       "searchSlices": 4,
       "pagesScanned": 40,
-      "elapsedMs": 17.327375000000757,
+      "elapsedMs": 14.84966699999859,
       "operatingRequests": 0
     },
     "workspaceDevice": {
@@ -179,6 +185,8 @@
           "operatingReads": 0,
           "transfers": 0,
           "keyboardMonth": true,
+          "programGroup": true,
+          "monthWorkload": true,
           "filterFocus": true,
           "coveredPeriod": true
         },
@@ -187,6 +195,8 @@
           "operatingReads": 0,
           "transfers": 0,
           "keyboardMonth": true,
+          "programGroup": true,
+          "monthWorkload": true,
           "filterFocus": true,
           "coveredPeriod": true
         }
@@ -196,10 +206,11 @@
       "offlineOperatingRequests": 0,
       "offlineRoutePayloadRequests": 0,
       "fullBrowserRestart": true,
-      "offlineShellNavigations": 11,
+      "offlineShellNavigations": 12,
+      "workloadDocuments": 1,
       "manifestLaunchDocuments": 2,
       "fixtureOriginDisconnected": true,
-      "newOfflineDocuments": 13,
+      "newOfflineDocuments": 14,
       "nullGotoResponses": 0,
       "coldManifestLaunch": true,
       "peopleViewRestored": true,
@@ -262,8 +273,8 @@
       },
       "compiledBuild": {
         "node": "v24.14.0",
-        "sourceHash": "8b03155c35fdd4fb9a515d6ca77cd59f574cb8baa47b7c1baefd47da39aeb996",
-        "artifactHash": "c89dbd0b910c3add053d1dae7aa412fa80acb2fac70bfde9977fd93a69a17146"
+        "sourceHash": "e69193ffcd0791ce4a011c03b778e13f43bc2f7930df86e88e9089829ac34198",
+        "artifactHash": "000ee4eb1c2cbe08657ed37b9e18cc350c4d00d662c24e615bef0ebad19f2a38"
       }
     },
     "emptyOnlineRegistration": {
@@ -297,15 +308,15 @@
         "players": 1,
         "result": {
           "version": 1,
-          "player_id": "b89d49c9-e90d-4728-a715-30abf74369f2"
+          "player_id": "9a5cbd6d-a6c1-4e49-a180-d0e81d7ed595"
         }
       }
     },
     "duplicateRegistration": [
       {
         "locale": "en",
-        "position": 988,
-        "returnedPosition": 988,
+        "position": 882,
+        "returnedPosition": 882,
         "actions": [
           "candidates",
           "profile",
@@ -331,8 +342,8 @@
       },
       {
         "locale": "ar",
-        "position": 1040,
-        "returnedPosition": 1040,
+        "position": 922,
+        "returnedPosition": 922,
         "actions": [
           "candidates",
           "profile",
@@ -370,7 +381,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "9cd6f277-2c76-4d01-a2a7-f18855e1dac4"
+              "player_id": "6c499e07-8fb7-4490-b5fb-a3e2c4307b74"
             },
             "players": 1,
             "operations": 1
@@ -412,7 +423,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "188cd1fb-2189-42fb-8397-5a0a7bdea014"
+              "player_id": "62f10a39-05b2-4b84-9bbd-c99151bc3fbb"
             },
             "players": 1,
             "operations": 1
@@ -449,7 +460,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "1cfee8fe-66c2-44a1-a54e-9fc1d2fe770e"
+              "player_id": "608d6954-83cf-454c-b143-64b9adda6681"
             },
             "players": 1,
             "operations": 1
@@ -492,7 +503,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "08e78326-e66c-47af-a79c-10ceb671c315"
+              "player_id": "be68fc97-d4c9-4ff7-b638-a68bdf84bb0a"
             },
             "players": 1,
             "operations": 1
@@ -528,7 +539,7 @@
             "audits": 1,
             "result": {
               "version": 1,
-              "player_id": "0bc89102-af2e-4257-a770-e6405f3b466a"
+              "player_id": "fd34cd73-62ad-4aff-b608-3d461a5966dd"
             },
             "players": 1,
             "operations": 1
@@ -563,9 +574,10 @@
     },
     "publicShellSpa": {
       "spaClientUrlRetained": true,
-      "publicEntries": 3,
+      "publicEntries": 4,
       "invalidMessages": 14,
-      "offlineAssets": 2,
+      "offlineAssets": 3,
+      "unapprovedImageNotCached": true,
       "legacyNormalRoute": true
     }
   },

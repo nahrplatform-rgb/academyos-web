@@ -12,6 +12,7 @@ const root=resolve(import.meta.dirname,'../..');
 const before=process.argv.includes('--before-worker');
 const sources=['apps/web/src/lib/workspace-launch.ts','apps/web/src/components/workspace-launch.tsx',
  'apps/web/src/components/prepared-workspace-startup.tsx','apps/web/public/prepared-workspace-worker.js',
+ 'apps/web/public/brand/academy-mark.svg',
  'apps/web/src/lib/workspace-public-shell.ts','apps/web/src/lib/register-device-account.ts',
  'apps/web/src/lib/register-device-slots.ts','apps/web/src/lib/workspace-device-slots.ts',
  'apps/web/src/app/[locale]/page.tsx','apps/web/src/components/owner-workspace-device.tsx','apps/web/src/components/prepared-register-panel.tsx',
@@ -23,6 +24,7 @@ if(process.argv.includes('--check')){
  console.log('PASS launch receipt source fingerprints current');process.exit(0);
 }
 const worker=before?execFileSync('git',['show','c151f49:apps/web/public/prepared-workspace-worker.js'],{cwd:root}):await readFile(resolve(root,sources[3]));
+const academyMark=await readFile(resolve(root,'apps/web/public/brand/academy-mark.svg'));
 const bundle=(await build({stdin:{contents:`
  import{createRoot}from'react-dom/client';import Startup from './apps/web/src/components/prepared-workspace-startup';
  import Launch from './apps/web/src/components/workspace-launch';
@@ -48,6 +50,7 @@ const server=createServer((req,res)=>{
  // separate behavior runs in the connected normal-workspace suite.
  if(req.method==='HEAD'&&req.url==='/prepared-workspace')return res.writeHead(503).end();
  if(req.url==='/prepared-workspace-worker.js')return res.writeHead(200,{'content-type':'application/javascript'}).end(worker);
+ if(req.url==='/brand/academy-mark.svg')return res.writeHead(200,{'content-type':'image/svg+xml'}).end(academyMark);
  if(req.url==='/_next/static/launch.js')return res.writeHead(200,{'content-type':'application/javascript'}).end(bundle);
  if(req.url==='/prepared-workspace')return res.writeHead(200,{'content-type':'text/html','x-academyos-public-shell':'workspace-v1'}).end(html());
  if(/^\/(en|ar)\/workspace$/.test(req.url))return res.writeHead(200,{'content-type':'text/html'}).end('<h1>Fictional protected chooser</h1>');
@@ -152,10 +155,13 @@ try{
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('attendance:user_launch:'+ '00000000-0000-4000-8000-000000000001'+':00000000-0000-4000-8000-000000000002')),'00000000-0000-4000-8000-000000000003');
   pass('Account cleanup removes disposable launch metadata without erasing the original-operation reference');
   const cached=await page.evaluate(async()=>{const result=[];for(const name of await caches.keys())for(const r of await(await caches.open(name)).keys())result.push(new URL(r.url).pathname);return result;});
-  assert.ok(cached.every(p=>['/prepared-workspace/cache-pointer','/prepared-workspace','/_next/static/launch.js'].includes(p)));
+  assert.ok(cached.includes('/brand/academy-mark.svg'));
+  assert.ok(cached.every(p=>['/prepared-workspace/cache-pointer','/prepared-workspace','/_next/static/launch.js','/brand/academy-mark.svg'].includes(p)));
+  const mark=await page.evaluate(async()=>{const response=await caches.match(new URL('/brand/academy-mark.svg',location.origin).href);return response?{type:response.headers.get('content-type'),svg:/<svg\b/.test(await response.clone().text())}:null;});
+  assert.deepEqual(mark,{type:'image/svg+xml',svg:true});
   assert.ok(requests.every(r=>!r.cookie&&!r.authorization));
   assert.ok(!requests.some(r=>r.path.startsWith('/api/')));
-  pass('Cache stores only public shell/static assets; isolated launch performs zero operating API requests');
+  pass('Cache stores only public shell, its static assets and the exact Academy mark; launch performs zero operating API requests');
   await mkdir(resolve(evidence,'..'),{recursive:true});
   await writeFile(evidence,JSON.stringify({date:new Date().toISOString(),passed:true,scope:'Isolated Chromium with actual launch/account/slot/startup/worker sources; private component stubs, no hosted/installed/data authority proof',browser:browser.version(),node:process.version,checks,hashes},null,2)+'\n');
  }

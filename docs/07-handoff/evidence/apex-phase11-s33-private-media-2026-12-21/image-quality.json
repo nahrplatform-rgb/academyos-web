@@ -1,0 +1,128 @@
+{
+  "browser": "156.0.8078.4",
+  "viewport": "1280 × 900 emulated desktop",
+  "fixture": "procedurally generated group-style illustration with fine fabric detail and texture",
+  "assertions": [
+    "JPEG, PNG, WebP inputs through browser",
+    "EXIF rotation and GPS fixture stripped",
+    "output metadata stripped",
+    "transparent output retained",
+    "original bytes unchanged",
+    "40,000,000-byte boundary",
+    "pixel and axis limits before decoding",
+    "HEIC export fallback",
+    "oversized synthetic camera input"
+  ],
+  "measurements": {
+    "group-2048": {
+      "sourceBytes": 8734283,
+      "mainBytes": 1408358,
+      "thumbnailBytes": 53115,
+      "source": {
+        "type": "image/jpeg",
+        "width": 3600,
+        "height": 2400
+      },
+      "width": 2048,
+      "height": 1365,
+      "thumbnailWidth": 384,
+      "thumbnailHeight": 256,
+      "outputType": "image/jpeg",
+      "elapsedMs": 90,
+      "originalUnchanged": true,
+      "viewAt1280": {
+        "meanAbsoluteError": 5.692,
+        "rootMeanSquareError": 7.428
+      }
+    },
+    "group-2560": {
+      "sourceBytes": 8734283,
+      "mainBytes": 2195423,
+      "thumbnailBytes": 53115,
+      "source": {
+        "type": "image/jpeg",
+        "width": 3600,
+        "height": 2400
+      },
+      "width": 2560,
+      "height": 1707,
+      "thumbnailWidth": 384,
+      "thumbnailHeight": 256,
+      "outputType": "image/jpeg",
+      "elapsedMs": 98,
+      "originalUnchanged": true,
+      "viewAt1280": {
+        "meanAbsoluteError": 3.056,
+        "rootMeanSquareError": 3.899
+      }
+    },
+    "rotated-2560": {
+      "sourceBytes": 225152,
+      "mainBytes": 277098,
+      "thumbnailBytes": 35282,
+      "source": {
+        "type": "image/jpeg",
+        "width": 1200,
+        "height": 800
+      },
+      "width": 800,
+      "height": 1200,
+      "thumbnailWidth": 256,
+      "thumbnailHeight": 384,
+      "outputType": "image/jpeg",
+      "elapsedMs": 14,
+      "originalUnchanged": true
+    },
+    "alpha-2560": {
+      "sourceBytes": 7012,
+      "mainBytes": 1150,
+      "thumbnailBytes": 792,
+      "source": {
+        "type": "image/png",
+        "width": 640,
+        "height": 480
+      },
+      "width": 640,
+      "height": 480,
+      "thumbnailWidth": 384,
+      "thumbnailHeight": 288,
+      "outputType": "image/webp",
+      "elapsedMs": 14,
+      "originalUnchanged": true
+    },
+    "webp-2560": {
+      "sourceBytes": 5226812,
+      "mainBytes": 2150534,
+      "thumbnailBytes": 51942,
+      "source": {
+        "type": "image/webp",
+        "width": 3600,
+        "height": 2400
+      },
+      "width": 2560,
+      "height": 1707,
+      "thumbnailWidth": 384,
+      "thumbnailHeight": 256,
+      "outputType": "image/webp",
+      "elapsedMs": 739,
+      "originalUnchanged": true
+    },
+    "camera-2560": {
+      "sourceBytes": 35031280,
+      "mainBytes": 3534045,
+      "thumbnailBytes": 80217,
+      "source": {
+        "type": "image/jpeg",
+        "width": 4000,
+        "height": 3000
+      },
+      "width": 2560,
+      "height": 1920,
+      "thumbnailWidth": 384,
+      "thumbnailHeight": 288,
+      "outputType": "image/jpeg",
+      "elapsedMs": 221,
+      "originalUnchanged": true
+    }
+  }
+}

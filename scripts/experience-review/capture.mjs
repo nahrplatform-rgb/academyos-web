@@ -1,12 +1,13 @@
 // Offline review instrumentation only. Imported by temporary copies of existing UI checks.
 import {chromium} from '@playwright/test';
-import {appendFileSync,mkdirSync} from 'node:fs';
+import {appendFileSync,mkdirSync,readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+const brandMark=readFileSync(new URL('../../apps/web/public/brand/academy-mark.svg',import.meta.url));
 const out=process.env.ACADEMY_REVIEW_CAPTURE;
 if(!out)throw Error('Capture output required');mkdirSync(out,{recursive:true});
 const journey=process.env.ACADEMY_REVIEW_JOURNEY;let sequence=0,serial=Promise.resolve();const hooked=new WeakSet(),pages=new WeakSet();
 function emit(x){appendFileSync(`${out}/${journey}.jsonl`,JSON.stringify(x)+'\n')}
-async function snapshot(page,label){try{if(page.isClosed()||!page.url().startsWith('http://127.0.0.1:'))return null;
+async function snapshot(page,label){try{const url=new URL(page.url());if(page.isClosed()||!(url.hostname==='127.0.0.1'||url.hostname==='localhost'&&['3000','3100'].includes(url.port)))return null;
  const data=await page.evaluate(()=>{let n=0;for(const el of document.querySelectorAll('button,a,input,select,textarea,summary,[role="button"],[role="checkbox"]'))el.setAttribute('data-review-node',String(n++));
  const clone=document.body.cloneNode(true),original=[...document.body.querySelectorAll('input,textarea,select')],copies=[...clone.querySelectorAll('input,textarea,select')];
  original.forEach((e,i)=>{const c=copies[i];if(e.tagName==='TEXTAREA')c.textContent=e.value;else if(e.tagName==='SELECT'){[...c.options].forEach((o,j)=>o.toggleAttribute('selected',e.selectedIndex===j))}else{c.setAttribute('value',e.type==='password'?'[not captured]':e.value);c.toggleAttribute('checked',e.checked)}});
@@ -21,6 +22,7 @@ async function snapshot(page,label){try{if(page.isClosed()||!page.url().startsWi
  });const id=journey+'-'+sequence++,viewport=page.viewportSize();const cssId=createHash('sha256').update(data.css).digest('hex');emit({type:'style',id:cssId,css:data.css});delete data.css;emit({type:'frame',id,journey,label,viewport,cssId,...data});return id;
  }catch(e){emit({type:'gap',journey,label,error:String(e)});return null}}
 async function wrapPage(page){if(pages.has(page))return page;pages.add(page);
+ await page.route('**/brand/academy-mark.svg',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:brandMark}));
  page.on('dialog',d=>emit({type:'dialog',journey,kind:d.type(),message:d.message(),scope:'Native dialog; not recreated inside product frame'}));
  const proto=Object.getPrototypeOf(page.locator('body'));
  if(!hooked.has(proto)){hooked.add(proto);for(const method of ['click','fill','check','uncheck','selectOption','press','setInputFiles']){const old=proto[method];if(!old)continue;proto[method]=async function(...args){const p=this.page();let node=null,label='';try{await this.evaluate(e=>e.setAttribute('data-review-target','yes'));label=await this.evaluate(e=>e.innerText||e.getAttribute('aria-label')||e.getAttribute('placeholder')||e.tagName)}catch{}

@@ -1,0 +1,1178 @@
+[
+  {
+    "key": "card-actions-en-1440",
+    "scroll": [
+      757,
+      0
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-actions-en-1440",
+    "scroll": [
+      757,
+      0
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-profile-en-1440",
+    "scroll": [
+      757,
+      0
+    ],
+    "calls": [
+      "list",
+      "profile",
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "card-profile-en-1440",
+    "scroll": [
+      757,
+      0
+    ],
+    "calls": [
+      "list",
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailabl"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "card-actions-en-360",
+    "scroll": [
+      0,
+      1184
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-actions-en-360",
+    "scroll": [
+      0,
+      1184
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-profile-en-360",
+    "scroll": [
+      0,
+      1184
+    ],
+    "calls": [
+      "list",
+      "profile",
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "card-profile-en-360",
+    "scroll": [
+      0,
+      1184
+    ],
+    "calls": [
+      "list",
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailabl"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/en/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "card-actions-ar-1440",
+    "scroll": [
+      795,
+      0
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-actions-ar-1440",
+    "scroll": [
+      795,
+      0
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-profile-ar-1440",
+    "scroll": [
+      795,
+      0
+    ],
+    "calls": [
+      "list",
+      "profile",
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "card-profile-ar-1440",
+    "scroll": [
+      795,
+      0
+    ],
+    "calls": [
+      "list",
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/billing",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/development",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/support",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailabl"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "card-actions-ar-360",
+    "scroll": [
+      0,
+      1215
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-actions-ar-360",
+    "scroll": [
+      0,
+      1215
+    ],
+    "calls": [
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "guardians-profile-ar-360",
+    "scroll": [
+      0,
+      1215
+    ],
+    "calls": [
+      "list",
+      "profile",
+      "list",
+      "list",
+      "profile",
+      "owner-list",
+      "list",
+      "profile",
+      "profile",
+      "owner-list",
+      "list"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/guardians",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  },
+  {
+    "key": "card-profile-ar-360",
+    "scroll": [
+      0,
+      1215
+    ],
+    "calls": [
+      "list",
+      "list",
+      "list",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile",
+      "profile",
+      "profile",
+      "context",
+      "card",
+      "list",
+      "profile"
+    ],
+    "documents": 1,
+    "warnings": [
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/gallery",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/staff",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailabl"
+      ],
+      [
+        "error",
+        "/api/qr",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      [
+        "error",
+        "/ar/workspace/00000000-0000-4000-8000-000000000001/attendance/scan",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      [
+        "error",
+        "/api/people",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ]
+    ]
+  }
+]

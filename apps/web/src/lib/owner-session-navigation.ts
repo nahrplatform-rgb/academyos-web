@@ -42,8 +42,9 @@ export function ownerSessionReturn(locale:string,academy:string,source?:OwnerSes
   const calendar=source.returnTo==='calendar';
   const task=!calendar&&source.attendanceTask?ownerTodayTaskReturn(locale,academy,'attendance',source.attendanceTask):null;
   if(task)return task;
+  const calendarHref=`/${locale}/workspace/${academy}/calendar${calendar&&isCivilDay(source.from)?`?anchor=${source.from}`:''}`;
   return {
-    href:`/${locale}/workspace/${academy}/${source.returnTo}`,
+    href:calendar?calendarHref:`/${locale}/workspace/${academy}/home`,
     label:locale==='ar'?(calendar?'العودة إلى التقويم':'العودة إلى اليوم'):(calendar?'Back to calendar':'Back to Today'),
   };
 }

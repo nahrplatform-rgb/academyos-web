@@ -1,0 +1,698 @@
+{
+  "date": "2026-12-22T02:00:46.448Z",
+  "sourceSha256": "14f3a826e86a03eb0eb57d9c8ee06bb191a3a274b5392da266f161d77925dc5e",
+  "environment": "local production-mode Next fixture; Chromium; disposable PostgreSQL and fictional Platform Owner; no external writes",
+  "normalMotion": true,
+  "results": [
+    {
+      "variant": {
+        "locale": "en",
+        "width": 1440,
+        "height": 960,
+        "theme": "light"
+      },
+      "direction": "ltr",
+      "reducedMotion": false,
+      "coldReadyMs": 271.7,
+      "firstFeedbackMs": 90,
+      "dataReadyMs": 284.6,
+      "repeatReadyMs": 226.3,
+      "shellRetained": true,
+      "samples": [
+        {
+          "label": "en-1440-select-academy",
+          "durationMs": 917,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.7,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.013581468715589233,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.3462027651939863,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": []
+        },
+        {
+          "label": "en-1440-open-full-billing",
+          "durationMs": 916,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.8,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.013581468715589233,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.3462027651939863,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": []
+        },
+        {
+          "label": "en-1440-return",
+          "durationMs": 909,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.8,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.013581468715589233,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.3462027651939863,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.013581468715589233,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": []
+        },
+        {
+          "label": "en-1440-repeat-select-return",
+          "durationMs": 908,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.7,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.013581468715589233,
+              "hadRecentInput": false
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.3462027651939863,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.013581468715589233,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.3462027651939863,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.0001603370949074074,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.013581468715589233,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": []
+        }
+      ]
+    },
+    {
+      "variant": {
+        "locale": "ar",
+        "width": 390,
+        "height": 844,
+        "theme": "light"
+      },
+      "direction": "rtl",
+      "reducedMotion": false,
+      "coldReadyMs": 257.7,
+      "firstFeedbackMs": 34.8,
+      "dataReadyMs": 249.7,
+      "repeatReadyMs": 237.2,
+      "shellRetained": true,
+      "samples": [
+        {
+          "label": "ar-390-select-academy",
+          "durationMs": 903,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.7,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.32913904919869275,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": []
+        },
+        {
+          "label": "ar-390-open-full-billing",
+          "durationMs": 910,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.7,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.32913904919869275,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": []
+        },
+        {
+          "label": "ar-390-return",
+          "durationMs": 905,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.7,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.32913904919869275,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": []
+        },
+        {
+          "label": "ar-390-repeat-select-return",
+          "durationMs": 905,
+          "frames": 54,
+          "medianFrameMs": 16.7,
+          "p95FrameMs": 16.7,
+          "maxFrameMs": 16.8,
+          "over32ms": 0,
+          "layoutShifts": [
+            {
+              "value": 0.32913904919869275,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.273313436355877,
+              "hadRecentInput": true
+            },
+            {
+              "value": 0.8202280946070394,
+              "hadRecentInput": true
+            }
+          ],
+          "animationsObserved": [
+            {
+              "playState": "running",
+              "duration": 1350
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "name": "page@271e6d2f3a96afcf55d4247dd22e2b84.webm",
+      "bytes": 1222808,
+      "sha256": "a4f415c61b9407ba1c5dd55d51475f6d7cab34603b029e9ffe6c9e45e9c8af9b",
+      "size": 1222808
+    },
+    {
+      "name": "page@5bb2421a29377e90742258777cfa154d.webm",
+      "bytes": 466476,
+      "sha256": "546229bde55b1708bd88b213975a9f9df121388fa892a1333f09fc1ea04fb908",
+      "size": 466476
+    }
+  ],
+  "requestPaths": [
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/en/platform/commerce"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/brand/academy-mark.svg"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/css/09fa5bb12c41ee79.css"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/chunks/webpack-2032c0361ca5e6c9.js"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/chunks/a41569fb-3355bcce0344d645.js"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/chunks/594-2d54faf18f87ebbc.js"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/chunks/main-app-31217e443bfc0d1c.js"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/chunks/472-daf8212201dcf9e4.js"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/chunks/721-16b9af080a1dacab.js"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/_next/static/chunks/app/%5Blocale%5D/platform/commerce/page-c0e34bb1b679fdff.js"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/en/platform"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/en/workspace"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/ar/platform/commerce"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/en/platform"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/ar/platform/commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "GET",
+      "path": "/ar/platform/commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "en",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/ar/platform/commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/brand/academy-mark.svg"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/css/09fa5bb12c41ee79.css"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/chunks/webpack-2032c0361ca5e6c9.js"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/chunks/a41569fb-3355bcce0344d645.js"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/chunks/594-2d54faf18f87ebbc.js"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/chunks/main-app-31217e443bfc0d1c.js"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/chunks/472-daf8212201dcf9e4.js"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/chunks/721-16b9af080a1dacab.js"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/_next/static/chunks/app/%5Blocale%5D/platform/commerce/page-c0e34bb1b679fdff.js"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/ar/platform"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/en/platform/commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/ar/platform"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/en/platform/commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "GET",
+      "path": "/en/platform/commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    },
+    {
+      "locale": "ar",
+      "method": "POST",
+      "path": "/api/platform-commerce"
+    }
+  ],
+  "pageErrors": [],
+  "outcome": "P6 overview select → billing → return observed with normal motion in English desktop and Arabic phone. Cold and repeat task timings, settled screenshots and local playback recordings retained. This is P6 evidence only; the other seven reference journeys and full motion/accessibility gates remain open."
+}

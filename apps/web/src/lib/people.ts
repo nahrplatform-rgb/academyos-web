@@ -116,6 +116,19 @@ export function peopleRequest(body: unknown): {
             if (alternate) args.alternate_name = alternate;
             break;
         }
+        case 'saveDemographics': {
+            keys = ['action', 'academy', 'player', 'op', 'gender', 'sport_id', 'skill_level', 'date_of_birth'];
+            const g = b.gender == null || b.gender === '' ? null : String(b.gender);
+            if (g !== null && g !== 'male' && g !== 'female') throw new PeopleInputError();
+            const lv = b.skill_level == null || b.skill_level === '' ? null : String(b.skill_level);
+            if (lv !== null && !['beginner', 'intermediate', 'advanced', 'competitive'].includes(lv)) throw new PeopleInputError();
+            const dob = b.date_of_birth == null || b.date_of_birth === '' ? null : text(b.date_of_birth, 10);
+            if (dob !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) throw new PeopleInputError();
+            const sp = b.sport_id == null || b.sport_id === '' ? null : id(b.sport_id);
+            name = 'i2_save_player_demographics_v1';
+            args = { a, player: id(b.player), op: id(b.op), p_gender: g, p_sport_id: sp, p_skill_level: lv, p_date_of_birth: dob };
+            break;
+        }
         case 'reconcile':
             keys = ['action', 'academy', 'op'];
             name = 'i2_operation_v1';
@@ -125,5 +138,5 @@ export function peopleRequest(body: unknown): {
     }
     if (Object.keys(b).some(k => !keys.includes(k)))
         throw new PeopleInputError();
-    return { rpc: name, args, mutating: b.action === 'create' || b.action === 'reconcile' || b.action === 'savePrivateProfile' || b.action === 'savePrivatePhoto' || b.action === 'correctNames' || b.action === 'setArchived' || b.action === 'saveExtendedPrivateProfile' };
+    return { rpc: name, args, mutating: b.action === 'create' || b.action === 'reconcile' || b.action === 'savePrivateProfile' || b.action === 'savePrivatePhoto' || b.action === 'correctNames' || b.action === 'setArchived' || b.action === 'saveExtendedPrivateProfile' || b.action === 'saveDemographics' };
 }

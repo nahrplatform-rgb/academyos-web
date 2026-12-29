@@ -1,0 +1,455 @@
+{
+  "reactMode": "production",
+  "reducedMotion": "no-preference",
+  "scope": "Actual components with fictional identity/transport; reference dates/names/times/states reused; no hosted/DB/permission/cost percentile claim",
+  "baseline": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+  "results": [
+    {
+      "source": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+      "componentSha256": "928ad2e50f62d9b743a3db95841595ec24d4f441cbc85689558d004c92578509",
+      "cssSha256": "9e265af2316c2091fb6933a93d1ce5513e81313adcdf8b913ac6324d49cad6c8",
+      "initialReads": 1,
+      "localReads": 0,
+      "recheckReads": 1,
+      "selectionRetained": true,
+      "searchRetained": true,
+      "rowFocusRestored": true,
+      "structuredInspector": true,
+      "title": "25px",
+      "boardColumns": 7,
+      "bodyWidth": 1600,
+      "viewport": 1600,
+      "firstSessionTop": 423,
+      "firstSessionHeight": 135.296875,
+      "navigationWidth": 220,
+      "inspectorWidth": 276,
+      "monthGeometry": {
+        "top": 362,
+        "height": 1216.21875,
+        "firstSessionHeight": 127.296875
+      },
+      "monthCaption": "November 2026"
+    },
+    {
+      "source": "working-tree",
+      "componentSha256": "4b369c4f816f325d82be35814960a973f4d5c7969de14e8028276ab3895f3e95",
+      "cssSha256": "4fb5f353b8b50e083c92f6a1e7634ae846d3c4a033453f23ceb245da1cd69494",
+      "initialReads": 1,
+      "localReads": 0,
+      "recheckReads": 1,
+      "selectionRetained": true,
+      "searchRetained": true,
+      "rowFocusRestored": true,
+      "structuredInspector": true,
+      "title": "25px",
+      "boardColumns": 7,
+      "bodyWidth": 1600,
+      "viewport": 1600,
+      "firstSessionTop": 801,
+      "firstSessionHeight": 48,
+      "navigationWidth": 220,
+      "inspectorWidth": 276,
+      "monthGeometry": {
+        "top": 300,
+        "height": 624.84375,
+        "firstSessionHeight": 64.421875
+      },
+      "monthCaption": "November 2026"
+    }
+  ],
+  "layouts": [
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 320,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 360,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 768,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 1024,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 1280,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 320,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 360,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 768,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 1024,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 1280,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "en",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 320,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 360,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 768,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 1024,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 1280,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 320,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 360,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 768,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 1024,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 1280,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    },
+    {
+      "locale": "ar",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000,
+      "overflow": false,
+      "selectionAndBackZeroReads": true,
+      "views": [
+        "week",
+        "month"
+      ]
+    }
+  ],
+  "cases": [
+    "Month caption stays on the selected month with 42 bounded days; surrounding dates are labelled and actionable; period arrows and Today each issue one read; complete results show one total",
+    "Upcoming published sessions retain Published and add Scheduled; private drafts remain Draft without Scheduled",
+    "In-place EN/AR language switch retains filter/selection with0 operating reads",
+    "Partial period days say no sessions on this page, never complete-empty; local clear search needs no read",
+    "Moved session preserves original occurrence route and effective-date hint; cancelled context has no operating date link; phone control targets >=44x48",
+    "42-cell bounded month; lost selection disappears after current read; denied clears; unavailable differs from confirmed empty; long Arabic320"
+  ],
+  "browser": "156.0.8078.4"
+}

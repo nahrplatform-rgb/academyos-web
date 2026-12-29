@@ -19,9 +19,12 @@ function respond(data: unknown, status = 200) {
   });
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const { client } = await onboardingSession();
+    const { client, subject } = await onboardingSession();
+    if (request.headers.get('x-academyos-original-subject') !== subject) {
+      return respond({ error: 'account_changed' }, 403);
+    }
     const data = await rpc(client, 'x_appearance_get_v1', {});
     return respond({ data });
   } catch (error) {
@@ -43,7 +46,10 @@ export async function PUT(request: NextRequest) {
   }
 
   try {
-    const { client } = await onboardingSession();
+    const { client, subject } = await onboardingSession();
+    if (request.headers.get('x-academyos-original-subject') !== subject) {
+      return respond({ error: 'account_changed' }, 403);
+    }
     if (Number(request.headers.get('content-length')) > 32768) {
       return respond({ error: 'invalid' }, 413);
     }

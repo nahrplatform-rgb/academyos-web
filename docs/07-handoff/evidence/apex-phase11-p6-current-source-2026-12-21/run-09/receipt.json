@@ -1,0 +1,49 @@
+{
+  "schema": "apex-platform-owner-p6-run-v1",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "91f3748c181dcfb48edb1a776e84cbb4cd84410ba435799ddb26981431dd0c08",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "check": {
+    "command": "APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-09 node scripts/apex/test_platform_destinations.mjs",
+    "script_sha256": "7ef3c9e3df1ce1a2ff36c02da0657d5748f7aa85c455d73dc514f2f6eea1975a",
+    "result": "passed",
+    "coverage": [
+      "English and Arabic RTL",
+      "320, 390, 768, 1024 and 1440 CSS-pixel viewports",
+      "Light and Dark themes",
+      "All six commercial destinations and active navigation state",
+      "Filtered claims KPI to queue to selected academy claim to return to filtered queue and overview",
+      "Academy directory selection, search/filter, detail return, Admission return and legacy links",
+      "Empty states, failed overview/finance reads and explicit retry",
+      "Academy Owner denied overview, finance, commercial audit and selected-academy context with 403/no projection controls",
+      "No horizontal overflow and stable theme contrast controls"
+    ],
+    "observed_result": "PASS Platform destinations en and ar; six work areas, RTL, desktop/mobile, themes, legacy links, history, return, empty states and recovery."
+  },
+  "captured_png_count": 293,
+  "screenshots_manifest": "screenshots.sha256",
+  "screenshots_manifest_sha256": "9443f37ddf8fe8a0ffe4c03e4584db3bbab0b87a138e59c8325e072e0c83350e",
+  "reviewed_capture_paths": [
+    "overview-en-1440-light.png"
+  ],
+  "reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+  "open_limits": [
+    "This run verifies existing commercial projections and routes only; S06, S07 and S10 remain open in the reconciliation register.",
+    "The platform overview responses expose no backend source-as-of timestamp. A future UI receipt time must be labeled as browser-observed response time.",
+    "Hosted identity, physical-device behavior, uncoached human usability, independent review and Owner acceptance are not established by this local fixture.",
+    "S23 remains deferred; Apex completion and the EX handoff remain blocked."
+  ]
+}

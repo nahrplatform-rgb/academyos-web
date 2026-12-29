@@ -1,0 +1,78 @@
+[
+  {
+    "locale": "en",
+    "width": 1440,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "list",
+      "profile",
+      "list",
+      "owner_home",
+      "owner_calendar"
+    ],
+    "documents": 2,
+    "errors": []
+  },
+  {
+    "locale": "en",
+    "width": 360,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "profile",
+      "list",
+      "list",
+      "owner_home",
+      "owner_calendar"
+    ],
+    "documents": 2,
+    "errors": []
+  },
+  {
+    "locale": "ar",
+    "width": 1440,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "list",
+      "profile",
+      "list",
+      "owner_home",
+      "owner_calendar"
+    ],
+    "documents": 2,
+    "errors": []
+  },
+  {
+    "locale": "ar",
+    "width": 360,
+    "calls": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "list",
+      "list",
+      "profile",
+      "profile",
+      "list",
+      "list",
+      "owner_home",
+      "owner_calendar"
+    ],
+    "documents": 2,
+    "errors": []
+  }
+]

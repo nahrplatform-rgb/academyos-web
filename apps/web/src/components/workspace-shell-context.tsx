@@ -1,5 +1,6 @@
 'use client';
 
+import { afterCommit } from '../lib/after-commit';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -26,7 +27,8 @@ import {
   useWorkspaceLayout,
 } from './workspace-layout';
 import WorkspaceSeparator from './workspace-separator';
-import { RegisterAccountControl } from './register-account-context';
+import { applyAppearanceToDocument, useApexAppearance, type AppearanceTheme } from '../lib/apex-appearance';
+import { RegisterAccountControl, useRegisterAccount, WorkspaceSubjectContext } from './register-account-context';
 import WorkspacePanelIcon from './workspace-panel-icon';
 import { ApexAppearanceStudio } from './apex/apex-appearance-studio';
 import { ApexCommandSearch } from './apex/apex-command-search';
@@ -35,6 +37,32 @@ import { ApexTabs, type ApexTabItem } from './apex/apex-tabs';
 const TAB_STORAGE_PREFIX = 'academyos:apex-tabs:v1:';
 const TAB_EVENT = 'academyos-apex-tabs-change';
 const MAX_WORKSPACE_TABS = 8;
+const TRANSIENT_THEME_STORAGE_PREFIX = 'academyos:apex-theme:tab:';
+
+function useTransientShellTheme(scope: string | null) {
+  const key = `${TRANSIENT_THEME_STORAGE_PREFIX}${scope ?? 'browser'}`;
+  const [theme, setTheme] = useState<AppearanceTheme | null>(null);
+  useLayoutEffect(() => {
+    return afterCommit(() => {
+      try {
+        const stored = sessionStorage.getItem(key);
+        setTheme(stored === 'light' || stored === 'dark' ? stored : null);
+      } catch {
+        setTheme(null);
+      }
+    });
+  }, [key]);
+  const updateTheme = useCallback((next: AppearanceTheme | null) => {
+    try {
+      if (next) sessionStorage.setItem(key, next);
+      else sessionStorage.removeItem(key);
+    } catch {
+      // The shell state still applies for the current mounted view.
+    }
+    setTheme(next);
+  }, [key]);
+  return [theme, updateTheme] as const;
+}
 
 const GENERIC_CONTEXTS = new Set([
   'Academy workspace',
@@ -212,7 +240,16 @@ export function useWorkspaceShellBridge(): WorkspaceShellBridge | null {
 }
 
 function NavIcon({ href }: { href: string }) {
-  const path =
+  const commercialKey = href.includes('/platform/commerce#') ? href.split('#')[1] : '';
+  const commercialIcon: Record<string, string> = {
+    'commercial-overview': 'M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z',
+    'commercial-academies': 'M3 20h18 M5 20V8l7-4 7 4v12 M9 20v-6h6v6',
+    'commercial-payment-review': 'M3 5h18v14H3z M3 9h18 M7 14h4',
+    'commercial-finance': 'M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5',
+    'commercial-catalog': 'M4 5h7v6H4z M13 5h7v6h-7z M4 13h7v6H4z M13 13h7v6h-7z',
+    'commercial-demos-audit': 'M4 4h16v16H4z M7 8h10 M7 12h10 M7 16h6',
+  };
+  const path = commercialIcon[commercialKey] ?? (
     href.includes('attendance') || href.includes('register')
       ? 'M4 4h16v16H4z M7 12l3 3 7-7'
       : href.includes('program') || href.includes('schedule') || href.includes('calendar')
@@ -222,13 +259,14 @@ function NavIcon({ href }: { href: string }) {
             href.includes('staff') ||
             href.includes('trainer')
           ? 'M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8'
-          : href.includes('billing') || href.includes('compensation') || href.includes('platform-plan')
+          : href.includes('billing') || href.includes('/platform/commerce') || href.includes('compensation') || href.includes('platform-plan')
             ? 'M3 6h18v12H3z M3 10h18 M7 15h4'
             : href.includes('development')
               ? 'M20 4c-12-2-18 7-12 12s16-2 12-12 M5 21L17 9'
               : href.includes('support')
                 ? 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'
-                : 'M3 10l9-7 9 7v11H3z M9 21v-8h6v8';
+                : 'M3 10l9-7 9 7v11H3z M9 21v-8h6v8'
+  );
   return (
     <svg
       aria-hidden="true"
@@ -253,6 +291,21 @@ function subscribeConnection(listener: () => void) {
     window.removeEventListener('online', listener);
     window.removeEventListener('offline', listener);
   };
+}
+
+const WORKSPACE_PHONE_QUERY = '(max-width: 767px)';
+
+function subscribeWorkspacePhone(listener: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const media = window.matchMedia(WORKSPACE_PHONE_QUERY);
+  media.addEventListener('change', listener);
+  return () => media.removeEventListener('change', listener);
+}
+
+function getWorkspacePhoneSnapshot(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(WORKSPACE_PHONE_QUERY).matches
+    : false;
 }
 
 function WorkspaceConnection({
@@ -326,10 +379,92 @@ export function WorkspaceShellFrame({
   const { preferences, update, reset } = useWorkspaceLayout();
   const navigationId = useId();
   const drawerId = useId();
+  const phone = useSyncExternalStore(
+    subscribeWorkspacePhone,
+    getWorkspacePhoneSnapshot,
+    () => false,
+  );
   const shell = useRef<HTMLDivElement>(null);
   const dock = useRef<HTMLDivElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [studioOpen, setStudioOpen] = useState(false);
+  const accountContext = useRegisterAccount();
+  const workspaceSubject = useContext(WorkspaceSubjectContext);
+  const appearanceSubject = account ? accountContext?.subject ?? workspaceSubject : null;
+  // Theme is presentation-only and belongs to this workspace tab, not the
+  // account preference. A tab-scoped value survives App Router shell remounts.
+  const [effectiveTransientTheme, changeTransientTheme] = useTransientShellTheme(role);
+  const studio = useApexAppearance(appearanceSubject, studioOpen);
+  const effectiveAppearance = useMemo(
+    () => effectiveTransientTheme ? { ...studio.appearance, theme: effectiveTransientTheme } : studio.appearance,
+    [studio.appearance, effectiveTransientTheme],
+  );
+  const studioForDialog = useMemo(() => {
+    const commitEffectiveAppearance = (
+      updater: Parameters<typeof studio.setAppearance>[0],
+    ) => {
+      const current = effectiveAppearance;
+      const next = typeof updater === 'function' ? updater(current) : updater;
+      studio.setAppearance(next);
+      changeTransientTheme(null);
+    };
+    const persistTransientTheme = () => {
+      if (!effectiveTransientTheme) return;
+      studio.setAppearance(effectiveAppearance);
+      changeTransientTheme(null);
+    };
+    return {
+      ...studio,
+      appearance: effectiveAppearance,
+      setAppearance: commitEffectiveAppearance,
+      selectPreset: (key: Parameters<typeof studio.selectPreset>[0], keepDensity?: boolean) => {
+        changeTransientTheme(null);
+        studio.selectPreset(key, keepDensity);
+      },
+      resetPreset: () => { changeTransientTheme(null); studio.resetPreset(); },
+      restoreSignature: () => { changeTransientTheme(null); studio.restoreSignature(); },
+      resetColors: () => {
+        persistTransientTheme();
+        studio.resetColors();
+      },
+      loadSavedAppearance: (id: string) => {
+        changeTransientTheme(null);
+        return studio.loadSavedAppearance(id);
+      },
+      saveNewAppearance: (name: string) => {
+        persistTransientTheme();
+        return studio.saveNewAppearance(name);
+      },
+      updateSavedAppearance: (id: string, name: string) => {
+        persistTransientTheme();
+        return studio.updateSavedAppearance(id, name);
+      },
+    };
+  }, [changeTransientTheme, effectiveAppearance, effectiveTransientTheme, studio]);
+
+  useLayoutEffect(() => {
+    applyAppearanceToDocument(effectiveAppearance);
+  }, [effectiveAppearance]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    const enforceCurrentTheme = () => {
+      const expectedDark = effectiveAppearance.theme === 'dark';
+      if (root.dataset.theme !== effectiveAppearance.theme || body.classList.contains('dark') !== expectedDark) {
+        applyAppearanceToDocument(effectiveAppearance);
+      }
+    };
+    // The App Router may repaint root theme attributes while this shell stays
+    // mounted. Reapply the effective session choice without changing the saved
+    // account appearance record.
+    const observer = new MutationObserver(enforceCurrentTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    observer.observe(body, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [effectiveAppearance]);
+
+  const closeStudio = useCallback(() => setStudioOpen(false), []);
 
   useEffect(() => {
     const arDoc = locale === 'ar';
@@ -398,7 +533,23 @@ export function WorkspaceShellFrame({
       closeDrawer = false,
     ) => {
       onNavigate?.(e);
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented) {
+        if (closeDrawer) drawer.current?.close();
+        return;
+      }
+      const target = new URL(href, window.location.href);
+      if (
+        target.pathname === window.location.pathname &&
+        target.search === window.location.search &&
+        target.hash &&
+        e.button === 0 &&
+        !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+      ) {
+        if (closeDrawer) drawer.current?.close();
+        e.preventDefault();
+        if (window.location.hash !== target.hash) window.location.hash = target.hash;
+        return;
+      }
       if (closeDrawer) drawer.current?.close();
       if (
         !isOnline &&
@@ -456,7 +607,7 @@ export function WorkspaceShellFrame({
       {ar ? 'تبديل مساحة العمل' : 'Switch workspace'}
     </Link>
   );
-  const homeLabel = ar ? 'رئيسية مساحة العمل' : 'Workspace home';
+  const homeLabel = ar ? 'AcademyOS — رئيسية مساحة العمل' : 'AcademyOS workspace home';
   const brand = (
     <Link
       prefetch={effectivePrefetch}
@@ -472,7 +623,7 @@ export function WorkspaceShellFrame({
       <span>AcademyOS</span>
     </Link>
   );
-  const tabScopeKey = `${TAB_STORAGE_PREFIX}${academy ?? role}`;
+  const tabScopeKey = `${TAB_STORAGE_PREFIX}${appearanceSubject ?? 'browser'}:${academy ?? role}:${role}`;
   const storedTabsRaw = useSyncExternalStore(
     subscribeTabs,
     () => readStoredTabRaw(tabScopeKey),
@@ -483,12 +634,35 @@ export function WorkspaceShellFrame({
     [menu],
   );
   const activeHref = activeNav?.href ?? '';
+  const closing = useRef<{key: string; from: string; to: string} | null>(null);
+
+  useEffect(() => {
+    // A cancelled or refused route leaves no work for a later navigation.
+    const clear = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.confirm-dialog')) return;
+      closing.current = null;
+    };
+    window.addEventListener('pointerdown', clear, true);
+    window.addEventListener('keydown', clear, true);
+    window.addEventListener('popstate', clear);
+    return () => {
+      window.removeEventListener('pointerdown', clear, true);
+      window.removeEventListener('keydown', clear, true);
+      window.removeEventListener('popstate', clear);
+    };
+  }, []);
 
   useEffect(() => {
     if (!activeHref) return;
     const existing = parseStoredTabHrefs(readStoredTabRaw(tabScopeKey)).filter((href) =>
       menu.some((item) => item.href === href),
     );
+    const request = closing.current;
+    if (request && request.key === tabScopeKey && request.to === activeHref) {
+      closing.current = null;
+      writeStoredTabHrefs(tabScopeKey, existing.filter(href => href !== request.from));
+      return;
+    }
     if (!existing.includes(activeHref)) {
       writeStoredTabHrefs(
         tabScopeKey,
@@ -529,6 +703,11 @@ export function WorkspaceShellFrame({
         activeHref && !current.includes(activeHref) ? [...current, activeHref] : current;
       const next = ensured.filter((href) => href !== id);
       if (next.length === 0 || next.length === ensured.length) return;
+      if (id === activeHref) {
+        // Only remove the current tab after its existing guarded link arrives.
+        closing.current = {key: tabScopeKey, from: id, to: next[next.length - 1]};
+        return;
+      }
       writeStoredTabHrefs(tabScopeKey, next);
     },
     [tabScopeKey, menu, activeHref],
@@ -554,7 +733,7 @@ export function WorkspaceShellFrame({
       : 'Hide navigation';
   const layoutLabel = ar ? 'التخطيط' : 'Layout';
   const language = ar ? 'English' : 'العربية';
-  const phoneRole = role === 'trainer' || role === 'guardian';
+  const hasBottomNav = role === 'owner' || role === 'trainer' || role === 'guardian' || (role === 'platform' && menu.length > 0);
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1280px)');
@@ -570,20 +749,35 @@ export function WorkspaceShellFrame({
     opener.current?.focus();
   }
 
+  const bottomItems = useMemo(() => {
+    if (role === 'owner') {
+      return menu.filter((item) => ['/home', '/calendar', '/players', '/staff'].some((suffix) => item.href.split('?')[0].endsWith(suffix)));
+    }
+    if (role === 'platform' && menu.length > 4) {
+      return menu.slice(0, 4);
+    }
+    return menu;
+  }, [menu, role]);
+  const showBottomMore = role === 'owner' || (role === 'platform' && menu.length > 4);
+
+  function onMenuClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    handleShellNavigate(event, event.currentTarget.href, true);
+  }
+
   const links = (bottom = false) => (
     <nav
       className={bottom ? 'workspace-bottom-nav' : 'workspace-navigation'}
-      aria-label={ar ? 'التنقل في مساحة العمل' : 'Workspace navigation'}
+      aria-label={bottom ? (ar ? 'التنقل الرئيسي في مساحة العمل' : 'Primary workspace navigation') : (ar ? 'التنقل في مساحة العمل' : 'Workspace navigation')}
     >
-      {menu.map((item, i) => (
-        <div key={item.href.split(/[?#]/)[0]} className="nav-entry" data-module={item.module}>
+      {(bottom ? bottomItems : menu).map((item, i) => (
+        <div key={item.href} className="nav-entry" data-module={item.module}>
           {!bottom && item.group && menu[i - 1]?.group !== item.group && (
             <p className="nav-group">{item.group}</p>
           )}
           <Link
             prefetch={effectivePrefetch}
             href={item.href}
-            onClick={(e) => handleShellNavigate(e, item.href, true)}
+            onClick={onMenuClick}
             aria-label={item.label}
             title={item.label}
             className={item.current ? 'selected' : undefined}
@@ -594,74 +788,115 @@ export function WorkspaceShellFrame({
           </Link>
         </div>
       ))}
+      {bottom && showBottomMore && <div className="nav-entry">
+        <button
+          type="button"
+          className="workspace-nav-more"
+          aria-haspopup="dialog"
+          aria-controls={drawerId}
+          aria-expanded={drawerOpen}
+          onClick={(event) => {
+            opener.current = event.currentTarget;
+            drawer.current?.showModal();
+            setDrawerOpen(true);
+          }}
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" />
+          </svg>
+          <span>{ar ? 'المزيد' : 'More'}</span>
+        </button>
+      </div>}
     </nav>
+  );
+
+  const languageControl = (
+    <Link
+      className="workspace-icon-button"
+      prefetch={effectivePrefetch}
+      onClick={(e) => handleShellNavigate(e, languageHref, true)}
+      href={languageHref}
+      hrefLang={ar ? 'en' : 'ar'}
+      aria-label={language}
+      title={language}
+    >
+      <span aria-hidden="true">{ar ? 'EN' : 'ع'}</span>
+    </Link>
+  );
+
+  const themeControl = (
+    <ThemeToggle
+      arabic={ar}
+      studio={studio}
+      themeOverride={effectiveTransientTheme}
+      onToggle={changeTransientTheme}
+    />
+  );
+
+  const layoutControl = (
+    <details className="layout-menu">
+      <summary
+        className="workspace-icon-button"
+        aria-label={layoutLabel}
+        title={layoutLabel}
+      >
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4" />
+        </svg>
+      </summary>
+      <div>
+        <button
+          className="layout-desktop-control"
+          type="button"
+          onClick={() =>
+            update({ compact: !preferences.compact, navigationHidden: false })
+          }
+        >
+          {preferences.compact
+            ? ar
+              ? 'توسيع التنقل'
+              : 'Expand navigation'
+            : ar
+              ? 'تصغير التنقل'
+              : 'Compact navigation'}
+        </button>
+        <button type="button" onClick={reset}>
+          {ar ? 'إعادة ضبط التخطيط' : 'Reset layout'}
+        </button>
+      </div>
+    </details>
+  );
+
+  const accountControl = account ? (
+    <RegisterAccountControl locale={locale}>{account}</RegisterAccountControl>
+  ) : null;
+
+  const connectionControl = (
+    <WorkspaceConnection arabic={ar} toolsSlotRef={toolsSlotRef}>
+      {tools}
+    </WorkspaceConnection>
   );
 
   const utilities = (
     <div className="workspace-utilities">
-      <WorkspaceConnection arabic={ar} toolsSlotRef={toolsSlotRef}>
-        {tools}
-      </WorkspaceConnection>
+      {connectionControl}
       <div className="workspace-utility-actions">
-        <Link
-          className="workspace-icon-button"
-          prefetch={effectivePrefetch}
-          onClick={(e) => handleShellNavigate(e, languageHref, true)}
-          href={languageHref}
-          hrefLang={ar ? 'en' : 'ar'}
-          aria-label={language}
-          title={language}
-        >
-          <span aria-hidden="true">{ar ? 'EN' : 'ع'}</span>
-        </Link>
-        <ThemeToggle arabic={ar} />
-        <details className="layout-menu">
-          <summary
-            className="workspace-icon-button"
-            aria-label={layoutLabel}
-            title={layoutLabel}
-          >
-            <svg
-              aria-hidden="true"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.65"
-              strokeLinecap="round"
-            >
-              <path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4" />
-            </svg>
-          </summary>
-          <div>
-            <button
-              className="layout-desktop-control"
-              type="button"
-              onClick={() =>
-                update({ compact: !preferences.compact, navigationHidden: false })
-              }
-            >
-              {preferences.compact
-                ? ar
-                  ? 'توسيع التنقل'
-                  : 'Expand navigation'
-                : ar
-                  ? 'تصغير التنقل'
-                  : 'Compact navigation'}
-            </button>
-            <button type="button" onClick={reset}>
-              {ar ? 'إعادة ضبط التخطيط' : 'Reset layout'}
-            </button>
-          </div>
-        </details>
-        {account && (
-          <RegisterAccountControl locale={locale}>{account}</RegisterAccountControl>
-        )}
+        {languageControl}
+        {themeControl}
+        {layoutControl}
+        {accountControl}
       </div>
     </div>
   );
-
   return (
     <div
       ref={shell}
@@ -687,33 +922,43 @@ export function WorkspaceShellFrame({
           className="window-toolbar"
           style={{ minHeight: toolbarMinHeight > 0 ? toolbarMinHeight : undefined }}
         >
-          <button
-            type="button"
-            ref={opener}
-            className="navigation-toggle workspace-icon-button"
-            aria-haspopup="dialog"
-            aria-controls={drawerId}
-            aria-expanded={drawerOpen}
-            aria-label={ar ? 'القائمة' : 'Menu'}
-            onClick={() => {
-              drawer.current?.showModal();
-              setDrawerOpen(true);
-            }}
-          >
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
+          <div className="window-toolbar-start">
+            <button
+              type="button"
+              ref={opener}
+              className="navigation-toggle workspace-icon-button"
+              aria-haspopup="dialog"
+              aria-controls={drawerId}
+              aria-expanded={drawerOpen}
+              aria-label={ar ? 'القائمة' : 'Menu'}
+              onClick={() => {
+                drawer.current?.showModal();
+                setDrawerOpen(true);
+              }}
             >
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          {brand}
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              >
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            {brand}
+          </div>
+          {phone && (
+            <div className="window-toolbar-actions">
+              {connectionControl}
+              {languageControl}
+              {themeControl}
+              {accountControl}
+            </div>
+          )}
         </header>
         <div className="shell">
           <aside className="workspace-sidebar">
@@ -745,9 +990,13 @@ export function WorkspaceShellFrame({
               {identity}
               {links()}
             </div>
-            <div ref={dock} className="workspace-dock">
-              {phoneRole && links(true)}
-              {utilities}
+            <div
+              ref={dock}
+              className="workspace-dock"
+              hidden={phone && !hasBottomNav}
+            >
+              {hasBottomNav && links(true)}
+              {!phone && utilities}
               <p className="sidebar-note">{environment}</p>
             </div>
           </aside>
@@ -791,7 +1040,7 @@ export function WorkspaceShellFrame({
                 <span>{ar ? 'المظهر' : 'Appearance'}</span>
               </button>
             </div>
-            <main id="main" aria-label={title}>
+            <main id="main" aria-label={title} tabIndex={-1}>
               {children}
             </main>
           </div>
@@ -815,6 +1064,14 @@ export function WorkspaceShellFrame({
           </header>
           <div className="workspace-drawer-body">
             {identity}
+            {phone && <section className="workspace-drawer-utilities" aria-labelledby={`${drawerId}-tools-title`}>
+              <h3 id={`${drawerId}-tools-title`}>{ar ? 'إعدادات مساحة العمل' : 'Workspace tools'}</h3>
+              <div className="workspace-utilities">
+                <div className="workspace-utility-actions">
+                  {layoutControl}
+                </div>
+              </div>
+            </section>}
             {links()}
           </div>
           <p className="sidebar-note">{environment}</p>
@@ -822,8 +1079,9 @@ export function WorkspaceShellFrame({
         <ApexAppearanceStudio
           locale={locale}
           open={studioOpen}
-          onClose={() => setStudioOpen(false)}
-          syncAccount={Boolean(account)}
+          key={appearanceSubject ?? 'browser'}
+          onClose={closeStudio}
+          studio={studioForDialog}
         />
       </div>
     </div>
@@ -858,6 +1116,7 @@ export function PersistentWorkspaceShell({
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [academyNames, setAcademyNames] = useState<Record<string, string>>({});
   const [lastRole, setLastRole] = useState<'owner' | 'trainer' | 'guardian' | null>(null);
+  const [lastPlatformCommercialNav, setLastPlatformCommercialNav] = useState<NavigationItem[] | null>(null);
   const [toolsSlot, setToolsSlot] = useState<HTMLDivElement | null>(null);
 
   const activeIdRef = useRef<string | null>(null);
@@ -871,6 +1130,13 @@ export function PersistentWorkspaceShell({
       onNavigateRef.current = onNavigate;
       if (academy && !meta.navigationPending) {
         setLastRole(meta.role === 'workspace' || meta.role === 'platform' ? null : meta.role);
+      }
+      if (!academy) {
+        if (meta.role === 'platform' && meta.navigation.some(item => item.href.includes('#commercial-'))) {
+          setLastPlatformCommercialNav(prev => (prev && navListsEqual(prev, meta.navigation) ? prev : meta.navigation));
+        } else if (meta.role && meta.role !== 'platform' && meta.role !== 'workspace') {
+          setLastPlatformCommercialNav(null);
+        }
       }
       setActiveRouteId((prev) => (prev === id ? prev : id));
 
@@ -944,12 +1210,25 @@ export function PersistentWorkspaceShell({
   const mediaPath = academy && (pathname === `/${locale}/workspace/${academy}/gallery` ||
     pathname?.startsWith(`/${locale}/workspace/${academy}/class-media/`));
   const navigationHints = hasMountedRouteShell ? routeMeta.navigation : [];
+  const platformCommercePath = !academy && (pathname === `/${effectiveLocale}/platform` || pathname === `/${effectiveLocale}/platform/commerce`);
+  const platformCommercialNavigation = hasMountedRouteShell && routeMeta.role === 'platform' &&
+    platformCommercePath &&
+    navigationHints.some(item => item.href.includes('#commercial-'));
+  const retainedPlatformCommercialNav = platformCommercePath &&
+    (!hasMountedRouteShell || routeMeta.role === 'platform' || routeMeta.role === 'workspace') &&
+    lastPlatformCommercialNav
+    ? lastPlatformCommercialNav
+    : null;
   const activeHints = [
     ...navigationHints.map(item => ({ ...item, current: false })),
     ...(pathname ? [{ href: pathname, label: '', current: true }] : []),
   ];
-  const effectiveNavigation = !academy
-    ? platformNavigation(locale, pathname)
+  const effectiveNavigation = platformCommercialNavigation
+    ? navigationHints
+    : retainedPlatformCommercialNav
+      ? retainedPlatformCommercialNav
+      : !academy
+        ? platformNavigation(locale, pathname)
     : effectiveRole !== 'workspace'
       ? activeHints
       : mediaPath && (!hasMountedRouteShell || routeMeta.navigationPending)

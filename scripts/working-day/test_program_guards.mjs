@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {chromium,expect} from '@playwright/test';
+import {ownerFixture} from './owner_fixture.mjs';
+const tmp=await mkdtemp(join(tmpdir(),'owner-pub-guard-'));
+let fixture,browser;
+try {
+ fixture=await ownerFixture(process.cwd(),join(tmp,'app'),{pilot:true,reviews:true,realOwnerRoutes:true});
+ const {academy}=fixture.data;
+ const seed=await fixture.db({action:'guard_seed',academy});
+
+ browser=await chromium.launch();
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ page.setDefaultTimeout(12000);
+ await page.goto(fixture.origin+'/en/workspace/'+academy+'/programs/'+seed.program+'/publish');
+ const row=day=>page.locator('tr').filter({hasText:day});
+ const btn=(scope,name)=>scope.getByRole('button',{name,exact:true});
+ const dialog=page.getByRole('dialog');
+ await expect(row(seed.first)).toBeVisible({timeout:30000});
+ await btn(row(seed.first),'Roster & coach').click();
+ await expect(dialog.locator('input[type=number]')).toBeVisible();
+ await dialog.locator('input[type=number]').fill('27');
+ await page.keyboard.press('Escape');
+ await expect(dialog.getByText('You have unsaved changes',{exact:true})).toBeVisible();
+ await btn(dialog,'Keep editing').click();
+ await expect(dialog.locator('input[type=number]')).toHaveValue('27');
+ await page.keyboard.press('Escape');
+ await btn(dialog,'Discard changes').click();
+ const start=fixture.state.events.length;
+ // Single publish must stop at review without activating.
+ await btn(row(seed.first),'Publish').click();
+ await expect(dialog.getByRole('heading',{name:'Publish to coaches & families'})).toBeVisible();
+ await btn(dialog,'Cancel').click();
+ await expect(dialog).toBeHidden();
+ await expect(btn(row(seed.first),'Publish')).toBeVisible();
+ await page.getByRole('button',{name:/^Publish ready /}).first().click();
+ await expect(dialog.getByRole('heading',{name:'Publish ready sessions'})).toBeVisible();
+ await dialog.getByLabel('From date').fill(seed.first);
+ await dialog.getByLabel('To date').fill(seed.first);
+ await btn(dialog,'Review sessions →').click();
+ await expect(dialog.getByRole('heading',{name:'Publish to coaches & families'})).toBeVisible();
+ await btn(dialog,'Cancel').click();
+ await expect(dialog).toBeHidden();
+ // Single withdrawal is prepared for review; no activation until confirmation.
+
+ await btn(row(seed.last),'Withdraw').click();
+ await expect(dialog.getByRole('heading',{name:'Withdraw to private draft'})).toBeVisible();
+ const calls=fixture.state.events.slice(start).filter(x=>x.route==='publication').map(x=>x.action);
+ assert.ok(!calls.includes('activate'));
+ await btn(dialog,'Cancel').click();
+ await expect(dialog).toBeHidden();
+ // Range withdrawal opens date inputs and creates a review on explicit action.
+ await btn(page,'Withdraw').first().click();
+ const range=dialog.getByRole('heading',{name:'Withdraw published sessions'});
+ await expect(range).toBeVisible();
+ await dialog.getByLabel('From date').fill(seed.last);
+ await page.keyboard.press('Escape');
+ await expect(dialog.getByText('You have unsaved changes',{exact:true})).toBeVisible();
+ await btn(dialog,'Keep editing').click();
+ await expect(dialog.getByLabel('From date')).toHaveValue(seed.last);
+ await dialog.getByLabel('To date').fill(seed.last);
+ await btn(dialog,'Review sessions →').click();
+ await expect(dialog.getByRole('heading',{name:'Withdraw to private draft'})).toBeVisible();
+ await btn(dialog,'Cancel').click();
+ await expect(dialog).toBeHidden();
+ await btn(page,'Assign coach & players →').first().click();
+ await expect(dialog.getByRole('heading',{name:'Assign coach & players'})).toBeVisible();
+ await dialog.locator('input[type=number]').fill('33');
+ await page.keyboard.press('Escape');
+ await expect(dialog.getByText('You have unsaved changes',{exact:true})).toBeVisible();
+ await btn(dialog,'Keep editing').click();
+ await expect(dialog.locator('input[type=number]')).toHaveValue('33');
+ await page.keyboard.press('Escape');
+ await btn(dialog,'Discard changes').click();
+ await btn(page,'Assign coach & players →').first().click();
+ await expect(dialog.locator('input[type=number]')).toHaveValue('18');
+ await page.keyboard.press('Escape');
+ assert.ok(!fixture.state.events.slice(start).some(x=>x.route==='publication' && x.action==='activate'));
+ console.log('PASS session and bulk edits, single and range publish/withdraw review and cancel');
+}finally{await browser?.close();await fixture?.close();await rm(tmp,{recursive:true,force:true});}

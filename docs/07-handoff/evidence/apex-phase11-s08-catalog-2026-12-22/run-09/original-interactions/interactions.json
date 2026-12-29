@@ -1,0 +1,45 @@
+{
+  "kind": "read-only local reference interaction evidence",
+  "evidence": [
+    {
+      "label": "nov30",
+      "file": "design/apex-reference/local-pack/nov30/apex-complete/commercial.html",
+      "viewport": "1440x960",
+      "locale": "en reference",
+      "theme": "Light",
+      "headers": [
+        "OFFER",
+        "MONTHLY PRICE",
+        "CAPACITY",
+        "STATUS",
+        "ACCEPTED USE",
+        "ACTIONS"
+      ],
+      "rows": 2,
+      "draft": true,
+      "draftHeading": null,
+      "confirm": true,
+      "confirmText": "APEX · COMMERCIAL STUDIO\nRetire Athlete capacity v1\nVersioned catalogue confirmation\n×\nImpact\nMonthly price\nEGP 250\nAthletes\n50\nBranches\n0\nExisting agreements\nUnchanged\nAvailability\nNew selection removed\nThis is a synthetic catalogue mutation. Accepted agreements and invoice history retain their exact version.\nClose\nConfirm retire"
+    },
+    {
+      "label": "dec22",
+      "file": "design/apex-reference/local-pack/dec22/commercial.html",
+      "viewport": "1440x960",
+      "locale": "en reference",
+      "theme": "Light",
+      "headers": [
+        "OFFER",
+        "MONTHLY PRICE",
+        "CAPACITY",
+        "STATUS",
+        "ACCEPTED USE",
+        "ACTIONS"
+      ],
+      "rows": 2,
+      "draft": true,
+      "draftHeading": null,
+      "confirm": true,
+      "confirmText": "APEX · COMMERCIAL STUDIO\nRetire Athlete capacity v1\nVersioned catalogue confirmation\n×\nImpact\nMonthly price\nEGP 250\nAthletes\n50\nBranches\n0\nExisting agreements\nUnchanged\nAvailability\nNew selection removed\nThis is a synthetic catalogue mutation. Accepted agreements and invoice history retain their exact version.\nClose\nConfirm retire"
+    }
+  ]
+}

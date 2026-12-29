@@ -2,7 +2,13 @@
 
 Generated from `experience-execution.csv` and the v2 batch catalog. Do not edit directly. Regenerate with `python3 scripts/design/build_continuation_prompt.py`; stale routing is rejected. This prompt is an execution handoff, not a new business rule, permission, release or acceptance.
 
+For the complete plan use [the universal prompt](../../CONTINUE.md). Run `python3 scripts/continue_academyos.py`. In universal mode this document becomes active automatically after the [verified Apex implementation handoff](../03-design/apex-signature/phases/11-closure.md#implementation-handoff). Use the sole live development action below and retain the separate acceptance record.
+
 Reusable instruction: **Continue from the living continuation prompt.**
+
+For Apex work, use [the Apex instructions](../../APEX-START.md) and [Apex checkpoint](../07-handoff/apex-current-checkpoint.md) until the transition. Keep EX progress separate. An explicit Apex-only request stops within that scope. The historical general instruction alone selects EX.
+
+For every batch use [first-release priorities](master-plan-v2/first-release.md), [the five customer tasks](master-plan-v2/product-outcomes-and-simplicity.md#five-tasks-to-measure), [simplicity questions](master-plan-v2/product-outcomes-and-simplicity.md#simplify-before-building) and [economical execution](../03-design/apex-signature/phases/00-5-ai-execution.md). Preserve approved scope. Validate actual user paths, including roles, input, feedback and recovery. Track human observations separately.
 
 Continue AcademyOS in the assigned worktree. Use `/Users/moamenghareeb/AcademyOS` when no other worktree is assigned. Inspect the actual tree and retain pre-existing edits, completed work, accepted rules, stable IDs and exact evidence.
 
@@ -32,7 +38,7 @@ Apply the [continuation and claim-evidence contract](master-plan-v2/delivery-and
 1. Apply `AGENTS.md` and applicable nested instructions. Reuse them if the client already supplied them. For a targeted task, inspect the affected source, tests and governing sections. For continuation, read the tracker header and single current row, **Current priority** and **Actual delivery status** below, and the latest applicable checkpoint in its evidence file.
 2. Open the relevant batch definition and use `docs/06-delivery/master-plan-v2/README.md` to find the applicable sections of the master plan, including `product-outcomes-and-simplicity.md` and `baseline-and-coverage.md` as needed. Search by heading or stable ID and expand the read when there is a dependency, exception or conflict. The tracker governs current priority.
 3. The applicable module specification, PYSA capability/field/adoption rows, new detail/decision dependencies and existing canonical action/loading/security contracts. Reference source is read-only; field/UI presence is not a verified end-to-end behavior. Read `source-conversation-review.md` for historical chat limits and `finance-simplification-and-control.md` for financial work.
-4. `docs/03-design/operations-design-reference.md`, the v2 UI/UX/sport/tenant specifications and verified design-tool register for affected work.
+4. The [6 December decision](../03-design/operations-design-reference.md), [Apex Signature](../03-design/apex-signature/DESIGN-SYSTEM.md), the v2 UI/UX, sport and tenant specifications and verified design-tool register for affected work.
 5. `docs/06-delivery/local-data-and-sync-plan.md`, v2 local/sync/PWA specification, existing field/key/repository/original/conflict contracts and PW/WD cases for affected work. Use the Shift iOS mechanism review as reference, not imported academy policy.
 6. Engineering charter, staging, public-repository and AI-delegation policies, request findings and impact, and applicable source and tests. Read the full applicable contracts and acceptance cases before consequential work, including billing, migrations, access and offline recovery. Use targeted sections and output excerpts for orientation while preserving approval, test and evidence requirements.
 
@@ -50,7 +56,7 @@ The Owner wants all implemented journeys functional locally, including supported
 
 Product purpose: make academy management understandable at any point, save Owner time, retain control and enable safe delegation. Provide a separate complete Platform business workspace for academies, subscriptions, platform finance, services and tools. Link the batch's VAL outcomes and justify required fields, steps and reviews. Preserve useful PYSA outcomes while simplifying or replacing unnecessary machinery, especially finance; inventory coverage is not a mandate to copy it. Retain all accepted controls and canonical scope; a business capability exclusion needs its actual decision. Market leadership is an ambition, not a measured claim.
 
-The Operations reference is light default with Charcoal alternative, compact resizable panes, useful density and coherent controls. Match actual geometry/type/spacing/colour/forms/tables/dialogs/focus/return against equivalent reference states. Complete each role journey; plugins/ratings/static replay do not establish parity. Use relevant installed skills proportionately; verify availability and pinned dependencies before use. No installation/purchase/upload is implied.
+Use the original Apex views and interactions as the visual benchmark. Follow the [ten product quality rules](master-plan-v2/product-outcomes-and-simplicity.md#ten-product-quality-rules). Compare the same task, information hierarchy, geometry, typography, spacing, controls, feedback, focus and return. Measure friction alongside correctness. Keep test-only setup, unobserved usability and unavailable variants explicit. Use relevant skills proportionately, verifying availability and pinned dependencies. No installation, purchase or upload is implied.
 
 Multisport includes different vocabulary, fields, groups, metric schemas, resources and allocation rules. Pool/lanes are not a renamed pitch. Shared person/core data and sport participation are distinct. Multi-academy includes global identity versus memberships, exact tenant/branch/field authority, distinct Platform navigation and safe context/local-original separation. Do not broaden Platform private tenant access.
 
@@ -58,7 +64,7 @@ Normal prepared-device routes read compatible permitted data online/offline, pri
 
 Normal email/password remains sufficient: no mandatory passkey, extra local secret, inactivity lock or24-hour read cutoff. Logout/30-day replica cleanup and protected same-account originals remain. The attendance24-hour recording deadline is a different accepted rule. UTC capture and server time/version are distinct; no universal timestamp-wins overwrite.401 is missing authentication, not known role loss; exact binding refusal is not account change. Keep dirty/unknown guards, actual403/410 fences, current server checks and original reconciliation before replacement. Never delete a slot/original or request another profile as a repair shortcut.
 
-Follow the [core app sequencing decision](master-plan-v2/delivery-and-verification.md#core-app-sequencing--20-november-2026). Complete the agreed connected core workflows first, including fixes needed to operate them. The app-wide UI/UX pass follows core completion. Resume dedicated offline and PWA work in EX-14/15/16 after the UI/UX pass. Follow the current EX row for core work and keep applicable shared storage, authority, key, migration and original-recovery regressions and required CI. The [PWA plan and register](pwa-delivery-and-readiness.md#dedicated-work-deferred--20-november-2026) preserve all open cases, release gates and the place to resume. Existing public-only shells, worker scopes and protected repositories retain their contracts. Installed and browser containers may have separate sessions, keys and storage. Closed background execution remains best effort. Native clients stay separately scoped.
+The later Apex decision places the scoped UI/UX work ahead of EX-26 and EX-27. Build those workflows with Apex when general delivery resumes. The [core app sequencing decision](master-plan-v2/delivery-and-verification.md#core-app-sequencing--20-november-2026) retains the dedicated offline and PWA deferral. Preserve EX-14/15/16, applicable shared storage, authority, key, migration and original-recovery regressions and required CI. The [PWA plan and register](pwa-delivery-and-readiness.md#dedicated-work-deferred--20-november-2026) preserve all open cases, release gates and the place to resume. Existing public-only shells, worker scopes and protected repositories retain their contracts. Installed and browser containers may have separate sessions, keys and storage. Closed background execution remains best effort. Native clients stay separately scoped.
 
 Independent human/external security review remains Deferred by Owner, nonblocking for authorized synthetic staging and not performed. Real security/integrity checks/findings remain engineering obligations. SDR-06/07 standing synthetic-trial authority and completed role/configuration work stay; do not repeat per-test grant/activation questions within that scope. No production, real-data, paid commitment or irreversible deletion is inferred.
 
@@ -83,7 +89,7 @@ Product value for this batch:
 
 ### Ready development action
 
-Start EX-26 with the approved synthetic reports and privacy-review workflow. Audit existing EX-21, EX-22 and EX-23 ledgers and privacy/export foundations, then define the first connected bilingual report and privacy request candidate.
+Complete R0–R4 under docs/06-delivery/STABILIZATION.md and verified Apex 11.8 first. Reconcile existing EX-26 reports and privacy evidence before EX-27. Reuse verified Staff and Programs work.
 
 ### Separate release follow-up
 
@@ -102,10 +108,10 @@ Policy boundary: D-015;D-016;cross-domain prerequisites by actual report;privacy
 ## Actual delivery status for the current family
 
 - Design: Owner approved the synthetic reconciliation reports and Guardian privacy-review workflow. Preparation retained for when this batch resumes.
-- Implementation: Planned batch;not implemented by the master-plan documentation;reuse current qualified source and preserve unbuilt scope
-- Local checks: Documentation structure only;new product checks not executed
+- Implementation: Implemented bilingual (EN/AR) Owner Reconciled Reports Hub (6 authoritative reports, quick-range date pills, chunked <=41d calendar pagination, formula-safe CSV + printable PDF summaries), Guardian Privacy & Scoped Access Portal, and durable per-role privacy requests (academy.privacy_requests + 6-subsystem D-015 verification + 7 p26_* RPCs).
+- Local checks: Verified locally on main (commits 3a6df0b1, 6bfa50cb, c0bc8fdc, 0e2a0747, e5bc3ae8): 13/13 EX-26 unit tests (reports-privacy.test.ts), tsc --noEmit 0 errors, eslint 0 errors/warnings on EX-26 files, Full-App Map rebuilt (52 routes, 41 APIs, 113 components, 337 SQL RPCs), live localhost:3000 Reports Hub verified.
 - Deployment: Not deployed as this new batch;retain earlier exact-source receipts
-- Hosted verification: Not executed for this batch;prior qualified hosted/device evidence remains separate
+- Hosted verification: Migration 20261225144000_ex26_privacy_requests.sql APPLIED on academyos-staging (snpphkenmvmhpjstbeul) via Supabase MCP; web app changes remain local-only on main until Owner authorizes push/deploy.
 - Owner acceptance: Master planning requested;existing scoped approvals retained;new working acceptance not recorded
 - Independent security: Deferred by Owner for authorized synthetic staging;nonblocking,not performed;production/real-data authority separate
 

@@ -10,7 +10,7 @@ const out=resolve(process.env.UI_EVIDENCE_DIR??'test-results/local-workflow/publ
 const browser=await chromium.launch();
 const context=await browser.newContext({viewport:{width:1440,height:1000},recordVideo:{dir:resolve(out,'video')}});
 await context.tracing.start({screenshots:true,snapshots:true,sources:false});
-const page=await context.newPage(),errors=[],requests=[],results=[],screenshots=[];
+const page=await context.newPage(),errors=[],requests=[],results=[],screenshots=[],motion=[];
 page.on('pageerror',e=>errors.push(e.message));
 page.on('request',r=>{if(new URL(r.url()).origin===origin.origin)requests.push({method:r.method(),path:new URL(r.url()).pathname,type:r.resourceType()});});
 let failure,traceSaved=false,videoPath=null,fence;
@@ -25,7 +25,7 @@ try{
     const workspace=page.locator('.app-scene');
     await expect(workspace).toBeVisible();await expect(workspace).toHaveAttribute('lang',locale);
     await expect(workspace).toHaveAttribute('dir',locale==='ar'?'rtl':'ltr');
-    await expect(page.getByRole('heading',{level:1})).toHaveText(locale==='ar'?'أكاديميتك، في مكان واحد.':'Your academy, connected.');
+    await expect(page.getByRole('heading',{level:1})).toHaveText(locale==='ar'?'رياضات مختلفة. نظام واحد متكامل.':'Different sports. One powerful system.');
     const file='public-'+locale+'.png';await page.screenshot({path:resolve(out,file),fullPage:true});screenshots.push(file);
     results.push({locale,status:response.status(),elapsedMs:Date.now()-started,
       workspaceLanguage:await workspace.getAttribute('lang'),documentLanguage:await page.locator('html').getAttribute('lang')});
@@ -33,6 +33,49 @@ try{
   await page.setViewportSize({width:390,height:844});await page.reload();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Local public phone entry must not overflow horizontally.');
   await page.screenshot({path:resolve(out,'public-ar-phone.png'),fullPage:true});screenshots.push('public-ar-phone.png');
+  for(const locale of ['en','ar']){
+    const loaded=await page.goto(new URL('/'+locale,origin).href);
+    assert.equal(loaded?.status(),200);
+    const landing=page.locator('.apex-landing'),film=page.locator('.apex-film'),stage=page.locator('.apex-film-stage');
+    const workspace=page.locator('.app-scene');
+    await expect(workspace).toHaveAttribute('lang',locale);
+    await expect(workspace).toHaveAttribute('dir',locale==='ar'?'rtl':'ltr');
+    await expect(landing).toHaveAttribute('data-motion','full');
+    await page.evaluate(()=>window.scrollTo({top:Math.round(document.querySelector('.apex-film').offsetHeight*.35),behavior:'instant'}));
+    await expect(stage).toHaveAttribute('data-chapter','2');
+    const before=await page.evaluate(()=>({top:Math.round(document.querySelector('.apex-film-stage').getBoundingClientRect().top),position:getComputedStyle(document.querySelector('.apex-film-stage')).position}));
+    assert.equal(before.position,'sticky','The full-motion phone preview should retain its scroll-controlled state.');
+    const reduceName=locale==='ar'?'تقليل الحركة':'Reduce motion';
+    await page.evaluate(()=>{
+      window.__apexMotionScrolls=[];window.__apexMotionFrames=[];
+      window.addEventListener('scroll',()=>window.__apexMotionScrolls.push(window.scrollY),{passive:true});
+    });
+    await page.getByRole('button',{name:reduceName}).click();
+    await expect(landing).toHaveAttribute('data-motion','reduced');
+    await expect(page.getByRole('button',{name:locale==='ar'?'تفعيل الحركة':'Motion reduced'})).toHaveAttribute('aria-pressed','true');
+    await page.evaluate(()=>new Promise(resolve=>{
+      let remaining=4;
+      const sample=()=>{
+        const film=document.querySelector('.apex-film'),stage=document.querySelector('.apex-film-stage');
+        if(document.querySelector('.apex-landing')?.getAttribute('data-motion')==='reduced'){
+          const filmRect=film.getBoundingClientRect(),stageRect=stage.getBoundingClientRect();
+          window.__apexMotionFrames.push({scrollY:Math.round(window.scrollY),filmTop:Math.round(filmRect.top),stageTop:Math.round(stageRect.top),stageBottom:Math.round(stageRect.bottom),innerHeight:window.innerHeight});
+          remaining-=1;
+        }
+        if(remaining<=0)resolve();else requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    }));
+    const transition=await page.evaluate(()=>({scrolls:window.__apexMotionScrolls,frames:window.__apexMotionFrames}));
+    assert.ok(transition.scrolls.every(y=>y<=8),`${locale} reduced-motion transition should not jump away from the opening: ${JSON.stringify(transition)}`);
+    assert.ok(transition.frames.length===4&&transition.frames.every(frame=>frame.filmTop>=-8&&frame.stageTop>=0&&frame.stageBottom<=frame.innerHeight),`${locale} reduced-motion opening should stay in view across frames: ${JSON.stringify(transition)}`);
+    const after=await page.evaluate(()=>{const film=document.querySelector('.apex-film'),stage=document.querySelector('.apex-film-stage'),filmRect=film.getBoundingClientRect(),stageRect=stage.getBoundingClientRect();return{filmTop:Math.round(filmRect.top),filmHeight:film.offsetHeight,stageTop:Math.round(stageRect.top),stageBottom:Math.round(stageRect.bottom),stagePosition:getComputedStyle(stage).position,chapter:stage.dataset.chapter,innerHeight:window.innerHeight};});
+    assert.ok(Math.abs(after.filmTop)<=8,`${locale} reduced-motion toggle should keep the opening anchored near the top of its section: ${JSON.stringify(after)}`);
+    assert.ok(after.stageTop>=0&&after.stageBottom<=after.innerHeight,`${locale} reduced-motion toggle should keep the static opening visible: ${JSON.stringify(after)}`);
+    assert.equal(after.stagePosition,'relative');assert.equal(after.chapter,'2');
+    motion.push({locale,before,after,transition});
+    const file=`landing-motion-${locale}-phone.png`;await page.screenshot({path:resolve(out,file)});screenshots.push(file);
+  }
   const response=await page.request.get(new URL('/en/workspace',origin).href,{maxRedirects:0});
   fence={status:response.status()};
   assert.ok([302,303,307,401,403,503].includes(fence.status),'A new anonymous browser must not open the protected workspace.');
@@ -64,7 +107,7 @@ try{await context.close();await browser.close();if(video)videoPath=await video.p
 if(!failure&&videoPath){try{await unlink(videoPath);videoPath=null;}catch(error){failure=error;}}
 await writeFile(resolve(out,'receipt.json'),JSON.stringify({status:failure?'failed':'passed',runtime:process.version,
   scope:'Actual running public EN/AR workspace boundary, desktop/phone, anonymous canonical POST reaches auth and wrong-origin refusal; no signed-in API/database/offline/hosted/Owner proof.',
-  results,errors,requests,fence,...(failure?{error:String(failure)}:{}),
+  results,motion,errors,requests,fence,...(failure?{error:String(failure)}:{}),
   capture:{trace:traceSaved?'trace.zip':null,video:videoPath?safeRelative(videoPath):null,screenshots}},null,2)+'\n',{mode:0o600});
 if(failure)throw failure;
 console.log('PASS local EN/AR public entry, phone layout, canonical anonymous API auth and strict wrong-origin refusal; trace/screenshots saved.');

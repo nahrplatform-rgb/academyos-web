@@ -1,0 +1,70 @@
+[
+  {
+    "locale": "en",
+    "width": 1440,
+    "documents": 2,
+    "api": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "read",
+      "owner_calendar",
+      "read"
+    ],
+    "appearance": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "locale": "en",
+    "width": 360,
+    "documents": 2,
+    "api": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "read",
+      "owner_calendar",
+      "read"
+    ],
+    "appearance": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "locale": "ar",
+    "width": 1440,
+    "documents": 2,
+    "api": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "read",
+      "owner_calendar",
+      "read"
+    ],
+    "appearance": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "locale": "ar",
+    "width": 360,
+    "documents": 2,
+    "api": [
+      "owner_home",
+      "owner_calendar",
+      "read",
+      "read",
+      "owner_calendar",
+      "read"
+    ],
+    "appearance": [
+      "GET",
+      "PUT"
+    ]
+  }
+]

@@ -1,0 +1,109 @@
+{
+  "status": "passed",
+  "runtime": "v24.14.0",
+  "origin": "http://localhost:3100",
+  "scope": "actual current local production routes; anonymous browser context; no credentials or private API data",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "missingPath": "/en/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "en",
+        "dir": "ltr",
+        "localeContainer": [
+          {
+            "lang": "en",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "returnHref": "/en",
+      "after": {
+        "path": "/en",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "Different sports. One powerful system."
+      },
+      "errors": []
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "missingPath": "/en/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "en",
+        "dir": "ltr",
+        "localeContainer": [
+          {
+            "lang": "en",
+            "dir": "ltr"
+          }
+        ]
+      },
+      "returnHref": "/en",
+      "after": {
+        "path": "/en",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "Different sports. One powerful system."
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "missingPath": "/ar/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "ar",
+        "dir": "rtl",
+        "localeContainer": [
+          {
+            "lang": "ar",
+            "dir": "rtl"
+          }
+        ]
+      },
+      "returnHref": "/en",
+      "after": {
+        "path": "/en",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "Different sports. One powerful system."
+      },
+      "errors": []
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "missingPath": "/ar/apex-missing-route-165-167",
+      "notFoundStatus": 404,
+      "before": {
+        "lang": "ar",
+        "dir": "rtl",
+        "localeContainer": [
+          {
+            "lang": "ar",
+            "dir": "rtl"
+          }
+        ]
+      },
+      "returnHref": "/en",
+      "after": {
+        "path": "/en",
+        "title": "AcademyOS · Staging",
+        "homeHeading": "Different sports. One powerful system."
+      },
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "No signed-in route or hosted identity was exercised."
+  ],
+  "inputs": {
+    "apps/web/src/app/not-found.tsx": "059dbe06e4838c6fc915a4e7ec8d8a7bba928c3ad75daed71819f7e37a55a098",
+    "apps/web/src/app/layout.tsx": "173dd5e7439877f9d2e4a0051586c14d47c903859357fcc7dea8a6040f7563cc",
+    "apps/web/src/app/[locale]/layout.tsx": "ba9ca0ef249a7bacd32dfa200cfc4d47c0c2c3b8ab7e072ac535b92e7ab5dd97",
+    "scripts/navigation/apex_not_found_return.mjs": "2e1dfc215761e3ba2e1453b4ae909fd1a34549596995a2a9d4b2b7b7bbaf65b9"
+  }
+}

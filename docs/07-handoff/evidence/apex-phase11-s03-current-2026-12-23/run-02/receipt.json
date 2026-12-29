@@ -1,0 +1,43 @@
+{
+  "schema": "apex-s03-current-route-receipt-v1",
+  "recordedAtUtc": "2026-12-23T02:31:44Z",
+  "result": "passed",
+  "command": "APEX_SHELL_ONLY=1 UI_EVIDENCE_DIR=docs/07-handoff/evidence/apex-phase11-s03-current-2026-12-23/run-02 node scripts/navigation/test_next.mjs",
+  "exitCode": 0,
+  "runtime": {
+    "node": "v24.14.0",
+    "nodePath": "/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin/node",
+    "browser": "Playwright Chromium"
+  },
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "productSha256": "10a2d99acbf77c1e76bfa99eb82d71fd54604b65a6b850f971ef4bb84e355117"
+  },
+  "testSha256": "142b1017fa04f4aeb7a16a21c3e8a1630214b04d4e40d02c36e59a5991276492",
+  "sourceReceipt": "apex-inputs.json",
+  "allSourceInputsMatchCurrent": true,
+  "sourceInputCount": 39,
+  "observed": [
+    "Current Next shell and workspace switching in English and Arabic RTL at 1440 and 360 CSS pixels",
+    "Owner, Trainer and Guardian linked-player context switching and locale-preserving return",
+    "Light and Dark route states, empty context, unavailable read and retry, denied projection clearing and recheck",
+    "Guardian and QR return paths, held and denied reads, removed row, draft retention and focus",
+    "Apex command, clean and dirty tab close, cancel and return in EN/AR at 360 and 1440 CSS pixels"
+  ],
+  "pageErrors": 0,
+  "screenshots": {
+    "count": 138,
+    "manifest": "screenshots.sha256",
+    "manifestSha256": "f33921c863b4f58aef6b31c8d1348682353e54b3be4ac6f4e29393cc7725a55f"
+  },
+  "log": "navigation.log",
+  "diagnosticHistory": "../run-01-node26-diagnostic/receipt.json",
+  "scope": "Fictional identities and read-only onboarding/experience fixtures against local production Next pages. No hosted authorization claim.",
+  "open": [
+    "Hosted role revocation and direct-link authorization",
+    "Saved appearance persistence",
+    "Complete membership categories/catalog",
+    "Physical-device, uncoached human and Owner acceptance"
+  ]
+}

@@ -45,6 +45,25 @@ class ContinuationTests(unittest.TestCase):
             with self.subTest(guidance=guidance):
                 self.assertIn(guidance, result)
 
+    def test_apex_guidance_preserves_the_independent_ex_route(self):
+        self.active['development_next_action'] = 'NEXT_TRACKER_ACTION'
+        result = render(self.rows, self.batches)
+        for path in (
+            '../../CONTINUE.md',
+            '../03-design/apex-signature/phases/11-closure.md#implementation-handoff',
+            'master-plan-v2/first-release.md',
+            'master-plan-v2/product-outcomes-and-simplicity.md#simplify-before-building',
+            '../../APEX-START.md',
+            '../07-handoff/apex-current-checkpoint.md',
+            '../03-design/apex-signature/DESIGN-SYSTEM.md',
+            'master-plan-v2/product-outcomes-and-simplicity.md#ten-product-quality-rules',
+        ):
+            with self.subTest(path=path):
+                self.assertIn(f']({path})', result)
+        self.assertIn('### Ready development action\n\nNEXT_TRACKER_ACTION', result)
+        self.assertNotIn('The Operations reference is light default', result)
+        self.assertNotIn('The app-wide UI/UX pass follows core completion.', result)
+
     def test_missing_release_state_is_rejected(self):
         self.active['release_follow_up'] = ''
         with self.assertRaises(ValueError):

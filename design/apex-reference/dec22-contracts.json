@@ -1,0 +1,1316 @@
+{
+  "screens": {
+    "S01": {
+      "title": "Sign in / sign up",
+      "role": "shared",
+      "composition": "Keep the calm two-panel entry boundary: concise product/identity context on one side, provider-owned sign-in on the other. On phone collapse to a single column with the primary provider control and sign-up path visible without excessive scroll. Preserve the original Apex visual hierarchy rather than adding marketing animation here.",
+      "interactions": "Sign in, sign up, provider challenge handoff, recovery link, locale switch, safe return to intended destination. Distinguish provider loading, account creation and authenticated workspace selection.",
+      "roles": "Signed-out shared surface only. Do not infer academy or platform permissions before verified identity and membership. Never persist credentials or sensitive challenges in local UI state.",
+      "failure": "Provider unavailable, sign-up blocked, wrong account, expired challenge and no-membership must remain distinct. Preserve locale and safe destination; return to sign-in or public home without leaking a previous academy.",
+      "verify": "Real provider sign-in and sign-up in controlled test identities; provider failure and retry; keyboard/password manager; EN/AR; 320–1440px; Light/Dark; no horizontal overflow; safe return; no secret logging.",
+      "scope": "representative preview",
+      "journeys": [
+        "J01"
+      ]
+    },
+    "S02": {
+      "title": "Invitation acceptance",
+      "role": "shared",
+      "composition": "Invitation review should identify academy, inviter, requested relationship/role, branch scope where defined, recipient identity and invitation status before the irreversible acceptance step. Keep one primary acceptance action and a clear “not you?” account switch.",
+      "interactions": "Open invitation, verify signed-in recipient, accept once, resume academy setup, request a safe resend/reissue only where authorized. Delivery state must be separate from invitation creation.",
+      "roles": "Only the intended verified recipient may accept. Owner/Manager/Trainer/Guardian appointment types are separate; acceptance alone does not create extra training, payer, media or finance grants.",
+      "failure": "Wrong identity, expired, revoked, already consumed, delivery pending and token exchange failure each get distinct states. Reopen the original invite safely; never replay acceptance; return to the same invite or sign-in handoff.",
+      "verify": "Intended/wrong identity matrix, expiry/revoke/consumed, duplicate click/reload, failed token exchange, EN/AR desktop/phone, correct setup return and proof of actual delivery before any “sent” label.",
+      "scope": "representative preview",
+      "journeys": [
+        "J01",
+        "J03"
+      ]
+    },
+    "S03": {
+      "title": "Academy and role chooser",
+      "role": "shared",
+      "composition": "Two-column desktop chooser: authorized academies and role/context on the left; selected membership summary and Continue on the right. On phone use a compact list and sticky continuation only after selection. Show current academy/branch/role explicitly.",
+      "interactions": "Select academy, select only a currently authorized role, select branch only when multiple authorized branches exist, continue, change identity/locale. Clear the previous context before loading the new one.",
+      "roles": "Render only server-authorized memberships. Do not invent Manager/accountant/receptionist roles or inherit Owner scope. A revoked membership must not survive in tabs, search or saved deep links.",
+      "failure": "No membership is not a failed read. Distinguish unavailable lookup, suspended access and empty membership. Clear old private data and return to safe entry on revocation; retry within the current identity.",
+      "verify": "EN/AR, 320/360/1440px, Light/Dark; role/academy/branch switch; denied direct link; mid-request scope change; no stale flash; keyboard focus and locale-preserving return; hosted revocation remains separately gated.",
+      "scope": "representative preview",
+      "journeys": [
+        "J01"
+      ]
+    },
+    "S04": {
+      "title": "Profile and security",
+      "role": "shared",
+      "composition": "Propose a compact Account & Preferences workspace only after provider capabilities and D-014/D-021 are resolved. Separate personal profile, provider-managed security, appearance/language and notification preferences by ownership. Mark provider-managed settings as external handoff.",
+      "interactions": "View identity, open supported provider security controls, update only confirmed profile fields, preview/save/cancel preferences, reset appearance. Do not expose controls without a real action.",
+      "roles": "Personal self-service only; academy/platform settings must remain separate. Reauthentication and session revocation follow the identity provider and accepted security contract, not a visual mock.",
+      "failure": "Provider handoff failure, stale preference save, unsupported setting and shared-device context need distinct feedback. Retain safe changes only; return to the originating workspace and preserve dirty-state choices.",
+      "verify": "Inspect provider-supported methods; real save/reload for appearance/language; stale save and denied scope; keyboard/RTL/Light/Dark/phone; confirm unsupported security controls are absent.",
+      "scope": "representative preview",
+      "journeys": [
+        "J01",
+        "J28"
+      ]
+    },
+    "S05": {
+      "title": "Notification center",
+      "role": "shared",
+      "composition": "Keep the notification center as a gated future surface until a reader, writer, source event, consent and delivery contract exists. When authorized, separate unread messages from unresolved operational tasks and show source, recipient, channel and delivery state.",
+      "interactions": "Open scoped message, mark read, navigate to source record, manage supported preferences and retry only documented delivery operations. Do not treat opening/dismissing as resolving work.",
+      "roles": "Each message must be filtered by current identity, academy, child relationship and channel consent. No family, billing or private support content leaks across children or academies.",
+      "failure": "Queued, accepted, delivered, bounced, suppressed, unknown and read are distinct states. Stale/deep links reauthorize and return safely; no retry may duplicate an external send.",
+      "verify": "Do not enable until reader/writer and D-014/D-015 approved. Then test recipient preview, no-consent, bounce, duplicate delivery, stale link, cross-tenant/child denial, unread vs unresolved, EN/AR.",
+      "scope": "representative preview",
+      "journeys": [
+        "J22",
+        "J28"
+      ]
+    },
+    "S06": {
+      "title": "Platform overview `/platform`",
+      "role": "platform",
+      "composition": "Use the G1 commercial overview: heading/period/freshness, a restrained row of supported financial and subscription signals, actionable exception queue and academy portfolio. Selecting an academy opens the right contextual inspector; keep exact population and source caption beside every metric.",
+      "interactions": "Filter portfolio, select academy, open scoped summary, open billing explicitly, return to same filter/selection with keyboard focus restored. Claims summary goes to a filtered queue.",
+      "roles": "Platform Owner with active platform grant only. Academy Owner receives no Platform projection or write (403/no projection). Do not show unsupported operational metrics or tenant content.",
+      "failure": "Partial/missing metric is not zero or an all-clear. 503 retry preserves portfolio scope. Return from billing restores selection, scroll and focus; role revocation clears detail.",
+      "verify": "Match original at same viewport; EN/AR, 320/390/768/1024/1440, Light/Dark; selected academy, scope denial, metric population, stale/partial data, 503 retry, keyboard return and full acceptance.",
+      "scope": "focused proposal",
+      "journeys": [
+        "J02"
+      ]
+    },
+    "S07": {
+      "title": "Tenant detail",
+      "role": "platform",
+      "composition": "Use a persistent inspector with academy identity/status, agreement/offer version, usage and limits, invoices/claims, permitted audit history and a prominent return-to-portfolio control. Keep sensitive routine tenant content out of Platform scope.",
+      "interactions": "Open selected academy, switch inspector sections, deep-link to full billing, view agreement/usage/invoices, retry read, return to original portfolio selection.",
+      "roles": "Platform Owner only for platform detail; academy-side subscription is a separate scoped surface. Do not add data-lifecycle powers or broaden tenant visibility.",
+      "failure": "403 returns no projection. 503 retry preserves selected academy. Unknown settlement remains uncertain and cannot be replayed as a new payment. Back restores portfolio and focus.",
+      "verify": "EN/AR, five widths, both themes; identity/UUID correctness; denial with zero data/write; selected filter after retry; agreement version; history completeness; lifecycle actions remain absent until authorized.",
+      "scope": "focused proposal",
+      "journeys": [
+        "J02"
+      ]
+    },
+    "S08": {
+      "title": "Catalog / plan versions",
+      "role": "platform",
+      "composition": "A single aligned catalogue table with Plans/Add-ons grouping, price/currency, limits, entitlements, effective date, version and lifecycle status. A version comparison inspector shows old/new terms and affected agreements before any publish/retire operation.",
+      "interactions": "Search/filter, compare versions, open draft editor, validate, save draft, review affected agreements, publish/retire only under approved policy. Add-ons have an explicit catalogue entry.",
+      "roles": "Platform Owner only. Existing academy agreement must retain its accepted version; new publication never silently rewrites existing contracts. Provider activation is not implied.",
+      "failure": "Validation and stale-version errors keep the original draft. Concurrent edits show conflict. Lost reply reconciles the same operation. Retiring a version must not orphan existing agreements.",
+      "verify": "Draft/retire matrix by permission, version immutability, old/new comparison, affected agreement preview, stale/concurrent/lost reply, EN/AR, five widths, Light/Dark and audit.",
+      "scope": "boundary only",
+      "journeys": [
+        "J20"
+      ]
+    },
+    "S09": {
+      "title": "Platform invoices / proof review",
+      "role": "platform",
+      "composition": "Decision workbench: filtered claim queue at left, selected invoice/proof and expected amount in the center, decision/reason/consequences in the right inspector. Keep actual private proof visible only to authorized reviewers.",
+      "interactions": "Select claim, compare invoice/proof/amount/currency, inspect history, accept or reject with reason when authorized, return to queue preserving filter and focus.",
+      "roles": "Platform Owner reviewer only. Academy Owner submits proof and sees own claim status, not reviewer controls. Never merge family payments with platform prepaid invoices.",
+      "failure": "No selection disables decision. Rejected claim explains reason and permitted resubmission; duplicate or unknown outcome reconciles original claim. Stale evidence blocks decision and returns to refreshed queue.",
+      "verify": "EN/AR, 320–1440, Light/Dark; evidence access denial; approve/reject audit; duplicate prevention; original-operation recovery; queue return; invoice/settlement arithmetic and hosted proof separate.",
+      "scope": "boundary only",
+      "journeys": [
+        "J20"
+      ]
+    },
+    "S10": {
+      "title": "Operational jobs / audit",
+      "role": "platform",
+      "composition": "Do not draw a fictional operations console. Keep current commercial audit as a clearly labeled filtered event view. A future job/audit workspace should separate job runs, event history, service observations, incidents and restoration evidence, each with source/freshness.",
+      "interactions": "Filter by event type, academy, actor, operation ID and date when those fields exist; inspect redacted detail; copy correlation reference; retry read only. No operational mutation until contracts exist.",
+      "roles": "Platform Owner with explicit platform grant. Redact private tenant payloads and secrets; commercial event audit is not a general audit authority.",
+      "failure": "Collector unavailable versus service outage; stale vs current; cursor retry preserves filters. An unknown job outcome is not marked failed or retried blindly.",
+      "verify": "Current commercial audit stays scoped; no invented health metrics. Future surface requires authoritative job projection, freshness, redaction, pagination, retry and security review.",
+      "scope": "boundary only",
+      "journeys": []
+    },
+    "S11": {
+      "title": "Owner workspace",
+      "role": "academy",
+      "composition": "Apex daily workspace: date + authorized branch + quick create, supported summary signals, broad chronological session timeline and trailing actionable attention. History below. Avoid repeated cards and duplicate Today/Tasks destinations.",
+      "interactions": "Open a session/attention item to its source, complete one permitted action, refresh authoritative counts and return to same day/branch/scroll.",
+      "roles": "Academy Owner; any Manager view must be explicitly scoped and server-authorized. Branch selector only when multiple authorized branches exist.",
+      "failure": "Failed branch read is not an empty day. Partial widgets fail independently. Midnight, branch change and reschedule preserve correct date/timezone and safe return.",
+      "verify": "Exact task denominator; EN/AR and full width/theme/phone matrix; branch scoping; failed read vs empty; date rollover; drill-to-source and return; keyboard and focus.",
+      "scope": "focused proposal",
+      "journeys": []
+    },
+    "S12": {
+      "title": "Manager workspace",
+      "role": "academy",
+      "composition": "Keep S12 blocked from normal navigation until a delegated Manager contract is accepted. Once approved, reuse Owner components but show only server-authorized assigned scope and a capability-driven landing page.",
+      "interactions": "Only explicitly assigned tasks/actions; scope-aware lists and filters; no generic role switcher that fabricates powers.",
+      "roles": "No inherited Owner permissions. Do not create accountant/receptionist/branch-admin roles by implication. Existing grants and D-003/D-021 remain authoritative.",
+      "failure": "Revoked scope clears open tabs, saved filters and direct links. Dirty forms stop safely; return to permitted landing. Zero scope is distinct from failed lookup.",
+      "verify": "Permission matrix before UI; same synthetic records as Owner; denied server response, count/search/deep-link leakage, role change while open, last-owner and self-escalation controls.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S13": {
+      "title": "Setup checklist",
+      "role": "academy",
+      "composition": "Resumable setup checklist with persisted completion state, current academy identity and ordered required steps. Separate profile, branches/sports, timezone and optional details. Show why a step is required.",
+      "interactions": "Save each step, continue, leave and resume from first incomplete persisted item, review before final completion.",
+      "roles": "Academy Owner controls setup. Invitee accepts only their own invitation. Do not let setup imply a new Manager grant or auto-create unapproved branches/sports.",
+      "failure": "Partial save retains valid fields. Lost reply reopens the original operation; timezone changes protect existing dated records. Failed downstream steps do not erase completed steps.",
+      "verify": "EN/AR, phone/desktop, reload/resume, partial failure, duplicate create, timezone and branch references, invitation wrong identity, focus and authorized setup completion.",
+      "scope": "representative preview",
+      "journeys": [
+        "J02",
+        "J04"
+      ]
+    },
+    "S14": {
+      "title": "Academy settings",
+      "role": "academy",
+      "composition": "Grouped academy settings: identity/profile, locale/timezone/operating rules, authorized branch/sport configuration. Use paired forms only where fields are independent; preserve compact Apex form density.",
+      "interactions": "Edit, validate dependencies, preview impact, save once, cancel/reset and inspect last saved state.",
+      "roles": "Academy Owner; Manager only for explicitly delegated fields. Platform settings are separate. Do not introduce season, resource or contact writes without schema/contract evidence.",
+      "failure": "Dirty close guard, stale conflict, failed save and 403 clear unauthorized edits; retain safe drafts only within the same identity/context.",
+      "verify": "Field/permission inventory; EN/AR and 320–1440; validation and dependency cases; conflict/retry; denied context; reload persistence and historical schedule stability.",
+      "scope": "representative preview",
+      "journeys": [
+        "J04"
+      ]
+    },
+    "S15": {
+      "title": "Branches and sports",
+      "role": "academy",
+      "composition": "Sport and branch directory with selected resource inspector. Model facilities by enabled sport (e.g. pitch or pool/lane only where supported by the product model), not a football-only fixed form.",
+      "interactions": "Enable an existing supported sport, create/select branch or resource only where contracted, inspect dependencies, archive only after affected programs/records are reviewed.",
+      "roles": "Academy Owner; delegated Manager only with explicit permission. Current sport/branch changes must not rewrite historical programs or infer inventory permissions.",
+      "failure": "Referenced resource cannot be silently removed. Failed save retains selection; stale branch/sport change shows dependency conflict and returns to selected resource.",
+      "verify": "Actual schema/field adoption first; multi-sport/multi-branch limits, historical data, archive dependencies, role denial, EN/AR/RTL and mobile form.",
+      "scope": "representative preview",
+      "journeys": [
+        "J04"
+      ]
+    },
+    "S16": {
+      "title": "People directory",
+      "role": "academy",
+      "composition": "XP05 directory: heading/create, scoped search and filters, population/result count, stable rows, status and compact trailing inspector. Clearly label current page vs complete results.",
+      "interactions": "Search, filter, page, select profile, close/back and restore exact query/row/focus. Keep registration separate from duplicate resolution and enrollment.",
+      "roles": "Owner and any explicitly scoped Manager; only permitted identifiers. Hide payer/medical/private fields in list previews.",
+      "failure": "No matches differs from failed query. 401 masks private result; obsolete selection aborts; current 403 clears old data; retry preserves query and confirmed create.",
+      "verify": "Same-name duplicates, pagination, stable sort, loaded-subset label, selection A→B race, no result, denied/revoked, retry, focus return and EN/AR phone/desktop.",
+      "scope": "representative preview",
+      "journeys": [
+        "J06"
+      ]
+    },
+    "S17": {
+      "title": "Player profile",
+      "role": "academy",
+      "composition": "Durable player identity header with enrollment and lifecycle summary; contextual tabs for permitted profile, guardian links, attendance, published development, permitted finance/documents and history. No decorative overview overload.",
+      "interactions": "Open event/program/guardian relation from context and return to identical directory row/filter. Use stable player ID and separate subflows.",
+      "roles": "Owner/authorized Manager. Expose only allowed child and payer fields. Protect QR; no unrelated medical or sibling detail.",
+      "failure": "Archived/out-of-branch and revoked-link deny direct URL; stale panel clears; partial tab failure does not imply empty profile; Back restores directory state.",
+      "verify": "Direct-link and cross-branch denial; exact selected row/query after return; fields by role; archive; guardian/payer separation; reload; EN/AR responsive focus.",
+      "scope": "representative preview",
+      "journeys": [
+        "J06",
+        "J07"
+      ]
+    },
+    "S18": {
+      "title": "Add/edit player",
+      "role": "academy",
+      "composition": "Identity-first guided edit: required academy fields, validation and duplicate candidates before creation; separate sections for family relationship and enrollment. Only fields present in accepted field contracts.",
+      "interactions": "Create or correct once, inspect possible duplicates, save and reopen same record. Family link and enrollment are independent recoverable steps.",
+      "roles": "Owner and authorized Manager only for allowed fields. No inferred medical, guardian consent, payer or protected identifier editing.",
+      "failure": "Duplicate collision, invalid row, timeout and unknown save preserve safe fields and reconcile same original operation. Do not create duplicate after lost reply.",
+      "verify": "Field adoption trace; duplicate and same-name cases; role validation; API denial; lost reply; preserved valid values; reopen persisted record; import separate from create.",
+      "scope": "representative preview",
+      "journeys": [
+        "J06",
+        "J07"
+      ]
+    },
+    "S19": {
+      "title": "Guardian relationship",
+      "role": "family",
+      "composition": "Relationship detail should show adult identity, exact child, academy, invitation/access state and each independent grant in separate rows. Never compress all access into a single “guardian” badge.",
+      "interactions": "Initiate/review invitation, accept, see permitted linked player, separately request/review each scoped grant, end/revoke relationship and inspect history.",
+      "roles": "Owner/authorized Manager initiates; Guardian sees only verified linked child and separately granted training/development/finance/media. Acceptance is not consent or payer authority.",
+      "failure": "Wrong adult/child, disputed authority, expired link, sibling boundary and revoked relationship must deny direct links and open tabs; return to same player profile without residual child data.",
+      "verify": "Two linked children with unequal grants; unrelated adult; payer-only; revoked; old URL; open tab; post-revocation export/media; source/action evidence and Owner acceptance.",
+      "scope": "representative preview",
+      "journeys": [
+        "J07"
+      ]
+    },
+    "S20": {
+      "title": "Staff directory/profile",
+      "role": "academy",
+      "composition": "Staff directory distinguishes employment/staff record from account identity. Show branch, sport/capability, assignment, invitation and access status; compensation appears only in its own authorized workspace.",
+      "interactions": "Search staff, open profile, assign branch/sessions under existing rules, invite/revoke and return to same directory selection.",
+      "roles": "Owner; Manager only with explicit delegated staff scope. Trainer may access only own appointment and assigned work, never full staff or peer pay.",
+      "failure": "Pending/expired invite, branch transfer, revoked access and stale tabs remain distinct; old trainer loses assignment-based access; return clears unauthorized detail.",
+      "verify": "Full staff population and source mapping; Owner/Manager denial matrix; branch change; invitation/revocation; stale open tabs; peer compensation denial; EN/AR responsive.",
+      "scope": "representative preview",
+      "journeys": [
+        "J05",
+        "J08"
+      ]
+    },
+    "S21": {
+      "title": "Roles and invitations",
+      "role": "academy",
+      "composition": "Roles and invitations table with person, current membership, role, academy/branch scope, invitation lifecycle and grant history. Put permission explanation before confirmation.",
+      "interactions": "Invite, inspect recipient and requested scope, resend/revoke/expire; change only existing supported role/scope; show affected active sessions and return.",
+      "roles": "Owner can manage accepted grant boundaries only where authorized. No self-escalation, no last-owner removal, no Manager authority inferred, no role change via visual control alone.",
+      "failure": "Wrong identity, expired/consumed invite, delivery pending, last Owner and stale session each get distinct handling; re-open same invite or return to list retaining filters.",
+      "verify": "Permission contract first; last-owner/self-escalation tests; stale session; wrong recipient; invite lifecycle; branch-level denial; delivery truth; history and audit.",
+      "scope": "representative preview",
+      "journeys": [
+        "J03",
+        "J05",
+        "J08"
+      ]
+    },
+    "S22": {
+      "title": "Programs",
+      "role": "academy",
+      "composition": "Program directory with sport/season (only where supported), state, branch/resource, coach and roster summary. Program detail separates plan/recurrence, generated dates, enrollment, publication and history.",
+      "interactions": "Create draft → preview full period → review generated dates/capacity → save/publish through supported contract → open dated session and return to same program/date.",
+      "roles": "Owner; Manager only with existing approved action. Trainer sees assigned published program schedule, not program administration. Sport type must not imply unsupported resource fields.",
+      "failure": "Timezone/date-generation failure retains draft; duplicate dates and capacity conflicts are visible; published history is retained; return to exact program/date.",
+      "verify": "40-date scenarios, varying weekday/time, timezone/DST, failure and pause/resume, direct session identity, role denial, EN/AR and phone/desktop.",
+      "scope": "representative preview",
+      "journeys": [
+        "J09"
+      ]
+    },
+    "S23": {
+      "title": "Calendar",
+      "role": "academy",
+      "composition": "Apex Scheduling Studio: period controls, resource/trainer/program filters, calendar canvas and adaptive contextual inspector. Use day/week/month/agenda only where supported; preserve current owner projection and do not add deferred aggregate signals.",
+      "interactions": "Navigate date, select occurrence, open session and return same date/scroll/focus. Filters are explicit and scope-preserving; drag actions remain preview/confirm only if approved.",
+      "roles": "Owner calendar scope, current authorized branch; Trainer sees assigned resources; Guardian only approved child schedule. No cross-role projection leakage.",
+      "failure": "Moved/cancelled/unavailable/partial states differ. Keep stale revision from committing; preserve selected occurrence; no invented “all clear” or exceptions summary.",
+      "verify": "Current 24-case matrix; selection/return; timezone; RTL; 320–1600; Light/Dark; conflicts and state labels; confirm deferred S23 indicators remain absent.",
+      "scope": "focused proposal",
+      "journeys": [
+        "J09",
+        "J11"
+      ]
+    },
+    "S24": {
+      "title": "Session detail",
+      "role": "academy",
+      "composition": "Session detail is occurrence-centric: event ID, program, sport, date/time/timezone, branch/resource, assigned trainer, publication/lifecycle, eligible roster and next permitted action. A day is not a session.",
+      "interactions": "Open exact occurrence from calendar/program/trainer view; inspect roster; jump to attendance or change review only if authorized; return to originating date and filter.",
+      "roles": "Owner/authorized Manager for management; Trainer only active assigned occurrence; Guardian/Player only published permitted fields. No roster-wide family exposure.",
+      "failure": "Cancelled, moved, replaced, unpublished, revoked assignment and duplicate same-day sessions are distinct. Stale data blocks writes; return retains occurrence and origin.",
+      "verify": "Stable event IDs; multiple sessions same date; timezone/midnight; direct route; EN/AR; phone; assignment change; reload; focus and exact opener return.",
+      "scope": "representative preview",
+      "journeys": [
+        "J09",
+        "J10",
+        "J11",
+        "J12"
+      ]
+    },
+    "S25": {
+      "title": "Schedule/change review",
+      "role": "academy",
+      "composition": "Decision review with old vs proposed time/resource/coach, affected roster and downstream impact, reason and clear confirmation. Keep impact summary compact and evidence directly beside the change.",
+      "interactions": "Choose one occurrence or explicitly contracted series scope; preview conflicts; enter reason; confirm once; review receipt/history; return to same date/session.",
+      "roles": "Owner and only authorized Manager. Trainer requests or views changes only within current assignment contract; no inferred ability to move sessions.",
+      "failure": "Stale preview, concurrent change, published lock, conflict, timezone/coverage collision and lost reply preserve original event. Cancel review without mutating.",
+      "verify": "Impact calculations, exact series scope, overlap, overnight, published-lock, duplicate request, same-original recovery, denial and selected-date return.",
+      "scope": "representative preview",
+      "journeys": [
+        "J09",
+        "J11"
+      ]
+    },
+    "S26": {
+      "title": "Roster editor",
+      "role": "academy",
+      "composition": "Roster table with athlete identity, group/eligibility, effective dates, place occupancy, trainer eligibility and capacity summary. Show candidate and selected lists separately; keep last-place availability explicit.",
+      "interactions": "Search/select athlete, add/remove with review, preserve draft, inspect impact and reopen persisted roster. No automatic waitlist/transfer feature without contract.",
+      "roles": "Owner; Manager only with actual scope. Trainer views own published roster; Guardian/Player see own eligibility/schedule only.",
+      "failure": "Duplicate, full capacity, concurrent last place, ineligible trainer, stale program and lost reply are handled before commit; return to same session/program.",
+      "verify": "Atomicity and race tests, duplicate, last seat, branch scope, published lock, roster identity after reload, EN/AR, phone, selected-row/focus return.",
+      "scope": "representative preview",
+      "journeys": [
+        "J10",
+        "J11"
+      ]
+    },
+    "S27": {
+      "title": "Trainer Today",
+      "role": "trainer",
+      "composition": "Trainer Today is an agenda, not an academy dashboard: next assigned session, date/location/group, published roster count, unresolved authorized work and changes to own schedule.",
+      "interactions": "Open own next session, attendance register, assigned players and own earnings/statement only through allowed paths; refresh and return to same agenda date.",
+      "roles": "Active Trainer membership plus current assignment. No full academy directory, family private notes, academy-wide billing or peer compensation.",
+      "failure": "No assignment differs from failed read. Reassignment/revocation clears session access; stale and cancelled events are explicit; no old assignment returns.",
+      "verify": "Hosted identity later; assigned/unassigned/removed; two branches; midnight; cancellation; stale; EN/AR 320–1440; open session and exact return.",
+      "scope": "representative preview",
+      "journeys": [
+        "J11",
+        "J12",
+        "J14"
+      ]
+    },
+    "S28": {
+      "title": "Attendance capture",
+      "role": "trainer",
+      "composition": "Focused attendance register: session identity and roster count, searchable eligible roster, explicit Present/Absent/Unmarked states, marked/remaining totals, sticky progress and review/commit. Avoid ambiguous icon-only toggles.",
+      "interactions": "Scan/manual mark under approved rules, inspect ambiguous match, adjust status, review all marks, commit once, reopen receipt and owner oversight.",
+      "roles": "Assigned Trainer; authorized Manager if contract permits; Owner corrections separate. Guardian/Player views are read-only published projections; no write through their portal.",
+      "failure": "Repeated scan, ambiguous scan, expired session, removed assignment, stale register and lost acknowledgement must not duplicate or misreport. Uncertain operation reconciles same original.",
+      "verify": "18-row scenario, all status mixtures, duplicate/ambiguous QR, assignment denial, expired membership, lost reply, reload/persisted total, current/foreign actor, mobile and device separately.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S29": {
+      "title": "Corrections queue/detail",
+      "role": "academy",
+      "composition": "Correction queue with request age/status, affected session/player, original mark and proposed change. Detail shows trainer reason, current authoritative value, reviewer decision and immutable history.",
+      "interactions": "Trainer submits reasoned request; Owner or explicitly authorized reviewer accepts/rejects; return to filtered queue; both roles see permitted outcome.",
+      "roles": "Requester cannot approve own request. Guardian sees only the permitted resulting attendance view; no internal request details unless contract says so.",
+      "failure": "Stale register, duplicate/superseded request, changed authority and lost decision reply reconcile original. Pending must not change saved attendance.",
+      "verify": "Two-account approval, denied self-approval, duplicate, concurrent update, audit result, exact original recovery, revocation, direct link, EN/AR and focus return.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S30": {
+      "title": "Offline tray",
+      "role": "shared",
+      "composition": "Separate Prepared/Offline tray from the normal online workspace. Every item shows owner, event scope, original operation, last verified time, pending/confirmed/blocked state and safe next action.",
+      "interactions": "Open prepared session, resume same original, reconcile known/unknown outcome, sync only under supported key/authority, inspect item receipt and return.",
+      "roles": "Only explicitly supported prepared Owner path and approved role/scope. Do not expose to Trainer/Guardian/Player as general offline write capability.",
+      "failure": "Account switch, storage pressure, expired signed key, unknown outcome, rejection and conflict never replay across identities; retain/clear only per original offline contract.",
+      "verify": "Two independent originals; idempotent replay; foreign-scope; storage pressure; expiry; account switch; browser reload; actual device/PWA separate; default-off state.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S31": {
+      "title": "Evaluation draft/review",
+      "role": "trainer",
+      "composition": "One athlete/template/period at a time with category scale definitions, observation fields, draft status, reviewer, publication audience and history. Separate private coach notes from publishable feedback.",
+      "interactions": "Trainer drafts/submits; reviewer returns or approves according to current contract; publish exact snapshot; withdraw and inspect history.",
+      "roles": "Assigned Trainer can submit within current assignment; only authorized reviewer decides. Guardian sees published permitted snapshot; player access remains gated by S47 policy.",
+      "failure": "Incomparable scales, no baseline, private draft, withdrawn sharing, stale template and lost reply remain explicit. Do not expose draft via direct URL/cache.",
+      "verify": "Scale validation, per-athlete isolation, revision/snapshot, reviewer authority, Guardian denial/published view, withdrawal, EN/AR, API/DB budget and route checks.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S32": {
+      "title": "Development history",
+      "role": "family",
+      "composition": "Guardian development history: persistent selected child, latest published assessment, date/template/scale meaning, comparable history and next goal only when authorized. Private trainer note/draft never appears.",
+      "interactions": "Choose child, open published assessment, move through history, return to selected child/home with focus restored.",
+      "roles": "Guardian relationship plus separate development visibility. Payer/training/media access is not implied. Player view remains separately gated.",
+      "failure": "Withdrawn or expired access clears content, stale results do not flash, unavailable baseline does not render a zero/trend, wrong child returns safely.",
+      "verify": "Two children with unequal scopes, draft/withdrawn/direct URL denial, no-baseline, child switch abort, focus return, EN/AR desktop/phone Light/Dark.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S33": {
+      "title": "Private media library",
+      "role": "family",
+      "composition": "Class-context media library with private upload/reopen and a class-scoped permitted collection. Keep upload queue, consent/membership state, thumbnail/main asset status and lifecycle separate. Do not infer a broader family audience or tagging workflow from this row.",
+      "interactions": "Enter from class or Gallery, select class, prepare/recover upload, reopen private photos, publish only through current authorized class flow, withdraw, delete after verified object absence.",
+      "roles": "Owner; explicitly granted Manager reads limited data; Guardian/Player only through a future/approved audience grant. Recheck access for every image/thumbnail; no shareable URLs.",
+      "failure": "Partial upload retains siblings, unknown outcome reuses same reservation, grant loss/withdrawal denies old links, unfinished deletion remains pending until both objects absent.",
+      "verify": "100-photo workload, main/thumb denial, partial failure, same-original recovery, grant revoke, withdrawal, deletion proof, private storage, mobile/HEIC physical test and retention policy.",
+      "scope": "representative preview",
+      "journeys": [
+        "J21"
+      ]
+    },
+    "S34": {
+      "title": "Inventory",
+      "role": "academy",
+      "composition": "Keep inventory out of normal navigation until business rules and movement schema are approved. Design later around branch-scoped item directory and immutable movement ledger, not an editable stock total.",
+      "interactions": "When authorized: receive/move/adjust with quantity/unit/reason and movement preview; current UI must not expose writes.",
+      "roles": "Only an explicitly authorized branch operator/Owner scope. Inventory access does not imply finance/accounting write or purchasing powers.",
+      "failure": "Concurrent movement, insufficient balance, wrong unit/branch, duplicate request and reversal need exact contracts before UI. No stock value inferred.",
+      "verify": "Close D-017/MP-Q18; approve unit/valuation/purchasing and negative stock; API/DB atomicity; branch denial; idempotency; audit and reconciliation.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S35": {
+      "title": "Support cases",
+      "role": "shared",
+      "composition": "Support workbench with scoped ticket list, priority/status, selected conversation, author/time, reply composer and clear next status. Distinguish support from general service health (S50).",
+      "interactions": "Create, read, reply, resolve, reopen and return to the same filtered list; preserve reply draft and thread selection.",
+      "roles": "Active academy members only within their permitted academy/ticket audience; internal operator notes and attachment scopes remain separately authorized.",
+      "failure": "Lost reply reconciles same operation; read retry never duplicates write; membership removal and direct-table denial show no content; expired attachment link denies.",
+      "verify": "Thread isolation, race, cross-tenant, role, stale link, failed read, lost reply, attachments once policy exists, EN/AR, desktop/phone, hosted and Owner acceptance.",
+      "scope": "representative preview",
+      "journeys": [
+        "J23"
+      ]
+    },
+    "S36": {
+      "title": "Fee plans and assignments",
+      "role": "academy",
+      "composition": "Academy billing operations as a five-area workbench: Fees, Generate, Receipts, Corrections, Reconciliation. Show scope, period, currency and payer population once; link every summary to source ledger.",
+      "interactions": "Set effective fee, review assignments, preview generated bills, issue once, navigate to receipt/allocation and return to same billing context.",
+      "roles": "Owner/explicit finance grant; payer-facing Guardian is separate. Fee authority and refund/approval thresholds stay under D-007.",
+      "failure": "Proration/rounding, post-freeze payer revocation, duplicate generation and lost reply preserve the original operation; wrong branch/payer denied.",
+      "verify": "Full route matrix EN/AR phone/desktop, all fee effective-date cases, duplicate, revoked payer, ledger reconciliation, CSV paging, role denial, hosted/device/Owner.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S37": {
+      "title": "Bill generation review",
+      "role": "academy",
+      "composition": "Bill generation as a staged batch review: selected period, frozen target population, payer scope, preview lines/totals, exceptions and one explicit issue action. Make freeze and issue separate concepts.",
+      "interactions": "Freeze eligible population, inspect each exclusion/adjustment, confirm issue once, track progress and open exact generated invoice population.",
+      "roles": "Owner only under current billing authority; payer scope is snapshotted and revocation effects follow existing rule. Never allow family role to generate bills.",
+      "failure": "Freeze/issue timeout reconciles same run; post-freeze revocation is visible; duplicate processing is prevented; return to same period and batch.",
+      "verify": "EN/AR, 1440/360, Light/Dark, exact population, fee version effective dates, revoked payer, duplicate, lost operation/reload, ledger reconciliation, hosted and Owner.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S38": {
+      "title": "Family account / bills",
+      "role": "family",
+      "composition": "Family account starts with payer identity and selected child/academy, period and total due; invoices and allocation details follow. Separate family-level payer obligations from child-specific training/development data.",
+      "interactions": "View statement, invoice details, authorized receipts, export permitted CSV, return to same child and family page. No family payment submission unless separately contracted.",
+      "roles": "Verified payer grant is distinct from Guardian relationship and training grant. Wrong payer and sibling details denied; non-payer should not see an empty Payments tab.",
+      "failure": "Partial receipt, stale amount, revocation and failed refresh clear unauthorized data; original operation recovery for allowed action; return to exact child.",
+      "verify": "Payer-only vs training-only grants, wrong sibling/academy, revoked open tab, page totals/CSV, EN/AR Light/Dark phone/desktop, hosted and usability.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S39": {
+      "title": "Receipt entry / detail",
+      "role": "academy",
+      "composition": "Keep Receipts as a clear section of the unified billing workbench with receipt list, status, source method, payer, currency, date and allocation summary; open selected receipt in contextual inspector. Do not leave it as a disconnected form.",
+      "interactions": "Record permitted manual receipt, explicitly allocate to invoice(s), inspect unapplied remainder, correct/unapply with reason, download permitted CSV, return to original billing context.",
+      "roles": "Authorized Owner/finance operator only; payment allocation does not grant refund or provider reversal authority. Payer sees only permitted statement.",
+      "failure": "Duplicate receipt/lost reply uses same operation; wrong bill/foreign scope denied; unapply leaves audit and correct balance; unknown settlement remains unknown.",
+      "verify": "Fix information architecture against real route, EN/AR 320–1440, ledger arithmetic, partial allocation, unapply, duplicates, same-original recovery, role denial, CSV.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S40": {
+      "title": "Correction / refund",
+      "role": "academy",
+      "composition": "Separate charge correction/credit and allocation unapply from refunds/payment reversals. Show original charge, related invoice, reason, affected balances and resulting credit; label “refund” only after policy and provider flow exist.",
+      "interactions": "Review correction, enter reason, unapply allocation or apply authorized credit; future refund requires separate approval and provider/accounting receipt.",
+      "roles": "Only current authorized finance actor. No threshold or refund power from UI; Academy Manager not assumed. Guardian view is read-only with separate payer permission.",
+      "failure": "Wrong payer, stale amount, duplicate correction, partial refund and unknown provider outcome stay blocked until D-007/ D-010; return to original invoice/receipt with history.",
+      "verify": "D-007 policy, partial refund/provider reversal, ledger postings, approval thresholds, one-time recovery, reconciliation and separate credit vs cash refund tests.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S41": {
+      "title": "Finance reconciliation",
+      "role": "academy",
+      "composition": "Finance reconciliation with period/currency/branch, invoiced, receipts received, allocated cash, unapplied receipts, credits and outstanding balance as separate columns. Every total links to its population and ledger entries.",
+      "interactions": "Filter by period/payer/method, inspect discrepancy, drill to bill/receipt/correction, export complete permitted snapshot and return to same filters.",
+      "roles": "Owner/explicit finance role only. Do not expose family data or platform subscription cash here. Refund totals remain absent until authorized data exists.",
+      "failure": "Partial page totals cannot masquerade as grand totals; failed cursor retry preserves scope; stale period and currency mix are explicit.",
+      "verify": "Cross-page reconciliation, pagination, rounding, multi-currency policy, credits, provider references/refunds later, EN/AR Light/Dark, denial, CSV and audit.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S42": {
+      "title": "Trainer contract",
+      "role": "academy",
+      "composition": "Versioned Trainer agreement: scope, effective dates, rate type/currency, eligible coverage, exclusions, adjustments and history. Never copy the original illustrative EGP figures.",
+      "interactions": "Create/review new terms using current accepted operations, compare versions, schedule effective date, save and inspect impact before pay run.",
+      "roles": "Academy Owner only to set terms; Trainer reads own applicable agreement. No peer terms or retroactive change unless contract permits.",
+      "failure": "Stale term, overlapping effective periods, assignment change and lost save retain old terms and reconcile same original; return to terms list.",
+      "verify": "Rate/date version cases, four task URLs, trainer/owner denial, history, focus, EN/AR phone/desktop Light/Dark, current source hashes and hosted/Owner separately.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S43": {
+      "title": "Compensation run",
+      "role": "academy",
+      "composition": "Pay run workbench: pay period, covered sessions, applied term version, exclusions, adjustments, totals, approval, payout and immutable result. Show every total back to actual source sessions.",
+      "interactions": "Prepare, review, approve, record payout under current rules, issue private statement/PDF, correct through linked action and return to run/period.",
+      "roles": "Owner manages; Trainer sees only own statement and may use only accepted correction flow. Do not show another Trainer payout or imply self-approval.",
+      "failure": "Stale coverage/terms block run; partial payout, duplicate approval and lost response reconcile same original; corrections preserve original paid history.",
+      "verify": "Substitute/partial coverage, retroactive term, rounding, partial payout, correction, duplicate, private PDF access, EN/AR five widths/themes and domain/hosted/Owner.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S44": {
+      "title": "Trainer statement",
+      "role": "trainer",
+      "composition": "Personal earnings statement with period, applicable agreement version, covered sessions, exclusions, adjustments, settled and outstanding amounts and immutable PDF. Drill from each line to own eligible session.",
+      "interactions": "Filter period, open a coverage line, view correction history, download own statement and return to statement list.",
+      "roles": "Trainer sees own records only; Academy Owner has separate oversight; no peer pay, family billing or other academy financial data.",
+      "failure": "Unavailable/stale calculation must not show zero; PDF denial and session removal are explicit; Back restores period and focus.",
+      "verify": "Match S43 calculations, substitution/partial payout, correction linkage, foreign Trainer denial, direct URL, private PDF, EN/AR and phone.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S45": {
+      "title": "Academy subscription",
+      "role": "academy",
+      "composition": "Owner subscription overview: plan/version, currency/price, paid-through date, manual/automatic renewal mode, status, capacity and immediate next action. Group invoices, proof, add-ons and history below. Keep cancellation separate from deletion.",
+      "interactions": "View current agreement, compare allowed offers, propose/accept changes via existing flow, issue prepaid invoice, submit private proof, inspect claim/settlement and return to academy context.",
+      "roles": "Academy Owner only for own academy. Platform Owner manages catalogue/review on platform side. Do not imply auto-renewal or payment provider capability where manual prepaid coverage applies.",
+      "failure": "Pending proof is not paid; rejected proof has reason/resubmit; unknown payment reconciles same original; at-limit/downgrade cannot silently remove records. Preserve commercial origin on return.",
+      "verify": "EN/AR, five widths, Light/Dark, role denial, proposal/acceptance, agreement version, manual vs automatic renewal wording, proof/recovery, capacity, invoice and private PDF.",
+      "scope": "focused proposal",
+      "journeys": []
+    },
+    "S46": {
+      "title": "Guardian home",
+      "role": "family",
+      "composition": "Guardian Home: persistent academy/child identity, next session or cancellation, material change, latest published assessment and permitted payer summary. Avoid competitive rankings or unsupported percentages.",
+      "interactions": "Switch child without restarting, open session/progress/invoice within grant, return to same child and home scroll position.",
+      "roles": "Guardian link plus separate training/development/finance grants. A payer is not automatically a training recipient; family view must never expose siblings.",
+      "failure": "Partial panel failure is not no history; stale response after child switch is discarded; withdrawn/expired relationship clears private data and returns safely.",
+      "verify": "Two children with unequal grants, non-payer, revoked link, canceled/moved event, unpublished assessment, no-baseline trend, EN/AR and mobile.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S47": {
+      "title": "Player home",
+      "role": "family",
+      "composition": "Do not expose S47 in navigation or signup yet. If later approved, create a self-only “My Day” view with own next activity, own published schedule and published progress; no guardian/family finance or sibling switcher.",
+      "interactions": "Future identity proof, view own authorized activity and published assessment, return safely after revocation. No registration/login assumption.",
+      "roles": "Player account creation, age threshold, consent, scope and self-service actions require explicit product/security decisions. No medical, messaging, payment, team rankings or other athlete data.",
+      "failure": "Wrong player ID, withdrawn consent, account switch and stale link deny. No sibling fallback or automatic guardian-account conversion.",
+      "verify": "Policy approval, age/identity, explicit routes and grants, unauthorized direct-link tests, stale cache, guardian separation, actual device and human usability.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S48": {
+      "title": "Reports / export jobs",
+      "role": "academy",
+      "composition": "Future report builder with authorized dimensions/period/branch, population definition, source freshness, totals, preview and export job status. A report result must not imply complete dataset until job receipt says so.",
+      "interactions": "Choose permitted report, inspect filters/population, request export, track queued/running/complete/failed/expired, download complete snapshot and return to filters.",
+      "roles": "Owner or explicitly authorized Manager; Platform Owner only platform-scoped aggregates. Family export limited to own subject/grant. No new report entitlement implied.",
+      "failure": "Partial dataset, stale source, expired export, denied scope and retry remain distinct; no partial CSV labeled complete; preserve exact query and result receipt.",
+      "verify": "EX-26 policy, row counts, pagination, completeness, role scoping, expiry, retry, locale/currency/timezone, audit and file access revocation.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S49": {
+      "title": "Privacy and consent",
+      "role": "family",
+      "composition": "Privacy center organized by subject/resource, purpose, audience, consent source, effective date, status and withdrawal. Separate relationship, training/development, payer, media and general data subject requests.",
+      "interactions": "Review applicable consent, request export/deletion or withdrawal where policy permits, view status and receipt; direct-link access rechecks current grants.",
+      "roles": "Only authorized subject/guardian or delegated reviewer per D-015. Media access and family payer/training grants are independent; no broad consent implied.",
+      "failure": "Disputed authority, legal/financial hold, withdrawn link and irreversible deletion stay pending or blocked with reason; return to same request and preserve audit.",
+      "verify": "D-015/MP-Q12 policy, subject/guardian verification, consent evidence, purpose, withdrawal effects, cache/direct link, backup retention, holds and deletion proof.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S50": {
+      "title": "Help and operational status",
+      "role": "shared",
+      "composition": "Separate three things: help articles/links, private support ticket entry (S35), and platform/service status (only if authorized source exists). Do not combine them into one fabricated live status panel.",
+      "interactions": "Search approved help, open scoped support ticket, inspect known official service status only from a real projection. External links must be verified.",
+      "roles": "Public help available without tenant access; support only for active member; service status may be public or platform-only per policy.",
+      "failure": "Unknown URL uses same-locale not-found; provider/service feed unavailable is “status unavailable”, not outage; ticket links reauthorize and return.",
+      "verify": "Every help link; EN/AR/keyboard; support membership; no private content leak; genuine service projection timestamp/freshness; not-found and retry.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S51": {
+      "title": "Services overview",
+      "role": "platform",
+      "composition": "Future Platform services directory only after D-022: environment, capability/service, freshness, current known status, affected capability and safe next action. Avoid a dashboard of invented green checks.",
+      "interactions": "Filter service/capability/environment; open detail; inspect source/last updated; follow linked incident or recovery record.",
+      "roles": "Platform Owner with authorized operational scope. Redact tenant details/secrets; Academy Owner must not see platform internals.",
+      "failure": "Stale feed, collector failed, partial environment and actual outage must be distinguished; retry read only; never claim healthy on missing data.",
+      "verify": "D-022 source/cadence, stale/no-data, tenant isolation, redaction, bounded refresh, status accuracy and mobile.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S52": {
+      "title": "Service detail",
+      "role": "platform",
+      "composition": "Service detail should explain service identity, environment, dependencies, permitted metrics, last observation, affected capability, incident links and safe runbook reference. Use freshness labels and source provenance.",
+      "interactions": "Open from service list/impact map; inspect bounded observations; link to incident/backup/impact; no restart or mutation until authorized action contracts.",
+      "roles": "Platform Owner only. Any support operator capability requires separate D-021/operational policy; not implied.",
+      "failure": "Unknown, stale, unavailable and not collected are separate; preserve originating filter on Back; no false service health.",
+      "verify": "Authoritative source, freshness bounds, dependencies, tenant redaction, permission denial, failure and exact list return.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S53": {
+      "title": "Health & quality",
+      "role": "platform",
+      "composition": "Future quality view with explicit metric definition, denominator, time window, source, sample coverage and freshness. Keep estimates separate from verified readings and expose unavailable sources.",
+      "interactions": "Filter by service/time/environment; drill into an affected capability/incident; compare only comparable windows.",
+      "roles": "Platform Owner with explicit ops scope. No academy-specific content beyond redacted evidence.",
+      "failure": "Missing collector ≠ zero incidents; partial sample ≠ healthy; stale sample is labeled stale. Return restores query.",
+      "verify": "Metric contracts, denominator, sample completeness, stale/late collector, EN/AR labels, accessible charts, role redaction and reproducibility.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S54": {
+      "title": "Usage & limits",
+      "role": "platform",
+      "composition": "Separate product entitlement limits from measured consumption. Show current plan allowance, measured value, measurement window, warning threshold only if configured, and source freshness.",
+      "interactions": "Select metric/period, inspect affected academy, compare current entitlement/usage, open a permitted plan/change path.",
+      "roles": "Platform Owner sees platform-wide usage within authorized commercial projection; Academy Owner sees only own entitlements and usage.",
+      "failure": "Unavailable measurement is not zero; quota calculation must use exact plan version/effective date; refresh must not change selection.",
+      "verify": "Meter definition and source, offer-version linkage, threshold policy, stale/partial data, role scoping, cross-academy denial, exact period.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S55": {
+      "title": "Costs & plans",
+      "role": "platform",
+      "composition": "Show cost only from an authoritative source with currency, period, allocation method and actual/estimate status. Separate AcademyOS internal service cost from academy subscription revenue and family collections.",
+      "interactions": "Filter period/service; inspect source calculation and cost driver; export only authorized summary.",
+      "roles": "Platform Owner finance/ops permissions as accepted. Academy Owner must not see platform infrastructure cost; family finance remains separate.",
+      "failure": "Missing provider invoice must not be filled with estimates; estimates are labeled; currency mismatch blocks aggregation; return preserves filters.",
+      "verify": "Cost source/provenance, currency and period reconciliation, estimated vs actual labels, missing provider, access denial and audit.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S56": {
+      "title": "Capability impact map",
+      "role": "platform",
+      "composition": "Future dependency graph with capability/service nodes, direction, critical path, affected product capability, last observed state and evidence drawer. Use a compact list equivalent for accessibility.",
+      "interactions": "Select capability, trace dependencies and affected feature, jump to source detail/incident, copy stable references; no automated remediation.",
+      "roles": "Platform Owner only with redacted tenant scope. Do not expose tenant data or imply restart/repair rights.",
+      "failure": "Unknown dependency and stale graph are explicit; fallback is shown only if verified; Back preserves selected node and zoom.",
+      "verify": "Authoritative dependency registry, missing/cycle cases, freshness, accessibility list alternative, role/redaction, selected-node return and actual incident evidence.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S57": {
+      "title": "Backups & recovery",
+      "role": "platform",
+      "composition": "Separate backup inventory, retention/coverage and restore-test evidence. Each backup record shows source, scope, point-in-time, integrity/verification and retention; restoration is a distinct, highly gated workflow.",
+      "interactions": "Inspect backup, compare retention, request/record a test restore only under explicit policy, view immutable result. No restore button in a read-only monitoring preview.",
+      "roles": "Platform Owner with specific operational recovery authority; sensitive data and tenant contents redacted. Production restore requires separate release/incident authority.",
+      "failure": "Backup exists ≠ restore succeeded. Missing checksum, expired retention, partial restore and unknown operation block success labels.",
+      "verify": "D-022 and recovery policy, immutable evidence, checksum, restore isolation, RPO/RTO only if accepted, approval, rollback and no production action from prototype.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S58": {
+      "title": "Incidents & changes",
+      "role": "platform",
+      "composition": "Timeline of verified incident/change records with severity, affected capability, start/updated/resolved times, status source, communication and linked evidence. Keep proposals separate from executed changes.",
+      "interactions": "Filter incidents, inspect impact, follow linked service/backup/audit record; draft change proposal only if an approved action exists.",
+      "roles": "Platform Owner operations only; redact academy-specific data; no Manager or academy authority implied.",
+      "failure": "Stale collector, duplicate events, unknown resolution and proposed-but-not-executed changes must be explicit.",
+      "verify": "Event source, timestamps/timezone, dedupe, affected scope, state transition, permission and actual recovery evidence.",
+      "scope": "boundary only",
+      "journeys": [
+        "J27"
+      ]
+    },
+    "S59": {
+      "title": "Admission requests/review",
+      "role": "platform",
+      "composition": "Admission queue separate from academy directory. Show request status, submitted evidence, duplicates and review decision beside selected record; once accepted, link to academy profile/appointment with explicit origin.",
+      "interactions": "Filter requests, select one, inspect evidence, accept/reject/request clarification only if supported, then return to queue preserving filters.",
+      "roles": "Platform Owner admission authority only. Academy Owner has no admission review permission; no appointment or email delivery is inferred from request creation.",
+      "failure": "Duplicate create, rejected admission, failed invitation delivery and unknown create outcome are separate. Return to exact request; no silent duplicate academy.",
+      "verify": "Matched original compare, exact academy ID, decision authorization, invitation/delivery separation, retry/original recovery, EN/AR, five widths, theme, focus and Owner.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S60": {
+      "title": "Academy directory",
+      "role": "platform",
+      "composition": "Platform academy directory with stable academy identity, lifecycle/admission status, sport(s), branches and commercial status only where available. Do not copy player columns or mix admission queue into this directory.",
+      "interactions": "Search/filter/sort/page, select academy into inspector, open admission or billing through explicit links, return to same population.",
+      "roles": "Platform Owner with active platform grant. Academy Owner cannot enumerate other academies; no routine player/family/roster information.",
+      "failure": "Failed cursor vs empty, suspended vs rejected vs unknown, role revocation, stale selection and lost page are distinct; 503 retains filters.",
+      "verify": "Exact route/role authority, population and fields, selected academy return, pagination, cross-tenant denial, EN/AR and responsive.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S61": {
+      "title": "Create academy/review",
+      "role": "platform",
+      "composition": "Guided create/review wizard: identity and duplicate check, approved academy profile, requested sports/branches and initial Owner appointment, then a final impact/receipt summary. Keep appointment/delivery separate.",
+      "interactions": "Draft, validate, review duplicate candidate, create once, appoint/invite intended Owner and inspect result; resume original after interruption.",
+      "roles": "Platform Owner only. Creating academy does not itself prove owner accepted, email delivered or entitlement activated.",
+      "failure": "Duplicate submission, unknown create result, invitation rejected/expired, partial setup and wrong identity are distinct; same academy ID restored on retry.",
+      "verify": "API/database and auth boundary separately, unique IDs, duplicate, same-original recovery, invitation wrong identity, no false delivery, EN/AR mobile and desktop, Owner acceptance.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S62": {
+      "title": "Owner appointment and delivery status",
+      "role": "platform",
+      "composition": "Owner appointment inspector with invited identity, selected academy, intended role/scope, invite state, created time, expiry/revoke state and separate provider delivery evidence.",
+      "interactions": "Issue/reissue/revoke within current authority; open invite status; return to selected academy/admission; no manual mark-as-delivered control.",
+      "roles": "Platform Owner appointment authority only. Invited Owner must accept as intended identity. Other invitation types remain their own lifecycle.",
+      "failure": "Queued ≠ delivered; unknown response reconciles original; wrong identity, expired, revoked and consumed states prevent replay; return retains academy context.",
+      "verify": "Provider delivery evidence, invite token lifecycle, duplicate/reissue, wrong recipient, revocation after acceptance, actor/audit, EN/AR and mobile.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S63": {
+      "title": "Identity recovery",
+      "role": "shared",
+      "composition": "Provider-owned recovery handoff with branded contextual framing, localized next step and safe return. Avoid building a parallel password database/form if Clerk owns identity.",
+      "interactions": "Start provider recovery, return from provider challenge, preserve locale and intended safe destination, recover from unavailable/expired link.",
+      "roles": "Self-service for current account identity only. No workspace grant, academy recovery or ownership transfer is implied.",
+      "failure": "Unknown identity, expired token, provider outage and unavailable configuration are explicit; do not reveal whether an email exists; return to sign-in safely.",
+      "verify": "Provider-owned recovery and expiry, generic privacy-preserving messages, EN/AR desktop/phone, keyboard, locale return, no credentials in logs.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S64": {
+      "title": "Membership/access state",
+      "role": "shared",
+      "composition": "Shared access state view with person, academy, role, branch/scope, status, effective dates and source of grant. Separate identity, membership, role and specific data grants.",
+      "interactions": "Inspect current membership, change context, review history or request authorized revocation; re-check current scope before each direct link.",
+      "roles": "Only authorized membership manager can mutate. Never infer a role or allow self-escalation. A Guardian link, payer grant and Trainer assignment are separate.",
+      "failure": "401/403, no membership, suspended, revoked and failed lookup differ; remove old context and private content on revocation; no fallback academy.",
+      "verify": "Full membership categories; role/grant distinction; open tab/direct URL after revoke; old session; EN/AR, Light/Dark and audit.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S65": {
+      "title": "Communications compose/delivery",
+      "role": "shared",
+      "composition": "Keep compose workflow planned. When approved: audience scope → exact recipient preview → content/channel/consent → schedule/send review → per-recipient outcome. Show suppression/failure distinctly.",
+      "interactions": "Draft, validate audience, preview recipient set, submit one approved send, inspect queued/accepted/failed/suppressed outcomes and manage supported preferences.",
+      "roles": "Authorized sender only; recipient scope by academy/child/current grant. Platform/academy/Guardian scopes are independent; no mass send from a prototype.",
+      "failure": "Wrong child/audience, quiet hours, bounce, duplicate, unknown and failed sends are distinct; retry only per recipient original operation; recipient changes revalidate.",
+      "verify": "D-014/D-015, reader/writer, provider delivery, consent, audience diff, dedupe, failure/retry, attachments and EN/AR.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S66": {
+      "title": "People import preview/results",
+      "role": "academy",
+      "composition": "Import preview with file/source, field mapping, row eligibility, duplicate collision, validation errors and explicit write count. Results table links back to source row and final record.",
+      "interactions": "Upload/choose file, map fields, preview, filter valid/duplicate/invalid, resolve allowed conflicts, confirm one batch and inspect per-row outcome.",
+      "roles": "Owner or approved Manager/import authority only; branch/record scope enforced. Do not mass-create family links or payer/consent grants by import.",
+      "failure": "Partial import, retry and unknown batch must reconcile per-row original IDs; invalid rows do not block unrelated valid rows if contract says partial; no blind re-upload.",
+      "verify": "D-003/D-004/D-015, sample CSV, encoding/RTL, duplicate and invalid, partial failure, idempotency, row reconciliation, role scope and export receipt.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S67": {
+      "title": "Ownership/lifecycle review",
+      "role": "platform",
+      "composition": "Platform lifecycle review should show academy ownership, current Owner(s), appointments, staff membership lifecycle and protected transitions with clear before/after authority. Keep commercial subscription and data lifecycle separate.",
+      "interactions": "Review pending ownership change, appoint/transfer/revoke only when exact accepted workflow exists, inspect invitation and audit, return to academy detail.",
+      "roles": "No new ownership power, Manager right or impersonation. Protect sole Owner, current authority and platform-vs-academy separation.",
+      "failure": "Last-owner removal, pending invite, wrong account, stale session, revoked/expired appointment and ownership unknown all block unsafe transition; retain original authority on failure.",
+      "verify": "D-003/D-021, last Owner, self-escalation, transfer, wrong recipient, revoked session/open tab, audit and current membership recheck.",
+      "scope": "representative preview",
+      "journeys": []
+    },
+    "S68": {
+      "title": "Native role concepts",
+      "role": "shared",
+      "composition": "Keep native concepts in a separate roadmap/design preview. A later role-aware mobile app should reuse Apex tokens and role journeys, not assume parity with responsive web.",
+      "interactions": "Future install, permissions, offline preparation, camera/QR, sync and upgrade flows require target-platform contracts. Do not surface as working controls now.",
+      "roles": "Only approved roles and scopes. Trainer/family/player concepts do not create login, camera, offline or new account authority.",
+      "failure": "Unavailable offline, mixed ack/conflict/denied and account switch are future states, not simulated production status. Preserve exact pending originals and no cross-account drafts.",
+      "verify": "MP-B14/D-020, target-device permission, install/upgrade, camera, offline original operation, sync conflict, accessibility and release authorization.",
+      "scope": "representative preview",
+      "journeys": []
+    }
+  },
+  "journeys": {
+    "J01": {
+      "title": "Identity and context",
+      "actors": "All roles",
+      "operations": "Sign in; recover account; choose academy/role; switch context; sign out",
+      "screen_scope": "S01–S04",
+      "failure_cases": "Wrong account; revoked membership; interrupted edit"
+    },
+    "J02": {
+      "title": "Academy admission",
+      "actors": "Platform Owner; Academy Owner",
+      "operations": "Review admission; create academy; appoint owner; activate/suspend",
+      "screen_scope": "S06–S07; S13",
+      "failure_cases": "Duplicate create; rejected admission; suspended tenant"
+    },
+    "J03": {
+      "title": "Invitation lifecycle",
+      "actors": "Owner; Manager; Trainer; Guardian",
+      "operations": "Invite; accept; expire; resend; revoke",
+      "screen_scope": "S02; S21",
+      "failure_cases": "Wrong recipient; expired link; delivery pending"
+    },
+    "J04": {
+      "title": "Academy setup",
+      "actors": "Academy Owner",
+      "operations": "Set branches; sports; timezone; contacts; resume checklist",
+      "screen_scope": "S13–S15",
+      "failure_cases": "Partial setup; referenced branch; changed timezone"
+    },
+    "J05": {
+      "title": "Authority lifecycle",
+      "actors": "Academy Owner; Manager",
+      "operations": "Grant scope; change role; suspend/revoke; review history",
+      "screen_scope": "S20–S21",
+      "failure_cases": "Last owner; stale sessions; self-escalation"
+    },
+    "J06": {
+      "title": "Player records",
+      "actors": "Owner; Manager",
+      "operations": "Search; duplicate review; register; edit; archive; restore",
+      "screen_scope": "S16–S18",
+      "failure_cases": "Lost save response; duplicate; restricted fields"
+    },
+    "J07": {
+      "title": "Family relationships",
+      "actors": "Owner; Manager; Guardian; Player",
+      "operations": "Link/verify guardian; unlink; review relationship; age transition",
+      "screen_scope": "S17–S19",
+      "failure_cases": "Disputed authority; revoked link; sibling privacy"
+    },
+    "J08": {
+      "title": "Staff records",
+      "actors": "Owner; Manager; Trainer",
+      "operations": "Invite staff; update profile; assign branches; transfer/archive",
+      "screen_scope": "S20–S21",
+      "failure_cases": "Private compensation; pending provision; revoked QR"
+    },
+    "J09": {
+      "title": "Program setup",
+      "actors": "Owner; Manager",
+      "operations": "Create program; review generated sessions; publish/archive",
+      "screen_scope": "S22–S25",
+      "failure_cases": "Date generation failure; timezone; historic records"
+    },
+    "J10": {
+      "title": "Enrollment and capacity",
+      "actors": "Owner; Manager",
+      "operations": "Enroll; remove; assign roster; resolve capacity",
+      "screen_scope": "S24; S26",
+      "failure_cases": "Concurrent final place; financial effects; duplicate request"
+    },
+    "J11": {
+      "title": "Session changes",
+      "actors": "Owner; Manager; Trainer",
+      "operations": "Assign/substitute trainer; reschedule; cancel; resolve coverage",
+      "screen_scope": "S23–S27",
+      "failure_cases": "Stale review; affected recipients; overnight conflicts"
+    },
+    "J12": {
+      "title": "Attendance capture",
+      "actors": "Trainer; Manager",
+      "operations": "Open Today; scan/manual mark; complete session",
+      "screen_scope": "S24; S27; attendance screens",
+      "failure_cases": "Lost response; repeated scan; unassigned trainer"
+    },
+    "J13": {
+      "title": "Attendance corrections",
+      "actors": "Trainer; Owner; authorized Manager",
+      "operations": "Request; review; approve/reject correction",
+      "screen_scope": "Attendance review screens",
+      "failure_cases": "Stale register; duplicate approval; changed authority"
+    },
+    "J14": {
+      "title": "Offline attendance",
+      "actors": "Trainer",
+      "operations": "Queue locally; reopen; synchronize; resolve conflict",
+      "screen_scope": "S27; offline states",
+      "failure_cases": "Account switch; storage pressure; rejected sync"
+    },
+    "J15": {
+      "title": "Family daily use",
+      "actors": "Guardian; Player",
+      "operations": "Choose child; view next session; attendance and required actions",
+      "screen_scope": "Family portal screens",
+      "failure_cases": "No verified link; cancelled session; stale update"
+    },
+    "J16": {
+      "title": "Development evaluation",
+      "actors": "Trainer; reviewer; Guardian; Player",
+      "operations": "Draft; review; reject; publish; revise; view progress",
+      "screen_scope": "Evaluation screens",
+      "failure_cases": "Private notes; unpublished draft; withdrawn access"
+    },
+    "J17": {
+      "title": "Family billing",
+      "actors": "Owner; authorized finance operator; Guardian",
+      "operations": "Set fees; issue bill; allocate receipt; view balance",
+      "screen_scope": "Family finance screens",
+      "failure_cases": "Rounding; payer authority; duplicate receipt"
+    },
+    "J18": {
+      "title": "Payment recovery",
+      "actors": "Authorized finance operator; payer",
+      "operations": "Verify pending payment; reconcile; reverse/refund",
+      "screen_scope": "Payment and reconciliation screens",
+      "failure_cases": "Provider timeout; duplicate webhook; unknown settlement"
+    },
+    "J19": {
+      "title": "Trainer compensation",
+      "actors": "Owner; Trainer",
+      "operations": "Set contract; calculate; review; approve; record payout; view statement",
+      "screen_scope": "Compensation screens",
+      "failure_cases": "Effective dates; rejected request; duplicate payout"
+    },
+    "J20": {
+      "title": "Platform commerce",
+      "actors": "Platform Owner; Academy Owner",
+      "operations": "Assign plan; manage entitlement/trial; invoice; review proof",
+      "screen_scope": "S08–S09",
+      "failure_cases": "Incompatible downgrade; unknown settlement; scope confusion"
+    },
+    "J21": {
+      "title": "Private media",
+      "actors": "Authorized staff; Guardian; Player",
+      "operations": "Upload; tag; review consent; view; remove/restore where permitted",
+      "screen_scope": "S33; broader media screens planned",
+      "failure_cases": "Partial upload; expired access; revoked consent"
+    },
+    "J22": {
+      "title": "Communications",
+      "actors": "Authorized sender; recipients",
+      "operations": "Select audience; preview; send; view delivery; manage preferences",
+      "screen_scope": "S05; communication screens",
+      "failure_cases": "Wrong child link; bounced delivery; retry"
+    },
+    "J23": {
+      "title": "Support",
+      "actors": "All authorized roles; scoped support operator",
+      "operations": "Open ticket; reply; attach; resolve; reopen",
+      "screen_scope": "S35; broader support screens planned",
+      "failure_cases": "Private internal reply; expired object; restricted support"
+    },
+    "J24": {
+      "title": "Inventory",
+      "actors": "Authorized branch staff",
+      "operations": "Receive; move; adjust; review quantities",
+      "screen_scope": "Inventory screens",
+      "failure_cases": "Concurrent movement; unavailable balance; wrong branch"
+    },
+    "J25": {
+      "title": "Reports and export",
+      "actors": "Owner; authorized Manager; Platform Owner within scope",
+      "operations": "Filter; inspect source; export complete snapshot",
+      "screen_scope": "Reports and export screens",
+      "failure_cases": "Partial dataset; stale metrics; export expiry"
+    },
+    "J26": {
+      "title": "Privacy requests",
+      "actors": "Authorized subject/guardian; reviewer",
+      "operations": "Review consent; request export/deletion; apply hold; track outcome",
+      "screen_scope": "Privacy and consent screens",
+      "failure_cases": "Disputed authority; financial hold; irreversible deletion"
+    },
+    "J27": {
+      "title": "Services and operations",
+      "actors": "Platform Owner",
+      "operations": "Inspect health/usage/costs; trace impact; investigate incident; review recovery",
+      "screen_scope": "S51–S58",
+      "failure_cases": "Stale collector; service outage; estimated costs"
+    },
+    "J28": {
+      "title": "Personal preferences",
+      "actors": "All roles",
+      "operations": "Set language/theme; notification preferences; review account security",
+      "screen_scope": "S04–S05",
+      "failure_cases": "RTL reflow; failed save; external authentication handoff"
+    }
+  },
+  "patterns": {
+    "XP01 Shell": {
+      "desktop": "Carbon navigation, active identity and scope, workspace tabs, search, command area, canvas. One selected destination.",
+      "phone_keyboard": "Compact identity switcher and role-specific bottom navigation. Keyboard reaches overflow and current tab.",
+      "failure_acceptance": "Switch academy mid-request. No old data flashes. Guard dirty edits and close only the intended tab."
+    },
+    "XP02 Executive overview": {
+      "desktop": "Short heading, period and freshness, meaningful metrics, exception list, comparable trend when available, portfolio.",
+      "phone_keyboard": "Two metrics per row or stack for currency. Urgent item first. Text alternative to graph.",
+      "failure_acceptance": "Drill to precisely matching population. Partial source cannot yield an all-clear."
+    },
+    "XP03 Daily operations": {
+      "desktop": "Date and branch, next commitment, timeline, urgent actions and recent changes.",
+      "phone_keyboard": "Next action first. Agenda in chronological reading order.",
+      "failure_acceptance": "Verify midnight, branch change, empty day versus failed read and rescheduled event."
+    },
+    "XP04 Attention": {
+      "desktop": "Severity, consequence, scope, age, reason and one safe action. Stable domain identity.",
+      "phone_keyboard": "Plain-language summary and next step. Focus next item after resolution.",
+      "failure_acceptance": "Deduplicate. Refresh authoritative state after action. Reading a notice never resolves work."
+    },
+    "XP05 Directory": {
+      "desktop": "Title and create, filters and count, sortable stable rows, pagination, optional inspector.",
+      "phone_keyboard": "Prioritize identity, status, exception and disclosure. Filter sheet shows applied count.",
+      "failure_acceptance": "Page two, filter, clear, no matches, deleted selection, failed cursor retry and Back."
+    },
+    "XP06 Inspector": {
+      "desktop": "Trailing detail with identity, key facts, primary action and open-full link. Hide when unused.",
+      "phone_keyboard": "Focused screen. Keyboard resize or reset, Escape restores trigger.",
+      "failure_acceptance": "Select A then B under slow reads. Never pair A data with B header."
+    },
+    "XP07 Profile": {
+      "desktop": "Breadcrumb, durable identity, lifecycle, one next action, scoped section tabs and history.",
+      "phone_keyboard": "Identity remains visible while changing section. Preserve parent search.",
+      "failure_acceptance": "Direct link, changed scope, archived record, vanished permission, refresh."
+    },
+    "XP08 Guided edit": {
+      "desktop": "Bounded aligned form, required fields, dependent choices, consequence summary and safe cancel.",
+      "phone_keyboard": "Single column, accessible labels, errors next to field, keyboard-safe submit.",
+      "failure_acceptance": "Invalid, duplicate, pending, dirty close, lost response and confirmed reopening."
+    },
+    "XP09 Scheduling": {
+      "desktop": "Period, branch, resource filters, calendar and selected event. Show timezone and recurrence scope.",
+      "phone_keyboard": "Agenda first, accessible list equivalent and explicit move control.",
+      "failure_acceptance": "Overlap, unavailable resource, one occurrence vs series, stale revision and return to day."
+    },
+    "XP10 Session": {
+      "desktop": "Program, time, facility, trainer, lifecycle, roster summary, allowed actions and changes.",
+      "phone_keyboard": "Next permitted task and session identity above roster.",
+      "failure_acceptance": "Cancelled, reassigned, unpublished and completed states must guard edits."
+    },
+    "XP11 Register": {
+      "desktop": "Eligible roster, named statuses, unresolved count, correction and review.",
+      "phone_keyboard": "One-handed controls, sticky progress and submit with content clearance.",
+      "failure_acceptance": "Mixed marks, partial input, ambiguous scan, interrupted save and verified correction."
+    },
+    "XP12 Development": {
+      "desktop": "Player and template, period, assessed categories, observations, draft and publication boundary.",
+      "phone_keyboard": "One athlete or category at a time with explicit context and review.",
+      "failure_acceptance": "Different scale, no baseline, private draft, withdrawn sharing, unpublished result."
+    },
+    "XP13 Finance": {
+      "desktop": "Entity, period, currency, separate invoices, cash, allocations, balance and exceptions.",
+      "phone_keyboard": "Label each figure and link to ledger detail.",
+      "failure_acceptance": "Reconcile paginated totals, partial payment, credit and currency boundaries."
+    },
+    "XP14 Invoice": {
+      "desktop": "Responsible entity, lines, due dates, adjustments, receipts, allocations and balance.",
+      "phone_keyboard": "Summary first, expandable calculation and receipt history.",
+      "failure_acceptance": "Wrong payer, closed period, refund, stale amount, unauthorized sibling."
+    },
+    "XP15 Decision": {
+      "desktop": "Filtered queue, selected case, evidence beside expected result, reason and consequences.",
+      "phone_keyboard": "Summary → evidence → decision → restored queue.",
+      "failure_acceptance": "Conflict, denial, duplicate submission, lost reply, audit and refreshed destination."
+    },
+    "XP16 Compensation": {
+      "desktop": "Approved agreement, actual coverage, effective rate, adjustments, paid and remaining.",
+      "phone_keyboard": "Own statement first, drill to source sessions.",
+      "failure_acceptance": "Substitute, retroactive change, partial settlement and another trainer denied."
+    },
+    "XP17 Subscription": {
+      "desktop": "Current terms, coverage, renewal mode, usage and next action. History on demand.",
+      "phone_keyboard": "Price and currency, coverage and due state before plan details.",
+      "failure_acceptance": "Unlimited vs unavailable, at limit, renewal disabled, pending proof and restriction."
+    },
+    "XP18 Catalog": {
+      "desktop": "Product, plan versions, entitlements, dates, comparison and impact.",
+      "phone_keyboard": "Select version, compare labeled old/new values, review.",
+      "failure_acceptance": "Published terms remain historical. No provider activation."
+    },
+    "XP19 Monitoring": {
+      "desktop": "Environment, timestamp, affected capability, impact, source and safe investigation.",
+      "phone_keyboard": "Highest impact first with expandable redacted evidence.",
+      "failure_acceptance": "Stale feed, unavailable service, operation running, backup without restore proof."
+    },
+    "XP20 Mobile task": {
+      "desktop": "Provide equivalent desktop entry and contextual return.",
+      "phone_keyboard": "One clear task, identity, reachable primary action and preserved progress.",
+      "failure_acceptance": "Keyboard, rotation, rapid taps, interruption, zoom and safe-area overlap."
+    },
+    "XP21 Family": {
+      "desktop": "Explicit academy and child, next training, shared progress, authorized financial summary.",
+      "phone_keyboard": "Persistent child identity and accessible switcher when needed.",
+      "failure_acceptance": "Multiple children with different grants. Stale response, withdrawn link and separate payer."
+    },
+    "XP22 Entry": {
+      "desktop": "Explain destination, invitation state and identity, next required step and recovery.",
+      "phone_keyboard": "Short form, password-manager support and return after supported handoff.",
+      "failure_acceptance": "Expired invitation, wrong account, sign-in interruption, inaccessible destination."
+    },
+    "XP23 Preferences": {
+      "desktop": "Group by personal, academy or platform scope. Preview supported changes and reset.",
+      "phone_keyboard": "Compact groups with discoverable restore and explicit effect.",
+      "failure_acceptance": "Reload, shared-device scope, theme contrast, language and dirty changes."
+    },
+    "XP24 Recovery": {
+      "desktop": "Keep known-safe context, identify uncertain operation, show true status and next safe move.",
+      "phone_keyboard": "Persistent inline state surviving navigation where supported.",
+      "failure_acceptance": "Reopen after lost reply. Reconcile original operation. No duplicate effect or unsupported offline promise."
+    }
+  },
+  "routes": {
+    "/[locale]/[...unknown]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/guardian-invitation": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/invitation": {
+      "historical_screen_ids": []
+    },
+    "/[locale]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/platform/commerce": {
+      "historical_screen_ids": [
+        "S08",
+        "S09"
+      ]
+    },
+    "/[locale]/platform": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/service-setup": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/sign-in/[[...sign-in]]": {
+      "historical_screen_ids": [
+        "S01"
+      ]
+    },
+    "/[locale]/trainer-invitation": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/attendance/[event]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/attendance/corrections": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/attendance/scan": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/attendance/settings": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/billing": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/calendar": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/class-media/[event]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/commercial": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/development": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/gallery": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/guardian/billing": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/guardian/calendar": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/guardian/development": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/guardian/home": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/guardian": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/guardian/training": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/home": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/platform-plan": {
+      "historical_screen_ids": [
+        "S45"
+      ]
+    },
+    "/[locale]/workspace/[academy]/players/[player]/card": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/players/[player]/guardians": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/players/[player]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/players": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/programs/[program]/[day]/change": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/programs/[program]/[day]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/programs/[program]": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/programs/[program]/plan": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/programs/[program]/publish": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/programs": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/staff": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/support": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/trainer/calendar": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/trainer/compensation": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/trainer/home": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/trainer": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/trainer/schedule": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace/[academy]/trainer-compensation": {
+      "historical_screen_ids": []
+    },
+    "/[locale]/workspace": {
+      "historical_screen_ids": []
+    },
+    "/": {
+      "historical_screen_ids": []
+    },
+    "/prepared-register": {
+      "historical_screen_ids": []
+    },
+    "/prepared-workspace": {
+      "historical_screen_ids": []
+    }
+  }
+}

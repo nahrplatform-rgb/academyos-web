@@ -1,0 +1,7 @@
+{
+  "result": "diagnostic_pass_unpinned_runtime",
+  "runtime": "Node v26.9.0",
+  "command": "APEX_SHELL_ONLY=1 node scripts/navigation/test_next.mjs",
+  "evidenceAt": "../apex-inputs.json, ../workspace-switch.json, ../apex-shell.json and ../relationships.json",
+  "limitations": ["Node 26 run is retained for diagnosis and excluded from current Node 24 verification.", "Uses fictional identities and read-only API fixtures, not hosted authorization."]
+}

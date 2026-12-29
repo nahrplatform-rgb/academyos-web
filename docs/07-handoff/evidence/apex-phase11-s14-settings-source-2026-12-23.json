@@ -1,0 +1,28 @@
+{
+  "recorded_at_utc": "2026-12-23T03:33:39+00:00",
+  "phase": "11.7",
+  "screen": "S14 Academy settings",
+  "status": "open; current general settings route/actions not present or evidenced; no unsupported fields added",
+  "original_intent": {
+    "november_30": "The interactive S14 preview is an Academy administration settings variant, not a supported write receipt. See design/apex-reference/local-pack/nov30/apex-complete/application.html and screens-design-crosswalk.csv.",
+    "december_22": "Grouped identity/profile, locale/timezone/operating rules and explicitly authorized branch/sport settings; preserve independent-field writes, validation, impact preview, cancel/reset, saved state, stale conflicts and 403 clearing.",
+    "action_contract": "IMP-J04-A01 supports the bounded initial branch/timezone transaction only; broader policy remains open. M1 setup actions are Academy Owner-scoped."
+  },
+  "current_source": {
+    "academy_root_route": "/[locale]/workspace/[academy] auth-protects, validates academy UUID, then renders OnboardingWorkspace mode=setup.",
+    "settings_route": "No general Academy settings route or current component mode=admin/settings was found. The separate attendance/settings route is scoped to attendance settings and is not an Academy settings surface.",
+    "supported_current_writes": "Initial branch/name and IANA timezone, initial bilingual sport, setup completion, and the separately authorized enable-sport action in the same setup flow.",
+    "unsupported_or_unverified": "Academy profile/identity edits, locale preference writes, operating rules, general branch administration, arbitrary Manager-delegated settings and their impact previews do not have a current route/action contract in this slice."
+  },
+  "source_sha256": {
+    "apps/web/src/app/[locale]/workspace/[academy]/page.tsx": "e7b8f45570ae8f1e23410041927f906d30a943e75f9637f456020abe9e02c3e8",
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/settings/page.tsx": "bc687a50c8f3763f07227c09cb2b4ce8d3c06bb765bda228b26fb890f5f0e848",
+    "apps/web/src/components/onboarding-workspace.tsx": "166a8841a7ee3e62c756f7ad277f8691ae8e2171fa00675177bbd26a9d1422f9",
+    "apps/web/src/components/workspace-shell-context.tsx": "063346dc8af524da9a1965431b68729d7f2410cf10ee6ff1fc921bc90460d096",
+    "supabase/migrations/20261022130955_controlled_onboarding_m1.sql": "16f1a42056322ba3fe64c3e19b27e0c59d57e1e03bca9f967e05db1a17a08dce",
+    "design/apex-reference/local-pack/nov30/apex-complete/application.html": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+    "design/apex-reference/dec22-contracts.json": "15ca58ec842fa8dfd30c2e3868cb9deba3a3dc658d0a45de204b700df8ec9b9f"
+  },
+  "boundary": "Read-only source/contract/route inventory; no app, database, role, permission, policy or external state was changed. No signed-in browser task was available for a general settings route because the route is absent.",
+  "decision": "Keep S14 open and gated. Do not create a general settings page or new editable fields without an existing accepted data contract and permission policy. Continue independent S15 validation of currently supported branch/sport behavior."
+}

@@ -34,7 +34,8 @@ const inputs=[
   'apps/web/src/app/api/workspace-download/route.ts','apps/web/src/lib/workspace-download.ts',
   'apps/web/src/app/api/workspace-key/route.ts','apps/web/src/lib/workspace-key-server.ts',
   'apps/web/src/app/api/people/route.ts','apps/web/src/lib/people.ts',
-  'apps/web/src/lib/experience-format.ts',
+  'apps/web/public/brand/academy-mark.svg','apps/web/src/components/schedule-briefing.tsx',
+  'apps/web/src/components/schedule-clock.tsx','apps/web/src/components/schedule-views.tsx',
   'supabase/migrations/20261024100827_i2a_synthetic_player_registration.sql',
   'supabase/migrations/20261119233028_player_alternate_name.sql',
   'supabase/migrations/20261120072229_player_name_correction.sql',
@@ -123,20 +124,24 @@ if(process.argv.includes('--check')){
   assert.deepEqual(receipt.metrics.normalWorkspace.calendarControls.map(c=>c.locale),['en','ar']);
   for(const control of receipt.metrics.normalWorkspace.calendarControls){
     assert.equal(control.operatingReads,0);assert.equal(control.transfers,0);
+    assert.equal(control.programGroup,true);assert.equal(control.monthWorkload,true);
     assert.equal(control.keyboardMonth,true);assert.equal(control.filterFocus,true);assert.equal(control.coveredPeriod,true);
   }
   assert.equal(receipt.metrics.normalWorkspace.offlineOperatingRequests,0);
   assert.equal(receipt.metrics.normalWorkspace.fullBrowserRestart,true);
   assert.equal(receipt.metrics.normalWorkspace.coldManifestLaunch,true);
-  assert.equal(receipt.metrics.normalWorkspace.offlineShellNavigations,11);
+  const {workloadDocuments,offlineShellNavigations,newOfflineDocuments}=receipt.metrics.normalWorkspace;
+  assert.equal(workloadDocuments,1);
+  assert.equal(offlineShellNavigations-workloadDocuments,11);
   assert.equal(receipt.metrics.normalWorkspace.manifestLaunchDocuments,2);
-  assert.equal(receipt.metrics.normalWorkspace.newOfflineDocuments,13);
+  assert.equal(newOfflineDocuments-workloadDocuments,13);
   assert.equal(receipt.metrics.normalWorkspace.fixtureOriginDisconnected,true);
   assert.equal(receipt.metrics.normalWorkspace.peopleViewRestored,true);
   assert.equal(receipt.metrics.normalWorkspace.localLoadingFlashes,0);
   assert.equal(receipt.metrics.normalWorkspace.calendarReconnectContext,true);
   assert.deepEqual(receipt.metrics.publicShellSpa,{
-    spaClientUrlRetained:true,publicEntries:3,invalidMessages:14,offlineAssets:2,legacyNormalRoute:true,
+    spaClientUrlRetained:true,publicEntries:4,invalidMessages:14,offlineAssets:3,
+    unapprovedImageNotCached:true,legacyNormalRoute:true,
   });
   assert.deepEqual(receipt.metrics.capabilityCleanup,{
     workspaceRollbackPreservesRegister:true,registerRollbackPreservesWorkspace:true,

@@ -1,0 +1,64 @@
+{
+  "schema": "apex-commercial-audit-recovery-v1",
+  "observed_at": "2026-12-20T11:34:19Z",
+  "candidate": {
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "e28514d2296df1a97c82722286f907785bf11ae6a98c26f091f8f6489c55578d",
+    "build_receipt_sha256": "96f685d06b1e33c7e4d439757d23ffa1144940be9f4db4971c113c8771b09df9"
+  },
+  "test": {
+    "path": "scripts/platform-commerce/test_prepaid_workspace.mjs",
+    "sha256": "f7f5a2e3eb7ed7c6946e2f6bda77ef9812b7351d9ec3c82effe0cad9ea42e530",
+    "command": "PATH=/Users/moamenghareeb/.nvm/versions/node/v24.14.0/bin:$PATH node scripts/working-day/test_platform_commerce.mjs"
+  },
+  "result": {
+    "environment": "disposable synthetic local fixture",
+    "injected_failure": "HTTP 503 on the first older-commercial-audit-page request",
+    "expected_retry_cursor": 115,
+    "observed_retry_cursor": null,
+    "assertion": "audit retry must use the cursor of the page that failed",
+    "status": "failed as expected before product repair",
+    "persistent_data_changed": false
+  },
+  "retest": {
+    "observed_at": "2026-12-20T11:41:58Z",
+    "product_sha256": "c30c245e3481bf015db0f7f938d12d3c4f25a04e0f24cbb3bfbff36678a81093",
+    "component_path": "apps/web/src/components/platform-owner-commercial-overview.tsx",
+    "component_sha256": "e857661d3b42705f4e742a47ce331794faf7b3f098fd9431b87efbfb32e73a0a",
+    "test_sha256": "f7f5a2e3eb7ed7c6946e2f6bda77ef9812b7351d9ec3c82effe0cad9ea42e530",
+    "integrated_workflow": {
+      "command": "node scripts/working-day/test_platform_commerce.mjs",
+      "runtime": "Node v24.14.0",
+      "exit_code": 0,
+      "passed_groups": [
+        "English admission and setup through billing and settlement",
+        "Arabic admission and setup through billing and settlement",
+        "English existing academy and Attendance through billing and settlement",
+        "English prepaid proof, review, recovery, settlement, archive and private PDF",
+        "Arabic prepaid proof, review, recovery, settlement, archive and private PDF"
+      ],
+      "audit_retry": "Injected HTTP 503 on the older page in English and Arabic, then verified retry reused the exact cursor and returned the same page identifiers."
+    },
+    "destination_suite": {
+      "command": "node scripts/apex/test_platform_destinations.mjs",
+      "runtime": "Node v24.14.0",
+      "exit_code": 0,
+      "result": "English and Arabic passed across desktop and phone, Light and Dark, all six destinations, history and return paths, and Academy Owner denial controls.",
+      "screenshots": 85,
+      "screenshot_manifest": "docs/07-handoff/evidence/apex-phase11-commercial-audit-recovery-2026-12-20/platform-destinations/screenshots.sha256",
+      "screenshot_manifest_sha256": "9a23a675c75e204da8954eea9d506a170fe9b6761ad20c88e9eec99af0e1880c"
+    },
+    "build": {
+      "command": "npm run build followed by node scripts/verification/web-build.mjs --check",
+      "node": "v24.14.0",
+      "source_hash": "cf96b95fc34d7b6e623c281e78f55f5db2cbe2e0cac928b27705d6cc1523b7d6",
+      "artifact_hash": "eb42146fe22ff78de597cf89f993987bfb71562d2a40d7099c30718020b2813d",
+      "receipt_file_sha256": "fea80d281a0b5e72d1947ae3d83c28b13a820de83a7eb44f9458f1afb44d0c71"
+    },
+    "local_runtime": {
+      "development": "http://localhost:3000 current",
+      "production_preview": "http://localhost:3100 current after the repository-managed restart"
+    }
+  },
+  "next_action": "Reconcile S06/S07/S10 against the explicit Phase 5B and platform services contracts, using only data projections and permissions already present in source."
+}

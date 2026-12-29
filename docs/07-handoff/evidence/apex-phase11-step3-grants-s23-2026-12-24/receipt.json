@@ -1,0 +1,53 @@
+{
+  "recordedAtUtc": "2026-12-24T07:30:15Z",
+  "productSha256": "ec284714a11b31eaa36c57e529ae024397fc7a0b5afff06fbeebe2bb3080e22c",
+  "baseCommit": "d669cdd7349d3382d0d1e56530a2542f191a6fd8",
+  "nodeRuntime": "v24.14.0",
+  "checks": {
+    "pg17_migrations_and_rpcs": {
+      "result": "passed",
+      "migrations": [
+        "supabase/migrations/20261224093000_guardian_visibility_grants.sql",
+        "supabase/migrations/20261224093500_s23_calendar_exception_indicators.sql"
+      ],
+      "verified": [
+        "g3_owner_list_v1 returns training_enabled/development_enabled (default false/false)",
+        "g3_set_visibility_v1 updates toggles independently and persists",
+        "g3_set_visibility_v1 idempotent replay with same op succeeds",
+        "g3_set_visibility_v1 conflicting replay with same op rejected",
+        "g3_set_visibility_v1 denies guardian and trainer",
+        "guardian.visibility_update audit event recorded exactly once",
+        "x15_owner_calendar_v1 derives missing_register=true for published started session with unmarked roster",
+        "x15_owner_calendar_v1 flips missing_register=false once attendance mark inserted",
+        "x15_owner_calendar_v1 returns published=false and missing_register=false for draft/unpublished session",
+        "x15_guardian_calendar_v1 excludes owner-only missing_register field"
+      ]
+    },
+    "operations_calendar_ui": {
+      "script": "scripts/experience-projections/test_operations_calendar.mjs",
+      "result": "passed",
+      "layoutCases": 32,
+      "selectionRetained": true,
+      "searchRetained": true,
+      "rowFocusRestored": true,
+      "structuredInspector": true,
+      "errors": 0
+    },
+    "guardians_ui": {
+      "script": "scripts/guardians/test_ui.mjs",
+      "result": "passed",
+      "reactMode": "production",
+      "heldSaveCases": 40,
+      "gaps": 0,
+      "creates": 2,
+      "accepts": 1,
+      "ends": 1,
+      "errors": 0
+    }
+  },
+  "limits": [
+    "Synthetic disposable PostgreSQL and local React-component fixtures; not hosted identity, staging migration apply rehearsal, physical-device, human usability or Owner acceptance.",
+    "Full-app experience-review capture refresh remains batched for the milestone boundary.",
+    "S23 cross-period rollups beyond loaded schedule projection remain Owner-deferred to EX-26/EX-28."
+  ]
+}

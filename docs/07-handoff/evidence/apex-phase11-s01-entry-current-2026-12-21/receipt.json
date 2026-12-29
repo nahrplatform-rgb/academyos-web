@@ -1,0 +1,65 @@
+{
+  "schema": "apex-s01-local-route-check-v1",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "e8899dff2d1cd7fd30ecb527432a0e3d08089e15c66394d4df5045a0a341cb3f"
+  },
+  "environment": {
+    "origin": "http://localhost:3100",
+    "browser": "Playwright Chromium",
+    "external_origins": "blocked; no provider request completed",
+    "credentials": "none used"
+  },
+  "result": "passed for rendered route, locale direction and return to public overview",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "status": 200,
+      "direction": "ltr",
+      "signInConfigured": true,
+      "homeReturn": "passed",
+      "providerAction": "not attempted"
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "status": 200,
+      "direction": "ltr",
+      "signInConfigured": true,
+      "homeReturn": "passed",
+      "providerAction": "not attempted"
+    },
+    {
+      "locale": "ar",
+      "width": 1440,
+      "status": 200,
+      "direction": "rtl",
+      "signInConfigured": true,
+      "homeReturn": "passed",
+      "providerAction": "not attempted"
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "status": 200,
+      "direction": "rtl",
+      "signInConfigured": true,
+      "homeReturn": "passed",
+      "providerAction": "not attempted"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "No real or hosted identity authenticated",
+    "Provider sign-in and post-auth destination remain unverified",
+    "No credentials, enrollment, invitation or external effects"
+  ],
+  "screenshots": [
+    "sign-in-en-1440.png",
+    "sign-in-en-390.png",
+    "sign-in-ar-1440.png",
+    "sign-in-ar-390.png"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "apex-platform-owner-p6-run-v2",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "e47ad047546141ece9ec1c9f8e9c7ff3e68110d0bee5a3a3e069aee813b6fea7",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "toolchain": "Node v24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixture and fictional identities",
+    "external_writes": false
+  },
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "node --check scripts/apex/test_platform_destinations.mjs",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "APEX_PLATFORM_NAV_EVIDENCE=docs/07-handoff/evidence/apex-phase11-p6-current-source-2026-12-21/run-11 node scripts/apex/test_platform_destinations.mjs",
+      "script_sha256": "d77faa881d9ee8dc85dbbb2a4ccc054585872f2d95c85395fe278de34f2a1b63",
+      "result": "passed EN and AR; all six commercial work areas, 320/390/768/1024/1440 CSS-pixel widths, Light/Dark, selected overview summary and explicit full-billing action, directory inspector, keyboard and pointer selection, resize, hide/show, browser history, return focus, phone Escape, legacy links, empty states, failed-read retry and Academy Owner 403/no-projection control."
+    },
+    {
+      "command": "scripts/experience-review/collect.mjs; static.mjs; build.mjs; test.mjs; build.mjs --check",
+      "result": "passed; 22 registered journey groups, 12 entry variants, 3527 frames, 4141 transitions, 149 source files, 19480 literals, zero capture gaps; offline review integrity passed and fingerprints current."
+    }
+  ],
+  "source_sha256": {
+    "apps/web/src/components/platform-commerce-workspace.tsx": "3b1c5393569cb9a962e0eb10b14a98869742d72defcd419f0ff8eb78c2a165c2",
+    "apps/web/src/components/platform-owner-commercial-overview.tsx": "6dabfe2cd7a004839a3de000bb3bfffea4cb9c7a174a7d07f6699d0ad128f2f0",
+    "apps/web/src/app/globals.css": "8c993d1e2b1384e92bd6a9f677a37fde00f02780793f7cf9fca7275a44539311",
+    "scripts/apex/test_platform_destinations.mjs": "d77faa881d9ee8dc85dbbb2a4ccc054585872f2d95c85395fe278de34f2a1b63",
+    "design/app-experience-review/manifest.json": "a2d8849c71e77319ede1b89ae42dcd7ce81a10ab4fa674c6ee968687e3b705e2",
+    "design/app-experience-review/evidence/verification.json": "e5a45bae9d06b90e53d86541827a448554a921d53ee26de06c8c88444f310eae"
+  },
+  "captures": {
+    "png_count": 301,
+    "manifest": "screenshots.sha256",
+    "manifest_sha256": "e7d225bafd2f2cc4b21687117e22805282449cfce6a815d30d6ad32385867913",
+    "reviewed": [
+      "overview-inspector-en-1440-light.png",
+      "selected-summary-en-390-dark.png",
+      "selected-summary-ar-390-light.png",
+      "academy-inspector-en-1440-light.png"
+    ]
+  },
+  "action_mapping": "s07-panel-action-map.json",
+  "design_comparison": {
+    "S06": {
+      "class": "A",
+      "reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+      "current": "overview-inspector-en-1440-light.png",
+      "conditions": "1440x900, English, Light, selected overview summary; same task and shell scale, synthetic academy names and values differ.",
+      "observation": "The current screen preserves the four-summary row, searchable portfolio, attention work and selected-academy context beside the work. It labels fictional units and the successful response receipt time. Full billing is a separate explicit action."
+    },
+    "S07": {
+      "class": "B",
+      "reference": "design/apex-reference/local-pack/apex-complete/commercial.html#platformPanel",
+      "current": "academy-inspector-en-1440-light.png",
+      "observation": "Local selection, permission denial, resize, hide/show, full-detail entry, phone Escape and return are exercised. Agreement, Usage and Invoices map to current sections; History, Data and renewal are partial or unmapped as recorded in s07-panel-action-map.json. This row remains open."
+    }
+  },
+  "corrected_iterations": [
+    "An earlier focused run showed that selection from the overview needed to preserve its origin and remain in the summary state. The handler now receives an explicit overview origin; the final EN/AR run passed summary, full-detail and return checks.",
+    "Attention and queue links retain direct task entry; only explicit portfolio selection opens the overview summary. The final run passed both paths."
+  ],
+  "limits": [
+    "S06, S07 and S10 remain open; no direct action IDs or new permissions were added.",
+    "No hosted, physical-device, uncoached human, independent-review or Owner-acceptance claim.",
+    "S10 still has no authorized general jobs, service health, cost, incident or recovery projection.",
+    "S23 remains Owner-deferred; Apex completion and the EX handoff remain blocked."
+  ]
+}

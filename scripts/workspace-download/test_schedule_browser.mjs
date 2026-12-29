@@ -263,7 +263,7 @@ try {
       await page.goto(publication);
       await button('Withdraw published dates', 'سحب التواريخ المنشورة').click();
       await page.getByLabel(label('Last date', 'آخر تاريخ'), {exact: true}).fill(day);
-      await confirmVisibility('Withdraw 1 dates together', 'سحب 1 تاريخاً معاً');
+      await confirmVisibility('Withdraw one date', 'سحب تاريخ واحد');
       await verifyRoleCalendars(false);
       await page.goto(`${origin}${base}/calendar?anchor=${day}`);
       await expect(page.getByText('Swimming sessions', {exact: true}).first()).toBeVisible();

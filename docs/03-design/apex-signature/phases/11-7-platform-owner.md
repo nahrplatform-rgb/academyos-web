@@ -1,0 +1,64 @@
+# 11.7 · Platform Owner portal
+
+The Owner selected this product direction as the next Apex priority. This chapter defines the target and sequence. The [live checkpoint](../../../07-handoff/apex-current-checkpoint.md) alone tracks progress. Start at P1 on first entry. Resume the first unfinished outcome thereafter. Preserve [Phase 5B](05-commercial.md), admission S59–S62 and the [operations contract](../../platform-owner-services-and-operations.md). No new privileges, integrations or deployment authority follow from this decision.
+
+For UI work apply the [Apex fidelity contract](../experience/fidelity.md). Original Apex wins visual and interaction conflicts with later briefs. Classify each state A/B/C and retain side-by-side evidence and justified exceptions. Before editing any portal screen, read the [screen designs, interaction rules and acceptance checks](platform-owner-design.md) for the active outcome. Reconcile interrupted changes first. Use section 12 for the golden screen sequence and evidence. Keep this chapter as the scope and priority authority.
+
+## P1 · Make the first minute useful
+
+A returning Platform Owner should see which academy needs attention, why, what to do and how recently the information was checked. Start by opening the original Apex Platform Owner experience and the current rendered overview at the same desktop size. Inspect the existing commercial destinations test, admission routes, navigation registry, permission checks, queries and current screen/action crosswalk. Trace one outstanding payment claim from overview to decision and back. Use a disposable synthetic fixture if the queue is empty. Identify the first missing interaction and fix it in the existing app during this batch. Avoid another inventory-only pass.
+
+- S06 targets the signed-in Platform Owner landing at /[locale]/platform. Begin inside the existing commercial overview. Before changing the default entry, provide an explicit Admission destination, preserve old entry intent, bookmarks, open tabs, selection, locale and return paths, and test onboarding and role redirects. If the same URL has incompatible meanings, retain admission there and use a distinct overview URL until safely resolved. Give the two entry paths one shared overview implementation.
+- S07 opens from Academies using an actual permitted academy identifier and a restorable selection. Reuse current detail URLs where available. S10 lives under Jobs & Automation and Audit & Governance with distinct scopes. Preserve commercial audit links. Record the actual URL or state key, role, read fields, source, action, denial and return destination against each real handler in the existing registers. Follow generator ownership. Do not assign an unrelated action ID to fill a gap.
+- Initial actor is the explicitly authorized Platform Owner in the selected environment. Reuse existing server-checked, purpose-limited projections only. Enforce scope on direct URLs, queries, counts, exports and mutations. Check denied roles, wrong academy, stale access and workspace changes. Clear cached details on scope change. Support access, private tenant data, health feeds, job receipts and retries need their own established authority. No new grants, provider probes, impersonation or privileged retries.
+- Deliver a compact header with environment, period and freshness. Four linked summaries cover monthly recurring revenue, active academies, outstanding balance and claims awaiting review. Define units, currency, period, inclusion rules and source. Keep subscriptions distinct from academies and cash distinct from recurring revenue. Reconcile every count to its filtered result across pagination. Use the accurate source label when the target measure is unavailable.
+- Prioritize actionable exceptions and a searchable academy portfolio. Show a revenue trend only with comparable history and a text equivalent. Show health with time and source only when supported. Unknown, stale, partial, denied and confirmed zero must remain distinct. A partial outage keeps unaffected work usable. Never infer health from a successful page load.
+
+Exit with a working overview → filtered list → record → return, a meaningful empty state, a failed read and safe retry. Capture before and after at matching dimensions. If the decision flow needs P3, demonstrate navigation now and carry the decision check forward.
+
+## P2 · Academies and onboarding
+
+Unify discovery across admission and commercial records using proven identity links. Preserve different populations and explain count differences. Never join on names. Search and filter by meaningful status with clear scope and reset. Display academy, lifecycle, plan, price with currency, next due date and the reason attention is needed where permitted. Keep the primary action visible. Distinguish invitation acceptance, delivery and setup. Test accepted invitations with delivery problems.
+
+An unselected directory uses the available width. Selection opens a resizable, collapsible inspector on wide screens. Offer full details with overview, subscription, billing, usage, onboarding, support and activity as available. Show only permitted metadata. Keep family payments and trainer payroll inside academy contexts. A narrow screen opens one focused detail view. Close, Escape and Back restore query, filters, page, row, scroll and focus. Test missing and restricted records, long Arabic names, refresh and direct links. Preserve creation, invitation and setup recovery without sending mail.
+
+## P3 · Attention Center and payment review
+
+Rank unresolved work by user impact, urgency and age. Derive each item from authoritative state with one stable identity, reason, time, affected academy and direct next action. Deduplicate linked alerts. Avoid a second editable queue. An empty inbox requires a successful complete read.
+
+Open the existing payment queue with the relevant filter. Compare permitted proof, academy, invoice, amount, currency and balance together. Show the effect before a consequential decision. Follow existing reason and confirmation rules. Preserve input on validation failure. Test denial, stale or already decided claims, double submission, lost response and recovery using the original operation. Verify the actual persisted result, balance, audit receipt, queue count and permitted Academy Owner view after reload. Restore the original queue position or the next actionable item. No live payment, provider call or external message.
+
+## P4 · Complete the business workspace
+
+Preserve all six commercial destinations, including Demos and commercial audit, through navigation changes. Use the following grouped sidebar as the target. Reveal destinations as usable capabilities become available. Keep a single canonical task behind alternate links. Avoid empty destinations and redundant tab bars.
+
+| Group | Destinations and outcomes |
+| --- | --- |
+| Workspace | Overview and Attention Center lead directly to the affected work. |
+| Business | Academies includes Admission. Leads & Demos tracks onboarding prospects. Subscriptions shows lifecycle, renewals and restrictions. Finance contains Payment Review, invoices, cash, credits, refunds and reconciliation. Products & Plans preserves draft, version, publish and retirement controls. |
+| Operations | Support, Services & Health, Jobs & Automation, Usage & Costs explain affected users, evidence and safe next steps. |
+| Management | Reports & Analytics, People & Access, Audit & Governance and Settings expose only authorized functions. |
+
+Preserve existing URLs and behavior for selected customers, plan versions, add-ons, demos, financial details and audit pagination. Test one allowed task, denial, failure and return per distinct workflow. Keep technical event codes in details with plain-language summaries. Separate draft from published effects. No live publishing. Reconcile totals and date boundaries across views.
+
+## P5 · Operations and management
+
+Apply the linked operations contract including service inventory, impact map, limits, costs, backups, recovery, incidents and changes. Start read-only. S10 should filter permitted job outcomes and audit receipts by time, status and affected service, distinguish pending from failed, and preserve filters through pagination errors. Separate commercial events from operational jobs. Verify unavailable sources and already-running states. Keep support metadata redacted. Distinguish measured costs from estimates. Show role scope and consequences before any existing authorized management action.
+
+For each missing capability record the precise missing projection, actor, authority or provider dependency, customer impact, responsible follow-up and reopening condition. Continue supported work. A future capability stays planned. A required missing implementation remains open under [closure rules](11-closure.md). Never silently reduce the required scope or count a mock as a live integration.
+
+## P6 · Make the experience consistent and prove it
+
+Use the original Apex HTML, [design system](../DESIGN-SYSTEM.md) and original interactions as references. Compare the original Platform Owner view, including [the desktop capture](../../../07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png), to the running app. Reuse shared components for overview, directory with inspector, record workspace, review queue, focused creation and operations monitor. Polish Overview, Academies and Payment Review before propagating their patterns. Apply these checks throughout P1–P5.
+
+- Preserve the carbon navigation, cobalt primary action, restrained ultraviolet and selective lime emphasis through existing tokens. Match type, rhythm, table alignment, density, active selection, focus, responsive spacing and feedback. Avoid giant banners, nested cards, oversized controls, unused inspector space, duplicate facts and developer wording. Keep destructive actions distinct. State must remain legible without color.
+- Desktop keeps context beside work when useful. Mobile prioritizes Home, Academies, Inbox and More with the same accessible actions. Test keyboard order, visible focus, screen-reader names and announcements, zoom, touch targets, reduced motion and overlays. Mirror Arabic layout and directional controls while keeping amounts, dates and identifiers readable.
+- Define expected combinations before scoring. Check EN and AR RTL, supported themes, desktop and mobile, plus narrow and intermediate breakpoints. Exercise loading, empty, populated, selected, validation, confirmation, pending, success, denied, partial failure, retry and return where applicable. Inspect rendered comparisons at full size, including long content. Record each meaningful difference and fix shared causes. A green browser assertion alone cannot establish visual fidelity.
+- Measure steps, repeated entry, lost context and time to find the next action against the same starting scenario. Verify outcomes after reload and across affected roles. Keep measured behavior, visual judgment and uncoached human usability separate. Use [verification](04-verification.md) and the existing two scorecards. Report denominators, exclusions, failures and critical blockers separately.
+- At each milestone provide one representative comparison per changed pattern, the task result, remaining risk and any decision needed. Keep detailed proof on disk. The Owner need not inspect every page. Reuse unchanged evidence and retest affected dependencies. After P6 return to remaining 11.7 cases and integrated verification, then 11.8 only under the existing gates. Preserve Guardian consent, S11/S12/S50, cases 2/16/548 and deferred S23 until individually resolved.
+
+## Correction sequence
+
+1. Reopen P1 under P6. Start with the original desktop overview and current equivalent. Compare sidebar destinations and active selection, KPI emphasis, readable financial units, academy identity, status badges, table density and selected academy actions. Resolve unused space and duplicated navigation. Preserve authorized fields and permissions. Explain unavailable information and avoid fabricated metrics or inert destinations.
+2. Compare default, selected, filtered and empty states. Verify academy selection, invoice deep links, payment review, recovery and return to the same filter and selection. Recheck P2–P4 affected routes including catalog, finance, demos and audit. Preserve P5 gaps until authorized.
+3. Map existing receipts to the [evidence rules](../experience/fidelity.md#evidence-rules). Fill missing variants including English phone and Arabic desktop, themes and critical browser paths. Check keyboard focus, names and announcements, zoom, touch targets, reduced motion and overlays. Keep device and hosted claims separate. Retest fixes and review the rendered comparisons independently of automated counts before proposing closure.

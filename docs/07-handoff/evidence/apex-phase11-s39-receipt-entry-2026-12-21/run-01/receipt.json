@@ -1,0 +1,42 @@
+{
+  "schema": "apex-screen-comparison-v1",
+  "id": "Apex S39 Academy Owner receipt entry visual comparison",
+  "date": "2026-12-21",
+  "classification": "B · analogous or partial",
+  "environment": "Local Next/API workflow and disposable PostgreSQL; synthetic academy and fictional receipts; Playwright Chromium under Node v24.14.0 / npm v11.9.0",
+  "reference": {
+    "path": "design/apex-reference/local-pack/apex-complete/application.html",
+    "sha256": "4a68c0efd55248e13d54ef6c164ccd742c162668c083b13c579d3dd2fdb9c6f8",
+    "role": "Owner / Academy Owner design context",
+    "view": "Experience atlas → canonical screen S39 → Billing operations → Receipts",
+    "state": "Receipt / allocation entry point with illustrative invoice list and financial summary"
+  },
+  "candidate": {
+    "path": "apps/web/src/components/billing-workspace.tsx",
+    "sha256": "f44fdaae99810868f6b0872543c1f82dd05eea51babc594ab217dab9be0afba2",
+    "product_sha256": "8b7f75239fc94de91920553b7d8fcfd783757a657b764cd7855f847ad6b758f3",
+    "route": "/[locale]/workspace/[academy]/billing",
+    "state": "Actual verified manual receipt form with explicit allocation and posted ledger",
+    "locales": "English and Arabic RTL",
+    "viewports": "1440×1000 and 360×844 CSS pixels",
+    "theme": "Light",
+    "data": "Synthetic ledger only; test suite creates no real receipts or provider events"
+  },
+  "workflow_test": {
+    "path": "scripts/working-day/test_family_billing_day.mjs",
+    "sha256": "d6d0035c2a7004405332388ae5832f24ffb36bc9e1f9eb6e918ead13af734b23",
+    "command": "source /Users/moamenghareeb/.nvm/nvm.sh && APEX_S39_VISUAL_DIR=/Users/moamenghareeb/AcademyOS/docs/07-handoff/evidence/apex-phase11-s39-receipt-entry-2026-12-21/run-01 nvm exec 24.14.0 node scripts/working-day/test_family_billing_day.mjs",
+    "result": "passed in EN and AR; the Arabic phone review action remained above the fixed bottom navigation and neither locale had document-width overflow"
+  },
+  "artifacts": {
+    "current-ar-1440-light-receipt.png": "674e80a201ee969ff583ee04e2175713bf701920671fdafb1588692f9c6c620d",
+    "current-ar-1440-light-workspace.png": "22ff4e532411153803fdff00591c0c1926a5f27dacc25452148512c25344454a",
+    "current-ar-360-light-receipt-action.png": "64c2fc5e363e48f9dc40e23f2f0271c2b274270d731065c2f09735b1ba309d38",
+    "current-ar-360-light-receipt.png": "72bf053fe3e70a2e492d68ca346017ba2c44c3901d473f638235f3ea8124a54c",
+    "current-en-1440-light-receipt.png": "8dac597bc71a41da4ccd2a2576016ff86cae6e707aa9090e9143313cf2128279",
+    "current-en-1440-light-workspace.png": "b8f25a09a760fb5de5329cf5b5381181c0c45f3e1e9614d3599ede72a4eec0a9",
+    "reference-owner-en-1440-light.png": "3a1e51704a550b2746e6fd09f80dafe0ce049adb8b71c18034f066d0706a43b8",
+    "reference-owner-en-360-light.png": "1c43951a896672240b50fefddefd3d44282b5e7c59262cc54a95d2c5cbf12d7f"
+  },
+  "residual": "The reference is a design-only entry point and has no real receipt mutation or recovery. This is a representative comparison, not full receipt state, theme, hosted, physical-device, uncoached-human or Owner acceptance."
+}

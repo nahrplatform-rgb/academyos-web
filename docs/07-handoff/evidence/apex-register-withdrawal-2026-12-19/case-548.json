@@ -1,0 +1,79 @@
+{
+  "recordedAt": "2026-12-19T12:38:10.928Z",
+  "cases": [
+    {
+      "locale": "en",
+      "width": 1440,
+      "localizedWithdrawal": true,
+      "rosterMasked": true,
+      "onlineFallbackHidden": true,
+      "dispatches": 1,
+      "responseStatus": 410,
+      "canonicalAttendanceWrites": {
+        "marks": 0,
+        "history": 0,
+        "operations": 0,
+        "audit": 0
+      },
+      "encryptedOriginalRetained": true,
+      "screenshots": [
+        "withdrawal-refused-en-1440.png",
+        "withdrawal-recovered-en-1440.png"
+      ],
+      "sameAccountRecovery": {
+        "keyReleaseStatus": 200,
+        "pendingState": "needs_review",
+        "rosterRequests": 0,
+        "originalResends": 0
+      },
+      "consoleErrors": 0
+    },
+    {
+      "locale": "ar",
+      "width": 390,
+      "localizedWithdrawal": true,
+      "rosterMasked": true,
+      "onlineFallbackHidden": true,
+      "dispatches": 1,
+      "responseStatus": 410,
+      "canonicalAttendanceWrites": {
+        "marks": 0,
+        "history": 0,
+        "operations": 0,
+        "audit": 0
+      },
+      "encryptedOriginalRetained": true,
+      "screenshots": [
+        "withdrawal-refused-ar-390.png",
+        "withdrawal-recovered-ar-390.png"
+      ],
+      "sameAccountRecovery": {
+        "keyReleaseStatus": 200,
+        "pendingState": "needs_review",
+        "rosterRequests": 0,
+        "originalResends": 0
+      },
+      "consoleErrors": 0
+    }
+  ],
+  "hashes": {
+    "scripts/apex/test_register_withdrawal_recovery.mjs": "b9b37f9e0bcc05b16cf5335226b3e935d4942bfbefc50bc34dbb0b353aa70a0d",
+    "scripts/working-day/owner_fixture.mjs": "3946e21c6727fb0b680a8b33dca59d36c0afbdad4761b185e144e81ce847f96e",
+    "scripts/working-day/owner_db.py": "ea6985554b29d9735ae2ec0d7f0ef9d493b3f1aa15901302e09488c2211fca41",
+    "scripts/offline-register/dispatch_bridge.py": "4a281f1842a98a4e2e3fb210e7968c042bbdb0c8f15645670213f776f5d9f12b",
+    "apps/web/src/app/[locale]/workspace/[academy]/attendance/[event]/page.tsx": "551ed5cf6ae6d6f1cb634ca84ff2c792c8bbcca75bdfb33ef0544e8613953297",
+    "apps/web/src/app/api/register-dispatch/route.ts": "6f07ba272ab8f1b6ff575f8292569d8ca6bbd492f0720dc3890a5bd3d805d0b0",
+    "apps/web/src/components/prepared-register-panel.tsx": "376f73546b30d3cad13c5124dea89ca78465c945d324ffb53e7639e56c7338db",
+    "apps/web/src/lib/owner-register-pilot.ts": "2718e5bf2f5de47dd733af889799117ad06358f4ce40f8335f5a79b862291585",
+    "apps/web/src/lib/register-original-dispatch.ts": "81f9eb163b12dde6e5d55f7dc843279012e292e35e7df00c404af2448086c362",
+    "apps/web/src/lib/register-device-slots.ts": "2ada83a4af5cf13626c8d2666163dee20230d0fc9868eb8f4814c47bb82be632",
+    "apps/web/src/lib/local-register-repository.ts": "cbf50fdf3f8175e610a8532ce635ca6c804b3e295ebcc8c120666ec6b2c4349e",
+    "supabase/migrations/20261104013632_owner_register_bound_transport.sql": "54d03017e60533250831966a69aece16bbd968540289b21c777fa98b52c697e9"
+  },
+  "scope": "Actual current Next Attendance route and register-dispatch handler, disposable PostgreSQL 17 and fictional account; withdrawal is a test-only deletion of the synthetic publication head; no shared data, hosted account, provider or device effects.",
+  "limits": [
+    "Synthetic transport and disposable database only",
+    "Same-device same-account recovery was checked; no path to apply the original to a different event is inferred",
+    "No hosted identity, physical-device or Owner-acceptance claim"
+  ]
+}

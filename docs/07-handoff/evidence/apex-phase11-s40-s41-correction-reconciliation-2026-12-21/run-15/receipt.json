@@ -1,0 +1,84 @@
+{
+  "schema": "apex-phase11-s41-p6-current-retest-v1",
+  "date": "2026-12-21",
+  "candidate": {
+    "branch": "main",
+    "base_head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "product_sha256": "ae66894c62e199eec9c53b9b8a85d17437aca279b6e7265b9b0e3912e3ed3b9a",
+    "source_files": 404,
+    "page_paths": 50,
+    "api_routes": 39,
+    "migrations": 81
+  },
+  "environment": {
+    "runtime": "Node v24.14.0",
+    "browser": "Playwright Chromium, headless",
+    "data": "Disposable local PostgreSQL fixtures and fictional identities",
+    "real_data_or_external_writes": false
+  },
+  "result": "passed for the listed local cases; no screen or route register row is closed",
+  "checks": {
+    "S41": {
+      "command": "scripts/working-day/test_family_billing_day.mjs",
+      "result": "passed en and ar",
+      "coverage": [
+        "five URL-selected billing sections",
+        "statement arithmetic and totals",
+        "lost receipt response recovery",
+        "payer revocation and foreign-scope denial",
+        "browser Back/Forward section restoration",
+        "keyboard-focusable horizontal ledger at 360px",
+        "Light and Dark at desktop and phone sizes"
+      ],
+      "shared_control_assertions": [
+        "selected top tab and billing task contrast at least 4.5:1 in Dark",
+        "Appearance control contrast at least 4.5:1 in Light and Dark",
+        "all asserted theme-sensitive controls have no background transition"
+      ],
+      "test_sha256": "5be05610a830f125bc54a3a86e27fd980884d3178bbd3f9af8af336040156c05"
+    },
+    "Platform Owner P6": {
+      "command": "scripts/apex/test_platform_destinations.mjs",
+      "result": "passed en and ar",
+      "coverage": [
+        "Business overview, Academies, Payment review, Finance, Product catalog, Demos and audit",
+        "1440x900 and 390x844",
+        "Light and Dark",
+        "selected academy details, resizable/collapsible inspector and phone Escape",
+        "search/filter context, browser Back, direct detail and return",
+        "legacy links, empty states and failed-read retry",
+        "Academy Owner 403/no-projection denials"
+      ],
+      "shared_control_assertions": [
+        "Appearance control contrast at least 4.5:1 in Light and Dark",
+        "selected top tab contrast at least 4.5:1 in Dark",
+        "asserted theme-sensitive controls have no background transition"
+      ],
+      "test_sha256": "56066722c0ab1b07358b18cabafad1002759bf9f22d52b55a6228c1c036ba973"
+    },
+    "shared_css_sha256": "250152c26d40dfcda8e30c3435446dbf6d72c474e24335582d5f61f0698faa39"
+  },
+  "visual_review": {
+    "S41_captured_png_count": 12,
+    "Platform_Owner_captured_png_count": 125,
+    "inspected": [
+      "docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-13/s40-s41/s41-reconciliation-en-1440-dark.png",
+      "docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-14/platform-owner/overview-en-1440-dark.png",
+      "docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-14/platform-owner/academy-inspector-ar-390-dark.png"
+    ],
+    "comparison_reference": "docs/07-handoff/evidence/apex-platform-commercial-2026-12-19/original-platform-owner-en-1440.png",
+    "observation": "The pale-on-white selected-tab theme flash is gone. Selected tabs and Appearance remain legible in the fresh Dark captures. The wide academy inspector and Arabic phone detail remain reachable."
+  },
+  "evidence": {
+    "S41_screenshots": "docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-13/s40-s41/",
+    "platform_owner_screenshots": "docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-14/platform-owner/",
+    "screen_comparison_and_correction_scope": "docs/07-handoff/evidence/apex-phase11-s40-s41-correction-reconciliation-2026-12-21/run-01/"
+  },
+  "open": [
+    "All 118 Apex screen/page reconciliation rows remain open; this receipt is partial test and visual evidence only.",
+    "S40 has no refund or payment-reversal operation; D-007 authority, threshold, destination, partial-refund and accounting-document rules remain open; D-010 provider reconciliation remains separate.",
+    "P6/S06/S07/S10 exact action mapping and full action packets remain open. P5 service, jobs, usage/cost, backup/recovery and incident projections are unavailable or unauthorized; no fake operational data was added.",
+    "Hosted identity, physical-device, uncoached human, independent reviewer, Owner acceptance and deferred S23 remain open."
+  ],
+  "side_effects": "No staging/production writes, deployment, promotion, provider probe, protected setting change, or external communication."
+}

@@ -32,7 +32,7 @@ export async function checkAttendanceFollowup({browser,origin,out,baseline=false
     for(const [name,en,a]of [['Alex Demo','Present','حاضر'],['Sam Demo','Absent','غائب']])await page.getByRole('group',{name,exact:true}).getByRole('button',{name:t(en,a),exact:true}).click();
     await button('Review register','مراجعة الحضور').click();
    }else{
-    await button('Alex Demo','Alex Demo').click();await button('Correct saved mark','تصحيح التسجيل المحفوظ').click();await page.getByLabel(t('Reason for correction','سبب التصحيح'),{exact:true}).fill('Synthetic correction');await page.locator('form').getByRole('button',{name:t('Review attendance','مراجعة الحضور'),exact:true}).click();await page.getByRole('checkbox').check();
+    await button('Alex Demo','Alex Demo').click();await button('Correct saved mark','تصحيح التسجيل المحفوظ').click();await page.getByLabel(t('Reason for correction','سبب التصحيح'),{exact:true}).fill('Synthetic correction');await page.locator('.workspace-inspector form, .workspace-detail-dialog form').getByRole('button',{name:t('Review attendance','مراجعة الحضور'),exact:true}).click();await page.getByRole('checkbox').check();
    }
    const confirm=command==='register'?button('Save selected marks','حفظ التسجيلات المختارة'):button('Confirm attendance','تأكيد الحضور');
    const start=calls.length;await confirm.focus();await expect(confirm).toBeFocused();await page.keyboard.press('Enter');await expect.poll(()=>saveEntered).toBe(true);assert.equal(writes,0);

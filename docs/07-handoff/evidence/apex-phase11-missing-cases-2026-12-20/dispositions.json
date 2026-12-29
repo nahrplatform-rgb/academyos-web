@@ -1,0 +1,105 @@
+{
+  "schema": "apex-phase11-missing-cases-v1",
+  "recordedAt": "2026-12-20",
+  "candidate": {
+    "branch": "main",
+    "head": "894c43bc483e1b9708fdac6e15a06ee09e8d2eb2",
+    "productSha256": "e28514d2296df1a97c82722286f907785bf11ae6a98c26f091f8f6489c55578d"
+  },
+  "runtime": {
+    "node": "24.14.0",
+    "localOrigin": "http://localhost:3000",
+    "evidenceLayer": "local development and disposable synthetic fixtures"
+  },
+  "cases": [
+    {
+      "id": 2,
+      "status": "open_unsupported_route",
+      "observed": "The supported invitation page accepts locale route parameters and does not read academy/player search parameters. The current local route test passed in English and Arabic at 1440px and 390px with malformed academy/player query values, showed no player details and cleared the query. The optional UUID guard is still unreachable through the supported URL contract.",
+      "evidence": [
+        "docs/07-handoff/evidence/apex-guardian-case2-current-source-2026-12-20/route-theme-receipt.json",
+        "docs/07-handoff/evidence/apex-guardian-invitation-query-2026-12-19/receipt.json"
+      ],
+      "reopenWhen": "An approved invitation URL contract supplies academy/player through supported route segments. Then test valid and invalid identifiers, authorization, locale, provider return and recovery on that supported route.",
+      "sideEffects": "All Clerk POST attempts were intercepted before transmission. No sign-in, invitation exchange, write or email occurred."
+    },
+    {
+      "id": 16,
+      "status": "open_unreachable_state",
+      "observed": "The current Guardian UI suite passed with synthetic identity and transport. Current Guardian child selection uses tabs, and invitation review uses its earlier review-return branch. No supported non-owner action creates the selected inspector state needed by the later closeInspector route-push branch.",
+      "evidence": [
+        "docs/07-handoff/evidence/apex-guardian-case16-current-source-2026-12-20/ui-receipt.json",
+        "design/apex-reference/behavior-review.md"
+      ],
+      "reopenWhen": "A supported, authorized Guardian navigation reaches that selected inspector state. Then test its Back route, same-locale return, focus restoration, private-data fencing and no-write behavior."
+    },
+    {
+      "id": 548,
+      "status": "partial_documented_environment_limit",
+      "observed": "The worker-unavailable test passed eight English/Arabic, desktop/phone and light/dark cases. Local original retention, zero canonical writes and no false offline-ready claim were verified. Both worker-blocked restart controls were exercised while Chromium was online. With the network and worker both unavailable, the browser could not load the app shell and no in-app recovery warning appeared. The separate registered-worker normal Attendance path passed as the positive control in the current 29-check suite.",
+      "evidence": [
+        "docs/07-handoff/evidence/apex-register-shell-unavailable-2026-12-19/case-548-shell-unavailable.json",
+        "docs/07-handoff/evidence/ex07-normal-attendance/runtime.json"
+      ],
+      "reopenWhen": "Retest if the public shell, worker startup or supported offline recovery path changes. Do not claim a recovery screen when the browser cannot load the shell."
+    }
+  ],
+  "relatedCurrentChecks": [
+    {
+      "name": "Guardian signed-out current route",
+      "result": "passed",
+      "variants": 4,
+      "themes": 8,
+      "receipt": "docs/07-handoff/evidence/apex-guardian-case2-current-source-2026-12-20/route-theme-receipt.json"
+    },
+    {
+      "name": "Guardian React workflow and return controls",
+      "result": "passed",
+      "errors": 0,
+      "unverified": [
+        "Historical non-owner closeInspector route-push branch; no current reachable non-owner selected-inspector state"
+      ],
+      "receipt": "docs/07-handoff/evidence/apex-guardian-case16-current-source-2026-12-20/ui-receipt.json"
+    },
+    {
+      "name": "Worker unavailable and protected original",
+      "result": "passed",
+      "variants": 8,
+      "freshnessCheck": "passed",
+      "receipt": "docs/07-handoff/evidence/apex-register-shell-unavailable-2026-12-19/case-548-shell-unavailable.json"
+    },
+    {
+      "name": "Normal Attendance and Owner returns",
+      "result": "passed",
+      "checks": 29,
+      "freshnessCheck": "passed",
+      "receipt": "docs/07-handoff/evidence/ex07-normal-attendance/runtime.json"
+    }
+  ],
+  "testCriterionCorrection": "The old phone test required status choices to be at least 86px wide. The original Apex focus reference uses compact side-by-side choices. The current rendered targets measured 64x48px at 390px and 58x48px at 360px, with all three controls visible and no overflow. The check now follows the operations design standard of 44px minimum width and 48px height for frequent touch targets. The current Attendance suite was rerun and its supported receipt freshness check passed.",
+  "sourceSha256": {
+    "apps/web/src/app/[locale]/guardian-invitation/page.tsx": "72163915d91cc4642fdd57d50e8f99f170a3ea9a06f265921acb9029430b678b",
+    "apps/web/src/components/guardian-workspace.tsx": "57a79a26f71ce058ba9517bb8155bc8b575ec9dd8f6b06ca7b1df2fd3d649b5f",
+    "apps/web/src/lib/guardian-delivery.ts": "d481bf1c745f8c6317bcf2321bbe6b47f3c5177b025f98dcbd4a304f8aa654c7",
+    "apps/web/public/prepared-workspace-worker.js": "32b0736b46f4bf9948decf21c4c0dcd3213101b37dc23b3611fed0d53645d89c",
+    "apps/web/src/components/prepared-register-panel.tsx": "4d418b6f19323d1b8a0905d6e0f9e2244d0e461958bafd22c3142c810ce73d5e",
+    "apps/web/src/app/globals.css": "2ace00e750545cdaee6eff8b327d939cafb9d419ac94b5d65f4e0c41ff6ab3a6",
+    "scripts/guardians/test_entry_route.mjs": "6a1ab820181eb890685c812ac27c6e6f899cc225f15d0d01b7c5423b31ab28cd",
+    "scripts/guardians/test_ui.mjs": "34e4bb2ac1089d2a409227b1b9c29ec57c28aa18f727c7f17186f66b08d18b50",
+    "scripts/apex/test_register_shell_unavailable.mjs": "8c9482d01faa8866c33f4b9969a252f7e3c69dacf3c1c7b646ebef5c2e55bd27",
+    "scripts/working-day/test_normal_attendance.mjs": "8f979c9e850c9a4a7fe28bfb1b6be64cff990acaa3fde5c0c8ebcc0fab136106",
+    "scripts/working-day/register_geometry.mjs": "3ceec1b48db9550e9d4906628fb9b0b8c01e083e63b6aa6863088fbe073d4d4c"
+  },
+  "remainingImplementationBlockers": [
+    "S23 Owner decision remains deferred.",
+    "Guardian training/development grant has no supported product actor, consent step or audited action.",
+    "Historical cases 2 and 16 await supported product paths.",
+    "Case 548 retains the documented shell-unavailable cold-start limit."
+  ],
+  "releaseAndAcceptanceLimits": [
+    "Hosted identity and provider return unverified.",
+    "Physical-device behavior unverified.",
+    "Uncoached human usability and Owner acceptance unverified.",
+    "No publication, deployment, promotion, protected-setting change or real-world operation occurred."
+  ]
+}
